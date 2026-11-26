@@ -1,0 +1,372 @@
+// === 核心層：全域狀態、語系查詢、彈窗堆疊、通用元件 ===
+
+let saveData = null;
+let initialSaveData = null;
+let originalFileName = "save.json";
+let currentSection = "dynamic";
+let currentSubTab = "rel_matrix";
+let activeModalRenderer = null;
+let modalStack = [];
+
+const SAVE_VERSION_MAP = {
+  40: "alpha ver 0.11",
+  41: "alpha ver 0.12",
+  42: "alpha ver 0.12",
+  43: "alpha ver 0.12",
+  44: "alpha ver 0.12",
+  45: "alpha ver 0.13"
+};
+
+// 極簡多語查詢函式（未來擴充多語時只需切換 window.ACTIVE_LANG）
+function L(key, vars = null) {
+  let str = (window.ACTIVE_LANG && window.ACTIVE_LANG[key] !== undefined)
+    ? window.ACTIVE_LANG[key]
+    : ((typeof LANG_ZH_TW !== 'undefined' && LANG_ZH_TW[key] !== undefined) ? LANG_ZH_TW[key] : key);
+  if (vars && typeof str === 'string') {
+    Object.entries(vars).forEach(([k, v]) => {
+      str = str.replaceAll(`{${k}}`, String(v));
+    });
+  }
+  return str;
+}
+
+function applyStaticI18n() {
+  document.title = L("app.page_title");
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = L(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = L(el.getAttribute('data-i18n-title'));
+  });
+}
+
+function getInitialByPath(pathArr) {
+  let cur = initialSaveData;
+  for (const key of pathArr) {
+    if (cur === undefined || cur === null) return undefined;
+    cur = cur[key];
+  }
+  return cur;
+}
+
+function applyModalRender(entry) {
+  const overlay = document.getElementById('globalModalOverlay');
+  const titleEl = document.getElementById('globalModalTitle');
+  const bodyEl = document.getElementById('globalModalBody');
+  if (!overlay || !titleEl || !bodyEl || !entry) return;
+  titleEl.textContent = entry.title;
+  bodyEl.innerHTML = '';
+  entry.renderFn(bodyEl);
+  overlay.style.display = 'flex';
+}
+
+function openModal(title, renderFn) {
+  const overlay = document.getElementById('globalModalOverlay');
+  const bodyEl = document.getElementById('globalModalBody');
+  if (!overlay || !bodyEl) return;
+
+  if (activeModalRenderer && overlay.style.display !== 'none') {
+    modalStack.push(activeModalRenderer);
+  }
+
+  const entry = { title, renderFn };
+  activeModalRenderer = () => applyModalRender(entry);
+  applyModalRender(entry);
+}
+
+function closeModal() {
+  const overlay = document.getElementById('globalModalOverlay');
+  const bodyEl = document.getElementById('globalModalBody');
+
+  if (modalStack.length > 0) {
+    const prevRenderer = modalStack.pop();
+    activeModalRenderer = prevRenderer;
+    if (activeModalRenderer) activeModalRenderer();
+    return;
+  }
+
+  if (overlay) overlay.style.display = 'none';
+  if (bodyEl) bodyEl.innerHTML = '';
+  activeModalRenderer = null;
+  modalStack = [];
+}
+
+function updateMetaBar(fileName) {
+  const meta = document.getElementById('metaInfo');
+  if (!meta || !saveData) return;
+  const savedAt = saveData.saved_at || "-";
+  const summary = saveData.summary || `Day ${saveData.day ?? '?'}`;
+  const saveVer = saveData.version !== undefined ? saveData.version : "?";
+  const gameVerLabel = SAVE_VERSION_MAP[saveVer] || `v${saveVer}`;
+
+  meta.innerHTML = `<strong>${fileName}</strong> <span class="ver-badge">Save v${saveVer}｜${gameVerLabel}</span><br>${savedAt} ｜ ${summary}`;
+}
+
+function notifyDataChanged() {
+  updateMetaBar(originalFileName);
+  renderEditor();
+  if (activeModalRenderer) activeModalRenderer();
+}
+
+// 統一角色卡片頂部功能按鈕列（置於標題分隔線下方）
+function buildActionBar(buttonsSpec = []) {
+  const bar = document.createElement('div');
+  bar.className = 'action-bar';
+  buttonsSpec.forEach(spec => {
+    const btn = document.createElement('button');
+    btn.className = spec.className || 'small-btn secondary';
+    btn.textContent = spec.label;
+    if (spec.title) btn.title = spec.title;
+    if (spec.style) btn.style.cssText = spec.style;
+    btn.onclick = spec.onClick;
+    bar.appendChild(btn);
+  });
+  return bar;
+}
+
+function createInput(obj, prop, type = "text", optionKey = null, onChangeCallback = null, readOnly = false, initPath = null) {
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+
+  const val = obj[prop];
+  const initVal = initPath ? getInitialByPath(initPath) : undefined;
+  let mainEl;
+
+  if (optionKey && VERIFIED_OPTIONS[optionKey]) {
+    const select = document.createElement('select');
+    const knownList = VERIFIED_OPTIONS[optionKey];
+    const exists = knownList.some(item => String(item.val) === String(val));
+
+    if (!exists && val !== undefined) {
+      const unknownOpt = document.createElement('option');
+      unknownOpt.value = val;
+      unknownOpt.textContent = L("common.raw_val", { val });
+      unknownOpt.selected = true;
+      select.appendChild(unknownOpt);
+    }
+
+    knownList.forEach(item => {
+      const o = document.createElement('option');
+      o.value = item.val;
+      o.textContent = item.label;
+      if (String(item.val) === String(val)) o.selected = true;
+      select.appendChild(o);
+    });
+    select.onchange = (e) => {
+      const finalVal = type === "number" ? Number(e.target.value) : e.target.value;
+      obj[prop] = finalVal;
+      if (onChangeCallback) onChangeCallback(finalVal);
+      notifyDataChanged();
+    };
+    mainEl = select;
+  } else {
+    const input = document.createElement('input');
+    if (readOnly) input.readOnly = true;
+
+    if (type === "boolean") {
+      input.type = "checkbox";
+      input.checked = Boolean(val);
+      input.onchange = (e) => {
+        obj[prop] = e.target.checked;
+        if (onChangeCallback) onChangeCallback(e.target.checked);
+        notifyDataChanged();
+      };
+    } else if (type === "number") {
+      input.type = "number";
+      input.value = val ?? 0;
+      input.onchange = (e) => {
+        obj[prop] = Number(e.target.value);
+        if (onChangeCallback) onChangeCallback(Number(e.target.value));
+        notifyDataChanged();
+      };
+    } else {
+      input.type = "text";
+      input.value = val ?? "";
+      input.onchange = (e) => {
+        obj[prop] = e.target.value;
+        if (onChangeCallback) onChangeCallback(e.target.value);
+        notifyDataChanged();
+      };
+    }
+    mainEl = input;
+  }
+
+  wrap.appendChild(mainEl);
+
+  if (!readOnly && initPath && initVal !== undefined && String(val) !== String(initVal)) {
+    const revBtn = document.createElement('button');
+    revBtn.className = 'revert-btn';
+    revBtn.title = L("common.revert_to", { val: initVal });
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      obj[prop] = structuredClone(initVal);
+      if (onChangeCallback) onChangeCallback(obj[prop]);
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  return wrap;
+}
+
+function createPillGroup(obj, prop, optionKey, onSelectCallback = null, initPath = null) {
+  const wrap = document.createElement('div');
+  wrap.className = 'pill-group';
+
+  const list = PILL_OPTIONS[optionKey] || [];
+  const currentVal = obj[prop];
+  const initVal = initPath ? getInitialByPath(initPath) : undefined;
+
+  list.forEach(opt => {
+    const pill = document.createElement('span');
+    pill.className = `pill ${currentVal === opt.val ? 'selected' : ''}`;
+    pill.textContent = opt.label;
+    if (opt.desc) pill.title = opt.desc;
+    pill.onclick = () => {
+      obj[prop] = opt.val;
+      if (onSelectCallback) onSelectCallback(opt.val);
+      notifyDataChanged();
+    };
+    wrap.appendChild(pill);
+  });
+
+  if (initPath && initVal !== undefined && currentVal !== initVal) {
+    const revBtn = document.createElement('button');
+    revBtn.className = 'revert-btn';
+    revBtn.title = L("common.revert_to", { val: initVal });
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      obj[prop] = structuredClone(initVal);
+      if (onSelectCallback) onSelectCallback(obj[prop]);
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  return wrap;
+}
+
+function createMultiTogglePills(targetObj, flagSpecs, basePath, onToggleCallback = null) {
+  const wrap = document.createElement('div');
+  wrap.className = 'pill-group';
+  let hasChanged = false;
+
+  flagSpecs.forEach(({ prop, label, tooltip }) => {
+    const isOn = Boolean(targetObj[prop]);
+    const rawInit = basePath ? getInitialByPath([...basePath, prop]) : undefined;
+    const initOn = rawInit === undefined ? false : Boolean(rawInit);
+    if (basePath && isOn !== initOn) hasChanged = true;
+
+    const pill = document.createElement('span');
+    pill.className = `pill ${isOn ? 'selected' : ''}`;
+    pill.textContent = label;
+    if (tooltip) pill.title = tooltip;
+    pill.onclick = () => {
+      const nextVal = !isOn;
+      targetObj[prop] = nextVal;
+      if (onToggleCallback) onToggleCallback(prop, nextVal);
+      notifyDataChanged();
+    };
+    wrap.appendChild(pill);
+  });
+
+  if (hasChanged && basePath) {
+    const revBtn = document.createElement('button');
+    revBtn.className = 'revert-btn';
+    revBtn.title = L("common.revert_group");
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      flagSpecs.forEach(({ prop }) => {
+        const initVal = getInitialByPath([...basePath, prop]);
+        const nextVal = initVal === undefined ? false : structuredClone(initVal);
+        const prevVal = Boolean(targetObj[prop]);
+        targetObj[prop] = nextVal;
+        if (onToggleCallback && prevVal !== Boolean(nextVal)) {
+          onToggleCallback(prop, Boolean(nextVal));
+        }
+      });
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  return wrap;
+}
+
+function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalentObj = false) {
+  if (!Array.isArray(arrOwner[arrProp])) arrOwner[arrProp] = [];
+  const arr = arrOwner[arrProp];
+  const initArr = initPath ? (getInitialByPath(initPath) || []) : [];
+
+  const wrap = document.createElement('div');
+  wrap.className = 'pill-group';
+
+  const hasItem = (list, id) => isTalentObj ? list.some(x => x.id === id) : list.includes(id);
+
+  let changed = false;
+  itemSpecs.forEach(({ id, label, desc }) => {
+    const isOn = hasItem(arr, id);
+    const wasOn = hasItem(initArr, id);
+    if (isOn !== wasOn) changed = true;
+
+    const pill = document.createElement('span');
+    pill.className = `pill ${isOn ? 'selected' : ''}`;
+    pill.textContent = label;
+    pill.title = desc ? `${id}：${desc}` : id;
+    pill.onclick = () => {
+      if (isOn) {
+        arrOwner[arrProp] = isTalentObj ? arr.filter(x => x.id !== id) : arr.filter(x => x !== id);
+      } else {
+        if (isTalentObj) arr.push({ arg: "", day: saveData.day || 0, id: id });
+        else arr.push(id);
+      }
+      notifyDataChanged();
+    };
+    wrap.appendChild(pill);
+  });
+
+  if (changed && initPath) {
+    const revBtn = document.createElement('button');
+    revBtn.className = 'revert-btn';
+    revBtn.title = L("common.revert_group");
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      arrOwner[arrProp] = structuredClone(initArr);
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  return wrap;
+}
+
+// rows 支援：[labelText, inputEl, tooltip, isBlock, paramKey]
+function buildCard(title, rows, hintText = null) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const h3 = document.createElement('h3');
+  h3.textContent = title;
+  card.appendChild(h3);
+  if (hintText) {
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = hintText;
+    card.appendChild(hint);
+  }
+  rows.forEach(([labelText, inputEl, tooltip = null, isBlock = false, paramKey = null]) => {
+    const row = document.createElement('div');
+    row.className = isBlock ? 'field block-field' : 'field';
+    const label = document.createElement('label');
+    label.textContent = labelText;
+
+    const tipParts = [];
+    if (tooltip) tipParts.push(tooltip);
+    if (paramKey) tipParts.push(L("common.param_prefix", { param: paramKey }));
+    if (tipParts.length > 0) label.title = tipParts.join("｜");
+
+    row.appendChild(label);
+    row.appendChild(inputEl);
+    card.appendChild(row);
+  });
+  return card;
+}

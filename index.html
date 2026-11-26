@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>ふしだら幻想郷生活 — 存檔編輯器 v4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="app-brand">
+    <span class="brand-title" data-i18n="app.brand_title">ふしだら幻想郷生活 テスト体験版 — 存檔編輯器 v4</span>
+    <span class="brand-sub" data-i18n="app.brand_sub" data-i18n-title="app.brand_sub_tip">AI 協作開發 · 模組化架構 · 懸停欄位可檢視存檔英文參數</span>
+  </div>
+
+  <label class="btn">
+    <span data-i18n="app.load_save">📂 載入存檔 (save_*.json)</span>
+    <input type="file" id="fileInput" accept=".json,.save,.txt">
+  </label>
+
+  <div id="exportGroup" class="export-group" style="display:none;">
+    <input type="text" id="exportFileName" class="filename-input" data-i18n-title="app.export_filename_tip">
+    <button id="exportBtn" data-i18n="app.export_save">💾 匯出存檔</button>
+    <button id="revertAllBtn" class="small-btn secondary" data-i18n="app.revert_all">↺ 全部復原</button>
+  </div>
+
+  <select id="langSelect" style="width:auto; padding:5px 10px; margin-left:4px; background:#313244; color:#f9e2af; border:1px solid #89b4fa; border-radius:6px; font-weight:bold; cursor:pointer;" title="Language / 語言 / 言語">
+    <option value="zh_tw">🌐 繁體中文</option>
+    <option value="ja">🌐 日本語</option>
+    <option value="en">🌐 English</option>
+  </select>
+
+  <div class="meta-bar" id="metaInfo" data-i18n="app.meta_empty">尚未載入檔案（支援點擊載入或直接拖曳 JSON 至視窗）</div>
+</div>
+
+<!-- 通用置中彈出視窗 (Modal) -->
+<div id="globalModalOverlay" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeModal()">
+  <div class="modal-window">
+    <div class="modal-header">
+      <strong id="globalModalTitle" data-i18n="common.modal_title_default">視窗標題</strong>
+      <button class="small-btn secondary" onclick="closeModal()" data-i18n="common.close">✕ 關閉</button>
+    </div>
+    <div id="globalModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- 第一層：五大主功能區 -->
+<div class="main-nav" id="mainNav" style="display:none;">
+  <div class="nav-btn active" data-sec="dynamic" onclick="switchSection('dynamic')" data-i18n="nav.dynamic">💞 關係與動態狀態</div>
+  <div class="nav-btn" data-sec="compare" onclick="switchSection('compare')" data-i18n="nav.compare">🎛️ 角色人設與招募設計</div>
+  <div class="nav-btn" data-sec="audit" onclick="switchSection('audit')" data-i18n="nav.audit">📜 經歷稽核、把柄與紀錄</div>
+  <div class="nav-btn" data-sec="world" onclick="switchSection('world')" data-i18n="nav.world">🗺️ 地圖調度與系統規則</div>
+  <div class="nav-btn" data-sec="collection" onclick="switchSection('collection')" data-i18n="nav.collection">🔮 記憶寶珠與照片庫</div>
+  <div class="nav-btn" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 使用說明 / 關於</div>
+</div>
+
+<div class="sub-nav" id="subNav"></div>
+<div id="editorArea"></div>
+
+<!-- 1. 資料層 -->
+<script src="js/data/lang_zh_tw.js"></script>
+<script src="js/data/lang_ja.js"></script>
+<script src="js/data/lang_en.js"></script>
+<script src="js/data/lang_loader.js"></script>
+<script src="js/data/constants.js"></script>
+<script src="js/data/map_data.js"></script>
+
+<!-- 2. 核心與輔助層 -->
+<script src="js/core/core.js"></script>
+<script src="js/core/ui_helpers.js"></script>
+
+<!-- 3. 共用遊戲邏輯層 -->
+<script src="js/logic/game_logic.js"></script>
+
+<!-- 4. 共用彈窗層 -->
+<script src="js/modals/modal_assets.js"></script>
+<script src="js/modals/modal_cycle.js"></script>
+<script src="js/modals/modal_dates.js"></script>
+<script src="js/modals/modal_evidence.js"></script>
+<script src="js/modals/modal_advanced.js"></script>
+<script src="js/modals/modal_help.js"></script>
+
+<!-- 5. 五大主分頁層 -->
+<script src="js/tabs/tab_1_dynamic.js"></script>
+<script src="js/tabs/tab_2_design.js"></script>
+<script src="js/tabs/tab_3_history.js"></script>
+<script src="js/tabs/tab_4_map.js"></script>
+<script src="js/tabs/tab_4_rules.js"></script>
+<script src="js/tabs/tab_5_collection.js"></script>
+
+<!-- 6. 入口與路由 -->
+<script src="js/main.js"></script>
+</body>
+</html>

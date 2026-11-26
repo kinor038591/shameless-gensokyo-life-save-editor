@@ -1,0 +1,682 @@
+// === 第五主分頁：🔮 記憶寶珠與照片庫（v4 多語抽離版） ===
+
+let externalOrbMode = null;
+let externalOrbData = null;
+let externalOrbFileName = "orb_edited.json";
+
+function extractOrbResultLine(orb) {
+  if (!orb || !Array.isArray(orb.steps) || orb.steps.length === 0) return "";
+  const lastStep = orb.steps[orb.steps.length - 1];
+  if (!Array.isArray(lastStep.lines)) return "";
+  for (let i = lastStep.lines.length - 1; i >= 0; i--) {
+    if (/[%％｜|]/.test(lastStep.lines[i])) return lastStep.lines[i];
+  }
+  return "";
+}
+
+function getOrbMaxPleasureSum(orb) {
+  if (!orb || !Array.isArray(orb.steps)) return 0;
+  for (let i = orb.steps.length - 1; i >= 0; i--) {
+    if (typeof orb.steps[i]?.diff?.pleasure_sum === "number") return orb.steps[i].diff.pleasure_sum;
+  }
+  return 0;
+}
+
+function setOrbMaxPleasureSum(orb, val) {
+  if (!orb || !Array.isArray(orb.steps) || orb.steps.length === 0) return;
+  for (let i = orb.steps.length - 1; i >= 0; i--) {
+    if (orb.steps[i]?.diff && typeof orb.steps[i].diff.pleasure_sum === "number") {
+      orb.steps[i].diff.pleasure_sum = val;
+      return;
+    }
+  }
+  const last = orb.steps[orb.steps.length - 1];
+  if (!last.diff) last.diff = {};
+  last.diff.pleasure_sum = val;
+}
+
+function getOrbSurpassNote(orb) {
+  if (!orb || !Array.isArray(orb.steps) || orb.steps.length === 0) return "";
+  return orb.steps[orb.steps.length - 1]?.diff?.surpass_note || "";
+}
+
+function setOrbSurpassNote(orb, text) {
+  if (!orb || !Array.isArray(orb.steps) || orb.steps.length === 0) return;
+  const last = orb.steps[orb.steps.length - 1];
+  if (!last.diff) last.diff = {};
+  if (text) last.diff.surpass_note = text;
+  else delete last.diff.surpass_note;
+}
+
+function getOrbWatched(orb) {
+  return Boolean(orb?.steps?.[0]?.diff?.watched);
+}
+
+function setOrbWatched(orb, boolVal) {
+  if (!orb || !Array.isArray(orb.steps) || orb.steps.length === 0) return;
+  if (!orb.steps[0].diff) orb.steps[0].diff = {};
+  orb.steps[0].diff.watched = boolVal;
+}
+
+function replaceTextInOrbLines(orb, oldStr, newStr) {
+  if (!orb || !Array.isArray(orb.steps) || !oldStr || oldStr === newStr) return 0;
+  let count = 0;
+  orb.steps.forEach(st => {
+    if (Array.isArray(st.lines)) {
+      st.lines = st.lines.map(line => {
+        if (line.includes(oldStr)) {
+          count++;
+          return line.split(oldStr).join(newStr);
+        }
+        return line;
+      });
+    }
+  });
+  return count;
+}
+
+function loadExternalOrbJson(parsed, fileName) {
+  if (parsed && Array.isArray(parsed.orbs) && (parsed.records || parsed.version !== undefined)) {
+    externalOrbMode = 'progress';
+    externalOrbData = parsed;
+    externalOrbFileName = fileName;
+    return true;
+  }
+  if (parsed && parsed.heroine && Array.isArray(parsed.steps)) {
+    externalOrbMode = 'single';
+    externalOrbData = parsed;
+    externalOrbFileName = fileName;
+    return true;
+  }
+  return false;
+}
+
+function openOrbEditorModal(orb, isExternal) {
+  const hName = getHeroineName(orb.heroine, true);
+  const mName = orb.man === 'pc'
+    ? (orb.cast?.pc?.name || saveData?.pc?.name || L('common.pc_default'))
+    : (orb.names?.[orb.man] || saveData?.men?.[orb.man]?.name || orb.man || L('tab5.orb.unknown_man'));
+  openModal(L('tab5.orb.modal_title', { day: orb.day ?? '?', hero: hName, man: mName }), (modalBody) => {
+    modalBody.appendChild(buildSingleOrbEditorBody(orb, isExternal, true));
+  });
+}
+
+function renderCollectionTab(area) {
+  if (currentSubTab === "orbs_mgr") {
+    renderOrbsManager(area);
+  } else if (currentSubTab === "photos_mgr") {
+    renderPhotosManager(area);
+  }
+}
+
+// ==========================================
+// 子分頁 1：🔮 記憶寶珠庫
+// ==========================================
+function renderOrbsManager(area) {
+  const extCard = document.createElement('div');
+  extCard.className = 'card';
+  extCard.style.marginBottom = '16px';
+  extCard.style.borderColor = '#cba6f7';
+
+  const extHeader = document.createElement('h3');
+  const modeLabel = externalOrbMode === 'progress'
+    ? L('tab5.orb.ext_progress', { file: externalOrbFileName, n: externalOrbData.orbs.length })
+    : externalOrbMode === 'single'
+      ? L('tab5.orb.ext_single', { file: externalOrbFileName })
+      : L('tab5.orb.ext_default');
+  extHeader.innerHTML = `<span style="color:#cba6f7;">${modeLabel}</span>`;
+
+  const extBtnBar = document.createElement('div');
+  extBtnBar.style.cssText = 'display:flex; gap:8px;';
+
+  const extInput = document.createElement('input');
+  extInput.type = 'file';
+  extInput.accept = '.json';
+  extInput.style.display = 'none';
+  extInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const obj = JSON.parse(ev.target.result);
+        if (loadExternalOrbJson(obj, file.name)) renderEditor();
+        else alert(L('tab5.orb.err_ext_fmt'));
+      } catch (err) {
+        alert(L('tab5.orb.err_json', { err: err.message }));
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const openExtBtn = document.createElement('button');
+  openExtBtn.className = 'small-btn purple-btn';
+  openExtBtn.textContent = L('tab5.orb.btn_load_ext');
+  openExtBtn.onclick = () => extInput.click();
+
+  extBtnBar.appendChild(extInput);
+  extBtnBar.appendChild(openExtBtn);
+
+  if (externalOrbData) {
+    const exportExtBtn = document.createElement('button');
+    exportExtBtn.className = 'small-btn';
+    exportExtBtn.textContent = externalOrbMode === 'progress' ? L('tab5.orb.btn_export_prog') : L('tab5.orb.btn_export_single_ext');
+    exportExtBtn.onclick = () => {
+      const blob = new Blob([JSON.stringify(externalOrbData, null, "\t")], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = externalOrbFileName; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    const closeExtBtn = document.createElement('button');
+    closeExtBtn.className = 'small-btn secondary';
+    closeExtBtn.textContent = L('tab5.orb.btn_close_ext');
+    closeExtBtn.onclick = () => { externalOrbMode = null; externalOrbData = null; renderEditor(); };
+
+    extBtnBar.appendChild(exportExtBtn);
+    extBtnBar.appendChild(closeExtBtn);
+  }
+
+  extHeader.appendChild(extBtnBar);
+  extCard.appendChild(extHeader);
+
+  if (!externalOrbData) {
+    const sHint = document.createElement('div');
+    sHint.className = 'hint';
+    sHint.innerHTML = L('tab5.orb.ext_hint');
+    extCard.appendChild(sHint);
+  } else if (externalOrbMode === 'single') {
+    const resultStr = extractOrbResultLine(externalOrbData);
+    if (resultStr) {
+      const resBanner = document.createElement('div');
+      resBanner.style.cssText = 'background:#181825; border-left:3px solid #f9e2af; padding:6px 10px; margin-bottom:10px; font-size:0.86em; color:#f9e2af;';
+      resBanner.textContent = L('tab5.orb.result_banner', { text: resultStr });
+      extCard.appendChild(resBanner);
+    }
+    extCard.appendChild(buildSingleOrbEditorBody(externalOrbData, true, false));
+  } else if (externalOrbMode === 'progress') {
+    const pOrbs = externalOrbData.orbs || [];
+    if (pOrbs.length === 0) {
+      extCard.innerHTML += `<div style="color:#7f849c;">${L('tab5.orb.prog_empty')}</div>`;
+    } else {
+      pOrbs.forEach((pOrb, pIdx) => {
+        const subBox = document.createElement('div');
+        subBox.style.cssText = 'border:1px solid #45475a; border-radius:6px; padding:10px; margin-top:10px; background:#181825;';
+        subBox.appendChild(buildOrbSummaryHeader(pOrb, pIdx, false, () => {
+          openOrbEditorModal(pOrb, true);
+        }, () => {
+          const blob = new Blob([JSON.stringify(pOrb, null, "\t")], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `${pOrb.pid || `${pOrb.loop || 1}_${pOrb.id || 'orb'}`}.json`; a.click();
+          URL.revokeObjectURL(url);
+        }, () => {
+          if (confirm(L('tab5.orb.confirm_del_prog'))) {
+            pOrbs.splice(pIdx, 1);
+            renderEditor();
+          }
+        }));
+        extCard.appendChild(subBox);
+      });
+    }
+  }
+  area.appendChild(extCard);
+
+  if (!saveData || !saveData.heroines || Object.keys(saveData.heroines).length === 0) return;
+  if (!Array.isArray(saveData.orbs)) saveData.orbs = [];
+  const orbs = saveData.orbs;
+
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.style.marginBottom = '16px';
+
+  const h3 = document.createElement('h3');
+  h3.innerHTML = `<span>${L('tab5.orb.map_title', { n: orbs.length })}</span>`;
+
+  const btnBar = document.createElement('div');
+  btnBar.style.cssText = 'display:flex; gap:8px;';
+
+  const importInput = document.createElement('input');
+  importInput.type = 'file';
+  importInput.accept = '.json';
+  importInput.style.display = 'none';
+  importInput.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        const listToAdd = Array.isArray(imported) ? imported : (Array.isArray(imported.orbs) ? imported.orbs : [imported]);
+        let addedCount = 0;
+        listToAdd.forEach(orbObj => {
+          if (orbObj && orbObj.heroine && Array.isArray(orbObj.steps)) {
+            if (!saveData.flags) saveData.flags = {};
+            saveData.flags.orb_seq = (saveData.flags.orb_seq || 10) + 1;
+            orbObj.id = `orb${saveData.flags.orb_seq}`;
+            orbs.push(orbObj);
+            addedCount++;
+          }
+        });
+        if (addedCount > 0) {
+          alert(L('tab5.orb.alert_import_ok', { n: addedCount }));
+          notifyDataChanged();
+        } else {
+          alert(L('tab5.orb.alert_import_fail'));
+        }
+      } catch (err) {
+        alert(L('tab5.orb.err_import_json', { err: err.message }));
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const importBtn = document.createElement('button');
+  importBtn.className = 'small-btn';
+  importBtn.textContent = L('tab5.orb.btn_import');
+  importBtn.onclick = () => importInput.click();
+
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'danger-btn';
+  clearBtn.textContent = L('tab5.orb.btn_clear_map');
+  clearBtn.onclick = () => {
+    if (orbs.length === 0) return;
+    if (confirm(L('tab5.orb.confirm_clear_map', { n: orbs.length }))) {
+      saveData.orbs = [];
+      notifyDataChanged();
+    }
+  };
+
+  btnBar.appendChild(importInput);
+  btnBar.appendChild(importBtn);
+  btnBar.appendChild(clearBtn);
+  h3.appendChild(btnBar);
+  topCard.appendChild(h3);
+  area.appendChild(topCard);
+
+  if (orbs.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'card';
+    empty.style.color = '#7f849c';
+    empty.textContent = L('tab5.orb.map_empty');
+    area.appendChild(empty);
+    return;
+  }
+
+  orbs.forEach((orb, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.marginBottom = '14px';
+
+    card.appendChild(buildOrbSummaryHeader(orb, idx, false, () => {
+      openOrbEditorModal(orb, false);
+    }, () => {
+      const blob = new Blob([JSON.stringify(orb, null, "\t")], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${orb.loop || 1}_${orb.id || 'orb'}_day${orb.day || 0}.json`; a.click();
+      URL.revokeObjectURL(url);
+    }, () => {
+      orbs.splice(idx, 1);
+      notifyDataChanged();
+    }));
+    area.appendChild(card);
+  });
+}
+
+function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingle, onDelete) {
+  const hName = getHeroineName(orb.heroine, true);
+  const mName = orb.man === 'pc'
+    ? `${orb.names?.pc || L('tab5.orb.you_default')}${orb.cast?.pc?.name ? ` (${orb.cast.pc.name})` : (saveData?.pc?.name ? ` (${saveData.pc.name})` : '')}`
+    : (orb.names?.[orb.man] || saveData?.men?.[orb.man]?.name || orb.man || L('tab5.orb.unknown_man'));
+  const stepCount = Array.isArray(orb.steps) ? orb.steps.length : 0;
+  const maxPleasure = getOrbMaxPleasureSum(orb);
+  const resultLine = extractOrbResultLine(orb);
+
+  const header = document.createElement('h3');
+  header.style.flexWrap = 'wrap';
+  header.style.gap = '8px';
+
+  const leftInfo = document.createElement('div');
+  leftInfo.style.cssText = 'display:flex; flex-direction:column; gap:4px; flex:1;';
+
+  const metaStr = L('tab5.orb.summary_meta', {
+    place: orb.place || orb.room || L('tab5.orb.unknown_place'),
+    orgasms: orb.orgasms ?? 0,
+    faints: orb.faints ?? 0,
+    pleasure: maxPleasure,
+    steps: stepCount
+  });
+
+  const topLine = document.createElement('div');
+  topLine.innerHTML = `
+    <span class="badge-day">Day ${orb.day ?? '?'} ${orb.from || ''}</span>
+    🎀 <strong>${hName}</strong> × 🧑 <strong>${mName}</strong>
+    <span style="font-size:0.8em; color:#a6adc8; margin-left:6px;">
+      ${metaStr}
+      ${orb.noncon ? L('tab5.orb.tag_noncon') : ''}
+      ${getOrbWatched(orb) ? L('tab5.orb.tag_watched') : ''}
+    </span>
+  `;
+  leftInfo.appendChild(topLine);
+
+  if (resultLine) {
+    const resTag = document.createElement('div');
+    resTag.style.cssText = 'font-size:0.82em; color:#f9e2af; font-weight:normal;';
+    resTag.textContent = `💬 ${resultLine}`;
+    leftInfo.appendChild(resTag);
+  }
+
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex; gap:6px; align-items:center;';
+
+  const editLinesBtn = document.createElement('button');
+  editLinesBtn.className = 'small-btn';
+  editLinesBtn.textContent = L('tab5.orb.btn_edit');
+  editLinesBtn.onclick = onToggleEdit;
+
+  const exportBtn = document.createElement('button');
+  exportBtn.className = 'small-btn secondary';
+  exportBtn.textContent = L('tab5.orb.btn_export_one');
+  exportBtn.onclick = onExportSingle;
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'danger-btn';
+  delBtn.textContent = L('tab3.btn_delete');
+  delBtn.onclick = onDelete;
+
+  actions.appendChild(editLinesBtn);
+  actions.appendChild(exportBtn);
+  actions.appendChild(delBtn);
+
+  header.appendChild(leftInfo);
+  header.appendChild(actions);
+  return header;
+}
+
+function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = isModal ? '' : 'margin-top:12px; border-top:1px solid #313244; padding-top:12px;';
+
+  const onChange = () => { if (!isExternal) notifyDataChanged(); };
+
+  const metaGrid = document.createElement('div');
+  metaGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;';
+
+  const makeBox = (lbl, val, type, onUpdate, width = '105px', paramKey = null) => {
+    const b = document.createElement('div');
+    b.className = 'mini-stat-box';
+    if (paramKey) b.title = L('common.param_prefix', { param: paramKey });
+    b.innerHTML = `<span style="font-size:0.78em; color:#a6adc8;">${lbl}</span>`;
+    if (type === 'boolean') {
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(val);
+      chk.onchange = (e) => { onUpdate(e.target.checked); onChange(); };
+      b.appendChild(chk);
+    } else {
+      const inp = document.createElement('input');
+      inp.type = type;
+      inp.value = val ?? (type === 'number' ? 0 : '');
+      inp.style.width = width;
+      inp.onchange = (e) => {
+        onUpdate(type === 'number' ? Number(e.target.value) : e.target.value);
+        onChange();
+      };
+      b.appendChild(inp);
+    }
+    return b;
+  };
+
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_day'), orb.day, "number", (v) => { orb.day = v; }, "105px", "day"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_place'), orb.place, "text", (v) => { orb.place = v; }, "125px", "place"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_orgasms'), orb.orgasms, "number", (v) => { orb.orgasms = v; }, "105px", "orgasms"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_faints'), orb.faints, "number", (v) => { orb.faints = v; }, "105px", "faints"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_pleasure'), getOrbMaxPleasureSum(orb), "number", (v) => setOrbMaxPleasureSum(orb, v), "105px", "pleasure_sum"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_surpass'), getOrbSurpassNote(orb), "text", (v) => setOrbSurpassNote(orb, v), "145px", "surpass_note"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_noncon'), orb.noncon, "boolean", (v) => { orb.noncon = v; }, "105px", "noncon"));
+  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_watched'), getOrbWatched(orb), "boolean", (v) => setOrbWatched(orb, v), "105px", "watched"));
+
+  if (orb.names && orb.heroine) {
+    metaGrid.appendChild(makeBox(L('tab5.orb.lbl_hero_name'), orb.names[orb.heroine], "text", (v) => { orb.names[orb.heroine] = v; }, "110px", `names.${orb.heroine}`));
+  }
+  if (orb.names && orb.man) {
+    const manTitleLbl = orb.man === 'pc' ? L('tab5.orb.lbl_pc_title_name') : L('tab5.orb.lbl_man_name');
+    metaGrid.appendChild(makeBox(manTitleLbl, orb.names[orb.man], "text", (v) => { orb.names[orb.man] = v; }, "110px", `names.${orb.man}`));
+  }
+  wrap.appendChild(metaGrid);
+
+  if (Array.isArray(orb.steps) && orb.steps.length > 0) {
+    const lastStep = orb.steps[orb.steps.length - 1];
+    if (Array.isArray(lastStep.lines)) {
+      let resIdx = -1;
+      for (let i = lastStep.lines.length - 1; i >= 0; i--) {
+        if (/[%％｜|]/.test(lastStep.lines[i])) { resIdx = i; break; }
+      }
+      if (resIdx !== -1) {
+        const resEditBox = document.createElement('div');
+        resEditBox.style.cssText = 'display:flex; gap:8px; align-items:center; background:#11111b; padding:8px 12px; border-radius:6px; border:1px solid #f9e2af55; margin-bottom:12px;';
+        resEditBox.innerHTML = `<span style="font-size:0.8em; color:#f9e2af; white-space:nowrap;">${L('tab5.orb.lbl_result_edit')}</span>`;
+        const resInp = document.createElement('input');
+        resInp.type = 'text';
+        resInp.value = lastStep.lines[resIdx];
+        resInp.style.cssText = 'flex:1; background:#181825; border:1px solid #45475a; color:#f9e2af; padding:5px 8px; border-radius:4px;';
+        resInp.onchange = (e) => { lastStep.lines[resIdx] = e.target.value; onChange(); };
+        resEditBox.appendChild(resInp);
+        wrap.appendChild(resEditBox);
+      }
+    }
+  }
+
+  const detectedPcName = orb.cast?.pc?.name || saveData?.pc?.name || "";
+  const detectedActorName = orb.man === 'pc' ? detectedPcName : (orb.cast?.men?.[orb.man]?.name || orb.names?.[orb.man] || "");
+
+  const nameReplaceBar = document.createElement('div');
+  nameReplaceBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#11111b; padding:8px 12px; border-radius:6px; border:1px solid #89b4fa55; margin-bottom:12px;';
+  nameReplaceBar.innerHTML = `<span style="font-size:0.8em; color:#89b4fa;">${L('tab5.orb.lbl_replace_name')}</span>`;
+
+  const oldNameInp = document.createElement('input');
+  oldNameInp.type = 'text'; oldNameInp.placeholder = L('tab5.orb.ph_old_name'); oldNameInp.value = detectedActorName; oldNameInp.style.width = '120px';
+  const arrowSpan = document.createElement('span'); arrowSpan.textContent = '➔'; arrowSpan.style.color = '#a6adc8';
+  const newNameInp = document.createElement('input');
+  newNameInp.type = 'text'; newNameInp.placeholder = L('tab5.orb.ph_new_name'); newNameInp.style.width = '130px';
+
+  const applyNameBtn = document.createElement('button');
+  applyNameBtn.className = 'small-btn';
+  applyNameBtn.textContent = L('tab5.orb.btn_replace');
+  applyNameBtn.onclick = () => {
+    const oldVal = oldNameInp.value.trim();
+    const newVal = newNameInp.value.trim();
+    if (!oldVal || !newVal) { alert(L('tab5.orb.alert_replace_empty')); return; }
+    const replacedLines = replaceTextInOrbLines(orb, oldVal, newVal);
+    if (orb.man === 'pc' && orb.cast?.pc && orb.cast.pc.name === oldVal) orb.cast.pc.name = newVal;
+    else if (orb.man !== 'pc') {
+      if (orb.cast?.men?.[orb.man]?.name === oldVal) orb.cast.men[orb.man].name = newVal;
+      if (orb.names?.[orb.man] === oldVal) orb.names[orb.man] = newVal;
+    }
+    oldNameInp.value = newVal; newNameInp.value = '';
+    alert(L('tab5.orb.alert_replace_ok', { n: replacedLines, oldVal, newVal }));
+    onChange();
+  };
+
+  nameReplaceBar.appendChild(oldNameInp);
+  nameReplaceBar.appendChild(arrowSpan);
+  nameReplaceBar.appendChild(newNameInp);
+  nameReplaceBar.appendChild(applyNameBtn);
+  wrap.appendChild(nameReplaceBar);
+
+  if (Array.isArray(orb.steps)) {
+    const list = document.createElement('div');
+    list.style.cssText = isModal
+      ? 'display:flex; flex-direction:column; gap:8px;'
+      : 'max-height:60vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;';
+
+    orb.steps.forEach((st, sIdx) => {
+      const sRow = document.createElement('div');
+      sRow.style.cssText = 'background:#181825; padding:8px 12px; border-radius:6px; border:1px solid #313244;';
+
+      const cuesText = Array.isArray(st.cues) && st.cues.length > 0
+        ? L('tab5.orb.step_cues', { cues: st.cues.map(c => c.kind + (c.arg ? `(${c.arg})` : '')).join(', ') }) : '';
+      const meterVal = st.diff?.meter !== undefined ? L('tab5.orb.step_meter', { val: st.diff.meter }) : '';
+
+      const sTitle = document.createElement('div');
+      sTitle.style.cssText = 'font-size:0.78em; color:#89b4fa; margin-bottom:6px;';
+      sTitle.textContent = `Step #${sIdx + 1} ${meterVal}${cuesText}`;
+      sRow.appendChild(sTitle);
+
+      if (Array.isArray(st.lines)) {
+        st.lines.forEach((lineStr, lIdx) => {
+          const ta = document.createElement('input');
+          ta.type = 'text';
+          ta.value = lineStr;
+          ta.style.cssText = 'width:100%; box-sizing:border-box; margin-bottom:4px; background:#11111b; border:1px solid #45475a; color:#cdd6f4; padding:5px 8px; border-radius:4px;';
+          ta.onchange = (e) => { st.lines[lIdx] = e.target.value; onChange(); };
+          sRow.appendChild(ta);
+        });
+      }
+      list.appendChild(sRow);
+    });
+    wrap.appendChild(list);
+  }
+
+  return wrap;
+}
+
+// ==========================================
+// 子分頁 2：📷 照片與偷拍相簿 (pc.photos / pc.spy_shots)
+// ==========================================
+function renderPhotosManager(area) {
+  if (!saveData?.pc) {
+    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    return;
+  }
+  if (!Array.isArray(saveData.pc.photos)) saveData.pc.photos = [];
+  if (!Array.isArray(saveData.pc.spy_shots)) saveData.pc.spy_shots = [];
+
+  const photos = saveData.pc.photos;
+  const spyShots = saveData.pc.spy_shots;
+
+  // 1) 主角拍攝照片 (pc.photos)
+  const pCard = document.createElement('div');
+  pCard.className = 'card compare-wrap';
+  pCard.style.marginBottom = '16px';
+
+  const pHead = document.createElement('h3');
+  pHead.innerHTML = `<span>${L('tab5.photo.title', { n: photos.length })}</span>`;
+
+  if (photos.length > 0) {
+    const clrBtn = document.createElement('button');
+    clrBtn.className = 'danger-btn';
+    clrBtn.textContent = L('tab5.photo.btn_clear');
+    clrBtn.onclick = () => {
+      if (confirm(L('tab5.photo.confirm_clear', { n: photos.length }))) {
+        saveData.pc.photos = [];
+        notifyDataChanged();
+      }
+    };
+    pHead.appendChild(clrBtn);
+  }
+  pCard.appendChild(pHead);
+
+  const pHint = document.createElement('div');
+  pHint.className = 'hint';
+  pHint.innerHTML = L('tab5.photo.hint');
+  pCard.appendChild(pHint);
+
+  if (photos.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.color = '#7f849c';
+    empty.textContent = L('tab5.photo.empty');
+    pCard.appendChild(empty);
+  } else {
+    const tbl = document.createElement('table');
+    tbl.className = 'rel-table';
+    tbl.innerHTML = `<thead><tr>
+      <th>${L('tab5.photo.th_time')}</th>
+      <th title="${L('common.param_prefix', { param: 'about' })}">${L('tab5.photo.th_about')}</th>
+      <th title="${L('common.param_prefix', { param: 'kind' })}">${L('tab5.photo.th_kind')}</th>
+      <th title="${L('common.param_prefix', { param: 'costume / face' })}">${L('tab5.photo.th_look')}</th>
+      <th title="${L('common.param_prefix', { param: 'room' })}">${L('tab5.photo.th_room')}</th>
+      <th title="${L('common.param_prefix', { param: 'preg' })}">${L('tab5.photo.th_preg')}</th>
+      <th title="${L('common.param_prefix', { param: 'spent' })}">${L('tab5.photo.th_spent')}</th>
+      <th>${L('tab5.photo.th_act')}</th>
+    </tr></thead>`;
+    const tbody = document.createElement('tbody');
+
+    photos.forEach((ph, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="badge-day">${L('tab3.day_slot', { day: ph.day ?? '?', slot: ph.slot ?? '?' })}</span></td>
+        <td><strong>${getShortActorLabel(ph.about)}</strong></td>
+        <td><code>${ph.kind || '-'}</code></td>
+        <td><code>${ph.costume || '-'}</code> / <code>${ph.face || '-'}</code></td>
+        <td>${ph.room || '-'}</td>
+        <td>${ph.preg ? L('tab5.photo.preg_yes') : L('common.no')}</td>
+      `;
+
+      const tdSpent = document.createElement('td');
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(ph.spent);
+      chk.onchange = (e) => { ph.spent = e.target.checked; notifyDataChanged(); };
+      tdSpent.appendChild(chk);
+      tr.appendChild(tdSpent);
+
+      const tdAct = document.createElement('td');
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger-btn';
+      delBtn.textContent = L('tab3.btn_delete');
+      delBtn.onclick = () => { photos.splice(idx, 1); notifyDataChanged(); };
+      tdAct.appendChild(delBtn);
+      tr.appendChild(tdAct);
+
+      tbody.appendChild(tr);
+    });
+
+    tbl.appendChild(tbody);
+    pCard.appendChild(tbl);
+  }
+  area.appendChild(pCard);
+
+  // 2) 偷拍相機紀錄 (pc.spy_shots)
+  const sCard = document.createElement('div');
+  sCard.className = 'card';
+  const sHead = document.createElement('h3');
+  sHead.innerHTML = `<span>${L('tab5.photo.spy_title', { n: spyShots.length })}</span>`;
+  if (spyShots.length > 0) {
+    const clrSpyBtn = document.createElement('button');
+    clrSpyBtn.className = 'danger-btn';
+    clrSpyBtn.textContent = L('tab5.photo.btn_clear_spy');
+    clrSpyBtn.onclick = () => {
+      if (confirm(L('tab5.photo.confirm_clear_spy', { n: spyShots.length }))) {
+        saveData.pc.spy_shots = [];
+        notifyDataChanged();
+      }
+    };
+    sHead.appendChild(clrSpyBtn);
+  }
+  sCard.appendChild(sHead);
+
+  if (spyShots.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.color = '#7f849c';
+    empty.textContent = L('tab5.photo.spy_empty');
+    sCard.appendChild(empty);
+  } else {
+    const list = document.createElement('div');
+    list.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
+    spyShots.forEach((shot, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.83em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
+      row.innerHTML = `<code>${JSON.stringify(shot)}</code>`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger-btn'; delBtn.textContent = L('tab3.btn_delete');
+      delBtn.onclick = () => { spyShots.splice(idx, 1); notifyDataChanged(); };
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+    sCard.appendChild(list);
+  }
+  area.appendChild(sCard);
+}
