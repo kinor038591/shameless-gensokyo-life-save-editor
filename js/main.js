@@ -17,9 +17,17 @@ if (langSelect) {
   langSelect.addEventListener('change', (e) => {
     const nextLang = e.target.value;
     if (nextLang === window.CURRENT_LANG_CODE) return;
-    if (saveData && !confirm(L('msg.confirm_lang_reload'))) {
-      langSelect.value = window.CURRENT_LANG_CODE || 'zh_tw';
-      return;
+    if (saveData) {
+      const nextDict = SUPPORTED_LANGS[nextLang]?.dict?.() || {};
+      const nextMsg = nextDict['msg.confirm_lang_reload'];
+      const curMsg = L('msg.confirm_lang_reload');
+      const promptMsg = (nextMsg && nextMsg !== curMsg)
+        ? `${nextMsg}\n\n${curMsg}`
+        : curMsg;
+      if (!confirm(promptMsg)) {
+        langSelect.value = window.CURRENT_LANG_CODE || 'zh_tw';
+        return;
+      }
     }
     try { localStorage.setItem(LANG_STORAGE_KEY, nextLang); } catch (_) {}
     location.reload();

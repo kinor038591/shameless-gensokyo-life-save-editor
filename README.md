@@ -2,6 +2,9 @@
 
 [繁體中文](#繁體中文) | [日本語](#日本語) | [English](#english)
 
+🌐 **線上版 / オンライン版 / Online Editor**
+👉 **<https://kinor038591.github.io/shameless-gensokyo-life-save-editor/>**
+
 > ⚠️ **IMPORTANT / 重要提醒 / 重要**
 >
 > - 本工具為非官方玩家自製編輯器，與原作者「**大アザラシ帝国**」無關。**請勿將修改後的存檔問題回報給原作者。**
@@ -31,7 +34,7 @@
 
 ### 📂 使用方式
 
-1. 下載本專案後直接以瀏覽器開啟 `index.html`（或透過 GitHub Pages 線上版開啟）。
+1. 直接點擊開啟 **[線上網頁版](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)**（免下載，同樣於瀏覽器本機運行），或下載本專案後以瀏覽器開啟 `index.html`。
 2. 點擊上方「載入存檔」，或直接將存檔 JSON 拖曳至視窗即可開始編輯。
 3. 遊戲預設存檔路徑（可直接貼至 Windows 檔案總管網址列）：
 
@@ -69,7 +72,7 @@
 
 ### 📂 使い方
 
-1. 本リポジトリをダウンロードし、`index.html` をブラウザで開きます（または GitHub Pages から開きます）。
+1. **[オンライン版](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)** をそのままブラウザで開きます（ダウンロード不要・ローカル動作）。または本リポジトリをダウンロードして `index.html` を開きます。
 2. 上部の「セーブ読込」ボタンをクリックするか、セーブ JSON をウィンドウへドラッグ＆ドロップします。
 3. デフォルトのセーブフォルダ（エクスプローラーのアドレスバーに貼り付け可能）：
 
@@ -107,7 +110,7 @@ A pure client-side local save editor for *Shameless Gensokyo Life* (`ふしだ�
 
 ### 📂 How to Use
 
-1. Download the repository and open `index.html` in your browser (or open via GitHub Pages).
+1. Open the **[Online Editor](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)** directly in your browser (no download required, runs 100% locally), or download this repository and open `index.html`.
 2. Click **Load Save** or drag & drop your save JSON directly onto the window.
 3. Default save folder (paste into File Explorer address bar):
 
