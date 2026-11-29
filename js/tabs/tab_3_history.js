@@ -2,7 +2,6 @@
 
 let auditHeroineKey = "reimu";
 let auditLogMode = "all"; // "all" | "aware"
-let evidenceCardCollapsed = true;
 let sexLedgerCollapsed = true;
 let timelineFilters = { char: "ALL", type: "ALL", sort: "day_asc" };
 let intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc" };
@@ -59,27 +58,39 @@ function renderSexDetailAuditor(area) {
   if (!h.self.sexlog.all) h.self.sexlog.all = {};
   if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
 
-  // 區塊 1：懷孕認知 (believes) 證據鏈校準
-  const isHeroinePregnant = (Number(h.self.pregnancy?.days) || 0) > 0 || Boolean(h.self.pregnancy?.by);
+  // 區塊 1：輕量危險期性行為紀錄 (self.danger_log) 檢視與單筆刪除
+  const dLogs = Array.isArray(h.self.danger_log) ? h.self.danger_log : [];
+  const dlogCard = document.createElement('div');
+  dlogCard.className = 'card';
+  dlogCard.style.cssText = 'margin-bottom:14px; padding:10px 14px;';
 
-  const pregCard = document.createElement('div');
-  pregCard.className = 'card';
-  pregCard.style.marginBottom = '14px';
-  pregCard.style.borderColor = isHeroinePregnant ? '#77DD77' : '#313244';
-
-  const pregHead = document.createElement('h3');
-  pregHead.innerHTML = `<span>${L('tab3.sex.ev_title', { name: getHeroineName(hKey, true) })}</span>`;
-  const evToggleBtn = document.createElement('button');
-  evToggleBtn.className = 'small-btn secondary';
-  evToggleBtn.textContent = evidenceCardCollapsed ? L('tab3.btn_expand') : L('tab3.btn_collapse');
-  evToggleBtn.onclick = () => { evidenceCardCollapsed = !evidenceCardCollapsed; renderEditor(); };
-  pregHead.appendChild(evToggleBtn);
-  pregCard.appendChild(pregHead);
-
-  if (!evidenceCardCollapsed) {
-    pregCard.appendChild(buildEvidenceCalibratorBody(hKey));
+  const dBox = document.createElement('div');
+  dBox.style.cssText = 'font-size:0.82em; display:flex; align-items:center; flex-wrap:wrap; gap:6px;';
+  dBox.innerHTML = `<strong style="color:#89dceb;">${L('modal.ev.dlog_header', { n: dLogs.length })}</strong>`;
+  if (dLogs.length === 0) {
+    dBox.innerHTML += `<span style="color:#7f849c;">${L('modal.ev.dlog_empty')}</span>`;
+  } else {
+    dLogs.forEach((dl, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'mini-tag';
+      chip.style.padding = '3px 7px';
+      chip.innerHTML = L('modal.ev.dlog_chip', {
+        day: dl.day,
+        actor: getActorDisplayName(dl.actor),
+        way: dl.way,
+        aware: dl.aware ? L('common.yes') : L('common.no')
+      });
+      const xBtn = document.createElement('span');
+      xBtn.textContent = '✕';
+      xBtn.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold; margin-left:4px;';
+      xBtn.title = L('modal.ev.dlog_del_tip');
+      xBtn.onclick = () => { dLogs.splice(idx, 1); notifyDataChanged(); };
+      chip.appendChild(xBtn);
+      dBox.appendChild(chip);
+    });
   }
-  area.appendChild(pregCard);
+  dlogCard.appendChild(dBox);
+  area.appendChild(dlogCard);
 
   // 區塊 2：親密經歷統計與單向／全清抹除控制
   const statCard = document.createElement('div');
@@ -129,7 +140,10 @@ function renderSexDetailAuditor(area) {
     </tr></thead>`;
 
     const tbody = document.createElement('tbody');
-    const actorKeys = ['pc', ...Object.keys(saveData.men || {})];
+    const sortedMen = Object.keys(saveData.men || {}).sort(
+      typeof compareManKeys === 'function' ? compareManKeys : undefined
+    );
+    const actorKeys = ['pc', ...sortedMen];
 
     actorKeys.forEach(aKey => {
       const side = h.sides?.[aKey];

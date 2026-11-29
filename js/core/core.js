@@ -353,11 +353,12 @@ function buildCard(title, rows, hintText = null) {
     hint.textContent = hintText;
     card.appendChild(hint);
   }
-  rows.forEach(([labelText, inputEl, tooltip = null, isBlock = false, paramKey = null]) => {
+  rows.forEach(([labelText, inputEl, tooltip = null, isBlock = false, paramKey = null, labelClass = null]) => {
     const row = document.createElement('div');
     row.className = isBlock ? 'field block-field' : 'field';
     const label = document.createElement('label');
     label.textContent = labelText;
+    if (labelClass) label.classList.add(labelClass);
 
     const tipParts = [];
     if (tooltip) tipParts.push(tooltip);

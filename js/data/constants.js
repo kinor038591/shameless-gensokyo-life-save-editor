@@ -142,7 +142,7 @@ function getHeroineName(hKey, shortOnly = false) {
 }
 
 const SIDE_FLAG_SPECS = _buildFlags("side", [
-  "is_public", "was_lover", "disdain", "foul", "cheat_open", "self_confessed", "last_dumped"
+  "is_public", "disdain", "foul", "cheat_open", "self_confessed", "last_dumped"
 ]);
 
 const HEROINE_SELF_FLAG_SPECS = _buildFlags("hself", [

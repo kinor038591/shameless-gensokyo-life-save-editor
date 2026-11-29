@@ -201,10 +201,10 @@ function renderHelpModalContent(body) {
       <div class="hint" style="margin-bottom:0;">${L('help.about.disclaimer')}</div>
     `;
     const lWrap = box.querySelector('#helpAboutLinks');
-    lWrap.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'small-btn green-btn'));
-    lWrap.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'small-btn purple-btn'));
-    lWrap.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'small-btn info-btn'));
-    lWrap.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'small-btn secondary'));
+    lWrap.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'green'));
+    lWrap.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple'));
+    lWrap.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'info'));
+    lWrap.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'secondary'));
     body.appendChild(box);
   }
 }

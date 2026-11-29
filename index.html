@@ -46,7 +46,8 @@
 
 <!-- 第一層：五大主功能區 -->
 <div class="main-nav" id="mainNav" style="display:none;">
-  <div class="nav-btn active" data-sec="dynamic" onclick="switchSection('dynamic')" data-i18n="nav.dynamic">💞 關係與動態狀態</div>
+  <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 狀態與關係總覽</div>
+  <div class="nav-btn" data-sec="dynamic" onclick="switchSection('dynamic')" data-i18n="nav.dynamic">👤 角色動態編輯</div>
   <div class="nav-btn" data-sec="compare" onclick="switchSection('compare')" data-i18n="nav.compare">🎛️ 角色人設與招募設計</div>
   <div class="nav-btn" data-sec="audit" onclick="switchSection('audit')" data-i18n="nav.audit">📜 經歷稽核、把柄與紀錄</div>
   <div class="nav-btn" data-sec="world" onclick="switchSection('world')" data-i18n="nav.world">🗺️ 地圖調度與系統規則</div>
@@ -63,6 +64,7 @@
 <script src="js/data/lang_en.js"></script>
 <script src="js/data/lang_loader.js"></script>
 <script src="js/data/constants.js"></script>
+<script src="js/data/recruit_presets.js"></script>
 <script src="js/data/map_data.js"></script>
 
 <!-- 2. 核心與輔助層 -->
@@ -71,18 +73,24 @@
 
 <!-- 3. 共用遊戲邏輯層 -->
 <script src="js/logic/game_logic.js"></script>
+<script src="js/logic/blueprint_manager.js"></script>
+<script src="js/logic/scenario_macros.js"></script>
 
 <!-- 4. 共用彈窗層 -->
 <script src="js/modals/modal_assets.js"></script>
 <script src="js/modals/modal_cycle.js"></script>
 <script src="js/modals/modal_dates.js"></script>
-<script src="js/modals/modal_evidence.js"></script>
 <script src="js/modals/modal_advanced.js"></script>
 <script src="js/modals/modal_help.js"></script>
 
 <!-- 5. 五大主分頁層 -->
+<script src="js/tabs/tab_0_overview.js"></script>
+<script src="js/tabs/tab_0_graph.js"></script>
+<script src="js/tabs/tab_0_charts.js"></script>
 <script src="js/tabs/tab_1_dynamic.js"></script>
+<script src="js/tabs/tab_1_macros.js"></script>
 <script src="js/tabs/tab_2_design.js"></script>
+<script src="js/tabs/tab_2_recruits.js"></script>
 <script src="js/tabs/tab_3_history.js"></script>
 <script src="js/tabs/tab_4_map.js"></script>
 <script src="js/tabs/tab_4_rules.js"></script>

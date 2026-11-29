@@ -1,0 +1,16 @@
+# 排除個人測試用遊戲存檔與記憶寶珠
+save_*.json
+progress.json
+*orb*.json
+orbs/
+
+# 排除開發過程中的私人規劃筆記（若想公開於 GitHub 可刪除對應行）
+TODO_ROADMAP*.md
+4c後續更新路線圖*.md
+direction_b_plan.md
+
+# 排除截圖與作業系統雜檔
+*.png
+*.jpg
+Thumbs.db
+.DS_Store

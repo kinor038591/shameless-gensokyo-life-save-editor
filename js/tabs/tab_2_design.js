@@ -1,5 +1,33 @@
 // === 第二主分頁：🎛️ 角色人設與招募設計（含角色頁專屬彈窗編輯器，v4 多語抽離版） ===
 
+function attachCompareScrollControls(area, wrap) {
+  const bar = document.createElement('div');
+  bar.className = 'compare-scroll-bar';
+
+  const leftBtn = document.createElement('button');
+  leftBtn.className = 'small-btn secondary';
+  leftBtn.textContent = '◀';
+  leftBtn.onclick = () => { wrap.scrollLeft -= 320; };
+
+  const rightBtn = document.createElement('button');
+  rightBtn.className = 'small-btn secondary';
+  rightBtn.textContent = '▶';
+  rightBtn.onclick = () => { wrap.scrollLeft += 320; };
+
+  bar.appendChild(leftBtn);
+  bar.appendChild(rightBtn);
+  area.insertBefore(bar, wrap);
+
+  const syncVisibility = () => {
+    const hasOverflow = wrap.scrollWidth > wrap.clientWidth + 2;
+    bar.style.display = hasOverflow ? 'flex' : 'none';
+  };
+  requestAnimationFrame(syncVisibility);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncVisibility).observe(wrap);
+  }
+}
+
 function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
   if (!Array.isArray(holderObj.talents)) holderObj.talents = [];
   const isOn = holderObj.talents.some(x => x.id === talentSpec.id);
@@ -125,7 +153,7 @@ function renderSingleManDesignModal(body, mKey) {
 // 全角色橫向對比總表（主分頁 2）
 // ==========================================
 function renderMenCompareMatrix(area) {
-  const manKeys = Object.keys(saveData.men || {});
+  const manKeys = getActiveManKeys();
   if (manKeys.length === 0) {
     area.innerHTML = `<div class="card">${L('tab2.men_matrix.empty')}</div>`;
     return;
@@ -145,8 +173,21 @@ function renderMenCompareMatrix(area) {
     const man = saveData.men[mKey];
     const th = document.createElement('th');
     const linkDiv = document.createElement('div');
-    linkDiv.style.marginBottom = '4px';
+    linkDiv.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:4px;';
     linkDiv.innerHTML = `<span class="char-link" title="${L('tab2.jump_char_tip')}" onclick="jumpToCharacter('man:${mKey}')">${mKey} ↗</span>`;
+    const bpBtn = document.createElement('button');
+    bpBtn.className = 'small-btn secondary';
+    bpBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
+    bpBtn.textContent = L('bp.btn_open_modal');
+    bpBtn.onclick = () => openBlueprintModal({
+      type: 'man',
+      title: L('bp.man_modal_title', { name: man.name || mKey }),
+      hint: L('bp.man_modal_hint', { name: man.name || mKey }),
+      targetObj: man,
+      targetKey: mKey,
+      isRecruit: false
+    });
+    linkDiv.appendChild(bpBtn);
     th.appendChild(linkDiv);
     th.appendChild(createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", mKey, "name"]));
     hRow.appendChild(th);
@@ -227,6 +268,7 @@ function renderMenCompareMatrix(area) {
   tbl.appendChild(tbody);
   wrap.appendChild(tbl);
   area.appendChild(wrap);
+  attachCompareScrollControls(area, wrap);
 }
 
 function renderHeroCompareMatrix(area) {
@@ -241,7 +283,22 @@ function renderHeroCompareMatrix(area) {
   hRow.innerHTML = `<th>${L('tab2.hero_matrix.th_item')}</th>`;
   hKeys.forEach(k => {
     const th = document.createElement('th');
-    th.innerHTML = `<span class="char-link" title="${L('tab2.jump_char_tip')}" onclick="jumpToCharacter('hero:${k}')">🎀 ${getHeroineName(k, true)} ↗</span>`;
+    const headWrap = document.createElement('div');
+    headWrap.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:8px;';
+    headWrap.innerHTML = `<span class="char-link" title="${L('tab2.jump_char_tip')}" onclick="jumpToCharacter('hero:${k}')">🎀 ${getHeroineName(k, true)} ↗</span>`;
+    const bpBtn = document.createElement('button');
+    bpBtn.className = 'small-btn secondary';
+    bpBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
+    bpBtn.textContent = L('bp.btn_open_modal');
+    bpBtn.onclick = () => openBlueprintModal({
+      type: 'hero',
+      title: L('bp.hero_modal_title', { name: getHeroineName(k) }),
+      hint: L('bp.hero_modal_hint', { name: getHeroineName(k, true) }),
+      targetObj: saveData.heroines[k],
+      heroKey: k
+    });
+    headWrap.appendChild(bpBtn);
+    th.appendChild(headWrap);
     hRow.appendChild(th);
   });
   thead.appendChild(hRow);
@@ -292,89 +349,5 @@ function renderHeroCompareMatrix(area) {
   tbl.appendChild(tbody);
   wrap.appendChild(tbl);
   area.appendChild(wrap);
-}
-
-function renderRecruitsEditor(area) {
-  if (!saveData.flags) saveData.flags = {};
-  if (!saveData.flags.recruits) saveData.flags.recruits = { day: saveData.day || 1, men: [] };
-  if (!Array.isArray(saveData.flags.recruits.men)) saveData.flags.recruits.men = [];
-  const recList = saveData.flags.recruits.men;
-
-  const topCard = document.createElement('div');
-  topCard.className = 'card';
-  topCard.style.marginBottom = '16px';
-  topCard.innerHTML = `<h3>${L('tab2.recruits.title', { n: recList.length })}</h3>
-    <div class="hint">${L('tab2.recruits.hint')}</div>`;
-
-  const addBtn = document.createElement('button');
-  addBtn.textContent = L('tab2.recruits.btn_add');
-  addBtn.onclick = () => {
-    recList.push({
-      axes: { eagerness: "normal", levity: "light", pushiness: "yields", roughness: "gentle" },
-      backs_off: false, blackmail: false, buys_sex: false, cum_speed: "normal", elope: false,
-      grow_charm: true, grow_skill: true, grow_stealth: false, grow_vitality: true,
-      leads: false, lend_demand: false, name: pickRandomRecruitName(recList), night_raid: false, ntr_hobby: false,
-      pattern: "naive", ply_drink: false, potent: false, power: "strong", size: "large",
-      wants_led: false, womanizer: false
-    });
-    notifyDataChanged();
-  };
-  topCard.appendChild(addBtn);
-  area.appendChild(topCard);
-
-  const grid = document.createElement('div');
-  grid.className = 'grid';
-
-  recList.forEach((cand, idx) => {
-    if (!cand.axes) cand.axes = { eagerness: "normal", levity: "light", pushiness: "yields", roughness: "gentle" };
-    const delBtn = document.createElement('button');
-    delBtn.className = 'danger-btn'; delBtn.textContent = L('tab2.recruits.btn_remove');
-    delBtn.onclick = () => { recList.splice(idx, 1); notifyDataChanged(); };
-
-    const baseP = ["flags", "recruits", "men", String(idx)];
-    const recruitTalentSpecs = VERIFIED_MEN_TALENTS.map(t => ({
-      prop: t.id, label: t.label, tooltip: `${t.label}：${t.desc}`
-    }));
-
-    const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name }), [
-      [L('stat.name'), createInput(cand, "name", "text", null, null, false, [...baseP, "name"]), null, false, "name"],
-      [L('tab2.man.pattern'), createPillGroup(cand, "pattern", "pattern", null, [...baseP, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
-      [L('tab2.man.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('tab2.man.power_tip_short'), true, "power"],
-      [L('tab2.man.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('tab2.man.size_tip'), true, "size"],
-      [L('tab2.man.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
-      [L('tab2.man.eagerness'), createPillGroup(cand.axes, "eagerness", "eagerness", null, [...baseP, "axes", "eagerness"]), L('tab2.man.eagerness_tip'), true, "axes.eagerness"],
-      [L('tab2.man.pushiness'), createPillGroup(cand.axes, "pushiness", "pushiness", null, [...baseP, "axes", "pushiness"]), L('tab2.man.pushiness_tip'), true, "axes.pushiness"],
-      [L('tab2.man.roughness'), createPillGroup(cand.axes, "roughness", "roughness", null, [...baseP, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"],
-      [L('tab2.man.levity'), createPillGroup(cand.axes, "levity", "levity", null, [...baseP, "axes", "levity"]), L('tab2.man.levity_tip'), true, "axes.levity"],
-      [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP), null, true, "talents"]
-    ]);
-    card.querySelector('h3').appendChild(delBtn);
-    grid.appendChild(card);
-  });
-  area.appendChild(grid);
-}
-
-function pickRandomRecruitName(currentRecruits = []) {
-  const poolStr = L('tab2.recruits.name_pool');
-  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
-    ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
-    : [];
-  const fallbackBase = L('tab2.recruits.default_name');
-
-  const used = new Set([
-    saveData?.pc?.name,
-    ...Object.values(saveData?.men || {}).map(m => m?.name),
-    ...(Array.isArray(currentRecruits) ? currentRecruits : []).map(r => r?.name)
-  ].filter(Boolean));
-
-  const available = pool.filter(n => !used.has(n));
-  if (available.length > 0) {
-    return available[Math.floor(Math.random() * available.length)];
-  }
-
-  // 若 30 個名稱全部用完，從池中挑一個並自動補編號確保絕不重複
-  const base = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallbackBase;
-  let idx = 2;
-  while (used.has(`${base} ${idx}`)) idx++;
-  return `${base} ${idx}`;
+  attachCompareScrollControls(area, wrap);
 }

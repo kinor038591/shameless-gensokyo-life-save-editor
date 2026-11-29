@@ -20,6 +20,7 @@ const LANG_EN = {
   "btn.assets": "🎒 Items & Mansion",
   "btn.map": "🗺️ Map",
   "btn.dates": "📅 Dates ({n})",
+  "btn.intel": "🕵️ Intel ({n})",
   "btn.advanced": "🧪 Advanced",
   "btn.hero_design": "🎛️ Personality",
   "btn.man_design": "🎛️ Traits",
@@ -36,7 +37,8 @@ const LANG_EN = {
   "app.meta_empty": "No file loaded (click to load or drag & drop JSON onto this window)",
 
   // Main Navigation (index.html)
-  "nav.dynamic": "💞 Relations & Status",
+  "nav.overview": "📊 Status & Relations",
+  "nav.dynamic": "👤 Character Editor",
   "nav.compare": "🎛️ Character & Recruits",
   "nav.audit": "📜 History, Intel & Logs",
   "nav.world": "🗺️ Map & System Rules",
@@ -46,10 +48,15 @@ const LANG_EN = {
   // Sub Navigation (main.js)
   "sub.rel_matrix": "💞 Relation Matrix",
   "sub.same_sex_matrix": "👭 Same-Sex & Hostility",
+  "sub.status_board": "📋 Live Status Board",
+  "sub.same_sex_overview": "👭 Same-Sex & Hostility",
+  "sub.rel_graph": "🕸️ Relation Graph",
+  "sub.stats_charts": "🏆 Rivalry & Trends",
   "sub.men_matrix": "🧑 Residents Trait Table",
   "sub.hero_matrix": "🎀 Heroines Personality Table",
   "sub.recruits": "📋 Job Broker Recruits",
-  "sub.sex_detail": "📊 Intimacy & Pregnancy Evidence",
+  "sub.macros": "🧪 Scenarios [Exp]",
+  "sub.sex_detail": "📊 Intimacy Details",
   "sub.intel_lib": "🕵️ Intel & Rumors",
   "sub.drug_log": "💊 Drug & Incense Log ({n})",
   "sub.timeline": "📜 Relationship Timeline",
@@ -58,6 +65,7 @@ const LANG_EN = {
   "sub.sys_rules": "⚙️ System Rules, Cycle & Debt",
   "sub.orbs_mgr": "🔮 Memory Orbs ({n})",
   "sub.photos_mgr": "📷 Photos & Spy Shots ({n})",
+  "sub.gone_men": "🚪 Departed Men ({n})",
 
   // System Messages (main.js)
   "msg.json_parse_err": "Failed to parse JSON. Please check the file format:\n{err}",
@@ -82,10 +90,11 @@ const LANG_EN = {
   "help.welcome.feat_title": "✨ Core Features",
   "help.welcome.feat_list_html": `
     <ul style="margin:0; padding-left:18px;">
-      <li><strong>💞 Relations & Status</strong>: Relation & hostility matrices, affection/mood, items & mansion upgrades, date plans, and advanced parameters.</li>
-      <li><strong>🎛️ Character & Recruits</strong>: Heroine personality dimensions, male resident 4-axis traits, and Job Broker recruit designer.</li>
-      <li><strong>📜 History & Logs</strong>: Intimacy snapshots, pregnancy evidence chain sync, intel/rumors library, drug log, and dialogue index.</li>
-      <li><strong>🗺️ Map & System Rules</strong>: Visual 7-zone Gensokyo map & room assignment, danger-day calibration, debt, and residual flag cleanup.</li>
+      <li><strong>📊 Status & Relations</strong>: Read-only dashboard with Live Status Board, SVG Relation Graph, Relation & Same-Sex Heatmaps, and Rivalry & Multi-Save Trend Charts.</li>
+      <li><strong>👤 Character Editor</strong>: Individual editors for PC, Heroines & Active Residents (items, upgrades, dates, intel, advanced params) plus <strong>🧪 Scenarios [Exp]</strong> on the right.</li>
+      <li><strong>🎛️ Character & Recruits</strong>: Personality & trait comparison tables, Character Blueprints with JSON backup, and Job Broker 8-archetype randomizer & rosters.</li>
+      <li><strong>📜 History, Intel & Logs</strong>: Intimacy snapshots & danger-day log, intel/rumors library, drug log, timeline, and seen dialogue index.</li>
+      <li><strong>🗺️ Map & System Rules</strong>: Visual 7-zone Gensokyo map & room/lodging (<code>lodge_with</code>) manager, danger-day calibration, debt, and cleanup.</li>
       <li><strong>🔮 Orbs & Photos</strong>: 3-tier Memory Orb editor (with batch dialogue name replace), camera photos, and spy shots.</li>
     </ul>
   `,
@@ -110,41 +119,61 @@ const LANG_EN = {
 
   "help.guide.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">💡 Useful Tips</h3>
+      <h3 style="margin-bottom:6px;">💡 Useful Tips & Navigation</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li><strong>Inspect Raw Params</strong>: Hover over any field label, talent, or gift to see its JSON key or favorite heroines.</li>
-        <li><strong>Revert Changes</strong>: Modified fields display a <code>↺</code> button to revert individually, or use "Revert All" in the toolbar.</li>
-        <li><strong>Quick Jump</strong>: Click any character name in the relation matrix or comparison tables to jump straight to their individual editor.</li>
+        <li><strong>Inspect Raw Params</strong>: Hover over any field label, talent, or gift to inspect its JSON key or favorite heroines.</li>
+        <li><strong>Revert Changes</strong>: Modified fields display a <code>↺</code> button for per-field revert, or use "Revert All" in the toolbar.</li>
+        <li><strong>Quick Jump & Focus</strong>: Click any character name in overview tables to jump to their editor. In the SVG Relation Graph, <strong>click a node to focus</strong> (<code>Esc</code> to clear) and <strong>double-click to edit</strong>.</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🩸 Danger-Day Calibration (Read-Only Anchor)</h3>
-      <p style="margin:0;">Because cycle offsets depend on the save's start anchor, open "Calibrate Danger Day", match any non-pregnant heroine's remaining days shown in-game, and click "📍 Lock Anchor". The anchor is cached per filename in your browser without modifying the save, allowing direct dropdown edits afterward.</p>
+      <h3 style="margin-bottom:6px;">🧪 Scenarios [Exp] & Pregnancy Sync</h3>
+      <p style="margin:0;">Located on the far right of the "👤 Character Editor" sub-bar, 6 scenario macros (Establish Lovers, Pregnancy, NTR Fall, Accepted Harem, Pure Reset, Mansion Peace Reset) provide live 2-column diff previews and single-step undo (<code>↺ Undo Last Macro</code>). For manual pregnancy edits, open a heroine's "🧪 Advanced" modal to edit <code>by / believes / raised_by</code> and click <code>🔗 Sync</code>; individual <code>danger_log</code> entries can be deleted at the top of "📊 Intimacy Details".</p>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧪 Pregnancy Evidence Chain (believes)</h3>
-      <p style="margin:0;">Editing <code>believes</code> alone may cause the game to reset it to <code>unknown</code> on the next day. Use the Evidence Chain tool to automatically sync <code>danger_log</code> and <code>sexlog.aware</code>.</p>
+      <h3 style="margin-bottom:6px;">📋 Character Blueprints & Recruits</h3>
+      <p style="margin:0;">Click "📋 Blueprint" in comparison tables or design modals to save/apply pure character builds with diff previews and full JSON backup export/import. The Job Broker supports 8 weighted archetypes, localized name pools, duplicate checks, and saved rosters.</p>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🔮 3-Tier Memory Orb Storage</h3>
-      <p style="margin:0;">Uncollected map orbs live in <code>save_*.json</code>; collected orbs live in <code>progress.json</code> (max 10); saved long-term orbs live in <code>orbs/1_orb*.json</code> (max 50). All three can be dragged directly into this window.</p>
+      <h3 style="margin-bottom:6px;">📈 Multi-Save Trend Charts</h3>
+      <p style="margin:0;">At the bottom of "📊 Status & Relations ➔ 🏆 Rivalry & Trends", select or drag multiple <code>save_*.json</code> files from different days onto the chart card to plot affection, dev, lust, or hostility trends over time without overwriting your active save.</p>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🩸 Danger-Day Anchor & 🔮 3-Tier Memory Orbs</h3>
+      <p style="margin:0;">Lock a read-only Danger-Day anchor per filename by matching any non-pregnant heroine's remaining days in-game, then adjust her cycle directly via dropdown. Memory Orbs across <code>save_*.json</code>, <code>progress.json</code> (max 10), and <code>orbs/1_orb*.json</code> (max 50) can all be dragged directly into this window.</p>
     </div>
   `,
 
   "help.changelog.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4 (Current)</h3>
+      <h3 style="margin-bottom:6px;">🚀 v4.3 — SVG Relation Graph & Rivalry Trends (Current)</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>Full 5-layer modular refactor (<code>data / core / logic / modals / tabs</code>).</li>
-        <li>100% centralized localization architecture (Traditional Chinese / Japanese / English).</li>
-        <li>Added condom inventory, gift favorite tooltips, date plans modal, advanced params modal, drug log, and photo album.</li>
-        <li>Added Welcome Screen and 3-tab Guide / Changelog / Creator Links modal.</li>
+        <li>Added <strong>🕸️ SVG Relationship Graph</strong>: dynamic geometric layouts (Two Rows / Circle / Heroine & Men Polygons), 5 toggleable layers, wave/dashed-zigzag/arrow edge syntax, dynamic top legend, and click-to-focus mode.</li>
+        <li>Added <strong>🏆 Rivalry & Trends</strong>: pregnancy & bloodline risk board, heroine rivalry arena (<code>surpass_count / 5</code> progress), male arena, single-save milestone swimlanes, and drag-and-drop multi-save trend line charts.</li>
+        <li>Set "📋 Live Status Board" as the default landing view on load; added localized breakup reasons (<code>ex_reason</code>) and partial highlights on sensitivity & debt summary buttons.</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📦 v3 & Earlier</h3>
+      <h3 style="margin-bottom:6px;">✨ v4.2 — 6-Tab Restructure & Scenario Macros</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>Introduced 7-zone visual Gensokyo map & housing manager, per-file danger-day calibration, pregnancy evidence sync, and external orb editor.</li>
+        <li>Split into <strong>6 main tabs</strong>, separating the read-only "📊 Status & Relations" dashboard (perspective-switching heatmaps, heroine colors, 5-tier intimacy labels & batch edit modal) from "👤 Character Editor".</li>
+        <li>Added <strong>🧪 Scenarios [Exp]</strong> (6 linked macros with 2-column diff preview & single-step undo) and converged pregnancy controls (retired legacy <code>modal_evidence.js</code>).</li>
+        <li>Added <code>lodge_with</code> lodging display & removal on maps/residents manager; expanded heroine Advanced modal to 3 columns (<code>body_lean</code>, <code>talent_counts</code>, marks, reports & direct father edits).</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🎛️ v4.1 — Recruit Archetypes, Blueprints & UI Polish</h3>
+      <ul style="margin:0; padding-left:18px;">
+        <li>Added <strong>Job Broker 8-archetype weighted randomizer</strong>, localized name pools, saved rosters, and duplicate name warnings.</li>
+        <li>Added <strong>Character Blueprints</strong> (exclusive/universal heroine scopes, dynamic multilingual starters, 2-column diff preview & full JSON backup).</li>
+        <li>Filtered departed men (<code>gone: true</code>) into a dedicated modal; unified 6-row mutual relation cards, intel modals, and dynamic-width foldable controls.</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🧱 v4.0 & v3 Earlier</h3>
+      <ul style="margin:0; padding-left:18px;">
+        <li>v4.0: Full 5-layer modular refactor (<code>data / core / logic / modals / tabs</code>), Traditional Chinese / Japanese / English localization, Welcome Screen, and Help modal.</li>
+        <li>v3 & earlier: 7-zone visual Gensokyo map & housing manager, per-file danger-day calibration, and external Memory Orb editor.</li>
       </ul>
     </div>
   `,
@@ -195,6 +224,20 @@ const LANG_EN = {
   "modal.dates.th_act": "Action",
   "modal.dates.btn_cancel": "🗑️ Cancel",
 
+  // Intel modal (openKnowledgeModal)
+  "modal.intel.title": "🕵️ [{name}] Known Intel (knowledge)",
+  "modal.intel.summary": "💡 Currently holds <strong>{n}</strong> intel record(s) (witnessed, heard, or told). Remove entries individually or clear all.",
+  "modal.intel.btn_clear": "🗑️ Clear All",
+  "modal.intel.confirm_clear": "Clear all {n} intel records held by [{name}]?",
+  "modal.intel.empty": "No intel records currently held.",
+  "modal.intel.th_day": "Day",
+  "modal.intel.th_actor": "Actor",
+  "modal.intel.th_about": "Target",
+  "modal.intel.th_kind": "Event Kind",
+  "modal.intel.th_source": "Source",
+  "modal.intel.th_room": "Location",
+  "modal.intel.th_act": "Action",
+
   // modal_evidence.js
   "modal.ev.title": "🧪 [Experimental] [{name}] Pregnancy Belief (believes) & Evidence Sync",
   "modal.ev.inferred_html": "<br>📅 <strong>Estimated Conception</strong>: Currently Day {curDay}, pregnant {pregDays} day(s) → conceived around <strong>Day {conceivedDay}</strong>.",
@@ -243,6 +286,8 @@ const LANG_EN = {
   "modal.adv.hero_fav_known_tip": "Favorite gifts learned through conversation",
   "modal.adv.hero_clothing": "Clothing",
   "modal.adv.hero_drunk_asleep": "Passed Out Drunk",
+  "modal.adv.hero_solo_checked": "Solo Checked",
+  "modal.adv.hero_solo_checked_tip": "solo_checked: Turns true after actions; likely tracks whether solo check already ran this slot",
   "modal.adv.hero_met_today": "Met Today",
   "modal.adv.hero_company_today": "Had Company Today",
   "modal.adv.hero_resident_since": "Resident Since Day",
@@ -262,6 +307,39 @@ const LANG_EN = {
   "modal.adv.side_coercions": "Remembered Coercions",
   "modal.adv.side_clear_tip": "Setting to 0 helps clear negative memories",
 
+  "modal.adv.hero_lodge_with": "Lodging With (Man)",
+  "modal.adv.hero_lodge_with_tip": "Male resident ID she moved in with (tracked separately from own_rooms)",
+  "modal.adv.hero_body_lean": "Body Leaning Toward",
+  "modal.adv.hero_body_lean_tip": "Partner her body leans/falls for (linked to NTR / route endings)",
+  "modal.adv.hero_card_counts": "📊 Talent Counters, Marks & Reports",
+  "modal.adv.tc_orgasms": "Total Orgasms",
+  "modal.adv.tc_creampies": "Total Creampies",
+  "modal.adv.tc_creampies_tip": "Verified: reaching 5 unlocks the 'Creampie lover' acquired talent",
+  "modal.adv.tc_cheats": "Total Cheats",
+  "modal.adv.tc_paid_sex": "Paid Sex Count",
+  "modal.adv.tc_reports_man": "Reports to Partner",
+  "modal.adv.tc_tip": "Cumulative counter used to unlock acquired talents",
+  "modal.adv.hero_mark": "Kiss / Aftermath Mark",
+  "modal.adv.hero_mark_tip": "Partner and day of lingering mark; clearing also resets mark_seen",
+  "modal.adv.btn_clear_mark": "🧹 Clear Mark",
+  "modal.adv.hero_mark_seen": "Mark Seen",
+  "modal.adv.hero_report_due": "Pending Report Event",
+  "modal.adv.hero_report_due_tip": "Scheduled event where she reports last night's intimacy",
+  "modal.adv.btn_cancel_report": "✕ Cancel",
+  "modal.adv.side_was_lover": "Was Lover Flag",
+  "modal.adv.side_was_lover_tip": "Verified: not auto-set by male NPC dating/breakups (likely PC-only or event-specific)",
+  "modal.adv.side_surpass_count": "Surpass Best Count",
+  "modal.adv.side_surpass_tip": "Times intimacy beat her lover's best record (shown as 1/5 in log; likely triggers fall at 5)",
+  "modal.adv.side_faint_count": "Total Faints",
+  "modal.adv.side_waver_to": "Wavering Toward",
+  "modal.adv.side_waver_to_tip": "Target she is drifting toward while relation is 'wavering'",
+  "modal.adv.side_how": "How Became Lovers",
+  "modal.adv.side_how_tip": "Common values: straight (confession), stole (NTR)",
+  "modal.adv.side_ex_reason": "Breakup Reason",
+  "modal.adv.side_ex_reason_tip": "Common values: cheated, dumped; clear to wipe breakup reason",
+  "modal.adv.side_accepted": "Accepted Other Heroines",
+  "modal.adv.side_accepted_tip": "Other heroines she tolerates her partner dating (syncs accept_how: smooth)",
+
   "modal.adv.man_banner": "Includes command remaining days (hands-off / steer), numbed/hypno flags, and action counters.",
   "modal.adv.man_card_cmd": "🎯 Commands & Action Counters",
   "modal.adv.man_hands_off_id": "Hands-Off Target",
@@ -275,6 +353,8 @@ const LANG_EN = {
   "modal.adv.man_numbed_day": "Numbed Day",
   "modal.adv.man_numbed_day_tip": "-1 means none",
   "modal.adv.man_gone": "Left Mansion",
+
+  "modal.adv.man_gone_ro_tip": "Read-only: Controlled by in-game departure logic to preserve the 5-resident cap and room integrity",
 
   // tab_1_dynamic.js
   "tab1.rel_matrix.title": "💞 Relation Matrix (click a character name to edit)",
@@ -319,7 +399,7 @@ const LANG_EN = {
   "tab1.hero.design_modal_title": "🎛️ [{name}] Innate Personality & Talents",
   "tab1.hero.ro_empty": "None / Unset",
   "tab1.hero.ro_unknown": "❓ unknown",
-  "tab1.hero.ro_tip": "Read-only: use the Evidence Chain button below to sync",
+  "tab1.hero.ro_tip": "Read-only: edit directly in '🧪 Advanced' or use '🧪 Scenarios' on the right for auto-synced pregnancy setup",
   "tab1.hero.detected_talent": "{id} [Detected]",
   "tab1.hero.money_daily": "Money (Daily +{inc})",
   "tab1.hero.finance_btn_owed": "Money {money} / Borrowed {owed} ▸",
@@ -342,7 +422,9 @@ const LANG_EN = {
   "tab1.hero.preg_raised_by": "Raised By",
   "tab1.hero.btn_open_ev": "🧪 Open [{name}] Pregnancy Evidence Sync",
   "tab1.hero.self_flags_toggle": "Toggle Live Flags",
-  "tab1.hero.parts_btn": "Mouth {m} / Breasts {b} / Pussy {p} ▸",
+  "tab1.hero.parts_btn": "Mouth{ms} {m} / Breasts{bs} {b} / Pussy{ps} {p}",
+  "tab1.hero.parts_tip": "Click to expand/collapse part dev levels & sensitivity talents (★ = sensitive)",
+  "tab1.hero.parts_sens_lbl": "Sensitivity Talents",
   "tab1.hero.parts_lbl": "Part Dev Lv",
   "tab1.hero.parts_mouth": "Mouth Dev Lv",
   "tab1.hero.parts_breast": "Breasts Dev Lv",
@@ -359,7 +441,8 @@ const LANG_EN = {
   "tab1.hero.tip_heartbroken": "Remaining days of heartbreak after a breakup",
   "tab1.hero.lbl_self_flags": "Live Status Flags",
   "tab1.hero.tip_self_flags": "Click to expand/collapse live status flags",
-  "tab1.hero.lbl_acq_talents": "Acquired / Sensitivity Talents",
+  "tab1.hero.lbl_acq_talents": "Acquired Talents",
+  "tab1.hero.tip_acq_talents": "Click to expand/collapse event-acquired talents",
   "tab1.hero.rel_card_title": "💞 Relation with {actor}",
   "tab1.hero.tip_hate": "In hate state: >-40 is Wary, ≤-40 is Dislike",
   "tab1.hero.tip_avoid": "Shows 'Avoiding/Afraid' when ≥ current day",
@@ -373,8 +456,10 @@ const LANG_EN = {
   "tab1.man.lbl_fav": "Favorite Heroine",
   "tab1.man.lbl_target": "Current Target",
   "tab1.man.tip_owed": "Accumulated unpaid rent when lacking funds",
+  "tab1.man.finance_tip": "Click to expand/collapse money and borrowed debt",
   "tab1.man.tip_drunk": "More likely to leak secret relations when drunk around others",
-  "tab1.man.lbl_flags": "Status Flags (multi-select)",
+  "tab1.man.lbl_flags": "Status Flags",
+  "tab1.man.flags_tip": "Click to expand/collapse resident status flags",
   "tab1.man.stats4_btn": "Charm {c} / Tech {s} / Stam {v} / Stealth {st} ▸",
   "tab1.man.stats4_lbl": "4 Core Stats",
   "tab1.man.held_on": "⚠️ Blackmailed ({about})",
@@ -388,6 +473,13 @@ const LANG_EN = {
   "tab1.man.lbl_steer": "Force Steer Target",
   "tab1.man.lbl_hands_off": "Force Hands-Off Target",
   "tab1.man.rel_card_title": "💞 Mutual Relation with 🎀 {name}",
+  "tab1.man.her_attitude_btn": "Aff {aff} / Mood {mood} ▸",
+  "tab1.man.her_attitude_tip": "Click to expand/collapse her affection & mood toward him",
+
+  "tab1.gone_modal.title": "🚪 Departed Male Residents ({n})",
+  "tab1.gone_modal.hint": "💡 These men have left Gensokyo (gone: true). History is preserved here but hidden from active matrices, design tables, and maps.",
+  "tab1.hero.btn_gone_rels": "🚪 Departed ({n})",
+  "tab1.hero.gone_rels_title": "🚪 [{name}]'s History with Departed Men ({n})",
 
   // tab_2_design.js
   "tab2.talent.on": "✓ Owned",
@@ -426,6 +518,91 @@ const LANG_EN = {
   "tab2.recruits.card_title": "Candidate #{idx}: {name}",
   "tab2.recruits.lbl_talents": "Talents (multi-select, hover for info)",
   "tab2.recruits.name_pool": "Haru,Mako,Ren,Sora,Riku,Yuu,Kai,Souta,Haruto,Kanata,Shouta,Daisuke,Kenta,Takumi,Ryousuke,Kento,Yuuto,Itsuki,Tsubasa,Hayato,Ritsu,Eita,Minato,Asahi,Nagi,Saku,Rei,Tsukasa,Aoi,Kaede",
+  "tab2.recruits.mode_tip": "Choose the weighted archetype rule used when adding or rerolling candidates",
+  "tab2.recruits.mode_random_arch": "🎲 Random Archetype (8 Balanced)",
+  "tab2.recruits.mode_chaos": "🌀 Full Random (Chaos)",
+  "tab2.recruits.arch.naive": "🌱 Earnest & Devoted",
+  "tab2.recruits.arch.chara": "🥂 Flirty Playboy",
+  "tab2.recruits.arch.pushy": "🔥 Pushy & Dominant",
+  "tab2.recruits.arch.femboy": "🎀 Gentle Femboy",
+  "tab2.recruits.arch.futanari": "⚡ Assertive Futanari",
+  "tab2.recruits.arch.ntr_specialist": "😈 NTR / Cuckold Enthusiast",
+  "tab2.recruits.arch.grower": "📈 High-Growth Potential",
+  "tab2.recruits.arch.sugar_daddy": "💰 Gentle Sugar Daddy",
+  "tab2.recruits.allow_high_risk": "Allow High-Risk Talents (Night Raid/Drink/Blackmail)",
+  "tab2.recruits.allow_high_risk_tip": "Includes night_raid, ply_drink, and blackmail in random pools. These may sharply drop affection and cause irreversible Dislike (≤-40)",
+  "tab2.recruits.btn_reroll": "🎲 Reroll",
+  "tab2.recruits.btn_reroll_tip": "Keep current name and reroll stats & talents using the selected mode above",
+  "tab2.recruits.btn_reroll_name_tip": "Keep all stats & talents and pick a new name (cycles without repeats)",
+  "tab2.recruits.tag_customized": "✏️ Custom",
+  "tab2.recruits.dup_badge": "⚠️ Duplicate",
+  "tab2.recruits.dup_tip": "Name collision: {who}",
+  "tab2.recruits.dup_pc": "Protagonist",
+  "tab2.recruits.dup_man": "Resident \"{name}\"",
+  "tab2.recruits.dup_cand": "Candidate #{idx}",
+  "tab2.recruits.roster_name_ph": "Enter roster name...",
+  "tab2.recruits.roster_default_name": "Roster #{idx} ({n})",
+  "tab2.recruits.roster_save": "💾 Save Roster",
+  "tab2.recruits.roster_empty_save": "No candidates to save!",
+  "tab2.recruits.roster_overwrite_confirm": "A roster named \"{name}\" already exists. Overwrite it?",
+  "tab2.recruits.roster_select_empty": "(No saved rosters)",
+  "tab2.recruits.roster_opt_fmt": "📦 {name} ({n})",
+  "tab2.recruits.roster_load": "📂 Load (Replace)",
+  "tab2.recruits.roster_append": "➕ Append",
+  "tab2.recruits.roster_del": "🗑️ Delete",
+  "tab2.recruits.roster_del_confirm": "Delete saved roster \"{name}\"?",
+  "tab2.recruits.roster_dup_confirm": "Detected {n} duplicate name(s): {names}.\nAuto-rename colliding candidates?\n(Click Cancel to keep original names with a warning badge)",
+
+  // blueprint_manager.js (Character Blueprints & Backup)
+  "bp.starter.tech_master": "🔧 High Skill / Low Stamina (Technician)",
+  "bp.starter.stamina_tank": "💪 Zero Charm / Max Stamina (Slow-Burn)",
+  "bp.starter.stealth_pro": "🕶️ Max Stealth (Peeking / Night Raid)",
+  "bp.starter.hero_pure": "🕊️ Pure & Devoted (High Guard / Hard)",
+  "bp.starter.hero_active": "🔥 Bold & High-Libido (Active / Open)",
+  "bp.starter.hero_needy": "🥺 Clingy & Possessive (Needy / Jealous)",
+  "bp.name_ph": "Blueprint name...",
+  "bp.default_man_name": "Male Blueprint #{idx}",
+  "bp.default_hero_name": "Heroine Blueprint #{idx}",
+  "bp.btn_save": "💾 Save Blueprint",
+  "bp.overwrite_confirm": "A blueprint named \"{name}\" already exists. Overwrite it?",
+  "bp.select_empty": "(No saved blueprints)",
+  "bp.btn_apply": "📥 Apply",
+  "bp.apply_name": "Apply name too",
+  "bp.btn_del": "🗑️ Delete",
+  "bp.del_confirm": "Delete blueprint \"{name}\"?",
+  "bp.btn_export_all": "📤 Export Backup",
+  "bp.btn_export_all_tip": "Export all male/heroine blueprints and recruit rosters to a JSON file",
+  "bp.btn_import_all": "📥 Import Backup",
+  "bp.btn_import_all_tip": "Import and merge blueprints & rosters from a JSON backup (same names overwrite)",
+  "bp.import_invalid": "Invalid file format! Please select a blueprint backup JSON exported by this tool.",
+  "bp.import_ok": "Imported {man} male blueprint(s), {hero} heroine blueprint(s), and {roster} recruit roster(s).",
+  "bp.btn_open_modal": "📋 Blueprint",
+  "bp.hero_modal_title": "📋 [{name}] Heroine Blueprints",
+  "bp.hero_modal_hint": "💡 Save [{name}]'s personality & innate talents as an exclusive or universal blueprint, or apply saved/default/save blueprints (acquired talents are preserved).",
+  "bp.man_modal_title": "📋 [{name}] Male Blueprints",
+  "bp.man_modal_hint": "💡 Save [{name}]'s base settings, 4 stats & talents as a blueprint, or apply any saved/save blueprint.",
+  "bp.recruit_modal_title": "📋 Candidate [{name}] Male Blueprints",
+  "bp.recruit_modal_hint": "💡 Save this candidate as a male blueprint, or apply any saved/save male blueprint (4 core stats are auto-adapted for recruits).",
+  "bp.scope_universal": "Universal (All Heroines)",
+  "bp.scope_universal_tip": "Unchecked: visible only for this heroine; Checked: available to all heroines",
+  "bp.group_custom": "📌 Custom Blueprints",
+  "bp.group_starters": "✨ Starter Blueprints (Read-Only)",
+  "bp.group_hero_exclusive": "🎀 {name} Exclusive",
+  "bp.group_hero_universal": "🌐 Universal Heroine Blueprints",
+  "bp.group_hero_readonly": "🔒 {name} Default & Save (Read-Only)",
+  "bp.group_save_orig": "💾 Current Save (Read-Only)",
+  "bp.opt_default_fmt": "🔒 [Default] {name}",
+  "bp.opt_orig_fmt": "💾 [Save] {name}",
+  "bp.readonly_del_tip": "Starter, default, and save blueprints cannot be deleted (apply and save under a new name instead)",
+  "bp.preview.title": "🔍 Blueprint Preview & Diff",
+  "bp.preview.same": "✅ Identical to current",
+  "bp.preview.diff_count": "⚡ {n} difference(s)",
+  "bp.preview.th_item": "Field",
+  "bp.preview.th_cur": "Current",
+  "bp.preview.th_bp": "Blueprint",
+  "bp.preview.talents": "Talents",
+  "bp.preview.no_talents": "(None)",
+  "bp.preview.empty": "No blueprint to preview",
 
   // tab_3_history.js
   "tab3.need_save": "Please load a main save (save_*.json) first.",
@@ -548,11 +725,19 @@ const LANG_EN = {
   "tab4.map.modal_room_title": "🏠 [{title}] Room Residents",
   "tab4.map.residents_bar": "Residents: {names}",
   "tab4.map.move_placeholder": "🚶 Move...",
+  "tab4.map.grp_pc": "👤 Protagonist",
+  "tab4.map.grp_hero": "🎀 Heroines",
+  "tab4.map.grp_man": "🧑 Male Residents",
   "tab4.map.room_modal_hint": "Assign permanent residents to [{title} ({id})] or check out existing residents.",
   "tab4.map.hero_res_since": "<strong>{name}</strong> (Moved in Day {day})",
   "tab4.map.btn_checkout": "🚪 Check Out",
   "tab4.map.man_res_lbl": "<strong>{name}</strong> (Male Resident)",
   "tab4.map.btn_unset_room": "🚪 Unset Room",
+  "tab4.map.lodge_suffix": "{name} (Lodging)",
+  "tab4.map.hero_lodge_lbl": "<strong>{name}</strong> (Lodging with {man})",
+  "tab4.map.btn_unlodge": "💔 End Lodging",
+  "tab4.map.mgr_lodge_room": "💕 Lodging with {man} ({room})",
+  "tab4.map.mgr_lodge_noroom": "💕 Lodging with {man} (No room)",
   "tab4.map.room_empty": "No permanent residents assigned to this room.",
   "tab4.map.btn_assign": "➕ Assign to Room",
   "tab4.map.th_char": "Character",
@@ -567,6 +752,14 @@ const LANG_EN = {
   "tab4.rules.version_tip": "Warning: 45 for ver 0.13; 41 for ver 0.12",
   "tab4.rules.day": "Current Day",
   "tab4.rules.slot": "Current Time Slot",
+  "tab1.pc.ap_tip": "Starts at 5; +1 per Stamina Max rank (E:5 / D:6 / C:7 / B:8 / A:9 / S:10)",
+  "tab1.pc.stamina_max_tip": "+1 rank every 200, raising AP max (E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000)",
+  "tab1.pc.charm_tip": "Affects affection gain, confession & move-in rate (every 20: E×0.6 / D×0.8 / C×1.0 / B×1.2 / A×1.4 / S×1.6)",
+  "tab1.pc.stealth_tip": "Affects peeking, night raid & cheating stealth (Lockpick: E:25% / D:50% / C:75% / B~S:100%)",
+  "tab1.pc.skill_tip": "Affects partner pleasure multiplier (every 20: E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8) and massage body-part acceptance rates",
+  "tab1.pc.trust_tip": "Affects move-in invite & reputation effects (every 20: E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5)",
+  "tab4.rules.tick": "Slot Action Steps (tick)",
+  "tab4.rules.tick_tip": "Number of actions taken in the current time slot; more steps advance NPC interactions",
   "tab4.rules.rng_seed": "RNG Seed",
   "tab4.rules.rng_seed_tip": "Changes with progression (reference only)",
   "tab4.rules.rng_state": "RNG State",
@@ -709,7 +902,13 @@ const LANG_EN = {
   "stat.cum_speed": "Cum Speed", // [Temp]
 
   "rel.relation": "Relation",
-  "rel.flags": "Relation Flags (multi-select)",
+  "rel.flags": "Relation Flags",
+  "rel.flags_tip": "Click to expand/collapse relation flags",
+  "rel.f2pc_aff": "{name} ➔ PC Aff",
+  "rel.f2pc_mood": "{name} ➔ PC Mood",
+  "rel.f2m_aff": "{name} ➔ Him Aff",
+  "rel.f2m_mood": "{name} ➔ Him Mood",
+  "rel.m2f_aff": "Him ➔ {name} Aff",
   "rel.her_aff_to_pc": "Her Affection to PC",
   "rel.her_mood_to_pc": "Her Mood to PC",
   "rel.her_aff_to_him": "Her Affection to Him",
@@ -718,6 +917,7 @@ const LANG_EN = {
   "rel.man_to_her_aff": "His Affection to [{name}]",
   "rel.her_to_man_aff": "[{name}]'s Affection to Him",
   "rel.her_to_man_mood": "[{name}]'s Mood to Him",
+  "rel.her_attitude_to_him": "[{name}] → Him",
   "rel.loneliness": "Loneliness",
   "rel.dev": "Development", // [Temp]
   "rel.avoid_until": "Avoid Until", // [Temp]
@@ -751,8 +951,8 @@ const LANG_EN = {
   "tab2.man.pattern": "Pattern",
   "tab2.man.pattern_tip": "Determines initial personality template and behavior",
   "tab2.man.power": "Power",
-  "tab2.man.power_tip": "Determines persuasion, strength, and initial 4 stats (10/50/90/100)",
-  "tab2.man.power_tip_short": "Determines persuasion, strength, and initial 4 stats",
+  "tab2.man.power_tip": "Determines persuasion, strength & assertiveness (changing here also auto-sets 4 stats to 10/50/90/100)",
+  "tab2.man.power_tip_short": "Determines persuasion, strength & assertiveness",
   "tab2.man.size": "Size",
   "tab2.man.size_tip": "Affects size evaluation and development strain",
   "tab2.man.cum_speed": "Cum Speed",
@@ -849,14 +1049,14 @@ const LANG_EN = {
   "const.pill.pattern.futanari": "Futanari",
   "const.pill.pattern.futanari.desc": "Futanari constitution",
 
-  "const.pill.power.weak": "Weak (10)",
-  "const.pill.power.weak.desc": "Weak persuasion and strength compared to protagonist (Initial stats: 10)",
-  "const.pill.power.mid": "Medium (50)",
-  "const.pill.power.mid.desc": "Persuasion and strength on par with protagonist (Initial stats: 50)",
-  "const.pill.power.strong": "Strong (90)",
-  "const.pill.power.strong.desc": "Good at persuasion, goes after protagonist's lovers early (Initial stats: 90)",
-  "const.pill.power.strongest": "Strongest (100)",
-  "const.pill.power.strongest.desc": "Flirts right in front of protagonist and targets lovers from Day 1 (Initial stats: 100)",
+  "const.pill.power.weak": "Weak",
+  "const.pill.power.weak.desc": "Weak persuasion and strength compared to protagonist",
+  "const.pill.power.mid": "Medium",
+  "const.pill.power.mid.desc": "Persuasion and strength on par with protagonist",
+  "const.pill.power.strong": "Strong",
+  "const.pill.power.strong.desc": "Good at persuasion, goes after protagonist's lovers early",
+  "const.pill.power.strongest": "Strongest",
+  "const.pill.power.strongest.desc": "Flirts right in front of protagonist and targets lovers from Day 1",
 
   "const.pill.size.tiny": "Tiny",
   "const.pill.size.tiny.desc": "Tiny size: easy entry, rarely causes pain",
@@ -1117,7 +1317,7 @@ const LANG_EN = {
   "const.talent.hero.cool": "Calm",
   "const.talent.hero.cool.desc": "Calm and composed attitude",
   "const.talent.hero.serious": "Diligent",
-  "const.talent.hero.serious.desc": "Serious and diligent personality",
+  "const.talent.hero.serious.desc": "Serious and diligent; stays at her post during daytime and refuses daytime invitations",
 
   // ACQUIRED_HEROINE_TALENTS
   "const.talent.acq.sensitive_mouth": "Sensitive mouth",
@@ -1272,4 +1472,281 @@ const LANG_EN = {
   "const.source.heard": "Heard Rumor",
   "const.source.public": "Public Knowledge",
   "const.source.suspect": "Suspected from Traces",
+
+  // tab_0_overview.js
+  "ov.rel.title": "💞 Relation Heatmap Overview (click character name to edit)",
+  "ov.rel.mode_f2m": "🎀 F ➔ M",
+  "ov.rel.mode_m2f": "🧑 M ➔ F",
+  "ov.rel.mode_both": "⇄ Both",
+  "ov.rel.flags_compact": "🏷️ Compact",
+  "ov.rel.flags_full": "🏷️ Full Flags",
+  "ov.rel.flags_toggle_tip": "Toggle showing all relation status tags inside cells",
+  "ov.rel.tag_fav": "★ Fav",
+  "ov.rel.tag_target": "🎯 Target",
+  "ov.rel.both_f": "F",
+  "ov.rel.both_m": "M",
+  "ov.rel.tip_waver": "Drifting toward: {who}",
+  "ov.rel.tip_ex": "Breakup reason: {reason}",
+  "ov.rel.tip_accepted": "Accepted: {names}",
+  "ov.rel.badge_res": "Res",
+  "ov.rel.badge_res_tip": "Living in a dedicated room",
+  "ov.rel.badge_lodge": "Lodge",
+  "ov.rel.badge_lodge_tip": "Lodging in {man}'s room",
+
+  "ov.status.hero_title": "🎀 Heroines Live Status Board (6)",
+  "ov.status.man_title": "🧑 Active Male Residents Status Board",
+  "ov.status.th_char": "Character",
+  "ov.status.th_cycle": "Cycle / Preg",
+  "ov.status.th_room": "Location",
+  "ov.status.th_lone": "Loneliness",
+  "ov.status.th_lust": "Lust",
+  "ov.status.th_mood": "Mood",
+  "ov.status.th_drunk": "Drunk",
+  "ov.status.th_finance": "Finances",
+  "ov.status.th_flags": "Live Flags",
+  "ov.status.th_alerts": "Alerts & Events",
+  "ov.status.th_fav_target": "Fav / Target",
+  "ov.status.owed_tag": "Owed {val}",
+  "ov.status.unpaid_tag": "Unpaid {val}",
+  "ov.status.alert_spite": "Spite {n}d",
+  "ov.status.alert_hb": "Heartbroken {n}d",
+  "ov.status.alert_mark": "💋 Mark ({who})",
+  "ov.status.alert_lodge": "🏠 Lodge ({who})",
+  "ov.status.alert_lean": "💕 Lean ({who})",
+  "ov.status.alert_report": "💬 Report ({who})",
+  "ov.status.alert_hypno": "🌀 Hypno",
+  "ov.status.alert_sleep": "💊 Sleep Pill",
+  "ov.status.alert_intel": "🕵️ Intel {n}",
+  "ov.status.alert_dates": "📅 Dates {n}",
+  "ov.status.alert_held": "⚠️ Blackmailed",
+  "ov.status.alert_hoff": "✋ Hands-off ({who} {d}d)",
+  "ov.status.alert_steer": "🎯 Steer ({who} {d}d)",
+  "ov.status.open_map_tip": "Click to open map for this zone",
+
+  "ov.samesex.title": "👭 Heroine Intimacy & Resident Hostility Heatmap",
+  "ov.samesex.btn_batch": "✏️ Batch Edit",
+  "ov.samesex.hero_card": "🎀 Heroine Intimacy",
+  "ov.samesex.men_card": "⚔️ Resident Mood, PC Affection & Hostility",
+  "ov.samesex.modal_title": "✏️ Batch Edit Intimacy & Hostility",
+  "ov.samesex.modal_hint": "💡 Changes sync live to the save and overview heatmaps (heroine intimacy syncs both ways).",
+  "ov.samesex.btn_hero_default": "↺ Game Defaults",
+  "ov.samesex.btn_revert_save": "↺ Revert to Save",
+  "ov.samesex.btn_hos_zero": "🧹 Clear Hostility",
+  "ov.samesex.btn_pc_max": "💚 PC Affection 100",
+  "ov.samesex.men_empty": "No active male residents in this save.",
+  "ov.int.hostile": "Hostile",
+  "ov.int.distant": "Distant",
+  "ov.int.friends": "Friends",
+  "ov.int.friendly": "Friendly",
+  "ov.int.best": "Best friends",
+
+  "modal.adv.btn_sync_believes": "🔗 Sync",
+  "modal.adv.sync_believes_tip": "Editing 'believes' alone may reset to unknown on the next day; click Sync to write matching danger/memory records",
+
+  "macro.exp_banner_html": "⚠️ <strong>[Experimental]</strong> Scenario macros batch-edit multiple relations, counters, and logs at once, which may cause irreversible side effects. <strong>Always back up your save first</strong>; you can also revert the last applied macro using the button on the right.",
+  "macro.btn_undo_empty": "↺ No Macro to Undo",
+  "macro.btn_undo_named": "↺ Undo Last Macro ({name})",
+  "macro.confirm_undo": "Undo the last applied macro \"{name}\" and restore the previous state?",
+  "macro.btn_go_overview": "📊 View in Overview ↗",
+  "macro.pick_title": "🎬 Choose a Scenario Macro",
+  "macro.item.lover": "💍 Establish Lovers",
+  "macro.item.pregnancy": "🤰 Pregnancy",
+  "macro.item.ntr_fall": "💔 NTR Fall",
+  "macro.item.harem": "👑 Accepted Harem",
+  "macro.item.pure_reset": "🕊️ Pure Heroine Reset",
+  "macro.item.peace_reset": "🌿 Mansion Peace Reset",
+  "macro.desc.lover": "Set a heroine and partner as lovers, optionally syncing public intel, clearing negative states, and arranging housing/lodging.",
+  "macro.desc.pregnancy": "Set pregnancy days, conception day, actual father, and believed father at once while syncing logs to prevent resetting to unknown.",
+  "macro.desc.ntr_fall": "Configure a heroine on the brink of drifting or fully fallen for an intruder with custom Dev & Surpass counts (without faking sex logs).",
+  "macro.desc.harem": "Make multiple heroines lovers with one partner and cross-populate their accepted lists to prevent jealousy.",
+  "macro.desc.pure_reset": "Wipe a heroine's intimacy history only, or perform a full factory reset including pregnancy, acquired talents, and all relations.",
+  "macro.desc.peace_reset": "Batch-clear resident hostility & commands, heroine negative states & marks, debts, and room residuals.",
+  "macro.lbl.heroine": "Target Heroine",
+  "macro.lbl.target_actor": "Partner",
+  "macro.lbl.aff": "Affection",
+  "macro.lbl.mood": "Mood",
+  "macro.lover.is_public": "Public Lover",
+  "macro.lover.is_public_tip": "Syncs public lover intel to all characters' knowledge",
+  "macro.lover.clear_neg": "Clear negative states & memories",
+  "macro.lover.sync_housing": "Also move in / lodge together",
+  "macro.lover.pc_room": "Mansion Vacant Room",
+  "macro.preg.conceived_day": "Conceived Day",
+  "macro.preg.conceived_tip": "Defaults to clamped Day 1 when current day ≤ pregnancy days; editable for testing",
+  "macro.preg.day1_warn": "⚠️ Current day is Day {curDay} (≤ {days} pregnant days). Conceived day and synced logs default to Day 1 to avoid negative-day issues (manually editable if testing).",
+  "macro.preg.add_milk": "Also grant 'Lactating (milk)' talent",
+  "macro.preg.add_milk_tip": "Auto-checked when pregnancy ≥ 7 days (currently verified to affect dialogue; removal condition unverified)",
+  "macro.preg.also_lover": "Also set as Public Lovers with Believed Father",
+  "macro.ntr.intruder": "Intruder",
+  "macro.ntr.stage": "Fall Stage",
+  "macro.ntr.stage_wavering": "⚡ Stage A: Brink of Drifting",
+  "macro.ntr.stage_fallen": "🔥 Stage B: Body Fallen",
+  "macro.ntr.dev_tip": "Quick presets 0 / 20 / 60 / 100 (some actions require dev ≥ 60)",
+  "macro.ntr.lodge_with": "Move in to lodge with intruder",
+  "macro.ntr.boost_counts": "Also bump cheat/creampie counts & talents",
+  "macro.ntr.boost_counts_tip": "Sets cheats ≥ 4, creampies ≥ 5, and grants 'Cheater' & 'Creampie lover'",
+  "macro.no_men_hint": "💡 No active male residents in this save; only Protagonist is available.",
+  "macro.harem.center": "Center Partner",
+  "macro.harem.pick_heroines": "Heroines to Include (pick 2+)",
+  "macro.harem.pick_tip": "Selected heroines automatically accept each other in accepted lists",
+  "macro.harem.btn_all": "Select All",
+  "macro.pure.mode_lbl": "Reset Scope",
+  "macro.pure.mode_history": "History & Body Only (keep current relations)",
+  "macro.pure.mode_factory": "Full Factory Reset (also wipe pregnancy, acquired talents & relations)",
+  "macro.peace.men_hos": "Clear all resident hostility and blackmail/steer/hands-off commands",
+  "macro.peace.hero_neg": "Clear all heroines' spite, heartbreak, avoid, jealousy, mood lock & marks",
+  "macro.peace.debts": "Zero all borrowed debt and unpaid living expenses",
+  "macro.peace.residuals": "Clear room incense and used condom traces",
+  "macro.preview.title": "🔍 Pre-Apply Change Preview",
+  "macro.preview.count": "⚡ {n} planned change(s)",
+  "macro.preview.none": "No changes",
+  "macro.preview.invalid": "Please complete required options on the left (e.g. pick at least 2 heroines for Harem).",
+  "macro.preview.already_match": "✅ Current save already matches this scenario.",
+  "macro.preview.effects_title": "⚡ Linked Side-Effects & Batch Cleanups:",
+  "macro.btn_apply": "✨ Apply Scenario",
+  "macro.confirm_apply": "Apply experimental scenario \"{name}\"? (A single-step undo snapshot will be saved automatically)",
+  "macro.applied_msg": "✅ Applied scenario \"{name}\"! Check Overview or use the undo button above to revert.",
+  "macro.eff.sync_public": "Sync public lover intel for [{hero} × {actor}] to all characters",
+  "macro.eff.clear_neg": "Clear [{hero}]'s negative flags, memories, and spite/heartbroken days",
+  "macro.eff.preg_sync": "Write Day {day} unprotected danger_log & memory entry for [{hero} × {actor}]",
+  "macro.eff.ntr_talents": "Grant 'Cheater' & 'Creampie lover' talents to [{hero}]",
+  "macro.eff.harem_accept": "Cross-populate accepted lists for {n} heroines ({names}) toward [{actor}]",
+  "macro.eff.harem_public": "Sync public lover intel for all {n} pairs",
+  "macro.eff.pure_history": "Wipe [{hero}]'s intimacy history, firsts, part dev, marks & talent counters",
+  "macro.eff.pure_factory": "Also reset [{hero}]'s pregnancy, acquired talents, lodging & all relations to initial",
+  "macro.eff.peace_men": "Zero hostility and clear blackmail/hands-off/steer commands for all active men",
+  "macro.eff.peace_hero": "Clear spite, heartbreak, marks, avoid, jealousy, disdain & foul for all heroines",
+  "macro.eff.peace_debts": "Zero all borrowed debt and today's unpaid expenses",
+  "macro.eff.peace_residuals": "Clear residual incense and used condom traces",
+
+  // tab_0_graph.js
+  "ov.graph.title": "🕸️ Relationship Graph (Click node to focus · Double-click to edit)",
+  "ov.graph.layout_rows": "⇕ Two Rows",
+  "ov.graph.layout_circle": "⭕ Circle",
+  "ov.graph.layout_hero_poly": "🎀 Heroine Poly",
+  "ov.graph.layout_man_poly": "🧑 Men Poly",
+  "ov.graph.layer_romance": "💕 Romance",
+  "ov.graph.layer_social": "🤝 Social",
+  "ov.graph.layer_past": "🕰️ Past",
+  "ov.graph.layer_hostility": "⚔️ Hostility (≥50)",
+  "ov.graph.layer_intent": "🔥 Lean / Target",
+  "ov.graph.include_pc": "👤 Include PC",
+  "ov.graph.btn_clear_focus": "✕ Clear Focus",
+  "ov.graph.interact_hint": "Hover edge for details · Click node to focus · Double-click to edit",
+  "ov.graph.no_edges": "No edges match the active layers (toggle more layers above)",
+  "ov.graph.hos_badge": "Hostility {val}",
+  "ov.graph.leg_lover_pub": "Public Lover (Bold)",
+  "ov.graph.leg_lover_sec": "Secret Lover (🔒)",
+  "ov.graph.leg_crush": "Crush (Dashed➔)",
+  "ov.graph.leg_wavering": "Drifting (Wave)",
+  "ov.graph.leg_hate": "Hate (Red Zigzag)",
+  "ov.graph.leg_coerced": "Blackmailed (Dot➔)",
+  "ov.graph.leg_submit": "Submit (Green➔)",
+  "ov.graph.leg_friend": "Friend / Close",
+  "ov.graph.leg_ex": "Ex-Lover (Long Dash)",
+  "ov.graph.leg_hos": "Hostility≥50 (Zigzag➔)",
+  "ov.graph.leg_lean": "Body Lean (Pink Wave➔)",
+  "ov.graph.leg_target": "Man Target (Cyan➔)",
+  "ov.graph.focus_title": "🎯 [{name}] Visible Connections ({n})",
+  "ov.graph.btn_edit_char": "👤 Edit Character ↗",
+  "ov.graph.focus_empty": "No connections for this character under the currently active layers.",
+  "ov.graph.focus_switch_tip": "Click to switch focus to this partner",
+
+  "const.ex_reason.cheated": "Cheated",
+  "const.ex_reason.dumped": "Dumped",
+  "const.ex_reason.mutual": "Mutual breakup",
+  "const.ex_reason.persuaded": "Persuaded",
+  "const.ex_reason.swayed": "Swayed",
+  "const.ex_reason.neglect": "Neglected",
+  "const.ex_reason.forced": "Forced incident",
+  "const.ex_reason.hypno": "Hypnosis",
+
+  "ov.graph.mode_badge_hero": "🎀 Dedicated View: Heroine Intimacy (does not alter main layer toggles)",
+  "ov.graph.mode_badge_man": "🧑 Dedicated View: Resident Hostility ≥50 (does not alter main layer toggles)",
+  "ov.graph.leg_hos_mid": "Hostility Mid (50–79)",
+  "ov.graph.leg_hos_high": "Hostility High (≥80)",
+  "ov.graph.leg_m2pc": "Affection to PC",
+
+  // tab_0_charts.js
+  "ov.chart.kpi_sex": "Total Intimacy",
+  "ov.chart.kpi_dates_sub": "{n} total dates",
+  "ov.chart.kpi_preg": "Currently Pregnant",
+  "ov.chart.kpi_children_sub": "{n} children born",
+  "ov.chart.kpi_ntr": "NTR / Drifting Alerts",
+  "ov.chart.kpi_ntr_sub": "Wavering, surpass & body lean",
+  "ov.chart.kpi_best": "Top Satisfaction",
+  "ov.chart.no_record": "No records yet",
+  "ov.chart.empty_metric": "No data recorded for this metric yet.",
+
+  "ov.chart.preg_title": "🤰 Pregnancy, Bloodline & Danger-Day Risk Board",
+  "ov.chart.preg_days_prog": "Pregnant {d} / 14d",
+  "ov.chart.preg_mismatch": "⚠️ Mismatched / Hidden Father",
+  "ov.chart.preg_not_preg": "Not pregnant",
+  "ov.chart.preg_children_n": "Children {n}",
+  "ov.chart.preg_danger_n": "Risky inside {n}",
+  "ov.chart.preg_bloodline": "👶 Children by Father",
+  "ov.chart.preg_risk_rank": "💧 Danger-Day Creampie Ranking",
+
+  "ov.chart.rivalry_title": "⚔️ Heroine Rivalry Arena (Leader vs. Challengers & NTR Progress)",
+  "ov.chart.rivalry_empty": "No active contenders yet",
+  "ov.chart.rivalry_surpass": "⚡ Surpassed Lover Best {n}/5",
+  "ov.chart.rivalry_max_sat": "Best",
+
+  "ov.chart.arena_title": "💪 Male Arena (Protagonist vs. Residents Stats & Results)",
+  "ov.chart.arena_sort_sex": "By Sex",
+  "ov.chart.arena_sort_org": "By Orgasms",
+  "ov.chart.arena_sort_sat": "By Top Sat.",
+  "ov.chart.arena_sort_cheat": "By Cheats",
+  "ov.chart.arena_th_char": "Character",
+  "ov.chart.arena_th_spec": "Size / Speed",
+  "ov.chart.arena_th_power": "Core Stats",
+  "ov.chart.arena_th_conq": "Lovers / Intimate With",
+  "ov.chart.arena_th_counts": "Sex / Inside / Org / Dates",
+  "ov.chart.arena_th_ntr": "Cheats / Faints",
+  "ov.chart.arena_th_best": "Personal Best Sat.",
+  "ov.chart.arena_power_pc": "Ch{c} Sk{s} St{st}",
+  "ov.chart.arena_power_man": "Ch{c} Sk{s} Vi{v} St{st}",
+  "ov.chart.arena_counts_fmt": "{sex} / {cr} / {org} / {d}",
+  "ov.chart.arena_ntr_fmt": "{ch} / {fn}",
+
+  "ov.chart.hero_bar_title": "🎀 Heroine Breakdown (by Partner)",
+  "ov.chart.parts_title": "💗 Part Dev Lv (★ = Sensitive)",
+  "ov.chart.m_sex": "Sex",
+  "ov.chart.m_creampie": "Creampie",
+  "ov.chart.m_orgasms": "Orgasms",
+  "ov.chart.m_faints": "Faints",
+  "ov.chart.m_dates": "Dates",
+  "ov.chart.tip_share": "{val} / {total} total ({pct}%)",
+  "ov.chart.part_m": "Mouth",
+  "ov.chart.part_b": "Breasts",
+  "ov.chart.part_p": "Pussy",
+  "ov.chart.include_gone": "Include departed",
+
+  "ov.chart.swim_title": "📅 Daily Competition Milestone Swimlanes (Single-Save Timeline)",
+  "ov.chart.swim_f_first": "💋 First Kiss/Sex",
+  "ov.chart.swim_f_rel": "💍 Lovers/Rejected",
+  "ov.chart.swim_f_risk": "💧 Danger Inside",
+  "ov.chart.swim_f_talent": "✨ Talents Gained",
+  "ov.chart.swim_f_end": "🏆 Birth/Endings",
+  "ov.chart.swim_empty": "No dated events match the active filters",
+  "ov.chart.swim_ev_kiss": "First Kiss",
+  "ov.chart.swim_ev_sex": "First Time",
+  "ov.chart.swim_ev_lover": "Became Lovers",
+  "ov.chart.swim_ev_reject": "Confession Rejected",
+  "ov.chart.swim_ev_danger": "Danger-Day Creampie",
+  "ov.chart.swim_ev_talent": "Acquired Talent",
+  "ov.chart.swim_ev_child": "Gave Birth",
+  "ov.chart.swim_ev_end": "Route / Ending Reached",
+
+  "ov.chart.trend_title": "📈 Multi-Save Trend Chart (Read-Only Comparison)",
+  "ov.chart.trend_btn_load": "📂 Load Multiple Saves",
+  "ov.chart.trend_btn_clear": "🗑️ Clear History",
+  "ov.chart.trend_hint": "💡 Automatically includes the current save as the latest point. Select or drag multiple save_*.json files from different days onto this card to plot trends without overwriting your active save.",
+  "ov.chart.trend_cur_tag": "[Current]",
+  "ov.chart.trend_need_more": "📂 Select or drop 1+ save_*.json files from other days here to draw multi-day trend lines",
+  "ov.chart.trend_m_h_aff": "🎀 Heroine Affection",
+  "ov.chart.trend_m_h_dev": "💗 Heroine Dev",
+  "ov.chart.trend_m_all_lust": "🔥 All Heroines Lust",
+  "ov.chart.trend_m_all_parts": "📊 Total Part Dev",
+  "ov.chart.trend_m_men_hos": "⚔️ Avg Men Hostility",
+  "ov.chart.trend_parse_err": "Skipped invalid save JSON file(s): {files}",
 };

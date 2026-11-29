@@ -10,6 +10,130 @@ function buildExperimentalBanner(text) {
   return div;
 }
 
+// 共用下拉選單：指定對象（無 / 主角 / 現存男角，並保留已離開男角或原值防遺失）
+function createAdvActorSelect(targetObj, prop, { includePc = true, includeUnknown = false, initPath = null } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+
+  const curVal = targetObj[prop] ?? '';
+  const sel = document.createElement('select');
+
+  const optEmpty = document.createElement('option');
+  optEmpty.value = '';
+  optEmpty.textContent = L('modal.ev.opt_empty');
+  sel.appendChild(optEmpty);
+
+  const addedVals = new Set(['']);
+  if (includeUnknown) {
+    const oUnk = document.createElement('option');
+    oUnk.value = 'unknown';
+    oUnk.textContent = L('modal.ev.opt_unknown');
+    sel.appendChild(oUnk);
+    addedVals.add('unknown');
+  }
+  if (includePc) {
+    const oPc = document.createElement('option');
+    oPc.value = 'pc';
+    oPc.textContent = `👤 ${saveData?.pc?.name || L('common.pc_default')}`;
+    sel.appendChild(oPc);
+    addedVals.add('pc');
+  }
+
+  const manKeys = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys()
+    : Object.keys(saveData?.men || {});
+  manKeys.forEach(mKey => {
+    const o = document.createElement('option');
+    o.value = mKey;
+    o.textContent = `🧑 ${saveData.men[mKey]?.name || mKey} (${mKey})`;
+    sel.appendChild(o);
+    addedVals.add(mKey);
+  });
+
+  if (curVal && !addedVals.has(curVal)) {
+    const oExtra = document.createElement('option');
+    oExtra.value = curVal;
+    oExtra.textContent = saveData?.men?.[curVal]
+      ? `🚪 ${saveData.men[curVal].name || curVal} (${curVal})`
+      : L('common.raw_val', { val: curVal });
+    sel.appendChild(oExtra);
+  }
+
+  sel.value = curVal;
+  sel.onchange = (e) => {
+    targetObj[prop] = e.target.value;
+    notifyDataChanged();
+  };
+  wrap.appendChild(sel);
+
+  const initVal = initPath ? getInitialByPath(initPath) : undefined;
+  const normInit = initVal === undefined ? '' : String(initVal);
+  if (initPath && String(curVal) !== normInit) {
+    const revBtn = document.createElement('button');
+    revBtn.className = 'revert-btn';
+    revBtn.title = L('common.revert_to', { val: normInit || L('common.none') });
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      targetObj[prop] = initVal === undefined ? '' : structuredClone(initVal);
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  return wrap;
+}
+
+// 女角默許對方劈腿／後宮名單（同步維護 accepted 與 accept_how）
+function createAcceptedHeroinesPills(side, hKey, baseP) {
+  if (!Array.isArray(side.accepted)) side.accepted = [];
+  if (!side.accept_how || typeof side.accept_how !== 'object') side.accept_how = {};
+  const otherHeroines = Object.keys(HEROINE_NAMES).filter(k => k !== hKey);
+  const initAcc = getInitialByPath([...baseP, 'accepted']) || [];
+  const initHow = getInitialByPath([...baseP, 'accept_how']) || {};
+
+  const wrap = document.createElement('div');
+  wrap.className = 'pill-group';
+  let changed = false;
+
+  otherHeroines.forEach(ok => {
+    const isOn = side.accepted.includes(ok);
+    const wasOn = Array.isArray(initAcc) && initAcc.includes(ok);
+    if (isOn !== wasOn) changed = true;
+
+    const pill = document.createElement('span');
+    pill.className = `pill ${isOn ? 'selected' : ''}`;
+    pill.textContent = getHeroineName(ok, true);
+    const howVal = side.accept_how[ok];
+    pill.title = howVal ? `${ok} (${howVal})` : ok;
+    pill.onclick = () => {
+      if (isOn) {
+        side.accepted = side.accepted.filter(x => x !== ok);
+        delete side.accept_how[ok];
+      } else {
+        side.accepted.push(ok);
+        if (!side.accept_how[ok]) side.accept_how[ok] = 'smooth';
+      }
+      notifyDataChanged();
+    };
+    wrap.appendChild(pill);
+  });
+
+  if (changed) {
+    const revBtn = document.createElement('button');
+    revBtn.className = 'revert-btn';
+    revBtn.title = L('common.revert_group');
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      side.accepted = structuredClone(initAcc);
+      side.accept_how = structuredClone(initHow);
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  return wrap;
+}
+
 // ------------------------------------------
 // 1) 主角進階參數彈窗
 // ------------------------------------------
@@ -53,7 +177,7 @@ function renderPcAdvancedModal(body) {
 }
 
 // ------------------------------------------
-// 2) 女角進階參數彈窗
+// 2) 女角進階參數彈窗（3 欄卡片：自身狀態 / 計數與痕跡排程 / 對象關係進階）
 // ------------------------------------------
 function openHeroineAdvancedModal(hKey) {
   const h = saveData?.heroines?.[hKey];
@@ -64,6 +188,18 @@ function openHeroineAdvancedModal(hKey) {
 function renderHeroineAdvancedModal(body, hKey) {
   const h = saveData.heroines[hKey];
   if (!h.self) h.self = {};
+  if (!h.self.pregnancy) h.self.pregnancy = { days: 0, by: '', believes: '', raised_by: '' };
+  if (h.self.pregnancy.by === undefined) h.self.pregnancy.by = '';
+  if (h.self.pregnancy.believes === undefined) h.self.pregnancy.believes = '';
+  if (h.self.pregnancy.raised_by === undefined) h.self.pregnancy.raised_by = '';
+  if (h.self.spite_days === undefined) h.self.spite_days = 0;
+  if (h.self.heartbroken_days === undefined) h.self.heartbroken_days = 0;
+  if (h.self.body_lean === undefined) h.self.body_lean = '';
+  if (h.lodge_with === undefined) h.lodge_with = '';
+  if (!h.talent_counts || typeof h.talent_counts !== 'object') h.talent_counts = {};
+  ['orgasms', 'creampies', 'cheats', 'paid_sex', 'reports_man'].forEach(k => {
+    if (h.talent_counts[k] === undefined) h.talent_counts[k] = 0;
+  });
   if (!Array.isArray(h.favorites_known)) h.favorites_known = [];
   if (!h.pack) h.pack = {};
   if (!h.pack.noncon) h.pack.noncon = { hypno: false, sleep_drug: false, depth: 0 };
@@ -73,6 +209,7 @@ function renderHeroineAdvancedModal(body, hKey) {
   const grid = document.createElement('div');
   grid.className = 'grid';
 
+  // --- 卡片 1：自身進階狀態 ---
   const favIds = (typeof HEROINE_FAVORITE_GIFTS !== 'undefined' && HEROINE_FAVORITE_GIFTS[hKey]) || [];
   const itemLabelMap = new Map(VERIFIED_ITEMS.map(i => [i.id, i.label]));
   const favSpecs = favIds.map(id => ({ id, label: itemLabelMap.get(id) || id }));
@@ -102,13 +239,104 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('modal.adv.hero_drunk_asleep'), createInput(h.self, 'drunk_asleep', 'boolean', null, null, false, ['heroines', hKey, 'self', 'drunk_asleep']), null, false, 'self.drunk_asleep'],
     [L('modal.adv.hero_met_today'), createInput(h.self, 'met_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'met_today']), null, false, 'self.met_today'],
     [L('modal.adv.hero_company_today'), createInput(h.self, 'company_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'company_today']), null, false, 'self.company_today'],
+    [L('modal.adv.hero_solo_checked'), createInput(h.self, 'solo_checked', 'boolean', null, null, false, ['heroines', hKey, 'self', 'solo_checked']), L('modal.adv.hero_solo_checked_tip'), false, 'self.solo_checked'],
     [L('modal.adv.hero_resident_since'), createInput(h, 'resident_since', 'number', null, null, false, ['heroines', hKey, 'resident_since']), L('modal.adv.hero_resident_since_tip'), false, 'resident_since'],
+    [L('modal.adv.hero_lodge_with'), createAdvActorSelect(h, 'lodge_with', { includePc: false, initPath: ['heroines', hKey, 'lodge_with'] }), L('modal.adv.hero_lodge_with_tip'), false, 'lodge_with'],
+    [L('modal.adv.hero_body_lean'), createAdvActorSelect(h.self, 'body_lean', { includePc: true, initPath: ['heroines', hKey, 'self', 'body_lean'] }), L('modal.adv.hero_body_lean_tip'), false, 'self.body_lean'],
+    [L('tab1.hero.lbl_spite'), createInput(h.self, 'spite_days', 'number', null, null, false, ['heroines', hKey, 'self', 'spite_days']), null, false, 'self.spite_days'],
+    [L('tab1.hero.lbl_heartbroken'), createInput(h.self, 'heartbroken_days', 'number', null, null, false, ['heroines', hKey, 'self', 'heartbroken_days']), L('tab1.hero.tip_heartbroken'), false, 'self.heartbroken_days'],
     [L('modal.adv.hypno'), createInput(h.pack.noncon, 'hypno', 'boolean', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
     [L('modal.adv.hypno_depth'), createInput(h.pack.noncon, 'depth', 'number', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'depth']), null, false, 'pack.noncon.depth'],
     [L('modal.adv.sleep_drug'), createInput(h.pack.noncon, 'sleep_drug', 'boolean', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
   ]));
 
-  const actorKeys = ['pc', ...Object.keys(saveData.men || {})].filter(k => h.sides?.[k]);
+  // --- 卡片 2：後天素質計數、吻痕痕跡與傾訴排程 ---
+  const markEl = document.createElement('div');
+  markEl.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;';
+  if (h.self.mark && h.self.mark.by) {
+    const mTag = document.createElement('span');
+    mTag.className = 'mini-tag warn';
+    mTag.textContent = `Day ${h.self.mark.day ?? '?'} · ${getShortActorLabel(h.self.mark.by)}`;
+    markEl.appendChild(mTag);
+
+    const clrMarkBtn = document.createElement('button');
+    clrMarkBtn.className = 'small-btn danger-btn';
+    clrMarkBtn.textContent = L('modal.adv.btn_clear_mark');
+    clrMarkBtn.onclick = () => {
+      h.self.mark = {};
+      h.self.mark_seen = false;
+      notifyDataChanged();
+    };
+    markEl.appendChild(clrMarkBtn);
+  } else {
+    markEl.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
+  }
+
+  const reportEl = document.createElement('div');
+  reportEl.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;';
+  if (h.self.report_due && h.self.report_due.man) {
+    const rTag = document.createElement('span');
+    rTag.className = 'mini-tag info';
+    rTag.textContent = `Day ${h.self.report_due.day ?? '?'} · ${getShortActorLabel(h.self.report_due.man)}`;
+    reportEl.appendChild(rTag);
+
+    const cancelRepBtn = document.createElement('button');
+    cancelRepBtn.className = 'small-btn danger-btn';
+    cancelRepBtn.textContent = L('modal.adv.btn_cancel_report');
+    cancelRepBtn.onclick = () => {
+      delete h.self.report_due;
+      notifyDataChanged();
+    };
+    reportEl.appendChild(cancelRepBtn);
+  } else {
+    reportEl.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
+  }
+
+  const believesWrap = document.createElement('div');
+  believesWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
+  believesWrap.appendChild(createAdvActorSelect(h.self.pregnancy, 'believes', {
+    includePc: true,
+    includeUnknown: true,
+    initPath: ['heroines', hKey, 'self', 'pregnancy', 'believes']
+  }));
+  const syncBelBtn = document.createElement('button');
+  syncBelBtn.className = 'small-btn green-btn';
+  syncBelBtn.style.cssText = 'padding:3px 7px; font-size:0.76em;';
+  syncBelBtn.textContent = L('modal.adv.btn_sync_believes');
+  syncBelBtn.title = L('modal.adv.sync_believes_tip');
+  syncBelBtn.onclick = () => {
+    const targetBel = h.self.pregnancy.believes;
+    if (!targetBel || targetBel === 'unknown') {
+      alert(L('modal.ev.alert_pick_actor'));
+      return;
+    }
+    if (!h.self.sexlog) h.self.sexlog = { all: {}, aware: {} };
+    if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
+    syncPregnancyEvidenceChain(hKey, targetBel);
+    alert(L('modal.ev.alert_synced', { hero: getHeroineName(hKey, true), actor: getActorDisplayName(targetBel) }));
+    notifyDataChanged();
+  };
+  believesWrap.appendChild(syncBelBtn);
+
+  grid.appendChild(buildCard(L('modal.adv.hero_card_counts'), [
+    [L('modal.adv.tc_orgasms'), createInput(h.talent_counts, 'orgasms', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'orgasms']), L('modal.adv.tc_tip'), false, 'talent_counts.orgasms'],
+    [L('modal.adv.tc_creampies'), createInput(h.talent_counts, 'creampies', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'creampies']), L('modal.adv.tc_creampies_tip'), false, 'talent_counts.creampies'],
+    [L('modal.adv.tc_cheats'), createInput(h.talent_counts, 'cheats', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'cheats']), L('modal.adv.tc_tip'), false, 'talent_counts.cheats'],
+    [L('modal.adv.tc_paid_sex'), createInput(h.talent_counts, 'paid_sex', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'paid_sex']), L('modal.adv.tc_tip'), false, 'talent_counts.paid_sex'],
+    [L('modal.adv.tc_reports_man'), createInput(h.talent_counts, 'reports_man', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'reports_man']), L('modal.adv.tc_tip'), false, 'talent_counts.reports_man'],
+    [L('tab1.hero.preg_by'), createAdvActorSelect(h.self.pregnancy, 'by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'by'] }), null, false, 'pregnancy.by'],
+    [L('tab1.hero.preg_believes'), believesWrap, L('modal.adv.sync_believes_tip'), false, 'pregnancy.believes'],
+    [L('tab1.hero.preg_raised_by'), createAdvActorSelect(h.self.pregnancy, 'raised_by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'raised_by'] }), null, false, 'pregnancy.raised_by'],
+    [L('modal.adv.hero_mark'), markEl, L('modal.adv.hero_mark_tip'), false, 'self.mark'],
+    [L('modal.adv.hero_mark_seen'), createInput(h.self, 'mark_seen', 'boolean', null, null, false, ['heroines', hKey, 'self', 'mark_seen']), null, false, 'self.mark_seen'],
+    [L('modal.adv.hero_report_due'), reportEl, L('modal.adv.hero_report_due_tip'), false, 'self.report_due']
+  ]));
+
+  // --- 卡片 3：對象關係進階計數 ---
+  const activeMen = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys()
+    : Object.keys(saveData.men || {});
+  const actorKeys = ['pc', ...activeMen].filter(k => h.sides?.[k]);
   if (!actorKeys.includes(advHeroineSideActor) && actorKeys.length > 0) advHeroineSideActor = actorKeys[0];
 
   const sideCard = document.createElement('div');
@@ -137,19 +365,37 @@ function renderHeroineAdvancedModal(body, hKey) {
 
     const side = h.sides[advHeroineSideActor];
     const baseP = ['heroines', hKey, 'sides', advHeroineSideActor];
+    if (side.avoid_until === undefined) side.avoid_until = 0;
+    if (side.lend_level === undefined) side.lend_level = 'all';
+    if (side.was_lover === undefined) side.was_lover = false;
+    if (side.surpass_count === undefined) side.surpass_count = 0;
+    if (side.faint_count === undefined) side.faint_count = 0;
+    if (side.waver_to === undefined) side.waver_to = '';
+    if (side.how === undefined) side.how = '';
+    if (side.ex_reason === undefined) side.ex_reason = '';
+
     const sideRows = [
-      [L('modal.adv.side_date_count'), createInput(side, 'date_count', 'number', null, null, false, [...baseP, 'date_count']), null, 'date_count'],
-      [L('modal.adv.side_together_count'), createInput(side, 'together_count', 'number', null, null, false, [...baseP, 'together_count']), null, 'together_count'],
-      [L('modal.adv.side_jealous_days'), createInput(side, 'jealous_days', 'number', null, null, false, [...baseP, 'jealous_days']), null, 'jealous_days'],
-      [L('modal.adv.side_atone_days'), createInput(side, 'atone_days', 'number', null, null, false, [...baseP, 'atone_days']), null, 'atone_days'],
-      [L('modal.adv.side_low_mood_days'), createInput(side, 'low_mood_days', 'number', null, null, false, [...baseP, 'low_mood_days']), null, 'low_mood_days'],
-      [L('modal.adv.side_mood_block_days'), createInput(side, 'mood_block_days', 'number', null, null, false, [...baseP, 'mood_block_days']), null, 'mood_block_days'],
-      [L('modal.adv.side_assaults'), createInput(side, 'remembered_assaults', 'number', null, null, false, [...baseP, 'remembered_assaults']), L('modal.adv.side_clear_tip'), 'remembered_assaults'],
-      [L('modal.adv.side_coercions'), createInput(side, 'remembered_coercions', 'number', null, null, false, [...baseP, 'remembered_coercions']), L('modal.adv.side_clear_tip'), 'remembered_coercions']
+      [L('modal.adv.side_was_lover'), createInput(side, 'was_lover', 'boolean', null, null, false, [...baseP, 'was_lover']), L('modal.adv.side_was_lover_tip'), false, 'was_lover'],
+      [L('modal.adv.side_surpass_count'), createInput(side, 'surpass_count', 'number', null, null, false, [...baseP, 'surpass_count']), L('modal.adv.side_surpass_tip'), false, 'surpass_count'],
+      [L('modal.adv.side_faint_count'), createInput(side, 'faint_count', 'number', null, null, false, [...baseP, 'faint_count']), null, false, 'faint_count'],
+      [L('modal.adv.side_waver_to'), createAdvActorSelect(side, 'waver_to', { includePc: true, initPath: [...baseP, 'waver_to'] }), L('modal.adv.side_waver_to_tip'), false, 'waver_to'],
+      [L('modal.adv.side_how'), createInput(side, 'how', 'text', null, null, false, [...baseP, 'how']), L('modal.adv.side_how_tip'), false, 'how'],
+      [L('modal.adv.side_ex_reason'), createInput(side, 'ex_reason', 'text', null, null, false, [...baseP, 'ex_reason']), L('modal.adv.side_ex_reason_tip'), false, 'ex_reason'],
+      [L('modal.adv.side_accepted'), createAcceptedHeroinesPills(side, hKey, baseP), L('modal.adv.side_accepted_tip'), true, 'accepted'],
+      [L('modal.adv.side_date_count'), createInput(side, 'date_count', 'number', null, null, false, [...baseP, 'date_count']), null, false, 'date_count'],
+      [L('modal.adv.side_together_count'), createInput(side, 'together_count', 'number', null, null, false, [...baseP, 'together_count']), null, false, 'together_count'],
+      [L('modal.adv.side_jealous_days'), createInput(side, 'jealous_days', 'number', null, null, false, [...baseP, 'jealous_days']), null, false, 'jealous_days'],
+      [L('modal.adv.side_atone_days'), createInput(side, 'atone_days', 'number', null, null, false, [...baseP, 'atone_days']), null, false, 'atone_days'],
+      [L('modal.adv.side_low_mood_days'), createInput(side, 'low_mood_days', 'number', null, null, false, [...baseP, 'low_mood_days']), null, false, 'low_mood_days'],
+      [L('modal.adv.side_mood_block_days'), createInput(side, 'mood_block_days', 'number', null, null, false, [...baseP, 'mood_block_days']), null, false, 'mood_block_days'],
+      [L('modal.adv.side_assaults'), createInput(side, 'remembered_assaults', 'number', null, null, false, [...baseP, 'remembered_assaults']), L('modal.adv.side_clear_tip'), false, 'remembered_assaults'],
+      [L('modal.adv.side_coercions'), createInput(side, 'remembered_coercions', 'number', null, null, false, [...baseP, 'remembered_coercions']), L('modal.adv.side_clear_tip'), false, 'remembered_coercions'],
+      [L('rel.avoid_until'), createInput(side, 'avoid_until', 'number', null, null, false, [...baseP, 'avoid_until']), L('tab1.hero.tip_avoid'), false, 'avoid_until'],
+      [L('rel.lend_level'), createInput(side, 'lend_level', 'text', 'lend_level', null, false, [...baseP, 'lend_level']), null, false, 'lend_level']
     ];
-    sideRows.forEach(([lblText, ctrlEl, tip, paramKey]) => {
+    sideRows.forEach(([lblText, ctrlEl, tip, isBlock, paramKey]) => {
       const row = document.createElement('div');
-      row.className = 'field';
+      row.className = isBlock ? 'field block-field' : 'field';
       const lbl = document.createElement('label');
       lbl.textContent = lblText;
       lbl.title = [tip, L('common.param_prefix', { param: paramKey })].filter(Boolean).join('｜');
@@ -177,9 +423,18 @@ function renderManAdvancedModal(body, manKey) {
   if (!man.hands_off) man.hands_off = { id: '', days: 0 };
   if (!man.steer) man.steer = { id: '', days: 0 };
   if (!man.pack) man.pack = {};
-  if (!man.pack.noncon) man.pack.noncon = { hypno: false, sleep_drug: false };
+  if (!man.pack.noncon) man.pack.noncon = { hypno: false, sleep_drug: false, held: {}, held_steer: '', held_hands_off: '' };
+  const noncon = man.pack.noncon;
+  if (!noncon.held) noncon.held = {};
+  if (noncon.held_steer === undefined) noncon.held_steer = '';
+  if (noncon.held_hands_off === undefined) noncon.held_hands_off = '';
 
   body.appendChild(buildExperimentalBanner(L('modal.adv.man_banner')));
+
+  const goneRo = document.createElement('span');
+  goneRo.className = `mini-tag ${man.gone ? 'warn' : ''}`;
+  goneRo.textContent = man.gone ? L('common.yes') : L('common.no');
+  goneRo.title = L('modal.adv.man_gone_ro_tip');
 
   const grid = document.createElement('div');
   grid.className = 'grid';
@@ -196,9 +451,38 @@ function renderManAdvancedModal(body, manKey) {
 
   grid.appendChild(buildCard(L('modal.adv.man_card_status'), [
     [L('modal.adv.man_numbed_day'), createInput(man, 'numbed_day', 'number', null, null, false, ['men', manKey, 'numbed_day']), L('modal.adv.man_numbed_day_tip'), false, 'numbed_day'],
-    [L('modal.adv.man_gone'), createInput(man, 'gone', 'boolean', null, null, false, ['men', manKey, 'gone']), null, false, 'gone'],
-    [L('modal.adv.hypno'), createInput(man.pack.noncon, 'hypno', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
-    [L('modal.adv.sleep_drug'), createInput(man.pack.noncon, 'sleep_drug', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
+    [L('modal.adv.man_gone'), goneRo, L('modal.adv.man_gone_ro_tip'), false, 'gone'],
+    [L('modal.adv.hypno'), createInput(noncon, 'hypno', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
+    [L('modal.adv.sleep_drug'), createInput(noncon, 'sleep_drug', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
+  ]));
+
+  const isHeld = Boolean(noncon.held && Object.keys(noncon.held).length > 0 && noncon.held.kind);
+  const heldStatusEl = document.createElement('div');
+  heldStatusEl.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+  if (isHeld) {
+    const aboutText = getHeroineName(noncon.held.about, true) || noncon.held.about || L('tab1.man.held_default');
+    heldStatusEl.innerHTML = `<span class="mini-tag warn">${L('tab1.man.held_on', { about: aboutText })}</span>`;
+    const relBtn = document.createElement('button');
+    relBtn.className = 'small-btn secondary';
+    relBtn.textContent = L('tab1.man.btn_release');
+    relBtn.onclick = () => { noncon.held = {}; noncon.held_steer = ''; noncon.held_hands_off = ''; notifyDataChanged(); };
+    heldStatusEl.appendChild(relBtn);
+  } else {
+    heldStatusEl.innerHTML = `<span class="mini-tag">${L('tab1.man.held_off')}</span>`;
+    const forceHoldBtn = document.createElement('button');
+    forceHoldBtn.className = 'small-btn danger-btn';
+    forceHoldBtn.textContent = L('tab1.man.btn_force_hold');
+    forceHoldBtn.onclick = () => {
+      noncon.held = { about: man.favorite || 'sakuya', day: Number(saveData.day) || 1, kind: 'cheat' };
+      notifyDataChanged();
+    };
+    heldStatusEl.appendChild(forceHoldBtn);
+  }
+
+  grid.appendChild(buildCard(L('tab1.man.coerce_title'), [
+    [L('tab1.man.lbl_held'), heldStatusEl, L('tab1.man.tip_held'), false, 'pack.noncon.held'],
+    [L('tab1.man.lbl_steer'), createInput(noncon, 'held_steer', 'text', 'target_heroine', null, false, ['men', manKey, 'pack', 'noncon', 'held_steer']), null, false, 'pack.noncon.held_steer'],
+    [L('tab1.man.lbl_hands_off'), createInput(noncon, 'held_hands_off', 'text', 'target_heroine', null, false, ['men', manKey, 'pack', 'noncon', 'held_hands_off']), null, false, 'pack.noncon.held_hands_off']
   ]));
 
   body.appendChild(grid);

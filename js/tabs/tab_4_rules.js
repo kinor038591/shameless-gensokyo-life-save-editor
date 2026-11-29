@@ -9,6 +9,7 @@ function renderSysRulesEditor(area) {
     [L('tab4.rules.version'), createInput(saveData, "version", "number", null, () => updateMetaBar(originalFileName), false, ["version"]), L('tab4.rules.version_tip'), false, "version"],
     [L('tab4.rules.day'), createInput(saveData, "day", "number", null, () => updateMetaBar(originalFileName), false, ["day"]), null, false, "day"],
     [L('tab4.rules.slot'), createInput(saveData, "slot", "text", "slot", null, false, ["slot"]), null, false, "slot"],
+    [L('tab4.rules.tick'), createInput(saveData, 'tick', 'number', null, null, false, ['tick']), L('tab4.rules.tick_tip'), false, 'tick'],
     [L('tab4.rules.rng_seed'), createInput(saveData, "rng_seed", "text", null, null, false, ["rng_seed"]), L('tab4.rules.rng_seed_tip'), false, "rng_seed"],
     [L('tab4.rules.rng_state'), createInput(saveData, "rng_state", "text", null, null, false, ["rng_state"]), L('tab4.rules.rng_state_tip'), false, "rng_state"]
   ], L('tab4.rules.save_info_hint')));

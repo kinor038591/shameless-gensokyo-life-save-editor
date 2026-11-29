@@ -55,7 +55,7 @@ function collectAllMapCharacters() {
     const h = saveData.heroines?.[hKey];
     if (h) list.push({ id: hKey, type: 'heroine', name: getHeroineName(hKey, true), obj: h, icons: buildIcons(hKey, 'heroine', h) });
   });
-  Object.keys(saveData.men || {}).forEach(mKey => {
+  getActiveManKeys().forEach(mKey => {
     const m = saveData.men[mKey];
     if (m) list.push({ id: mKey, type: 'man', name: m.name || mKey, obj: m, icons: buildIcons(mKey, 'man', m) });
   });
@@ -334,13 +334,28 @@ function buildRoomTileElement(rm, allChars) {
     Object.entries(saveData.own_rooms || {}).forEach(([hKey, rId]) => {
       if (rId === rm.id) resList.push(getHeroineName(hKey, true));
     });
-    Object.entries(saveData.men || {}).forEach(([mKey, mObj]) => {
-      if (mObj.own_room === rm.id) resList.push(mObj.name || mKey);
+    const roomManKeys = [];
+    getActiveManKeys().forEach(mKey => {
+      const mObj = saveData.men[mKey];
+      if (mObj?.own_room === rm.id) {
+        resList.push(mObj.name || mKey);
+        roomManKeys.push(mKey);
+      }
     });
+    if (roomManKeys.length > 0) {
+      const roomManSet = new Set(roomManKeys);
+      Object.keys(HEROINE_NAMES).forEach(hKey => {
+        const hObj = saveData.heroines?.[hKey];
+        if (hObj?.lodge_with && roomManSet.has(hObj.lodge_with)) {
+          resList.push(L('tab4.map.lodge_suffix', { name: getHeroineName(hKey, true) }));
+        }
+      });
+    }
     if (resList.length > 0) {
+      const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
       const rBar = document.createElement('div');
       rBar.className = 'room-residents-bar';
-      rBar.textContent = L('tab4.map.residents_bar', { names: resList.join('、') });
+      rBar.textContent = L('tab4.map.residents_bar', { names: resList.join(sep) });
       tile.appendChild(rBar);
     }
   }
@@ -363,14 +378,22 @@ function buildRoomTileElement(rm, allChars) {
   defOpt.textContent = L('tab4.map.move_placeholder');
   sel.appendChild(defOpt);
 
-  allChars.forEach(c => {
-    if (c.obj.room !== rm.id) {
+  const appendMoveGroup = (label, icon, items) => {
+    const filtered = items.filter(c => c.obj.room !== rm.id);
+    if (filtered.length === 0) return;
+    const og = document.createElement('optgroup');
+    og.label = label;
+    filtered.forEach(c => {
       const o = document.createElement('option');
       o.value = c.id;
-      o.textContent = `${c.name}`;
-      sel.appendChild(o);
-    }
-  });
+      o.textContent = `${icon} ${c.name}`;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  };
+  appendMoveGroup(L('tab4.map.grp_pc'), '👤', allChars.filter(c => c.type === 'pc'));
+  appendMoveGroup(L('tab4.map.grp_hero'), '🎀', allChars.filter(c => c.type === 'heroine'));
+  appendMoveGroup(L('tab4.map.grp_man'), '🧑', allChars.filter(c => c.type === 'man'));
 
   sel.onchange = (e) => {
     const targetId = e.target.value;
@@ -420,8 +443,9 @@ function renderSingleRoomResidentsModal(body, rm) {
     }
   });
 
-  Object.entries(saveData.men || {}).forEach(([mKey, mObj]) => {
-    if (mObj.own_room === rm.id) {
+  getActiveManKeys().forEach(mKey => {
+    const mObj = saveData.men[mKey];
+    if (mObj?.own_room === rm.id) {
       count++;
       const row = document.createElement('div');
       row.className = 'item-row';
@@ -435,6 +459,27 @@ function renderSingleRoomResidentsModal(body, rm) {
     }
   });
 
+  const roomManKeys = getActiveManKeys().filter(mKey => saveData.men[mKey]?.own_room === rm.id);
+  if (roomManKeys.length > 0) {
+    const roomManSet = new Set(roomManKeys);
+    Object.keys(HEROINE_NAMES).forEach(hKey => {
+      const hObj = saveData.heroines?.[hKey];
+      if (hObj?.lodge_with && roomManSet.has(hObj.lodge_with)) {
+        count++;
+        const mObj = saveData.men[hObj.lodge_with];
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `<span>${L('tab4.map.hero_lodge_lbl', { name: getHeroineName(hKey), man: mObj?.name || hObj.lodge_with })}</span>`;
+        const unlodgeBtn = document.createElement('button');
+        unlodgeBtn.className = 'danger-btn';
+        unlodgeBtn.textContent = L('tab4.map.btn_unlodge');
+        unlodgeBtn.onclick = () => { hObj.lodge_with = ""; notifyDataChanged(); };
+        row.appendChild(unlodgeBtn);
+        curBox.appendChild(row);
+      }
+    });
+  }
+
   if (count === 0) {
     curBox.innerHTML = `<div style="color:#7f849c; font-size:0.85em;">${L('tab4.map.room_empty')}</div>`;
   }
@@ -444,20 +489,31 @@ function renderSingleRoomResidentsModal(body, rm) {
   addBar.style.cssText = 'display:flex; gap:8px; align-items:center;';
   const sel = document.createElement('select');
   sel.style.width = '200px';
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
-    if (saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id) {
+  const heroOpts = Object.keys(HEROINE_NAMES).filter(hKey => saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id);
+  if (heroOpts.length > 0) {
+    const ogH = document.createElement('optgroup');
+    ogH.label = L('tab4.map.grp_hero');
+    heroOpts.forEach(hKey => {
       const o = document.createElement('option');
-      o.value = `hero:${hKey}`; o.textContent = getHeroineName(hKey);
-      sel.appendChild(o);
-    }
-  });
-  Object.entries(saveData.men || {}).forEach(([mKey, mObj]) => {
-    if (mObj.own_room !== rm.id) {
+      o.value = `hero:${hKey}`;
+      o.textContent = `🎀 ${getHeroineName(hKey)}`;
+      ogH.appendChild(o);
+    });
+    sel.appendChild(ogH);
+  }
+  const manOpts = getActiveManKeys().filter(mKey => saveData.men[mKey]?.own_room !== rm.id);
+  if (manOpts.length > 0) {
+    const ogM = document.createElement('optgroup');
+    ogM.label = L('tab4.map.grp_man');
+    manOpts.forEach(mKey => {
+      const mObj = saveData.men[mKey];
       const o = document.createElement('option');
-      o.value = `man:${mKey}`; o.textContent = mObj.name || mKey;
-      sel.appendChild(o);
-    }
-  });
+      o.value = `man:${mKey}`;
+      o.textContent = `🧑 ${mObj.name || mKey}`;
+      ogM.appendChild(o);
+    });
+    sel.appendChild(ogM);
+  }
 
   const addBtn = document.createElement('button');
   addBtn.className = 'small-btn green-btn';
@@ -510,6 +566,29 @@ function renderResidentsManagerModal(body) {
         h.resident_reason = "";
       }
     }, false, ["own_rooms", hKey]));
+
+    if (h.lodge_with) {
+      const mObj = saveData.men?.[h.lodge_with];
+      const manName = mObj?.name || h.lodge_with;
+      const manRoomId = mObj?.own_room || '';
+      const roomLabel = manRoomId
+        ? (VERIFIED_OPTIONS.permanent_room.find(o => o.val === manRoomId)?.label || manRoomId)
+        : '';
+      const lodgeNote = document.createElement('div');
+      lodgeNote.style.cssText = 'margin-top:5px; font-size:0.78em; color:#f5c2e7; display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;';
+      const noteSpan = document.createElement('span');
+      noteSpan.textContent = roomLabel
+        ? L('tab4.map.mgr_lodge_room', { man: manName, room: roomLabel })
+        : L('tab4.map.mgr_lodge_noroom', { man: manName });
+      const unlodgeBtn = document.createElement('button');
+      unlodgeBtn.className = 'danger-btn';
+      unlodgeBtn.textContent = L('tab4.map.btn_unlodge');
+      unlodgeBtn.onclick = () => { h.lodge_with = ""; notifyDataChanged(); };
+      lodgeNote.appendChild(noteSpan);
+      lodgeNote.appendChild(unlodgeBtn);
+      tdSel.appendChild(lodgeNote);
+    }
+
     tr.appendChild(tdSel);
 
     const tdOut = document.createElement('td');
@@ -528,7 +607,8 @@ function renderResidentsManagerModal(body) {
     tbody.appendChild(tr);
   });
 
-  Object.entries(saveData.men || {}).forEach(([mKey, mObj]) => {
+  getActiveManKeys().forEach(mKey => {
+    const mObj = saveData.men[mKey];
     const tr = document.createElement('tr');
     tr.innerHTML = `<td><strong>${mObj.name || mKey}</strong></td>`;
 
