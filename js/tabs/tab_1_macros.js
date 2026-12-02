@@ -1,68 +1,111 @@
-// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗] ===
+// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（9 組劇本 ＋ 偏好記憶） ===
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
 const macroFormState = {};
 
+function buildDefaultMacroParams(macroId) {
+  const hKeys = getMacroHeroKeys();
+  const activeMen = getActiveManKeys();
+  const defH = hKeys[0] || 'reimu';
+  const defManOrPc = activeMen[0] || 'pc';
+  const curDay = Number(saveData?.day) || 1;
+
+  if (macroId === 'lover') {
+    return {
+      hKey: defH,
+      actor: 'pc',
+      affection: MACRO_DEFAULTS.lover.affection,
+      mood: MACRO_DEFAULTS.lover.mood,
+      isPublic: MACRO_DEFAULTS.lover.isPublic,
+      clearNegative: MACRO_DEFAULTS.lover.clearNegative,
+      syncHousing: MACRO_DEFAULTS.lover.syncHousing,
+      pcRoom: MACRO_DEFAULTS.lover.pcRoom
+    };
+  }
+  if (macroId === 'pregnancy') {
+    const d = MACRO_DEFAULTS.pregnancy.days;
+    return {
+      hKey: defH,
+      byActor: defManOrPc,
+      believesActor: 'pc',
+      days: d,
+      conceivedDay: Math.max(1, curDay - d),
+      told: MACRO_DEFAULTS.pregnancy.told,
+      addMilk: d >= 7,
+      alsoLover: MACRO_DEFAULTS.pregnancy.alsoLover
+    };
+  }
+  if (macroId === 'ntr_fall') {
+    const d = MACRO_DEFAULTS.ntr_fall.fallen;
+    return {
+      hKey: defH,
+      intruder: defManOrPc,
+      stage: 'fallen',
+      affection: d.affection,
+      dev: d.dev,
+      surpass: d.surpass,
+      lodgeWith: d.lodgeWith,
+      boostCounts: d.boostCounts
+    };
+  }
+  if (macroId === 'harem') {
+    return {
+      actor: 'pc',
+      heroines: hKeys.slice(0, 2),
+      affection: MACRO_DEFAULTS.harem.affection,
+      mood: MACRO_DEFAULTS.harem.mood,
+      isPublic: MACRO_DEFAULTS.harem.isPublic
+    };
+  }
+  if (macroId === 'starter_boost') {
+    return { ...MACRO_DEFAULTS.starter_boost };
+  }
+  if (macroId === 'all_residents') {
+    return {
+      heroines: [...hKeys],
+      ...MACRO_DEFAULTS.all_residents
+    };
+  }
+  if (macroId === 'caught_drama') {
+    const defVictim = 'pc';
+    const defIntruder = activeMen[0] || 'pc';
+    return {
+      hKey: defH,
+      victim: defVictim,
+      intruder: defIntruder,
+      ...MACRO_DEFAULTS.caught_drama
+    };
+  }
+  if (macroId === 'pure_reset') {
+    return {
+      hKey: defH,
+      mode: MACRO_DEFAULTS.pure_reset.mode
+    };
+  }
+  if (macroId === 'peace_reset') {
+    return { ...MACRO_DEFAULTS.peace_reset };
+  }
+  return {};
+}
+
 function getMacroParams(macroId) {
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData?.heroines?.[k]);
+  const hKeys = getMacroHeroKeys();
   const activeMen = getActiveManKeys();
   const defH = hKeys[0] || 'reimu';
   const defManOrPc = activeMen[0] || 'pc';
   const curDay = Number(saveData?.day) || 1;
 
   if (!macroFormState[macroId]) {
-    if (macroId === 'lover') {
-      macroFormState[macroId] = {
-        hKey: defH,
-        actor: 'pc',
-        affection: MACRO_DEFAULTS.lover.affection,
-        mood: MACRO_DEFAULTS.lover.mood,
-        isPublic: MACRO_DEFAULTS.lover.isPublic,
-        clearNegative: MACRO_DEFAULTS.lover.clearNegative,
-        syncHousing: MACRO_DEFAULTS.lover.syncHousing,
-        pcRoom: MACRO_DEFAULTS.lover.pcRoom
-      };
-    } else if (macroId === 'pregnancy') {
-      const d = MACRO_DEFAULTS.pregnancy.days;
-      macroFormState[macroId] = {
-        hKey: defH,
-        byActor: defManOrPc,
-        believesActor: 'pc',
-        days: d,
-        conceivedDay: Math.max(1, curDay - d),
-        told: MACRO_DEFAULTS.pregnancy.told,
-        addMilk: d >= 7,
-        alsoLover: MACRO_DEFAULTS.pregnancy.alsoLover
-      };
-    } else if (macroId === 'ntr_fall') {
-      const d = MACRO_DEFAULTS.ntr_fall.fallen;
-      macroFormState[macroId] = {
-        hKey: defH,
-        intruder: defManOrPc,
-        stage: 'fallen',
-        affection: d.affection,
-        dev: d.dev,
-        surpass: d.surpass,
-        lodgeWith: d.lodgeWith,
-        boostCounts: d.boostCounts
-      };
-    } else if (macroId === 'harem') {
-      macroFormState[macroId] = {
-        actor: 'pc',
-        heroines: hKeys.slice(0, 2),
-        affection: MACRO_DEFAULTS.harem.affection,
-        mood: MACRO_DEFAULTS.harem.mood,
-        isPublic: MACRO_DEFAULTS.harem.isPublic
-      };
-    } else if (macroId === 'pure_reset') {
-      macroFormState[macroId] = {
-        hKey: defH,
-        mode: MACRO_DEFAULTS.pure_reset.mode
-      };
-    } else if (macroId === 'peace_reset') {
-      macroFormState[macroId] = { ...MACRO_DEFAULTS.peace_reset };
+    const base = buildDefaultMacroParams(macroId);
+    const saved = loadMacroPref(macroId);
+    if (saved) {
+      Object.assign(base, saved);
+      if (macroId === 'pregnancy') {
+        base.conceivedDay = Math.max(1, curDay - (Number(base.days) || 1));
+      }
     }
+    macroFormState[macroId] = base;
   }
 
   // 防呆校正：切換存檔後確保所選角色存在
@@ -73,6 +116,11 @@ function getMacroParams(macroId) {
   if (p.byActor && !validActors.has(p.byActor)) p.byActor = defManOrPc;
   if (p.believesActor && p.believesActor !== 'unknown' && !validActors.has(p.believesActor)) p.believesActor = 'pc';
   if (p.intruder && !validActors.has(p.intruder)) p.intruder = defManOrPc;
+  if (p.victim && !validActors.has(p.victim)) p.victim = 'pc';
+  if (Array.isArray(p.heroines)) {
+    p.heroines = p.heroines.filter(k => saveData?.heroines?.[k]);
+    if (p.heroines.length === 0 && macroId === 'all_residents') p.heroines = [...hKeys];
+  }
 
   return p;
 }
@@ -84,12 +132,15 @@ function renderScenarioMacrosTab(area) {
   }
 
   const macroDefs = [
-    { id: 'lover',       cat: 'romance', label: L('macro.item.lover'),       desc: L('macro.desc.lover') },
-    { id: 'pregnancy',   cat: 'romance', label: L('macro.item.pregnancy'),   desc: L('macro.desc.pregnancy') },
-    { id: 'ntr_fall',    cat: 'ntr',     label: L('macro.item.ntr_fall'),    desc: L('macro.desc.ntr_fall') },
-    { id: 'harem',       cat: 'ntr',     label: L('macro.item.harem'),       desc: L('macro.desc.harem') },
-    { id: 'pure_reset',  cat: 'reset',   label: L('macro.item.pure_reset'),  desc: L('macro.desc.pure_reset') },
-    { id: 'peace_reset', cat: 'reset',   label: L('macro.item.peace_reset'), desc: L('macro.desc.peace_reset') }
+    { id: 'lover',         label: L('macro.item.lover'),         desc: L('macro.desc.lover') },
+    { id: 'pregnancy',     label: L('macro.item.pregnancy'),     desc: L('macro.desc.pregnancy') },
+    { id: 'ntr_fall',      label: L('macro.item.ntr_fall'),      desc: L('macro.desc.ntr_fall') },
+    { id: 'harem',         label: L('macro.item.harem'),         desc: L('macro.desc.harem') },
+    { id: 'caught_drama',  label: L('macro.item.caught_drama'),  desc: L('macro.desc.caught_drama') },
+    { id: 'starter_boost', label: L('macro.item.starter_boost'), desc: L('macro.desc.starter_boost') },
+    { id: 'all_residents', label: L('macro.item.all_residents'), desc: L('macro.desc.all_residents') },
+    { id: 'pure_reset',    label: L('macro.item.pure_reset'),    desc: L('macro.desc.pure_reset') },
+    { id: 'peace_reset',   label: L('macro.item.peace_reset'),   desc: L('macro.desc.peace_reset') }
   ];
 
   // 頂部實驗性警示橫幅 ＋ 單步復原鈕
@@ -126,7 +177,6 @@ function renderScenarioMacrosTab(area) {
     area.appendChild(okBar);
   }
 
-  // 雙欄主版面：左側劇本選擇與參數，右側即時差異預覽
   const layout = document.createElement('div');
   layout.className = 'macro-layout';
 
@@ -151,12 +201,32 @@ function renderScenarioMacrosTab(area) {
 
   const curDef = macroDefs.find(d => d.id === activeMacroId) || macroDefs[0];
   const params = getMacroParams(activeMacroId);
+  const onParamMutated = () => {
+    saveMacroPref(activeMacroId, params);
+    renderEditor();
+  };
 
   const formCard = document.createElement('div');
   formCard.className = 'card';
-  formCard.innerHTML = `<h3>${curDef.label}</h3><div class="hint">${curDef.desc}</div>`;
 
-  // 小工具：建立表單列
+  const formHead = document.createElement('h3');
+  formHead.innerHTML = `<span>${curDef.label}</span>`;
+  const resetDefBtn = document.createElement('button');
+  resetDefBtn.className = 'small-btn secondary';
+  resetDefBtn.textContent = L('macro.btn_reset_def');
+  resetDefBtn.onclick = () => {
+    clearMacroPref(activeMacroId);
+    delete macroFormState[activeMacroId];
+    renderEditor();
+  };
+  formHead.appendChild(resetDefBtn);
+  formCard.appendChild(formHead);
+
+  const descEl = document.createElement('div');
+  descEl.className = 'hint';
+  descEl.textContent = curDef.desc;
+  formCard.appendChild(descEl);
+
   const addField = (label, ctrlEl, tip = '', isBlock = false) => {
     const row = document.createElement('div');
     row.className = isBlock ? 'field block-field' : 'field';
@@ -168,17 +238,19 @@ function renderScenarioMacrosTab(area) {
     formCard.appendChild(row);
   };
 
+  const allH = getMacroHeroKeys();
+  const activeMen = getActiveManKeys();
+
   const makeHeroSelect = (val, onChange) => {
     const sel = document.createElement('select');
     sel.style.width = '180px';
-    Object.keys(HEROINE_NAMES).forEach(k => {
-      if (!saveData.heroines?.[k]) return;
+    allH.forEach(k => {
       const o = document.createElement('option');
       o.value = k; o.textContent = `🎀 ${getHeroineName(k, true)}`;
       if (k === val) o.selected = true;
       sel.appendChild(o);
     });
-    sel.onchange = (e) => { onChange(e.target.value); renderEditor(); };
+    sel.onchange = (e) => { onChange(e.target.value); onParamMutated(); };
     return sel;
   };
 
@@ -197,13 +269,13 @@ function renderScenarioMacrosTab(area) {
       if (val === 'pc') oP.selected = true;
       sel.appendChild(oP);
     }
-    getActiveManKeys().forEach(mKey => {
+    activeMen.forEach(mKey => {
       const o = document.createElement('option');
       o.value = mKey; o.textContent = `🧑 ${saveData.men[mKey].name || mKey} (${mKey})`;
       if (val === mKey) o.selected = true;
       sel.appendChild(o);
     });
-    sel.onchange = (e) => { onChange(e.target.value); renderEditor(); };
+    sel.onchange = (e) => { onChange(e.target.value); onParamMutated(); };
     return sel;
   };
 
@@ -213,7 +285,7 @@ function renderScenarioMacrosTab(area) {
     inp.value = val;
     if (min !== null) inp.min = min;
     if (max !== null) inp.max = max;
-    inp.onchange = (e) => { onChange(Number(e.target.value)); renderEditor(); };
+    inp.onchange = (e) => { onChange(Number(e.target.value)); onParamMutated(); };
     return inp;
   };
 
@@ -221,11 +293,32 @@ function renderScenarioMacrosTab(area) {
     const inp = document.createElement('input');
     inp.type = 'checkbox';
     inp.checked = Boolean(checked);
-    inp.onchange = (e) => { onChange(e.target.checked); renderEditor(); };
+    inp.onchange = (e) => { onChange(e.target.checked); onParamMutated(); };
     return inp;
   };
 
-  const activeMen = getActiveManKeys();
+  const makeHeroMultiPills = (pickedArr, onUpdate) => {
+    const hWrap = document.createElement('div');
+    hWrap.className = 'pill-group';
+    allH.forEach(k => {
+      const on = pickedArr.includes(k);
+      const p = document.createElement('span');
+      p.className = `pill ${on ? 'selected' : ''}`;
+      p.textContent = getHeroineName(k, true);
+      p.onclick = () => {
+        onUpdate(on ? pickedArr.filter(x => x !== k) : [...pickedArr, k]);
+        onParamMutated();
+      };
+      hWrap.appendChild(p);
+    });
+    const selAllBtn = document.createElement('button');
+    selAllBtn.className = 'small-btn secondary';
+    selAllBtn.style.padding = '2px 8px';
+    selAllBtn.textContent = L('macro.harem.btn_all');
+    selAllBtn.onclick = () => { onUpdate([...allH]); onParamMutated(); };
+    hWrap.appendChild(selAllBtn);
+    return hWrap;
+  };
 
   // --- 各劇本專屬表單 ---
   if (activeMacroId === 'lover') {
@@ -246,7 +339,7 @@ function renderScenarioMacrosTab(area) {
         if (params.pcRoom === rId) o.selected = true;
         rSel.appendChild(o);
       });
-      rSel.onchange = (e) => { params.pcRoom = e.target.value; renderEditor(); };
+      rSel.onchange = (e) => { params.pcRoom = e.target.value; onParamMutated(); };
       addField(L('macro.lover.pc_room'), rSel);
     }
   } else if (activeMacroId === 'pregnancy') {
@@ -256,9 +349,12 @@ function renderScenarioMacrosTab(area) {
     addField(L('tab1.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }));
     addField(L('tab1.hero.preg_days'), makeNumInput(params.days, v => {
       const clamped = Math.max(1, Math.min(14, Number(v) || 1));
+      const isAware = clamped >= 7;
       params.days = clamped;
       params.conceivedDay = Math.max(1, curDay - clamped);
-      params.addMilk = clamped >= 7;
+      params.addMilk = isAware;
+      params.told = isAware;
+      params.alsoLover = isAware;
     }, 1, 14), L('tab1.hero.preg_stage_tip'));
     addField(L('macro.preg.conceived_day'), makeNumInput(params.conceivedDay, v => { params.conceivedDay = v; }), L('macro.preg.conceived_tip'));
 
@@ -296,7 +392,7 @@ function renderScenarioMacrosTab(area) {
         params.surpass = d.surpass;
         params.lodgeWith = d.lodgeWith;
         params.boostCounts = d.boostCounts;
-        renderEditor();
+        onParamMutated();
       };
       stageWrap.appendChild(p);
     });
@@ -304,7 +400,6 @@ function renderScenarioMacrosTab(area) {
 
     addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
 
-    // 開發度輸入 ＋ 0 / 20 / 60 / 100 快速按鈕
     const devWrap = document.createElement('div');
     devWrap.className = 'macro-dev-wrap';
     devWrap.appendChild(makeNumInput(params.dev, v => { params.dev = v; }, 0, 100));
@@ -314,7 +409,7 @@ function renderScenarioMacrosTab(area) {
       const b = document.createElement('span');
       b.className = `pill ${Number(params.dev) === v ? 'selected' : ''}`;
       b.textContent = String(v);
-      b.onclick = () => { params.dev = v; renderEditor(); };
+      b.onclick = () => { params.dev = v; onParamMutated(); };
       qPills.appendChild(b);
     });
     devWrap.appendChild(qPills);
@@ -336,33 +431,65 @@ function renderScenarioMacrosTab(area) {
     }
   } else if (activeMacroId === 'harem') {
     addField(L('macro.harem.center'), makeActorSelect(params.actor, v => { params.actor = v; }));
-
-    const hWrap = document.createElement('div');
-    hWrap.className = 'pill-group';
-    const allH = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
-    allH.forEach(k => {
-      const on = params.heroines.includes(k);
-      const p = document.createElement('span');
-      p.className = `pill ${on ? 'selected' : ''}`;
-      p.textContent = getHeroineName(k, true);
-      p.onclick = () => {
-        if (on) params.heroines = params.heroines.filter(x => x !== k);
-        else params.heroines = [...params.heroines, k];
-        renderEditor();
-      };
-      hWrap.appendChild(p);
-    });
-    const selAllBtn = document.createElement('button');
-    selAllBtn.className = 'small-btn secondary';
-    selAllBtn.style.padding = '2px 8px';
-    selAllBtn.textContent = L('macro.harem.btn_all');
-    selAllBtn.onclick = () => { params.heroines = [...allH]; renderEditor(); };
-    hWrap.appendChild(selAllBtn);
-    addField(L('macro.harem.pick_heroines'), hWrap, L('macro.harem.pick_tip'), true);
-
+    addField(L('macro.harem.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), L('macro.harem.pick_tip'), true);
     addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
     addField(L('macro.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
     addField(L('macro.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }));
+  } else if (activeMacroId === 'starter_boost') {
+    addField(L('macro.boost.money_on'), makeCheck(params.boostMoney, v => { params.boostMoney = v; }));
+    if (params.boostMoney) {
+      addField(L('stat.money'), makeNumInput(params.money, v => { params.money = v; }, 0, 99999999));
+    }
+    addField(L('macro.boost.stats_on'), makeCheck(params.boostStats, v => { params.boostStats = v; }));
+    if (params.boostStats) {
+      addField(L('macro.boost.stat_val'), makeNumInput(params.statVal, v => { params.statVal = v; }, 0, 100));
+      addField(L('macro.boost.stamina_max'), makeNumInput(params.staminaMax, v => { params.staminaMax = v; }, 1000, 3000));
+    }
+    addField(L('macro.boost.upgrades'), makeCheck(params.unlockUpgrades, v => { params.unlockUpgrades = v; }));
+    addField(L('macro.boost.tools'), makeCheck(params.giveTools, v => { params.giveTools = v; }));
+    addField(L('macro.boost.consumables'), makeCheck(params.giveConsumables, v => { params.giveConsumables = v; }));
+    if (params.giveConsumables) {
+      addField(L('macro.boost.qty'), makeNumInput(params.consumableQty, v => { params.consumableQty = v; }, 1, 99));
+    }
+  } else if (activeMacroId === 'all_residents') {
+    addField(L('macro.res.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), '', true);
+    addField(L('macro.res.use_pc_room'), makeCheck(params.usePcRoom, v => { params.usePcRoom = v; }), L('macro.res.use_pc_room_tip'));
+    addField(L('macro.res.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+    addField(L('macro.res.clear_lodge'), makeCheck(params.clearLodge, v => { params.clearLodge = v; }));
+  } else if (activeMacroId === 'caught_drama') {
+    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('macro.drama.victim'), makeActorSelect(params.victim, v => { params.victim = v; }));
+    addField(L('macro.drama.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
+
+    if (params.victim === params.intruder) {
+      const sameWarn = document.createElement('div');
+      sameWarn.className = 'hint';
+      sameWarn.style.cssText = 'border-left:3px solid #f38ba8; color:#f38ba8;';
+      sameWarn.textContent = L('macro.drama.same_actor_warn');
+      formCard.appendChild(sameWarn);
+    }
+
+    const relWrap = document.createElement('div');
+    relWrap.className = 'pill-group';
+    [
+      { id: 'quarrel',  label: L('macro.drama.rel_quarrel') },
+      { id: 'wavering', label: L('macro.drama.rel_wavering') },
+      { id: 'keep',     label: L('macro.drama.rel_keep') }
+    ].forEach(opt => {
+      const p = document.createElement('span');
+      p.className = `pill ${params.nextRelation === opt.id ? 'selected' : ''}`;
+      p.textContent = opt.label;
+      p.onclick = () => { params.nextRelation = opt.id; onParamMutated(); };
+      relWrap.appendChild(p);
+    });
+    addField(L('macro.drama.next_rel'), relWrap, '', true);
+
+    addField(L('macro.drama.add_intel'), makeCheck(params.addIntel, v => { params.addIntel = v; }));
+    addField(L('macro.drama.cheat_open'), makeCheck(params.setCheatOpen, v => { params.setCheatOpen = v; }));
+    addField(L('macro.drama.drop_mood'), makeCheck(params.dropMood, v => { params.dropMood = v; }));
+    if (params.victim !== 'pc' && params.intruder !== 'pc') {
+      addField(L('macro.drama.max_hos'), makeCheck(params.maxHostility, v => { params.maxHostility = v; }));
+    }
   } else if (activeMacroId === 'pure_reset') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     const mWrap = document.createElement('div');
@@ -374,7 +501,7 @@ function renderScenarioMacrosTab(area) {
       const p = document.createElement('span');
       p.className = `pill ${params.mode === m.id ? 'selected' : ''}`;
       p.textContent = m.label;
-      p.onclick = () => { params.mode = m.id; renderEditor(); };
+      p.onclick = () => { params.mode = m.id; onParamMutated(); };
       mWrap.appendChild(p);
     });
     addField(L('macro.pure.mode_lbl'), mWrap, '', true);

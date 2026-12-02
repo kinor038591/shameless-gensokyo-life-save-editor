@@ -293,7 +293,7 @@ function createMultiTogglePills(targetObj, flagSpecs, basePath, onToggleCallback
   return wrap;
 }
 
-function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalentObj = false) {
+function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalentObj = false, onChangeCallback = null) {
   if (!Array.isArray(arrOwner[arrProp])) arrOwner[arrProp] = [];
   const arr = arrOwner[arrProp];
   const initArr = initPath ? (getInitialByPath(initPath) || []) : [];
@@ -320,6 +320,7 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
         if (isTalentObj) arr.push({ arg: "", day: saveData.day || 0, id: id });
         else arr.push(id);
       }
+      if (onChangeCallback) onChangeCallback(id, !isOn);
       notifyDataChanged();
     };
     wrap.appendChild(pill);

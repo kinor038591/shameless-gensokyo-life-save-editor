@@ -88,7 +88,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
   grid.appendChild(buildCard(L('tab2.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
   const talentCard = buildCard(L('tab2.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), [
-    [L('tab2.hero_modal.lbl_talents'), createArrayTogglePills(hObj, "talents", INNATE_HEROINE_TALENTS, ["heroines", hKey, "talents"], true), null, true, "talents"]
+    [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", INNATE_HEROINE_TALENTS, ["heroines", hKey, "talents"]), null, true, "talents"]
   ]);
   grid.appendChild(talentCard);
 
@@ -272,7 +272,7 @@ function renderMenCompareMatrix(area) {
 }
 
 function renderHeroCompareMatrix(area) {
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys();
   const wrap = document.createElement('div');
   wrap.className = 'compare-wrap';
   const tbl = document.createElement('table');

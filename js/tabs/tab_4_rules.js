@@ -34,7 +34,7 @@ function renderSysRulesEditor(area) {
     if (!saveData.flags) saveData.flags = {};
     if (!saveData.flags.unpaid_today) saveData.flags.unpaid_today = {};
     const debtRows = [];
-    Object.keys(HEROINE_NAMES).forEach(hKey => {
+    getAllHeroineKeys().forEach(hKey => {
       const h = saveData.heroines[hKey];
       if (!h) return;
       if (saveData.flags.unpaid_today[hKey] === undefined) saveData.flags.unpaid_today[hKey] = 0;

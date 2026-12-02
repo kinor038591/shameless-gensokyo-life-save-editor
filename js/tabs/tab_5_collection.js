@@ -544,28 +544,222 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
 }
 
 // ==========================================
-// 子分頁 2：📷 照片與偷拍相簿 (pc.photos / pc.spy_shots)
+// 子分頁 2：📷 照片與偷拍相簿 (pc.photos / pc.spy_cameras / pc.spy_shots)
 // ==========================================
+const PHOTO_SLOT_KEYS = ['early', 'morning', 'noon', 'evening', 'night', 'late'];
+let photoSourceFilter = 'all'; // 'all' | 'manual' | 'camera'
+
+function formatPhotoSlot(slot) {
+  const idx = Number(slot);
+  if (Number.isInteger(idx) && idx >= 0 && idx < PHOTO_SLOT_KEYS.length) {
+    return L(`const.opt.slot.${PHOTO_SLOT_KEYS[idx]}`);
+  }
+  return slot ?? '?';
+}
+
+function formatPhotoRoom(roomId) {
+  if (!roomId) return '-';
+  const k = `map.room.${roomId}`;
+  const txt = L(k);
+  return (txt && txt !== k) ? txt : roomId;
+}
+
+function formatPhotoRoomFull(roomId) {
+  if (!roomId) return '-';
+  const opt = VERIFIED_OPTIONS.map_location.find(o => o.val === roomId);
+  return opt ? opt.label : formatPhotoRoom(roomId);
+}
+
+function formatPhotoKind(kind) {
+  if (!kind) return '-';
+  const k = `tab5.photo.kind.${kind}`;
+  const txt = L(k);
+  return (txt && txt !== k) ? txt : kind;
+}
+
+function getCamRoomId(entry) {
+  return typeof entry === 'string' ? entry : (entry?.room || '');
+}
+
 function renderPhotosManager(area) {
   if (!saveData?.pc) {
     area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
     return;
   }
   if (!Array.isArray(saveData.pc.photos)) saveData.pc.photos = [];
+  if (!Array.isArray(saveData.pc.spy_cameras)) saveData.pc.spy_cameras = [];
   if (!Array.isArray(saveData.pc.spy_shots)) saveData.pc.spy_shots = [];
 
   const photos = saveData.pc.photos;
+  const spyCams = saveData.pc.spy_cameras;
   const spyShots = saveData.pc.spy_shots;
 
-  // 1) 主角拍攝照片 (pc.photos)
+  // ------------------------------------------
+  // 1) 已架設偷拍相機管理 (pc.spy_cameras)
+  // ------------------------------------------
+  const camCard = document.createElement('div');
+  camCard.className = 'card';
+  camCard.style.marginBottom = '16px';
+
+  const bagCount = Number(saveData.pc.items?.spy_camera) || 0;
+  const camHead = document.createElement('h3');
+  camHead.innerHTML = `<span>${L('tab5.cam.title', { n: spyCams.length })}</span>`;
+
+  const camHeadRight = document.createElement('div');
+  camHeadRight.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+  const bagTag = document.createElement('span');
+  bagTag.className = 'mini-tag info';
+  bagTag.style.padding = '3px 8px';
+  bagTag.textContent = L('tab5.cam.bag_count', { n: bagCount });
+  camHeadRight.appendChild(bagTag);
+
+  if (spyCams.length > 0) {
+    const pickAllBtn = document.createElement('button');
+    pickAllBtn.className = 'small-btn green-btn';
+    pickAllBtn.textContent = L('tab5.cam.btn_clear_pickup');
+    pickAllBtn.onclick = () => {
+      if (confirm(L('tab5.cam.confirm_clear_pickup', { n: spyCams.length }))) {
+        if (!saveData.pc.items) saveData.pc.items = {};
+        saveData.pc.items.spy_camera = (Number(saveData.pc.items.spy_camera) || 0) + spyCams.length;
+        saveData.pc.spy_cameras = [];
+        notifyDataChanged();
+      }
+    };
+    camHeadRight.appendChild(pickAllBtn);
+  }
+  camHead.appendChild(camHeadRight);
+  camCard.appendChild(camHead);
+
+  const camHint = document.createElement('div');
+  camHint.className = 'hint';
+  camHint.innerHTML = L('tab5.cam.hint');
+  camCard.appendChild(camHint);
+
+  if (spyCams.length === 0) {
+    const emptyCam = document.createElement('div');
+    emptyCam.style.cssText = 'color:#7f849c; font-size:0.86em; margin-bottom:10px;';
+    emptyCam.textContent = L('tab5.cam.empty');
+    camCard.appendChild(emptyCam);
+  } else {
+    const camList = document.createElement('div');
+    camList.style.cssText = 'display:flex; flex-direction:column; gap:6px; margin-bottom:12px;';
+    spyCams.forEach((entry, idx) => {
+      const rId = getCamRoomId(entry);
+      const row = document.createElement('div');
+      row.className = 'item-row';
+
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+      const roomLink = document.createElement('span');
+      roomLink.className = 'char-link';
+      roomLink.textContent = `📹 ${formatPhotoRoomFull(rId)}`;
+      roomLink.title = `${L('ov.status.open_map_tip')} (${rId})`;
+      roomLink.onclick = () => {
+        if (typeof openCharacterMapModal === 'function') openCharacterMapModal(rId);
+      };
+      const rawCode = document.createElement('code');
+      rawCode.style.cssText = 'font-size:0.8em; color:#7f849c;';
+      rawCode.textContent = rId;
+      left.appendChild(roomLink);
+      left.appendChild(rawCode);
+
+      const actWrap = document.createElement('div');
+      actWrap.style.cssText = 'display:flex; gap:6px;';
+
+      const pickupBtn = document.createElement('button');
+      pickupBtn.className = 'small-btn green-btn';
+      pickupBtn.textContent = L('tab5.cam.btn_pickup');
+      pickupBtn.onclick = () => {
+        if (!saveData.pc.items) saveData.pc.items = {};
+        saveData.pc.items.spy_camera = (Number(saveData.pc.items.spy_camera) || 0) + 1;
+        spyCams.splice(idx, 1);
+        notifyDataChanged();
+      };
+
+      const rmBtn = document.createElement('button');
+      rmBtn.className = 'danger-btn';
+      rmBtn.textContent = L('tab5.cam.btn_remove');
+      rmBtn.onclick = () => {
+        spyCams.splice(idx, 1);
+        notifyDataChanged();
+      };
+
+      actWrap.appendChild(pickupBtn);
+      actWrap.appendChild(rmBtn);
+      row.appendChild(left);
+      row.appendChild(actWrap);
+      camList.appendChild(row);
+    });
+    camCard.appendChild(camList);
+  }
+
+  // 直接架設相機選單列
+  const installedSet = new Set(spyCams.map(getCamRoomId));
+  const availRooms = VERIFIED_OPTIONS.map_location.filter(o => !installedSet.has(o.val));
+  const addBar = document.createElement('div');
+  addBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap;';
+
+  const roomSel = document.createElement('select');
+  roomSel.style.minWidth = '240px';
+  const defOpt = document.createElement('option');
+  defOpt.value = '';
+  defOpt.textContent = availRooms.length > 0 ? L('tab5.cam.add_ph') : L('tab5.cam.all_installed');
+  roomSel.appendChild(defOpt);
+  availRooms.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.val;
+    opt.textContent = o.label;
+    roomSel.appendChild(opt);
+  });
+
+  const addCamBtn = document.createElement('button');
+  addCamBtn.className = 'small-btn';
+  addCamBtn.textContent = L('tab5.cam.btn_install');
+  addCamBtn.disabled = availRooms.length === 0;
+  addCamBtn.onclick = () => {
+    const rId = roomSel.value;
+    if (!rId || installedSet.has(rId)) return;
+    spyCams.push(rId);
+    notifyDataChanged();
+  };
+
+  addBar.appendChild(roomSel);
+  addBar.appendChild(addCamBtn);
+  camCard.appendChild(addBar);
+  area.appendChild(camCard);
+
+  // ------------------------------------------
+  // 2) 相簿總表 (pc.photos，整合手拍與 via: "camera" 偷拍)
+  // ------------------------------------------
   const pCard = document.createElement('div');
   pCard.className = 'card compare-wrap';
   pCard.style.marginBottom = '16px';
 
+  const camPhotoCount = photos.filter(ph => ph?.via === 'camera').length;
+  const manualPhotoCount = photos.length - camPhotoCount;
+
   const pHead = document.createElement('h3');
   pHead.innerHTML = `<span>${L('tab5.photo.title', { n: photos.length })}</span>`;
 
+  const pHeadRight = document.createElement('div');
+  pHeadRight.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+
   if (photos.length > 0) {
+    const seg = document.createElement('div');
+    seg.className = 'ov-seg-group';
+    [
+      { id: 'all',    label: L('tab5.photo.filter_all', { n: photos.length }) },
+      { id: 'manual', label: L('tab5.photo.filter_manual', { n: manualPhotoCount }) },
+      { id: 'camera', label: L('tab5.photo.filter_cam', { n: camPhotoCount }) }
+    ].forEach(f => {
+      const b = document.createElement('button');
+      b.className = `ov-seg-btn ${photoSourceFilter === f.id ? 'active' : ''}`;
+      b.textContent = f.label;
+      b.onclick = () => { photoSourceFilter = f.id; renderEditor(); };
+      seg.appendChild(b);
+    });
+    pHeadRight.appendChild(seg);
+
     const clrBtn = document.createElement('button');
     clrBtn.className = 'danger-btn';
     clrBtn.textContent = L('tab5.photo.btn_clear');
@@ -575,8 +769,9 @@ function renderPhotosManager(area) {
         notifyDataChanged();
       }
     };
-    pHead.appendChild(clrBtn);
+    pHeadRight.appendChild(clrBtn);
   }
+  pHead.appendChild(pHeadRight);
   pCard.appendChild(pHead);
 
   const pHint = document.createElement('div');
@@ -584,18 +779,32 @@ function renderPhotosManager(area) {
   pHint.innerHTML = L('tab5.photo.hint');
   pCard.appendChild(pHint);
 
+  const indexedPhotos = photos
+    .map((ph, origIdx) => ({ ph, origIdx }))
+    .filter(({ ph }) => {
+      if (photoSourceFilter === 'camera') return ph?.via === 'camera';
+      if (photoSourceFilter === 'manual') return ph?.via !== 'camera';
+      return true;
+    });
+
   if (photos.length === 0) {
     const empty = document.createElement('div');
     empty.style.color = '#7f849c';
     empty.textContent = L('tab5.photo.empty');
+    pCard.appendChild(empty);
+  } else if (indexedPhotos.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.color = '#7f849c';
+    empty.textContent = L('tab5.photo.filter_empty');
     pCard.appendChild(empty);
   } else {
     const tbl = document.createElement('table');
     tbl.className = 'rel-table';
     tbl.innerHTML = `<thead><tr>
       <th>${L('tab5.photo.th_time')}</th>
-      <th title="${L('common.param_prefix', { param: 'about' })}">${L('tab5.photo.th_about')}</th>
-      <th title="${L('common.param_prefix', { param: 'kind' })}">${L('tab5.photo.th_kind')}</th>
+      <th title="${L('common.param_prefix', { param: 'via' })}">${L('tab5.photo.th_source')}</th>
+      <th title="${L('common.param_prefix', { param: 'about / with' })}">${L('tab5.photo.th_about')}</th>
+      <th title="${L('common.param_prefix', { param: 'kind / cg' })}">${L('tab5.photo.th_kind')}</th>
       <th title="${L('common.param_prefix', { param: 'costume / face' })}">${L('tab5.photo.th_look')}</th>
       <th title="${L('common.param_prefix', { param: 'room' })}">${L('tab5.photo.th_room')}</th>
       <th title="${L('common.param_prefix', { param: 'preg' })}">${L('tab5.photo.th_preg')}</th>
@@ -604,17 +813,95 @@ function renderPhotosManager(area) {
     </tr></thead>`;
     const tbody = document.createElement('tbody');
 
-    photos.forEach((ph, idx) => {
+    indexedPhotos.forEach(({ ph, origIdx }) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><span class="badge-day">${L('tab3.day_slot', { day: ph.day ?? '?', slot: ph.slot ?? '?' })}</span></td>
-        <td><strong>${getShortActorLabel(ph.about)}</strong></td>
-        <td><code>${ph.kind || '-'}</code></td>
-        <td><code>${ph.costume || '-'}</code> / <code>${ph.face || '-'}</code></td>
-        <td>${ph.room || '-'}</td>
-        <td>${ph.preg ? L('tab5.photo.preg_yes') : L('common.no')}</td>
-      `;
+      const isSpyCam = ph?.via === 'camera';
 
+      // 時間
+      const tdTime = document.createElement('td');
+      const daySpan = document.createElement('span');
+      daySpan.className = 'badge-day';
+      daySpan.textContent = L('tab3.day_slot', { day: ph.day ?? '?', slot: formatPhotoSlot(ph.slot) });
+      tdTime.appendChild(daySpan);
+      tr.appendChild(tdTime);
+
+      // 來源
+      const tdSrc = document.createElement('td');
+      const srcTag = document.createElement('span');
+      srcTag.className = `mini-tag ${isSpyCam ? 'warn' : 'info'}`;
+      srcTag.textContent = isSpyCam ? L('tab5.photo.src_cam') : L('tab5.photo.src_manual');
+      if (isSpyCam) srcTag.title = 'via: camera';
+      tdSrc.appendChild(srcTag);
+      if (ph.secret) {
+        const secTag = document.createElement('span');
+        secTag.className = 'mini-tag';
+        secTag.style.marginLeft = '4px';
+        secTag.textContent = `🔒 ${L('tab5.photo.tag_secret')}`;
+        secTag.title = 'secret: true';
+        tdSrc.appendChild(secTag);
+      }
+      tr.appendChild(tdSrc);
+
+      // 對象（含 with 同框對象）
+      const tdAbout = document.createElement('td');
+      const aboutStrong = document.createElement('strong');
+      aboutStrong.textContent = getShortActorLabel(ph.about);
+      tdAbout.appendChild(aboutStrong);
+      if (ph.with) {
+        const withSpan = document.createElement('span');
+        withSpan.style.color = '#f5c2e7';
+        withSpan.textContent = ` × ${getShortActorLabel(ph.with)}`;
+        tdAbout.appendChild(withSpan);
+      }
+      tr.appendChild(tdAbout);
+
+      // 種類（含 CG 細節提示）
+      const tdKind = document.createElement('td');
+      const kindSpan = document.createElement('span');
+      kindSpan.textContent = formatPhotoKind(ph.kind);
+      const cgTipParts = [`kind: ${ph.kind || '-'}`];
+      if (ph.cg) {
+        cgTipParts.push(`CG: pos=${ph.cg.pos || '-'}, inserted=${Boolean(ph.cg.inserted)}, creampie=${Boolean(ph.cg.creampie)}, cum=${ph.cg.cum ?? 0}`);
+      }
+      kindSpan.title = cgTipParts.join(' | ');
+      tdKind.appendChild(kindSpan);
+      if (ph.cg?.creampie) {
+        const crTag = document.createElement('span');
+        crTag.className = 'mini-tag warn';
+        crTag.style.marginLeft = '5px';
+        crTag.textContent = '💧';
+        crTag.title = `creampie: true (cum: ${ph.cg.cum ?? 0})`;
+        tdKind.appendChild(crTag);
+      }
+      tr.appendChild(tdKind);
+
+      // 服裝 / 表情
+      const tdLook = document.createElement('td');
+      tdLook.innerHTML = `<code>${ph.costume || '-'}</code> / <code>${ph.face || '-'}</code>`;
+      tr.appendChild(tdLook);
+
+      // 地點（本地化房名，點擊開地圖）
+      const tdRoom = document.createElement('td');
+      if (ph.room) {
+        const rmLink = document.createElement('span');
+        rmLink.className = 'char-link';
+        rmLink.textContent = formatPhotoRoom(ph.room);
+        rmLink.title = `${formatPhotoRoomFull(ph.room)} (${ph.room})`;
+        rmLink.onclick = () => {
+          if (typeof openCharacterMapModal === 'function') openCharacterMapModal(ph.room);
+        };
+        tdRoom.appendChild(rmLink);
+      } else {
+        tdRoom.textContent = '-';
+      }
+      tr.appendChild(tdRoom);
+
+      // 孕肚
+      const tdPreg = document.createElement('td');
+      tdPreg.textContent = ph.preg ? L('tab5.photo.preg_yes') : L('common.no');
+      tr.appendChild(tdPreg);
+
+      // 已消耗
       const tdSpent = document.createElement('td');
       const chk = document.createElement('input');
       chk.type = 'checkbox';
@@ -623,11 +910,12 @@ function renderPhotosManager(area) {
       tdSpent.appendChild(chk);
       tr.appendChild(tdSpent);
 
+      // 刪除
       const tdAct = document.createElement('td');
       const delBtn = document.createElement('button');
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('tab3.btn_delete');
-      delBtn.onclick = () => { photos.splice(idx, 1); notifyDataChanged(); };
+      delBtn.onclick = () => { photos.splice(origIdx, 1); notifyDataChanged(); };
       tdAct.appendChild(delBtn);
       tr.appendChild(tdAct);
 
@@ -639,12 +927,14 @@ function renderPhotosManager(area) {
   }
   area.appendChild(pCard);
 
-  // 2) 偷拍相機紀錄 (pc.spy_shots)
-  const sCard = document.createElement('div');
-  sCard.className = 'card';
-  const sHead = document.createElement('h3');
-  sHead.innerHTML = `<span>${L('tab5.photo.spy_title', { n: spyShots.length })}</span>`;
+  // ------------------------------------------
+  // 3) 遺留偷拍暫存欄位 (pc.spy_shots) — 僅存檔內實際有資料時顯示
+  // ------------------------------------------
   if (spyShots.length > 0) {
+    const sCard = document.createElement('div');
+    sCard.className = 'card';
+    const sHead = document.createElement('h3');
+    sHead.innerHTML = `<span>${L('tab5.photo.spy_title', { n: spyShots.length })}</span>`;
     const clrSpyBtn = document.createElement('button');
     clrSpyBtn.className = 'danger-btn';
     clrSpyBtn.textContent = L('tab5.photo.btn_clear_spy');
@@ -655,28 +945,24 @@ function renderPhotosManager(area) {
       }
     };
     sHead.appendChild(clrSpyBtn);
-  }
-  sCard.appendChild(sHead);
+    sCard.appendChild(sHead);
 
-  if (spyShots.length === 0) {
-    const empty = document.createElement('div');
-    empty.style.color = '#7f849c';
-    empty.textContent = L('tab5.photo.spy_empty');
-    sCard.appendChild(empty);
-  } else {
     const list = document.createElement('div');
     list.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
     spyShots.forEach((shot, idx) => {
       const row = document.createElement('div');
       row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.83em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
-      row.innerHTML = `<code>${JSON.stringify(shot)}</code>`;
+      const code = document.createElement('code');
+      code.textContent = JSON.stringify(shot);
+      row.appendChild(code);
       const delBtn = document.createElement('button');
-      delBtn.className = 'danger-btn'; delBtn.textContent = L('tab3.btn_delete');
+      delBtn.className = 'danger-btn';
+      delBtn.textContent = L('tab3.btn_delete');
       delBtn.onclick = () => { spyShots.splice(idx, 1); notifyDataChanged(); };
       row.appendChild(delBtn);
       list.appendChild(row);
     });
     sCard.appendChild(list);
+    area.appendChild(sCard);
   }
-  area.appendChild(sCard);
 }

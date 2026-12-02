@@ -1,7 +1,32 @@
 // === 第一主分頁（Tab 0）：📊 狀態與關係總覽（純唯讀門面＋批次編輯彈窗） ===
 
-let ovRelMode = 'f2m'; // 'f2m' | 'm2f' | 'both'
-let ovShowFullFlags = false;
+const OV_REL_PREFS_KEY = 'sgl_editor_ov_rel_prefs_v1';
+const ovRelPrefs = (() => {
+  const def = {
+    base: 'f2m', // 'f2m' | 'm2f'
+    both: false,
+    favTarget: false,
+    dev: false,
+    fullFlags: false
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(OV_REL_PREFS_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      return {
+        base: saved.base === 'm2f' ? 'm2f' : 'f2m',
+        both: Boolean(saved.both),
+        favTarget: Boolean(saved.favTarget),
+        dev: Boolean(saved.dev),
+        fullFlags: Boolean(saved.fullFlags)
+      };
+    }
+  } catch (_) {}
+  return def;
+})();
+
+function saveOvRelPrefs() {
+  try { localStorage.setItem(OV_REL_PREFS_KEY, JSON.stringify(ovRelPrefs)); } catch (_) {}
+}
 
 // 遊戲開局預設女角同性親密度
 const DEFAULT_HEROINE_INTIMACY = {
@@ -18,6 +43,14 @@ function formatExReason(reason) {
   const key = `const.ex_reason.${reason}`;
   const txt = L(key);
   return (txt && txt !== key) ? txt : reason;
+}
+
+function formatLoverHow(how, howDay = 0) {
+  if (!how) return '';
+  const key = `const.how.${how}`;
+  const txt = L(key);
+  const label = (txt && txt !== key) ? txt : how;
+  return Number(howDay) > 0 ? `${label} (D${howDay})` : label;
 }
 
 function getHeroColorClass(hKey) {
@@ -83,9 +116,10 @@ function createRoomJumpBtn(roomId) {
 
 // --- 熱力色階判斷函式 ---
 function getF2MRelMeta(sideObj) {
-  if (!sideObj) return { heatCls: 'heat-rel-stranger', label: '—', aff: 0, tags: [], tip: '' };
+  if (!sideObj) return { heatCls: 'heat-rel-stranger', label: '—', aff: 0, dev: 0, tags: [], tip: '' };
   const rel = sideObj.relation || 'stranger';
   const aff = Number(sideObj.affection ?? 0);
+  const dev = Number(sideObj.dev ?? 0);
   let label = REL_LABELS[rel] || rel;
   if (rel === 'lover' || rel === 'wavering') {
     label += sideObj.is_public ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix');
@@ -97,6 +131,7 @@ function getF2MRelMeta(sideObj) {
   if (rel === 'lover') heatCls = sideObj.is_public ? 'heat-rel-lover-pub' : 'heat-rel-lover-sec';
   else if (rel === 'crush') heatCls = 'heat-rel-crush';
   else if (rel === 'wavering') heatCls = 'heat-rel-wavering';
+  else if (rel === 'quarrel') heatCls = 'heat-rel-quarrel';
   else if (rel === 'friend') heatCls = 'heat-rel-friend';
   else if (rel === 'ex') heatCls = 'heat-rel-ex';
   else if (rel === 'hate') heatCls = aff <= -40 ? 'heat-rel-hate-deep' : 'heat-rel-hate-mild';
@@ -122,6 +157,9 @@ function getF2MRelMeta(sideObj) {
   if (sideObj.last_dumped) tags.push({ cls: '', text: L('tab1.rel.tag_dumped') });
 
   const tipParts = [`${label} (${aff})`];
+  if (rel === 'hate') tipParts.push(L('tab1.hero.tip_hate'));
+  if (dev > 0) tipParts.push(`${L('rel.dev')} ${dev}`);
+  if (sideObj.how) tipParts.push(L('ov.rel.tip_how', { how: formatLoverHow(sideObj.how, sideObj.how_day) }));
   if (sideObj.waver_to) tipParts.push(L('ov.rel.tip_waver', { who: getShortActorLabel(sideObj.waver_to) }));
   if (sideObj.ex_reason) tipParts.push(L('ov.rel.tip_ex', { reason: formatExReason(sideObj.ex_reason) }));
   if (Array.isArray(sideObj.accepted) && sideObj.accepted.length > 0) {
@@ -130,7 +168,7 @@ function getF2MRelMeta(sideObj) {
   }
   if (tags.length > 0) tipParts.push(tags.map(t => t.text).join(' / '));
 
-  return { heatCls, label, aff, tags, tip: tipParts.join('｜') };
+  return { heatCls, label, aff, dev, tags, tip: tipParts.join('｜') };
 }
 
 function getManAffHeatClass(val) {
@@ -147,7 +185,7 @@ function getIntimacyTier(val) {
   const n = Number(val) || 0;
   if (n < 20) return { cls: 'heat-int-hostile', label: L('ov.int.hostile') };
   if (n < 40) return { cls: 'heat-int-distant', label: L('ov.int.distant') };
-  if (n < 70) return { cls: 'heat-int-friends', label: L('ov.int.friends') };
+  if (n < 60) return { cls: 'heat-int-friends', label: L('ov.int.friends') };
   if (n < 80) return { cls: 'heat-int-friendly', label: L('ov.int.friendly') };
   return { cls: 'heat-int-best', label: L('ov.int.best') };
 }
@@ -160,12 +198,12 @@ function getHostilityHeatClass(val) {
 }
 
 // ==========================================
-// 1. 男女關係總覽矩陣（唯讀色階熱力表）
+// 1. 男女關係總覽矩陣（2 選 1 底色基準 ＋ 多選疊加膠囊）
 // ==========================================
 function renderRelMatrixOverview(area) {
   if (!saveData?.heroines) return;
   const manKeys = getActiveManKeys();
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines[k]);
+  const hKeys = getAllHeroineKeys();
 
   const card = document.createElement('div');
   card.className = 'card compare-wrap';
@@ -177,33 +215,39 @@ function renderRelMatrixOverview(area) {
   const ctrlGroup = document.createElement('div');
   ctrlGroup.className = 'ov-toolbar-right';
 
-  // 女→男／雙向 標記精簡／完整切換
-  if (ovRelMode !== 'm2f') {
-    const flagBtn = document.createElement('button');
-    flagBtn.className = ovShowFullFlags ? 'small-btn info-btn' : 'small-btn secondary';
-    flagBtn.textContent = ovShowFullFlags ? L('ov.rel.flags_full') : L('ov.rel.flags_compact');
-    flagBtn.title = L('ov.rel.flags_toggle_tip');
-    flagBtn.onclick = () => { ovShowFullFlags = !ovShowFullFlags; renderEditor(); };
-    ctrlGroup.appendChild(flagBtn);
-  }
-
-  // 三段式方向切換
-  const modeSeg = document.createElement('div');
-  modeSeg.className = 'ov-seg-group';
+  // (1) 2 選 1 底色基準
+  const baseSeg = document.createElement('div');
+  baseSeg.className = 'ov-seg-group';
   [
-    { id: 'f2m', label: L('ov.rel.mode_f2m') },
-    { id: 'm2f', label: L('ov.rel.mode_m2f') },
-    { id: 'both', label: L('ov.rel.mode_both') }
+    { id: 'f2m', label: L('ov.rel.base_f2m') },
+    { id: 'm2f', label: L('ov.rel.base_m2f') }
   ].forEach(m => {
     const b = document.createElement('button');
-    b.className = `ov-seg-btn ${ovRelMode === m.id ? 'active' : ''}`;
+    b.className = `ov-seg-btn ${ovRelPrefs.base === m.id ? 'active' : ''}`;
     b.textContent = m.label;
-    b.onclick = () => { ovRelMode = m.id; renderEditor(); };
-    modeSeg.appendChild(b);
+    b.onclick = () => { ovRelPrefs.base = m.id; saveOvRelPrefs(); renderEditor(); };
+    baseSeg.appendChild(b);
   });
-  ctrlGroup.appendChild(modeSeg);
+  ctrlGroup.appendChild(baseSeg);
 
-  // 危險日基準定位
+  // (2) 多選疊加資訊膠囊
+  const layerGroup = document.createElement('div');
+  layerGroup.className = 'pill-group';
+  [
+    { key: 'both',      label: L('ov.rel.layer_both') },
+    { key: 'favTarget', label: L('ov.rel.layer_fav_tgt') },
+    { key: 'dev',       label: L('ov.rel.layer_dev') },
+    { key: 'fullFlags', label: L('ov.rel.layer_full_flags') }
+  ].forEach(ly => {
+    const p = document.createElement('span');
+    p.className = `pill ${ovRelPrefs[ly.key] ? 'selected' : ''}`;
+    p.textContent = ly.label;
+    p.onclick = () => { ovRelPrefs[ly.key] = !ovRelPrefs[ly.key]; saveOvRelPrefs(); renderEditor(); };
+    layerGroup.appendChild(p);
+  });
+  ctrlGroup.appendChild(layerGroup);
+
+  // (3) 危險日基準定位
   const cycleBtn = document.createElement('button');
   cycleBtn.className = anchor ? 'small-btn secondary' : 'small-btn info-btn';
   cycleBtn.textContent = anchor ? L('tab1.rel_matrix.btn_anchor', { day: anchor.baseDay }) : L('tab1.rel_matrix.btn_cal');
@@ -224,12 +268,13 @@ function renderRelMatrixOverview(area) {
   const tbl = document.createElement('table');
   tbl.className = 'rel-table ov-heat-table';
 
+  const showManHeaderBadges = ovRelPrefs.base === 'm2f' || ovRelPrefs.both;
   let html = `<thead><tr><th style="min-width:145px;">${L('tab1.rel_matrix.th_hero')}</th>`;
   html += `<th><span class="char-link" onclick="jumpToCharacter('pc')">👤 ${saveData.pc?.name || L('common.pc_default')}</span></th>`;
   manKeys.forEach(mKey => {
     const man = saveData.men[mKey];
     let manBadges = '';
-    if (ovRelMode === 'm2f') {
+    if (showManHeaderBadges) {
       const bList = [];
       if (man.natural_ntr) bList.push(`<span class="mini-tag warn">${L('tab1.samesex.flag_ntr')}</span>`);
       if (man.gave_up) bList.push(`<span class="mini-tag">${L('tab1.samesex.flag_gave_up')}</span>`);
@@ -248,26 +293,11 @@ function renderRelMatrixOverview(area) {
     html += `<tr><td class="ov-row-head"><div>${getHeroNameLinkHtml(hKey, true)}</div><div style="margin-top:4px;">${statusTag}${owedHtml}</div></td>`;
 
     // PC 欄
-    if (ovRelMode === 'm2f') {
-      html += `<td class="heat-m2f-zero">—</td>`;
-    } else {
-      html += buildF2MOrBothCellHtml(hObj.sides?.pc, undefined);
-    }
+    html += buildRelHeatCellHtml({ sideObj: hObj.sides?.pc, manObj: null, hKey });
 
     // 現存男角欄
     manKeys.forEach(mKey => {
-      const man = saveData.men[mKey];
-      const mAff = Number(man?.affection?.[hKey] ?? 0);
-      if (ovRelMode === 'm2f') {
-        const heatCls = getManAffHeatClass(mAff);
-        const markers = [];
-        if (man.favorite === hKey) markers.push(`<span class="mini-tag info">${L('ov.rel.tag_fav')}</span>`);
-        if (man.target === hKey) markers.push(`<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`);
-        const markHtml = markers.length > 0 ? `<div class="mini-tag-list">${markers.join('')}</div>` : '';
-        html += `<td class="ov-heat-cell ${heatCls}"><div class="ov-big-num">${mAff}</div>${markHtml}</td>`;
-      } else {
-        html += buildF2MOrBothCellHtml(hObj.sides?.[mKey], ovRelMode === 'both' ? mAff : undefined);
-      }
+      html += buildRelHeatCellHtml({ sideObj: hObj.sides?.[mKey], manObj: saveData.men[mKey], hKey });
     });
 
     html += `</tr>`;
@@ -279,27 +309,74 @@ function renderRelMatrixOverview(area) {
   area.appendChild(card);
 }
 
-function buildF2MOrBothCellHtml(sideObj, reverseAff = undefined) {
-  if (!sideObj) return `<td class="ov-heat-cell heat-rel-stranger">—</td>`;
+function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
+  const isM2FBase = ovRelPrefs.base === 'm2f';
+  const showBoth = ovRelPrefs.both;
+  const showFavTgt = ovRelPrefs.favTarget;
+  const showDev = ovRelPrefs.dev;
+  const showFull = ovRelPrefs.fullFlags;
+
+  if (!manObj) {
+    // PC 欄
+    if (isM2FBase && !showBoth) {
+      return `<td class="ov-heat-cell heat-m2f-zero">—</td>`;
+    }
+    if (!sideObj) return `<td class="ov-heat-cell heat-rel-stranger">—</td>`;
+    const meta = getF2MRelMeta(sideObj);
+    const heatCls = isM2FBase ? 'heat-m2f-zero' : meta.heatCls;
+    const safeTip = String(meta.tip || '').replace(/"/g, '&quot;');
+    const devHtml = (showDev && meta.dev > 0) ? `<div class="ov-dev-mini">💗 ${meta.dev}</div>` : '';
+    let tagHtml = '';
+    if (showFull && meta.tags.length > 0) {
+      tagHtml = `<div class="mini-tag-list">${meta.tags.map(t => `<span class="mini-tag ${t.cls}">${t.text}</span>`).join('')}</div>`;
+    } else if (!showFull && meta.tags.length > 0) {
+      const hasWarn = meta.tags.some(t => t.cls === 'warn');
+      tagHtml = `<div class="ov-compact-dot ${hasWarn ? 'warn' : ''}">+${meta.tags.length}</div>`;
+    }
+    return `<td class="ov-heat-cell ${heatCls}" title="${safeTip}"><div class="ov-rel-lbl">${meta.label}</div><div class="ov-big-num">${meta.aff}</div>${devHtml}${tagHtml}</td>`;
+  }
+
+  // 同居男角欄
+  const mAff = Number(manObj.affection?.[hKey] ?? 0);
   const meta = getF2MRelMeta(sideObj);
-  const safeTip = String(meta.tip || '').replace(/"/g, '&quot;');
+  const heatCls = isM2FBase ? getManAffHeatClass(mAff) : meta.heatCls;
 
+  const tipParts = [];
+  if (meta.tip) tipParts.push(meta.tip);
+  tipParts.push(`${L('ov.rel.both_m')}➔${L('ov.rel.both_f')} ${mAff}`);
+  if (manObj.favorite === hKey) tipParts.push(L('ov.rel.tag_fav'));
+  if (manObj.target === hKey) tipParts.push(L('ov.rel.tag_target'));
+  const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
+
+  const relLblHtml = (!isM2FBase || showBoth) ? `<div class="ov-rel-lbl">${meta.label}</div>` : '';
   let numHtml = '';
-  if (reverseAff !== undefined) {
-    numHtml = `<div class="ov-both-nums"><span class="dir-f2m">${L('ov.rel.both_f')} <strong>${meta.aff}</strong></span><span class="ov-sep">/</span><span class="dir-m2f">${L('ov.rel.both_m')} <strong>${reverseAff}</strong></span></div>`;
+  if (showBoth) {
+    numHtml = `<div class="ov-both-nums"><span class="dir-f2m">${L('ov.rel.both_f')} <strong>${meta.aff}</strong></span><span class="ov-sep">/</span><span class="dir-m2f">${L('ov.rel.both_m')} <strong>${mAff}</strong></span></div>`;
   } else {
-    numHtml = `<div class="ov-big-num">${meta.aff}</div>`;
+    numHtml = `<div class="ov-big-num">${isM2FBase ? mAff : meta.aff}</div>`;
   }
 
-  let tagHtml = '';
-  if (ovShowFullFlags && meta.tags.length > 0) {
-    tagHtml = `<div class="mini-tag-list">${meta.tags.map(t => `<span class="mini-tag ${t.cls}">${t.text}</span>`).join('')}</div>`;
-  } else if (!ovShowFullFlags && meta.tags.length > 0) {
+  const devHtml = (showDev && meta.dev > 0) ? `<div class="ov-dev-mini">💗 ${meta.dev}</div>` : '';
+
+  const extraTags = [];
+  if (showFavTgt) {
+    if (manObj.favorite === hKey) extraTags.push(`<span class="mini-tag info">${L('ov.rel.tag_fav')}</span>`);
+    if (manObj.target === hKey) extraTags.push(`<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`);
+  }
+  if (showFull && meta.tags.length > 0) {
+    meta.tags.forEach(t => extraTags.push(`<span class="mini-tag ${t.cls}">${t.text}</span>`));
+  }
+
+  let badgesHtml = '';
+  if (extraTags.length > 0) {
+    badgesHtml = `<div class="mini-tag-list">${extraTags.join('')}</div>`;
+  }
+  if (!showFull && (!isM2FBase || showBoth) && meta.tags.length > 0) {
     const hasWarn = meta.tags.some(t => t.cls === 'warn');
-    tagHtml = `<div class="ov-compact-dot ${hasWarn ? 'warn' : ''}">+${meta.tags.length}</div>`;
+    badgesHtml += `<div class="ov-compact-dot ${hasWarn ? 'warn' : ''}">+${meta.tags.length}</div>`;
   }
 
-  return `<td class="ov-heat-cell ${meta.heatCls}" title="${safeTip}"><div class="ov-rel-lbl">${meta.label}</div>${numHtml}${tagHtml}</td>`;
+  return `<td class="ov-heat-cell ${heatCls}" title="${safeTip}">${relLblHtml}${numHtml}${devHtml}${badgesHtml}</td>`;
 }
 
 // ==========================================
@@ -307,7 +384,7 @@ function buildF2MOrBothCellHtml(sideObj, reverseAff = undefined) {
 // ==========================================
 function renderStatusBoardOverview(area) {
   const pc = saveData?.pc;
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys();
   const manKeys = getActiveManKeys();
 
   // --- 頂部：主角精簡摘要條 ---
@@ -615,7 +692,7 @@ function renderStatusBoardOverview(area) {
 // 3. 同性與敵對總覽（唯讀熱力表 ＋ 批次編輯彈窗）
 // ==========================================
 function renderSameSexOverview(area) {
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys();
   const manKeys = getActiveManKeys();
 
   const headerCard = document.createElement('div');
@@ -730,7 +807,7 @@ function openSameSexBatchEditModal() {
 }
 
 function renderSameSexBatchEditModal(body) {
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys();
   const manKeys = getActiveManKeys();
 
   const hint = document.createElement('div');

@@ -52,7 +52,7 @@ function createDrunkSelect(targetObj, propName, initPath) {
 function getActorDisplayName(id) {
   if (!id) return L("common.none_unknown");
   if (id === "pc") return `${saveData?.pc?.name || L("common.pc_default")} (pc)`;
-  if (HEROINE_NAMES[id]) return `${getHeroineName(id, true)} (${id})`;
+  if (HEROINE_NAMES[id] || saveData?.heroines?.[id]) return `${getHeroineName(id, true)} (${id})`;
   if (saveData?.men?.[id]) return `${saveData.men[id].name || id} (${id})`;
   if (SPECIAL_EVENT_LABELS[id]) return SPECIAL_EVENT_LABELS[id];
   return id;
@@ -61,7 +61,7 @@ function getActorDisplayName(id) {
 function getShortActorLabel(id) {
   if (!id || id === "unknown") return L("common.unclear");
   if (id === "pc") return saveData?.pc?.name || L("common.pc_default");
-  if (HEROINE_NAMES[id]) return getHeroineName(id, true);
+  if (HEROINE_NAMES[id] || saveData?.heroines?.[id]) return getHeroineName(id, true);
   if (saveData?.men?.[id]) return saveData.men[id].name || id;
   return id;
 }

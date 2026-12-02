@@ -66,7 +66,7 @@ const _MAP_LOCATION_PAIRS = [
   ["nagaya", "nagaya_gate"], ["nagaya", "nagaya_living"],
   ["nagaya", "nagaya_room_1"], ["nagaya", "nagaya_room_2"], ["nagaya", "nagaya_room_3"], ["nagaya", "nagaya_room_4"], ["nagaya", "nagaya_room_5"],
   ["village", "village_school"], ["village", "village_market"], ["village", "village_backshop"],
-  ["village", "village_street"], ["village", "village_agency"], ["village", "village_bamboo"], ["village", "village_nagaya"],
+  ["village", "village_street"], ["village", "village_agency"], ["village", "village_bamboo"], ["village", "village_inn"],
   ["shrine", "shrine_grounds"], ["shrine", "shrine_hall"], ["shrine", "shrine_woods"], ["shrine", "shrine_reimu"],
   ["scarlet", "scarlet_library"], ["scarlet", "scarlet_hall"], ["scarlet", "scarlet_sakuya"], ["scarlet", "scarlet_gate"], ["scarlet", "scarlet_lake"],
   ["mountain", "mountain_trail"], ["mountain", "mountain_river"], ["mountain", "mountain_moriya"], ["mountain", "mountain_sanae"], ["mountain", "mountain_nitori"],
@@ -79,7 +79,7 @@ const VERIFIED_OPTIONS = {
   difficulty: _buildOpts("difficulty", ["easy", "normal", "hard"]),
   fertility: PILL_OPTIONS.fertility.map(o => ({ val: o.val, label: o.label })),
   lend_level: _buildOpts("lend_level", ["all", "condom", "mouth", "none"]),
-  relation: _buildOpts("relation", ["stranger", "friend", "crush", "lover", "wavering", "ex", "hate", "coerced", "submit"]),
+  relation: _buildOpts("relation", ["stranger", "friend", "crush", "lover", "wavering", "quarrel", "ex", "hate", "coerced", "submit"]),
   target_heroine: _buildOpts("target_heroine", ["", "reimu", "marisa", "sanae", "sakuya", "alice", "nitori"]),
   permanent_room: _buildOpts("permanent_room", [
     "", "room_1", "room_2", "room_3", "room_4", "room_5", "room_pc",
@@ -101,7 +101,7 @@ const VERIFIED_OPTIONS = {
 };
 
 const REL_LABELS = _buildDict("const.rel", [
-  "stranger", "friend", "crush", "lover", "wavering", "ex", "hate", "coerced", "submit"
+  "stranger", "friend", "crush", "lover", "wavering", "quarrel", "ex", "hate", "coerced", "submit"
 ]);
 
 const VERIFIED_MEN_TALENTS = _buildTalents("men", [
@@ -117,7 +117,7 @@ const INNATE_HEROINE_TALENTS = _buildTalents("hero", [
 
 const ACQUIRED_HEROINE_TALENTS = _buildTalents("acq", [
   "sensitive_mouth", "sensitive_breast", "sensitive_pussy", "lewd", "creampie_lover",
-  "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer"
+  "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer", "sells_body"
 ]);
 
 const VERIFIED_UPGRADES = [

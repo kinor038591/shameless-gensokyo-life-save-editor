@@ -6,11 +6,13 @@ const CHART_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, 
 let chartHeroMetric = 'sex';          // 'sex' | 'creampie' | 'orgasms' | 'faints' | 'dates'
 let chartArenaSort = 'sex';           // 'sex' | 'orgasms' | 'sat' | 'cheat'
 let chartIncludeGoneMen = false;
+let chartDeepMode = 'nature';         // 'nature' | 'gap' | 'quality'
 
 const chartSwimFilters = {
   first: true,
   rel: true,
   risk: true,
+  preg: true,
   talent: true,
   end: true
 };
@@ -19,6 +21,9 @@ const chartSwimFilters = {
 let chartTrendExtSnapshots = [];
 let chartTrendMode = 'hero_aff';      // 'hero_aff' | 'hero_dev' | 'all_lust' | 'all_parts' | 'men_hos'
 let chartTrendHero = 'reimu';
+let chartTrendGranularity = 'all';    // 'all' | 'slot' | 'day'
+let chartTrendDrawerOpen = false;
+let chartTrendHiddenKeys = new Set(); // `${mode}|${seriesId}`
 
 const CHART_HERO_COLORS = {
   reimu: '#f38ba8',
@@ -48,7 +53,7 @@ function chartEsc(str) {
 }
 
 function getChartHeroKeys(root = saveData) {
-  const keys = Object.keys(HEROINE_NAMES).filter(k => root?.heroines?.[k]);
+  const keys = getAllHeroineKeys().filter(k => root?.heroines?.[k]);
   Object.keys(root?.heroines || {}).forEach(k => {
     if (!keys.includes(k)) keys.push(k);
   });
@@ -110,6 +115,8 @@ function extractTrendSnapshot(parsed, fileName, isCurrent = false) {
   const day = Number(parsed.day) || 1;
   const slot = String(parsed.slot || 'early');
   const slotIdx = CHART_SLOT_ORDER[slot] ?? 0;
+  const tick = Number(parsed.tick) || 0;
+  const savedAt = String(parsed.saved_at || '');
 
   const heroines = {};
   Object.entries(parsed.heroines || {}).forEach(([hKey, h]) => {
@@ -143,17 +150,37 @@ function extractTrendSnapshot(parsed, fileName, isCurrent = false) {
   });
 
   return {
-    key: `${fileName}|${day}|${slot}`,
+    key: `${fileName}|${day}|${slot}|${tick}`,
     fileName,
     day,
     slot,
     slotIdx,
+    tick,
+    savedAt,
     timeVal: day * 10 + slotIdx,
     isCurrent,
     pcName: parsed.pc?.name || L('common.pc_default'),
     heroines,
     men
   };
+}
+
+function compareTrendSnaps(a, b) {
+  if (a.day !== b.day) return a.day - b.day;
+  if (a.slotIdx !== b.slotIdx) return a.slotIdx - b.slotIdx;
+  if ((a.tick || 0) !== (b.tick || 0)) return (a.tick || 0) - (b.tick || 0);
+  if (a.savedAt && b.savedAt && a.savedAt !== b.savedAt) return a.savedAt.localeCompare(b.savedAt);
+  return String(a.fileName || '').localeCompare(String(b.fileName || ''), undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function aggregateTrendSnaps(sortedSnaps, granularity) {
+  if (granularity === 'all' || sortedSnaps.length <= 1) return sortedSnaps;
+  const bucketMap = new Map();
+  sortedSnaps.forEach(s => {
+    const bKey = granularity === 'day' ? `d:${s.day}` : `s:${s.day}:${s.slotIdx}`;
+    bucketMap.set(bKey, s); // 依時間升冪遍歷，覆寫後保留該日／該時段的最新存檔
+  });
+  return Array.from(bucketMap.values());
 }
 
 function addExternalTrendFiles(fileList, onDone) {
@@ -262,7 +289,7 @@ function collectDashboardData() {
   };
 }
 
-// 蒐集單檔逐日里程碑事件（供泳道時間軸繪製）
+// 蒐集單檔逐日里程碑事件（附優先序與 shortLabel，供泳道時間軸合併與收合）
 function collectSwimlaneEvents(hKeys) {
   const events = [];
   const curDay = Number(saveData?.day) || 1;
@@ -280,7 +307,8 @@ function collectSwimlaneEvents(hKeys) {
       if (logAll.first_kiss?.day > 0) {
         const d = regDay(logAll.first_kiss.day);
         events.push({
-          hKey, day: d, cat: 'first', icon: '💋', color: '#f5c2e7',
+          hKey, day: d, cat: 'first', evType: 'first_kiss', priority: 6, icon: '💋', color: '#f5c2e7',
+          shortLabel: L('ov.chart.swim_ev_kiss'),
           title: `${hName}｜${L('ov.chart.swim_ev_kiss')}`,
           badge: `Day ${d}`,
           detail: `${L('tab3.sex.th_actor')}：${getChartActorDisplay(logAll.first_kiss.actor)}`
@@ -289,7 +317,8 @@ function collectSwimlaneEvents(hKeys) {
       if (logAll.first_sex?.day > 0) {
         const d = regDay(logAll.first_sex.day);
         events.push({
-          hKey, day: d, cat: 'first', icon: '❤️', color: '#ff5c93',
+          hKey, day: d, cat: 'first', evType: 'first_sex', priority: 5, icon: '❤️', color: '#ff5c93',
+          shortLabel: L('ov.chart.swim_ev_sex'),
           title: `${hName}｜${L('ov.chart.swim_ev_sex')}`,
           badge: `Day ${d}`,
           detail: `${L('tab3.sex.th_actor')}：${getChartActorDisplay(logAll.first_sex.actor)}`
@@ -304,20 +333,23 @@ function collectSwimlaneEvents(hKeys) {
         const aName = getChartActorDisplay(aKey);
         if (s.how && Number(s.how_day) > 0) {
           const d = regDay(s.how_day);
+          const howLbl = typeof formatLoverHow === 'function' ? formatLoverHow(s.how) : s.how;
           events.push({
-            hKey, day: d, cat: 'rel', icon: '💍', color: '#f9e2af',
+            hKey, day: d, cat: 'rel', evType: 'lover', priority: 4, icon: '💍', color: '#f9e2af',
+            shortLabel: L('ov.chart.swim_ev_lover'),
             title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_lover')}`,
             badge: `Day ${d}`,
-            detail: `${L('modal.adv.side_how')}：${s.how}`
+            detail: `${aName}（${howLbl}）`
           });
         }
         if (Number(s.confess_failed_day) > 0) {
           const d = regDay(s.confess_failed_day);
           events.push({
-            hKey, day: d, cat: 'rel', icon: '✕', color: '#9399b2',
+            hKey, day: d, cat: 'rel', evType: 'reject', priority: 11, icon: '✕', color: '#9399b2',
+            shortLabel: L('ov.chart.swim_ev_reject'),
             title: `${aName} ➔ ${hName}｜${L('ov.chart.swim_ev_reject')}`,
             badge: `Day ${d}`,
-            detail: `${L('rel.relation')}：${REL_LABELS[s.relation] || s.relation}`
+            detail: `${aName}｜${L('rel.relation')}：${REL_LABELS[s.relation] || s.relation}`
           });
         }
       });
@@ -328,14 +360,60 @@ function collectSwimlaneEvents(hKeys) {
       (h.self?.danger_log || []).forEach(dl => {
         if (dl?.way === 'inside' && Number(dl.day) > 0) {
           const d = regDay(dl.day);
+          const aName = getChartActorDisplay(dl.actor);
           events.push({
-            hKey, day: d, cat: 'risk', icon: '💧', color: '#fab387',
-            title: `${hName} × ${getChartActorDisplay(dl.actor)}｜${L('ov.chart.swim_ev_danger')}`,
+            hKey, day: d, cat: 'risk', evType: 'danger', priority: 10, icon: '💧', color: '#fab387',
+            shortLabel: L('ov.chart.swim_ev_danger'),
+            title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_danger')}`,
             badge: `Day ${d}`,
-            detail: `way: inside ｜ aware: ${dl.aware ? L('common.yes') : L('common.no')}`
+            detail: `${aName}（aware: ${dl.aware ? L('common.yes') : L('common.no')}）`
           });
         }
       });
+    }
+
+    // 3.5 懷孕進程（受孕僅顯示生父；察覺顯示認知生父＋生父＋養父；中斷優先顯示）
+    if (chartSwimFilters.preg) {
+      const preg = h.self?.pregnancy || {};
+      const cDay = Number(preg.conceived_day) || 0;
+      if (cDay > 0) {
+        const d = regDay(cDay);
+        events.push({
+          hKey, day: d, cat: 'preg', evType: 'conceived', priority: 3, icon: '🤰', color: '#f5c2e7',
+          shortLabel: L('ov.chart.swim_ev_conceived'),
+          title: `${hName}｜${L('ov.chart.swim_ev_conceived')}`,
+          badge: `Day ${d}`,
+          detail: `${L('tab1.hero.preg_by')}：${getChartActorDisplay(preg.by)}`
+        });
+        if (preg.known) {
+          const kd = regDay(cDay + 7);
+          const kParts = [
+            `${L('tab1.hero.preg_believes')}：${getChartActorDisplay(preg.believes)}`,
+            `${L('tab1.hero.preg_by')}：${getChartActorDisplay(preg.by)}`
+          ];
+          if (preg.raised_by) {
+            kParts.push(`${L('tab1.hero.preg_raised_by')}：${getChartActorDisplay(preg.raised_by)}`);
+          }
+          events.push({
+            hKey, day: kd, cat: 'preg', evType: 'preg_known', priority: 8, icon: '🔔', color: '#cba6f7',
+            shortLabel: L('ov.chart.swim_ev_preg_known'),
+            title: `${hName}｜${L('ov.chart.swim_ev_preg_known')}`,
+            badge: `Day ${kd}`,
+            detail: kParts.join(' ｜ ')
+          });
+        }
+      }
+      const nc = h.pack?.noncon || {};
+      if (Number(nc.preg_ended_day) > 0) {
+        const ed = regDay(nc.preg_ended_day);
+        events.push({
+          hKey, day: ed, cat: 'preg', evType: 'preg_ended', priority: 2, icon: '🥀', color: '#f38ba8',
+          shortLabel: L('ov.chart.swim_ev_preg_ended'),
+          title: `${hName}｜${L('ov.chart.swim_ev_preg_ended')}`,
+          badge: `Day ${ed}`,
+          detail: L('ov.chart.swim_preg_ended_n', { n: Number(nc.preg_ended) || 1 })
+        });
+      }
     }
 
     // 4. 後天素質覺醒
@@ -344,7 +422,8 @@ function collectSwimlaneEvents(hKeys) {
         if (t?.id && Number(t.day) > 0) {
           const d = regDay(t.day);
           events.push({
-            hKey, day: d, cat: 'talent', icon: '✨', color: '#cba6f7',
+            hKey, day: d, cat: 'talent', evType: 'talent', priority: 9, icon: '✨', color: '#cba6f7',
+            shortLabel: L('ov.chart.swim_ev_talent'),
             title: `${hName}｜${L('ov.chart.swim_ev_talent')}`,
             badge: `Day ${d}`,
             detail: `${getChartTalentLabel(t.id)} (${t.id})`
@@ -359,7 +438,8 @@ function collectSwimlaneEvents(hKeys) {
         if (Number(c.day) > 0) {
           const d = regDay(c.day);
           events.push({
-            hKey, day: d, cat: 'end', icon: '👶', color: '#89dceb',
+            hKey, day: d, cat: 'end', evType: 'child', priority: 7, icon: '👶', color: '#89dceb',
+            shortLabel: L('ov.chart.swim_ev_child'),
             title: `${hName}｜${L('ov.chart.swim_ev_child')}`,
             badge: `Day ${d}`,
             detail: `${L('tab1.hero.preg_by')}：${getChartActorDisplay(c.father)}`
@@ -370,7 +450,8 @@ function collectSwimlaneEvents(hKeys) {
         if (endKey.startsWith(`${hKey}:`) && Number(info?.day) > 0) {
           const d = regDay(info.day);
           events.push({
-            hKey, day: d, cat: 'end', icon: '🏆', color: '#a6e3a1',
+            hKey, day: d, cat: 'end', evType: 'end', priority: 1, icon: '🏆', color: '#a6e3a1',
+            shortLabel: L('ov.chart.swim_ev_end'),
             title: `${hName}｜${L('ov.chart.swim_ev_end')}`,
             badge: `Day ${d}`,
             detail: endKey
@@ -495,7 +576,12 @@ function renderStatsChartsOverview(area) {
 
       if (isPreg) {
         const pct = Math.min(100, Math.round((pDays / 14) * 100));
-        const mismatch = Boolean(preg.by && (preg.believes !== preg.by || preg.believes === 'unknown'));
+        const isAwareStage = pDays >= 7 || Boolean(preg.known);
+        const mismatch = isAwareStage && Boolean(preg.by && (preg.believes !== preg.by || preg.believes === 'unknown'));
+        const belColor = !isAwareStage ? '#a6adc8' : (mismatch ? '#f38ba8' : '#a6e3a1');
+        const belText = (!isAwareStage && !preg.believes)
+          ? '—'
+          : getChartActorDisplay(preg.believes);
 
         const progRow = document.createElement('div');
         progRow.style.cssText = 'font-size:0.78em; color:#f5c2e7; display:flex; justify-content:space-between; margin-bottom:4px;';
@@ -512,7 +598,7 @@ function renderStatsChartsOverview(area) {
         fathers.className = 'chart-preg-meta';
         fathers.innerHTML = `
           <div>${L('tab1.hero.preg_by')}：<strong>${chartEsc(getChartActorDisplay(preg.by))}</strong></div>
-          <div>${L('tab1.hero.preg_believes')}：<strong style="color:${mismatch ? '#f38ba8' : '#a6e3a1'};">${chartEsc(getChartActorDisplay(preg.believes))}</strong></div>
+          <div>${L('tab1.hero.preg_believes')}：<strong style="color:${belColor};">${chartEsc(belText)}</strong></div>
           ${preg.raised_by ? `<div>${L('tab1.hero.preg_raised_by')}：<strong>${chartEsc(getChartActorDisplay(preg.raised_by))}</strong></div>` : ''}
         `;
         box.appendChild(fathers);
@@ -520,6 +606,7 @@ function renderStatsChartsOverview(area) {
         const tags = document.createElement('div');
         tags.className = 'mini-tag-list';
         tags.style.justifyContent = 'flex-start';
+        if (!isAwareStage) tags.innerHTML += `<span class="mini-tag">${L('ov.chart.preg_unaware')}</span>`;
         if (mismatch) tags.innerHTML += `<span class="mini-tag warn">${L('ov.chart.preg_mismatch')}</span>`;
         if (preg.known) tags.innerHTML += `<span class="mini-tag info">${L('const.flag.hpreg.known')}</span>`;
         if (preg.told) tags.innerHTML += `<span class="mini-tag info">${L('const.flag.hpreg.told')}</span>`;
@@ -578,8 +665,21 @@ function renderStatsChartsOverview(area) {
     const rivalGrid = document.createElement('div');
     rivalGrid.className = 'chart-rival-grid';
 
-    const relRankScore = { lover: 5, wavering: 4, crush: 3, friend: 2, submit: 2, coerced: 1, ex: 1, stranger: 0, hate: -1 };
+    const relRankScore = { lover: 5, wavering: 4, quarrel: 4, crush: 3, friend: 2, submit: 2, coerced: 1, ex: 1, stranger: 0, hate: -1 };
     const candidateActors = ['pc', ...activeMen];
+
+    const buildBestFlags = (b) => {
+      const fl = [];
+      if (b.cheat) fl.push(L('tab3.sex.flag_cheat'));
+      if (b.drunk) fl.push(L('tab3.sex.flag_drunk'));
+      if (b.forced) fl.push(L('tab3.sex.flag_forced'));
+      if (b.coerced) fl.push(L('tab3.sex.flag_coerced'));
+      if (b.sleeping) fl.push(L('tab3.sex.flag_sleeping'));
+      if (b.hypno) fl.push(L('tab3.sex.flag_hypno'));
+      if (b.paid) fl.push(L('tab3.sex.flag_paid'));
+      if (b.condom) fl.push(L('tab3.sex.flag_condom'));
+      return fl;
+    };
 
     hKeys.forEach(hKey => {
       const h = saveData.heroines[hKey];
@@ -615,6 +715,49 @@ function renderStatsChartsOverview(area) {
         return { aId, rel, aff, dev, sup, sat, isFav, isTgt, waverTo: s.waver_to || '', isPublic: Boolean(s.is_public), active, score };
       }).filter(c => c.active).sort((a, b) => b.score - a.score).slice(0, 3);
 
+      // 各女角歷史最高滿足紀錄單行條（純懸停顯示完整詳情）
+      const best = h.self?.sexlog?.all?.best;
+      if (best && best.actor && (Number(best.satisfaction) || Number(best.pct))) {
+        const sat = Number(best.satisfaction) || 0;
+        const pct = Number(best.pct) || 0;
+        const actorDisp = getChartActorDisplay(best.actor);
+        const isNotLead = contenders.length > 0 && contenders[0].aId !== best.actor;
+        const roomKey = best.room ? `map.room.${best.room}` : '';
+        const roomLbl = (roomKey && L(roomKey) !== roomKey) ? L(roomKey) : (best.room || L('common.unknown'));
+        const relLbl = REL_LABELS[best.relation] || best.relation || '-';
+        const flags = buildBestFlags(best);
+
+        const detailLine = L('ov.chart.best_detail_meta', {
+          room: roomLbl,
+          rel: relLbl,
+          org: Number(best.orgasms) || 0,
+          fn: Number(best.faints) || 0,
+          cr: Number(best.cum_inside) || 0,
+          tog: Number(best.together) || 0
+        });
+
+        const strip = document.createElement('div');
+        strip.className = `chart-best-strip ${isNotLead ? 'is-mismatch' : ''}`;
+        strip.innerHTML = `
+          <div class="chart-best-strip-main">
+            <span>🏆 ${L('ov.chart.best_strip_lbl')} <strong style="color:#f9e2af;">${sat}</strong> <span style="color:#89dceb;">(${pct}%)</span> · <strong>${chartEsc(actorDisp)}</strong> · D${best.day ?? '?'}</span>
+            ${isNotLead ? `<span class="mini-tag warn">${L('ov.chart.best_not_lead')}</span>` : ''}
+          </div>
+        `;
+        strip.addEventListener('mouseenter', (ev) => {
+          const fStr = flags.length > 0 ? `<div style="margin-top:4px; color:#f9e2af;">${flags.map(chartEsc).join(' · ')}</div>` : '';
+          showTip(
+            ev,
+            `🏆 ${getHeroineName(hKey, true)} × ${actorDisp}`,
+            `${sat} (${pct}%) · Day ${best.day ?? '?'}`,
+            `${chartEsc(detailLine)}${fStr}`
+          );
+        });
+        strip.addEventListener('mousemove', moveTip);
+        strip.addEventListener('mouseleave', hideTip);
+        box.appendChild(strip);
+      }
+
       if (contenders.length === 0) {
         box.innerHTML += `<div class="ov-val-muted" style="font-size:0.8em; padding:6px 0;">${L('ov.chart.rivalry_empty')}</div>`;
       } else {
@@ -625,10 +768,14 @@ function renderStatsChartsOverview(area) {
           row.className = `chart-rival-row ${idx === 0 ? 'is-lead' : ''}`;
 
           const jumpKey = c.aId === 'pc' ? 'pc' : `man:${c.aId}`;
-          const relLbl = REL_LABELS[c.rel] || c.rel;
+          let relLbl = REL_LABELS[c.rel] || c.rel;
+          if (c.rel === 'hate') {
+            relLbl = c.aff <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild');
+          }
           const pubTag = (c.rel === 'lover' || c.rel === 'wavering')
             ? (c.isPublic ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix'))
             : '';
+          const hateTipAttr = c.rel === 'hate' ? ` title="${chartEsc(L('tab1.hero.tip_hate'))}"` : '';
 
           let extraTags = '';
           if (c.isFav) extraTags += `<span class="mini-tag info">${L('ov.rel.tag_fav')}</span>`;
@@ -639,13 +786,7 @@ function renderStatsChartsOverview(area) {
 
           let surpassHtml = '';
           if (c.sup > 0) {
-            const sPct = Math.min(100, Math.round((c.sup / 5) * 100));
-            surpassHtml = `
-              <div class="chart-surpass-row">
-                <span>${L('ov.chart.rivalry_surpass', { n: c.sup })}</span>
-                <div class="chart-mini-track" style="flex:1;"><div class="chart-mini-fill" style="width:${sPct}%; background:#ff5c93;"></div></div>
-              </div>
-            `;
+            surpassHtml = `<div class="chart-surpass-row"><span>${L('ov.chart.rivalry_surpass', { n: c.sup })}</span></div>`;
           }
 
           row.innerHTML = `
@@ -653,7 +794,7 @@ function renderStatsChartsOverview(area) {
               <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                 <span class="chart-rank-num">#${idx + 1}</span>
                 <span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(getChartActorDisplay(c.aId))}</span>
-                <span class="rel-badge rel-${c.rel}" style="margin:0; font-size:0.72em; padding:1px 5px;">${chartEsc(relLbl + pubTag)}</span>
+                <span class="rel-badge rel-${c.rel}"${hateTipAttr} style="margin:0; font-size:0.72em; padding:1px 5px;">${chartEsc(relLbl + pubTag)}</span>
                 ${extraTags}
               </div>
               <div class="chart-rival-nums">
@@ -948,6 +1089,187 @@ function renderStatsChartsOverview(area) {
     host.appendChild(midGrid);
 
     // ------------------------------------------
+    // 第 4.5 區：📊 女角親密深度分析（精簡 3 視角）
+    // ------------------------------------------
+    const deepCard = document.createElement('div');
+    deepCard.className = 'card compare-wrap';
+    deepCard.style.marginBottom = '14px';
+
+    const dpHead = document.createElement('h3');
+    dpHead.innerHTML = `<span>${L('ov.chart.deep_title')}</span>`;
+    const dpSeg = document.createElement('div');
+    dpSeg.className = 'ov-seg-group';
+    [
+      { id: 'nature',  label: L('ov.chart.deep_m_nature') },
+      { id: 'gap',     label: L('ov.chart.deep_m_gap') },
+      { id: 'quality', label: L('ov.chart.deep_m_quality') }
+    ].forEach(m => {
+      const b = document.createElement('button');
+      b.className = `ov-seg-btn ${chartDeepMode === m.id ? 'active' : ''}`;
+      b.textContent = m.label;
+      b.onclick = () => { chartDeepMode = m.id; rerender(); };
+      dpSeg.appendChild(b);
+    });
+    dpHead.appendChild(dpSeg);
+    deepCard.appendChild(dpHead);
+
+    if (chartDeepMode === 'nature') {
+      const natLegend = [
+        { key: 'normal',  label: L('ov.chart.nat_normal'),  color: '#a6e3a1' },
+        { key: 'cheat',   label: L('ov.chart.nat_cheat'),   color: '#f9e2af' },
+        { key: 'unaware', label: L('ov.chart.nat_unaware'), color: '#cba6f7' },
+        { key: 'forced',  label: L('ov.chart.nat_forced'),  color: '#f38ba8' },
+        { key: 'paid',    label: L('ov.chart.nat_paid'),    color: '#fab387' }
+      ];
+      const leg = document.createElement('div');
+      leg.className = 'chart-legend';
+      natLegend.forEach(nl => {
+        leg.innerHTML += `<span class="chart-leg-item"><span class="chart-leg-dot" style="background:${nl.color};"></span>${chartEsc(nl.label)}</span>`;
+      });
+      deepCard.appendChild(leg);
+
+      const natRows = hKeys.map(hKey => {
+        const h = saveData.heroines[hKey];
+        const nAll = h.self?.sexlog?.all?.n || {};
+        let totalSex = Number(nAll.sex) || 0;
+        if (totalSex === 0) Object.values(h.sides || {}).forEach(s => { totalSex += Number(s?.sex_count) || 0; });
+        const cheat = Number(nAll.cheat) || 0;
+        const sleepN = Number(nAll.unaware_sleep) || 0;
+        const drunkN = Number(nAll.unaware_drunk) || 0;
+        const unaware = sleepN + drunkN;
+        const forced = Number(nAll.forced) || 0;
+        const paid = Number(nAll.paid) || 0;
+        const normal = Math.max(0, totalSex - cheat - unaware - forced - paid);
+        const vals = { normal, cheat, unaware, forced, paid };
+        const barSum = normal + cheat + unaware + forced + paid;
+        return { hKey, totalSex, vals, barSum };
+      });
+      const maxBar = Math.max(1, ...natRows.map(r => r.barSum));
+
+      const bList = document.createElement('div');
+      bList.className = 'chart-bar-list';
+      natRows.forEach(r => {
+        const hName = getHeroineName(r.hKey, true);
+        const line = document.createElement('div');
+        line.className = 'chart-bar-row';
+        line.innerHTML = `<div class="chart-bar-lbl"><span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${chartEsc(hName)}</span></div>`;
+
+        const track = document.createElement('div');
+        track.className = 'chart-bar-track';
+        if (r.barSum > 0) {
+          natLegend.forEach(nl => {
+            const v = r.vals[nl.key];
+            if (v <= 0) return;
+            const pctW = (v / maxBar) * 100;
+            const seg = document.createElement('div');
+            seg.className = 'chart-bar-seg';
+            seg.style.width = `${pctW}%`;
+            seg.style.background = nl.color;
+            if (pctW >= 8) seg.textContent = v;
+            const share = r.totalSex > 0 ? Math.round((v / r.totalSex) * 100) : 0;
+            seg.addEventListener('mouseenter', (ev) => {
+              showTip(ev, `${hName} · ${nl.label}`, String(v), L('ov.chart.tip_share', { val: v, total: r.totalSex || r.barSum, pct: share }));
+            });
+            seg.addEventListener('mousemove', moveTip);
+            seg.addEventListener('mouseleave', hideTip);
+            track.appendChild(seg);
+          });
+        }
+        line.appendChild(track);
+
+        const valEl = document.createElement('div');
+        valEl.className = `chart-bar-val ${r.totalSex === 0 ? 'ov-val-muted' : ''}`;
+        valEl.textContent = r.totalSex;
+        line.appendChild(valEl);
+        bList.appendChild(line);
+      });
+      deepCard.appendChild(bList);
+    } else if (chartDeepMode === 'gap') {
+      const tbl = document.createElement('table');
+      tbl.className = 'rel-table';
+      let gHtml = `<thead><tr>
+        <th>${L('ov.status.th_char')}</th>
+        <th>${L('ov.chart.gap_th_sex')}</th>
+        <th>${L('ov.chart.gap_th_creampie')}</th>
+        <th>${L('ov.chart.gap_th_orgasms')}</th>
+        <th>${L('ov.chart.gap_th_unaware')}</th>
+      </tr></thead><tbody>`;
+
+      const fmtGap = (a, b) => {
+        const diff = Math.max(0, a - b);
+        if (a === 0 && b === 0) return `<span class="ov-val-muted">0 / 0</span>`;
+        const dTag = diff > 0 ? ` <span class="mini-tag warn">-${diff}</span>` : '';
+        return `<strong>${a}</strong> / ${b}${dTag}`;
+      };
+
+      hKeys.forEach(hKey => {
+        const h = saveData.heroines[hKey];
+        const nAll = h.self?.sexlog?.all?.n || {};
+        const nAw = h.self?.sexlog?.aware?.n || {};
+        const slp = Number(nAll.unaware_sleep) || 0;
+        const drk = Number(nAll.unaware_drunk) || 0;
+        const unawHtml = (slp + drk) > 0
+          ? `<span class="mini-tag warn">${L('ov.chart.gap_sleep_drunk', { s: slp, d: drk })}</span>`
+          : `<span class="ov-val-muted">${L('ov.chart.gap_none')}</span>`;
+
+        gHtml += `<tr>
+          <td><span class="char-link ${getHeroColorClass(hKey)}" onclick="jumpToCharacter('hero:${hKey}')">${chartEsc(getHeroineName(hKey, true))}</span></td>
+          <td>${fmtGap(Number(nAll.sex) || 0, Number(nAw.sex) || 0)}</td>
+          <td>${fmtGap(Number(nAll.creampie) || 0, Number(nAw.creampie) || 0)}</td>
+          <td>${fmtGap(Number(nAll.orgasms) || 0, Number(nAw.orgasms) || 0)}</td>
+          <td>${unawHtml}</td>
+        </tr>`;
+      });
+      gHtml += `</tbody>`;
+      tbl.innerHTML = gHtml;
+      deepCard.appendChild(tbl);
+    } else if (chartDeepMode === 'quality') {
+      const tbl = document.createElement('table');
+      tbl.className = 'rel-table';
+      let qHtml = `<thead><tr>
+        <th>${L('ov.status.th_char')}</th>
+        <th>${L('ov.chart.qual_th_wanted')}</th>
+        <th>${L('ov.chart.qual_th_together')}</th>
+        <th>${L('ov.chart.qual_th_faints')}</th>
+        <th>${L('ov.chart.qual_th_climax')}</th>
+        <th>${L('ov.chart.qual_th_confessed')}</th>
+      </tr></thead><tbody>`;
+
+      hKeys.forEach(hKey => {
+        const h = saveData.heroines[hKey];
+        const nAll = h.self?.sexlog?.all?.n || {};
+        const cr = Number(nAll.creampie) || 0;
+        const cw = Number(nAll.creampie_wanted) || 0;
+        const cwPct = cr > 0 ? Math.round((cw / cr) * 100) : 0;
+        const tog = Number(nAll.together) || 0;
+        let faints = 0;
+        const confessedTo = [];
+        Object.entries(h.sides || {}).forEach(([aKey, s]) => {
+          faints += Number(s?.faint_count) || 0;
+          if (s?.self_confessed) confessedTo.push(getShortActorLabel(aKey));
+        });
+        const cf = Number(nAll.climax_fast) || 0;
+        const cs = Number(nAll.climax_slow) || 0;
+        const confHtml = confessedTo.length > 0
+          ? confessedTo.map(n => `<span class="mini-tag info">${chartEsc(n)}</span>`).join(' ')
+          : `<span class="ov-val-muted">—</span>`;
+
+        qHtml += `<tr>
+          <td><span class="char-link ${getHeroColorClass(hKey)}" onclick="jumpToCharacter('hero:${hKey}')">${chartEsc(getHeroineName(hKey, true))}</span></td>
+          <td>${cw > 0 ? `<strong style="color:#f38ba8;">${cw}</strong> <span class="ov-val-muted">(${cwPct}%)</span>` : '<span class="ov-val-muted">0</span>'}</td>
+          <td>${tog > 0 ? `<strong style="color:#a6e3a1;">${tog}</strong>` : '<span class="ov-val-muted">0</span>'}</td>
+          <td>${faints > 0 ? `<strong style="color:#cba6f7;">${faints}</strong>` : '<span class="ov-val-muted">0</span>'}</td>
+          <td style="font-variant-numeric:tabular-nums;">${L('ov.chart.qual_fast_slow', { f: cf, s: cs })}</td>
+          <td>${confHtml}</td>
+        </tr>`;
+      });
+      qHtml += `</tbody>`;
+      tbl.innerHTML = qHtml;
+      deepCard.appendChild(tbl);
+    }
+    host.appendChild(deepCard);
+
+    // ------------------------------------------
     // 5. 📅 單檔逐日競爭里程碑泳道圖 (Pure SVG)
     // ------------------------------------------
     const swimCard = document.createElement('div');
@@ -963,6 +1285,7 @@ function renderStatsChartsOverview(area) {
       { id: 'first',  label: L('ov.chart.swim_f_first') },
       { id: 'rel',    label: L('ov.chart.swim_f_rel') },
       { id: 'risk',   label: L('ov.chart.swim_f_risk') },
+      { id: 'preg',   label: L('ov.chart.swim_f_preg') },
       { id: 'talent', label: L('ov.chart.swim_f_talent') },
       { id: 'end',    label: L('ov.chart.swim_f_end') }
     ].forEach(f => {
@@ -983,8 +1306,8 @@ function renderStatsChartsOverview(area) {
     const laneH = 44;
     const padTop = 34;
     const padBot = 20;
-    const padLeft = 92;
-    const padRight = 28;
+    const padLeft = 106;
+    const padRight = 40;
     const swH = padTop + hKeys.length * laneH + padBot;
 
     const swSvg = chartSvgEl('svg', { viewBox: `0 0 ${swW} ${swH}`, class: 'chart-svg' });
@@ -1009,7 +1332,7 @@ function renderStatsChartsOverview(area) {
       }
     }
 
-    // 6 條女角泳道與名稱
+    // 女角泳道與名稱
     const laneYMap = new Map();
     hKeys.forEach((hKey, i) => {
       const cy = padTop + i * laneH + laneH / 2;
@@ -1017,17 +1340,17 @@ function renderStatsChartsOverview(area) {
 
       if (i % 2 === 1) {
         swSvg.appendChild(chartSvgEl('rect', {
-          x: padLeft, y: padTop + i * laneH, width: swW - padLeft - padRight, height: laneH,
+          x: padLeft - 24, y: padTop + i * laneH, width: swW - padLeft + 24 - padRight + 24, height: laneH,
           fill: 'rgba(255,255,255,0.02)'
         }));
       }
       swSvg.appendChild(chartSvgEl('line', {
-        x1: padLeft, y1: cy, x2: swW - padRight, y2: cy,
+        x1: padLeft - 24, y1: cy, x2: swW - padRight + 24, y2: cy,
         stroke: '#25263a', 'stroke-width': 1.5
       }));
 
       const lbl = chartSvgEl('text', {
-        x: padLeft - 12, y: cy + 4,
+        x: padLeft - 32, y: cy + 4,
         'text-anchor': 'end', fill: getChartHeroColor(hKey, i),
         'font-size': 12.5, 'font-weight': 'bold',
         style: 'cursor:pointer;'
@@ -1037,7 +1360,7 @@ function renderStatsChartsOverview(area) {
       swSvg.appendChild(lbl);
     });
 
-    // 同日同泳道事件微幅錯開
+    // 方案 A：同日同泳道先依 evType 合併計數，1～2 種水平並排、≥3 種收合為優先前 2 圖示膠囊
     const swBuckets = new Map();
     swEvents.forEach(ev => {
       const bk = `${ev.hKey}|${ev.day}`;
@@ -1045,30 +1368,116 @@ function renderStatsChartsOverview(area) {
       swBuckets.get(bk).push(ev);
     });
 
-    swBuckets.forEach(list => {
-      list.forEach((evObj, idx) => {
-        const baseX = dayToX(evObj.day);
-        const baseY = laneYMap.get(evObj.hKey);
-        if (baseY === undefined) return;
-        const offsetY = list.length > 1 ? (idx - (list.length - 1) / 2) * 14 : 0;
-        const cx = baseX;
-        const cy = baseY + offsetY;
+    const buildMultiRowsHtml = (items) => {
+      const rows = items.map(it =>
+        `<div class="chart-tt-row"><span>${it.icon}</span><span class="chart-tt-name"><strong>${chartEsc(it.shortLabel)}</strong> · ${chartEsc(it.detail)}</span></div>`
+      );
+      return `<div class="chart-tt-list">${rows.join('')}</div>`;
+    };
 
-        const g = chartSvgEl('g', { class: 'chart-sw-dot', transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})` });
-        g.appendChild(chartSvgEl('circle', {
-          r: 10, fill: '#181825', stroke: evObj.color, 'stroke-width': 2
-        }));
-        const tx = chartSvgEl('text', {
-          x: 0, y: 3.6, 'text-anchor': 'middle', 'font-size': 10, fill: evObj.color, 'pointer-events': 'none'
+    swBuckets.forEach(rawList => {
+      const firstEv = rawList[0];
+      const baseX = dayToX(firstEv.day);
+      const baseY = laneYMap.get(firstEv.hKey);
+      if (baseY === undefined) return;
+      const hName = getHeroineName(firstEv.hKey, true);
+
+      // 依事件類型合併並依優先序排列
+      const byType = new Map();
+      rawList.forEach(ev => {
+        if (!byType.has(ev.evType)) {
+          byType.set(ev.evType, {
+            evType: ev.evType,
+            priority: ev.priority ?? 99,
+            icon: ev.icon,
+            color: ev.color,
+            shortLabel: ev.shortLabel,
+            items: []
+          });
+        }
+        byType.get(ev.evType).items.push(ev);
+      });
+      const typeGroups = Array.from(byType.values()).sort((a, b) => a.priority - b.priority);
+
+      if (typeGroups.length <= 2) {
+        typeGroups.forEach((grp, idx) => {
+          const offsetX = typeGroups.length === 2 ? (idx === 0 ? -11 : 11) : 0;
+          const cx = baseX + offsetX;
+          const g = chartSvgEl('g', { class: 'chart-sw-dot', transform: `translate(${cx.toFixed(1)}, ${baseY.toFixed(1)})` });
+          g.appendChild(chartSvgEl('circle', {
+            r: 10, fill: '#181825', stroke: grp.color, 'stroke-width': 2
+          }));
+          const tx = chartSvgEl('text', {
+            x: 0, y: 3.6, 'text-anchor': 'middle', 'font-size': 10, fill: grp.color, 'pointer-events': 'none'
+          });
+          tx.textContent = grp.icon;
+          g.appendChild(tx);
+
+          if (grp.items.length > 1) {
+            g.appendChild(chartSvgEl('rect', {
+              x: 2, y: -14, width: 17, height: 11, rx: 5.5,
+              fill: '#11111b', stroke: grp.color, 'stroke-width': 1.2, 'pointer-events': 'none'
+            }));
+            const cntTx = chartSvgEl('text', {
+              x: 10.5, y: -6.2, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 'bold',
+              fill: grp.color, 'pointer-events': 'none'
+            });
+            cntTx.textContent = `×${grp.items.length}`;
+            g.appendChild(cntTx);
+          }
+
+          g.addEventListener('mouseenter', (mev) => {
+            if (grp.items.length === 1) {
+              const it = grp.items[0];
+              showTip(mev, it.title, it.badge, chartEsc(it.detail));
+            } else {
+              showTip(
+                mev,
+                `${hName}｜${grp.shortLabel} ×${grp.items.length}`,
+                `Day ${firstEv.day}`,
+                buildMultiRowsHtml(grp.items)
+              );
+            }
+          });
+          g.addEventListener('mousemove', moveTip);
+          g.addEventListener('mouseleave', hideTip);
+          swSvg.appendChild(g);
         });
-        tx.textContent = evObj.icon;
-        g.appendChild(tx);
+      } else {
+        // ≥ 3 種不同事件：收合為單日圓角膠囊（顯示優先序前 2 圖示 + 其餘種類數）
+        const g0 = typeGroups[0];
+        const g1 = typeGroups[1];
+        const restKinds = typeGroups.length - 2;
+        const allSorted = typeGroups.flatMap(tg => tg.items);
 
-        g.addEventListener('mouseenter', (mev) => showTip(mev, evObj.title, evObj.badge, chartEsc(evObj.detail)));
+        const capW = 54;
+        const cx = Math.max(padLeft - 24 + capW / 2, Math.min(swW - 8 - capW / 2, baseX));
+        const g = chartSvgEl('g', { class: 'chart-sw-capsule', transform: `translate(${cx.toFixed(1)}, ${baseY.toFixed(1)})` });
+
+        g.appendChild(chartSvgEl('rect', {
+          x: -capW / 2, y: -11, width: capW, height: 22, rx: 11,
+          fill: '#181825', stroke: g0.color, 'stroke-width': 1.9
+        }));
+        const ic0 = chartSvgEl('text', { x: -15, y: 3.8, 'text-anchor': 'middle', 'font-size': 10, fill: g0.color, 'pointer-events': 'none' });
+        ic0.textContent = g0.icon;
+        const ic1 = chartSvgEl('text', { x: -1, y: 3.8, 'text-anchor': 'middle', 'font-size': 10, fill: g1.color, 'pointer-events': 'none' });
+        ic1.textContent = g1.icon;
+        const moreTx = chartSvgEl('text', { x: 15, y: 3.5, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 'bold', fill: '#cdd6f4', 'pointer-events': 'none' });
+        moreTx.textContent = `+${restKinds}`;
+        g.append(ic0, ic1, moreTx);
+
+        g.addEventListener('mouseenter', (mev) => {
+          showTip(
+            mev,
+            L('ov.chart.swim_multi_title', { name: hName, day: firstEv.day, n: allSorted.length }),
+            `Day ${firstEv.day}`,
+            buildMultiRowsHtml(allSorted)
+          );
+        });
         g.addEventListener('mousemove', moveTip);
         g.addEventListener('mouseleave', hideTip);
         swSvg.appendChild(g);
-      });
+      }
     });
 
     if (swEvents.length === 0) {
@@ -1090,7 +1499,6 @@ function renderStatsChartsOverview(area) {
     const trendCard = document.createElement('div');
     trendCard.className = 'card';
 
-    // 支援將多份歷史存檔直接拖曳至折線圖卡（不覆蓋主編輯器存檔）
     trendCard.addEventListener('dragover', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -1130,7 +1538,11 @@ function renderStatsChartsOverview(area) {
       const clrBtn = document.createElement('button');
       clrBtn.className = 'small-btn secondary';
       clrBtn.textContent = L('ov.chart.trend_btn_clear');
-      clrBtn.onclick = () => { chartTrendExtSnapshots = []; rerender(); };
+      clrBtn.onclick = () => {
+        chartTrendExtSnapshots = [];
+        chartTrendDrawerOpen = false;
+        rerender();
+      };
       trRight.appendChild(clrBtn);
     }
     trHead.appendChild(trRight);
@@ -1141,40 +1553,75 @@ function renderStatsChartsOverview(area) {
     trHint.textContent = L('ov.chart.trend_hint');
     trendCard.appendChild(trHint);
 
-    // 合併目前存檔與外部歷史存檔，依時間先後排序
+    // 合併目前存檔與外部歷史存檔，依 day ➔ slot ➔ tick ➔ saved_at ➔ 數字自然檔名排序
     const curSnap = extractTrendSnapshot(saveData, originalFileName || 'current.json', true);
     const mergedSnaps = [...chartTrendExtSnapshots];
     if (curSnap && !mergedSnaps.some(s => s.key === curSnap.key)) {
       mergedSnaps.push(curSnap);
     }
-    mergedSnaps.sort((a, b) => a.timeVal - b.timeVal || a.fileName.localeCompare(b.fileName));
+    mergedSnaps.sort(compareTrendSnaps);
 
-    // 已載入時間點標籤條
-    const snapStrip = document.createElement('div');
-    snapStrip.className = 'chart-snap-strip';
-    mergedSnaps.forEach(s => {
-      const chip = document.createElement('span');
-      chip.className = `mini-tag ${s.isCurrent ? 'info' : ''}`;
-      chip.style.padding = '3px 8px';
-      const slotTxt = getChartSlotShort(s.slot);
-      chip.innerHTML = `<strong>D${s.day} ${chartEsc(slotTxt)}</strong> · ${chartEsc(s.fileName)}${s.isCurrent ? ` <em>${L('ov.chart.trend_cur_tag')}</em>` : ''}`;
-      if (!s.isCurrent) {
-        const x = document.createElement('span');
-        x.textContent = ' ✕';
-        x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold; margin-left:4px;';
-        x.onclick = () => {
-          chartTrendExtSnapshots = chartTrendExtSnapshots.filter(item => item.key !== s.key);
-          rerender();
-        };
-        chip.appendChild(x);
+    const displaySnaps = aggregateTrendSnaps(mergedSnaps, chartTrendGranularity);
+
+    // 已載入時間點清單（≤8 份直接展示；>8 份自動收合為單行抽屜）
+    const buildSnapChips = (list) => {
+      const strip = document.createElement('div');
+      strip.className = list.length > 8 ? 'chart-snap-strip is-drawer' : 'chart-snap-strip';
+      list.forEach(s => {
+        const chip = document.createElement('span');
+        chip.className = `mini-tag ${s.isCurrent ? 'info' : ''}`;
+        chip.style.padding = '3px 8px';
+        const slotTxt = getChartSlotShort(s.slot);
+        chip.innerHTML = `<strong>D${s.day} ${chartEsc(slotTxt)}</strong> · ${chartEsc(s.fileName)}${s.isCurrent ? ` <em>${L('ov.chart.trend_cur_tag')}</em>` : ''}`;
+        if (!s.isCurrent) {
+          const x = document.createElement('span');
+          x.textContent = ' ✕';
+          x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold; margin-left:4px;';
+          x.onclick = () => {
+            chartTrendExtSnapshots = chartTrendExtSnapshots.filter(item => item.key !== s.key);
+            rerender();
+          };
+          chip.appendChild(x);
+        }
+        strip.appendChild(chip);
+      });
+      return strip;
+    };
+
+    if (mergedSnaps.length > 8) {
+      const firstS = mergedSnaps[0];
+      const lastS = mergedSnaps[mergedSnaps.length - 1];
+      const rangeStr = `D${firstS.day} ${getChartSlotShort(firstS.slot)} ～ D${lastS.day} ${getChartSlotShort(lastS.slot)}`;
+      const drawerBar = document.createElement('div');
+      drawerBar.className = 'chart-snap-drawer-bar';
+
+      const sumSpan = document.createElement('span');
+      const aggBadge = displaySnaps.length !== mergedSnaps.length
+        ? ` <span class="mini-tag info">${L('ov.chart.trend_drawer_shown', { n: displaySnaps.length })}</span>`
+        : '';
+      sumSpan.innerHTML = `${L('ov.chart.trend_drawer_sum', { n: mergedSnaps.length, range: chartEsc(rangeStr) })}${aggBadge}`;
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.className = 'small-btn secondary';
+      toggleBtn.textContent = chartTrendDrawerOpen ? L('ov.chart.trend_drawer_close') : L('ov.chart.trend_drawer_open');
+      toggleBtn.onclick = () => { chartTrendDrawerOpen = !chartTrendDrawerOpen; rerender(); };
+
+      drawerBar.append(sumSpan, toggleBtn);
+      trendCard.appendChild(drawerBar);
+      if (chartTrendDrawerOpen) {
+        trendCard.appendChild(buildSnapChips(mergedSnaps));
       }
-      snapStrip.appendChild(chip);
-    });
-    trendCard.appendChild(snapStrip);
+    } else {
+      trendCard.appendChild(buildSnapChips(mergedSnaps));
+    }
 
-    // 曲線指標與女角切換列
+    // 曲線指標、時間粒度與女角切換列
     const trCtrlBar = document.createElement('div');
     trCtrlBar.className = 'graph-filter-bar';
+
+    const trLeftGroup = document.createElement('div');
+    trLeftGroup.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+
     const trModeSeg = document.createElement('div');
     trModeSeg.className = 'ov-seg-group';
     [
@@ -1190,7 +1637,25 @@ function renderStatsChartsOverview(area) {
       b.onclick = () => { chartTrendMode = m.id; rerender(); };
       trModeSeg.appendChild(b);
     });
-    trCtrlBar.appendChild(trModeSeg);
+    trLeftGroup.appendChild(trModeSeg);
+
+    if (mergedSnaps.length >= 2) {
+      const granSeg = document.createElement('div');
+      granSeg.className = 'ov-seg-group';
+      [
+        { id: 'all',  label: L('ov.chart.trend_gran_all') },
+        { id: 'slot', label: L('ov.chart.trend_gran_slot') },
+        { id: 'day',  label: L('ov.chart.trend_gran_day') }
+      ].forEach(g => {
+        const b = document.createElement('button');
+        b.className = `ov-seg-btn ${chartTrendGranularity === g.id ? 'active' : ''}`;
+        b.textContent = g.label;
+        b.onclick = () => { chartTrendGranularity = g.id; rerender(); };
+        granSeg.appendChild(b);
+      });
+      trLeftGroup.appendChild(granSeg);
+    }
+    trCtrlBar.appendChild(trLeftGroup);
 
     if (chartTrendMode === 'hero_aff' || chartTrendMode === 'hero_dev') {
       const hPick = document.createElement('div');
@@ -1211,6 +1676,11 @@ function renderStatsChartsOverview(area) {
       dropPrompt.className = 'chart-drop-empty';
       dropPrompt.textContent = L('ov.chart.trend_need_more');
       trendCard.appendChild(dropPrompt);
+    } else if (displaySnaps.length < 2) {
+      const granPrompt = document.createElement('div');
+      granPrompt.className = 'chart-drop-empty';
+      granPrompt.textContent = L('ov.chart.trend_gran_need_more');
+      trendCard.appendChild(granPrompt);
     } else {
       // 建構折線圖系列
       const series = [];
@@ -1218,8 +1688,7 @@ function renderStatsChartsOverview(area) {
         const prop = chartTrendMode === 'hero_aff' ? 'aff' : 'dev';
         const candIds = ['pc', ...activeMen];
         candIds.forEach(aId => {
-          const pts = mergedSnaps.map(s => Number(s.heroines?.[chartTrendHero]?.sides?.[aId]?.[prop] ?? 0));
-          // 只畫在任一時間點有非 0 變動的對象（主角常駐）
+          const pts = displaySnaps.map(s => Number(s.heroines?.[chartTrendHero]?.sides?.[aId]?.[prop] ?? 0));
           if (aId === 'pc' || pts.some(v => v !== 0)) {
             series.push({
               id: aId,
@@ -1236,7 +1705,7 @@ function renderStatsChartsOverview(area) {
             id: hKey,
             label: getHeroineName(hKey, true),
             color: getChartHeroColor(hKey, i),
-            pts: mergedSnaps.map(s => Number(s.heroines?.[hKey]?.[prop] ?? 0))
+            pts: displaySnaps.map(s => Number(s.heroines?.[hKey]?.[prop] ?? 0))
           });
         });
       } else if (chartTrendMode === 'men_hos') {
@@ -1245,108 +1714,289 @@ function renderStatsChartsOverview(area) {
             id: mKey,
             label: getChartActorDisplay(mKey),
             color: CHART_MAN_PALETTE[i % CHART_MAN_PALETTE.length],
-            pts: mergedSnaps.map(s => Number(s.men?.[mKey]?.avgHos ?? 0))
+            pts: displaySnaps.map(s => Number(s.men?.[mKey]?.avgHos ?? 0))
           });
         });
       }
 
-      // 圖例列
+      const hidKeyOf = (id) => `${chartTrendMode}|${id}`;
+      const visibleSeries = series.filter(sr => !chartTrendHiddenKeys.has(hidKeyOf(sr.id)));
+      const anyHidden = visibleSeries.length < series.length;
+      const pathNodesById = new Map();
+
+      // 互動式圖例列（單擊切換、雙擊單獨檢視、懸停高亮）
       if (series.length > 0) {
         const sLeg = document.createElement('div');
-        sLeg.className = 'chart-legend';
+        sLeg.className = 'chart-legend chart-trend-legend';
+
         series.forEach(sr => {
+          const isHidden = chartTrendHiddenKeys.has(hidKeyOf(sr.id));
           const item = document.createElement('span');
-          item.className = 'chart-leg-item';
+          item.className = `chart-leg-item is-interactive ${isHidden ? 'is-off' : ''}`;
+          item.title = L('ov.chart.trend_leg_hint');
           item.innerHTML = `<span class="chart-leg-dot" style="background:${sr.color};"></span>${chartEsc(sr.label)}`;
+
+          item.addEventListener('click', () => {
+            const k = hidKeyOf(sr.id);
+            if (chartTrendHiddenKeys.has(k)) chartTrendHiddenKeys.delete(k);
+            else chartTrendHiddenKeys.add(k);
+            rerender();
+          });
+          item.addEventListener('dblclick', (ev) => {
+            ev.preventDefault();
+            const alreadySolo = visibleSeries.length === 1 && visibleSeries[0].id === sr.id;
+            if (alreadySolo) {
+              series.forEach(x => chartTrendHiddenKeys.delete(hidKeyOf(x.id)));
+            } else {
+              series.forEach(x => {
+                if (x.id === sr.id) chartTrendHiddenKeys.delete(hidKeyOf(x.id));
+                else chartTrendHiddenKeys.add(hidKeyOf(x.id));
+              });
+            }
+            rerender();
+          });
+          item.addEventListener('mouseenter', () => {
+            if (isHidden) return;
+            pathNodesById.forEach((pEl, id) => {
+              pEl.classList.toggle('is-hi', id === sr.id);
+              pEl.classList.toggle('is-dim', id !== sr.id);
+            });
+          });
+          item.addEventListener('mouseleave', () => {
+            pathNodesById.forEach(pEl => {
+              pEl.classList.remove('is-hi', 'is-dim');
+            });
+          });
+
           sLeg.appendChild(item);
         });
+
+        const legRight = document.createElement('span');
+        legRight.style.cssText = 'margin-left:auto; display:inline-flex; align-items:center; gap:8px;';
+        if (anyHidden) {
+          const resetLegBtn = document.createElement('button');
+          resetLegBtn.className = 'small-btn secondary';
+          resetLegBtn.style.padding = '1px 7px';
+          resetLegBtn.textContent = L('ov.chart.trend_show_all');
+          resetLegBtn.onclick = () => {
+            series.forEach(x => chartTrendHiddenKeys.delete(hidKeyOf(x.id)));
+            rerender();
+          };
+          legRight.appendChild(resetLegBtn);
+        }
+        const legHint = document.createElement('span');
+        legHint.style.cssText = 'color:#6c7086; font-size:0.94em;';
+        legHint.textContent = L('ov.chart.trend_leg_hint');
+        legRight.appendChild(legHint);
+        sLeg.appendChild(legRight);
+
         trendCard.appendChild(sLeg);
       }
 
-      // 繪製純 SVG 折線圖
-      const allVals = series.flatMap(s => s.pts);
-      const rawMin = allVals.length ? Math.min(0, ...allVals) : 0;
-      const rawMax = allVals.length ? Math.max(100, ...allVals) : 100;
-      const minY = rawMin < 0 ? Math.floor(rawMin / 20) * 20 : 0;
-      const maxY = Math.ceil(rawMax / 20) * 20;
+      if (visibleSeries.length === 0) {
+        const allHid = document.createElement('div');
+        allHid.className = 'chart-drop-empty';
+        allHid.textContent = L('ov.chart.trend_all_hidden');
+        trendCard.appendChild(allHid);
+      } else {
+        // 繪製純 SVG 折線圖（智慧刻度 ＋ 自動圓點密度 ＋ 垂直準星）
+        const allVals = visibleSeries.flatMap(s => s.pts);
+        const rawMin = allVals.length ? Math.min(0, ...allVals) : 0;
+        const rawMax = allVals.length ? Math.max(100, ...allVals) : 100;
+        const minY = rawMin < 0 ? Math.floor(rawMin / 20) * 20 : 0;
+        const maxY = Math.ceil(rawMax / 20) * 20;
 
-      const tW = 1000;
-      const tH = 290;
-      const pL = 48;
-      const pR = 26;
-      const pT = 20;
-      const pB = 40;
-      const plotW = tW - pL - pR;
-      const plotH = tH - pT - pB;
+        const nPts = displaySnaps.length;
+        const showStaticDots = nPts <= 24;
+        const tW = 1000;
+        const tH = 300;
+        const pL = 48;
+        const pR = 26;
+        const pT = 20;
+        const pB = 38;
+        const plotW = tW - pL - pR;
+        const plotH = tH - pT - pB;
 
-      const idxToX = (i) => pL + (i / Math.max(1, mergedSnaps.length - 1)) * plotW;
-      const valToY = (v) => pT + ((maxY - v) / Math.max(1, maxY - minY)) * plotH;
+        const idxToX = (i) => pL + (i / Math.max(1, nPts - 1)) * plotW;
+        const valToY = (v) => pT + ((maxY - v) / Math.max(1, maxY - minY)) * plotH;
 
-      const tWrap = document.createElement('div');
-      tWrap.className = 'chart-svg-wrap';
-      const tSvg = chartSvgEl('svg', { viewBox: `0 0 ${tW} ${tH}`, class: 'chart-svg' });
+        const tWrap = document.createElement('div');
+        tWrap.className = 'chart-svg-wrap';
+        const tSvg = chartSvgEl('svg', { viewBox: `0 0 ${tW} ${tH}`, class: 'chart-svg' });
 
-      // 水平格線與 Y 軸刻度
-      const ySteps = 5;
-      for (let i = 0; i <= ySteps; i++) {
-        const v = minY + ((maxY - minY) * i) / ySteps;
-        const y = valToY(v);
-        tSvg.appendChild(chartSvgEl('line', {
-          x1: pL, y1: y, x2: tW - pR, y2: y,
-          stroke: v === 0 ? '#585b70' : '#25263a',
-          'stroke-width': v === 0 ? 1.4 : 1,
-          'stroke-dasharray': v === 0 ? null : '3 3'
-        }));
-        const yt = chartSvgEl('text', { x: pL - 8, y: y + 4, 'text-anchor': 'end', fill: '#7f849c', 'font-size': 11 });
-        yt.textContent = String(Math.round(v));
-        tSvg.appendChild(yt);
-      }
+        // 水平格線與 Y 軸刻度
+        const ySteps = 5;
+        for (let i = 0; i <= ySteps; i++) {
+          const v = minY + ((maxY - minY) * i) / ySteps;
+          const y = valToY(v);
+          tSvg.appendChild(chartSvgEl('line', {
+            x1: pL, y1: y, x2: tW - pR, y2: y,
+            stroke: v === 0 ? '#585b70' : '#25263a',
+            'stroke-width': v === 0 ? 1.4 : 1,
+            'stroke-dasharray': v === 0 ? null : '3 3'
+          }));
+          const yt = chartSvgEl('text', { x: pL - 8, y: y + 4, 'text-anchor': 'end', fill: '#7f849c', 'font-size': 11 });
+          yt.textContent = String(Math.round(v));
+          tSvg.appendChild(yt);
+        }
 
-      // X 軸刻度與垂直線
-      mergedSnaps.forEach((s, i) => {
-        const x = idxToX(i);
-        tSvg.appendChild(chartSvgEl('line', {
-          x1: x, y1: pT, x2: x, y2: tH - pB,
-          stroke: '#1e1e2e', 'stroke-width': 1
-        }));
-        const xt = chartSvgEl('text', { x, y: tH - pB + 18, 'text-anchor': 'middle', fill: s.isCurrent ? '#89dceb' : '#a6adc8', 'font-size': 11, 'font-weight': s.isCurrent ? 'bold' : 'normal' });
-        xt.textContent = `D${s.day} ${getChartSlotShort(s.slot)}`;
-        tSvg.appendChild(xt);
-      });
-
-      // 繪製每條折線與資料點
-      series.forEach(sr => {
-        const dStr = sr.pts.map((v, i) => `${i === 0 ? 'M' : 'L'} ${idxToX(i).toFixed(1)} ${valToY(v).toFixed(1)}`).join(' ');
-        tSvg.appendChild(chartSvgEl('path', {
-          d: dStr, fill: 'none', stroke: sr.color, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
-        }));
-
-        sr.pts.forEach((v, i) => {
-          const cx = idxToX(i);
-          const cy = valToY(v);
-          const dot = chartSvgEl('circle', {
-            cx, cy, r: 4.5, fill: '#181825', stroke: sr.color, 'stroke-width': 2.3, class: 'chart-trend-dot'
-          });
-          const s = mergedSnaps[i];
-          const prevV = i > 0 ? sr.pts[i - 1] : null;
-          const delta = prevV !== null ? (v - prevV) : null;
-          const deltaStr = delta !== null ? ` (${delta >= 0 ? '+' : ''}${delta})` : '';
-          dot.addEventListener('mouseenter', (ev) => {
-            showTip(
-              ev,
-              `${sr.label} · Day ${s.day} ${getChartSlotShort(s.slot)}`,
-              `${v}${deltaStr}`,
-              chartEsc(s.fileName)
-            );
-          });
-          dot.addEventListener('mousemove', moveTip);
-          dot.addEventListener('mouseleave', hideTip);
-          tSvg.appendChild(dot);
+        // 垂直格線（高密度時只畫跨日分隔虛線，保持視覺清爽）
+        const uniqueDays = new Set(displaySnaps.map(s => s.day)).size;
+        displaySnaps.forEach((s, i) => {
+          const isDayBoundary = i > 0 && s.day !== displaySnaps[i - 1].day;
+          if (!isDayBoundary && nPts > 24) return;
+          const x = idxToX(i);
+          tSvg.appendChild(chartSvgEl('line', {
+            x1: x, y1: pT, x2: x, y2: tH - pB,
+            stroke: isDayBoundary ? '#313244' : '#1b1c2a',
+            'stroke-width': 1,
+            'stroke-dasharray': isDayBoundary ? '3 3' : null
+          }));
         });
-      });
 
-      tWrap.appendChild(tSvg);
-      trendCard.appendChild(tWrap);
+        // 智慧 X 軸刻度抽稀（防重疊）
+        const useDayOnlyLbl = uniqueDays >= 3 && (nPts > 8 || chartTrendGranularity === 'day');
+        const minLabelGapPx = useDayOnlyLbl ? 48 : 96;
+        const labelIndices = [];
+
+        if (nPts <= 8 && !useDayOnlyLbl) {
+          for (let i = 0; i < nPts; i++) labelIndices.push(i);
+        } else if (useDayOnlyLbl) {
+          let lastX = -999;
+          for (let i = 0; i < nPts; i++) {
+            const isDayStart = i === 0 || displaySnaps[i].day !== displaySnaps[i - 1].day;
+            if (!isDayStart) continue;
+            const x = idxToX(i);
+            if (x - lastX >= minLabelGapPx) {
+              labelIndices.push(i);
+              lastX = x;
+            }
+          }
+          const lastIdx = nPts - 1;
+          if (labelIndices[labelIndices.length - 1] !== lastIdx && idxToX(lastIdx) - lastX >= minLabelGapPx) {
+            labelIndices.push(lastIdx);
+          }
+        } else {
+          const maxLabels = Math.max(2, Math.floor(plotW / minLabelGapPx) + 1);
+          const step = Math.max(1, Math.ceil((nPts - 1) / (maxLabels - 1)));
+          for (let i = 0; i < nPts; i += step) labelIndices.push(i);
+          const lastIdx = nPts - 1;
+          if (labelIndices[labelIndices.length - 1] !== lastIdx && idxToX(lastIdx) - idxToX(labelIndices[labelIndices.length - 1]) >= minLabelGapPx * 0.75) {
+            labelIndices.push(lastIdx);
+          }
+        }
+
+        labelIndices.forEach(i => {
+          const s = displaySnaps[i];
+          const x = idxToX(i);
+          const anchor = i === 0 ? 'start' : (i === nPts - 1 ? 'end' : 'middle');
+          const xt = chartSvgEl('text', {
+            x, y: tH - pB + 18,
+            'text-anchor': anchor,
+            fill: s.isCurrent ? '#89dceb' : '#a6adc8',
+            'font-size': 11,
+            'font-weight': s.isCurrent ? 'bold' : 'normal'
+          });
+          xt.textContent = useDayOnlyLbl ? `D${s.day}` : `D${s.day} ${getChartSlotShort(s.slot)}`;
+          tSvg.appendChild(xt);
+        });
+
+        // 繪製每條折線（≤24 點附精巧常駐圓點，>24 點改為純線條）
+        visibleSeries.forEach(sr => {
+          const dStr = sr.pts.map((v, i) => `${i === 0 ? 'M' : 'L'} ${idxToX(i).toFixed(1)} ${valToY(v).toFixed(1)}`).join(' ');
+          const pathEl = chartSvgEl('path', {
+            d: dStr,
+            fill: 'none',
+            stroke: sr.color,
+            'stroke-width': showStaticDots ? 2.5 : 2.1,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            class: 'chart-trend-path'
+          });
+          pathNodesById.set(sr.id, pathEl);
+          tSvg.appendChild(pathEl);
+
+          if (showStaticDots) {
+            sr.pts.forEach((v, i) => {
+              tSvg.appendChild(chartSvgEl('circle', {
+                cx: idxToX(i), cy: valToY(v), r: 3.8,
+                fill: '#181825', stroke: sr.color, 'stroke-width': 2.1,
+                'pointer-events': 'none'
+              }));
+            });
+          }
+        });
+
+        // 垂直準星（Crosshair）與吸附亮點層
+        const crossLayer = chartSvgEl('g', { style: 'display:none; pointer-events:none;' });
+        const crossLine = chartSvgEl('line', {
+          x1: pL, y1: pT, x2: pL, y2: tH - pB,
+          stroke: '#89dceb', 'stroke-width': 1.2, 'stroke-dasharray': '4 3', 'stroke-opacity': 0.85
+        });
+        crossLayer.appendChild(crossLine);
+
+        const activeDots = visibleSeries.map(sr => {
+          const c = chartSvgEl('circle', {
+            cx: pL, cy: pT, r: 5.2,
+            fill: '#181825', stroke: sr.color, 'stroke-width': 2.6
+          });
+          crossLayer.appendChild(c);
+          return { sr, el: c };
+        });
+        tSvg.appendChild(crossLayer);
+
+        // 全繪圖區透明感應層（水平滑動即時吸附最近存檔點）
+        const hitRect = chartSvgEl('rect', {
+          x: pL, y: pT, width: plotW, height: plotH,
+          fill: 'transparent', style: 'cursor:crosshair;'
+        });
+        hitRect.addEventListener('mousemove', (ev) => {
+          const rect = tSvg.getBoundingClientRect();
+          const svgX = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * tW;
+          const ratio = Math.max(0, Math.min(1, (svgX - pL) / Math.max(1, plotW)));
+          const idx = Math.round(ratio * (nPts - 1));
+          const cx = idxToX(idx);
+
+          crossLayer.style.display = '';
+          crossLine.setAttribute('x1', cx.toFixed(1));
+          crossLine.setAttribute('x2', cx.toFixed(1));
+          activeDots.forEach(({ sr, el }) => {
+            el.setAttribute('cx', cx.toFixed(1));
+            el.setAttribute('cy', valToY(sr.pts[idx]).toFixed(1));
+          });
+
+          const s = displaySnaps[idx];
+          const rowsHtml = visibleSeries
+            .map(sr => {
+              const v = sr.pts[idx];
+              const prevV = idx > 0 ? sr.pts[idx - 1] : null;
+              const delta = prevV !== null ? (v - prevV) : null;
+              const dHtml = delta !== null && delta !== 0
+                ? `<span style="color:${delta > 0 ? '#a6e3a1' : '#f38ba8'}; font-size:0.9em; margin-left:4px;">(${delta > 0 ? '+' : ''}${delta})</span>`
+                : '';
+              return { v, html: `<div class="chart-tt-row"><span class="chart-leg-dot" style="background:${sr.color};"></span><span class="chart-tt-name">${chartEsc(sr.label)}</span><span class="chart-tt-val"><strong>${v}</strong>${dHtml}</span></div>` };
+            })
+            .sort((a, b) => b.v - a.v)
+            .map(x => x.html)
+            .join('');
+
+          const tickSub = s.tick > 0 ? ` · tick ${s.tick}` : '';
+          showTip(
+            ev,
+            `D${s.day} ${getChartSlotShort(s.slot)}${s.isCurrent ? ` ${L('ov.chart.trend_cur_tag')}` : ''}`,
+            `${s.fileName}${tickSub}`,
+            `<div class="chart-tt-list">${rowsHtml}</div>`
+          );
+        });
+        hitRect.addEventListener('mouseleave', () => {
+          crossLayer.style.display = 'none';
+          hideTip();
+        });
+        tSvg.appendChild(hitRect);
+
+        tWrap.appendChild(tSvg);
+        trendCard.appendChild(tWrap);
+      }
     }
 
     host.appendChild(trendCard);

@@ -1,37 +1,70 @@
 // === 共用遊戲邏輯層（純資料運算與跨角色連動，不依賴特定分頁 UI） ===
 
-// 1. 危險日基準依檔名暫存於 localStorage
-const CYCLE_ANCHOR_STORAGE_KEY = 'gensokyo_cycle_anchors_v1';
+// 0. 跨版本相容檢查與動態女主角清單（支援未來新版自動納入新女角）
+const MAX_VERIFIED_SAVE_VERSION = 45;
+
+function isHighSaveVersion(root = saveData) {
+  return Boolean(root && Number(root.version) > MAX_VERIFIED_SAVE_VERSION);
+}
+
+function getAllHeroineKeys(root = saveData) {
+  const heroMap = root?.heroines;
+  if (!heroMap || typeof heroMap !== 'object') return [];
+  const keys = Object.keys(HEROINE_NAMES || {}).filter(k => Boolean(heroMap[k]));
+  Object.keys(heroMap).forEach(k => {
+    if (!keys.includes(k)) keys.push(k);
+  });
+  return keys;
+}
+
+// 1. 危險日基準單筆暫存於 localStorage（同檔名且時間前進才沿用；換檔或 SL 回溯自動清除）
+const CYCLE_ANCHOR_STORAGE_KEY = 'gensokyo_cycle_anchor_v2';
+const CYCLE_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };
 let sessionCycleAnchor = null;
 
-function readCycleAnchorMap() {
+function calcSaveTimeStamp(root = saveData) {
+  const d = Number(root?.day) || 1;
+  const s = CYCLE_SLOT_ORDER[String(root?.slot || 'early')] ?? 0;
+  const t = Math.min(99, Math.max(0, Number(root?.tick) || 0));
+  return d * 10000 + s * 100 + t;
+}
+
+function readStoredCycleAnchor() {
   try {
-    return JSON.parse(localStorage.getItem(CYCLE_ANCHOR_STORAGE_KEY) || '{}') || {};
+    const raw = localStorage.getItem(CYCLE_ANCHOR_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
   } catch {
-    return {};
+    return null;
   }
 }
 
-function writeCycleAnchorMap(mapObj) {
+function writeStoredCycleAnchor(entry) {
   try {
-    localStorage.setItem(CYCLE_ANCHOR_STORAGE_KEY, JSON.stringify(mapObj));
+    if (!entry) localStorage.removeItem(CYCLE_ANCHOR_STORAGE_KEY);
+    else localStorage.setItem(CYCLE_ANCHOR_STORAGE_KEY, JSON.stringify(entry));
   } catch { /* ignore storage quota errors */ }
 }
 
-function loadCycleAnchorForFile(fileName, curDay) {
-  const map = readCycleAnchorMap();
-  const entry = fileName ? map[fileName] : null;
-  if (entry && Number(curDay) >= Number(entry.baseDay)) {
+function loadCycleAnchorForFile(fileName, parsedOrDay) {
+  const stored = readStoredCycleAnchor();
+  const curStamp = (parsedOrDay && typeof parsedOrDay === 'object')
+    ? calcSaveTimeStamp(parsedOrDay)
+    : ((Number(parsedOrDay) || 1) * 10000);
+
+  if (stored && fileName && stored.fileName === fileName && curStamp >= Number(stored.lastStamp ?? 0)) {
     sessionCycleAnchor = {
-      baseDay: Number(entry.baseDay) || 1,
-      dangerPhase: ((Number(entry.dangerPhase) % 4) + 4) % 4
+      baseDay: Number(stored.baseDay) || 1,
+      dangerPhase: ((Number(stored.dangerPhase) % 4) + 4) % 4
     };
+    writeStoredCycleAnchor({
+      fileName,
+      baseDay: sessionCycleAnchor.baseDay,
+      dangerPhase: sessionCycleAnchor.dangerPhase,
+      lastStamp: curStamp
+    });
   } else {
     sessionCycleAnchor = null;
-    if (entry && fileName && Number(curDay) < Number(entry.baseDay)) {
-      delete map[fileName];
-      writeCycleAnchorMap(map);
-    }
+    writeStoredCycleAnchor(null);
   }
 }
 
@@ -45,21 +78,18 @@ function setSavedCycleAnchor(baseDay, dangerPhase) {
     dangerPhase: ((Number(dangerPhase) % 4) + 4) % 4
   };
   if (typeof originalFileName === 'string' && originalFileName) {
-    const map = readCycleAnchorMap();
-    map[originalFileName] = sessionCycleAnchor;
-    writeCycleAnchorMap(map);
+    writeStoredCycleAnchor({
+      fileName: originalFileName,
+      baseDay: sessionCycleAnchor.baseDay,
+      dangerPhase: sessionCycleAnchor.dangerPhase,
+      lastStamp: calcSaveTimeStamp(saveData)
+    });
   }
 }
 
 function clearSessionCycleAnchor() {
   sessionCycleAnchor = null;
-  if (typeof originalFileName === 'string' && originalFileName) {
-    const map = readCycleAnchorMap();
-    if (map[originalFileName]) {
-      delete map[originalFileName];
-      writeCycleAnchorMap(map);
-    }
-  }
+  writeStoredCycleAnchor(null);
 }
 
 function calcHeroineDangerRemDays(h) {
@@ -77,6 +107,72 @@ function calcPhaseFromDangerRemDays(remDays) {
   const curDay = Number(saveData?.day) || 1;
   const todayDangerPhase = (((anchor.dangerPhase + (curDay - anchor.baseDay)) % 4) + 4) % 4;
   return (((todayDangerPhase - Number(remDays)) % 4) + 4) % 4;
+}
+
+// 1.5 宅邸滿房／屋敷裝修自動解鎖稱號（不寫入 title_unread，避免遊戲內跳紅點）與心得點數統計
+const MANSION_SINGLE_ROOMS = ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
+
+const ESTATE_UPGRADE_TITLE_MAP = {
+  gold_statue: 'nouveau_landlord',
+  signboard: 'famous_house',
+  koi_pond: 'elegant_landlord'
+};
+
+function isMansionFull(root = saveData) {
+  if (!root) return false;
+  const used = new Set();
+  Object.entries(root.own_rooms || {}).forEach(([hKey, rId]) => {
+    if (rId && root.heroines?.[hKey]) used.add(rId);
+  });
+  Object.values(root.men || {}).forEach(m => {
+    if (m && !m.gone && m.own_room) used.add(m.own_room);
+  });
+  return MANSION_SINGLE_ROOMS.every(r => used.has(r));
+}
+
+function syncFullHouseTitle(root = saveData) {
+  if (!root || !isMansionFull(root)) return false;
+  let unlockedNow = false;
+  if (!Array.isArray(root.titles_open)) root.titles_open = [];
+  if (!root.titles_open.includes('good_landlord')) {
+    root.titles_open.push('good_landlord');
+    unlockedNow = true;
+  }
+  if (!root.run_records || typeof root.run_records !== 'object') root.run_records = {};
+  if (!root.run_records.house_full) {
+    const loopNum = Number(root.flags?.loop) || 1;
+    root.run_records.house_full = { count: 1, first_loop: loopNum, last_loop: loopNum };
+  }
+  return unlockedNow;
+}
+
+function syncEstateUpgradeTitles(root = saveData, addedUpgradeIds = null) {
+  if (!root) return [];
+  const srcList = Array.isArray(addedUpgradeIds) ? addedUpgradeIds : (root.estate?.upgrades || []);
+  if (!Array.isArray(srcList) || srcList.length === 0) return [];
+  if (!Array.isArray(root.titles_open)) root.titles_open = [];
+
+  const newlyUnlocked = [];
+  srcList.forEach(upId => {
+    const tId = ESTATE_UPGRADE_TITLE_MAP[upId];
+    if (tId && !root.titles_open.includes(tId)) {
+      root.titles_open.push(tId);
+      newlyUnlocked.push(tId);
+    }
+  });
+  return newlyUnlocked;
+}
+
+function getPcTitlePointsInfo(root = saveData) {
+  const openSet = new Set((Array.isArray(root?.titles_open) ? root.titles_open : []).filter(id => id && id !== 'landlord'));
+  const openCount = openSet.size;
+  const total = 1 + openCount; // 預設「大家 (landlord)」自帶 1 點 ＋ 已解鎖稱號數
+  let spent = 0;
+  Object.values(root?.title_levels || {}).forEach(lv => {
+    const n = Number(lv) || 0;
+    if (n > 0) spent += n;
+  });
+  return { total, openCount, spent, rem: total - spent };
 }
 
 // 2. 公開戀人 (is_public) 雙向連動全員 knowledge

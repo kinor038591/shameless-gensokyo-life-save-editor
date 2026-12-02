@@ -288,7 +288,7 @@ const LANG_ZH_TW = {
   "modal.adv.side_was_lover": "曾為戀人",
   "modal.adv.side_was_lover_tip": "實測女角與男角自然交往／分手不會自動觸發，推測專屬於主角線或特定事件",
   "modal.adv.side_surpass_count": "超越戀人最佳次數",
-  "modal.adv.side_surpass_tip": "性愛表現超越原戀人最佳紀錄的次數（遊戲日誌顯示 1/5，推測滿 5 次觸發淪陷）",
+  "modal.adv.side_surpass_tip": "性愛表現超越原戀人最佳紀錄的累計次數",
   "modal.adv.side_faint_count": "累計昏厥次數",
   "modal.adv.side_waver_to": "變心目標對象",
   "modal.adv.side_waver_to_tip": "關係處於「變心 (wavering)」時正在動搖傾向的對象",
@@ -327,8 +327,8 @@ const LANG_ZH_TW = {
   "tab1.rel_matrix.owed_tag": "欠{val}",
   "tab1.rel.public_suffix": " (公開)",
   "tab1.rel.secret_suffix": " (秘密)",
-  "tab1.rel.hate_deep": "討厭 (≤-40)",
-  "tab1.rel.hate_mild": "反感 (>-40)",
+  "tab1.rel.hate_deep": "討厭",
+  "tab1.rel.hate_mild": "反感",
   "tab1.rel.dir_m2f": "男→女:",
   "tab1.rel.dir_f2m": "女→男:",
   "tab1.rel.tag_avoid": "😨 害怕({days}天)",
@@ -353,7 +353,6 @@ const LANG_ZH_TW = {
 
   // tab_1_dynamic.js — 主角頁
   "tab1.pc.card_title": "👤 {name} — 能力與資產調度",
-  "tab1.pc.ap_tip": "上限由稱號等級動態決定",
   "tab1.pc.condoms_tip": "隨身攜帶存量（歸零無法使用，回自己房間自動補充回 2）",
   "tab1.pc.rel_card_title": "🎀 【{name}】對主角的關係",
   "tab1.pc.loneliness_tip": "影響戀人變心動搖，去見她、陪她或「一起睡」可降低（與女角頁同步）",
@@ -872,13 +871,30 @@ const LANG_ZH_TW = {
   "tab5.orb.step_meter": "快感:{val}%",
 
   // tab_5_collection.js — 照片與偷拍相簿
-  "tab5.photo.title": "📷 主角拍攝照片庫 (pc.photos — 共 {n} 張)",
+  "tab5.cam.title": "📹 已架設偷拍相機 (pc.spy_cameras — 共 {n} 處)",
+  "tab5.cam.bag_count": "背包庫存：{n} 台",
+  "tab5.cam.hint": "💡 架設中的偷拍相機會自動將拍到的畫面存入下方照片庫（標記為 <code>via: camera</code>）。可於此處直接加裝，或將相機拆回背包。",
+  "tab5.cam.empty": "目前沒有任何房間架設偷拍相機。",
+  "tab5.cam.btn_pickup": "🎒 拆回背包 (+1)",
+  "tab5.cam.btn_remove": "🗑️ 僅移除",
+  "tab5.cam.btn_clear_pickup": "🎒 全部拆回背包",
+  "tab5.cam.confirm_clear_pickup": "確定要將全部 {n} 台已架設的偷拍相機拆除並放回主角背包嗎？",
+  "tab5.cam.add_ph": "選擇要架設偷拍相機的房間...",
+  "tab5.cam.btn_install": "➕ 直接架設",
+  "tab5.cam.all_installed": "所有房間皆已架設",
+
+  "tab5.photo.title": "📷 照片與偷拍相簿 (pc.photos — 共 {n} 張)",
   "tab5.photo.btn_clear": "🗑️ 清空全部照片",
   "tab5.photo.confirm_clear": "確定要清空全部 {n} 張照片嗎？",
   "tab5.photo.hint":
-    "💡 照片可用於商店販賣或作為威脅把柄；將「已消耗 (spent)」取消勾選可恢復未賣出／未使用狀態。",
+    "💡 手持相機拍照與架設式偷拍相機拍到的照片（<code>via: camera</code>）皆集中儲存於此；照片可用於商店販賣或作為威脅把柄，取消勾選「已消耗 (spent)」可恢復未賣出／未使用狀態。",
   "tab5.photo.empty": "目前沒有任何拍攝的照片。",
+  "tab5.photo.filter_empty": "此來源分類目前沒有照片。",
+  "tab5.photo.filter_all": "全部 ({n})",
+  "tab5.photo.filter_manual": "📷 手拍 ({n})",
+  "tab5.photo.filter_cam": "📹 偷拍 ({n})",
   "tab5.photo.th_time": "拍攝時間",
+  "tab5.photo.th_source": "來源",
   "tab5.photo.th_about": "對象",
   "tab5.photo.th_kind": "種類",
   "tab5.photo.th_look": "服裝 / 表情",
@@ -886,11 +902,20 @@ const LANG_ZH_TW = {
   "tab5.photo.th_preg": "孕肚",
   "tab5.photo.th_spent": "已消耗",
   "tab5.photo.th_act": "操作",
+  "tab5.photo.src_manual": "📷 手拍",
+  "tab5.photo.src_cam": "📹 偷拍",
+  "tab5.photo.tag_secret": "秘密",
+  "tab5.photo.kind.hame": "親密自拍",
+  "tab5.photo.kind.bath": "入浴",
+  "tab5.photo.kind.solo": "自慰",
+  "tab5.photo.kind.sleep_sex": "趁睡親密",
+  "tab5.photo.kind.drunk_sex": "趁醉親密",
+  "tab5.photo.kind.sex": "偷拍親密",
   "tab5.photo.preg_yes": "🤰 是",
-  "tab5.photo.spy_title": "📹 偷拍相機照片 (pc.spy_shots — 共 {n} 張)",
-  "tab5.photo.btn_clear_spy": "🗑️ 清空偷拍照片",
-  "tab5.photo.confirm_clear_spy": "確定要清空全部 {n} 張偷拍照片嗎？",
-  "tab5.photo.spy_empty": "目前沒有任何偷拍相機拍到的照片。",
+  "tab5.photo.spy_title": "📹 其他偷拍暫存紀錄 (pc.spy_shots — 共 {n} 張)",
+  "tab5.photo.btn_clear_spy": "🗑️ 清空暫存紀錄",
+  "tab5.photo.confirm_clear_spy": "確定要清空全部 {n} 張暫存偷拍紀錄嗎？",
+  "tab5.photo.spy_empty": "目前沒有任何暫存偷拍紀錄。",
 
   // map_data.js — 7 大區域
   "map.zone.forest": "🌲 魔法森林",
@@ -948,7 +973,7 @@ const LANG_ZH_TW = {
   "map.room.village_street": "主街",
   "map.room.village_agency": "職業介紹所",
   "map.room.village_bamboo": "竹林",
-  "map.room.village_nagaya": "情人旅館",
+  "map.room.village_inn": "情人旅館",
 
   // map_data.js — 房間特殊備註
   "map.note.room_4": "遊戲 v0.13 平面圖可能顯示為 5 號房（存檔底層為 room_4）",
@@ -1141,8 +1166,9 @@ const LANG_ZH_TW = {
   "const.opt.relation.crush": "暗戀 / 好感",
   "const.opt.relation.lover": "戀人",
   "const.opt.relation.wavering": "變心 / 感情疏遠",
+  "const.opt.relation.quarrel": "吵架中",
   "const.opt.relation.ex": "前戀人",
-  "const.opt.relation.hate": "反感 >-40 / 討厭 ≤-40",
+  "const.opt.relation.hate": "反感 / 討厭",
   "const.opt.relation.coerced": "被威脅中",
   "const.opt.relation.submit": "順從",
 
@@ -1173,6 +1199,7 @@ const LANG_ZH_TW = {
   "const.rel.crush": "暗戀",
   "const.rel.lover": "戀人",
   "const.rel.wavering": "變心",
+  "const.rel.quarrel": "吵架中",
   "const.rel.ex": "前戀人",
   "const.rel.hate": "反感/討厭",
   "const.rel.coerced": "被威脅中",
@@ -1255,15 +1282,16 @@ const LANG_ZH_TW = {
   "const.talent.acq.cheater.desc": "即使有戀人也容易接受他人邀約",
   "const.talent.acq.motherly": "母性",
   "const.talent.acq.motherly.desc": "產子後覺醒母性，專屬台詞變化",
-  "const.talent.acq.tells_all": "愛傾訴",
+  "const.talent.acq.tells_all": "話匣子",
   "const.talent.acq.tells_all.desc": "事後隔天會主動找人傾訴昨晚的事",
   "const.talent.acq.exhibitionist": "露出癖",
   "const.talent.acq.exhibitionist.desc": "喜歡暴露或野外行為",
   "const.talent.acq.milk": "母乳",
   "const.talent.acq.milk.desc": "察覺懷孕當天獲得，產後一段時間自動消失，具備期間台詞變化",
   "const.talent.acq.seducer": "色誘",
-  "const.talent.acq.seducer.desc":
-    "用身體支付生活費達3次獲得，早上即使有錢也可能主動提出用身體支付",
+  "const.talent.acq.seducer.desc": "用身體支付生活費達3次獲得，早上即使有錢也可能主動提出用身體支付",
+  "const.talent.acq.sells_body": "賣身交易", // [暫譯]
+  "const.talent.acq.sells_body.desc": "多次接受金錢性交易 (paid_sex) 後獲得（原版譯名待確認）",
 
   // VERIFIED_UPGRADES
   "const.upgrade.peephole": "窺視孔",
@@ -1467,46 +1495,56 @@ const LANG_ZH_TW = {
 
   "help.guide.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">💡 常用操作技巧與視覺提示</h3>
+      <h3 style="margin-bottom:6px;">💡 常用操作技巧與快捷鍵</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li><strong>檢視底層參數</strong>：滑鼠懸停在任何欄位名稱、素質或禮物上，即可查看對應的存檔英文參數與喜愛對象。</li>
-        <li><strong>單項與全部復原</strong>：修改過的數值右側會出現 <code>↺</code> 復原鈕，可精準還原單一欄位；頂部亦有「全部復原」。</li>
-        <li><strong>快速跳轉與聚焦</strong>：總覽熱力表與戰況看板點擊角色名可直接跳轉編輯；SVG 關係網<strong>單擊節點</strong>可聚焦關聯線（<code>Esc</code> 解除）、<strong>雙擊</strong>直接跳轉編輯。</li>
+        <li><strong>檢視底層參數</strong>：滑鼠懸停在任何欄位名稱、素質、禮物或稱號上，即可查看對應的存檔英文參數與效果說明。</li>
+        <li><strong>單項與全部復原</strong>：修改過的數值右側會出現 <code>↺</code> 復原鈕；頂部工具列亦提供「全部復原」。</li>
+        <li><strong>快速跳轉與聚焦</strong>：總覽熱力表與戰況看板點擊角色名可直接跳轉編輯；SVG 關係網<strong>單擊節點</strong>聚焦關聯線（<code>Esc</code> 解除）、<strong>雙擊</strong>直接跳轉編輯。</li>
+        <li><strong>鍵盤快捷鍵</strong>：數字鍵 <code>1</code>～<code>6</code> 快速切換六大主分頁，<code>Q</code> / <code>E</code> 循環切換子分頁，<code>Esc</code> 關閉彈窗。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧪 情境劇本 [實驗] 與懷孕防重置設定</h3>
-      <p style="margin:0;">位於「👤 角色動態編輯」子分頁最右側，提供確立戀人、懷孕、NTR 淪陷、後宮默許、純潔還原與和平重置共 6 組劇本，套用前會即時列出變更預覽並自動保存單步快照（<code>↺ 復原上次劇本</code>）。若需單獨微調懷孕的 <code>by / believes / raised_by</code>，可至女角「🧪 進階參數」直接修改並點擊 <code>🔗 同步</code> 防過天變回不明；單筆刪除危險期紀錄則位於「📊 親密經歷明細」頂部。</p>
+      <h3 style="margin-bottom:6px;">🏅 稱號與心得（技能樹）＆ 🧪 情境劇本 [實驗]</h3>
+      <p style="margin:0;">主角頁操作列可開啟「<strong>🏅 稱號與心得</strong>」，自由切換配戴稱號、解鎖稱號與配置心得等級（顯示點數餘額並允許超額配點；宅邸滿 5 房或購買 3 項信用 A 裝修時亦會自動解鎖對應稱號）。「👤 角色動態編輯」右側提供 9 組「<strong>🧪 情境劇本 [實驗]</strong>」，套用前具即時差異預覽與單步復原快照（<code>↺ 復原上次劇本</code>）。</p>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🔍 雙存檔差異比對 ＆ 📈 多存檔折線圖</h3>
+      <p style="margin:0;">「📜 經歷稽核 ➔ <strong>🔍 存檔差異比對</strong>」自動帶入目前存檔至槽位 B，拖曳舊檔至槽位 A 即可透過分類多選、角色篩選與降噪開關檢視動態變化，並支援一鍵複製摘要與安全解鎖回寫。「🏆 戰況排行與趨勢」底部支援拖曳多份不同天數存檔繪製跨日演變折線圖。</p>
     </div>
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">📋 角色範本 (Blueprint) 與仲介所招募</h3>
-      <p style="margin:0;">於人設總表或單角設計彈窗點擊「📋 範本」，可將角色先天人設另存為自訂範本並支援 2 欄差異預覽與整包 JSON 備份（男女角皆內建多語示範範本）。仲介所候選人支援 8 種原型權重隨機、不重複名稱池與組合紀錄。</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📈 多存檔跨日演變折線圖</h3>
-      <p style="margin:0;">於「📊 狀態與關係總覽 ➔ 🏆 戰況排行與趨勢」最下方，可一次框選或拖曳多份不同天數的 <code>save_*.json</code> 至折線圖卡片，純唯讀繪製好感、開發度、性慾或敵對值的跨日走勢，不會覆蓋目前編輯中的存檔。</p>
+      <p style="margin:0;">於人設總表或單角設計彈窗點擊「📋 範本」，可將角色先天人設另存為自訂範本並支援 2 欄差異預覽與整包 JSON 備份。仲介所候選人支援 8 種原型權重隨機、不重複名稱池與組合紀錄。</p>
     </div>
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">🩸 危險日基準定位 & 🔮 記憶寶珠三層儲存</h3>
-      <p style="margin:0;">危險日請先對照遊戲內任一位未懷孕女角今日剩餘天數按下「📍 定位基準」（依檔名暫存於瀏覽器，不改動存檔），之後即可直接反推調整。記憶寶珠支援地圖現場（<code>save_*.json</code>）、已帶回（<code>progress.json</code>，上限 10 顆）與長期保存（<code>orbs/1_orb*.json</code>，上限 50 顆），皆可直接拖曳至視窗編輯。</p>
+      <p style="margin:0;">危險日請對照遊戲內任一未懷孕女角今日剩餘天數按下「📍 定位基準」（依檔名暫存於瀏覽器，SL 回溯時自動清除避免誤算）。記憶寶珠支援地圖現場（<code>save_*.json</code>）、已帶回（<code>progress.json</code>）與長期保存（<code>orbs/1_orb*.json</code>），皆可直接拖曳編輯。</p>
     </div>
   `,
 
   "help.changelog.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.3 — 視覺化關係網與戰況趨勢（目前版本）</h3>
+      <h3 style="margin-bottom:6px;">🚀 v4.4 — 稱號心得、雙檔比對與總覽全面升級（目前版本）</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>新增 <strong>🕸️ SVG 視覺化關係網</strong>：支援上下雙排／環形／女角與男角專屬多邊形動態排版、5 層複選圖層濾鏡、波浪／虛線閃電／箭頭線型語法、上方動態圖例與單擊聚焦模式。</li>
-        <li>新增 <strong>🏆 戰況排行與趨勢</strong>：整合懷孕血統與風險看板、女角爭奪擂台（<code>surpass_count / 5</code> 進度）、男方競技場、單檔逐日里程碑泳道圖，以及支援多檔拖曳比對的跨日演變折線圖。</li>
-        <li>調整 Tab 0 子分頁順序並將讀檔預設首頁設為「📋 角色動態狀態總覽」；補齊分手原因 (<code>ex_reason</code>) 三語翻譯與敏感部位／財務欠款摺疊鈕局部高亮。</li>
+        <li>新增 <strong>🏅 稱號與心得（技能樹）編輯器</strong>：支援配戴稱號 (<code>pc.title</code>)、14 項已驗證稱號與 11 條心得技能線配點（餘額即時試算並允許超點）、滿 5 房／信用 A 裝修自動解鎖稱號，以及未知稱號動態偵測。</li>
+        <li>新增 <strong>🔍 雙存檔差異比對器（Tab 3）</strong>：純玩家動態摘要視角，支援分類與降噪多選（偏好記憶）、單角篩選、<code>📋 複製摘要</code> 與安全解鎖局部回寫；補齊 <code>quarrel</code>（吵架中）、<code>sells_body</code>、成為戀人途徑 (<code>how</code>) 與同性 20 分等距分界。</li>
+        <li>升級 <strong>Tab 0 戰情總覽</strong>：熱力表改為「2 選 1 底色基準 ＋ 4 疊加膠囊（含開發度）」；SVG 關係網拆為 7 獨立圖層（新增柔金最愛線、底層分層與新線型）；戰況頁新增各女角最高滿足紀錄、3 視角親密深度分析、泳道圖懷孕進程與進階多存檔折線圖。</li>
+        <li><strong>🧪 情境劇本</strong>擴充至 9 組（開局強化／全員入住／修羅場）並新增表單記憶與懷孕天數防呆；強化 <strong>Tab 5 偷拍相簿</strong>（<code>spy_cameras</code> 架設／拆回、修正 <code>village_inn</code>）、<strong>危險日防 SL 回溯快取</strong>、<code>1</code>～<code>6</code>／<code>Q</code>／<code>E</code>／<code>Esc</code> 快捷鍵與高版本存檔提醒。</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🚀 v4.3 — 視覺化關係網與戰況趨勢</h3>
+      <ul style="margin:0; padding-left:18px;">
+        <li>新增 <strong>🕸️ SVG 視覺化關係網</strong>：支援上下雙排／環形／女角與男角專屬多邊形動態排版、多層複選圖層濾鏡、上方動態圖例與單擊聚焦模式。</li>
+        <li>新增 <strong>🏆 戰況排行與趨勢</strong>：整合懷孕血統看板、女角爭奪擂台（<code>surpass_count</code>）、男方競技場、單檔逐日泳道圖與多存檔跨日折線圖。</li>
+        <li>讀檔預設首頁改為「📋 角色動態狀態總覽」；補齊分手原因 (<code>ex_reason</code>) 三語翻譯與敏感部位／財務欠款摺疊鈕局部高亮。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">✨ v4.2 — 六大主分頁重構與情境劇本巨集</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>正式拆分為 <strong>6 大主分頁</strong>：獨立「📊 狀態與關係總覽」唯讀門面（熱力表視角切換、女角代表色、同性 5 階稱號與批次編輯彈窗）與「👤 角色動態編輯」。</li>
-        <li>新增 <strong>🧪 情境劇本 [實驗]</strong>（6 組連動劇本、即時 2 欄差異預覽與單步復原），並完成懷孕操作三層收斂與移除舊版 <code>modal_evidence.js</code>。</li>
-        <li>視覺地圖與住戶總管同步支援同居 (<code>lodge_with</code>) 標註與解除；女角進階彈窗擴充為三欄卡片，納入 <code>body_lean</code>、<code>talent_counts</code>、吻痕／傾訴排程與懷孕生父直接編輯。</li>
+        <li>正式拆分為 <strong>6 大主分頁</strong>：獨立「📊 狀態與關係總覽」唯讀門面與「👤 角色動態編輯」。</li>
+        <li>新增 <strong>🧪 情境劇本 [實驗]</strong>（即時 2 欄差異預覽與單步復原），並完成懷孕操作三層收斂與移除舊版 <code>modal_evidence.js</code>。</li>
+        <li>視覺地圖與住戶總管同步支援同居 (<code>lodge_with</code>)；女角進階彈窗擴充為三欄卡片。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
@@ -1514,14 +1552,16 @@ const LANG_ZH_TW = {
       <ul style="margin:0; padding-left:18px;">
         <li>新增 <strong>仲介所 8 原型權重隨機生成</strong>、三語名稱池、組合紀錄與撞名偵測。</li>
         <li>新增 <strong>角色純淨範本系統 (Blueprint)</strong>（雙軌女角分群、動態多語示範範本、2 欄差異預覽與整包 JSON 備份）。</li>
-        <li>全站過濾已離開男角 (<code>gone: true</code>) 並收斂至獨立彈窗；統一男女角 6 列雙向關係卡、三方情報彈窗與動態字寬摺疊元件。</li>
+        <li>全站過濾已離開男角 (<code>gone: true</code>) 至獨立彈窗；統一男女角 6 列雙向關係卡與三方情報彈窗。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧱 v4.0 & v3 以前</h3>
+      <h3 style="margin-bottom:6px;">🧱 v4.0 與 v1 ～ v3 演進回顧</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>v4.0：全面五層模組化重構（<code>data / core / logic / modals / tabs</code>）與繁中／日文／英文三語系架構上線，新增首頁引導畫面與說明彈窗。</li>
-        <li>v3 以前：建立幻想鄉 7 區視覺化地圖與住房調度、危險日依檔名基準定位與記憶寶珠外部編輯器。</li>
+        <li><strong>v4.0</strong>：全面五層模組化重構（<code>data / core / logic / modals / tabs</code>）、轉型照片相簿、上線繁中／日文／英文三語架構與首頁引導。</li>
+        <li><strong>v3</strong>：互動式幻想鄉 7 區大地圖、<code>2/3/4 欄</code> 切換、住戶總管彈窗、危險日基準定位與單場親密明細編輯。</li>
+        <li><strong>v2</strong>：確立五大主分頁架構、區域房間卡片、懷孕認知證據鏈校準與親密總帳單向清理。</li>
+        <li><strong>v1</strong>：初代純前端存檔編輯器，實作男女關係矩陣、系統規則與三層記憶寶珠編輯。</li>
       </ul>
     </div>
   `,
@@ -1533,16 +1573,17 @@ const LANG_ZH_TW = {
 
   // tab_0_overview.js（唯讀總覽與批次編輯）
   "ov.rel.title": "💞 男女關係熱力總覽（點擊角色名跳轉編輯）",
-  "ov.rel.mode_f2m": "🎀 女 ➔ 男",
-  "ov.rel.mode_m2f": "🧑 男 ➔ 女",
-  "ov.rel.mode_both": "⇄ 雙向",
-  "ov.rel.flags_compact": "🏷️ 精簡標記",
-  "ov.rel.flags_full": "🏷️ 完整標記",
-  "ov.rel.flags_toggle_tip": "切換是否在儲存格內展開顯示關係異常標記",
+  "ov.rel.base_f2m": "🎀 女方關係色階",
+  "ov.rel.base_m2f": "🧑 男方好感色階",
+  "ov.rel.layer_both": "⇄ 雙向數值",
+  "ov.rel.layer_fav_tgt": "★ 最愛與目標",
+  "ov.rel.layer_dev": "💗 開發度",
+  "ov.rel.layer_full_flags": "🏷️ 完整標記",
   "ov.rel.tag_fav": "★ 本命",
   "ov.rel.tag_target": "🎯 目標",
   "ov.rel.both_f": "女",
   "ov.rel.both_m": "男",
+  "ov.rel.tip_how": "成為戀人途徑：{how}",
   "ov.rel.tip_waver": "變心對象：{who}",
   "ov.rel.tip_ex": "分手原因：{reason}",
   "ov.rel.tip_accepted": "已默許：{names}",
@@ -1643,7 +1684,7 @@ const LANG_ZH_TW = {
   "macro.ntr.dev_tip": "點擊快速鈕切換 0 / 20 / 60 / 100（部分進階互動需 dev ≥ 60）",
   "macro.ntr.lodge_with": "同步搬入介入男角房間同居",
   "macro.ntr.boost_counts": "同步寫入出軌／內射計數與對應後天素質",
-  "macro.ntr.boost_counts_tip": "將 cheats 至少設為 4、creampies 至少設為 5，並賦予「出軌癖」與「喜歡內射」",
+  "macro.ntr.boost_counts_tip": "將 cheats 至少設為 3、creampies 至少設為 5，並賦予「出軌癖」與「喜歡內射」",
   "macro.no_men_hint": "💡 目前存檔尚未有現存同居男角，對象清單僅顯示主角。",
   "macro.harem.center": "中心對象（後宮主）",
   "macro.harem.pick_heroines": "納入後宮的女主角（至少選 2 人）",
@@ -1688,16 +1729,19 @@ const LANG_ZH_TW = {
   "ov.graph.layer_social": "🤝 交情",
   "ov.graph.layer_past": "🕰️ 過去",
   "ov.graph.layer_hostility": "⚔️ 敵對 (≥50)",
-  "ov.graph.layer_intent": "🔥 淪陷 / 目標",
+  "ov.graph.layer_lean": "🔥 身體淪陷",
+  "ov.graph.layer_target": "🎯 男角目標",
+  "ov.graph.layer_fav": "★ 男角最愛",
   "ov.graph.include_pc": "👤 包含主角",
   "ov.graph.btn_clear_focus": "✕ 取消聚焦",
   "ov.graph.interact_hint": "懸停連線看詳情 · 單擊節點聚焦 · 雙擊編輯",
   "ov.graph.no_edges": "目前開啟的圖層沒有任何符合條件的關係連線（可於上方點亮其他圖層）",
   "ov.graph.hos_badge": "敵對 {val}",
-  "ov.graph.leg_lover_pub": "公開戀人 (粗實線)",
-  "ov.graph.leg_lover_sec": "秘密戀人 (🔒)",
-  "ov.graph.leg_crush": "暗戀 (虛線➔)",
-  "ov.graph.leg_wavering": "變心 (紫波浪)",
+  "ov.graph.leg_lover_pub": "公開戀人 (粗實線❤️)",
+  "ov.graph.leg_lover_sec": "秘密戀人 (粉虛線)",
+  "ov.graph.leg_crush": "暗戀 (點線➔)",
+  "ov.graph.leg_wavering": "變心 (紫波浪虛線)",
+  "ov.graph.leg_quarrel": "吵架中 (橘閃電)",
   "ov.graph.leg_hate": "反感/討厭 (紅閃電)",
   "ov.graph.leg_coerced": "被威脅 (綠點➔)",
   "ov.graph.leg_submit": "服從 (翠綠➔)",
@@ -1706,12 +1750,16 @@ const LANG_ZH_TW = {
   "ov.graph.leg_hos": "男角敵對≥50 (閃電➔)",
   "ov.graph.leg_lean": "身體淪陷 (粉波浪➔)",
   "ov.graph.leg_target": "男角目標 (青虛線➔)",
+  "ov.graph.leg_fav": "男角最愛 (金點➔)",
   "ov.graph.focus_title": "🎯 【{name}】目前圖層關聯明細（共 {n} 條連線）",
   "ov.graph.btn_edit_char": "👤 前往編輯此角色 ↗",
   "ov.graph.focus_empty": "此角色在目前勾選的圖層中無連線，可於上方開啟更多圖層檢視。",
   "ov.graph.focus_switch_tip": "點擊切換聚焦至此對象",
 
-  // 分手原因字典 (sides.*.ex_reason)
+  // 成為戀人途徑 (sides.*.how) 與分手原因字典 (sides.*.ex_reason)
+  "const.how.straight": "正常告白",
+  "const.how.stole": "橫刀奪愛",
+  "const.how.back": "破鏡重圓",
   "const.ex_reason.cheated": "劈腿分手",
   "const.ex_reason.dumped": "被甩",
   "const.ex_reason.mutual": "和平分手",
@@ -1747,10 +1795,11 @@ const LANG_ZH_TW = {
   "ov.chart.preg_danger_n": "危險日無套 {n}",
   "ov.chart.preg_bloodline": "👶 歷史子嗣生父分佈",
   "ov.chart.preg_risk_rank": "💧 危險日無套累計排行",
+  "ov.chart.preg_unaware": "尚未察覺",
 
   "ov.chart.rivalry_title": "⚔️ 女角爭奪擂台（領跑者 vs. 挑戰者與 NTR 進度）",
   "ov.chart.rivalry_empty": "目前尚無明顯競爭者",
-  "ov.chart.rivalry_surpass": "⚡ 超越原戀人最佳 {n}/5",
+  "ov.chart.rivalry_surpass": "⚡ 超越原戀人最佳 {n} 次",
   "ov.chart.rivalry_max_sat": "最佳",
 
   "ov.chart.arena_title": "💪 男方競技場（主角 vs. 同居男角實力與戰果對決）",
@@ -1798,6 +1847,36 @@ const LANG_ZH_TW = {
   "ov.chart.swim_ev_talent": "覺醒後天素質",
   "ov.chart.swim_ev_child": "產下子嗣",
   "ov.chart.swim_ev_end": "達成路線/結局",
+  "ov.chart.best_strip_lbl": "最高滿足",
+  "ov.chart.best_not_lead": "⚡ 非領跑者",
+  "ov.chart.best_detail_meta": "📍 {room} · 關係:{rel} · 高潮 {org} · 昏厥 {fn} · 內射 {cr} · 同時 {tog}",
+  "ov.chart.deep_title": "📊 女角親密深度分析（全生涯累計）",
+  "ov.chart.deep_m_nature": "行為性質分布",
+  "ov.chart.deep_m_gap": "主觀知情落差",
+  "ov.chart.deep_m_quality": "沉淪與品質指標",
+  "ov.chart.nat_normal": "一般合意",
+  "ov.chart.nat_cheat": "偷情出軌",
+  "ov.chart.nat_unaware": "無意識 (睡/醉)",
+  "ov.chart.nat_forced": "強迫",
+  "ov.chart.nat_paid": "金錢賣身",
+  "ov.chart.gap_th_sex": "親密 (實際 / 自覺)",
+  "ov.chart.gap_th_creampie": "內射 (實際 / 自覺)",
+  "ov.chart.gap_th_orgasms": "高潮 (實際 / 自覺)",
+  "ov.chart.gap_th_unaware": "無意識紀錄",
+  "ov.chart.gap_sleep_drunk": "趁睡 {s} / 趁醉 {d}",
+  "ov.chart.gap_none": "無落差",
+  "ov.chart.qual_th_wanted": "主動求內射 (佔內射%)",
+  "ov.chart.qual_th_together": "同時高潮",
+  "ov.chart.qual_th_faints": "累計昏厥",
+  "ov.chart.qual_th_climax": "快 / 慢高潮",
+  "ov.chart.qual_th_confessed": "主動坦白對象",
+  "ov.chart.qual_fast_slow": "快 {f} / 慢 {s}",
+  "ov.chart.swim_f_preg": "🤰 懷孕進程",
+  "ov.chart.swim_ev_conceived": "受孕",
+  "ov.chart.swim_ev_preg_known": "察覺懷孕",
+  "ov.chart.swim_ev_preg_ended": "懷孕中斷",
+  "ov.chart.swim_preg_ended_n": "累計中斷次數：{n}",
+  "ov.chart.swim_multi_title": "{name} · Day {day}（共 {n} 項事件）",
 
   "ov.chart.trend_title": "📈 多存檔跨日演變折線圖（純唯讀比對）",
   "ov.chart.trend_btn_load": "📂 載入多份存檔比對",
@@ -1811,4 +1890,224 @@ const LANG_ZH_TW = {
   "ov.chart.trend_m_all_parts": "📊 全女角部位開發總和",
   "ov.chart.trend_m_men_hos": "⚔️ 男角平均敵對",
   "ov.chart.trend_parse_err": "以下檔案不是有效的存檔 JSON，已略過：{files}",
+
+  "ov.chart.trend_gran_all": "全部點",
+  "ov.chart.trend_gran_slot": "同時段去重",
+  "ov.chart.trend_gran_day": "每日最終",
+  "ov.chart.trend_drawer_sum": "📦 已載入 {n} 份存檔（{range}）",
+  "ov.chart.trend_drawer_shown": "繪製 {n} 點",
+  "ov.chart.trend_drawer_open": "▾ 展開清單",
+  "ov.chart.trend_drawer_close": "▴ 收合清單",
+  "ov.chart.trend_leg_hint": "點擊隱藏/顯示・雙擊單獨檢視",
+  "ov.chart.trend_show_all": "↺ 全部顯示",
+  "ov.chart.trend_all_hidden": "所有曲線已隱藏，點擊上方圖例即可恢復顯示",
+  "ov.chart.trend_gran_need_more": "目前時間粒度聚合後僅剩 1 個時間點，請改選「全部點」或「同時段去重」，或載入其他天數的存檔",
+
+  // tab_3_diff.js & save_diff.js（雙存檔差異比對 — 純玩家摘要）
+  "sub.save_diff": "🔍 存檔差異比對",
+  "diff.title": "🔍 雙存檔差異比對器（Save Diff）",
+  "diff.hint": "💡 預設自動帶入目前編輯中的存檔至槽位 B，只需將另一份舊存檔拖曳至槽位 A 即可立即比對；亦支援一次拖曳兩份外部存檔（預設唯讀，除非手動解鎖回寫）。",
+  "diff.btn_unlock_edit": "🔓 啟用差異回寫（實驗）",
+  "diff.btn_lock_edit": "🔒 鎖定回唯讀",
+  "diff.unlock_tip": "開啟後可將目前編輯中存檔的單項差異一鍵回溯（仍受頂部「全部復原」保護）",
+  "diff.unlock_need_cur": "其中一槽必須為目前編輯中的主存檔才能啟用差異回寫",
+  "diff.slot_a_title": "🅰️ 基準舊檔 (Before)",
+  "diff.slot_b_title": "🅱️ 對照新檔 (After)",
+  "diff.btn_pick_file": "📂 選檔",
+  "diff.btn_use_cur": "📌 帶入主檔",
+  "diff.btn_swap": "⇄ 對調",
+  "diff.slot_empty": "拖曳 save_*.json 至此槽位，或點右上選檔",
+  "diff.warn_order": "⚠️ 偵測到舊檔 A（Day {dayA}）天數大於新檔 B（Day {dayB}），建議對調順序。",
+  "diff.edit_banner": "⚠️ <strong>差異回寫已解鎖</strong>：點擊「↶」將直接把槽位 {cur}（目前主存檔）的該欄位改為槽位 {other} 的數值；標記 ⚠️ 的連動區塊（懷孕／性交紀錄／住處）建議改由編輯頁或情境劇本操作。",
+  "diff.need_two_files": "📂 請將 1～2 份 save_*.json 拖曳至此處或上方槽位，載齊「基準舊檔 A」與「對照新檔 B」即可開始比對",
+  "diff.err_too_many_files": "差異比對一次僅支援拖曳 1～2 份存檔。\n若需一次載入多份存檔觀察跨日走勢，請前往「🏆 戰況排行與趨勢」底部的折線圖。",
+  "diff.sum_title": "📰 玩家動態變化摘要（共 {n} 項）",
+  "diff.sum_shown_of": "📰 玩家動態變化摘要（顯示 {shown} / 共 {total} 項）",
+  "diff.char_all": "全部角色",
+  "diff.search_ph": "搜尋角色、項目或數值...",
+  "diff.btn_copy_sum": "📋 複製摘要",
+  "diff.btn_copied": "✅ 已複製",
+  "diff.cat_all_btn": "全選",
+  "diff.noise_small": "忽略微幅變動 (|Δ|<5)",
+  "diff.noise_daily": "隱藏日常資源 (金錢/道具/性慾/心情)",
+  "diff.noise_major_only": "僅看重大事件",
+  "diff.sum_empty": "兩份存檔在主要玩法數據上沒有明顯變化。",
+  "diff.filter_empty": "目前篩選條件下沒有符合的差異項目。",
+  "diff.sec_general": "🕒 時間、主角能力與資產",
+  "diff.sec_relations": "💞 關係、好感與競爭敵對",
+  "diff.sec_body": "🎀 親密戰績、生理部位、懷孕與素質",
+  "diff.sec_behind": "🕵️ 幕後暗流（把柄、流言、痕跡、搬遷與債務）",
+  "diff.btn_revert_a": "↶ 還原為 A",
+  "diff.btn_apply_b": "↶ 套用 B 值",
+  "diff.risk_linked_tip": "高連動區塊：單獨改寫此欄位可能造成遊戲狀態不同步，建議由對應分頁或情境劇本調整",
+  "diff.confirm_risky_write": "此欄位屬於高連動資料（如懷孕、性經歷、住處或素質），單獨改寫可能導致狀態不同步，確定仍要直接回寫嗎？",
+  "diff.sum.time_shift": "時間推進",
+  "diff.sum.item": "道具變動",
+  "diff.sum.upgrade_add": "新增屋敷裝修",
+  "diff.sum.upgrade_rem": "移除屋敷裝修",
+  "diff.sum.tiff": "日常小爭執 (tiff_day)",
+  "diff.sum.hostility": "敵對值",
+  "diff.sum.intimacy_delta": "親密經歷增減",
+  "diff.sum.danger_add": "新增危險期紀錄",
+  "diff.sum.talent_add": "獲得素質",
+  "diff.sum.talent_rem": "失去素質",
+  "diff.sum.man_joined": "新同居男角加入",
+  "diff.sum.intel_add": "新增掌握情報",
+  "diff.sum.rumor_add": "新增人里流言",
+  "diff.copy_header": "存檔差異摘要：{fileA} ➔ {fileB}",
+  "diff.copy_time_fmt": "時間：{timeA} ➔ {timeB}｜顯示 {n} 項變化",
+
+  // v4.4 新增劇本與表單重置
+  "macro.btn_reset_def": "↺ 恢復預設",
+  "macro.item.starter_boost": "💰 開局資源與能力強化",
+  "macro.item.all_residents": "🏠 全員入住宅邸",
+  "macro.item.caught_drama": "⚡ 修羅場／抓姦觸發",
+  "macro.desc.starter_boost": "一次調整主角金錢、能力、體力上限、屋敷全裝修與常用道具庫存，方便快速體驗中後期內容。",
+  "macro.desc.all_residents": "將勾選的女主角群自動指派至宅邸空房並建立入住紀錄，可選同步移動位置與解除外宿同居。",
+  "macro.desc.caught_drama": "快速佈置抓姦與衝突局面：寫入目擊出軌把柄、開啟攤牌、轉為「吵架中」或「變心」，並拉低心情或拉滿男角敵對。",
+  "macro.boost.money_on": "調整所持金",
+  "macro.boost.stats_on": "調整能力、信用與體力上限",
+  "macro.boost.stat_val": "魅力 / 技巧 / 隱匿 / 信用",
+  "macro.boost.stamina_max": "體力上限 (stamina_max)",
+  "macro.boost.upgrades": "解鎖全部屋敷裝修",
+  "macro.boost.tools": "補齊常用工具 (相機/偷拍/萬能鑰匙/信紙/戒指)",
+  "macro.boost.consumables": "補齊全系列藥品、酒與薰香",
+  "macro.boost.qty": "消耗品至少補滿數量",
+  "macro.eff.boost_upgrades": "解鎖尚缺的 {n} 項屋敷裝修（總計 {total} 項全開）",
+  "macro.eff.boost_tools": "將常用工具庫存補滿至標準開局配置",
+  "macro.eff.boost_consumables": "將 {n} 種藥品、酒與薰香庫存至少補滿至 {qty} 個",
+  "macro.res.pick_heroines": "安排入住的女主角",
+  "macro.res.use_pc_room": "第 6 人入住主角房間 (room_pc)",
+  "macro.res.use_pc_room_tip": "宅邸僅有 5 間空房；勾選後第 6 位女角住進主角房，未勾選則與第 1 間共享房間",
+  "macro.res.move_now": "同步將女角立即移動至配房",
+  "macro.res.clear_lodge": "同步解除與男角的外宿同居 (lodge_with)",
+  "macro.eff.res_assign": "為 {n} 位女主角寫入宅邸永久配房與入住天數紀錄",
+  "macro.drama.victim": "發現者 / 苦主對象",
+  "macro.drama.intruder": "偷情介入對象",
+  "macro.drama.next_rel": "苦主關係變更",
+  "macro.drama.rel_quarrel": "💢 轉為吵架中 (quarrel)",
+  "macro.drama.rel_wavering": "💜 轉為變心 (wavering)",
+  "macro.drama.rel_keep": "維持原關係",
+  "macro.drama.add_intel": "寫入苦主「親眼目擊出軌」情報",
+  "macro.drama.cheat_open": "開啟出軌攤牌標記 (cheat_open)",
+  "macro.drama.drop_mood": "心情降至 15 並增加吃醋／賭氣 3 天",
+  "macro.drama.max_hos": "拉滿兩位男角彼此敵對值至 100",
+  "macro.drama.same_actor_warn": "⚠️ 發現者與偷情對象不能是同一人，請至少有 1 位現存同居男角或切換不同對象。",
+  "macro.eff.drama_intel": "於【{victim}】的掌握情報中寫入親眼目擊【{intruder} × {hero}】出軌紀錄",
+  "macro.eff.drama_mood": "降低【{hero}】對【{victim}】的心情並寫入吃醋／賭氣天數",
+  "macro.eff.drama_hos": "將【{victim}】與【{intruder}】雙方敵對值拉滿至 100",
+  "macro.eff.unlock_good_landlord": "宅邸 5 間單人房全住滿，自動解鎖稱號「頼れる大家 (good_landlord)」",
+
+  // v4.4 跨版本提醒、懸停選單與進階新參數
+  "ver.high_warn_html": "⚠️ <strong>高版本存檔提醒</strong>：目前載入的存檔版本為 <code>Save v{ver}</code>，高於本工具已驗證上限（v0.13 / Save v{maxVer}）。可繼續編輯，但修改前請務必備份原檔。",
+  "modal.adv.tc_body_paid": "肉體抵費次數",
+  "modal.adv.tc_public_orgasms": "公開高潮次數",
+  "modal.adv.tc_forced": "被強迫次數",
+  "modal.adv.hero_talent_ask": "素質再判定冷卻",
+  "modal.adv.hero_talent_ask_tip": "talent_ask：移除已獲後天素質後記錄的下一次重新判定門檻，點擊 ✕ 可解除冷卻",
+  "modal.adv.side_tiff_day": "最近小爭執日",
+  "modal.adv.side_tiff_day_tip": "tiff_day：日常小拌嘴發生天數（與正式吵架中 quarrel 不同）",
+  "modal.adv.side_hate_tier": "厭惡分級",
+  "modal.adv.side_hate_tier_tip": "hate_tier：重度厭惡狀態分級（如 severe）",
+
+  // 批次 3：🏅 稱號與心得（技能樹）編輯器
+  "btn.titles": "🏅 稱號與心得 ({spent}/{total})",
+  "btn.titles_tip": "已用 {spent} / 總計 {total} 點（剩餘 {rem} 點）",
+  "macro.eff.unlock_estate_titles": "同步解鎖 {n} 項信用 A 屋敷裝修對應稱號（+1 心得點／項）",
+  "modal.titles.title": "🏅 主角稱號與心得（技能樹）管理",
+  "modal.titles.equipped_lbl": "當前配戴稱號：",
+  "modal.titles.pts_total": "總點數 {total}（預設 1 + 稱號 {open}）",
+  "modal.titles.pts_spent": "已用 {spent} 點",
+  "modal.titles.pts_rem": "剩餘 {rem} 點",
+  "modal.titles.pts_over": "超額 {rem} 點",
+  "modal.titles.over_warn": "⚠️ 目前已用點數超過合法上限（允許超點套用效果，但若於遊戲內點擊「重新分配」會自動重算回合法點數）。",
+  "modal.titles.btn_unlock_all": "🔓 解鎖全部稱號",
+  "modal.titles.btn_max_all": "⚡ 全技能點滿",
+  "modal.titles.max_all_tip": "解鎖全部技能稱號並將 11 條已驗證心得全部點至滿級（將會超出合法點數上限）",
+  "modal.titles.btn_reset_lv": "🧹 清空技能配點",
+  "modal.titles.btn_revert": "↺ 還原存檔",
+  "modal.titles.tag_default": "預設開放",
+  "modal.titles.lv_zero": "0",
+  "modal.titles.cond_prefix": "條件：",
+  "modal.titles.cat.life": "💼 生活 (暮らし)",
+  "modal.titles.cat.social": "💬 人際交往 (人づきあい)",
+  "modal.titles.cat.stealth": "👁️ 潛行暗中 (こっそり)",
+  "modal.titles.cat.hypno": "🌀 催眠（參考）",
+  "modal.titles.cat.estate": "🏠 屋敷裝修稱號（純加點・無技能線）",
+  "modal.titles.cat.unknown": "🔍 存檔偵測到的其他稱號／技能 ({n})",
+  "modal.titles.estate_bonus_tag": "+1 心得點",
+  "modal.titles.estate_owned": "已擁有裝修",
+  "modal.titles.estate_not_owned": "未擁有裝修",
+  "modal.titles.hypno_eff": "逐一催眠時被察覺異樣率",
+  "modal.titles.hypno_cond": "催眠裝置達階段 6",
+  "modal.titles.hypno_pending_note": "※ 試玩版暫無此稱號底層 ID（裝置上限階段 2）；未來新版若於存檔解鎖，將自動顯示於下方偵測區。",
+  "modal.titles.unknown_hint": "以下為存檔中偵測到、尚未建檔的稱號或技能 ID，可直接調整解鎖狀態與等級。",
+  "modal.titles.unknown_lv": "等級：",
+  "modal.titles.unknown_del": "移除",
+
+  // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
+  "modal.titles.item.hard_worker.trans": "勤奮工作者",
+  "modal.titles.item.hard_worker.eff": "工作收入倍率",
+  "modal.titles.item.hard_worker.cond": "工作 10 次",
+  "modal.titles.item.village_face.trans": "人里的名士",
+  "modal.titles.item.village_face.eff": "信用上升幅度",
+  "modal.titles.item.village_face.cond": "信用達到 A",
+  "modal.titles.item.workshop_regular.trans": "商店常客",
+  "modal.titles.item.workshop_regular.eff": "荷取商店售價折扣",
+  "modal.titles.item.workshop_regular.cond": "荷取商店購買 10 次（含改裝）",
+  "modal.titles.item.landlord.trans": "房東",
+  "modal.titles.item.landlord.eff": "好感度上升幅度",
+  "modal.titles.item.landlord.cond": "開局預設開放",
+  "modal.titles.item.good_landlord.trans": "可靠房東",
+  "modal.titles.item.good_landlord.eff": "邀請入住成功率",
+  "modal.titles.item.good_landlord.cond": "宅邸 5 間單人房全住滿",
+  "modal.titles.item.traveler.trans": "幻想鄉旅人",
+  "modal.titles.item.traveler.eff": "宅邸外對話好感度",
+  "modal.titles.item.traveler.cond": "造訪全部 7 個區域",
+  "modal.titles.item.sweets_regular.trans": "甜品店常客",
+  "modal.titles.item.sweets_regular.eff": "約會好感度上升",
+  "modal.titles.item.sweets_regular.cond": "約會去過 5 個地方（不限對象）",
+  "modal.titles.item.doting.trans": "溺愛孩子的父親",
+  "modal.titles.item.doting.eff": "與有孩子女角對話好感",
+  "modal.titles.item.doting.cond": "主角的孩子出生",
+  "modal.titles.item.sneak.trans": "躡手躡腳達人",
+  "modal.titles.item.sneak.eff": "偷看／偷竊被發現率",
+  "modal.titles.item.sneak.cond": "首次偷竊、隱匿 A",
+  "modal.titles.item.photographer.trans": "攝影師",
+  "modal.titles.item.photographer.eff": "拍照被察覺率",
+  "modal.titles.item.photographer.cond": "相簿存滿 10 張照片",
+  "modal.titles.item.ladies_man.trans": "花花公子",
+  "modal.titles.item.ladies_man.eff": "其他戀人聽聞出軌起疑率",
+  "modal.titles.item.ladies_man.cond": "同時與 3 人成為戀人",
+  "modal.titles.item.nouveau_landlord.trans": "暴發戶房東",
+  "modal.titles.item.famous_house.trans": "遠近馳名的屋主",
+  "modal.titles.item.elegant_landlord.trans": "風雅房東",
+
+  // 各階心得暫譯（懸停顯示）
+  "modal.titles.lv.hard_worker.1": "勤勉",
+  "modal.titles.lv.hard_worker.2": "工作者",
+  "modal.titles.lv.hard_worker.3": "超級勞動者",
+  "modal.titles.lv.village_face.1": "熟面孔",
+  "modal.titles.lv.village_face.2": "人里名士",
+  "modal.titles.lv.workshop_regular.1": "常客",
+  "modal.titles.lv.workshop_regular.2": "殺價高手",
+  "modal.titles.lv.landlord.1": "待人親切",
+  "modal.titles.lv.landlord.2": "討人喜歡",
+  "modal.titles.lv.landlord.3": "迷人魅力",
+  "modal.titles.lv.good_landlord.1": "能言善道",
+  "modal.titles.lv.good_landlord.2": "可靠屋主",
+  "modal.titles.lv.traveler.1": "習慣遠行",
+  "modal.titles.lv.traveler.2": "雲遊四海",
+  "modal.titles.lv.sweets_regular.1": "結伴同行",
+  "modal.titles.lv.sweets_regular.2": "名勝通",
+  "modal.titles.lv.sweets_regular.3": "約會達人",
+  "modal.titles.lv.doting.1": "喜歡孩子",
+  "modal.titles.lv.doting.2": "溺愛孩子",
+  "modal.titles.lv.sneak.1": "躡手躡腳",
+  "modal.titles.lv.sneak.2": "輕步潛行",
+  "modal.titles.lv.sneak.3": "無聲步伐",
+  "modal.titles.lv.photographer.1": "偷拍技巧",
+  "modal.titles.lv.photographer.2": "快速抓拍",
+  "modal.titles.lv.ladies_man.1": "巧言辯解",
+  "modal.titles.lv.ladies_man.2": "花花公子",
 };

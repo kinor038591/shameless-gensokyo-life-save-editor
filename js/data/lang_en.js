@@ -119,61 +119,73 @@ const LANG_EN = {
 
   "help.guide.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">💡 Useful Tips & Navigation</h3>
+      <h3 style="margin-bottom:6px;">💡 Useful Tips &amp; Shortcuts</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li><strong>Inspect Raw Params</strong>: Hover over any field label, talent, or gift to inspect its JSON key or favorite heroines.</li>
+        <li><strong>Inspect Raw Params</strong>: Hover over any field label, talent, gift, or title to inspect its JSON key or effect details.</li>
         <li><strong>Revert Changes</strong>: Modified fields display a <code>↺</code> button for per-field revert, or use "Revert All" in the toolbar.</li>
-        <li><strong>Quick Jump & Focus</strong>: Click any character name in overview tables to jump to their editor. In the SVG Relation Graph, <strong>click a node to focus</strong> (<code>Esc</code> to clear) and <strong>double-click to edit</strong>.</li>
+        <li><strong>Quick Jump &amp; Focus</strong>: Click any character name in overview tables to jump to their editor. In the SVG Relation Graph, <strong>click a node to focus</strong> (<code>Esc</code> to clear) and <strong>double-click to edit</strong>.</li>
+        <li><strong>Keyboard Shortcuts</strong>: Press <code>1</code>–<code>6</code> to switch main tabs, <code>Q</code> / <code>E</code> to cycle sub-tabs, and <code>Esc</code> to close modals.</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧪 Scenarios [Exp] & Pregnancy Sync</h3>
-      <p style="margin:0;">Located on the far right of the "👤 Character Editor" sub-bar, 6 scenario macros (Establish Lovers, Pregnancy, NTR Fall, Accepted Harem, Pure Reset, Mansion Peace Reset) provide live 2-column diff previews and single-step undo (<code>↺ Undo Last Macro</code>). For manual pregnancy edits, open a heroine's "🧪 Advanced" modal to edit <code>by / believes / raised_by</code> and click <code>🔗 Sync</code>; individual <code>danger_log</code> entries can be deleted at the top of "📊 Intimacy Details".</p>
+      <h3 style="margin-bottom:6px;">🏅 Titles &amp; Know-How &amp; 🧪 Scenarios [Exp]</h3>
+      <p style="margin:0;">Open "<strong>🏅 Titles &amp; Skills</strong>" from the PC editor action bar to set your equipped title, unlock titles, and allocate know-how skill levels (tracks point balance while allowing over-allocation; filling all 5 rooms or unlocking Rank-A mansion upgrades auto-unlocks matching titles). On the right of "👤 Character Editor", 9 <strong>🧪 Scenarios [Exp]</strong> provide live diff previews and single-step undo.</p>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📋 Character Blueprints & Recruits</h3>
+      <h3 style="margin-bottom:6px;">🔍 Two-Save Diff &amp; 📈 Multi-Save Trend Charts</h3>
+      <p style="margin:0;">Under "📜 History, Intel &amp; Logs ➔ <strong>🔍 Save Diff</strong>", your active save loads into Slot B automatically—drop an older save into Slot A to filter changes by category/character/noise, copy a clean summary, or unlock individual write-backs. At the bottom of "🏆 Rivalry &amp; Trends", drop multiple saves from different days to plot multi-day trend lines.</p>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">📋 Character Blueprints &amp; Recruits</h3>
       <p style="margin:0;">Click "📋 Blueprint" in comparison tables or design modals to save/apply pure character builds with diff previews and full JSON backup export/import. The Job Broker supports 8 weighted archetypes, localized name pools, duplicate checks, and saved rosters.</p>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📈 Multi-Save Trend Charts</h3>
-      <p style="margin:0;">At the bottom of "📊 Status & Relations ➔ 🏆 Rivalry & Trends", select or drag multiple <code>save_*.json</code> files from different days onto the chart card to plot affection, dev, lust, or hostility trends over time without overwriting your active save.</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🩸 Danger-Day Anchor & 🔮 3-Tier Memory Orbs</h3>
-      <p style="margin:0;">Lock a read-only Danger-Day anchor per filename by matching any non-pregnant heroine's remaining days in-game, then adjust her cycle directly via dropdown. Memory Orbs across <code>save_*.json</code>, <code>progress.json</code> (max 10), and <code>orbs/1_orb*.json</code> (max 50) can all be dragged directly into this window.</p>
+      <h3 style="margin-bottom:6px;">🩸 Danger-Day Anchor &amp; 🔮 3-Tier Memory Orbs</h3>
+      <p style="margin:0;">Lock a Danger-Day anchor by matching any non-pregnant heroine's remaining days in-game (cached per filename; automatically resets when loading a different file or rolling back to an earlier time). Memory Orbs across <code>save_*.json</code>, <code>progress.json</code>, and <code>orbs/1_orb*.json</code> can all be dragged directly into this window.</p>
     </div>
   `,
 
   "help.changelog.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.3 — SVG Relation Graph & Rivalry Trends (Current)</h3>
+      <h3 style="margin-bottom:6px;">🚀 v4.4 — Titles &amp; Skills, Save Diff &amp; Dashboard Overhaul (Current)</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>Added <strong>🕸️ SVG Relationship Graph</strong>: dynamic geometric layouts (Two Rows / Circle / Heroine & Men Polygons), 5 toggleable layers, wave/dashed-zigzag/arrow edge syntax, dynamic top legend, and click-to-focus mode.</li>
-        <li>Added <strong>🏆 Rivalry & Trends</strong>: pregnancy & bloodline risk board, heroine rivalry arena (<code>surpass_count / 5</code> progress), male arena, single-save milestone swimlanes, and drag-and-drop multi-save trend line charts.</li>
-        <li>Set "📋 Live Status Board" as the default landing view on load; added localized breakup reasons (<code>ex_reason</code>) and partial highlights on sensitivity & debt summary buttons.</li>
+        <li>Added <strong>🏅 Titles &amp; Know-How Editor</strong>: equipped title (<code>pc.title</code>), 14 verified titles &amp; 11 skill lines with live point balance (over-allocation allowed), auto-unlock for full-house &amp; Rank-A mansion upgrades, and dynamic detection for unknown IDs.</li>
+        <li>Added <strong>🔍 Two-Save Diff Inspector (Tab 3)</strong>: focused player summary with multi-select category/noise filters, character filter, summary copy, and opt-in write-back; added <code>quarrel</code>, <code>sells_body</code>, lover-origin (<code>how</code>), and 20-point same-sex tiers.</li>
+        <li>Upgraded <strong>Tab 0 Overview</strong>: 2-base heatmap + 4 overlay toggles (including Dev), 7-layer SVG graph with soft gold favorite lines &amp; layered Z-order, heroine top-satisfaction strips, 3-view lifetime intimacy deep analysis, pregnancy milestone swimlanes, and enhanced multi-save trends.</li>
+        <li>Expanded <strong>🧪 Scenarios [Exp]</strong> to 9 macros with saved form prefs &amp; pregnancy-day sync; upgraded <strong>Tab 5 Spy Cam Album</strong>, <strong>SL-rollback-safe danger-day cache</strong>, <code>1</code>–<code>6</code> / <code>Q</code> / <code>E</code> / <code>Esc</code> shortcuts, and high-version banner.</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">✨ v4.2 — 6-Tab Restructure & Scenario Macros</h3>
+      <h3 style="margin-bottom:6px;">🚀 v4.3 — SVG Relation Graph &amp; Rivalry Trends</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>Split into <strong>6 main tabs</strong>, separating the read-only "📊 Status & Relations" dashboard (perspective-switching heatmaps, heroine colors, 5-tier intimacy labels & batch edit modal) from "👤 Character Editor".</li>
-        <li>Added <strong>🧪 Scenarios [Exp]</strong> (6 linked macros with 2-column diff preview & single-step undo) and converged pregnancy controls (retired legacy <code>modal_evidence.js</code>).</li>
-        <li>Added <code>lodge_with</code> lodging display & removal on maps/residents manager; expanded heroine Advanced modal to 3 columns (<code>body_lean</code>, <code>talent_counts</code>, marks, reports & direct father edits).</li>
+        <li>Added <strong>🕸️ SVG Relationship Graph</strong>: dynamic geometric layouts, toggleable layers, dynamic top legend, and click-to-focus mode.</li>
+        <li>Added <strong>🏆 Rivalry &amp; Trends</strong>: pregnancy &amp; bloodline risk board, heroine rivalry arena, male arena, single-save milestone swimlanes, and multi-save trend line charts.</li>
+        <li>Set "📋 Live Status Board" as the default landing view and added localized breakup reasons (<code>ex_reason</code>).</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🎛️ v4.1 — Recruit Archetypes, Blueprints & UI Polish</h3>
+      <h3 style="margin-bottom:6px;">✨ v4.2 — 6-Tab Restructure &amp; Scenario Macros</h3>
+      <ul style="margin:0; padding-left:18px;">
+        <li>Split into <strong>6 main tabs</strong>, separating the read-only "📊 Status &amp; Relations" dashboard from "👤 Character Editor".</li>
+        <li>Added <strong>🧪 Scenarios [Exp]</strong> (2-column diff preview &amp; single-step undo) and converged pregnancy controls.</li>
+        <li>Added <code>lodge_with</code> lodging support on maps/residents manager and 3-column heroine Advanced modal.</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🎛️ v4.1 — Recruit Archetypes, Blueprints &amp; UI Polish</h3>
       <ul style="margin:0; padding-left:18px;">
         <li>Added <strong>Job Broker 8-archetype weighted randomizer</strong>, localized name pools, saved rosters, and duplicate name warnings.</li>
-        <li>Added <strong>Character Blueprints</strong> (exclusive/universal heroine scopes, dynamic multilingual starters, 2-column diff preview & full JSON backup).</li>
-        <li>Filtered departed men (<code>gone: true</code>) into a dedicated modal; unified 6-row mutual relation cards, intel modals, and dynamic-width foldable controls.</li>
+        <li>Added <strong>Character Blueprints</strong> (exclusive/universal scopes, starters, 2-column diff preview &amp; JSON backup).</li>
+        <li>Filtered departed men (<code>gone: true</code>) into a dedicated modal and unified mutual relation cards &amp; intel modals.</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧱 v4.0 & v3 Earlier</h3>
+      <h3 style="margin-bottom:6px;">🧱 v4.0 &amp; v1 – v3 History</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>v4.0: Full 5-layer modular refactor (<code>data / core / logic / modals / tabs</code>), Traditional Chinese / Japanese / English localization, Welcome Screen, and Help modal.</li>
-        <li>v3 & earlier: 7-zone visual Gensokyo map & housing manager, per-file danger-day calibration, and external Memory Orb editor.</li>
+        <li><strong>v4.0</strong>: Full 5-layer modular refactor, Photo Album, trilingual localization (ZH-TW / JA / EN), and Welcome Screen.</li>
+        <li><strong>v3</strong>: Interactive 7-zone Gensokyo World Map, <code>2/3/4-col</code> toggles, Residents Manager, danger-day calibration, and intimacy snapshot editing.</li>
+        <li><strong>v2</strong>: 5-tab layout, visual zone room cards, pregnancy belief evidence sync, and targeted intimacy cleanup.</li>
+        <li><strong>v1</strong>: Initial client-side editor with relation matrix, rules, and 3-tier Memory Orb editor.</li>
       </ul>
     </div>
   `,
@@ -329,7 +341,7 @@ const LANG_EN = {
   "modal.adv.side_was_lover": "Was Lover Flag",
   "modal.adv.side_was_lover_tip": "Verified: not auto-set by male NPC dating/breakups (likely PC-only or event-specific)",
   "modal.adv.side_surpass_count": "Surpass Best Count",
-  "modal.adv.side_surpass_tip": "Times intimacy beat her lover's best record (shown as 1/5 in log; likely triggers fall at 5)",
+  "modal.adv.side_surpass_tip": "Total times intimacy beat her lover's best record",
   "modal.adv.side_faint_count": "Total Faints",
   "modal.adv.side_waver_to": "Wavering Toward",
   "modal.adv.side_waver_to_tip": "Target she is drifting toward while relation is 'wavering'",
@@ -365,8 +377,8 @@ const LANG_EN = {
   "tab1.rel_matrix.owed_tag": "Owed {val}",
   "tab1.rel.public_suffix": " (Public)",
   "tab1.rel.secret_suffix": " (Secret)",
-  "tab1.rel.hate_deep": "Dislike (≤-40)",
-  "tab1.rel.hate_mild": "Wary (>-40)",
+  "tab1.rel.hate_deep": "Dislike",
+  "tab1.rel.hate_mild": "Wary",
   "tab1.rel.dir_m2f": "M→F:",
   "tab1.rel.dir_f2m": "F→M:",
   "tab1.rel.tag_avoid": "😨 Avoid({days}d)",
@@ -390,7 +402,6 @@ const LANG_EN = {
   "tab1.samesex.flag_sedated": "Sedated",
 
   "tab1.pc.card_title": "👤 {name} — Stats & Assets",
-  "tab1.pc.ap_tip": "Max AP is determined dynamically by Title rank",
   "tab1.pc.condoms_tip": "Carried condoms (unusable at 0; auto-refills to 2 in your room)",
   "tab1.pc.rel_card_title": "🎀 [{name}]'s Relation to Protagonist",
   "tab1.pc.loneliness_tip": "Affects lover drifting; lowers when visiting, spending time, or sleeping together",
@@ -846,12 +857,29 @@ const LANG_EN = {
   "tab5.orb.step_cues": " | Cues: {cues}",
   "tab5.orb.step_meter": "Pleasure:{val}%",
 
-  "tab5.photo.title": "📷 Protagonist Photos (pc.photos — {n})",
+  "tab5.cam.title": "📹 Installed Hidden Cameras (pc.spy_cameras — {n})",
+  "tab5.cam.bag_count": "In Bag: {n}",
+  "tab5.cam.hint": "💡 Active hidden cameras save captures directly to the photo album below (tagged <code>via: camera</code>). Install or pick up cameras directly here.",
+  "tab5.cam.empty": "No hidden cameras are currently installed.",
+  "tab5.cam.btn_pickup": "🎒 Pick Up (+1)",
+  "tab5.cam.btn_remove": "🗑️ Remove Only",
+  "tab5.cam.btn_clear_pickup": "🎒 Pick Up All",
+  "tab5.cam.confirm_clear_pickup": "Pick up all {n} installed hidden camera(s) and return them to your inventory?",
+  "tab5.cam.add_ph": "Select a room to install a hidden camera...",
+  "tab5.cam.btn_install": "➕ Install",
+  "tab5.cam.all_installed": "Installed in all rooms",
+
+  "tab5.photo.title": "📷 Photos & Spy Cam Album (pc.photos — {n})",
   "tab5.photo.btn_clear": "🗑️ Clear All Photos",
   "tab5.photo.confirm_clear": "Clear all {n} photos?",
-  "tab5.photo.hint": "💡 Photos can be sold or used as leverage; uncheck \"Spent\" to restore them to unused status.",
+  "tab5.photo.hint": "💡 Both manual photos and hidden camera captures (<code>via: camera</code>) are stored here. Uncheck \"Spent\" to restore sold/used photos.",
   "tab5.photo.empty": "No photos taken.",
+  "tab5.photo.filter_empty": "No photos match this source filter.",
+  "tab5.photo.filter_all": "All ({n})",
+  "tab5.photo.filter_manual": "📷 Manual ({n})",
+  "tab5.photo.filter_cam": "📹 Spy Cam ({n})",
   "tab5.photo.th_time": "Time",
+  "tab5.photo.th_source": "Source",
   "tab5.photo.th_about": "Subject",
   "tab5.photo.th_kind": "Kind",
   "tab5.photo.th_look": "Outfit / Face",
@@ -859,11 +887,20 @@ const LANG_EN = {
   "tab5.photo.th_preg": "Preg",
   "tab5.photo.th_spent": "Spent",
   "tab5.photo.th_act": "Action",
+  "tab5.photo.src_manual": "📷 Manual",
+  "tab5.photo.src_cam": "📹 Spy Cam",
+  "tab5.photo.tag_secret": "Secret",
+  "tab5.photo.kind.hame": "Intimate",
+  "tab5.photo.kind.bath": "Bathing",
+  "tab5.photo.kind.solo": "Solo",
+  "tab5.photo.kind.sleep_sex": "Sleep Sex",
+  "tab5.photo.kind.drunk_sex": "Drunk Sex",
+  "tab5.photo.kind.sex": "Sex Capture",
   "tab5.photo.preg_yes": "🤰 Yes",
-  "tab5.photo.spy_title": "📹 Spy Camera Shots (pc.spy_shots — {n})",
-  "tab5.photo.btn_clear_spy": "🗑️ Clear Spy Shots",
-  "tab5.photo.confirm_clear_spy": "Clear all {n} spy camera shots?",
-  "tab5.photo.spy_empty": "No spy camera shots.",
+  "tab5.photo.spy_title": "📹 Legacy Spy Shot Buffer (pc.spy_shots — {n})",
+  "tab5.photo.btn_clear_spy": "🗑️ Clear Buffer",
+  "tab5.photo.confirm_clear_spy": "Clear all {n} legacy spy shot entries?",
+  "tab5.photo.spy_empty": "No legacy spy shots.",
 
   // Heroine Full & Short Names
   "const.hero.full.reimu": "Reimu Hakurei",
@@ -1028,7 +1065,7 @@ const LANG_EN = {
   "map.room.village_street": "Main Street",
   "map.room.village_agency": "Job Broker",
   "map.room.village_bamboo": "Bamboo Forest",
-  "map.room.village_nagaya": "Love Inn",
+  "map.room.village_inn": "Love Inn",
 
   "map.note.room_4": "Game v0.13 floor plan may label this as Room 5 (internal ID: room_4)",
   "map.note.room_5": "Game v0.13 floor plan may label this as Room 4 (internal ID: room_5)",
@@ -1220,8 +1257,9 @@ const LANG_EN = {
   "const.opt.relation.crush": "Crush",
   "const.opt.relation.lover": "Lover",
   "const.opt.relation.wavering": "Drifting",
+  "const.opt.relation.quarrel": "Fighting",
   "const.opt.relation.ex": "Ex-Lover",
-  "const.opt.relation.hate": "Wary (>-40) / Dislike (≤-40)",
+  "const.opt.relation.hate": "Wary / Dislike",
   "const.opt.relation.coerced": "Blackmailed",
   "const.opt.relation.submit": "Submission",
 
@@ -1252,6 +1290,7 @@ const LANG_EN = {
   "const.rel.crush": "Crush",
   "const.rel.lover": "Lover",
   "const.rel.wavering": "Drifting",
+  "const.rel.quarrel": "Fighting",
   "const.rel.ex": "Ex-Lover",
   "const.rel.hate": "Wary/Dislike",
   "const.rel.coerced": "Blackmailed",
@@ -1342,6 +1381,8 @@ const LANG_EN = {
   "const.talent.acq.milk.desc": "Gained when noticing pregnancy; fades some time after birth",
   "const.talent.acq.seducer": "Seducer", // [Temp]
   "const.talent.acq.seducer.desc": "Gained after paying living expenses with her body 3 times",
+  "const.talent.acq.sells_body": "Sells body", // [Temp]
+  "const.talent.acq.sells_body.desc": "Gained after repeated paid sex (paid_sex); in-game name unverified",
 
   // VERIFIED_UPGRADES
   "const.upgrade.peephole": "Peephole",
@@ -1475,16 +1516,17 @@ const LANG_EN = {
 
   // tab_0_overview.js
   "ov.rel.title": "💞 Relation Heatmap Overview (click character name to edit)",
-  "ov.rel.mode_f2m": "🎀 F ➔ M",
-  "ov.rel.mode_m2f": "🧑 M ➔ F",
-  "ov.rel.mode_both": "⇄ Both",
-  "ov.rel.flags_compact": "🏷️ Compact",
-  "ov.rel.flags_full": "🏷️ Full Flags",
-  "ov.rel.flags_toggle_tip": "Toggle showing all relation status tags inside cells",
+  "ov.rel.base_f2m": "🎀 Heroine Rel Colors",
+  "ov.rel.base_m2f": "🧑 Man Aff Colors",
+  "ov.rel.layer_both": "⇄ Both Numbers",
+  "ov.rel.layer_fav_tgt": "★ Fav & Target",
+  "ov.rel.layer_dev": "💗 Dev",
+  "ov.rel.layer_full_flags": "🏷️ Full Flags",
   "ov.rel.tag_fav": "★ Fav",
   "ov.rel.tag_target": "🎯 Target",
   "ov.rel.both_f": "F",
   "ov.rel.both_m": "M",
+  "ov.rel.tip_how": "Became lovers via: {how}",
   "ov.rel.tip_waver": "Drifting toward: {who}",
   "ov.rel.tip_ex": "Breakup reason: {reason}",
   "ov.rel.tip_accepted": "Accepted: {names}",
@@ -1583,7 +1625,7 @@ const LANG_EN = {
   "macro.ntr.dev_tip": "Quick presets 0 / 20 / 60 / 100 (some actions require dev ≥ 60)",
   "macro.ntr.lodge_with": "Move in to lodge with intruder",
   "macro.ntr.boost_counts": "Also bump cheat/creampie counts & talents",
-  "macro.ntr.boost_counts_tip": "Sets cheats ≥ 4, creampies ≥ 5, and grants 'Cheater' & 'Creampie lover'",
+  "macro.ntr.boost_counts_tip": "Sets cheats ≥ 3, creampies ≥ 5, and grants 'Cheater' & 'Creampie lover'",
   "macro.no_men_hint": "💡 No active male residents in this save; only Protagonist is available.",
   "macro.harem.center": "Center Partner",
   "macro.harem.pick_heroines": "Heroines to Include (pick 2+)",
@@ -1628,16 +1670,19 @@ const LANG_EN = {
   "ov.graph.layer_social": "🤝 Social",
   "ov.graph.layer_past": "🕰️ Past",
   "ov.graph.layer_hostility": "⚔️ Hostility (≥50)",
-  "ov.graph.layer_intent": "🔥 Lean / Target",
+  "ov.graph.layer_lean": "🔥 Body Lean",
+  "ov.graph.layer_target": "🎯 Man Target",
+  "ov.graph.layer_fav": "★ Man Favorite",
   "ov.graph.include_pc": "👤 Include PC",
   "ov.graph.btn_clear_focus": "✕ Clear Focus",
   "ov.graph.interact_hint": "Hover edge for details · Click node to focus · Double-click to edit",
   "ov.graph.no_edges": "No edges match the active layers (toggle more layers above)",
   "ov.graph.hos_badge": "Hostility {val}",
-  "ov.graph.leg_lover_pub": "Public Lover (Bold)",
-  "ov.graph.leg_lover_sec": "Secret Lover (🔒)",
-  "ov.graph.leg_crush": "Crush (Dashed➔)",
-  "ov.graph.leg_wavering": "Drifting (Wave)",
+  "ov.graph.leg_lover_pub": "Public Lover (Bold❤️)",
+  "ov.graph.leg_lover_sec": "Secret Lover (Dash)",
+  "ov.graph.leg_crush": "Crush (Dot➔)",
+  "ov.graph.leg_wavering": "Drifting (Dash Wave)",
+  "ov.graph.leg_quarrel": "Fighting (Orange Zigzag)",
   "ov.graph.leg_hate": "Hate (Red Zigzag)",
   "ov.graph.leg_coerced": "Blackmailed (Dot➔)",
   "ov.graph.leg_submit": "Submit (Green➔)",
@@ -1646,11 +1691,15 @@ const LANG_EN = {
   "ov.graph.leg_hos": "Hostility≥50 (Zigzag➔)",
   "ov.graph.leg_lean": "Body Lean (Pink Wave➔)",
   "ov.graph.leg_target": "Man Target (Cyan➔)",
+  "ov.graph.leg_fav": "Man Favorite (Gold Dot➔)",
   "ov.graph.focus_title": "🎯 [{name}] Visible Connections ({n})",
   "ov.graph.btn_edit_char": "👤 Edit Character ↗",
   "ov.graph.focus_empty": "No connections for this character under the currently active layers.",
   "ov.graph.focus_switch_tip": "Click to switch focus to this partner",
 
+  "const.how.straight": "Confession",
+  "const.how.stole": "NTR / Stole",
+  "const.how.back": "Got Back Together",
   "const.ex_reason.cheated": "Cheated",
   "const.ex_reason.dumped": "Dumped",
   "const.ex_reason.mutual": "Mutual breakup",
@@ -1685,10 +1734,11 @@ const LANG_EN = {
   "ov.chart.preg_danger_n": "Risky inside {n}",
   "ov.chart.preg_bloodline": "👶 Children by Father",
   "ov.chart.preg_risk_rank": "💧 Danger-Day Creampie Ranking",
+  "ov.chart.preg_unaware": "Not Noticed",
 
   "ov.chart.rivalry_title": "⚔️ Heroine Rivalry Arena (Leader vs. Challengers & NTR Progress)",
   "ov.chart.rivalry_empty": "No active contenders yet",
-  "ov.chart.rivalry_surpass": "⚡ Surpassed Lover Best {n}/5",
+  "ov.chart.rivalry_surpass": "⚡ Surpassed Lover Best {n}x",
   "ov.chart.rivalry_max_sat": "Best",
 
   "ov.chart.arena_title": "💪 Male Arena (Protagonist vs. Residents Stats & Results)",
@@ -1736,6 +1786,36 @@ const LANG_EN = {
   "ov.chart.swim_ev_talent": "Acquired Talent",
   "ov.chart.swim_ev_child": "Gave Birth",
   "ov.chart.swim_ev_end": "Route / Ending Reached",
+  "ov.chart.best_strip_lbl": "Top Sat.",
+  "ov.chart.best_not_lead": "⚡ Not Leader",
+  "ov.chart.best_detail_meta": "📍 {room} · Rel:{rel} · Org {org} · Faint {fn} · Inside {cr} · Together {tog}",
+  "ov.chart.deep_title": "📊 Heroine Intimacy Deep Analysis (Lifetime)",
+  "ov.chart.deep_m_nature": "Act Nature",
+  "ov.chart.deep_m_gap": "Awareness Gap",
+  "ov.chart.deep_m_quality": "Intensity & Quality",
+  "ov.chart.nat_normal": "Consensual",
+  "ov.chart.nat_cheat": "Cheating",
+  "ov.chart.nat_unaware": "Unaware (Sleep/Drunk)",
+  "ov.chart.nat_forced": "Forced",
+  "ov.chart.nat_paid": "Paid Sex",
+  "ov.chart.gap_th_sex": "Sex (All / Aware)",
+  "ov.chart.gap_th_creampie": "Creampie (All / Aware)",
+  "ov.chart.gap_th_orgasms": "Orgasms (All / Aware)",
+  "ov.chart.gap_th_unaware": "Unaware Breakdown",
+  "ov.chart.gap_sleep_drunk": "Sleep {s} / Drunk {d}",
+  "ov.chart.gap_none": "No gap",
+  "ov.chart.qual_th_wanted": "Wanted Inside (%)",
+  "ov.chart.qual_th_together": "Together",
+  "ov.chart.qual_th_faints": "Faints",
+  "ov.chart.qual_th_climax": "Fast / Slow Climax",
+  "ov.chart.qual_th_confessed": "Self-Confessed To",
+  "ov.chart.qual_fast_slow": "Fast {f} / Slow {s}",
+  "ov.chart.swim_f_preg": "🤰 Pregnancy",
+  "ov.chart.swim_ev_conceived": "Conceived",
+  "ov.chart.swim_ev_preg_known": "Noticed Pregnancy",
+  "ov.chart.swim_ev_preg_ended": "Pregnancy Ended",
+  "ov.chart.swim_preg_ended_n": "Total ended count: {n}",
+  "ov.chart.swim_multi_title": "{name} · Day {day} ({n} events)",
 
   "ov.chart.trend_title": "📈 Multi-Save Trend Chart (Read-Only Comparison)",
   "ov.chart.trend_btn_load": "📂 Load Multiple Saves",
@@ -1749,4 +1829,222 @@ const LANG_EN = {
   "ov.chart.trend_m_all_parts": "📊 Total Part Dev",
   "ov.chart.trend_m_men_hos": "⚔️ Avg Men Hostility",
   "ov.chart.trend_parse_err": "Skipped invalid save JSON file(s): {files}",
+
+  "ov.chart.trend_gran_all": "All Points",
+  "ov.chart.trend_gran_slot": "Per Slot",
+  "ov.chart.trend_gran_day": "Daily Final",
+  "ov.chart.trend_drawer_sum": "📦 {n} saves loaded ({range})",
+  "ov.chart.trend_drawer_shown": "{n} pts",
+  "ov.chart.trend_drawer_open": "▾ Show List",
+  "ov.chart.trend_drawer_close": "▴ Hide List",
+  "ov.chart.trend_leg_hint": "Click to toggle · Double-click to solo",
+  "ov.chart.trend_show_all": "↺ Show All",
+  "ov.chart.trend_all_hidden": "All lines hidden. Click legend items above to restore.",
+  "ov.chart.trend_gran_need_more": "Only 1 point remains at this granularity. Switch to \"All Points\" / \"Per Slot\" or load saves from additional days.",
+
+  // tab_3_diff.js & save_diff.js (Save Diff — Player Summary)
+  "sub.save_diff": "🔍 Save Diff",
+  "diff.title": "🔍 Two-Save Diff Inspector",
+  "diff.hint": "💡 Automatically places your active save in Slot B. Drop an older save into Slot A to inspect what changed (read-only by default unless Write-Back is unlocked).",
+  "diff.btn_unlock_edit": "🔓 Unlock Write-Back [Exp]",
+  "diff.btn_lock_edit": "🔒 Lock Read-Only",
+  "diff.unlock_tip": "Allows reverting individual changes in your active save (protected by Revert All)",
+  "diff.unlock_need_cur": "One slot must hold your active save to enable write-back",
+  "diff.slot_a_title": "🅰️ Baseline Save (Before)",
+  "diff.slot_b_title": "🅱️ Target Save (After)",
+  "diff.btn_pick_file": "📂 Pick",
+  "diff.btn_use_cur": "📌 Active Save",
+  "diff.btn_swap": "⇄ Swap",
+  "diff.slot_empty": "Drop save_*.json here or click Pick above",
+  "diff.warn_order": "⚠️ Slot A (Day {dayA}) is newer than Slot B (Day {dayB}). Consider swapping them.",
+  "diff.edit_banner": "⚠️ <strong>Write-Back Unlocked</strong>: Clicking \"↶\" overwrites that field in Slot {cur} (active save) with Slot {other}'s value. Linked fields marked ⚠️ (pregnancy/sexlog/rooms) are safer to edit in their dedicated tabs or Scenarios.",
+  "diff.need_two_files": "📂 Drop 1–2 save_*.json files here or onto the slots above to load both Baseline Save A and Target Save B",
+  "diff.err_too_many_files": "Save Diff only supports dropping 1–2 save files at a time.\nTo plot trends across multiple saves, use the Multi-Save Trend Chart at the bottom of '🏆 Rivalry & Trends'.",
+  "diff.sum_title": "📰 Gameplay Change Summary ({n} items)",
+  "diff.sum_shown_of": "📰 Gameplay Change Summary ({shown} / {total})",
+  "diff.char_all": "All Characters",
+  "diff.search_ph": "Filter character, item, or value...",
+  "diff.btn_copy_sum": "📋 Copy Summary",
+  "diff.btn_copied": "✅ Copied",
+  "diff.cat_all_btn": "All",
+  "diff.noise_small": "Hide Small Delta (|Δ|<5)",
+  "diff.noise_daily": "Hide Daily Resources (Money/Items/Lust/Mood)",
+  "diff.noise_major_only": "Major Events Only",
+  "diff.sum_empty": "No major gameplay differences detected.",
+  "diff.filter_empty": "No differences match the current filter.",
+  "diff.sec_general": "🕒 Time, PC Stats & Assets",
+  "diff.sec_relations": "💞 Relations, Affection & Hostility",
+  "diff.sec_body": "🎀 Intimacy, Parts, Pregnancy & Talents",
+  "diff.sec_behind": "🕵️ Behind the Scenes (Intel, Rumors, Lodging & Debt)",
+  "diff.btn_revert_a": "↶ Revert to A",
+  "diff.btn_apply_b": "↶ Apply B",
+  "diff.risk_linked_tip": "Linked data: reverting this field alone may cause state mismatch; prefer dedicated editors or Scenarios",
+  "diff.confirm_risky_write": "This field is tightly linked to other data (pregnancy, sexlog, rooms, or talents). Write directly anyway?",
+  "diff.sum.time_shift": "Time Progression",
+  "diff.sum.item": "Item Change",
+  "diff.sum.upgrade_add": "Mansion Upgrade Added",
+  "diff.sum.upgrade_rem": "Mansion Upgrade Removed",
+  "diff.sum.tiff": "Minor Tiff (tiff_day)",
+  "diff.sum.hostility": "Hostility",
+  "diff.sum.intimacy_delta": "Intimacy Records Changed",
+  "diff.sum.danger_add": "New Danger-Day Entry",
+  "diff.sum.talent_add": "Talent Gained",
+  "diff.sum.talent_rem": "Talent Lost",
+  "diff.sum.man_joined": "New Male Resident Joined",
+  "diff.sum.intel_add": "New Intel Learned",
+  "diff.sum.rumor_add": "New Village Rumor",
+  "diff.copy_header": "Save Diff Summary: {fileA} ➔ {fileB}",
+  "diff.copy_time_fmt": "Time: {timeA} ➔ {timeB} | Showing {n} changes",
+
+  // v4.4 New Scenarios & Form Reset
+  "macro.btn_reset_def": "↺ Reset Defaults",
+  "macro.item.starter_boost": "💰 Starter Resources & Stats",
+  "macro.item.all_residents": "🏠 Move All Heroines In",
+  "macro.item.caught_drama": "⚡ Caught Cheating Drama",
+  "macro.desc.starter_boost": "Boost PC money, stats, max stamina, unlock all mansion upgrades, and stock tools/consumables in one click.",
+  "macro.desc.all_residents": "Assign selected heroines to mansion rooms automatically, with options to move them immediately and clear lodging.",
+  "macro.desc.caught_drama": "Stage a cheating confrontation: inject witnessed cheat intel, toggle Exposed, switch relation to Fighting/Drifting, drop mood, and max rivalry hostility.",
+  "macro.boost.money_on": "Set Money",
+  "macro.boost.stats_on": "Set Stats, Trust & Max Stamina",
+  "macro.boost.stat_val": "Charm / Tech / Stealth / Trust",
+  "macro.boost.stamina_max": "Max Stamina (stamina_max)",
+  "macro.boost.upgrades": "Unlock All Mansion Upgrades",
+  "macro.boost.tools": "Stock Key Tools (Camera/Spy Cam/Key/Paper/Ring)",
+  "macro.boost.consumables": "Stock All Drugs, Sake & Incense",
+  "macro.boost.qty": "Minimum Consumable Qty",
+  "macro.eff.boost_upgrades": "Unlock {n} remaining mansion upgrade(s) ({total} total)",
+  "macro.eff.boost_tools": "Ensure standard starting stock for essential tools",
+  "macro.eff.boost_consumables": "Restock {n} drug/sake/incense item(s) to at least {qty}",
+  "macro.res.pick_heroines": "Heroines to Move In",
+  "macro.res.use_pc_room": "Assign 6th heroine to PC room (room_pc)",
+  "macro.res.use_pc_room_tip": "Only 5 vacant rooms exist; check to put the 6th heroine in your room, or uncheck to share Room 1",
+  "macro.res.move_now": "Move heroines to assigned rooms immediately",
+  "macro.res.clear_lodge": "Clear existing male lodging (lodge_with)",
+  "macro.eff.res_assign": "Assign mansion rooms and resident days for {n} heroine(s)",
+  "macro.drama.victim": "Witness / Victim Partner",
+  "macro.drama.intruder": "Affair Partner",
+  "macro.drama.next_rel": "Victim Relation Change",
+  "macro.drama.rel_quarrel": "💢 Set to Fighting (quarrel)",
+  "macro.drama.rel_wavering": "💜 Set to Drifting (wavering)",
+  "macro.drama.rel_keep": "Keep Current Relation",
+  "macro.drama.add_intel": "Inject 'Witnessed Cheating' intel to victim",
+  "macro.drama.cheat_open": "Enable Exposed flag (cheat_open)",
+  "macro.drama.drop_mood": "Drop mood to 15 & set Jealous/Spite to 3d",
+  "macro.drama.max_hos": "Max mutual hostility between both men to 100",
+  "macro.drama.same_actor_warn": "⚠️ Witness and Affair Partner must be different characters.",
+  "macro.eff.drama_intel": "Add witnessed cheating intel [{intruder} × {hero}] to [{victim}]",
+  "macro.eff.drama_mood": "Lower [{hero}]'s mood toward [{victim}] and add jealous/spite days",
+  "macro.eff.drama_hos": "Set mutual hostility between [{victim}] and [{intruder}] to 100",
+  "macro.eff.unlock_good_landlord": "All 5 mansion rooms occupied; auto-unlocks title \"頼れる大家 (good_landlord)\"",
+
+  // v4.4 High Version Banner, Hover Menus & New Advanced Params
+  "ver.high_warn_html": "⚠️ <strong>Newer Save Version</strong>: Loaded save is <code>Save v{ver}</code>, newer than the verified build (v0.13 / Save v{maxVer}). Editing still works, but please back up your original file first.",
+  "modal.adv.tc_body_paid": "Body-Paid Rent Count",
+  "modal.adv.tc_public_orgasms": "Public Orgasms",
+  "modal.adv.tc_forced": "Forced Count",
+  "modal.adv.hero_talent_ask": "Talent Re-Check Cooldown",
+  "modal.adv.hero_talent_ask_tip": "talent_ask: Next threshold before re-checking a removed talent; click ✕ to clear",
+  "modal.adv.side_tiff_day": "Last Minor Tiff Day",
+  "modal.adv.side_tiff_day_tip": "tiff_day: Day of minor daily argument (separate from Fighting / quarrel)",
+  "modal.adv.side_hate_tier": "Hate Tier",
+  "modal.adv.side_hate_tier_tip": "hate_tier: Severity tier of intense dislike (e.g. severe)",
+
+  // Batch 3: 🏅 Titles & Know-How Editor
+  "btn.titles": "🏅 Titles & Skills ({spent}/{total})",
+  "btn.titles_tip": "Spent {spent} / Total {total} pts (Remaining: {rem})",
+  "macro.eff.unlock_estate_titles": "Auto-unlocks {n} Rank-A mansion upgrade title(s) (+1 pt each)",
+  "modal.titles.title": "🏅 Protagonist Titles & Know-How (Skill Tree)",
+  "modal.titles.equipped_lbl": "Equipped Title:",
+  "modal.titles.pts_total": "Total {total} pts (Base 1 + Titles {open})",
+  "modal.titles.pts_spent": "Spent {spent}",
+  "modal.titles.pts_rem": "{rem} left",
+  "modal.titles.pts_over": "Over by {rem}",
+  "modal.titles.over_warn": "⚠️ Spent points exceed the normal cap (effects still apply, but clicking Reallocate in-game will reset to the legal cap).",
+  "modal.titles.btn_unlock_all": "🔓 Unlock All Titles",
+  "modal.titles.btn_max_all": "⚡ Max All Skills",
+  "modal.titles.max_all_tip": "Unlocks all skill titles and maxes all 11 verified skill lines (will exceed point cap)",
+  "modal.titles.btn_reset_lv": "🧹 Reset Allocations",
+  "modal.titles.btn_revert": "↺ Revert to Save",
+  "modal.titles.tag_default": "Default",
+  "modal.titles.lv_zero": "0",
+  "modal.titles.cond_prefix": "Unlock: ",
+  "modal.titles.cat.life": "💼 Daily Life (暮らし)",
+  "modal.titles.cat.social": "💬 Social (人づきあい)",
+  "modal.titles.cat.stealth": "👁️ Stealth (こっそり)",
+  "modal.titles.cat.hypno": "🌀 Hypnosis (Reference)",
+  "modal.titles.cat.estate": "🏠 Mansion Upgrade Titles (+1 pt only)",
+  "modal.titles.cat.unknown": "🔍 Other Detected Titles / Skills ({n})",
+  "modal.titles.estate_bonus_tag": "+1 pt",
+  "modal.titles.estate_owned": "Owned",
+  "modal.titles.estate_not_owned": "Not owned",
+  "modal.titles.hypno_eff": "Suspicion rate when hypnotizing one by one",
+  "modal.titles.hypno_cond": "Hypnosis device reaches Stage 6",
+  "modal.titles.hypno_pending_note": "* Internal ID unverified in demo (device caps at Stage 2). If unlocked in a future build, it will appear in the Detected section below.",
+  "modal.titles.unknown_hint": "Unlisted title or skill IDs detected in this save. You can toggle unlock status and edit levels directly.",
+  "modal.titles.unknown_lv": "Lv:",
+  "modal.titles.unknown_del": "Remove",
+
+  "modal.titles.item.hard_worker.trans": "Hard Worker",
+  "modal.titles.item.hard_worker.eff": "Work income multiplier",
+  "modal.titles.item.hard_worker.cond": "Work 10 times",
+  "modal.titles.item.village_face.trans": "Village Notable",
+  "modal.titles.item.village_face.eff": "Trust gain multiplier",
+  "modal.titles.item.village_face.cond": "Trust reaches A",
+  "modal.titles.item.workshop_regular.trans": "Shop Regular",
+  "modal.titles.item.workshop_regular.eff": "Nitori's Shop price discount",
+  "modal.titles.item.workshop_regular.cond": "Buy 10 times at Nitori's Shop (incl. upgrades)",
+  "modal.titles.item.landlord.trans": "Landlord",
+  "modal.titles.item.landlord.eff": "Affection gain multiplier",
+  "modal.titles.item.landlord.cond": "Unlocked by default",
+  "modal.titles.item.good_landlord.trans": "Reliable Landlord",
+  "modal.titles.item.good_landlord.eff": "Move-in invite success rate",
+  "modal.titles.item.good_landlord.cond": "All 5 mansion rooms occupied",
+  "modal.titles.item.traveler.trans": "Gensokyo Traveler",
+  "modal.titles.item.traveler.eff": "Affection from outdoor conversations",
+  "modal.titles.item.traveler.cond": "Visit all 7 zones",
+  "modal.titles.item.sweets_regular.trans": "Sweets Shop Regular",
+  "modal.titles.item.sweets_regular.eff": "Date affection gain",
+  "modal.titles.item.sweets_regular.cond": "Date at 5 different places (any partner)",
+  "modal.titles.item.doting.trans": "Doting Parent",
+  "modal.titles.item.doting.eff": "Talk affection with mothers",
+  "modal.titles.item.doting.cond": "Protagonist's child is born",
+  "modal.titles.item.sneak.trans": "Master of Stealth",
+  "modal.titles.item.sneak.eff": "Detection rate when peeking/stealing",
+  "modal.titles.item.sneak.cond": "First theft & Stealth A",
+  "modal.titles.item.photographer.trans": "Photographer",
+  "modal.titles.item.photographer.eff": "Detection rate when taking photos",
+  "modal.titles.item.photographer.cond": "10 photos in album",
+  "modal.titles.item.ladies_man.trans": "Ladies' Man",
+  "modal.titles.item.ladies_man.eff": "Suspicion rate from cheating rumors",
+  "modal.titles.item.ladies_man.cond": "Have 3 lovers at the same time",
+  "modal.titles.item.nouveau_landlord.trans": "Nouveau Riche Landlord",
+  "modal.titles.item.famous_house.trans": "Master of a Famous Mansion",
+  "modal.titles.item.elegant_landlord.trans": "Refined Landlord",
+
+  "modal.titles.lv.hard_worker.1": "Diligent",
+  "modal.titles.lv.hard_worker.2": "Hard Worker",
+  "modal.titles.lv.hard_worker.3": "Workaholic",
+  "modal.titles.lv.village_face.1": "A Familiar Face",
+  "modal.titles.lv.village_face.2": "Notable Figure",
+  "modal.titles.lv.workshop_regular.1": "Regular",
+  "modal.titles.lv.workshop_regular.2": "Haggler",
+  "modal.titles.lv.landlord.1": "Approachable",
+  "modal.titles.lv.landlord.2": "Likable",
+  "modal.titles.lv.landlord.3": "Charmer",
+  "modal.titles.lv.good_landlord.1": "Smooth Talker",
+  "modal.titles.lv.good_landlord.2": "Reliable Host",
+  "modal.titles.lv.traveler.1": "Seasoned Traveler",
+  "modal.titles.lv.traveler.2": "Wanderer",
+  "modal.titles.lv.sweets_regular.1": "Date Companion",
+  "modal.titles.lv.sweets_regular.2": "Spot Connoisseur",
+  "modal.titles.lv.sweets_regular.3": "Rendezvous Master",
+  "modal.titles.lv.doting.1": "Fond of Kids",
+  "modal.titles.lv.doting.2": "Doting Parent",
+  "modal.titles.lv.sneak.1": "Tiptoe",
+  "modal.titles.lv.sneak.2": "Silent Step",
+  "modal.titles.lv.sneak.3": "Shadow Step",
+  "modal.titles.lv.photographer.1": "Candid Shot",
+  "modal.titles.lv.photographer.2": "Quick Snap",
+  "modal.titles.lv.ladies_man.1": "Smooth Excuse",
+  "modal.titles.lv.ladies_man.2": "Ladies' Man",
 };

@@ -162,7 +162,7 @@ const MAP_ZONES_DEF = [
       [
         { id: 'village_agency', span: 1 },   // 職業介紹所
         { id: 'village_bamboo', span: 1 },   // 竹林
-        { id: 'village_nagaya', span: 1 }    // 情人旅館
+        { id: 'village_inn', span: 1 }    // 情人旅館
       ]
     ],
     rooms: [
@@ -172,7 +172,7 @@ const MAP_ZONES_DEF = [
       { id: 'village_street', x: 1, y: 4, w: 30, h: 2 },   // 主街
       { id: 'village_agency', x: 1, y: 6, w: 6, h: 3 },    // 職業介紹所
       { id: 'village_bamboo', x: 7, y: 6, w: 6, h: 3 },    // 竹林
-      { id: 'village_nagaya', x: 25, y: 6, w: 6, h: 3 }    // 情人旅館
+      { id: 'village_inn', x: 25, y: 6, w: 6, h: 3 }    // 情人旅館
     ]
   }
 ];

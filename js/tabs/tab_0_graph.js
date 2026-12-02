@@ -10,7 +10,9 @@ const graphLayers = {
   social: false,
   past: false,
   hostility: false,
-  intent: false
+  body_lean: false,
+  target: false,
+  favorite: false
 };
 
 const GRAPH_HERO_COLORS = {
@@ -58,7 +60,7 @@ function getNodeMonogram(name, id) {
 // 1. 節點收集與動態幾何座標計算
 // ==========================================
 function buildGraphNodes() {
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData?.heroines?.[k]);
+  const hKeys = getAllHeroineKeys().filter(k => saveData?.heroines?.[k]);
   // 若未來正式版新增未列於 HEROINE_NAMES 的女角，自動納入
   Object.keys(saveData?.heroines || {}).forEach(k => {
     if (!hKeys.includes(k)) hKeys.push(k);
@@ -211,9 +213,9 @@ function buildGraphEdges(nodeMap) {
   const isHeroPoly = graphLayoutMode === 'hero_poly';
   const isManPoly = graphLayoutMode === 'man_poly';
   const effLayers = isHeroPoly
-    ? { romance: false, social: true, past: false, hostility: false, intent: false }
+    ? { romance: false, social: true, past: false, hostility: false, body_lean: false, target: false, favorite: false }
     : isManPoly
-      ? { romance: false, social: false, past: false, hostility: true, intent: false }
+      ? { romance: false, social: false, past: false, hostility: true, body_lean: false, target: false, favorite: false }
       : graphLayers;
 
   // --- A. 女角 × 男方（主角／男角）連線 ---
@@ -232,6 +234,9 @@ function buildGraphEdges(nodeMap) {
           ? `${L('ov.rel.both_f')} ${side?.affection ?? 0} / ${L('ov.rel.both_m')} ${revAff}`
           : `${L('macro.lbl.aff')} ${side?.affection ?? 0}`;
         const devStr = `${L('rel.dev')} ${side?.dev ?? 0}`;
+        const howNote = (side?.how && typeof formatLoverHow === 'function')
+          ? `｜${L('ov.rel.tip_how', { how: formatLoverHow(side.how, side.how_day) })}`
+          : '';
 
         if (side) {
           const rel = side.relation || 'stranger';
@@ -244,16 +249,17 @@ function buildGraphEdges(nodeMap) {
               const lbl = `${REL_LABELS.lover}${isPub ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix')}`;
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: isPub ? 'lover_pub' : 'lover_sec',
-                shape: 'line', color: '#ff5c93', width: isPub ? 3.4 : 2.1,
-                glow: isPub, midBadge: isPub ? '' : '🔒',
+                shape: 'line', dash: isPub ? null : '8 4',
+                color: '#ff5c93', width: isPub ? 3.4 : 2.1, opacity: isPub ? 1 : 0.88,
+                glow: isPub, midBadge: isPub ? '❤️' : '', zOrder: isPub ? 3 : 2,
                 title: `${hName} × ${aName}`, badgeText: lbl,
-                detail: `${affStr}｜${devStr}`
+                detail: `${affStr}｜${devStr}${howNote}`
               });
             } else if (rel === 'crush') {
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: 'crush',
-                shape: 'line', dash: '6 4', color: '#f5c2e7', width: 2.1,
-                arrowEnd: 'pink-soft',
+                shape: 'line', dash: '3 4', color: '#f5c2e7', width: 1.8, opacity: 0.85,
+                arrowEnd: 'pink-soft', zOrder: 2,
                 title: `${hName} ➔ ${aName}`, badgeText: REL_LABELS.crush,
                 detail: `${affStr}｜${devStr}`
               });
@@ -263,15 +269,23 @@ function buildGraphEdges(nodeMap) {
               const wNote = side.waver_to ? `｜${L('ov.rel.tip_waver', { who: getShortActorLabel(side.waver_to) })}` : '';
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: 'wavering',
-                shape: 'wave', color: '#cba6f7', width: 2.3,
+                shape: 'wave', dash: '7 4', color: '#cba6f7', width: 2.3, opacity: 0.95, zOrder: 3,
                 title: `${hName} × ${aName}`, badgeText: lbl,
-                detail: `${affStr}｜${devStr}${wNote}`
+                detail: `${affStr}｜${devStr}${howNote}${wNote}`
+              });
+            } else if (rel === 'quarrel') {
+              edges.push({
+                from: hKey, to: aKey, layer: 'romance', kind: 'quarrel',
+                shape: 'zigzag', dash: '6 3', color: '#fab387', width: 2.1,
+                opacity: 0.92, zOrder: 3,
+                title: `${hName} × ${aName}`, badgeText: REL_LABELS.quarrel,
+                detail: `${affStr}｜${devStr}${howNote}`
               });
             } else if (rel === 'coerced') {
               edges.push({
                 from: aKey, to: hKey, layer: 'romance', kind: 'coerced',
                 shape: 'line', dash: '3 4', color: '#a6e3a1', width: 2.3,
-                arrowEnd: 'green-soft',
+                arrowEnd: 'green-soft', zOrder: 3,
                 title: `${aName} ➔ ${hName}`, badgeText: REL_LABELS.coerced,
                 detail: `${affStr}｜${devStr}`
               });
@@ -279,7 +293,7 @@ function buildGraphEdges(nodeMap) {
               edges.push({
                 from: aKey, to: hKey, layer: 'romance', kind: 'submit',
                 shape: 'line', color: '#50fa7b', width: 2.7,
-                arrowEnd: 'green-bright',
+                arrowEnd: 'green-bright', zOrder: 3,
                 title: `${aName} ➔ ${hName}`, badgeText: REL_LABELS.submit,
                 detail: `${affStr}｜${devStr}`
               });
@@ -289,9 +303,9 @@ function buildGraphEdges(nodeMap) {
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: deep ? 'hate_deep' : 'hate_mild',
                 shape: 'zigzag', dash: '6 3', color: deep ? '#ff3b5c' : '#ff7b7b', width: deep ? 2.2 : 1.7,
-                opacity: 0.9,
+                opacity: 0.9, zOrder: 3,
                 title: `${hName} × ${aName}`, badgeText: lbl,
-                detail: `${affStr}｜${devStr}`
+                detail: `${affStr}｜${devStr}｜${L('tab1.hero.tip_hate')}`
               });
             }
           }
@@ -300,7 +314,7 @@ function buildGraphEdges(nodeMap) {
           if (effLayers.social && rel === 'friend') {
             edges.push({
               from: hKey, to: aKey, layer: 'social', kind: 'friend',
-              shape: 'line', color: '#9399b2', width: 1.7, opacity: 0.82,
+              shape: 'line', color: '#9399b2', width: 1.7, opacity: 0.82, zOrder: 2,
               title: `${hName} × ${aName}`, badgeText: REL_LABELS.friend,
               detail: `${affStr}｜${devStr}`
             });
@@ -312,33 +326,44 @@ function buildGraphEdges(nodeMap) {
             const exNote = exLabel ? `｜${L('ov.rel.tip_ex', { reason: exLabel })}` : '';
             edges.push({
               from: hKey, to: aKey, layer: 'past', kind: 'ex',
-              shape: 'line', dash: '10 6', color: '#9aa7d1', width: 2.0,
+              shape: 'line', dash: '10 6', color: '#9aa7d1', width: 2.0, zOrder: 2,
               title: `${hName} × ${aName}`, badgeText: REL_LABELS.ex,
               detail: `${affStr}${exNote}`
             });
           }
         }
 
-        // 圖層 5：身體淪陷與男角追蹤目標
-        if (effLayers.intent) {
-          if (h.self?.body_lean === aKey) {
-            edges.push({
-              from: hKey, to: aKey, layer: 'intent', kind: 'body_lean',
-              shape: 'wave', color: '#ff4d94', width: 2.8, glow: true,
-              arrowEnd: 'pink-hot',
-              title: `${hName} ➔ ${aName}`, badgeText: L('ov.graph.leg_lean'),
-              detail: `${L('modal.adv.hero_body_lean')}｜${affStr}｜${devStr}`
-            });
-          }
-          if (aKey !== 'pc' && saveData.men?.[aKey]?.target === hKey) {
-            edges.push({
-              from: aKey, to: hKey, layer: 'intent', kind: 'target',
-              shape: 'line', dash: '5 4', color: '#89dceb', width: 1.8,
-              arrowEnd: 'cyan',
-              title: `${aName} ➔ ${hName}`, badgeText: L('ov.graph.leg_target'),
-              detail: `${L('tab1.man.lbl_target')}｜${affStr}`
-            });
-          }
+        // 獨立圖層 5：身體淪陷（頂層主視覺）
+        if (effLayers.body_lean && h.self?.body_lean === aKey) {
+          edges.push({
+            from: hKey, to: aKey, layer: 'body_lean', kind: 'body_lean',
+            shape: 'wave', color: '#ff4d94', width: 2.6, glow: true,
+            arrowEnd: 'pink-hot', zOrder: 3,
+            title: `${hName} ➔ ${aName}`, badgeText: L('ov.graph.leg_lean'),
+            detail: `${L('modal.adv.hero_body_lean')}｜${affStr}｜${devStr}`
+          });
+        }
+
+        // 獨立圖層 6：男角目標（底層輔助）
+        if (effLayers.target && aKey !== 'pc' && saveData.men?.[aKey]?.target === hKey) {
+          edges.push({
+            from: aKey, to: hKey, layer: 'target', kind: 'target',
+            shape: 'line', dash: '5 4', color: '#89dceb', width: 1.6, opacity: 0.7,
+            arrowEnd: 'cyan', zOrder: 1,
+            title: `${aName} ➔ ${hName}`, badgeText: L('ov.graph.leg_target'),
+            detail: `${L('tab1.man.lbl_target')}｜${affStr}`
+          });
+        }
+
+        // 獨立圖層 7：男角最愛（底層柔金點線，不搶主要關係焦點）
+        if (effLayers.favorite && aKey !== 'pc' && saveData.men?.[aKey]?.favorite === hKey) {
+          edges.push({
+            from: aKey, to: hKey, layer: 'favorite', kind: 'favorite',
+            shape: 'line', dash: '2 4', color: '#f9e2af', width: 1.3, opacity: 0.5,
+            arrowEnd: 'gold', zOrder: 1,
+            title: `${aName} ➔ ${hName}`, badgeText: L('ov.graph.leg_fav'),
+            detail: `${L('tab1.man.lbl_fav')}｜${affStr}`
+          });
         }
       });
     });
@@ -354,7 +379,7 @@ function buildGraphEdges(nodeMap) {
         const nameA = getHeroineName(a, true);
         const nameB = getHeroineName(b, true);
 
-        if (val >= 70) {
+        if (val >= 60) {
           const isBest = val >= 80;
           edges.push({
             from: a, to: b, layer: 'social', kind: isBest ? 'int_best' : 'int_friendly',
@@ -576,17 +601,17 @@ function buildDynamicGraphLegend() {
     } else if (spec.shape === 'zigzag') {
       d = `M 1 6 L 5 3 L 9 9 L 13 3 L 17 9 L 21 3 L ${endX} 6`;
     }
-    const lockHtml = spec.lock
-      ? `<circle cx="14" cy="6" r="3.6" fill="#181825" stroke="${spec.color}" stroke-width="1"/>`
+    const badgeHtml = spec.heart
+      ? `<circle cx="14" cy="6" r="4.5" fill="#181825" stroke="${spec.color}" stroke-width="1"/><text x="14" y="8.4" text-anchor="middle" font-size="6.2" fill="${spec.color}">♥</text>`
       : '';
-    return `<svg class="graph-leg-svg" viewBox="0 0 30 12" width="30" height="12"><path d="${d}" fill="none" stroke="${spec.color}" stroke-width="${spec.w || 2}" stroke-linecap="round" stroke-linejoin="round" ${dashAttr}/>${lockHtml}${arrowHtml}</svg>`;
+    return `<svg class="graph-leg-svg" viewBox="0 0 30 12" width="30" height="12"><path d="${d}" fill="none" stroke="${spec.color}" stroke-width="${spec.w || 2}" stroke-linecap="round" stroke-linejoin="round" ${dashAttr}/>${badgeHtml}${arrowHtml}</svg>`;
   };
 
   const items = [];
   if (isHeroPoly) {
     items.push(
       { color: '#a6e3a1', w: 2.5, label: `${L('ov.int.best')} (≥80)` },
-      { color: '#b4c6e7', w: 1.7, label: `${L('ov.int.friendly')} (70–79)` },
+      { color: '#b4c6e7', w: 1.7, label: `${L('ov.int.friendly')} (60–79)` },
       { color: '#7f849c', w: 1.5, dash: '4 3', label: `${L('ov.int.distant')} (20–39)` },
       { color: '#ff6b8b', w: 1.8, shape: 'zigzag', dash: '5 2', label: `${L('ov.int.hostile')} (<20)` }
     );
@@ -601,10 +626,11 @@ function buildDynamicGraphLegend() {
   } else {
     if (graphLayers.romance) {
       items.push(
-        { color: '#ff5c93', w: 3.2, label: L('ov.graph.leg_lover_pub') },
-        { color: '#ff5c93', w: 2.0, lock: true, label: L('ov.graph.leg_lover_sec') },
-        { color: '#f5c2e7', w: 2.0, dash: '5 3', arrow: true, label: L('ov.graph.leg_crush') },
-        { color: '#cba6f7', w: 2.2, shape: 'wave', label: L('ov.graph.leg_wavering') },
+        { color: '#ff5c93', w: 3.2, heart: true, label: L('ov.graph.leg_lover_pub') },
+        { color: '#ff5c93', w: 2.0, dash: '6 3', label: L('ov.graph.leg_lover_sec') },
+        { color: '#f5c2e7', w: 1.8, dash: '2.5 3', arrow: true, label: L('ov.graph.leg_crush') },
+        { color: '#cba6f7', w: 2.2, shape: 'wave', dash: '5 3', label: L('ov.graph.leg_wavering') },
+        { color: '#fab387', w: 2.1, shape: 'zigzag', dash: '5 2', label: L('ov.graph.leg_quarrel') },
         { color: '#ff3b5c', w: 2.0, shape: 'zigzag', dash: '5 2', label: L('ov.graph.leg_hate') },
         { color: '#a6e3a1', w: 2.1, dash: '2.5 3', arrow: true, label: L('ov.graph.leg_coerced') },
         { color: '#50fa7b', w: 2.4, arrow: true, label: L('ov.graph.leg_submit') }
@@ -622,11 +648,14 @@ function buildDynamicGraphLegend() {
     if (graphLayers.hostility) {
       items.push({ color: '#ff5c77', w: 1.8, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos') });
     }
-    if (graphLayers.intent) {
-      items.push(
-        { color: '#ff4d94', w: 2.4, shape: 'wave', arrow: true, label: L('ov.graph.leg_lean') },
-        { color: '#89dceb', w: 1.8, dash: '4 3', arrow: true, label: L('ov.graph.leg_target') }
-      );
+    if (graphLayers.body_lean) {
+      items.push({ color: '#ff4d94', w: 2.4, shape: 'wave', arrow: true, label: L('ov.graph.leg_lean') });
+    }
+    if (graphLayers.target) {
+      items.push({ color: '#89dceb', w: 1.6, dash: '4 3', arrow: true, label: L('ov.graph.leg_target') });
+    }
+    if (graphLayers.favorite) {
+      items.push({ color: '#f9e2af', w: 1.4, dash: '2 3', arrow: true, label: L('ov.graph.leg_fav') });
     }
   }
 
@@ -714,7 +743,7 @@ function renderRelGraphOverview(area) {
     h3.appendChild(layoutSeg);
     card.appendChild(h3);
 
-    // 第二排：5 顆複選圖層開關 ＋ 輔助選項
+    // 第二排：7 顆複選圖層開關 ＋ 輔助選項
     const filterBar = document.createElement('div');
     filterBar.className = 'graph-filter-bar';
 
@@ -734,7 +763,9 @@ function renderRelGraphOverview(area) {
         { id: 'social',    label: L('ov.graph.layer_social') },
         { id: 'past',      label: L('ov.graph.layer_past') },
         { id: 'hostility', label: L('ov.graph.layer_hostility') },
-        { id: 'intent',    label: L('ov.graph.layer_intent') }
+        { id: 'body_lean', label: L('ov.graph.layer_lean') },
+        { id: 'target',    label: L('ov.graph.layer_target') },
+        { id: 'favorite',  label: L('ov.graph.layer_fav') }
       ].forEach(ly => {
         const p = document.createElement('span');
         p.className = `pill ${graphLayers[ly.id] ? 'selected' : ''}`;
@@ -804,6 +835,7 @@ function renderRelGraphOverview(area) {
       { id: 'green-soft',   color: '#a6e3a1' },
       { id: 'green-bright', color: '#50fa7b' },
       { id: 'cyan',         color: '#89dceb' },
+      { id: 'gold',         color: '#f9e2af' },
       { id: 'orange',       color: '#fab387' },
       { id: 'red',          color: '#ff5c77' }
     ];
@@ -876,9 +908,10 @@ function renderRelGraphOverview(area) {
       pairBuckets.get(pKey).push(e);
     });
 
-    // --- 繪製連線層 ---
+    // --- 繪製連線層（依 zOrder 排序：底層輔助線先畫、主戀愛線覆蓋在頂層） ---
+    const orderedEdges = [...edges].sort((a, b) => (a.zOrder || 2) - (b.zOrder || 2));
     const edgeLayer = svgEl('g', { class: 'graph-edges-layer' });
-    edges.forEach(e => {
+    orderedEdges.forEach(e => {
       const nFrom = nodeMap.get(e.from);
       const nTo = nodeMap.get(e.to);
       if (!nFrom || !nTo) return;
@@ -893,7 +926,8 @@ function renderRelGraphOverview(area) {
         class: `graph-edge-group ${isFocusedEdge ? '' : 'is-faded'}`
       });
 
-      // 可見線段
+      // 可見線段（聚焦時將關聯的底層輔助線提亮至 0.95）
+      const effOpacity = (graphFocusedNodeId && isFocusedEdge && (e.zOrder || 2) === 1) ? 0.95 : e.opacity;
       const visAttrs = {
         d: geom.d,
         fill: 'none',
@@ -904,7 +938,7 @@ function renderRelGraphOverview(area) {
         class: 'graph-edge-path'
       };
       if (e.dash) visAttrs['stroke-dasharray'] = e.dash;
-      if (e.opacity) visAttrs['stroke-opacity'] = e.opacity;
+      if (effOpacity) visAttrs['stroke-opacity'] = effOpacity;
       if (e.glow) visAttrs.filter = 'url(#graph-glow)';
       if (e.arrowStart) visAttrs['marker-start'] = `url(#arrow-${e.arrowStart})`;
       if (e.arrowEnd) visAttrs['marker-end'] = `url(#arrow-${e.arrowEnd})`;
@@ -912,7 +946,7 @@ function renderRelGraphOverview(area) {
       const visPath = svgEl('path', visAttrs);
       gEdge.appendChild(visPath);
 
-      // 秘密戀人中段鎖頭徽章
+      // 中段徽章（公開戀人 ❤️）
       if (e.midBadge) {
         const bg = svgEl('circle', {
           cx: geom.mid.x, cy: geom.mid.y, r: 9,

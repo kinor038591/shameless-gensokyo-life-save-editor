@@ -98,6 +98,7 @@ function renderPcAssetsAndEstateModal(body) {
   allBtn.className = 'small-btn'; allBtn.textContent = L('modal.assets.btn_all');
   allBtn.onclick = () => {
     saveData.estate.upgrades = [...new Set([...saveData.estate.upgrades, ...VERIFIED_UPGRADES.map(u => u.id)])];
+    if (typeof syncEstateUpgradeTitles === 'function') syncEstateUpgradeTitles(saveData);
     notifyDataChanged();
   };
   const clrBtn = document.createElement('button');
@@ -119,6 +120,8 @@ function renderPcAssetsAndEstateModal(body) {
   saveData.estate.upgrades.forEach(id => {
     if (!upSpecs.some(u => u.id === id)) upSpecs.push({ id, label: L('common.raw_val', { val: id }) });
   });
-  estSec.appendChild(createArrayTogglePills(saveData.estate, "upgrades", upSpecs, ["estate", "upgrades"], false));
+  estSec.appendChild(createArrayTogglePills(saveData.estate, "upgrades", upSpecs, ["estate", "upgrades"], false, (id, isNowOn) => {
+    if (isNowOn && typeof syncEstateUpgradeTitles === 'function') syncEstateUpgradeTitles(saveData, [id]);
+  }));
   body.appendChild(estSec);
 }

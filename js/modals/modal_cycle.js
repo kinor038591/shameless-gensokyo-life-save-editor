@@ -30,7 +30,7 @@ function buildCycleCalibratorCard(isModal = false) {
   const calBar = document.createElement('div');
   calBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#11111b; padding:10px; border-radius:6px; border:1px solid #45475a; margin-bottom:12px;';
 
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
   if (!hKeys.includes(anchorHeroineChoice) && hKeys.length > 0) anchorHeroineChoice = hKeys[0];
 
   const hSel = document.createElement('select');

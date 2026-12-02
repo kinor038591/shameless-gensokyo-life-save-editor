@@ -58,7 +58,7 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
   </tr></thead>`;
 
   const tbody = document.createElement('tbody');
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
 
   plans.forEach((plan, idx) => {
     const tr = document.createElement('tr');

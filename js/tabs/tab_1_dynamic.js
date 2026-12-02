@@ -179,8 +179,19 @@ function renderPcEditor(area) {
     [L("stat.cum_speed"), createInput(pc, "cum_speed", "text", "cum_speed", null, false, ["pc", "cum_speed"]), null, false, "pc.cum_speed"]
   ]);
 
+  const titlePts = (typeof getPcTitlePointsInfo === 'function')
+    ? getPcTitlePointsInfo(saveData)
+    : { spent: 0, total: 1, rem: 1, openCount: 0 };
+
   const actionBar = buildActionBar([
     { label: L("btn.assets"), className: 'small-btn purple-btn', onClick: () => openPcAssetsModal() },
+    {
+      label: L("btn.titles", { spent: titlePts.spent, total: titlePts.total }),
+      className: titlePts.rem > 0 ? 'small-btn info-btn' : 'small-btn secondary',
+      style: titlePts.rem < 0 ? 'border:1px solid #fab387; color:#fab387;' : '',
+      title: L("btn.titles_tip", titlePts),
+      onClick: () => openPcTitlesModal()
+    },
     { label: L("btn.map"), className: 'small-btn green-btn', onClick: () => openCharacterMapModal(pc.room) },
     { label: L("btn.dates", { n: pcDateCount }), className: pcDateCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openDatePlansModal('pc') },
     { label: L("btn.intel", { n: pcIntelCount }), className: pcIntelCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openKnowledgeModal('pc') },
@@ -192,7 +203,7 @@ function renderPcEditor(area) {
   const rightCol = document.createElement('div');
   rightCol.className = 'split-right';
 
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     const hObj = saveData.heroines?.[hKey];
     const side = hObj?.sides?.pc;
     if (!side) return;
@@ -207,7 +218,7 @@ function renderPcEditor(area) {
       onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
     });
     const relCard = buildCard(L('tab1.pc.rel_card_title', { name: hShort }), [
-      [L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), null, false, "relation"],
+      [L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
       [L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false],
       [L("rel.f2pc_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
       [L("rel.f2pc_mood", { name: hShort }), createInput(side, "mood", "number", null, null, false, ["heroines", hKey, "sides", "pc", "mood"]), null, false, "mood", "lbl-f2m"],
@@ -651,7 +662,7 @@ function renderManEditor(area, manKey) {
   const rightCol = document.createElement('div');
   rightCol.className = 'split-right';
 
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     if (!saveData.heroines?.[hKey]) return;
     rightCol.appendChild(buildHeroManRelCard(hKey, manKey, 'man'));
   });

@@ -234,7 +234,7 @@ const LANG_JA = {
   "modal.adv.side_was_lover": "元恋人フラグ",
   "modal.adv.side_was_lover_tip": "実測では男キャラとの交際・破局で自動ONになりません（主人公ルート専用または特定イベント用と推測）",
   "modal.adv.side_surpass_count": "恋人超え回数",
-  "modal.adv.side_surpass_tip": "恋人の最高満足度を上回った累計回数（ログ上 1/5 表記、5回で陥落判定と推測）",
+  "modal.adv.side_surpass_tip": "恋人の最高満足度を上回った累計回数",
   "modal.adv.side_faint_count": "累計気絶回数",
   "modal.adv.side_waver_to": "心変わり先の相手",
   "modal.adv.side_waver_to_tip": "関係が「心変わり (wavering)」の際に惹かれている対象",
@@ -270,8 +270,8 @@ const LANG_JA = {
   "tab1.rel_matrix.owed_tag": "借金{val}",
   "tab1.rel.public_suffix": " (公認)",
   "tab1.rel.secret_suffix": " (秘密)",
-  "tab1.rel.hate_deep": "嫌悪 (≤-40)",
-  "tab1.rel.hate_mild": "反感 (>-40)",
+  "tab1.rel.hate_deep": "嫌悪",
+  "tab1.rel.hate_mild": "反感",
   "tab1.rel.dir_m2f": "男→女:",
   "tab1.rel.dir_f2m": "女→男:",
   "tab1.rel.tag_avoid": "😨 怯え({days}日)",
@@ -296,7 +296,6 @@ const LANG_JA = {
 
   // tab_1_dynamic.js — 主角頁
   "tab1.pc.card_title": "👤 {name} — 能力・資産管理",
-  "tab1.pc.ap_tip": "上限は称号ランクに応じて動的に決定されます",
   "tab1.pc.condoms_tip": "携帯数（0になると使用不可。自室に戻ると自動で2に補充）",
   "tab1.pc.rel_card_title": "🎀 【{name}】から主人公への関係",
   "tab1.pc.loneliness_tip": "恋人の心変わり（揺らぎ）に影響。会う・一緒に過ごす・添い寝で減少（ヒロイン画面と同期）",
@@ -755,12 +754,29 @@ const LANG_JA = {
   "tab5.orb.step_meter": "快感:{val}%",
 
   // tab_5_collection.js — 照片與偷拍相簿
-  "tab5.photo.title": "📷 主人公が撮影した写真庫 (pc.photos — 計 {n} 枚)",
+  "tab5.cam.title": "📹 設置中の盗撮カメラ (pc.spy_cameras — 計 {n} 箇所)",
+  "tab5.cam.bag_count": "所持在庫：{n} 台",
+  "tab5.cam.hint": "💡 設置した盗撮カメラの写真は下の写真庫へ自動保存されます（<code>via: camera</code>）。ここから直接設置・回収が可能です。",
+  "tab5.cam.empty": "現在盗撮カメラが設置されている部屋はありません。",
+  "tab5.cam.btn_pickup": "🎒 回収 (+1)",
+  "tab5.cam.btn_remove": "🗑️ 撤去のみ",
+  "tab5.cam.btn_clear_pickup": "🎒 すべて回収",
+  "tab5.cam.confirm_clear_pickup": "設置中の計 {n} 台の盗撮カメラをすべて回収して所持品へ戻しますか？",
+  "tab5.cam.add_ph": "盗撮カメラを設置する部屋を選択...",
+  "tab5.cam.btn_install": "➕ 直接設置",
+  "tab5.cam.all_installed": "すべての部屋に設置済み",
+
+  "tab5.photo.title": "📷 写真・盗撮アルバム (pc.photos — 計 {n} 枚)",
   "tab5.photo.btn_clear": "🗑️ 写真をすべて消去",
   "tab5.photo.confirm_clear": "計 {n} 枚の写真をすべて消去しますか？",
-  "tab5.photo.hint": "💡 写真は店での売却や脅迫の材料に使えます。「使用済 (spent)」のチェックを外すと未使用状態に戻せます。",
+  "tab5.photo.hint": "💡 手動撮影と盗撮カメラによる写真（<code>via: camera</code>）はすべてここに保存されます。売却や脅迫に使用でき、「使用済 (spent)」を外すと未使用に戻せます。",
   "tab5.photo.empty": "撮影された写真はありません。",
+  "tab5.photo.filter_empty": "このフィルタに該当する写真はありません。",
+  "tab5.photo.filter_all": "すべて ({n})",
+  "tab5.photo.filter_manual": "📷 手動 ({n})",
+  "tab5.photo.filter_cam": "📹 盗撮 ({n})",
   "tab5.photo.th_time": "撮影日時",
+  "tab5.photo.th_source": "経路",
   "tab5.photo.th_about": "被写体",
   "tab5.photo.th_kind": "種別",
   "tab5.photo.th_look": "服装 / 表情",
@@ -768,11 +784,20 @@ const LANG_JA = {
   "tab5.photo.th_preg": "妊娠腹",
   "tab5.photo.th_spent": "使用済",
   "tab5.photo.th_act": "操作",
+  "tab5.photo.src_manual": "📷 手動",
+  "tab5.photo.src_cam": "📹 盗撮",
+  "tab5.photo.tag_secret": "秘密",
+  "tab5.photo.kind.hame": "ハメ撮り",
+  "tab5.photo.kind.bath": "入浴",
+  "tab5.photo.kind.solo": "自慰",
+  "tab5.photo.kind.sleep_sex": "睡眠姦",
+  "tab5.photo.kind.drunk_sex": "泥酔姦",
+  "tab5.photo.kind.sex": "性交盗撮",
   "tab5.photo.preg_yes": "🤰 あり",
-  "tab5.photo.spy_title": "📹 盗撮カメラの写真 (pc.spy_shots — 計 {n} 枚)",
-  "tab5.photo.btn_clear_spy": "🗑️ 盗撮写真をすべて消去",
-  "tab5.photo.confirm_clear_spy": "計 {n} 枚の盗撮写真をすべて消去しますか？",
-  "tab5.photo.spy_empty": "盗撮カメラで撮影された写真はありません。",
+  "tab5.photo.spy_title": "📹 その他盗撮一時記録 (pc.spy_shots — 計 {n} 枚)",
+  "tab5.photo.btn_clear_spy": "🗑️ 一時記録を消去",
+  "tab5.photo.confirm_clear_spy": "計 {n} 枚の盗撮一時記録をすべて消去しますか？",
+  "tab5.photo.spy_empty": "盗撮一時記録はありません。",
 
   "help.welcome.notice_banner_html": `
     <div style="color:#fab387; font-weight:bold; margin-bottom:4px;">⚠️ 重要：改変セーブに関する不具合を原作者様へ報告しないでください</div>
@@ -830,46 +855,56 @@ const LANG_JA = {
 
   "help.guide.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">💡 便利な操作ヒント</h3>
+      <h3 style="margin-bottom:6px;">💡 便利な操作ヒント・ショートカット</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li><strong>内部パラメータ確認</strong>：項目名・素質・プレゼントにカーソルを合わせると、対応する内部キーや好みの対象を確認できます。</li>
+        <li><strong>内部パラメータ確認</strong>：項目名・素質・プレゼント・称号にカーソルを合わせると、対応する内部キーや効果を確認できます。</li>
         <li><strong>個別・一括リセット</strong>：変更項目の右側に <code>↺</code> ボタンが表示され個別復元が可能。上部には「すべて元に戻す」もあります。</li>
         <li><strong>クイック移動・注目</strong>：各種一覧のキャラ名クリックで個別編集へ移動。SVG関係図では<strong>クリックで関連線を注目</strong>（<code>Esc</code>で解除）、<strong>ダブルクリックで編集画面</strong>へ移動します。</li>
+        <li><strong>キーボードショートカット</strong>：数字キー <code>1</code>～<code>6</code> でメインタブ切替、<code>Q</code> / <code>E</code> でサブタブ循環切替、<code>Esc</code> でモーダルを閉じます。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧪 シナリオ [実験] と妊娠設定・同期</h3>
-      <p style="margin:0;">「👤 キャラ個別編集」タブ右上の「🧪 シナリオ [実験]」から、恋人確立・妊娠・NTR陥落・ハーレム黙認・純潔リセット・平和リセットの6種を事前差分プレビュー＆1回復元付きで適用できます。妊娠の <code>by / believes / raised_by</code> を個別変更したい場合はヒロインの「🧪 詳細パラメータ」から直接編集＋<code>🔗 同期</code> が可能で、危険日ログの個別削除は「📊 性交履歴明細」上部で行えます。</p>
+      <h3 style="margin-bottom:6px;">🏅 称号・心得（スキルツリー）＆ 🧪 シナリオ [実験]</h3>
+      <p style="margin:0;">主人公画面の操作バーから「<strong>🏅 称号・心得</strong>」を開き、装備称号・解放状態・心得レベルを編集できます（残ポイント表示＋超過配点対応。屋敷5室満室や信用A改装の購入時に該当称号を自動解放）。「👤 キャラ個別編集」右上の「<strong>🧪 シナリオ [実験]</strong>」は全9種に対応し、差分プレビューと1回復元を備えています。</p>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🔍 2つのセーブ差分比較 ＆ 📈 複数セーブ推移グラフ</h3>
+      <p style="margin:0;">「📜 経歴監査 ➔ <strong>🔍 セーブ差分比較</strong>」では編集中セーブがスロット B に入り、旧セーブをスロット A へドラッグするだけでカテゴリ複数選択・キャラ絞込・ノイズ除外・要約コピー・安全解除書き戻しが可能です。「🏆 戦況ランク・推移」下部では複数セーブの折れ線グラフを描画できます。</p>
     </div>
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">📋 テンプレート (Blueprint) と募集候補生成</h3>
       <p style="margin:0;">比較表や個別設定の「📋 テンプレ」から性格・素質を保存／差分プレビュー付きで適用でき、JSON での一括バックアップにも対応。口入れ屋の募集候補は8種の傾向別ランダム生成、名前重複チェック、セット保存が可能です。</p>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📈 複数セーブ日別推移グラフ</h3>
-      <p style="margin:0;">「📊 状態・関係一覧 ➔ 🏆 戦況ランク・推移」最下部のグラフへ別日の <code>save_*.json</code> を複数選択またはドラッグ＆ドロップすると、現在のセーブを上書きせずに好感度・開発度・性欲・敵対値の日別折れ線グラフを描画できます。</p>
-    </div>
-    <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">🩸 危険日基準合わせ & 🔮 記憶の宝珠3層保存</h3>
-      <p style="margin:0;">危険日はまず未妊娠ヒロインのゲーム内表示に合わせて「📍 基準を確定」すると、ファイル名別にブラウザへ一時保存されプルダウン調整が可能になります。宝珠は <code>save_*.json</code>・<code>progress.json</code>（最大10個）・<code>orbs/1_orb*.json</code>（最大50個）のすべてを直接ドラッグ＆ドロップ編集できます。</p>
+      <p style="margin:0;">危険日は未妊娠ヒロインのゲーム内表示に合わせて「📍 基準を確定」するとブラウザに一時保存されます（別ファイルや過去セーブ読込時は自動リセット）。宝珠は <code>save_*.json</code>・<code>progress.json</code>・<code>orbs/1_orb*.json</code> すべてを直接ドラッグ編集できます。</p>
     </div>
   `,
 
   "help.changelog.content_html": `
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.3 — SVG関係図・戦況推移ダッシュボード（現在バージョン）</h3>
+      <h3 style="margin-bottom:6px;">🚀 v4.4 — 称号・心得、差分比較、総覧全面強化（現在バージョン）</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li><strong>🕸️ SVG 関係図</strong>を追加：上下2列／円形／ヒロイン・男キャラ専用多角形レイアウト、5種レイヤー切替、波線・破線稲妻・矢印表現、上部動的凡例、クリック注目モードを搭載。</li>
-        <li><strong>🏆 戦況ランク・推移</strong>を追加：妊娠・血統リスク一覧、ヒロイン争奪戦（<code>surpass_count / 5</code> 進捗）、男性陣アリーナ、単体セーブ日別マイルストーン年表、複数セーブ日別推移折れ線グラフを実装。</li>
-        <li>読込直後の既定画面を「📋 キャラ動的状態一覧」へ変更。破局理由 (<code>ex_reason</code>) の多言語訳および敏感部位・借金ボタンの部分ハイライトを追加。</li>
+        <li><strong>🏅 称号・心得（スキルツリー）エディタ</strong>を追加：装備称号 (<code>pc.title</code>)・検証済み14称号と11心得ラインの配点（残ポイント試算・超過配点対応）・満室／信用A改装の称号自動解放・未知称号の自動検出を実装。</li>
+        <li><strong>🔍 セーブ差分比較（Tab 3）</strong>を実装：プレイヤー向け要約へ特化し、カテゴリ＆ノイズ除外の複数選択・キャラ絞込・要約コピー・安全解除式の個別書き戻しに対応。<code>quarrel</code>（喧嘩中）・<code>sells_body</code>・恋人経緯 (<code>how</code>)・同性20刻み境界も反映。</li>
+        <li><strong>Tab 0 総覧ダッシュボード</strong>を強化：ヒートマップの基準色切替＋複数重ね表示（開発度含む）、SVG関係図の7独立レイヤー＆新線種（本命金点線）、戦況ページの最高満足記録・3視点性交詳細分析・妊娠マイルストーン年表・複数セーブ推移グラフを搭載。</li>
+        <li><strong>🧪 シナリオ [実験]</strong>を全9種へ拡充（設定記憶・妊娠日数連動）、<strong>Tab 5 盗撮カメラ管理</strong>、<strong>危険日SL巻き戻り自動リセット</strong>、<code>1</code>～<code>6</code>／<code>Q</code>／<code>E</code>／<code>Esc</code> ショートカット・高バージョン警告を実装。</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#11111b;">
+      <h3 style="margin-bottom:6px;">🚀 v4.3 — SVG関係図・戦況推移ダッシュボード</h3>
+      <ul style="margin:0; padding-left:18px;">
+        <li><strong>🕸️ SVG 関係図</strong>を追加：上下2列／円形／多角形レイアウト、複数レイヤー切替、上部動的凡例、クリック注目モードを搭載。</li>
+        <li><strong>🏆 戦況ランク・推移</strong>を追加：妊娠リスク一覧、ヒロイン争奪戦、男性陣アリーナ、日別マイルストーン年表、複数セーブ推移折れ線グラフを実装。</li>
+        <li>読込直後の既定画面を「📋 キャラ動的状態一覧」へ変更。破局理由 (<code>ex_reason</code>) 多言語訳を追加。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">✨ v4.2 — 6大メインタブ再編とシナリオマクロ</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>読み取り専用の「📊 状態・関係一覧」と「👤 キャラ個別編集」を分離した <strong>6大メインタブ構成</strong>へ刷新（ヒートマップ視点切替・同性親密度5段階・一括編集モーダル）。</li>
-        <li><strong>🧪 シナリオ [実験]</strong>（6種マクロ・2列差分プレビュー・1回復元）を追加し、妊娠操作を3層へ整理（旧 <code>modal_evidence.js</code> を廃止）。</li>
-        <li>マップと住人管理で同棲 (<code>lodge_with</code>) 表示・解除に対応。ヒロイン詳細パラメータを3列構成へ拡張（<code>body_lean</code>・<code>talent_counts</code>・痕跡・報告予定・父親編集）。</li>
+        <li>読み取り専用の「📊 状態・関係一覧」と「👤 キャラ個別編集」を分離した <strong>6大メインタブ構成</strong>へ刷新。</li>
+        <li><strong>🧪 シナリオ [実験]</strong>（差分プレビュー・1回復元）を追加し、妊娠操作を3層へ整理。</li>
+        <li>マップと住人管理で同棲 (<code>lodge_with</code>) に対応。ヒロイン詳細パラメータを3列構成へ拡張。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
@@ -877,14 +912,16 @@ const LANG_JA = {
       <ul style="margin:0; padding-left:18px;">
         <li>口入れ屋の<strong>8タイプ別ランダム生成</strong>、多言語名前プール、セット保存・重複チェックを追加。</li>
         <li><strong>キャラテンプレート (Blueprint)</strong>（差分プレビュー・サンプル内蔵・JSON一括バックアップ）を実装。</li>
-        <li>退去済み男キャラ (<code>gone: true</code>) を専用ウィンドウへ分離し、双方向関係カード・把握情報モーダル・折りたたみボタンを全画面統一。</li>
+        <li>退去済み男キャラ (<code>gone: true</code>) を専用ウィンドウへ分離し、双方向関係カードと把握情報モーダルを統一。</li>
       </ul>
     </div>
     <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧱 v4.0 & v3 以前</h3>
+      <h3 style="margin-bottom:6px;">🧱 v4.0 および v1 ～ v3 の歩み</h3>
       <ul style="margin:0; padding-left:18px;">
-        <li>v4.0：5層モジュール化リファクタリング、繁中／日／英の3言語切替、トップ案内およびヘルプモーダルを実装。</li>
-        <li>v3 以前：幻想郷7エリア視覚マップ・居住割り当て、ファイル名別危険日基準合わせ、記憶の宝珠外部エディタを構築。</li>
+        <li><strong>v4.0</strong>：5層モジュール化リファクタリング、写真アルバム刷新、繁中／日／英の3言語切替・トップ案内を実装。</li>
+        <li><strong>v3</strong>：幻想郷7エリアの全体マップ、<code>2/3/4 列</code> 切替、住人管理、危険日基準合わせと個別性交ログ編集を実装。</li>
+        <li><strong>v2</strong>：5大メインタブ構成、エリア別部屋カード、妊娠証拠チェーン調整・相手別履歴クリアを追加。</li>
+        <li><strong>v1</strong>：初代ローカル版エディタ。関係マトリクス、システム規則、3層記憶の宝珠エディタを構築。</li>
       </ul>
     </div>
   `,
@@ -1042,7 +1079,7 @@ const LANG_JA = {
   "map.room.village_street": "表通り",
   "map.room.village_agency": "口入れ屋",
   "map.room.village_bamboo": "竹林",
-  "map.room.village_nagaya": "連れ込み宿",
+  "map.room.village_inn": "連れ込み宿",
 
   "map.note.room_4": "ゲーム v0.13 の見取り図では「空き部屋5」と表示される場合があります（内部IDは room_4）",
   "map.note.room_5": "ゲーム v0.13 の見取り図では「空き部屋4」と表示される場合があります（内部IDは room_5）",
@@ -1234,8 +1271,9 @@ const LANG_JA = {
   "const.opt.relation.crush": "片思い",
   "const.opt.relation.lover": "恋人",
   "const.opt.relation.wavering": "心変わり",
+  "const.opt.relation.quarrel": "喧嘩中",
   "const.opt.relation.ex": "元恋人",
-  "const.opt.relation.hate": "苦手 (>-40) / 嫌い (≤-40)",
+  "const.opt.relation.hate": "苦手 / 嫌い",
   "const.opt.relation.coerced": "脅迫中",
   "const.opt.relation.submit": "服従",
 
@@ -1266,6 +1304,7 @@ const LANG_JA = {
   "const.rel.crush": "片思い",
   "const.rel.lover": "恋人",
   "const.rel.wavering": "心変わり",
+  "const.rel.quarrel": "喧嘩中",
   "const.rel.ex": "元恋人",
   "const.rel.hate": "苦手/嫌い",
   "const.rel.coerced": "脅迫中",
@@ -1356,6 +1395,8 @@ const LANG_JA = {
   "const.talent.acq.milk.desc": "妊娠自覚日に獲得し、産後一定期間で消失する",
   "const.talent.acq.seducer": "誘惑", // [暫訳]
   "const.talent.acq.seducer.desc": "生活費を体で3回支払うと獲得し、朝に自ら体での支払いを提案することがある",
+  "const.talent.acq.sells_body": "売春体質", // [暫訳]
+  "const.talent.acq.sells_body.desc": "金銭取引 (paid_sex) を繰り返すと獲得（原版表記未確認）",
 
   // VERIFIED_UPGRADES
   "const.upgrade.peephole": "覗き穴",
@@ -1489,16 +1530,17 @@ const LANG_JA = {
 
   // tab_0_overview.js
   "ov.rel.title": "💞 男女関係ヒートマップ一覧（キャラ名クリックで個別編集へ）",
-  "ov.rel.mode_f2m": "🎀 女 ➔ 男",
-  "ov.rel.mode_m2f": "🧑 男 ➔ 女",
-  "ov.rel.mode_both": "⇄ 双方向",
-  "ov.rel.flags_compact": "🏷️ 簡易表示",
-  "ov.rel.flags_full": "🏷️ 詳細タグ",
-  "ov.rel.flags_toggle_tip": "マス内に関係状態タグを展開表示するか切り替えます",
+  "ov.rel.base_f2m": "🎀 女性関係カラー",
+  "ov.rel.base_m2f": "🧑 男性好感カラー",
+  "ov.rel.layer_both": "⇄ 双方向数値",
+  "ov.rel.layer_fav_tgt": "★ 本命・目標",
+  "ov.rel.layer_dev": "💗 開発度",
+  "ov.rel.layer_full_flags": "🏷️ 詳細タグ",
   "ov.rel.tag_fav": "★ 本命",
   "ov.rel.tag_target": "🎯 目標",
   "ov.rel.both_f": "女",
   "ov.rel.both_m": "男",
+  "ov.rel.tip_how": "恋人成立の経緯：{how}",
   "ov.rel.tip_waver": "心変わり先：{who}",
   "ov.rel.tip_ex": "破局理由：{reason}",
   "ov.rel.tip_accepted": "黙認済み：{names}",
@@ -1597,7 +1639,7 @@ const LANG_JA = {
   "macro.ntr.dev_tip": "クイックボタンで 0 / 20 / 60 / 100 を切替（一部行為は開発度60以上が必要）",
   "macro.ntr.lodge_with": "相手の部屋へ同棲移動させる",
   "macro.ntr.boost_counts": "浮気・中出しカウントと対応後天素質を付与",
-  "macro.ntr.boost_counts_tip": "cheats ≥ 4、creampies ≥ 5 に引き上げ「浮気癖」「中出し好き」を付与します",
+  "macro.ntr.boost_counts_tip": "cheats ≥ 3、creampies ≥ 5 に引き上げ「浮気癖」「中出し好き」を付与します",
   "macro.no_men_hint": "💡 現在同居中の男性キャラがいないため、主人公のみ選択できます。",
   "macro.harem.center": "中心キャラ",
   "macro.harem.pick_heroines": "対象ヒロイン（2名以上選択）",
@@ -1642,16 +1684,19 @@ const LANG_JA = {
   "ov.graph.layer_social": "🤝 交情",
   "ov.graph.layer_past": "🕰️ 過去",
   "ov.graph.layer_hostility": "⚔️ 敵対 (≥50)",
-  "ov.graph.layer_intent": "🔥 傾倒 / 目標",
+  "ov.graph.layer_lean": "🔥 体傾倒",
+  "ov.graph.layer_target": "🎯 目標",
+  "ov.graph.layer_fav": "★ 本命",
   "ov.graph.include_pc": "👤 主人公を含む",
   "ov.graph.btn_clear_focus": "✕ 注目解除",
   "ov.graph.interact_hint": "線にホバーで詳細 · クリックで注目 · ダブルクリックで編集",
   "ov.graph.no_edges": "現在のレイヤーに表示できる関係線がありません（上部から他レイヤーを有効にしてください）",
   "ov.graph.hos_badge": "敵対 {val}",
-  "ov.graph.leg_lover_pub": "公認恋人 (太実線)",
-  "ov.graph.leg_lover_sec": "秘密恋人 (🔒)",
-  "ov.graph.leg_crush": "片思い (破線➔)",
-  "ov.graph.leg_wavering": "心変わり (紫波線)",
+  "ov.graph.leg_lover_pub": "公認恋人 (太実線❤️)",
+  "ov.graph.leg_lover_sec": "秘密恋人 (桃破線)",
+  "ov.graph.leg_crush": "片思い (点線➔)",
+  "ov.graph.leg_wavering": "心変わり (紫波破線)",
+  "ov.graph.leg_quarrel": "喧嘩中 (橙稲妻)",
   "ov.graph.leg_hate": "苦手/嫌い (赤稲妻)",
   "ov.graph.leg_coerced": "脅迫中 (緑点線➔)",
   "ov.graph.leg_submit": "服従 (緑実線➔)",
@@ -1660,11 +1705,15 @@ const LANG_JA = {
   "ov.graph.leg_hos": "敵対≥50 (稲妻➔)",
   "ov.graph.leg_lean": "体傾倒 (桃波線➔)",
   "ov.graph.leg_target": "目標 (青破線➔)",
+  "ov.graph.leg_fav": "男キャラ本命 (金点➔)",
   "ov.graph.focus_title": "🎯 【{name}】表示中レイヤーの関連一覧（計 {n} 本）",
   "ov.graph.btn_edit_char": "👤 このキャラを編集 ↗",
   "ov.graph.focus_empty": "現在有効なレイヤーにこのキャラの線はありません。",
   "ov.graph.focus_switch_tip": "クリックでこの相手へ注目を切替",
 
+  "const.how.straight": "通常告白",
+  "const.how.stole": "略奪",
+  "const.how.back": "復縁",
   "const.ex_reason.cheated": "浮気による破局",
   "const.ex_reason.dumped": "振られた",
   "const.ex_reason.mutual": "合意の破局",
@@ -1699,10 +1748,11 @@ const LANG_JA = {
   "ov.chart.preg_danger_n": "危険日中出し {n}",
   "ov.chart.preg_bloodline": "👶 累計出産・実父内訳",
   "ov.chart.preg_risk_rank": "💧 危険日生中出し累計ランク",
+  "ov.chart.preg_unaware": "未自覚",
 
   "ov.chart.rivalry_title": "⚔️ ヒロイン争奪戦（リード中 vs. 挑戦者・NTR進捗）",
   "ov.chart.rivalry_empty": "現在目立った競争相手なし",
-  "ov.chart.rivalry_surpass": "⚡ 恋人ベスト超え {n}/5",
+  "ov.chart.rivalry_surpass": "⚡ 恋人ベスト超え {n} 回",
   "ov.chart.rivalry_max_sat": "最高",
 
   "ov.chart.arena_title": "💪 男性陣アリーナ（主人公 vs. 同居人 実力・戦績比較）",
@@ -1750,6 +1800,36 @@ const LANG_JA = {
   "ov.chart.swim_ev_talent": "後天素質を獲得",
   "ov.chart.swim_ev_child": "出産",
   "ov.chart.swim_ev_end": "ルート/ED達成",
+  "ov.chart.best_strip_lbl": "最高満足",
+  "ov.chart.best_not_lead": "⚡ 非トップ",
+  "ov.chart.best_detail_meta": "📍 {room} · 関係:{rel} · 絶頂 {org} · 気絶 {fn} · 中出し {cr} · 同時 {tog}",
+  "ov.chart.deep_title": "📊 ヒロイン性交詳細分析（通算累計）",
+  "ov.chart.deep_m_nature": "行為の内訳",
+  "ov.chart.deep_m_gap": "自覚ギャップ",
+  "ov.chart.deep_m_quality": "陥落・質指標",
+  "ov.chart.nat_normal": "通常合意",
+  "ov.chart.nat_cheat": "浮気",
+  "ov.chart.nat_unaware": "無自覚 (睡眠/泥酔)",
+  "ov.chart.nat_forced": "強要",
+  "ov.chart.nat_paid": "金銭取引",
+  "ov.chart.gap_th_sex": "性交 (実際 / 自覚)",
+  "ov.chart.gap_th_creampie": "中出し (実際 / 自覚)",
+  "ov.chart.gap_th_orgasms": "絶頂 (実際 / 自覚)",
+  "ov.chart.gap_th_unaware": "無自覚の内訳",
+  "ov.chart.gap_sleep_drunk": "睡眠 {s} / 泥酔 {d}",
+  "ov.chart.gap_none": "差異なし",
+  "ov.chart.qual_th_wanted": "中出し懇願 (割合%)",
+  "ov.chart.qual_th_together": "同時絶頂",
+  "ov.chart.qual_th_faints": "累計気絶",
+  "ov.chart.qual_th_climax": "早 / 遅絶頂",
+  "ov.chart.qual_th_confessed": "浮気告白済",
+  "ov.chart.qual_fast_slow": "早 {f} / 遅 {s}",
+  "ov.chart.swim_f_preg": "🤰 妊娠経過",
+  "ov.chart.swim_ev_conceived": "受精",
+  "ov.chart.swim_ev_preg_known": "妊娠自覚",
+  "ov.chart.swim_ev_preg_ended": "妊娠中断",
+  "ov.chart.swim_preg_ended_n": "累計中断回数：{n}",
+  "ov.chart.swim_multi_title": "{name} · Day {day}（計 {n} 件）",
 
   "ov.chart.trend_title": "📈 複数セーブ日別推移グラフ（読取専用比較）",
   "ov.chart.trend_btn_load": "📂 複数セーブを読込",
@@ -1763,4 +1843,195 @@ const LANG_JA = {
   "ov.chart.trend_m_all_parts": "📊 全ヒロイン部位開発合計",
   "ov.chart.trend_m_men_hos": "⚔️ 同居人の平均敵対値",
   "ov.chart.trend_parse_err": "有効なセーブ JSON ではないためスキップしました：{files}",
+
+  "ov.chart.trend_gran_all": "全データ",
+  "ov.chart.trend_gran_slot": "同時間帯まとめ",
+  "ov.chart.trend_gran_day": "日別最終",
+  "ov.chart.trend_drawer_sum": "📦 {n} 件読込済（{range}）",
+  "ov.chart.trend_drawer_shown": "{n} 点表示",
+  "ov.chart.trend_drawer_open": "▾ 一覧を展開",
+  "ov.chart.trend_drawer_close": "▴ 折りたたむ",
+  "ov.chart.trend_leg_hint": "クリック切替・ダブルクリック単独表示",
+  "ov.chart.trend_show_all": "↺ すべて表示",
+  "ov.chart.trend_all_hidden": "すべての線が非表示です。上の凡例をクリックして再表示してください",
+  "ov.chart.trend_gran_need_more": "現在の粒度では1点のみになるため、「全データ」や「同時間帯まとめ」へ切り替えるか別日のセーブを追加してください",
+
+  // tab_3_diff.js & save_diff.js（セーブ差分比較 — プレイヤー向け要約）
+  "sub.save_diff": "🔍 セーブ差分比較",
+  "diff.title": "🔍 2つのセーブ差分比較 (Save Diff)",
+  "diff.hint": "💡 既定で編集中のセーブがスロット B に入ります。比較したい旧セーブをスロット A へドラッグするだけで差分を表示できます（書き戻しを解除しない限り読取専用）。",
+  "diff.btn_unlock_edit": "🔓 差分書き戻し解除 [実験]",
+  "diff.btn_lock_edit": "🔒 読取専用へ戻す",
+  "diff.unlock_tip": "有効にすると編集中のセーブに対して個別項目の復元が行えます（上部の「すべて元に戻す」で復元可能）",
+  "diff.unlock_need_cur": "差分書き戻しを使うには、どちらか一方に編集中のセーブをセットしてください",
+  "diff.slot_a_title": "🅰️ 比較元の旧セーブ (Before)",
+  "diff.slot_b_title": "🅱️ 比較先の新セーブ (After)",
+  "diff.btn_pick_file": "📂 選択",
+  "diff.btn_use_cur": "📌 現在セーブ",
+  "diff.btn_swap": "⇄ 入替",
+  "diff.slot_empty": "save_*.json をドラッグ＆ドロップ、または右上で選択",
+  "diff.warn_order": "⚠️ 旧セーブ A（Day {dayA}）が新セーブ B（Day {dayB}）より進んでいます。入れ替えをおすすめします。",
+  "diff.edit_banner": "⚠️ <strong>差分書き戻し有効中</strong>：「↶」を押すとスロット {cur}（編集中セーブ）の該当項目をスロット {other} の値へ変更します。⚠️ 付きの連動項目（妊娠・性交ログ・自室など）は個別画面やシナリオ機能での調整を推奨します。",
+  "diff.need_two_files": "📂 1～2 件の save_*.json をここまたは上のスロットへドラッグして、「旧セーブ A」と「新セーブ B」を読み込むと差分を解析します",
+  "diff.err_too_many_files": "セーブ差分比較は一度に 1～2 件のファイルのみ対応しています。\n複数セーブの推移を見る場合は「🏆 戦況ランク・推移」下部の折れ線グラフをご利用ください。",
+  "diff.sum_title": "📰 動的ステータス変化の要約（計 {n} 件）",
+  "diff.sum_shown_of": "📰 動的ステータス変化の要約（表示 {shown} / 計 {total} 件）",
+  "diff.char_all": "すべてのキャラ",
+  "diff.search_ph": "キャラ・項目・値で絞り込み...",
+  "diff.btn_copy_sum": "📋 要約をコピー",
+  "diff.btn_copied": "✅ コピー済",
+  "diff.cat_all_btn": "すべて選択",
+  "diff.noise_small": "微小変化を除外 (|Δ|<5)",
+  "diff.noise_daily": "日常資源を非表示 (所持金/道具/性欲/機嫌)",
+  "diff.noise_major_only": "重要イベントのみ",
+  "diff.sum_empty": "主要なプレイデータに変化はありません。",
+  "diff.filter_empty": "現在のフィルタ条件に一致する差分はありません。",
+  "diff.sec_general": "🕒 時間・主人公能力・所持品",
+  "diff.sec_relations": "💞 関係・好感度・同性親密・敵対値",
+  "diff.sec_body": "🎀 性交実績・部位開発・妊娠・素質",
+  "diff.sec_behind": "🕵️ 裏の動き（把握情報・噂・痕跡・同棲・借金）",
+  "diff.btn_revert_a": "↶ Aへ戻す",
+  "diff.btn_apply_b": "↶ Bを適用",
+  "diff.risk_linked_tip": "高連動項目：単独で書き換えると不整合が起きる可能性があります。専用編集画面またはシナリオ機能をご利用ください",
+  "diff.confirm_risky_write": "この項目は他データと強く連動しています（妊娠・性交ログ・自室・素質など）。単独で書き換えてもよろしいですか？",
+  "diff.sum.time_shift": "時間経過",
+  "diff.sum.item": "アイテム増減",
+  "diff.sum.upgrade_add": "屋敷改装を追加",
+  "diff.sum.upgrade_rem": "屋敷改装を解除",
+  "diff.sum.tiff": "小さな揉め事 (tiff_day)",
+  "diff.sum.hostility": "敵対値",
+  "diff.sum.intimacy_delta": "性交実績の変化",
+  "diff.sum.danger_add": "危険日ログ追加",
+  "diff.sum.talent_add": "素質を獲得",
+  "diff.sum.talent_rem": "素質を喪失",
+  "diff.sum.man_joined": "新同居人が入居",
+  "diff.sum.intel_add": "把握情報が増加",
+  "diff.sum.rumor_add": "人里の噂が発生",
+  "diff.copy_header": "セーブ差分要約：{fileA} ➔ {fileB}",
+  "diff.copy_time_fmt": "日時：{timeA} ➔ {timeB}｜表示 {n} 件",
+
+  // v4.4 新規シナリオと初期値リセット
+  "macro.btn_reset_def": "↺ 既定値へ戻す",
+  "macro.item.starter_boost": "💰 序盤資源・能力ブースト",
+  "macro.item.all_residents": "🏠 ヒロイン全員入居",
+  "macro.item.caught_drama": "⚡ 修羅場・浮気発覚",
+  "macro.desc.starter_boost": "主人公の所持金・能力・体力上限・屋敷改装全解放・道具や薬の補充を一括設定します。",
+  "macro.desc.all_residents": "選択したヒロインを屋敷の空き部屋へ順番に割り当てて入居扱いにします（即時移動・同棲解除にも対応）。",
+  "macro.desc.caught_drama": "浮気目撃情報・露見フラグ・関係「喧嘩中／心変わり」・機嫌低下・男キャラ敵対100を一括構築します。",
+  "macro.boost.money_on": "所持金を変更",
+  "macro.boost.stats_on": "4能力・信用・体力上限を変更",
+  "macro.boost.stat_val": "魅力 / 性技 / 隠密 / 信用",
+  "macro.boost.stamina_max": "体力上限 (stamina_max)",
+  "macro.boost.upgrades": "屋敷の改装をすべて解放",
+  "macro.boost.tools": "基本道具を補充 (カメラ/盗撮/万能鍵/便箋/指輪)",
+  "macro.boost.consumables": "薬・酒・お香を一括補充",
+  "macro.boost.qty": "消耗品の最低保証数",
+  "macro.eff.boost_upgrades": "未解放の屋敷改装 {n} 件を解放（全 {total} 件コンプリート）",
+  "macro.eff.boost_tools": "基本道具の所持数を標準開始構成まで補充",
+  "macro.eff.boost_consumables": "{n} 種類の薬・酒・お香の在庫を最低 {qty} 個まで補充",
+  "macro.res.pick_heroines": "入居させるヒロイン",
+  "macro.res.use_pc_room": "6人目を自室 (room_pc) に割り当てる",
+  "macro.res.use_pc_room_tip": "空き部屋は5室のみ。ONで6人目を自室へ、OFFで1号室と相部屋にします",
+  "macro.res.move_now": "割り当てた部屋へ今すぐ移動させる",
+  "macro.res.clear_lodge": "男キャラとの同棲 (lodge_with) を解除する",
+  "macro.eff.res_assign": "{n} 名のヒロインに屋敷の自室と入居日を設定",
+  "macro.drama.victim": "発見者 / 被害側パートナー",
+  "macro.drama.intruder": "浮気相手",
+  "macro.drama.next_rel": "被害側との関係変化",
+  "macro.drama.rel_quarrel": "💢 喧嘩中 (quarrel) にする",
+  "macro.drama.rel_wavering": "💜 心変わり (wavering) にする",
+  "macro.drama.rel_keep": "現在の関係を維持",
+  "macro.drama.add_intel": "発見者へ「浮気現場を直接目撃」情報を追加",
+  "macro.drama.cheat_open": "浮気露見フラグ (cheat_open) をON",
+  "macro.drama.drop_mood": "機嫌を15に下げ嫉妬・冷戦を3日に設定",
+  "macro.drama.max_hos": "男性2名の相互敵対値を100に引き上げ",
+  "macro.drama.same_actor_warn": "⚠️ 発見者と浮気相手には別のキャラを選択してください。",
+  "macro.eff.drama_intel": "【{victim}】の把握情報に【{intruder} × {hero}】の浮気目撃記録を追加",
+  "macro.eff.drama_mood": "【{hero}】から【{victim}】への機嫌を下げ嫉妬・冷戦日数を付与",
+  "macro.eff.drama_hos": "【{victim}】と【{intruder}】の相互敵対値を 100 に設定",
+  "macro.eff.unlock_good_landlord": "屋敷の空き部屋5室が満室になるため、称号「頼れる大家 (good_landlord)」を自動解放",
+
+  // v4.4 高バージョン警告・ホバーメニュー・詳細新パラメータ
+  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（v0.13 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。",
+  "modal.adv.tc_body_paid": "体での生活費支払回数",
+  "modal.adv.tc_public_orgasms": "露出・野外絶頂回数",
+  "modal.adv.tc_forced": "強要された回数",
+  "modal.adv.hero_talent_ask": "素質再判定クールダウン",
+  "modal.adv.hero_talent_ask_tip": "talent_ask：素質削除後の再判定しきい値。✕ で解除可能",
+  "modal.adv.side_tiff_day": "直近の小揉め事日",
+  "modal.adv.side_tiff_day_tip": "tiff_day：日常の小さな揉め事が発生した日（喧嘩中 quarrel とは別管理）",
+  "modal.adv.side_hate_tier": "嫌悪段階",
+  "modal.adv.side_hate_tier_tip": "hate_tier：重度の嫌悪段階（severe など）",
+
+  // バッチ 3：🏅 称号・心得（スキルツリー）エディタ
+  "btn.titles": "🏅 称号・心得 ({spent}/{total})",
+  "btn.titles_tip": "使用 {spent} / 合計 {total} 点（残り {rem} 点）",
+  "macro.eff.unlock_estate_titles": "信用 A 屋敷改装に対応する称号 {n} 件を自動解放（+1 点/件）",
+  "modal.titles.title": "🏅 主人公の称号・心得（スキルツリー）管理",
+  "modal.titles.equipped_lbl": "装備中の称号：",
+  "modal.titles.pts_total": "合計 {total} 点（初期 1 + 称号 {open}）",
+  "modal.titles.pts_spent": "使用 {spent} 点",
+  "modal.titles.pts_rem": "残り {rem} 点",
+  "modal.titles.pts_over": "超過 {rem} 点",
+  "modal.titles.over_warn": "⚠️ 使用ポイントが上限を超えています（そのまま適用可能ですが、ゲーム内で「振り直し」を押すと正規ポイントへ再計算されます）。",
+  "modal.titles.btn_unlock_all": "🔓 全称号を解放",
+  "modal.titles.btn_max_all": "⚡ 全心得を最大に",
+  "modal.titles.max_all_tip": "全スキル称号を解放し、検証済み11ラインをすべて最大Lvにします（ポイント上限を超過します）",
+  "modal.titles.btn_reset_lv": "🧹 心得配点をリセット",
+  "modal.titles.btn_revert": "↺ セーブ初期値",
+  "modal.titles.tag_default": "初期解放",
+  "modal.titles.lv_zero": "0",
+  "modal.titles.cond_prefix": "条件：",
+  "modal.titles.cat.life": "💼 暮らし",
+  "modal.titles.cat.social": "💬 人づきあい",
+  "modal.titles.cat.stealth": "👁️ こっそり",
+  "modal.titles.cat.hypno": "🌀 催眠（参考）",
+  "modal.titles.cat.estate": "🏠 屋敷改装称号（ポイント加算のみ）",
+  "modal.titles.cat.unknown": "🔍 セーブから検出されたその他の称号・心得 ({n})",
+  "modal.titles.estate_bonus_tag": "+1 点",
+  "modal.titles.estate_owned": "改装済み",
+  "modal.titles.estate_not_owned": "未改装",
+  "modal.titles.hypno_eff": "1人ずつかける時の「様子がおかしい」の率",
+  "modal.titles.hypno_cond": "催眠装置が段階6に到達",
+  "modal.titles.hypno_pending_note": "※ 体験版では内部ID未確認（装置上限は段階2）。将来版で解放された場合は下の検出エリアへ自動表示されます。",
+  "modal.titles.unknown_hint": "セーブ内で検出された未登録の称号・心得IDです。解放状態やレベルを直接編集できます。",
+  "modal.titles.unknown_lv": "Lv：",
+  "modal.titles.unknown_del": "削除",
+
+  "modal.titles.item.hard_worker.trans": "働き者",
+  "modal.titles.item.hard_worker.eff": "働いた時の稼ぎ",
+  "modal.titles.item.hard_worker.cond": "仕事 10 回",
+  "modal.titles.item.village_face.trans": "人里の顔役",
+  "modal.titles.item.village_face.eff": "信用の上がり方",
+  "modal.titles.item.village_face.cond": "信用が A に到達",
+  "modal.titles.item.workshop_regular.trans": "商店のお得意様",
+  "modal.titles.item.workshop_regular.eff": "にとりの商店の値段",
+  "modal.titles.item.workshop_regular.cond": "にとりの商店で10回購入（改装含む）",
+  "modal.titles.item.landlord.trans": "大家",
+  "modal.titles.item.landlord.eff": "好感度の上がり方",
+  "modal.titles.item.landlord.cond": "最初から解放",
+  "modal.titles.item.good_landlord.trans": "頼れる大家",
+  "modal.titles.item.good_landlord.eff": "屋敷に誘った時の受けてもらいやすさ",
+  "modal.titles.item.good_landlord.cond": "屋敷の空き部屋5室が満室",
+  "modal.titles.item.traveler.trans": "幻想郷の旅人",
+  "modal.titles.item.traveler.eff": "屋敷の外での会話の好感度",
+  "modal.titles.item.traveler.cond": "全7エリアを訪問",
+  "modal.titles.item.sweets_regular.trans": "甘味処の常連",
+  "modal.titles.item.sweets_regular.eff": "デートの好感度の上がり",
+  "modal.titles.item.sweets_regular.cond": "デートで5か所に行く（相手不問）",
+  "modal.titles.item.doting.trans": "子煩悩",
+  "modal.titles.item.doting.eff": "子供のいる子への会話の好感度",
+  "modal.titles.item.doting.cond": "主人公の子が誕生",
+  "modal.titles.item.sneak.trans": "忍び足の名人",
+  "modal.titles.item.sneak.eff": "覗く・盗むで見つかる率",
+  "modal.titles.item.sneak.cond": "初めて盗む・隠密 A",
+  "modal.titles.item.photographer.trans": "写真家",
+  "modal.titles.item.photographer.eff": "写真を撮る時に気づかれる率",
+  "modal.titles.item.photographer.cond": "アルバムに写真10枚",
+  "modal.titles.item.ladies_man.trans": "色男",
+  "modal.titles.item.ladies_man.eff": "浮気の噂を聞いたほかの恋人に疑われる率",
+  "modal.titles.item.ladies_man.cond": "同時に3人と恋人になる",
+  "modal.titles.item.nouveau_landlord.trans": "成金大家",
+  "modal.titles.item.famous_house.trans": "名の通った屋敷の主",
+  "modal.titles.item.elegant_landlord.trans": "風流な大家",
 };

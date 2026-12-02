@@ -276,6 +276,7 @@ table.rel-table th { background: #181825; color: var(--accent-peach); }
 .rel-crush    { background: #f5c2e72b; color: #f5c2e7; border: 1px solid #f5c2e7; }
 .rel-friend   { background: #cdd6f422; color: #e6edf3; border: 1px solid #9399b2; }
 .rel-wavering { background: #cba6f72b; color: #cba6f7; border: 1px dashed #cba6f7; }
+.rel-quarrel  { background: #fab3872b; color: #fab387; border: 1px dashed #fab387; }
 .rel-ex       { background: #6272a433; color: #9aa7d1; border: 1px dashed #6272a4; }
 .rel-hate     { background: #ff3b5c3b; color: #ff6b81; border: 1px solid #ff3b5c; }
 .rel-coerced  { background: #a6e3a126; color: #a6e3a1; border: 1px dashed #a6e3a1; }
@@ -518,6 +519,7 @@ table.ov-heat-table td.ov-heat-cell:hover { filter: brightness(1.12); }
 .heat-rel-lover-pub { background: rgba(255, 92, 147, 0.26); color: #ff85ad; box-shadow: inset 0 0 0 1px rgba(255, 92, 147, 0.65); }
 .heat-rel-lover-sec { background: rgba(255, 92, 147, 0.16); color: #ff85ad; box-shadow: inset 0 0 0 1px rgba(255, 92, 147, 0.35); }
 .heat-rel-wavering  { background: rgba(203, 166, 247, 0.18); color: #cba6f7; box-shadow: inset 0 0 0 1px rgba(203, 166, 247, 0.45); }
+.heat-rel-quarrel { background: rgba(250, 179, 135, 0.22); color: #fab387; }
 .heat-rel-ex        { background: rgba(147, 153, 178, 0.12); color: #9aa7d1; }
 .heat-rel-hate-mild { background: rgba(255, 107, 107, 0.18); color: #ff8787; }
 .heat-rel-hate-deep { background: rgba(220, 38, 68, 0.32); color: #ff5c77; }
@@ -951,3 +953,362 @@ table.ov-heat-table td.ov-heat-cell:hover { filter: brightness(1.12); }
   background: #11111b;
 }
 .chart-drop-active { border-color: var(--accent-green) !important; box-shadow: 0 0 0 2px #a6e3a144; }
+
+/* 多存檔折線圖：收合抽屜、互動圖例與準星提示 */
+.chart-snap-drawer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  font-size: 0.8em;
+  color: var(--text-sub);
+}
+.chart-snap-strip.is-drawer {
+  max-height: 155px;
+  overflow-y: auto;
+  padding: 8px;
+  background: #11111b;
+  border: 1px dashed #313244;
+  border-radius: 6px;
+}
+.chart-leg-item.is-interactive {
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: opacity 0.14s, background 0.14s;
+  user-select: none;
+}
+.chart-leg-item.is-interactive:hover { background: #1e1e2e; color: var(--text-main); }
+.chart-leg-item.is-interactive.is-off { opacity: 0.36; text-decoration: line-through; }
+
+.chart-trend-path { transition: opacity 0.14s, stroke-width 0.14s; }
+.chart-trend-path.is-dim { opacity: 0.14; }
+.chart-trend-path.is-hi  { stroke-width: 3.6px !important; opacity: 1; }
+
+.chart-tt-list { display: flex; flex-direction: column; gap: 3px; min-width: 170px; }
+.chart-tt-row { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.chart-tt-name { flex: 1; color: var(--text-main); }
+.chart-tt-val { text-align: right; color: var(--text-main); white-space: nowrap; }
+
+/* Tab 0-6 雙存檔差異比對器 (Save Diff) */
+.diff-slots-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .diff-slots-grid { grid-template-columns: 1fr; }
+}
+.diff-slot-box {
+  background: #11111b;
+  border: 1px dashed #45475a;
+  border-radius: 7px;
+  padding: 10px 12px;
+  transition: border-color 0.14s, background 0.14s;
+}
+.diff-slot-box.is-cur { border-style: solid; border-color: #89dceb88; }
+.diff-slot-box.drag-over { border-color: var(--accent-green); background: rgba(166, 227, 161, 0.1); }
+.diff-slot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: 0.85em;
+  color: var(--accent-peach);
+}
+.diff-slot-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.82em;
+  color: var(--text-main);
+}
+
+/* 玩家動態摘要四欄卡片 */
+.diff-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .diff-summary-grid { grid-template-columns: 1fr; }
+}
+.diff-sum-card {
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+.diff-sum-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed #313244;
+  font-size: 0.88em;
+  color: var(--accent-blue);
+}
+.diff-sum-list { display: flex; flex-direction: column; gap: 6px; max-height: 430px; overflow-y: auto; padding-right: 2px; }
+.diff-sum-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #181825;
+  border: 1px solid #2b2d42;
+  border-left: 3px solid #585b70;
+  border-radius: 5px;
+  padding: 6px 9px;
+  font-size: 0.8em;
+}
+.diff-sum-item.tone-good { border-left-color: var(--accent-green); }
+.diff-sum-item.tone-warn { border-left-color: var(--accent-pink); }
+.diff-sum-item.tone-info { border-left-color: var(--accent-blue); }
+.diff-sum-main { min-width: 0; flex: 1; }
+.diff-sum-title { color: var(--text-main); margin-bottom: 2px; }
+.diff-sum-detail { color: var(--text-sub); font-size: 0.94em; overflow-wrap: anywhere; }
+.diff-sum-acts { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
+/* v4.4 高版本存檔自動提醒條 */
+.ver-warn-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(249, 226, 175, 0.12);
+  border: 1px solid #f9e2af88;
+  border-left: 4px solid #f9e2af;
+  font-size: 0.83em;
+  color: #f9e2af;
+}
+.ver-warn-text { flex: 1; line-height: 1.5; }
+
+/* 全地圖 4 欄模式緊湊微調 */
+.map-zones-grid.cols-4 { gap: 10px; }
+.map-zones-grid.cols-4 .map-zone-box { padding: 8px; }
+.map-zones-grid.cols-4 .room-tile { padding: 4px 5px; margin: 2px; }
+.map-zones-grid.cols-4 .room-tile-head { font-size: 0.7em; }
+.map-zones-grid.cols-4 .char-chip { font-size: 0.68em; padding: 1px 4px; }
+.map-zones-grid.cols-4 .room-move-bar select { font-size: 0.68em; height: 24px; }
+
+/* 批次 2：熱力表疊加開發度、最高滿足紀錄條與 Tab 3 Diff 篩選列 */
+.ov-dev-mini {
+  font-size: 0.72em;
+  color: #f5c2e7;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-best-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  margin-bottom: 7px;
+  border-radius: 5px;
+  background: rgba(249, 226, 175, 0.08);
+  border: 1px solid rgba(249, 226, 175, 0.32);
+  font-size: 0.77em;
+  color: var(--text-main);
+  cursor: help;
+  transition: filter 0.12s;
+}
+.chart-best-strip:hover { filter: brightness(1.15); }
+.chart-best-strip.is-mismatch {
+  border-color: rgba(243, 139, 168, 0.55);
+  background: rgba(243, 139, 168, 0.1);
+}
+.chart-best-strip-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.diff-filter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 7px 10px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+}
+
+/* 批次 3：🏅 稱號與心得（技能樹）編輯器 */
+.titles-top-card { margin-bottom: 12px; }
+.titles-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.titles-equip-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.titles-equip-wrap label {
+  font-size: 0.85em;
+  color: var(--text-sub);
+  border-bottom: 1px dotted #585b70;
+  cursor: help;
+}
+.titles-pts-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.titles-rem-badge.is-pos  { background: #a6e3a122; color: #a6e3a1; border-color: #a6e3a188; font-weight: bold; }
+.titles-rem-badge.is-zero { background: #313244; color: #a6adc8; }
+.titles-rem-badge.is-over { background: #f38ba826; color: #f38ba8; border-color: #f38ba8; font-weight: bold; }
+
+.titles-quick-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #313244;
+}
+
+.titles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1080px) { .titles-grid { grid-template-columns: 1fr; } }
+.titles-col { display: flex; flex-direction: column; gap: 12px; }
+
+.title-skill-list, .title-estate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.title-skill-row {
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.title-skill-row.is-open { border-color: #45475a; }
+.title-skill-row.is-pending { opacity: 0.72; border-style: dashed; }
+
+.title-skill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.title-skill-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.title-skill-desc {
+  font-size: 0.76em;
+  color: var(--text-sub);
+}
+
+.title-unlock-pill {
+  background: #181825;
+  color: #7f849c;
+  border: 1px solid #45475a;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 0.8em;
+  font-weight: bold;
+  cursor: pointer;
+}
+.title-unlock-pill:hover:not(:disabled) { border-color: var(--accent-yellow); color: var(--text-main); }
+.title-unlock-pill.active {
+  background: #a6e3a122;
+  color: #a6e3a1;
+  border-color: #a6e3a188;
+}
+.title-unlock-pill:disabled { cursor: default; opacity: 0.92; }
+
+.title-steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.title-step-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #181825;
+  border: 1px solid #313244;
+  color: #7f849c;
+  font-size: 0.78em;
+  cursor: pointer;
+  user-select: none;
+  transition: 0.1s;
+}
+.title-step-node:hover:not(.is-disabled) { border-color: var(--accent-blue); color: var(--text-main); }
+.title-step-node.reached {
+  background: #89b4fa18;
+  border-color: #89b4fa66;
+  color: var(--text-main);
+}
+.title-step-node.selected {
+  background: #f9e2af24;
+  border-color: var(--accent-yellow);
+  color: var(--accent-yellow);
+}
+.title-step-node.is-zero.selected {
+  background: #313244;
+  border-color: #6c7086;
+  color: var(--text-main);
+}
+.title-step-node.is-disabled { cursor: default; opacity: 0.65; }
+.title-step-val {
+  font-family: monospace;
+  font-size: 0.92em;
+  opacity: 0.9;
+}
+
+.title-estate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.title-estate-row.is-open { border-color: #a6e3a155; }
+.title-estate-meta { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+/* v4.4.1：泳道圖單日膠囊與 Diff 整頁拖曳高亮 */
+.chart-sw-capsule { cursor: pointer; }
+.chart-sw-capsule:hover rect { filter: brightness(1.25); stroke-width: 2.4px; }
+.diff-host { border-radius: 8px; transition: box-shadow 0.14s; }
+.diff-host.chart-drop-active .chart-drop-empty { border-color: var(--accent-green); background: rgba(166, 227, 161, 0.08); }

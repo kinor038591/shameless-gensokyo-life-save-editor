@@ -18,6 +18,8 @@ function renderHistoryAuditTab(area) {
     renderTimelineEditor(area);
   } else if (currentSubTab === "dialogue") {
     renderDialogueEditor(area);
+  } else if (currentSubTab === "save_diff") {
+    renderSaveDiffTab(area);
   }
 }
 
@@ -30,7 +32,7 @@ function renderSexDetailAuditor(area) {
     return;
   }
 
-  const hKeys = Object.keys(HEROINE_NAMES).filter(k => saveData.heroines?.[k]);
+  const hKeys = getAllHeroineKeys();
   if (!hKeys.includes(auditHeroineKey) && hKeys.length > 0) auditHeroineKey = hKeys[0];
 
   const navCard = document.createElement('div');
@@ -345,7 +347,7 @@ function renderIntelEditor(area) {
   };
 
   if (saveData.pc?.knowledge) addEntries("pc", `👤 ${saveData.pc.name}`, saveData.pc.knowledge);
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     if (saveData.heroines?.[hKey]?.knowledge) addEntries(hKey, `🎀 ${getHeroineName(hKey, true)}`, saveData.heroines[hKey].knowledge);
   });
   Object.keys(saveData.men || {}).forEach(mKey => {
@@ -519,7 +521,7 @@ function renderTimelineEditor(area) {
 
   const events = [];
   const charSet = new Map([["ALL", L('tab3.tl.all_char')]]);
-  const isReal = (id) => id && (id === "pc" || Boolean(HEROINE_NAMES[id]) || Boolean(saveData.men?.[id]));
+  const isReal = (id) => id && (id === "pc" || Boolean(HEROINE_NAMES[id]) || Boolean(saveData.heroines?.[id]) || Boolean(saveData.men?.[id]));
   const regChar = (id) => { if (isReal(id)) charSet.set(id, getActorDisplayName(id)); };
 
   if (saveData.ends) {
@@ -529,7 +531,7 @@ function renderTimelineEditor(area) {
       events.push({ day: info.day || 0, type: "end", chars: realIds, text: L('tab3.tl.ev_end', { key: endKey }) });
     });
   }
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     const h = saveData.heroines?.[hKey];
     if (!h) return;
     const hName = getHeroineName(hKey, true);

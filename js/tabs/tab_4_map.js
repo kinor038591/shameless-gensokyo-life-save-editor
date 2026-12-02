@@ -5,7 +5,14 @@ const getRoomNote = (rm) => rm.noteKey ? L(rm.noteKey) : '';
 
 let modalMapMode = "zone"; // "zone" | "world"
 let modalZoneId = "house";
-let worldZoneColsCount = 2;
+const MAP_COLS_STORAGE_KEY = 'sgl_editor_map_cols_v1';
+let worldZoneColsCount = (() => {
+  try {
+    const v = Number(localStorage.getItem(MAP_COLS_STORAGE_KEY));
+    if (v === 2 || v === 3 || v === 4) return v;
+  } catch (_) {}
+  return 2;
+})();
 
 function collectAllMapCharacters() {
   const curDay = Number(saveData?.day) || 1;
@@ -51,7 +58,7 @@ function collectAllMapCharacters() {
   if (saveData.pc) {
     list.push({ id: 'pc', type: 'pc', name: saveData.pc.name || L('common.pc_default'), obj: saveData.pc, icons: buildIcons('pc', 'pc', saveData.pc) });
   }
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     const h = saveData.heroines?.[hKey];
     if (h) list.push({ id: hKey, type: 'heroine', name: getHeroineName(hKey, true), obj: h, icons: buildIcons(hKey, 'heroine', h) });
   });
@@ -206,16 +213,20 @@ function renderFullWorldMapPage(area) {
   const rightCtrls = document.createElement('div');
   rightCtrls.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
 
+  const colSeg = document.createElement('div');
+  colSeg.className = 'ov-seg-group';
   [2, 3, 4].forEach(nCols => {
     const colBtn = document.createElement('button');
-    colBtn.className = worldZoneColsCount === nCols ? 'small-btn info-btn' : 'small-btn secondary';
+    colBtn.className = `ov-seg-btn ${worldZoneColsCount === nCols ? 'active' : ''}`;
     colBtn.textContent = L('tab4.map.cols_btn', { n: nCols });
     colBtn.onclick = () => {
       worldZoneColsCount = nCols;
+      try { localStorage.setItem(MAP_COLS_STORAGE_KEY, String(nCols)); } catch (_) {}
       renderEditor();
     };
-    rightCtrls.appendChild(colBtn);
+    colSeg.appendChild(colBtn);
   });
+  rightCtrls.appendChild(colSeg);
 
   const resMgrBtn = document.createElement('button');
   resMgrBtn.className = 'small-btn purple-btn';
@@ -245,7 +256,7 @@ function renderFullWorldMapPage(area) {
   area.appendChild(canvas);
 
   const zonesWrap = document.createElement('div');
-  zonesWrap.className = 'map-zones-grid';
+  zonesWrap.className = `map-zones-grid cols-${worldZoneColsCount}`;
   zonesWrap.style.gridTemplateColumns = `repeat(${worldZoneColsCount}, minmax(0, 1fr))`;
   MAP_ZONES_DEF.forEach(z => {
     zonesWrap.appendChild(buildCompactZoneCard(z, allChars));
@@ -344,7 +355,7 @@ function buildRoomTileElement(rm, allChars) {
     });
     if (roomManKeys.length > 0) {
       const roomManSet = new Set(roomManKeys);
-      Object.keys(HEROINE_NAMES).forEach(hKey => {
+      getAllHeroineKeys().forEach(hKey => {
         const hObj = saveData.heroines?.[hKey];
         if (hObj?.lodge_with && roomManSet.has(hObj.lodge_with)) {
           resList.push(L('tab4.map.lodge_suffix', { name: getHeroineName(hKey, true) }));
@@ -421,7 +432,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   curBox.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-bottom:14px;';
 
   let count = 0;
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     if (saveData.own_rooms[hKey] === rm.id) {
       count++;
       const row = document.createElement('div');
@@ -462,7 +473,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   const roomManKeys = getActiveManKeys().filter(mKey => saveData.men[mKey]?.own_room === rm.id);
   if (roomManKeys.length > 0) {
     const roomManSet = new Set(roomManKeys);
-    Object.keys(HEROINE_NAMES).forEach(hKey => {
+    getAllHeroineKeys().forEach(hKey => {
       const hObj = saveData.heroines?.[hKey];
       if (hObj?.lodge_with && roomManSet.has(hObj.lodge_with)) {
         count++;
@@ -489,7 +500,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   addBar.style.cssText = 'display:flex; gap:8px; align-items:center;';
   const sel = document.createElement('select');
   sel.style.width = '200px';
-  const heroOpts = Object.keys(HEROINE_NAMES).filter(hKey => saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id);
+  const heroOpts = getAllHeroineKeys().filter(hKey => saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id);
   if (heroOpts.length > 0) {
     const ogH = document.createElement('optgroup');
     ogH.label = L('tab4.map.grp_hero');
@@ -531,6 +542,7 @@ function renderSingleRoomResidentsModal(body, rm) {
     } else if (type === 'man') {
       saveData.men[id].own_room = rm.id;
     }
+    if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
     notifyDataChanged();
   };
 
@@ -550,7 +562,7 @@ function renderResidentsManagerModal(body) {
   </tr></thead>`;
   const tbody = document.createElement('tbody');
 
-  Object.keys(HEROINE_NAMES).forEach(hKey => {
+  getAllHeroineKeys().forEach(hKey => {
     const h = saveData.heroines?.[hKey];
     if (!h) return;
     const tr = document.createElement('tr');
@@ -560,6 +572,7 @@ function renderResidentsManagerModal(body) {
     tdSel.appendChild(createInput(saveData.own_rooms, hKey, "text", "permanent_room", (val) => {
       if (val) {
         if (h.resident_since === -1) { h.resident_since = Number(saveData.day) || 1; h.resident_reason = "invited"; }
+        if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
       } else {
         delete saveData.own_rooms[hKey];
         h.resident_since = -1;
@@ -613,7 +626,9 @@ function renderResidentsManagerModal(body) {
     tr.innerHTML = `<td><strong>${mObj.name || mKey}</strong></td>`;
 
     const tdSel = document.createElement('td');
-    tdSel.appendChild(createInput(mObj, "own_room", "text", "permanent_room", null, false, ["men", mKey, "own_room"]));
+    tdSel.appendChild(createInput(mObj, "own_room", "text", "permanent_room", (val) => {
+      if (val && typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
+    }, false, ["men", mKey, "own_room"]));
     tr.appendChild(tdSel);
 
     const tdOut = document.createElement('td');
