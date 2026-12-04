@@ -1,7 +1,6 @@
-// === 繁體中文語系字典 ===
+// === 繁體中文 (zh_tw) 語系字典（由 i18n Studio 決定性編譯） ===
 
 const LANG_ZH_TW = {
-
   // 通用
   "common.unknown": "未知",
   "common.unclear": "不明",
@@ -12,20 +11,20 @@ const LANG_ZH_TW = {
 
   // 角色通用狀態
   "stat.name": "名字",
-  "stat.money": "所持金",
+  "stat.money": "金錢",
   "stat.owed": "借款",
   "stat.lust": "性慾",
   "stat.drunk": "醉意程度",
-  "stat.trust": "社會信用",
+  "stat.trust": "信用",
   "stat.self_trust": "自身信任度",
   "stat.charm": "魅力",
-  "stat.skill": "技巧",
+  "stat.skill": "性技",
   "stat.vitality": "體力",
-  "stat.stealth": "隱匿",
-  "stat.ap": "當前行動點",
-  "stat.stamina": "當前體力",
-  "stat.stamina_max": "體力上限",
-  "stat.condoms": "隨身保險套",
+  "stat.stealth": "隱秘",
+  "stat.ap": "行動力",
+  "stat.stamina": "體力",
+  "stat.stamina_max": "體力上限", // [TEMP]
+  "stat.condoms": "保險套",
   "stat.size": "尺寸",
   "stat.cum_speed": "射精快慢",
 
@@ -63,9 +62,9 @@ const LANG_ZH_TW = {
 
   // 醉意與狀態徽章
   "drunk.0": "清醒",
-  "drunk.1": "微醺",
-  "drunk.2": "酣醉",
-  "drunk.3": "醉倒",
+  "drunk.1": "微醉",
+  "drunk.2": "大醉",
+  "drunk.3": "爛醉",
   "drunk.other": "醉倒/其他 ({val}) [原值]",
   "badge.preg": "🤰 懷孕 {days} 天 ({father})",
   "badge.danger_today": "🔥 危險日",
@@ -80,11 +79,12 @@ const LANG_ZH_TW = {
   "common.raw_val": "{val} [原值]",
   "common.close": "✕ 關閉",
   "common.modal_title_default": "視窗標題",
+  "common.yes": "是",
+  "common.no": "否",
 
   // 首頁工具列與標題 (index.html)
   "app.page_title": "ふしだら幻想郷生活 — 存檔編輯器 v4",
   "app.brand_title": "ふしだら幻想郷生活 テスト体験版 — 存檔編輯器 v4",
-  "app.brand_sub": "非官方本機存檔工具 · 對應測試版 v0.13 · 修改存檔問題請勿回報原作者",
   "app.brand_sub_tip": "介面以繁體中文為主，滑鼠懸停欄位名稱可檢視存檔英文參數",
   "app.load_save": "📂 載入存檔 (save_*.json)",
   "app.export_save": "💾 匯出存檔",
@@ -129,8 +129,7 @@ const LANG_ZH_TW = {
 
   // modal_assets.js（道具與屋敷裝修）
   "modal.assets.title": "🎒 隨身道具禮物庫 & 🏠 屋敷裝修升級",
-  "modal.assets.note":
-    "💡 <strong>提示</strong>：部分道具只須 <strong>1</strong> 個即可永久使用（如相機、萬能鑰匙）；滑鼠懸停在禮物名稱上可查看喜愛該禮物的女主角。",
+  "modal.assets.note": "💡 <strong>提示</strong>：部分道具只須 <strong>1</strong> 個即可永久使用（如相機、萬能鑰匙）；滑鼠懸停在禮物名稱上可查看喜愛該禮物的女主角。",
   "modal.assets.cat_drug": "💊 藥",
   "modal.assets.cat_tool": "🔧 道具",
   "modal.assets.cat_gift": "🎁 禮物（懸停名稱可查看喜愛對象）",
@@ -138,18 +137,15 @@ const LANG_ZH_TW = {
   "modal.assets.estate_title": "🏠 屋敷裝修升級 (estate.upgrades)",
   "modal.assets.btn_all": "✨ 一鍵全開",
   "modal.assets.btn_clear": "清空",
-  "modal.assets.estate_hint":
-    "🏅 <strong>稱號與技能點提示</strong>：「金色荷取像」、「庭院的大池塘和錦鯉」、「宅邸的招牌」原需<strong>信用 A (80) 以上</strong>才可購買，購得後可解鎖稱號並獲得技能點數。",
+  "modal.assets.estate_hint": "🏅 <strong>稱號與技能點提示</strong>：「金色荷取像」、「庭院的大池塘和錦鯉」、「宅邸的招牌」原需<strong>信用 A (80) 以上</strong>才可購買，購得後可解鎖稱號並獲得技能點數。",
   "modal.assets.rank_a_tag": "{label} ★信用A稱號",
 
   // modal_cycle.js（危險日定位）
   "modal.cycle.modal_title": "🩸 危險日推算與基準定位（依檔名暫存）",
   "modal.cycle.card_title": "🩸 危險日推算與定位（依檔名暫存）",
   "modal.cycle.status_ok": "✅ 已於 Day {day} 定位基準（依檔名暫存於瀏覽器，不寫入存檔）。",
-  "modal.cycle.status_none":
-    "⚠️ 尚未定位（對齊遊戲內任一未懷孕女角今日剩餘天數後按下「📍 定位基準」）",
-  "modal.cycle.hint_html":
-    "<strong>目前狀態</strong>：{status}<br><strong>① 定位基準（不改存檔）</strong>：看遊戲中任一位未懷孕女角今日顯示的危險日狀態，選定後按下「📍 定位基準」，全站畫面會立即更新推算天數。<br><strong>② 調整危險日（改寫存檔）</strong>：定位後直接修改下方各女角下拉選單，即可自動反推並改寫她的 <code>cycle_phase</code>。",
+  "modal.cycle.status_none": "⚠️ 尚未定位（對齊遊戲內任一未懷孕女角今日剩餘天數後按下「📍 定位基準」）",
+  "modal.cycle.hint_html": "<strong>目前狀態</strong>：{status}<br><strong>① 定位基準（不改存檔）</strong>：看遊戲中任一位未懷孕女角今日顯示的危險日狀態，選定後按下「📍 定位基準」，全站畫面會立即更新推算天數。<br><strong>② 調整危險日（改寫存檔）</strong>：定位後直接修改下方各女角下拉選單，即可自動反推並改寫她的 <code>cycle_phase</code>。",
   "modal.cycle.in_game_prefix": "遊戲內：",
   "modal.cycle.opt_0": "0天 (今天危險日)",
   "modal.cycle.opt_0_fire": "🔥 0天 (危險日)",
@@ -158,13 +154,11 @@ const LANG_ZH_TW = {
   "modal.cycle.btn_clear": "清除定位",
   "modal.cycle.phase_badge": "相位: {val}",
   "modal.cycle.phase_tip_ok": "唯讀顯示（已定位基準）：請透過左側下拉選單調整距離危險日剩餘天數",
-  "modal.cycle.phase_tip_none":
-    "唯讀顯示（尚未定位基準）：數值僅供參考，請先定位基準後再調整危險日",
+  "modal.cycle.phase_tip_none": "唯讀顯示（尚未定位基準）：數值僅供參考，請先定位基準後再調整危險日",
 
   // modal_dates.js（約會計畫）
   "modal.dates.title": "📅 【{name}】約會計畫管理",
-  "modal.dates.summary":
-    "💡 目前共 <strong>{n}</strong> 筆約會排程（今日為 Day {day}）。可直接調整日期、時段、對象，或新增／取消約會。",
+  "modal.dates.summary": "💡 目前共 <strong>{n}</strong> 筆約會排程（今日為 Day {day}）。可直接調整日期、時段、對象，或新增／取消約會。",
   "modal.dates.btn_add": "➕ 新增約會計畫",
   "modal.dates.empty": "目前沒有任何已排定的約會計畫。",
   "modal.dates.th_day": "約會日期",
@@ -188,16 +182,10 @@ const LANG_ZH_TW = {
   "modal.intel.th_room": "地點",
   "modal.intel.th_act": "操作",
 
-  // 通用補充
-  "common.yes": "是",
-  "common.no": "否",
-
   // modal_evidence.js（懷孕認知與證據鏈校準）
   "modal.ev.title": "🧪 [實驗性] 【{name}】懷孕認知 (believes) 與危險期證據鏈校準",
-  "modal.ev.inferred_html":
-    "<br>📅 <strong>反推受孕天數</strong>：目前 Day {curDay}、懷孕 {pregDays} 天 → 推算約在 <strong>Day {conceivedDay}</strong> 前後受孕（可優先比對該日前後之危險期與親密紀錄，避免誤刪無關紀錄）。",
-  "modal.ev.hint_html":
-    "💡 <strong>防止 <code>believes</code> 變回 <code>unknown</code></strong>：點擊「🔗 補齊證據鏈」後，會自動在 <code>danger_log</code> 與 <code>sexlog.aware</code> 寫入對應對象的無套內射證據並移除其他競爭者的危險期紀錄。{inferred}",
+  "modal.ev.inferred_html": "<br>📅 <strong>反推受孕天數</strong>：目前 Day {curDay}、懷孕 {pregDays} 天 → 推算約在 <strong>Day {conceivedDay}</strong> 前後受孕（可優先比對該日前後之危險期與親密紀錄，避免誤刪無關紀錄）。",
+  "modal.ev.hint_html": "💡 <strong>防止 <code>believes</code> 變回 <code>unknown</code></strong>：點擊「🔗 補齊證據鏈」後，會自動在 <code>danger_log</code> 與 <code>sexlog.aware</code> 寫入對應對象的無套內射證據並移除其他競爭者的危險期紀錄。{inferred}",
   "modal.ev.opt_empty": "無 / 空",
   "modal.ev.opt_unknown": "❓ unknown (不明)",
   "modal.ev.lbl_by": "實際生父 (by)：",
@@ -235,12 +223,11 @@ const LANG_ZH_TW = {
   "modal.adv.pc_dev_full": "裝置已滿",
 
   // 女角進階
-  "modal.adv.hero_banner":
-    "包含已知喜愛禮物、服裝／醉倒旗標、催眠深度，以及與各對象的進階天數與記憶計數。",
+  "modal.adv.hero_banner": "包含已知喜愛禮物、服裝／醉倒旗標、催眠深度，以及與各對象的進階天數與記憶計數。",
   "modal.adv.hero_card_self": "🎀 【{name}】自身進階狀態",
-  "modal.adv.cloth_normal": "正常穿著",
-  "modal.adv.cloth_underwear": "內衣",
-  "modal.adv.cloth_nude": "裸體",
+  "modal.adv.cloth_normal": "正常穿著", // [TEMP]
+  "modal.adv.cloth_underwear": "內衣", // [TEMP]
+  "modal.adv.cloth_nude": "裸體", // [TEMP]
   "modal.adv.hero_fav_known": "已知喜愛禮物",
   "modal.adv.hero_fav_known_tip": "聊天得知的喜愛禮物紀錄",
   "modal.adv.hero_clothing": "服裝狀態",
@@ -251,9 +238,9 @@ const LANG_ZH_TW = {
   "modal.adv.hero_company_today": "今日有人陪伴",
   "modal.adv.hero_resident_since": "入住起始天數",
   "modal.adv.hero_resident_since_tip": "-1 代表未入住",
-  "modal.adv.hypno": "催眠狀態",
+  "modal.adv.hypno": "催眠狀態", // [TEMP]
   "modal.adv.hypno_depth": "催眠深度",
-  "modal.adv.sleep_drug": "安眠藥效中",
+  "modal.adv.sleep_drug": "安眠藥效中", // [TEMP]
   "modal.adv.hero_card_sides": "💞 對象關係進階計數",
   "modal.adv.hero_sides_empty": "無對象關係資料。",
   "modal.adv.side_date_count": "約會次數",
@@ -265,7 +252,6 @@ const LANG_ZH_TW = {
   "modal.adv.side_assaults": "記得的強迫次數",
   "modal.adv.side_coercions": "記得的脅迫次數",
   "modal.adv.side_clear_tip": "歸零有助於洗白負面記憶",
-
   "modal.adv.hero_lodge_with": "搬入同居男角",
   "modal.adv.hero_lodge_with_tip": "搬入某位同居男角房間同住時綁定的男角代碼（獨立於 own_rooms）",
   "modal.adv.hero_body_lean": "身體淪陷對象",
@@ -299,7 +285,6 @@ const LANG_ZH_TW = {
   "modal.adv.side_accepted": "默許劈腿／後宮名單",
   "modal.adv.side_accepted_tip": "此女角已默許該對象同時交往的其他女角（開啟時同步寫入 accept_how: smooth）",
 
-
   // 男角進階
   "modal.adv.man_banner": "包含男角指令剩餘天數（收手／盯上）、麻痺／催眠旗標與行動計數。",
   "modal.adv.man_card_cmd": "🎯 指令與行動計數",
@@ -314,17 +299,15 @@ const LANG_ZH_TW = {
   "modal.adv.man_numbed_day": "麻痺天數",
   "modal.adv.man_numbed_day_tip": "-1 代表無",
   "modal.adv.man_gone": "已離開宅邸",
-
   "modal.adv.man_gone_ro_tip": "唯讀顯示：由遊戲內請離機制控制，為避免破壞 5 人上限與房間邏輯，不開放手動切換",
 
   // tab_1_dynamic.js — 關係矩陣與同性矩陣
   "tab1.rel_matrix.title": "💞 男女關係總覽矩陣（點擊角色名稱可跳轉個體精修）",
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} 定位基準",
   "tab1.rel_matrix.btn_cal": "🩸 定位危險日",
-  "tab1.rel_matrix.uncal_banner":
-    "⚠️ <strong>提醒</strong>：本存檔尚未定位危險日基準，下方目前僅顯示原始 <code>cycle_phase</code> 相位值（可點右上角「🩸 定位危險日」或各女角頁定位）。",
+  "tab1.rel_matrix.uncal_banner": "⚠️ <strong>提醒</strong>：本存檔尚未定位危險日基準，下方目前僅顯示原始 <code>cycle_phase</code> 相位值（可點右上角「🩸 定位危險日」或各女角頁定位）。",
   "tab1.rel_matrix.th_hero": "女主角 ＼ 對象",
-  "tab1.rel_matrix.owed_tag": "欠{val}",
+  "tab1.rel_matrix.owed_tag": "拖欠{val}",
   "tab1.rel.public_suffix": " (公開)",
   "tab1.rel.secret_suffix": " (秘密)",
   "tab1.rel.hate_deep": "討厭",
@@ -338,8 +321,7 @@ const LANG_ZH_TW = {
   "tab1.rel.tag_foul": "違約",
   "tab1.rel.tag_cheat_open": "攤牌",
   "tab1.rel.tag_confessed": "坦白",
-  "tab1.rel.tag_dumped": "被甩",
-
+  "tab1.rel.tag_dumped": "被甩了",
   "tab1.samesex.hero_title": "👭 女主角彼此間親密度矩陣（修改自動雙向同步）",
   "tab1.samesex.men_title": "⚔️ 同居人 ↔ 主角好感、自身心情與同居人間敵對值",
   "tab1.samesex.th_man": "同居人 ＼ 關係項目",
@@ -385,7 +367,7 @@ const LANG_ZH_TW = {
   "tab1.hero.preg_raised_by": "名義養父",
   "tab1.hero.btn_open_ev": "🧪 開啟【{name}】懷孕認知與證據鏈校準彈窗",
   "tab1.hero.self_flags_toggle": "切換即時狀態",
-  "tab1.hero.parts_btn": "口部{ms} {m} / 胸部{bs} {b} / 私處{ps} {p}",
+  "tab1.hero.parts_btn": "嘴{ms} {m} / 胸部{bs} {b} / 私處{ps} {p}",
   "tab1.hero.parts_tip": "點擊展開調整口／胸／私處開發等級與敏感素質（★ 代表已具備敏感素質）",
   "tab1.hero.parts_sens_lbl": "開發敏感素質",
   "tab1.hero.parts_lbl": "部位開發度 Lv",
@@ -393,7 +375,7 @@ const LANG_ZH_TW = {
   "tab1.hero.parts_breast": "胸部開發 Lv",
   "tab1.hero.parts_pussy": "私處開發 Lv",
   "tab1.hero.lbl_finance": "財務狀況",
-  "tab1.hero.lbl_fertility": "受孕體質",
+  "tab1.hero.lbl_fertility": "受孕難易度",
   "tab1.hero.lbl_danger_cal": "危險日調整 (已定位)",
   "tab1.hero.lbl_cycle_phase": "生理週期相位",
   "tab1.hero.lbl_preg": "懷孕狀態",
@@ -417,7 +399,7 @@ const LANG_ZH_TW = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — 動態狀態與目標",
   "tab1.man.design_modal_title": "🎛️ 【{name}】特質、能力與素質設計",
-  "tab1.man.lbl_fav": "本命女角",
+  "tab1.man.lbl_fav": "真命",
   "tab1.man.lbl_target": "當前目標",
   "tab1.man.tip_owed": "有住房需繳房租但資金不足時累積的帳面欠款",
   "tab1.man.finance_tip": "點擊展開／收合所持金與借款設定",
@@ -446,8 +428,7 @@ const LANG_ZH_TW = {
 
   // tab_4_rules.js — 系統規則、債務與殘留清理
   "tab4.rules.card_save_info": "🕒 存檔資訊、版本號與隨機種子碼",
-  "tab4.rules.save_info_hint":
-    "⚠️ 警告：version 必須與遊戲主程式版本相符（ver 0.13 為 45，ver 0.12 為 41），請勿隨意修改。",
+  "tab4.rules.save_info_hint": "⚠️ 警告：version 必須與遊戲主程式版本相符（ver 0.13 為 45，ver 0.12 為 41），請勿隨意修改。",
   "tab4.rules.saved_at": "存檔時間",
   "tab4.rules.version": "⚠️ 存檔版本號",
   "tab4.rules.version_tip": "警告：ver 0.13 為 45；ver 0.12 為 41",
@@ -461,12 +442,10 @@ const LANG_ZH_TW = {
   "tab1.pc.stealth_tip": "影響偷看、夜襲與出軌隱蔽能力（開鎖機率：E:25% / D:50% / C:75% / B~S:100%）",
   "tab1.pc.skill_tip": "影響對方獲得的快感倍率（每 20 一級：E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8）；亦影響按摩時各部位的允許機率",
   "tab1.pc.trust_tip": "影響邀請入住、說好話／壞話效果（每 20 一級：E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5）",
-  
   "tab4.rules.rng_seed": "隨機種子碼",
   "tab4.rules.rng_seed_tip": "會隨進度變動，僅供參考",
   "tab4.rules.rng_state": "隨機狀態",
   "tab4.rules.rng_state_tip": "隨機種子狀態值",
-
   "tab4.rules.card_rules": "⚖️ 遊戲規則設定",
   "tab4.rules.rule_flags": "規則開關 (多選)",
   "tab4.rules.ap_free": "行動點無消耗",
@@ -474,13 +453,11 @@ const LANG_ZH_TW = {
   "tab4.rules.orb_days": "寶珠留存天數",
   "tab4.rules.difficulty": "遊戲難度",
   "tab4.rules.judge": "成敗判定模式",
-
   "tab4.rules.card_debt": "💰 住戶生活費債務與拖欠",
   "tab4.rules.debt_row_lbl": "{name} (總欠 / 今日)",
   "tab4.rules.debt_row_tip": "左：累積總借款 (owed) ／ 右：今日拖欠",
   "tab4.rules.owed_tip": "累積總借款",
   "tab4.rules.unpaid_tip": "今日拖欠",
-
   "tab4.rules.card_cleanup": "🧪 現場殘留旗標與流水帳清理",
   "tab4.rules.btn_clear": "清空",
   "tab4.rules.count_places": "{n} 處",
@@ -500,22 +477,19 @@ const LANG_ZH_TW = {
   "tab2.jump_char_tip": "點擊跳轉至個體精修",
 
   // 單角設計彈窗
-  "tab2.hero_modal.hint":
-    "💡 直接調整【{name}】的先天個性與先天素質，關閉視窗即可無縫返回動態關係頁。",
+  "tab2.hero_modal.hint": "💡 直接調整【{name}】的先天個性與先天素質，關閉視窗即可無縫返回動態關係頁。",
   "tab2.hero_modal.btn_all": "📊 切換至全女角橫向對比總表 ↗",
   "tab2.hero_modal.card_traits": "🧠 【{name}】九大個性維度與體質",
   "tab2.hero_modal.card_talents": "✨ 【{name}】先天素質開關",
   "tab2.hero_modal.lbl_talents": "先天素質 (多選，懸停看效果)",
-
-  "tab2.man_modal.hint":
-    "💡 直接調整【{name}】的模板、四維能力、個性四軸與素質，關閉視窗即可返回動態關係頁。",
+  "tab2.man_modal.hint": "💡 直接調整【{name}】的模板、四維能力、個性四軸與素質，關閉視窗即可返回動態關係頁。",
   "tab2.man_modal.btn_all": "📊 切換至全男角橫向對比總表 ↗",
   "tab2.man_modal.card_base": "📌 【{name}】基礎設定與四維能力",
   "tab2.man_modal.card_axes": "🎭 個性四軸與素質",
   "tab2.man_modal.lbl_talents": "具備素質 (多選，懸停看效果)",
 
   // 女角個性維度標籤
-  "tab2.trait.fertility": "受孕體質",
+  "tab2.trait.fertility": "受孕難易度",
   "tab2.trait.fertility_tip": "影響受孕機率",
   "tab2.trait.sociability": "社交",
   "tab2.trait.chastity": "貞操觀念",
@@ -537,7 +511,7 @@ const LANG_ZH_TW = {
   "tab2.man.size_tip": "影響尺寸評價與開發負擔",
   "tab2.man.cum_speed": "射精快慢",
   "tab2.man.cum_speed_tip": "決定行為持續時間長短",
-  "tab2.man.favorite": "本命女角",
+  "tab2.man.favorite": "真命",
   "tab2.man.favorite_tip": "長期優先鎖定追求的女主角",
   "tab2.man.initiative": "主動性",
   "tab2.man.initiative_short": "主動",
@@ -553,14 +527,12 @@ const LANG_ZH_TW = {
 
   // 全角色橫向對比總表
   "tab2.men_matrix.empty": "目前存檔中尚無同居人。",
-  "tab2.men_matrix.hint":
-    "💡 滑鼠懸停在任一膠囊或素質名稱上可檢視遊戲原生說明；點擊表頭角色代碼（如 <code>man1</code>）可跳轉至個體精修。",
+  "tab2.men_matrix.hint": "💡 滑鼠懸停在任一膠囊或素質名稱上可檢視遊戲原生說明；點擊表頭角色代碼（如 <code>man1</code>）可跳轉至個體精修。",
   "tab2.men_matrix.th_item": "項目 ＼ 角色",
   "tab2.men_matrix.sec_base": "📌 基礎設定與四維數值",
   "tab2.men_matrix.row_stats": "四維微調 & 金錢",
   "tab2.men_matrix.sec_axes": "🎭 個性四軸",
   "tab2.men_matrix.sec_talents": "✨ 男角素質 (點擊切換具備狀態，懸停查看詳細效果)",
-
   "tab2.hero_matrix.th_item": "個性與先天體質 ＼ 女主角",
   "tab2.hero_matrix.sec_traits": "🧠 九大個性維度與受孕體質 (點擊膠囊直接切換)",
   "tab2.hero_matrix.sec_talents": "✨ 女角先天素質開關 (點擊切換具備狀態)",
@@ -667,11 +639,9 @@ const LANG_ZH_TW = {
   "tab4.map.cols_btn": "{n} 欄",
   "tab4.map.btn_residents": "🏠 住戶入住 / 退房管理",
   "tab4.map.modal_residents_title": "🏠 宅邸與長屋住戶入住 / 退房管理",
-  "tab4.map.legend_html":
-    "💡 <strong>即時狀態圖例</strong>：<code>💕</code>做愛中 ｜ <code>❤️</code>約會中 ｜ <code>💤</code>熟睡/鎮靜 ｜ <code>🛁</code>入浴 ｜ <code>💓</code>自慰 ｜ <code>👙</code>裸體 ｜ <code>🍺1~3</code>醉酒階段 ｜ <code>🔮</code>現場寶珠 ｜ <code>📷</code>偷拍相機（點擊上方大地圖區域可快速捲動定位至該區卡片）。",
+  "tab4.map.legend_html": "💡 <strong>即時狀態圖例</strong>：<code>💕</code>做愛中 ｜ <code>❤️</code>約會中 ｜ <code>💤</code>熟睡/鎮靜 ｜ <code>🛁</code>入浴 ｜ <code>💓</code>自慰 ｜ <code>👙</code>裸體 ｜ <code>🍺1~3</code>醉酒階段 ｜ <code>🔮</code>現場寶珠 ｜ <code>📷</code>偷拍相機（點擊上方大地圖區域可快速捲動定位至該區卡片）。",
   "tab4.map.modal_map_title": "🗺️ 幻想鄉全圖＆宅邸・長屋平面圖（即時位置與永久睡房調度）",
-  "tab4.map.modal_hint_zone":
-    "💡 目前檢視單一區域細部平面圖，可點擊右下角切換至幻想鄉大地圖選擇其他區域。",
+  "tab4.map.modal_hint_zone": "💡 目前檢視單一區域細部平面圖，可點擊右下角切換至幻想鄉大地圖選擇其他區域。",
   "tab4.map.modal_hint_world": "💡 點擊大地圖任一區域，即可切換檢視該區域的細部平面圖。",
   "tab4.map.sleep_btn_tip": "設定此房間的永久住戶或辦理退房",
   "tab4.map.modal_room_title": "🏠 【{title}】住戶與睡房設定",
@@ -680,8 +650,7 @@ const LANG_ZH_TW = {
   "tab4.map.grp_pc": "👤 主角",
   "tab4.map.grp_hero": "🎀 女主角",
   "tab4.map.grp_man": "🧑 同居男角",
-  "tab4.map.room_modal_hint":
-    "在此設定【{title} ({id})】的永久住戶，或將已入住的角色辦理「退房搬出」。",
+  "tab4.map.room_modal_hint": "在此設定【{title} ({id})】的永久住戶，或將已入住的角色辦理「退房搬出」。",
   "tab4.map.hero_res_since": "<strong>{name}</strong>（入住自 Day {day}）",
   "tab4.map.btn_checkout": "🚪 退房搬出",
   "tab4.map.man_res_lbl": "<strong>{name}</strong>（同居男角）",
@@ -720,14 +689,12 @@ const LANG_ZH_TW = {
   "tab3.sex.th_clean": "定向清理選項",
   "tab3.sex.btn_wipe_both": "雙向全清",
   "tab3.sex.btn_wipe_aware": "僅清女方記憶",
-
   "tab3.sex.detail_title": "🔞 單場親密快照明細檢視與修改",
   "tab3.sex.mode_all": "📖 客觀事實帳本 (sexlog.all)",
   "tab3.sex.mode_aware": "🧠 女方主觀記憶帳本 (sexlog.aware)",
   "tab3.sex.detail_empty": "此帳本 ({mode}) 目前沒有任何單場明細紀錄。",
   "tab3.sex.actor_sub": "對象：{actor}（近期保留 {n} 場紀錄）",
-  "tab3.sex.rec_meta":
-    "📍 <strong>{room}</strong> ｜ 關係: <code>{rel}</code> ｜ 主動方: <code>{inv}</code>",
+  "tab3.sex.rec_meta": "📍 <strong>{room}</strong> ｜ 關係: <code>{rel}</code> ｜ 主動方: <code>{inv}</code>",
   "tab3.sex.inv_her": "女方主動",
   "tab3.sex.inv_him": "男方主動",
   "tab3.sex.btn_del_rec": "🗑️ 刪除此筆快照",
@@ -763,12 +730,10 @@ const LANG_ZH_TW = {
   "tab3.intel.sort_desc": "天數：新 → 舊",
   "tab3.intel.sort_asc": "天數：舊 → 新",
   "tab3.intel.sort_holder": "依持有者分類",
-  "tab3.intel.row_html":
-    '<span class="badge-day">Day {day}</span> <strong>[{holder}]</strong> 得知：<strong>{actor}</strong> → <strong>{about}</strong> <code>[{kind}]</code>（來源：{src}）',
+  "tab3.intel.row_html": "<span class=\"badge-day\">Day {day}</span> <strong>[{holder}]</strong> 得知：<strong>{actor}</strong> → <strong>{about}</strong> <code>[{kind}]</code>（來源：{src}）",
   "tab3.intel.empty": "無符合條件的情報紀錄。",
   "tab3.rumor.title": "🗣️ 人里流言資料庫 (flags.town_rumors)",
-  "tab3.rumor.row_html":
-    '<span class="badge-day">Day {day}</span> 流言：<strong>{actor}</strong> 與 <strong>{about}</strong> <code>[{kind}]</code>（擴散度：{power}）',
+  "tab3.rumor.row_html": "<span class=\"badge-day\">Day {day}</span> 流言：<strong>{actor}</strong> 與 <strong>{about}</strong> <code>[{kind}]</code>（擴散度：{power}）",
   "tab3.rumor.empty": "目前無人里流言紀錄。",
 
   // tab_3_history.js — 用藥與薰香歷史
@@ -779,8 +744,7 @@ const LANG_ZH_TW = {
   "tab3.drug.unknown": "未知藥物",
   "tab3.drug.via_incense": "薰香",
   "tab3.drug.via_direct": "直接投藥",
-  "tab3.drug.row_html":
-    '<span class="badge-day">{daySlot}</span> 對象：<strong>{actor}</strong> ｜ 藥物：<code>{drug}</code> ｜ 途徑：{via}',
+  "tab3.drug.row_html": "<span class=\"badge-day\">{daySlot}</span> 對象：<strong>{actor}</strong> ｜ 藥物：<code>{drug}</code> ｜ 途徑：{via}",
 
   // tab_3_history.js — 關係演變年表
   "tab3.tl.title": "📜 宅邸重大關係演變年表",
@@ -817,17 +781,14 @@ const LANG_ZH_TW = {
   "tab5.orb.modal_title": "🔮 編輯記憶寶珠 — Day {day} ｜ {hero} × {man}",
   "tab5.orb.ext_progress": "📦 跨周目已帶回寶珠庫 ({file}｜共 {n}/10 顆)",
   "tab5.orb.ext_single": "💎 獨立長期保存寶珠 ({file})",
-  "tab5.orb.ext_default":
-    "💎 外部寶珠編輯器（讀取 / 修改 orbs/*.json 長期保存 或 progress.json 已帶回寶珠庫）",
-  "tab5.orb.err_ext_fmt":
-    "檔案格式不符！請選擇 orbs/ 資料夾內的 1_orb*.json，或遊戲存檔資料夾內的 progress.json。",
+  "tab5.orb.ext_default": "💎 外部寶珠編輯器（讀取 / 修改 orbs/*.json 長期保存 或 progress.json 已帶回寶珠庫）",
+  "tab5.orb.err_ext_fmt": "檔案格式不符！請選擇 orbs/ 資料夾內的 1_orb*.json，或遊戲存檔資料夾內的 progress.json。",
   "tab5.orb.err_json": "JSON 解析失敗：{err}",
   "tab5.orb.btn_load_ext": "📂 載入 orbs/*.json 或 progress.json",
   "tab5.orb.btn_export_prog": "💾 匯出 progress.json",
   "tab5.orb.btn_export_single_ext": "💾 匯出此獨立寶珠",
   "tab5.orb.btn_close_ext": "✕ 關閉外部檔案",
-  "tab5.orb.ext_hint":
-    "💡 <strong>三層寶珠儲存說明</strong>：地圖現場漂浮寶珠存在 <code>save_*.json</code>（顯示於下方）；撿取帶回後存在 <code>progress.json</code>（上限 10 顆）；按下長期保存後存在 <code>orbs/1_orb*.json</code>（上限 50 顆）。可直接載入或拖曳至視窗編輯！",
+  "tab5.orb.ext_hint": "💡 <strong>三層寶珠儲存說明</strong>：地圖現場漂浮寶珠存在 <code>save_*.json</code>（顯示於下方）；撿取帶回後存在 <code>progress.json</code>（上限 10 顆）；按下長期保存後存在 <code>orbs/1_orb*.json</code>（上限 50 顆）。可直接載入或拖曳至視窗編輯！",
   "tab5.orb.result_banner": "💬 結算評語：{text}",
   "tab5.orb.prog_empty": "此 progress.json 目前沒有已帶回的寶珠。",
   "tab5.orb.confirm_del_prog": "確定要從 progress.json 移除這顆寶珠嗎？",
@@ -839,16 +800,13 @@ const LANG_ZH_TW = {
   "tab5.orb.btn_clear_map": "🗑️ 清空地圖寶珠",
   "tab5.orb.confirm_clear_map": "確定要刪除地圖上全部 {n} 顆記憶寶珠嗎？",
   "tab5.orb.map_empty": "目前地圖上沒有尚未撿取的記憶寶珠。",
-
   "tab5.orb.you_default": "你",
   "tab5.orb.unknown_place": "未知地點",
-  "tab5.orb.summary_meta":
-    "📍 {place} ｜ 高潮 {orgasms} 次 ｜ 昏厥 {faints} 次 ｜ 累計快感 {pleasure} ｜ 共 {steps} 步",
-  "tab5.orb.tag_noncon": '｜ <span style="color:#f38ba8;">[特殊/非合意]</span>',
-  "tab5.orb.tag_watched": '｜ <span style="color:#fab387;">[被偷窺]</span>',
+  "tab5.orb.summary_meta": "📍 {place} ｜ 高潮 {orgasms} 次 ｜ 昏厥 {faints} 次 ｜ 累計快感 {pleasure} ｜ 共 {steps} 步",
+  "tab5.orb.tag_noncon": "｜ <span style=\"color:#f38ba8;\">[特殊/非合意]</span>",
+  "tab5.orb.tag_watched": "｜ <span style=\"color:#fab387;\">[被偷窺]</span>",
   "tab5.orb.btn_edit": "✏️ 編輯參數與台詞",
   "tab5.orb.btn_export_one": "📤 匯出獨立寶珠",
-
   "tab5.orb.lbl_day": "記錄天數",
   "tab5.orb.lbl_place": "顯示地點",
   "tab5.orb.lbl_orgasms": "高潮次數",
@@ -882,12 +840,10 @@ const LANG_ZH_TW = {
   "tab5.cam.add_ph": "選擇要架設偷拍相機的房間...",
   "tab5.cam.btn_install": "➕ 直接架設",
   "tab5.cam.all_installed": "所有房間皆已架設",
-
   "tab5.photo.title": "📷 照片與偷拍相簿 (pc.photos — 共 {n} 張)",
   "tab5.photo.btn_clear": "🗑️ 清空全部照片",
   "tab5.photo.confirm_clear": "確定要清空全部 {n} 張照片嗎？",
-  "tab5.photo.hint":
-    "💡 手持相機拍照與架設式偷拍相機拍到的照片（<code>via: camera</code>）皆集中儲存於此；照片可用於商店販賣或作為威脅把柄，取消勾選「已消耗 (spent)」可恢復未賣出／未使用狀態。",
+  "tab5.photo.hint": "💡 手持相機拍照與架設式偷拍相機拍到的照片（<code>via: camera</code>）皆集中儲存於此；照片可用於商店販賣或作為威脅把柄，取消勾選「已消耗 (spent)」可恢復未賣出／未使用狀態。",
   "tab5.photo.empty": "目前沒有任何拍攝的照片。",
   "tab5.photo.filter_empty": "此來源分類目前沒有照片。",
   "tab5.photo.filter_all": "全部 ({n})",
@@ -905,12 +861,12 @@ const LANG_ZH_TW = {
   "tab5.photo.src_manual": "📷 手拍",
   "tab5.photo.src_cam": "📹 偷拍",
   "tab5.photo.tag_secret": "秘密",
-  "tab5.photo.kind.hame": "親密自拍",
-  "tab5.photo.kind.bath": "入浴",
-  "tab5.photo.kind.solo": "自慰",
-  "tab5.photo.kind.sleep_sex": "趁睡親密",
-  "tab5.photo.kind.drunk_sex": "趁醉親密",
-  "tab5.photo.kind.sex": "偷拍親密",
+  "tab5.photo.kind.hame": "親密自拍", // [TEMP]
+  "tab5.photo.kind.bath": "入浴", // [TEMP]
+  "tab5.photo.kind.solo": "自慰", // [TEMP]
+  "tab5.photo.kind.sleep_sex": "趁睡親密", // [TEMP]
+  "tab5.photo.kind.drunk_sex": "趁醉親密", // [TEMP]
+  "tab5.photo.kind.sex": "偷拍親密", // [TEMP]
   "tab5.photo.preg_yes": "🤰 是",
   "tab5.photo.spy_title": "📹 其他偷拍暫存紀錄 (pc.spy_shots — 共 {n} 張)",
   "tab5.photo.btn_clear_spy": "🗑️ 清空暫存紀錄",
@@ -931,13 +887,11 @@ const LANG_ZH_TW = {
   "map.room.forest_mushroom": "蘑菇叢生地",
   "map.room.forest_marisa": "霧雨魔法店",
   "map.room.forest_alice": "愛麗絲的家",
-
   "map.room.mountain_trail": "山路",
   "map.room.mountain_river": "河邊",
   "map.room.mountain_moriya": "史守神社的院子",
   "map.room.mountain_sanae": "早苗的房間",
   "map.room.mountain_nitori": "荷取的家",
-
   "map.room.living": "起居室",
   "map.room.shower": "浴室",
   "map.room.corridor": "走廊",
@@ -947,13 +901,11 @@ const LANG_ZH_TW = {
   "map.room.room_3": "房間 3",
   "map.room.room_4": "房間 4",
   "map.room.room_5": "房間 5",
-
   "map.room.scarlet_library": "圖書館",
   "map.room.scarlet_hall": "大廳",
   "map.room.scarlet_sakuya": "咲夜的房間",
   "map.room.scarlet_gate": "大門",
   "map.room.scarlet_lake": "湖畔",
-
   "map.room.nagaya_gate": "玄關",
   "map.room.nagaya_living": "起居室",
   "map.room.nagaya_room_1": "一號房",
@@ -961,12 +913,10 @@ const LANG_ZH_TW = {
   "map.room.nagaya_room_3": "三號房",
   "map.room.nagaya_room_4": "四號房",
   "map.room.nagaya_room_5": "五號房",
-
   "map.room.shrine_grounds": "神社的院子",
   "map.room.shrine_hall": "拜殿",
   "map.room.shrine_woods": "後面的森林",
   "map.room.shrine_reimu": "靈夢的房間",
-
   "map.room.village_school": "寺子屋",
   "map.room.village_market": "荷取的商店",
   "map.room.village_backshop": "後巷小店",
@@ -979,22 +929,17 @@ const LANG_ZH_TW = {
   "map.note.room_4": "遊戲 v0.13 平面圖可能顯示為 5 號房（存檔底層為 room_4）",
   "map.note.room_5": "遊戲 v0.13 平面圖可能顯示為 4 號房（存檔底層為 room_5）",
 
-  // ==========================================
-  // constants.js — 選項、素質、道具、裝修與事件字典
-  // ==========================================
-
   // PILL_OPTIONS — 男角模板與能力
   "const.pill.pattern.naive": "純樸",
   "const.pill.pattern.naive.desc": "態度老實，初期主動性較低",
   "const.pill.pattern.chara": "輕浮",
   "const.pill.pattern.chara.desc": "輕浮外向，擅長搭訕與聊天",
-  "const.pill.pattern.pushy": "強勢",
+  "const.pill.pattern.pushy": "強勢男",
   "const.pill.pattern.pushy.desc": "作風霸道，容易強勢進攻",
   "const.pill.pattern.femboy": "男娘",
   "const.pill.pattern.femboy.desc": "偽娘體型，外觀中性",
   "const.pill.pattern.futanari": "扶他",
   "const.pill.pattern.futanari.desc": "扶他體質（對女性親和度不同）",
-
   "const.pill.power.weak": "弱",
   "const.pill.power.weak.desc": "不擅長說服也不擅長逼迫，腕力比主角弱",
   "const.pill.power.mid": "中",
@@ -1003,7 +948,6 @@ const LANG_ZH_TW = {
   "const.pill.power.strong.desc": "擅長說服，會早早對主角的戀人出手，腕力在主角之上",
   "const.pill.power.strongest": "最強",
   "const.pill.power.strongest.desc": "即使主角在眼前仍會當面搭訕，從第一天就鎖定主角的戀人",
-
   "const.pill.size.tiny": "極小",
   "const.pill.size.tiny.desc": "極小尺寸：容易進入，不易造成疼痛",
   "const.pill.size.small": "偏小",
@@ -1012,14 +956,12 @@ const LANG_ZH_TW = {
   "const.pill.size.large.desc": "較大尺寸：快感與負擔皆高",
   "const.pill.size.huge": "特大",
   "const.pill.size.huge.desc": "特大尺寸：極具壓迫感，初體驗易疼痛但開發後快感極高",
-
   "const.pill.cum_speed.early": "早洩",
   "const.pill.cum_speed.early.desc": "行為很快就結束",
   "const.pill.cum_speed.normal": "普通",
   "const.pill.cum_speed.normal.desc": "標準的持久力",
   "const.pill.cum_speed.late": "持久",
   "const.pill.cum_speed.late.desc": "能夠持續很久，對方更容易多次高潮",
-
   "const.pill.favorite.reimu": "靈夢",
   "const.pill.favorite.reimu.desc": "優先追求博麗靈夢",
   "const.pill.favorite.marisa": "魔理沙",
@@ -1032,91 +974,80 @@ const LANG_ZH_TW = {
   "const.pill.favorite.alice.desc": "優先追求愛麗絲",
   "const.pill.favorite.nitori": "荷取",
   "const.pill.favorite.nitori.desc": "優先追求河城荷取",
-
-  "const.pill.fertility.off": "不孕",
+  "const.pill.fertility.off": "關",
   "const.pill.fertility.off.desc": "不會受孕",
   "const.pill.fertility.low": "難孕",
   "const.pill.fertility.low.desc": "受孕機率較低",
   "const.pill.fertility.normal": "普通",
   "const.pill.fertility.normal.desc": "標準受孕機率",
-  "const.pill.fertility.high": "易孕",
+  "const.pill.fertility.high": "容易",
   "const.pill.fertility.high.desc": "受孕機率較高",
-  "const.pill.fertility.certain": "必孕",
+  "const.pill.fertility.certain": "必定",
   "const.pill.fertility.certain.desc": "危險日無套內射必定受孕",
-
-  "const.pill.eagerness.shy": "內斂",
+  "const.pill.eagerness.shy": "減少",
   "const.pill.eagerness.shy.desc": "不太主動邀約，循序漸進",
   "const.pill.eagerness.normal": "普通",
   "const.pill.eagerness.normal.desc": "適度見面並較早提出邀約",
-  "const.pill.eagerness.eager": "積極主動",
+  "const.pill.eagerness.eager": "積極主動", // [TEMP]
   "const.pill.eagerness.eager.desc": "頻繁主動見面並立刻邀約",
-
-  "const.pill.pushiness.yields": "會退讓",
+  "const.pill.pushiness.yields": "會退讓", // [TEMP]
   "const.pill.pushiness.yields.desc": "被拒絕就會退縮；若被要求一定會戴套",
-  "const.pill.pushiness.persists": "糾纏不休",
+  "const.pill.pushiness.persists": "糾纏不休", // [TEMP]
   "const.pill.pushiness.persists.desc": "體力充足時可能強行推倒，也會偷偷拔掉保險套",
-  "const.pill.pushiness.forceful": "霸王硬上弓",
+  "const.pill.pushiness.forceful": "霸王硬上弓", // [TEMP]
   "const.pill.pushiness.forceful.desc": "被拒就直接推倒，連日糾纏且完全不戴套",
-
-  "const.pill.roughness.gentle": "溫柔",
+  "const.pill.roughness.gentle": "溫柔", // [TEMP]
   "const.pill.roughness.gentle.desc": "前戲時間長，動作溫柔緩慢",
   "const.pill.roughness.normal": "普通",
   "const.pill.roughness.normal.desc": "適度挑逗與適度激烈",
-  "const.pill.roughness.rough": "激烈",
+  "const.pill.roughness.rough": "激烈", // [TEMP]
   "const.pill.roughness.rough.desc": "前戲極短並快速抽插，即使對方昏厥仍繼續",
-
-  "const.pill.levity.stiff": "保守 (30%)",
+  "const.pill.levity.stiff": "保守 (30%)", // [TEMP]
   "const.pill.levity.stiff.desc": "不太接受慫恿或3P，出借戀人最多只限口交",
-  "const.pill.levity.normal": "普通 (50%)",
+  "const.pill.levity.normal": "普通 (50%)", // [TEMP]
   "const.pill.levity.normal.desc": "有時會接受慫恿或3P，出借戀人必須戴套",
-  "const.pill.levity.light": "開放 (80%)",
+  "const.pill.levity.light": "開放 (80%)", // [TEMP]
   "const.pill.levity.light.desc": "極易接受慫恿或3P，出借戀人不設任何限制",
 
   // PILL_OPTIONS — 女角九大個性維度
   "const.pill.h_sociability.aloof": "不太行…",
   "const.pill.h_sociability.aloof.desc": "不太主動與人社交",
-  "const.pill.h_sociability.reserved": "內斂",
+  "const.pill.h_sociability.reserved": "減少",
   "const.pill.h_sociability.reserved.desc": "性格內斂謹慎",
   "const.pill.h_sociability.sociable": "善於交際",
   "const.pill.h_sociability.sociable.desc": "喜歡與大家聊天互動",
   "const.pill.h_sociability.outgoing": "社交達人",
   "const.pill.h_sociability.outgoing.desc": "社交能力極強，很快與人打成一片",
-
   "const.pill.h_chastity.lover_only": "只和戀人",
   "const.pill.h_chastity.lover_only.desc": "只願意與正式戀人發生親密關係",
   "const.pill.h_chastity.cautious": "謹慎",
   "const.pill.h_chastity.cautious.desc": "對親密關係態度謹慎",
   "const.pill.h_chastity.moody": "看心情",
   "const.pill.h_chastity.moody.desc": "視當下心情與氣氛決定是否接受",
-  "const.pill.h_chastity.easy": "和誰都能",
+  "const.pill.h_chastity.easy": "和誰都能上床",
   "const.pill.h_chastity.easy.desc": "貞操觀念開放，誰的邀約都容易接受",
-
   "const.pill.h_fickleness.devoted": "專一",
   "const.pill.h_fickleness.devoted.desc": "用情專一，即使有戀人也絕不接受他人告白",
   "const.pill.h_fickleness.careful": "謹慎",
   "const.pill.h_fickleness.careful.desc": "對戀愛對象選擇謹慎",
-  "const.pill.h_fickleness.fickle": "容易動心",
+  "const.pill.h_fickleness.fickle": "見異思遷",
   "const.pill.h_fickleness.fickle.desc": "容易受他人吸引而動搖（感情疏遠/變心）",
-
   "const.pill.h_jealousy.easygoing": "大度",
   "const.pill.h_jealousy.easygoing.desc": "性格大度，不易吃醋",
   "const.pill.h_jealousy.jealous": "愛忌妒",
   "const.pill.h_jealousy.jealous.desc": "忌妒心強，發現劈腿會嚴重掉心情",
   "const.pill.h_jealousy.possessive": "佔有慾強",
   "const.pill.h_jealousy.possessive.desc": "佔有慾極強",
-
   "const.pill.h_initiative.passive": "被動",
   "const.pill.h_initiative.passive.desc": "被動等待對方邀約",
-  "const.pill.h_initiative.modest": "內斂",
+  "const.pill.h_initiative.modest": "減少",
   "const.pill.h_initiative.modest.desc": "偶爾才會主動靠近",
   "const.pill.h_initiative.active": "積極",
   "const.pill.h_initiative.active.desc": "會主動找主角或同居人邀約、夜襲",
-
   "const.pill.h_sensitivity.slightly_dull": "略遲鈍",
   "const.pill.h_sensitivity.slightly_dull.desc": "快感累積較慢",
-  "const.pill.h_sensitivity.sensitive": "敏感",
+  "const.pill.h_sensitivity.sensitive": "敏感度",
   "const.pill.h_sensitivity.sensitive.desc": "身體敏感，容易累積快感與高潮",
-
   "const.pill.h_loneliness.fine": "不怕寂寞",
   "const.pill.h_loneliness.fine.desc": "獨處也不會累積孤獨感",
   "const.pill.h_loneliness.sometimes": "偶爾",
@@ -1125,19 +1056,17 @@ const LANG_ZH_TW = {
   "const.pill.h_loneliness.lonely.desc": "容易感到寂寞，渴望陪伴",
   "const.pill.h_loneliness.needy": "求關注",
   "const.pill.h_loneliness.needy.desc": "極度怕寂寞，若不理她會主動找別人慰藉",
-
-  "const.pill.h_libido.low": "淡泊",
+  "const.pill.h_libido.low": "減少",
   "const.pill.h_libido.low.desc": "性慾增長緩慢",
-  "const.pill.h_libido.modest": "普通",
+  "const.pill.h_libido.modest": "減少",
   "const.pill.h_libido.modest.desc": "標準性慾增長速度",
-  "const.pill.h_libido.high": "旺盛/絕倫",
+  "const.pill.h_libido.high": "絕倫",
   "const.pill.h_libido.high.desc": "性慾極強，很快進入難耐狀態",
-
   "const.pill.h_shyness.shy": "害羞",
   "const.pill.h_shyness.shy.desc": "容易害羞，排斥被人看到",
   "const.pill.h_shyness.normal": "普通",
   "const.pill.h_shyness.normal.desc": "一般羞恥心",
-  "const.pill.h_shyness.bold": "喜歡被看",
+  "const.pill.h_shyness.bold": "大膽",
   "const.pill.h_shyness.bold.desc": "大膽甚至喜歡被人窺視或露出",
 
   // VERIFIED_OPTIONS — 下拉選單選項
@@ -1147,39 +1076,33 @@ const LANG_ZH_TW = {
   "const.opt.slot.evening": "傍晚",
   "const.opt.slot.night": "夜晚",
   "const.opt.slot.late": "深夜",
-
-  "const.opt.judge.difficulty": "依難度判定",
-  "const.opt.judge.auto_success": "強制成功",
-  "const.opt.judge.auto_fail": "強制失敗",
-
-  "const.opt.difficulty.easy": "簡單",
+  "const.opt.judge.difficulty": "依難度判定", // [TEMP]
+  "const.opt.judge.auto_success": "強制成功", // [TEMP]
+  "const.opt.judge.auto_fail": "強制失敗", // [TEMP]
+  "const.opt.difficulty.easy": "簡單", // [TEMP]
   "const.opt.difficulty.normal": "普通",
-  "const.opt.difficulty.hard": "困難",
-
-  "const.opt.lend_level.all": "全部允許",
-  "const.opt.lend_level.condom": "必須戴套",
-  "const.opt.lend_level.mouth": "僅限口交",
-  "const.opt.lend_level.none": "不允許",
-
-  "const.opt.relation.stranger": "熟人 / 認識",
+  "const.opt.difficulty.hard": "困難", // [TEMP]
+  "const.opt.lend_level.all": "全部允許", // [TEMP]
+  "const.opt.lend_level.condom": "必須戴套", // [TEMP]
+  "const.opt.lend_level.mouth": "僅限口交", // [TEMP]
+  "const.opt.lend_level.none": "不允許", // [TEMP]
+  "const.opt.relation.stranger": "熟人",
   "const.opt.relation.friend": "朋友",
-  "const.opt.relation.crush": "暗戀 / 好感",
+  "const.opt.relation.crush": "暗戀",
   "const.opt.relation.lover": "戀人",
-  "const.opt.relation.wavering": "變心 / 感情疏遠",
+  "const.opt.relation.wavering": "變心",
   "const.opt.relation.quarrel": "吵架中",
   "const.opt.relation.ex": "前戀人",
   "const.opt.relation.hate": "反感 / 討厭",
   "const.opt.relation.coerced": "被威脅中",
   "const.opt.relation.submit": "順從",
-
-  "const.opt.target_heroine.empty": "無目標 (空)",
+  "const.opt.target_heroine.empty": "無目標 (空)", // [TEMP]
   "const.opt.target_heroine.reimu": "靈夢",
   "const.opt.target_heroine.marisa": "魔理沙",
   "const.opt.target_heroine.sanae": "早苗",
   "const.opt.target_heroine.sakuya": "咲夜",
   "const.opt.target_heroine.alice": "愛麗絲",
   "const.opt.target_heroine.nitori": "荷取",
-
   "const.opt.permanent_room.empty": "無專屬住處（住在外面的家）",
   "const.opt.permanent_room.room_1": "宅邸：空房間 1",
   "const.opt.permanent_room.room_2": "宅邸：空房間 2",
@@ -1201,22 +1124,22 @@ const LANG_ZH_TW = {
   "const.rel.wavering": "變心",
   "const.rel.quarrel": "吵架中",
   "const.rel.ex": "前戀人",
-  "const.rel.hate": "反感/討厭",
+  "const.rel.hate": "反感 / 討厭",
   "const.rel.coerced": "被威脅中",
   "const.rel.submit": "順從",
 
   // VERIFIED_MEN_TALENTS
-  "const.talent.men.night_raid": "夜襲",
+  "const.talent.men.night_raid": "夜襲", // [TEMP]
   "const.talent.men.night_raid.desc": "深夜潛入獨自熟睡的女角房間",
-  "const.talent.men.ply_drink": "勸酒灌醉",
+  "const.talent.men.ply_drink": "勸酒灌醉", // [TEMP]
   "const.talent.men.ply_drink.desc": "夜晚在起居室勸酒灌醉目標並帶回自己房間",
-  "const.talent.men.blackmail": "威脅",
+  "const.talent.men.blackmail": "威脅", // [TEMP]
   "const.talent.men.blackmail.desc": "利用目擊或聽聞的把柄威脅女角",
-  "const.talent.men.womanizer": "花心",
+  "const.talent.men.womanizer": "花花公子",
   "const.talent.men.womanizer.desc": "得手後會將目標轉移至其他未攻略女角",
   "const.talent.men.buys_sex": "用錢買",
   "const.talent.men.buys_sex.desc": "快被拒絕時會掏錢利誘",
-  "const.talent.men.ntr_hobby": "寢取癖",
+  "const.talent.men.ntr_hobby": "奪愛癖",
   "const.talent.men.ntr_hobby.desc": "會主動拜託主角把戀人借他抱",
   "const.talent.men.lend_demand": "綠帽癖",
   "const.talent.men.lend_demand.desc": "喜歡讓自己的戀人被主角抱，事後還想聽感想",
@@ -1228,33 +1151,33 @@ const LANG_ZH_TW = {
   "const.talent.men.backs_off.desc": "得知目標已有戀人時會主動收手退讓",
   "const.talent.men.elope": "私奔",
   "const.talent.men.elope.desc": "與成為戀人的女角私奔離開宅邸",
-  "const.talent.men.grow_charm": "魅力成長",
+  "const.talent.men.grow_charm": "萬人迷",
   "const.talent.men.grow_charm.desc": "魅力成長速度大幅提升",
-  "const.talent.men.grow_stealth": "隱匿成長",
+  "const.talent.men.grow_stealth": "躡手躡腳",
   "const.talent.men.grow_stealth.desc": "隱匿成長速度大幅提升",
-  "const.talent.men.grow_vitality": "體力成長",
+  "const.talent.men.grow_vitality": "元氣滿滿",
   "const.talent.men.grow_vitality.desc": "鍛鍊時體力上限更容易提升",
-  "const.talent.men.grow_skill": "技巧成長",
+  "const.talent.men.grow_skill": "靈巧",
   "const.talent.men.grow_skill.desc": "性技成長速度大幅提升",
-  "const.talent.men.potent": "精力旺盛",
+  "const.talent.men.potent": "精力強",
   "const.talent.men.potent.desc": "射精量大，極易讓女角受孕",
 
   // INNATE_HEROINE_TALENTS
-  "const.talent.hero.money_weak": "見錢眼開",
+  "const.talent.hero.money_weak": "抵擋不住金錢",
   "const.talent.hero.money_weak.desc": "看到錢難以拒絕，容易接受金錢邀約",
   "const.talent.hero.drinker": "愛喝酒",
   "const.talent.hero.drinker.desc": "夜晚常在起居室喝酒",
-  "const.talent.hero.strong_drinker": "千杯不醉",
+  "const.talent.hero.strong_drinker": "酒量好",
   "const.talent.hero.strong_drinker.desc": "酒量極佳不易被灌醉",
-  "const.talent.hero.flirty": "輕浮",
+  "const.talent.hero.flirty": "見異思遷",
   "const.talent.hero.flirty.desc": "容易答應輕浮的邀約",
   "const.talent.hero.night_owl": "夜貓子",
   "const.talent.hero.night_owl.desc": "深夜經常在外走動",
-  "const.talent.hero.danger_heat": "危險日發情",
+  "const.talent.hero.danger_heat": "危險期亢奮",
   "const.talent.hero.danger_heat.desc": "危險日特別容易發情累積性慾",
-  "const.talent.hero.guiltless": "罪惡感薄弱",
+  "const.talent.hero.guiltless": "罪惡感淡薄",
   "const.talent.hero.guiltless.desc": "出軌或劈腿時較不會產生罪惡感",
-  "const.talent.hero.temperamental": "情緒化",
+  "const.talent.hero.temperamental": "喜怒無常",
   "const.talent.hero.temperamental.desc": "情緒波動較大",
   "const.talent.hero.dependent": "依賴",
   "const.talent.hero.dependent.desc": "依賴心強，容易黏人",
@@ -1290,7 +1213,7 @@ const LANG_ZH_TW = {
   "const.talent.acq.milk.desc": "察覺懷孕當天獲得，產後一段時間自動消失，具備期間台詞變化",
   "const.talent.acq.seducer": "色誘",
   "const.talent.acq.seducer.desc": "用身體支付生活費達3次獲得，早上即使有錢也可能主動提出用身體支付",
-  "const.talent.acq.sells_body": "賣身交易", // [暫譯]
+  "const.talent.acq.sells_body": "賣身交易", // [TEMP]
   "const.talent.acq.sells_body.desc": "多次接受金錢性交易 (paid_sex) 後獲得（原版譯名待確認）",
 
   // VERIFIED_UPGRADES
@@ -1349,20 +1272,12 @@ const LANG_ZH_TW = {
   "const.item.fish_big": "大魚",
 
   // HEROINE_NAMES / HEROINE_SHORT_NAMES
-  // "const.hero.full.reimu": "博麗霊夢",
-  // "const.hero.full.marisa": "霧雨魔理沙",
-  // "const.hero.full.sanae": "東風谷早苗",
-  // "const.hero.full.sakuya": "十六夜咲夜",
-  // "const.hero.full.alice": "アリス・マーガトロイド",
-  // "const.hero.full.nitori": "河城にとり",
-  
   "const.hero.full.reimu": "博麗靈夢",
   "const.hero.full.marisa": "霧雨魔理沙",
   "const.hero.full.sanae": "東風谷早苗",
   "const.hero.full.sakuya": "十六夜咲夜",
   "const.hero.full.alice": "愛麗絲·瑪格特羅依德",
   "const.hero.full.nitori": "河城荷取",
-
   "const.hero.short.reimu": "靈夢",
   "const.hero.short.marisa": "魔理沙",
   "const.hero.short.sanae": "早苗",
@@ -1373,96 +1288,86 @@ const LANG_ZH_TW = {
   // FLAG_SPECS
   "const.flag.side.is_public": "公開",
   "const.flag.side.is_public.tip": "is_public：公開戀人關係（全員知情）",
-  "const.flag.side.was_lover": "曾為戀人",
+  "const.flag.side.was_lover": "曾為戀人", // [TEMP]
   "const.flag.side.was_lover.tip": "was_lover：過去曾經交往過",
-  "const.flag.side.disdain": "嫌惡",
+  "const.flag.side.disdain": "嫌惡", // [TEMP]
   "const.flag.side.disdain.tip": "disdain：抱持輕蔑/嫌惡標記",
-  "const.flag.side.foul": "違約",
+  "const.flag.side.foul": "違約", // [TEMP]
   "const.flag.side.foul.tip": "foul：違反約定（如強行內射或欺騙）",
-  "const.flag.side.cheat_open": "出軌攤牌",
+  "const.flag.side.cheat_open": "出軌攤牌", // [TEMP]
   "const.flag.side.cheat_open.tip": "cheat_open：出軌行為已在雙方間攤牌",
-  "const.flag.side.self_confessed": "主動坦白",
+  "const.flag.side.self_confessed": "主動坦白", // [TEMP]
   "const.flag.side.self_confessed.tip": "self_confessed：女方主動向戀人坦白出軌",
-  "const.flag.side.last_dumped": "剛被甩",
+  "const.flag.side.last_dumped": "剛被甩", // [TEMP]
   "const.flag.side.last_dumped.tip": "last_dumped：最近一次分手是被對方甩掉",
-
-  "const.flag.hself.asleep": "熟睡中",
+  "const.flag.hself.asleep": "熟睡中", // [TEMP]
   "const.flag.hself.asleep.tip": "asleep：目前正在熟睡（可夜襲）",
-  "const.flag.hself.solo": "自慰中",
+  "const.flag.hself.solo": "自慰中", // [TEMP]
   "const.flag.hself.solo.tip": "solo：當下正在房間裡自我安慰",
-  "const.flag.hself.bathing_home": "入浴中",
+  "const.flag.hself.bathing_home": "入浴中", // [TEMP]
   "const.flag.hself.bathing_home.tip": "bathing_home：正在宅邸浴室洗澡",
-  "const.flag.hself.sleepless": "失眠中",
+  "const.flag.hself.sleepless": "失眠中", // [TEMP]
   "const.flag.hself.sleepless.tip": "sleepless：當晚失眠睡不著覺",
-
-  "const.flag.hpreg.known": "已察覺懷孕",
+  "const.flag.hpreg.known": "已察覺懷孕", // [TEMP]
   "const.flag.hpreg.known.tip": "known：女方已發現自己懷孕（滿7天顯懷後自動開啟）",
-  "const.flag.hpreg.told": "已告知生父",
+  "const.flag.hpreg.told": "已告知生父", // [TEMP]
   "const.flag.hpreg.told.tip": "told：是否已向生父告知懷孕",
-  "const.flag.hpreg.forced": "強迫受孕",
+  "const.flag.hpreg.forced": "強迫受孕", // [TEMP]
   "const.flag.hpreg.forced.tip": "forced：因強迫行為受孕",
-  "const.flag.hpreg.man_accepts_child": "男方認領",
+  "const.flag.hpreg.man_accepts_child": "男方認領", // [TEMP]
   "const.flag.hpreg.man_accepts_child.tip": "man_accepts_child：男方已同意承擔孩子責任",
-
-  "const.flag.man.natural_ntr": "自然NTR",
+  "const.flag.man.natural_ntr": "自然NTR", // [TEMP]
   "const.flag.man.natural_ntr.tip": "natural_ntr：會主動介入主角的戀人",
-  "const.flag.man.gave_up": "已放棄",
+  "const.flag.man.gave_up": "已放棄", // [TEMP]
   "const.flag.man.gave_up.tip": "gave_up：競爭受挫後進入放棄退縮狀態",
-  "const.flag.man.sedated": "鎮靜/昏睡中",
+  "const.flag.man.sedated": "鎮靜/昏睡中", // [TEMP]
   "const.flag.man.sedated.tip": "sedated：被下鎮靜劑處於昏睡/冷靜狀態",
-  "const.flag.man.trained": "今日已訓練",
+  "const.flag.man.trained": "今日已訓練", // [TEMP]
   "const.flag.man.trained.tip": "trained：今天是否已進行過自我鍛鍊",
-  "const.flag.man.worked": "今日已工作",
+  "const.flag.man.worked": "今日已工作", // [TEMP]
   "const.flag.man.worked.tip": "worked：今天是否已外出打工",
-  "const.flag.man.apology_tried": "已嘗試道歉",
+  "const.flag.man.apology_tried": "已嘗試道歉", // [TEMP]
   "const.flag.man.apology_tried.tip": "apology_tried：惹怒對方後已嘗試道歉",
 
   // SPECIAL_EVENT_LABELS & SOURCE_LABELS
   "const.event.date": "約會",
-  "const.event.date_plan": "約會邀約",
-  "const.event.sex": "親密行為",
-  "const.event.paid": "金錢交易/援交",
-  "const.event.entered": "進入房間",
-  "const.event.lover": "成為戀人",
-  "const.event.exhibit": "露出行為",
-  "const.event.leverage": "把柄/威脅",
-  "const.event.report": "主動傾訴/報告",
-  "const.event.trace": "事後痕跡/吻痕",
-  "const.event.broke_up": "分手事件",
-  "const.event.sneak": "潛入/夜襲",
-  "const.event.pregnancy": "懷孕消息",
-  "const.event.pregnant_look": "顯懷被發現",
-  "const.event.kissed": "接吻目擊",
-  "const.event.solo": "自慰現場",
-  "const.event.seen": "被目擊",
-  "const.event.unknown": "不明對象",
-  "const.event.cheat": "劈腿現場",
-  "const.event.weird": "可疑舉動",
-
-  "const.source.seen": "親眼看到",
-  "const.source.told": "當事人告知",
-  "const.source.heard": "聽說/傳聞",
-  "const.source.public": "公開已知",
-  "const.source.suspect": "發現痕跡懷疑",
+  "const.event.date_plan": "約會邀約", // [TEMP]
+  "const.event.sex": "親密行為", // [TEMP]
+  "const.event.paid": "金錢交易/援交", // [TEMP]
+  "const.event.entered": "進入房間", // [TEMP]
+  "const.event.lover": "成為戀人", // [TEMP]
+  "const.event.exhibit": "露出行為", // [TEMP]
+  "const.event.leverage": "把柄/威脅", // [TEMP]
+  "const.event.report": "主動傾訴/報告", // [TEMP]
+  "const.event.trace": "事後痕跡/吻痕", // [TEMP]
+  "const.event.broke_up": "分手事件", // [TEMP]
+  "const.event.sneak": "潛入/夜襲", // [TEMP]
+  "const.event.pregnancy": "懷孕消息", // [TEMP]
+  "const.event.pregnant_look": "顯懷被發現", // [TEMP]
+  "const.event.kissed": "接吻目擊", // [TEMP]
+  "const.event.solo": "自慰現場", // [TEMP]
+  "const.event.seen": "被目擊", // [TEMP]
+  "const.event.unknown": "不明對象", // [TEMP]
+  "const.event.cheat": "劈腿現場", // [TEMP]
+  "const.event.weird": "可疑舉動", // [TEMP]
+  "const.source.seen": "親眼看到", // [TEMP]
+  "const.source.told": "當事人告知", // [TEMP]
+  "const.source.heard": "聽說/傳聞", // [TEMP]
+  "const.source.public": "公開已知", // [TEMP]
+  "const.source.suspect": "發現痕跡懷疑", // [TEMP]
 
   // 主分頁右側說明按鈕
   "nav.help": "📖 使用說明 / 關於",
 
   // modal_help.js — 首頁引導與說明彈窗
-  "help.btn_copy_path": "📋 複製存檔路徑",
   "help.btn_copied": "✅ 已複製路徑！",
   "help.copy_fallback": "請手動複製以下存檔路徑：",
   "help.modal.title": "📖 存檔編輯器使用說明、更新日誌與相關連結",
   "help.tab.guide": "📖 功能詳解",
   "help.tab.changelog": "📝 更新日誌",
-  "help.tab.about": "🔗 原作者與相關連結",
-
   "help.welcome.start_title": "📂 快速開始與存檔路徑",
   "help.welcome.start_desc": "點擊上方「<strong>載入存檔</strong>」按鈕，或直接將 <code>save_*.json</code>、<code>progress.json</code>、<code>orbs/*.json</code> 拖曳至視窗任意位置即可開始編輯。",
-  "help.welcome.path_label": "遊戲預設存檔資料夾（可直接複製貼至檔案總管網址列）：",
   "help.welcome.safety_hint": "🔒 <strong>隱私與安全</strong>：本工具完全在瀏覽器本機端運行，不會上傳任何存檔資料。修改前建議先備份原始存檔。",
-  "help.welcome.path_display": "C:\\Users\\<使用者名稱>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
-
   "help.welcome.feat_title": "✨ 核心功能導覽",
   "help.welcome.feat_list_html": `
     <ul style="margin:0; padding-left:18px;">
@@ -1470,29 +1375,13 @@ const LANG_ZH_TW = {
       <li><strong>👤 角色動態編輯</strong>：主角、女角與現存男角精修（含進階參數、道具裝修、約會情報）與右側「<strong>🧪 情境劇本 [實驗]</strong>」一鍵快調。</li>
       <li><strong>🎛️ 角色人設與招募設計</strong>：男女角個性特質總表、角色純淨範本 (Blueprint) 與整包備份、仲介所 8 原型隨機招募與組合紀錄。</li>
       <li><strong>📜 經歷稽核、把柄與紀錄</strong>：親密明細快照與危險期紀錄、把柄流言庫、用藥歷史、演變年表與台詞圖鑑。</li>
-      <li><strong>🗺️ 地圖調度與系統規則</strong>：幻想鄉 7 區視覺化移動與永久睡房／同居 (<code>lodge_with</code>) 調度、危險日基準定位與債務清理。</li>
+      <li><strong>🗺️ 地圖調度與系統規則</strong>：幻想鄉 7 區視覺化移動與永久睡房／同居調度、危險日基準定位與債務清理。</li>
       <li><strong>🔮 記憶寶珠與照片庫</strong>：三層記憶寶珠編輯（含對話名批量替換）、拍攝與偷拍照片相簿。</li>
     </ul>
   `,
   "help.welcome.btn_open_guide": "📖 查看完整功能詳解與更新日誌",
-
-  "help.welcome.game_title": "🎮 關於《ふしだら幻想郷生活》",
-  "help.about.creator_line": "原作者：<strong>{creator}</strong>（支持原作者請至下方官方頁面下載試玩版或購買前作）",
-  "help.about.game_intro_html": `
-    <p style="margin:0 0 8px 0;">《ふしだら幻想郷ルームシェア》續作《ふしだら幻想郷生活》測試體驗版。</p>
-    <p style="margin:0;">以宅邸為據點在幻想鄉四處走動，與相遇的女孩一起工作、約會；感情變好後還能邀請她搬進宅邸展開同居生活。早晚用餐、夜間入浴、深夜夜襲……劈腿、寢取、甚至被其他同居男角寢取的同居日常就此展開。</p>
-  `,
-
-  "help.welcome.notice_banner_html": `
-    <div style="color:#fab387; font-weight:bold; margin-bottom:4px;">⚠️ 重要提醒：請勿將修改後的存檔問題回報給原作者</div>
-    <div>本工具為玩家自製之非官方編輯器，與原作者「大アザラシ帝国」無關。目前驗證對應遊戲測試體驗版 v0.13（存檔版本 45）。因遊戲機制尚未完全釐清且編輯器仍在開發中，部分功能可能尚不完整，譯名與欄位說明亦可能與實機略有差異，修改前請務必備份存檔。</div>
-  `,
-
   "help.link.demo": "⬇️ 下載本作試玩版 (Ci-en)",
   "help.link.prev_work": "🛒 購買前作《ルームシェア》 (DLsite)",
-  "help.link.cien": "📰 作者 Ci-en 專頁（更新資訊）",
-  "help.link.twitter": "𝕏 作者社群頁面 (@AzarashiEmpire)",
-
   "help.guide.content_html": `
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">💡 常用操作技巧與快捷鍵</h3>
@@ -1520,56 +1409,8 @@ const LANG_ZH_TW = {
       <p style="margin:0;">危險日請對照遊戲內任一未懷孕女角今日剩餘天數按下「📍 定位基準」（依檔名暫存於瀏覽器，SL 回溯時自動清除避免誤算）。記憶寶珠支援地圖現場（<code>save_*.json</code>）、已帶回（<code>progress.json</code>）與長期保存（<code>orbs/1_orb*.json</code>），皆可直接拖曳編輯。</p>
     </div>
   `,
-
-  "help.changelog.content_html": `
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.4 — 稱號心得、雙檔比對與總覽全面升級（目前版本）</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li>新增 <strong>🏅 稱號與心得（技能樹）編輯器</strong>：支援配戴稱號 (<code>pc.title</code>)、14 項已驗證稱號與 11 條心得技能線配點（餘額即時試算並允許超點）、滿 5 房／信用 A 裝修自動解鎖稱號，以及未知稱號動態偵測。</li>
-        <li>新增 <strong>🔍 雙存檔差異比對器（Tab 3）</strong>：純玩家動態摘要視角，支援分類與降噪多選（偏好記憶）、單角篩選、<code>📋 複製摘要</code> 與安全解鎖局部回寫；補齊 <code>quarrel</code>（吵架中）、<code>sells_body</code>、成為戀人途徑 (<code>how</code>) 與同性 20 分等距分界。</li>
-        <li>升級 <strong>Tab 0 戰情總覽</strong>：熱力表改為「2 選 1 底色基準 ＋ 4 疊加膠囊（含開發度）」；SVG 關係網拆為 7 獨立圖層（新增柔金最愛線、底層分層與新線型）；戰況頁新增各女角最高滿足紀錄、3 視角親密深度分析、泳道圖懷孕進程與進階多存檔折線圖。</li>
-        <li><strong>🧪 情境劇本</strong>擴充至 9 組（開局強化／全員入住／修羅場）並新增表單記憶與懷孕天數防呆；強化 <strong>Tab 5 偷拍相簿</strong>（<code>spy_cameras</code> 架設／拆回、修正 <code>village_inn</code>）、<strong>危險日防 SL 回溯快取</strong>、<code>1</code>～<code>6</code>／<code>Q</code>／<code>E</code>／<code>Esc</code> 快捷鍵與高版本存檔提醒。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.3 — 視覺化關係網與戰況趨勢</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li>新增 <strong>🕸️ SVG 視覺化關係網</strong>：支援上下雙排／環形／女角與男角專屬多邊形動態排版、多層複選圖層濾鏡、上方動態圖例與單擊聚焦模式。</li>
-        <li>新增 <strong>🏆 戰況排行與趨勢</strong>：整合懷孕血統看板、女角爭奪擂台（<code>surpass_count</code>）、男方競技場、單檔逐日泳道圖與多存檔跨日折線圖。</li>
-        <li>讀檔預設首頁改為「📋 角色動態狀態總覽」；補齊分手原因 (<code>ex_reason</code>) 三語翻譯與敏感部位／財務欠款摺疊鈕局部高亮。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">✨ v4.2 — 六大主分頁重構與情境劇本巨集</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li>正式拆分為 <strong>6 大主分頁</strong>：獨立「📊 狀態與關係總覽」唯讀門面與「👤 角色動態編輯」。</li>
-        <li>新增 <strong>🧪 情境劇本 [實驗]</strong>（即時 2 欄差異預覽與單步復原），並完成懷孕操作三層收斂與移除舊版 <code>modal_evidence.js</code>。</li>
-        <li>視覺地圖與住戶總管同步支援同居 (<code>lodge_with</code>)；女角進階彈窗擴充為三欄卡片。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🎛️ v4.1 — 招募原型、純淨範本與介面一致化</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li>新增 <strong>仲介所 8 原型權重隨機生成</strong>、三語名稱池、組合紀錄與撞名偵測。</li>
-        <li>新增 <strong>角色純淨範本系統 (Blueprint)</strong>（雙軌女角分群、動態多語示範範本、2 欄差異預覽與整包 JSON 備份）。</li>
-        <li>全站過濾已離開男角 (<code>gone: true</code>) 至獨立彈窗；統一男女角 6 列雙向關係卡與三方情報彈窗。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧱 v4.0 與 v1 ～ v3 演進回顧</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li><strong>v4.0</strong>：全面五層模組化重構（<code>data / core / logic / modals / tabs</code>）、轉型照片相簿、上線繁中／日文／英文三語架構與首頁引導。</li>
-        <li><strong>v3</strong>：互動式幻想鄉 7 區大地圖、<code>2/3/4 欄</code> 切換、住戶總管彈窗、危險日基準定位與單場親密明細編輯。</li>
-        <li><strong>v2</strong>：確立五大主分頁架構、區域房間卡片、懷孕認知證據鏈校準與親密總帳單向清理。</li>
-        <li><strong>v1</strong>：初代純前端存檔編輯器，實作男女關係矩陣、系統規則與三層記憶寶珠編輯。</li>
-      </ul>
-    </div>
-  `,
-
   "help.about.sec_game": "🎮 遊戲簡介",
-  "help.about.sec_links": "🔗 原作者「{creator}」官方網站與支持連結",
   "help.about.save_path_inline": "預設存檔路徑：",
-  "help.about.disclaimer": "⚠️ <strong>聲明</strong>：本工具為非官方之玩家自製存檔編輯器，與原作者「大アザラシ帝国」無直接關聯，僅供單機體驗研究與存檔備份使用。請勿將修改後的存檔問題回報給原作者。",
 
   // tab_0_overview.js（唯讀總覽與批次編輯）
   "ov.rel.title": "💞 男女關係熱力總覽（點擊角色名跳轉編輯）",
@@ -1591,7 +1432,6 @@ const LANG_ZH_TW = {
   "ov.rel.badge_res_tip": "已入住專屬房間",
   "ov.rel.badge_lodge": "同居",
   "ov.rel.badge_lodge_tip": "搬入【{man}】房間同居中",
-
   "ov.status.hero_title": "🎀 女主角動態狀態總覽（6 人）",
   "ov.status.man_title": "🧑 現存同居男角動態狀態總覽",
   "ov.status.th_char": "角色",
@@ -1621,7 +1461,6 @@ const LANG_ZH_TW = {
   "ov.status.alert_hoff": "✋ 收手({who} {d}d)",
   "ov.status.alert_steer": "🎯 盯上({who} {d}d)",
   "ov.status.open_map_tip": "點擊開啟所在區域地圖",
-
   "ov.samesex.title": "👭 女角親密度與同居男角敵對熱力總覽",
   "ov.samesex.btn_batch": "✏️ 批次編輯",
   "ov.samesex.hero_card": "🎀 女角同性親密度",
@@ -1757,17 +1596,17 @@ const LANG_ZH_TW = {
   "ov.graph.focus_switch_tip": "點擊切換聚焦至此對象",
 
   // 成為戀人途徑 (sides.*.how) 與分手原因字典 (sides.*.ex_reason)
-  "const.how.straight": "正常告白",
-  "const.how.stole": "橫刀奪愛",
-  "const.how.back": "破鏡重圓",
-  "const.ex_reason.cheated": "劈腿分手",
-  "const.ex_reason.dumped": "被甩",
-  "const.ex_reason.mutual": "和平分手",
-  "const.ex_reason.persuaded": "被勸分手",
-  "const.ex_reason.swayed": "變心移情",
-  "const.ex_reason.neglect": "冷落疏遠",
-  "const.ex_reason.forced": "強迫事件",
-  "const.ex_reason.hypno": "催眠影響",
+  "const.how.straight": "正常告白", // [TEMP]
+  "const.how.stole": "橫刀奪愛", // [TEMP]
+  "const.how.back": "破鏡重圓", // [TEMP]
+  "const.ex_reason.cheated": "劈腿分手", // [TEMP]
+  "const.ex_reason.dumped": "被甩了",
+  "const.ex_reason.mutual": "和平分手", // [TEMP]
+  "const.ex_reason.persuaded": "被勸分手", // [TEMP]
+  "const.ex_reason.swayed": "變心移情", // [TEMP]
+  "const.ex_reason.neglect": "冷落疏遠", // [TEMP]
+  "const.ex_reason.forced": "強迫事件", // [TEMP]
+  "const.ex_reason.hypno": "催眠影響", // [TEMP]
 
   // tab_0_graph.js 補充
   "ov.graph.mode_badge_hero": "🎀 專屬視圖：女角同性親密度（不影響主視圖圖層開關）",
@@ -1786,7 +1625,6 @@ const LANG_ZH_TW = {
   "ov.chart.kpi_best": "最高滿足紀錄",
   "ov.chart.no_record": "尚無紀錄",
   "ov.chart.empty_metric": "此指標目前尚無任何紀錄。",
-
   "ov.chart.preg_title": "🤰 懷孕、子嗣血統與危險日無套風險看板",
   "ov.chart.preg_days_prog": "懷孕 {d} / 14 天",
   "ov.chart.preg_mismatch": "⚠️ 父親誤認 / 隱瞞",
@@ -1796,12 +1634,10 @@ const LANG_ZH_TW = {
   "ov.chart.preg_bloodline": "👶 歷史子嗣生父分佈",
   "ov.chart.preg_risk_rank": "💧 危險日無套累計排行",
   "ov.chart.preg_unaware": "尚未察覺",
-
   "ov.chart.rivalry_title": "⚔️ 女角爭奪擂台（領跑者 vs. 挑戰者與 NTR 進度）",
   "ov.chart.rivalry_empty": "目前尚無明顯競爭者",
   "ov.chart.rivalry_surpass": "⚡ 超越原戀人最佳 {n} 次",
   "ov.chart.rivalry_max_sat": "最佳",
-
   "ov.chart.arena_title": "💪 男方競技場（主角 vs. 同居男角實力與戰果對決）",
   "ov.chart.arena_sort_sex": "依親密數",
   "ov.chart.arena_sort_org": "依致高潮",
@@ -1818,7 +1654,6 @@ const LANG_ZH_TW = {
   "ov.chart.arena_power_man": "魅{c} 技{s} 體{v} 隱{st}",
   "ov.chart.arena_counts_fmt": "{sex} / {cr} / {org} / {d}",
   "ov.chart.arena_ntr_fmt": "{ch} 次 / {fn} 次",
-
   "ov.chart.hero_bar_title": "🎀 女角戰績分佈（依對象堆疊）",
   "ov.chart.parts_title": "💗 部位開發度 Lv（★ 代表敏感）",
   "ov.chart.m_sex": "親密",
@@ -1827,11 +1662,10 @@ const LANG_ZH_TW = {
   "ov.chart.m_faints": "昏厥",
   "ov.chart.m_dates": "約會",
   "ov.chart.tip_share": "數值：{val} / 總計 {total}（佔 {pct}%）",
-  "ov.chart.part_m": "口部",
+  "ov.chart.part_m": "嘴",
   "ov.chart.part_b": "胸部",
   "ov.chart.part_p": "私處",
   "ov.chart.include_gone": "含已離開",
-
   "ov.chart.swim_title": "📅 逐日競爭里程碑泳道圖（單檔事件時間軸）",
   "ov.chart.swim_f_first": "💋 初吻/初體驗",
   "ov.chart.swim_f_rel": "💍 戀人/告白被拒",
@@ -1877,7 +1711,6 @@ const LANG_ZH_TW = {
   "ov.chart.swim_ev_preg_ended": "懷孕中斷",
   "ov.chart.swim_preg_ended_n": "累計中斷次數：{n}",
   "ov.chart.swim_multi_title": "{name} · Day {day}（共 {n} 項事件）",
-
   "ov.chart.trend_title": "📈 多存檔跨日演變折線圖（純唯讀比對）",
   "ov.chart.trend_btn_load": "📂 載入多份存檔比對",
   "ov.chart.trend_btn_clear": "🗑️ 清空歷史檔",
@@ -1890,7 +1723,6 @@ const LANG_ZH_TW = {
   "ov.chart.trend_m_all_parts": "📊 全女角部位開發總和",
   "ov.chart.trend_m_men_hos": "⚔️ 男角平均敵對",
   "ov.chart.trend_parse_err": "以下檔案不是有效的存檔 JSON，已略過：{files}",
-
   "ov.chart.trend_gran_all": "全部點",
   "ov.chart.trend_gran_slot": "同時段去重",
   "ov.chart.trend_gran_day": "每日最終",
@@ -1980,7 +1812,7 @@ const LANG_ZH_TW = {
   "macro.res.use_pc_room": "第 6 人入住主角房間 (room_pc)",
   "macro.res.use_pc_room_tip": "宅邸僅有 5 間空房；勾選後第 6 位女角住進主角房，未勾選則與第 1 間共享房間",
   "macro.res.move_now": "同步將女角立即移動至配房",
-  "macro.res.clear_lodge": "同步解除與男角的外宿同居 (lodge_with)",
+  "macro.res.clear_lodge": "同步解除與男角的外宿同居",
   "macro.eff.res_assign": "為 {n} 位女主角寫入宅邸永久配房與入住天數紀錄",
   "macro.drama.victim": "發現者 / 苦主對象",
   "macro.drama.intruder": "偷情介入對象",
@@ -2029,12 +1861,12 @@ const LANG_ZH_TW = {
   "modal.titles.tag_default": "預設開放",
   "modal.titles.lv_zero": "0",
   "modal.titles.cond_prefix": "條件：",
-  "modal.titles.cat.life": "💼 生活 (暮らし)",
-  "modal.titles.cat.social": "💬 人際交往 (人づきあい)",
-  "modal.titles.cat.stealth": "👁️ 潛行暗中 (こっそり)",
-  "modal.titles.cat.hypno": "🌀 催眠（參考）",
-  "modal.titles.cat.estate": "🏠 屋敷裝修稱號（純加點・無技能線）",
-  "modal.titles.cat.unknown": "🔍 存檔偵測到的其他稱號／技能 ({n})",
+  "modal.titles.cat.life": "💼 生活 (暮らし)", // [TEMP]
+  "modal.titles.cat.social": "💬 人際交往 (人づきあい)", // [TEMP]
+  "modal.titles.cat.stealth": "👁️ 潛行暗中 (こっそり)", // [TEMP]
+  "modal.titles.cat.hypno": "🌀 催眠（參考）", // [TEMP]
+  "modal.titles.cat.estate": "🏠 屋敷裝修稱號（純加點・無技能線）", // [TEMP]
+  "modal.titles.cat.unknown": "🔍 存檔偵測到的其他稱號／技能 ({n})", // [TEMP]
   "modal.titles.estate_bonus_tag": "+1 心得點",
   "modal.titles.estate_owned": "已擁有裝修",
   "modal.titles.estate_not_owned": "未擁有裝修",
@@ -2044,70 +1876,125 @@ const LANG_ZH_TW = {
   "modal.titles.unknown_hint": "以下為存檔中偵測到、尚未建檔的稱號或技能 ID，可直接調整解鎖狀態與等級。",
   "modal.titles.unknown_lv": "等級：",
   "modal.titles.unknown_del": "移除",
+  "modal.titles.jp_orig_note": "💡 遊戲體驗版 v0.13 尚未完整翻譯稱號與心得名稱，此處刻意保留日文原文方便與實機畫面對照；滑鼠懸停於各稱號／技能上即可檢視中文暫譯。",
 
   // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
-  "modal.titles.item.hard_worker.trans": "勤奮工作者",
-  "modal.titles.item.hard_worker.eff": "工作收入倍率",
-  "modal.titles.item.hard_worker.cond": "工作 10 次",
-  "modal.titles.item.village_face.trans": "人里的名士",
-  "modal.titles.item.village_face.eff": "信用上升幅度",
-  "modal.titles.item.village_face.cond": "信用達到 A",
-  "modal.titles.item.workshop_regular.trans": "商店常客",
-  "modal.titles.item.workshop_regular.eff": "荷取商店售價折扣",
-  "modal.titles.item.workshop_regular.cond": "荷取商店購買 10 次（含改裝）",
-  "modal.titles.item.landlord.trans": "房東",
-  "modal.titles.item.landlord.eff": "好感度上升幅度",
-  "modal.titles.item.landlord.cond": "開局預設開放",
-  "modal.titles.item.good_landlord.trans": "可靠房東",
-  "modal.titles.item.good_landlord.eff": "邀請入住成功率",
-  "modal.titles.item.good_landlord.cond": "宅邸 5 間單人房全住滿",
-  "modal.titles.item.traveler.trans": "幻想鄉旅人",
-  "modal.titles.item.traveler.eff": "宅邸外對話好感度",
-  "modal.titles.item.traveler.cond": "造訪全部 7 個區域",
-  "modal.titles.item.sweets_regular.trans": "甜品店常客",
-  "modal.titles.item.sweets_regular.eff": "約會好感度上升",
-  "modal.titles.item.sweets_regular.cond": "約會去過 5 個地方（不限對象）",
-  "modal.titles.item.doting.trans": "溺愛孩子的父親",
-  "modal.titles.item.doting.eff": "與有孩子女角對話好感",
-  "modal.titles.item.doting.cond": "主角的孩子出生",
-  "modal.titles.item.sneak.trans": "躡手躡腳達人",
-  "modal.titles.item.sneak.eff": "偷看／偷竊被發現率",
-  "modal.titles.item.sneak.cond": "首次偷竊、隱匿 A",
-  "modal.titles.item.photographer.trans": "攝影師",
-  "modal.titles.item.photographer.eff": "拍照被察覺率",
-  "modal.titles.item.photographer.cond": "相簿存滿 10 張照片",
-  "modal.titles.item.ladies_man.trans": "花花公子",
-  "modal.titles.item.ladies_man.eff": "其他戀人聽聞出軌起疑率",
-  "modal.titles.item.ladies_man.cond": "同時與 3 人成為戀人",
-  "modal.titles.item.nouveau_landlord.trans": "暴發戶房東",
-  "modal.titles.item.famous_house.trans": "遠近馳名的屋主",
-  "modal.titles.item.elegant_landlord.trans": "風雅房東",
+  "modal.titles.item.hard_worker.trans": "勤奮工作者", // [TEMP]
+  "modal.titles.item.hard_worker.eff": "工作收入倍率", // [TEMP]
+  "modal.titles.item.hard_worker.cond": "工作 10 次", // [TEMP]
+  "modal.titles.item.village_face.trans": "人里的名士", // [TEMP]
+  "modal.titles.item.village_face.eff": "信用上升幅度", // [TEMP]
+  "modal.titles.item.village_face.cond": "信用達到 A", // [TEMP]
+  "modal.titles.item.workshop_regular.trans": "商店常客", // [TEMP]
+  "modal.titles.item.workshop_regular.eff": "荷取商店售價折扣", // [TEMP]
+  "modal.titles.item.workshop_regular.cond": "荷取商店購買 10 次（含改裝）", // [TEMP]
+  "modal.titles.item.landlord.trans": "房東", // [TEMP]
+  "modal.titles.item.landlord.eff": "好感度上升幅度", // [TEMP]
+  "modal.titles.item.landlord.cond": "開局預設開放", // [TEMP]
+  "modal.titles.item.good_landlord.trans": "可靠房東", // [TEMP]
+  "modal.titles.item.good_landlord.eff": "邀請入住成功率", // [TEMP]
+  "modal.titles.item.good_landlord.cond": "宅邸 5 間單人房全住滿", // [TEMP]
+  "modal.titles.item.traveler.trans": "幻想鄉旅人", // [TEMP]
+  "modal.titles.item.traveler.eff": "宅邸外對話好感度", // [TEMP]
+  "modal.titles.item.traveler.cond": "造訪全部 7 個區域", // [TEMP]
+  "modal.titles.item.sweets_regular.trans": "甜品店常客", // [TEMP]
+  "modal.titles.item.sweets_regular.eff": "約會好感度上升", // [TEMP]
+  "modal.titles.item.sweets_regular.cond": "約會去過 5 個地方（不限對象）", // [TEMP]
+  "modal.titles.item.doting.trans": "溺愛孩子的父親", // [TEMP]
+  "modal.titles.item.doting.eff": "與有孩子女角對話好感", // [TEMP]
+  "modal.titles.item.doting.cond": "主角的孩子出生", // [TEMP]
+  "modal.titles.item.sneak.trans": "躡手躡腳達人", // [TEMP]
+  "modal.titles.item.sneak.eff": "偷看／偷竊被發現率", // [TEMP]
+  "modal.titles.item.sneak.cond": "首次偷竊、隱匿 A", // [TEMP]
+  "modal.titles.item.photographer.trans": "攝影師", // [TEMP]
+  "modal.titles.item.photographer.eff": "拍照被察覺率", // [TEMP]
+  "modal.titles.item.photographer.cond": "相簿存滿 10 張照片", // [TEMP]
+  "modal.titles.item.ladies_man.trans": "花花公子", // [TEMP]
+  "modal.titles.item.ladies_man.eff": "其他戀人聽聞出軌起疑率", // [TEMP]
+  "modal.titles.item.ladies_man.cond": "同時與 3 人成為戀人", // [TEMP]
+  "modal.titles.item.nouveau_landlord.trans": "暴發戶房東", // [TEMP]
+  "modal.titles.item.famous_house.trans": "遠近馳名的屋主", // [TEMP]
+  "modal.titles.item.elegant_landlord.trans": "風雅房東", // [TEMP]
 
   // 各階心得暫譯（懸停顯示）
-  "modal.titles.lv.hard_worker.1": "勤勉",
-  "modal.titles.lv.hard_worker.2": "工作者",
-  "modal.titles.lv.hard_worker.3": "超級勞動者",
+  "modal.titles.lv.hard_worker.1": "勤勉", // [TEMP]
+  "modal.titles.lv.hard_worker.2": "工作者", // [TEMP]
+  "modal.titles.lv.hard_worker.3": "超級勞動者", // [TEMP]
   "modal.titles.lv.village_face.1": "熟面孔",
-  "modal.titles.lv.village_face.2": "人里名士",
-  "modal.titles.lv.workshop_regular.1": "常客",
-  "modal.titles.lv.workshop_regular.2": "殺價高手",
-  "modal.titles.lv.landlord.1": "待人親切",
-  "modal.titles.lv.landlord.2": "討人喜歡",
-  "modal.titles.lv.landlord.3": "迷人魅力",
-  "modal.titles.lv.good_landlord.1": "能言善道",
-  "modal.titles.lv.good_landlord.2": "可靠屋主",
-  "modal.titles.lv.traveler.1": "習慣遠行",
-  "modal.titles.lv.traveler.2": "雲遊四海",
-  "modal.titles.lv.sweets_regular.1": "結伴同行",
-  "modal.titles.lv.sweets_regular.2": "名勝通",
-  "modal.titles.lv.sweets_regular.3": "約會達人",
-  "modal.titles.lv.doting.1": "喜歡孩子",
-  "modal.titles.lv.doting.2": "溺愛孩子",
-  "modal.titles.lv.sneak.1": "躡手躡腳",
-  "modal.titles.lv.sneak.2": "輕步潛行",
-  "modal.titles.lv.sneak.3": "無聲步伐",
-  "modal.titles.lv.photographer.1": "偷拍技巧",
-  "modal.titles.lv.photographer.2": "快速抓拍",
-  "modal.titles.lv.ladies_man.1": "巧言辯解",
-  "modal.titles.lv.ladies_man.2": "花花公子",
+  "modal.titles.lv.village_face.2": "人里名士", // [TEMP]
+  "modal.titles.lv.workshop_regular.1": "常客", // [TEMP]
+  "modal.titles.lv.workshop_regular.2": "殺價高手", // [TEMP]
+  "modal.titles.lv.landlord.1": "待人親切", // [TEMP]
+  "modal.titles.lv.landlord.2": "討人喜歡", // [TEMP]
+  "modal.titles.lv.landlord.3": "迷人魅力", // [TEMP]
+  "modal.titles.lv.good_landlord.1": "能言善道", // [TEMP]
+  "modal.titles.lv.good_landlord.2": "可靠屋主", // [TEMP]
+  "modal.titles.lv.traveler.1": "習慣遠行", // [TEMP]
+  "modal.titles.lv.traveler.2": "雲遊四海", // [TEMP]
+  "modal.titles.lv.sweets_regular.1": "結伴同行", // [TEMP]
+  "modal.titles.lv.sweets_regular.2": "名勝通", // [TEMP]
+  "modal.titles.lv.sweets_regular.3": "約會達人", // [TEMP]
+  "modal.titles.lv.doting.1": "喜歡孩子", // [TEMP]
+  "modal.titles.lv.doting.2": "溺愛孩子", // [TEMP]
+  "modal.titles.lv.sneak.1": "躡手躡腳", // [TEMP]
+  "modal.titles.lv.sneak.2": "輕步潛行", // [TEMP]
+  "modal.titles.lv.sneak.3": "無聲步伐", // [TEMP]
+  "modal.titles.lv.photographer.1": "偷拍技巧", // [TEMP]
+  "modal.titles.lv.photographer.2": "快速抓拍", // [TEMP]
+  "modal.titles.lv.ladies_man.1": "巧言辯解", // [TEMP]
+  "modal.titles.lv.ladies_man.2": "花花公子", // [TEMP]
+
+  // modal_help.js（更新日誌模組化）
+  "help.changelog.current_badge": "目前版本",
+  "help.changelog.older_toggle": "📜 展開更早版本紀錄（共 {n} 項）",
+  "help.changelog.v4_5.title": "🌐 v4.5 — 五語系支援、稱號原文對照與日誌模組化",
+  "help.changelog.v4_5_html": `<li>新增 <strong>簡體中文與韓文介面</strong>：全站升級為五語系（繁體中文／简体中文／日本語／English／한국어），首次開啟自動偵測瀏覽器語系（區分簡繁與韓文），招募候選人名稱池同步支援五語。</li>
+<li>優化 <strong>🏅 稱號與心得彈窗</strong>：於非日文介面補上原文對照提示，說明因體驗版 v0.13 尚未完整翻譯稱號與心得，刻意保留日文原名方便與實機畫面對照（滑鼠懸停即可檢視譯文）。</li>
+<li>將 <strong>更新日誌模組化拆分</strong>：各版本改為獨立詞條並自動標記目前版本，早期版本自動折疊收納，方便日後持續維護。</li>`,
+  "help.changelog.v4_4.title": "🚀 v4.4 — 稱號心得、雙檔比對與總覽全面升級",
+  "help.changelog.v4_4_html": `<li>新增 <strong>🏅 稱號與心得（技能樹）編輯器</strong>：支援配戴稱號 (<code>pc.title</code>)、14 項已驗證稱號與 11 條心得技能線配點（餘額即時試算並允許超點）、滿 5 房／信用 A 裝修自動解鎖稱號，以及未知稱號動態偵測。</li>
+<li>新增 <strong>🔍 雙存檔差異比對器（Tab 3）</strong>：純玩家動態摘要視角，支援分類與降噪多選（偏好記憶）、單角篩選、<code>📋 複製摘要</code> 與安全解鎖局部回寫；補齊 <code>quarrel</code>（吵架中）、<code>sells_body</code>、成為戀人途徑 (<code>how</code>) 與同性 20 分等距分界。</li>
+<li>升級 <strong>Tab 0 戰情總覽</strong>：熱力表改為「2 選 1 底色基準 ＋ 4 疊加膠囊（含開發度）」；SVG 關係網拆為 7 獨立圖層（新增柔金最愛線、底層分層與新線型）；戰況頁新增各女角最高滿足紀錄、3 視角親密深度分析、泳道圖懷孕進程與進階多存檔折線圖。</li>
+<li><strong>🧪 情境劇本</strong>擴充至 9 組（開局強化／全員入住／修羅場）並新增表單記憶與懷孕天數防呆；強化 <strong>Tab 5 偷拍相簿</strong>（<code>spy_cameras</code> 架設／拆回、修正 <code>village_inn</code>）、<strong>危險日防 SL 回溯快取</strong>、<code>1</code>～<code>6</code>／<code>Q</code>／<code>E</code>／<code>Esc</code> 快捷鍵與高版本存檔提醒。</li>`,
+  "help.changelog.v4_3.title": "🚀 v4.3 — 視覺化關係網與戰況趨勢",
+  "help.changelog.v4_3_html": `<li>新增 <strong>🕸️ SVG 視覺化關係網</strong>：支援上下雙排／環形／女角與男角專屬多邊形動態排版、多層複選圖層濾鏡、上方動態圖例與單擊聚焦模式。</li>
+<li>新增 <strong>🏆 戰況排行與趨勢</strong>：整合懷孕血統看板、女角爭奪擂台（<code>surpass_count</code>）、男方競技場、單檔逐日泳道圖與多存檔跨日折線圖。</li>
+<li>讀檔預設首頁改為「📋 角色動態狀態總覽」；補齊分手原因 (<code>ex_reason</code>) 三語翻譯與敏感部位／財務欠款摺疊鈕局部高亮。</li>`,
+  "help.changelog.v4_2.title": "✨ v4.2 — 六大主分頁重構與情境劇本巨集",
+  "help.changelog.v4_2_html": `<li>正式拆分為 <strong>6 大主分頁</strong>：獨立「📊 狀態與關係總覽」唯讀門面與「👤 角色動態編輯」。</li>
+<li>新增 <strong>🧪 情境劇本 [實驗]</strong>（即時 2 欄差異預覽與單步復原），並完成懷孕操作三層收斂與移除舊版 <code>modal_evidence.js</code>。</li>
+<li>視覺地圖與住戶總管同步支援同居 (<code>lodge_with</code>)；女角進階彈窗擴充為三欄卡片。</li>`,
+  "help.changelog.v4_1.title": "🎛️ v4.1 — 招募原型、純淨範本與介面一致化",
+  "help.changelog.v4_1_html": `<li>新增 <strong>仲介所 8 原型權重隨機生成</strong>、三語名稱池、組合紀錄與撞名偵測。</li>
+<li>新增 <strong>角色純淨範本系統 (Blueprint)</strong>（雙軌女角分群、動態多語示範範本、2 欄差異預覽與整包 JSON 備份）。</li>
+<li>全站過濾已離開男角 (<code>gone: true</code>) 至獨立彈窗；統一男女角 6 列雙向關係卡與三方情報彈窗。</li>`,
+  "help.changelog.v4_0.title": "🧱 v4.0 與 v1 ～ v3 演進回顧",
+  "help.changelog.v4_0_html": `<li><strong>v4.0</strong>：全面五層模組化重構（<code>data / core / logic / modals / tabs</code>）、轉型照片相簿、上線繁中／日文／英文三語架構與首頁引導。</li>
+<li><strong>v3</strong>：互動式幻想鄉 7 區大地圖、<code>2/3/4 欄</code> 切換、住戶總管彈窗、危險日基準定位與單場親密明細編輯。</li>
+<li><strong>v2</strong>：確立五大主分頁架構、區域房間卡片、懷孕認知證據鏈校準與親密總帳單向清理。</li>
+<li><strong>v1</strong>：初代純前端存檔編輯器，實作男女關係矩陣、系統規則與三層記憶寶珠編輯。</li>`,
+
+  // modal_help.js（首頁非官方聲明與關於分頁）
+  "help.tab.about": "🔗 遊戲原作者・相關連結",
+  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的續篇作品《ふしだら幻想郷生活》（測試體驗版）。</p>
+<p style="margin:0;">以宅邸為據點在幻想鄉四處走動，與相遇的女孩一起工作、約會；感情變好後能邀請進宅邸展開同居生活，體驗充滿日常互動與各種展開的幻想鄉生活模擬遊戲。</p>`,
+  "help.about.sec_links": "🔗 遊戲原作者「{creator}」官方頁面與支持連結",
+  "help.about.disclaimer": "⚠️ 免責與權利聲明：本工具係由與遊戲原作者「大アザラシ帝国」無關之第三方個人製作的非官方存檔編輯器，僅供個人驗證與備份使用。本工具僅根據正常遊玩產生之存檔（JSON）觀察製作，未對遊戲本體進行解析或反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。請勿將本工具或修改存檔相關問題回報給遊戲原作者。若遊戲原作者提出停止公開或刪除要求，將立即配合處理。",
+
+  // modal_help.js ＋ index.html（首頁細節與遊戲原作者稱呼統一）
+  "app.brand_sub": "非官方第三方存檔工具 · 對應測試版 v0.13 · 工具與修改存檔問題請勿回報遊戲原作者",
+  "help.btn_copy_path": "📋 複製快捷路徑 (%APPDATA%)",
+  "help.welcome.path_label": "遊戲預設存檔快捷路徑（點擊下方按鈕複製後，貼至檔案總管網址列按 Enter 即可自動開啟）：",
+  "help.welcome.path_display": "實際展開位置參考：C:\\Users\\<使用者名稱>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
+  "help.welcome.game_title": "🎮 遊戲本體介紹：《ふしだら幻想郷生活》",
+  "help.about.creator_line": "遊戲原作者：{creator}（支持遊戲原作者請至下方官方頁面下載試玩版或購買前作）",
+  "help.welcome.notice_banner_html": `<div style="font-weight:bold; color:#fab387; margin-bottom:4px;">⚠️ 非官方工具聲明（請務必閱讀）</div>
+<ul style="margin:0; padding-left:18px;">
+  <li>本工具為第三方個人製作之<strong>非官方存檔編輯器</strong>，與遊戲原作者「<strong>大アザラシ帝国</strong>」無任何關聯。本工具或修改存檔所引發的問題與疑問，請勿回報給遊戲原作者。</li>
+  <li>本工具僅基於正常遊玩產生之存檔（JSON）結構觀察製作，<strong>未對遊戲本體進行反編譯／拆包</strong>，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。</li>
+  <li>驗證對應測試體驗版 <strong>v0.13</strong>（存檔版 <code>45</code>）；因仍在開發與驗證中，部分功能或譯名可能與實機略有差異，修改前請務必備份原始存檔。</li>
+</ul>`,
+  "help.link.cien": "📰 遊戲原作者 Ci-en 專頁（更新資訊）",
+  "help.link.twitter": "𝕏 遊戲原作者 X 頁面 (@AzarashiEmpire)",
+  "help.link.dlsite_region_note": "※ 部分地區可能因 DLsite 地區限制而自動跳轉至首頁（前作作品編號：RJ01730150）。"
 };

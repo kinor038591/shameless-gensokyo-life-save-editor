@@ -11,6 +11,10 @@ const HELP_CONFIG = {
   }
 };
 
+// 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
+const CHANGELOG_VERSIONS = ['v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VISIBLE_COUNT = 3;
+
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
 
 function copySavePathToClipboard(btnEl) {
@@ -33,7 +37,7 @@ function copySavePathToClipboard(btnEl) {
   }
 }
 
-function buildLinkButton(label, url, theme = "secondary") {
+function buildLinkButton(label, url, theme = "secondary", opts = {}) {
   const palettes = {
     green:     { bg: "#a6e3a122", border: "#a6e3a1", color: "#a6e3a1" },
     purple:    { bg: "#cba6f722", border: "#cba6f7", color: "#cba6f7" },
@@ -46,9 +50,15 @@ function buildLinkButton(label, url, theme = "secondary") {
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
+  if (opts.title) a.title = opts.title;
+
+  const widthCss = opts.fullWidth
+    ? 'width: 100%; box-sizing: border-box; justify-content: flex-start; padding: 6px 12px;'
+    : 'padding: 5px 10px;';
+
   a.style.cssText = `
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 5px 10px; border-radius: 6px; font-size: 0.82em; font-weight: bold;
+    display: inline-flex; align-items: center; gap: 6px;
+    ${widthCss} border-radius: 6px; font-size: 0.82em; font-weight: bold;
     text-decoration: none; cursor: pointer; transition: filter 0.15s;
     background: ${p.bg}; border: 1px solid ${p.border}; color: ${p.color};
   `;
@@ -59,19 +69,25 @@ function buildLinkButton(label, url, theme = "secondary") {
 }
 
 // ==========================================
-// 1) 未載入存檔時：首頁引導畫面（視覺置中偏上）
+// 1) 未載入存檔時：首頁引導畫面（非官方聲明置頂 ＋ 三欄導覽卡）
 // ==========================================
 function renderWelcomeScreen(area) {
   area.innerHTML = '';
 
   const outer = document.createElement('div');
-  outer.style.cssText = 'min-height:calc(100vh - 130px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px 0 8vh 0; box-sizing:border-box;';
+  outer.style.cssText = 'min-height:calc(100vh - 130px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px 0 6vh 0; box-sizing:border-box;';
+
+  // 頂部非官方工具與權利聲明條（置於三欄導覽卡上方，直接開啟網址即可一眼確認）
+  const noticeBar = document.createElement('div');
+  noticeBar.style.cssText = 'width:100%; max-width:1280px; box-sizing:border-box; background:#fab38714; border:1px solid #fab38788; border-left:4px solid #fab387; border-radius:8px; padding:11px 16px; font-size:0.84em; line-height:1.65; color:#cdd6f4;';
+  noticeBar.innerHTML = L('help.welcome.notice_banner_html');
+  outer.appendChild(noticeBar);
 
   const wrap = document.createElement('div');
   wrap.className = 'grid';
   wrap.style.cssText = 'width:100%; max-width:1280px;';
 
-  // 卡片 1：快速開始與存檔路徑
+  // 卡片 1：快速開始與存檔路徑（將複製按鈕緊貼 %APPDATA% 快捷路徑，展開路徑退為下方參考）
   const startCard = document.createElement('div');
   startCard.className = 'card';
   startCard.innerHTML = `
@@ -80,9 +96,12 @@ function renderWelcomeScreen(area) {
       ${L('help.welcome.start_desc')}
     </div>
     <div class="welcome-path-box" style="background:#11111b; border:1px solid #45475a; border-radius:6px; padding:10px; margin-bottom:10px;">
-      <div style="font-size:0.78em; color:#a6adc8; margin-bottom:4px;">${L('help.welcome.path_label')}</div>
-      <code style="display:block; word-break:break-all; color:#f9e2af; font-size:0.84em; margin-bottom:6px;">${HELP_CONFIG.savePathCopy}</code>
-      <div class="welcome-path-full" style="font-size:0.75em; color:#a6adc8; margin-bottom:8px; word-break:break-all;"></div>
+      <div style="font-size:0.78em; color:#a6adc8; margin-bottom:6px; line-height:1.5;">${L('help.welcome.path_label')}</div>
+      <code style="display:block; word-break:break-all; color:#f9e2af; font-size:0.84em; background:#181825; border:1px solid #313244; border-radius:4px; padding:6px 8px; margin-bottom:8px;">${HELP_CONFIG.savePathCopy}</code>
+      <div class="welcome-path-copy-slot" style="margin-bottom:9px;"></div>
+      <div style="border-top:1px dashed #313244; padding-top:7px; font-size:0.74em; color:#7f849c; line-height:1.5; word-break:break-all;">
+        <span class="welcome-path-full"></span>
+      </div>
     </div>
     <div class="hint" style="margin-bottom:0;">${L('help.welcome.safety_hint')}</div>
   `;
@@ -93,7 +112,7 @@ function renderWelcomeScreen(area) {
   copyBtn.className = 'small-btn info-btn';
   copyBtn.textContent = L('help.btn_copy_path');
   copyBtn.onclick = () => copySavePathToClipboard(copyBtn);
-  startCard.querySelector('.welcome-path-box').appendChild(copyBtn);
+  startCard.querySelector('.welcome-path-copy-slot').appendChild(copyBtn);
   wrap.appendChild(startCard);
 
   // 卡片 2：核心功能導覽
@@ -113,7 +132,7 @@ function renderWelcomeScreen(area) {
   featCard.appendChild(openDetailBtn);
   wrap.appendChild(featCard);
 
-  // 卡片 3：遊戲簡介與支持原作者
+  // 卡片 3：遊戲本體介紹與支持遊戲原作者（滿版整齊按鈕 ＋ DLsite 地區限制提示）
   const gameCard = document.createElement('div');
   gameCard.className = 'card';
   gameCard.innerHTML = `
@@ -125,25 +144,115 @@ function renderWelcomeScreen(area) {
       ${L('help.about.creator_line', { creator: HELP_CONFIG.creatorName })}
     </div>
   `;
+
+  const dlsiteNoteText = L('help.link.dlsite_region_note');
+  const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
+
   const linkBar = document.createElement('div');
-  linkBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
-  linkBar.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'green'));
-  linkBar.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple'));
-  linkBar.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'info'));
-  linkBar.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'secondary'));
+  linkBar.style.cssText = 'display:flex; flex-direction:column; gap:7px;';
+  linkBar.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'green', { fullWidth: true }));
+  linkBar.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple', { fullWidth: true, title: hasDlsiteNote ? dlsiteNoteText : '' }));
+  linkBar.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'info', { fullWidth: true }));
+  linkBar.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'secondary', { fullWidth: true }));
   gameCard.appendChild(linkBar);
+
+  if (hasDlsiteNote) {
+    const dlsiteNote = document.createElement('div');
+    dlsiteNote.style.cssText = 'font-size:0.75em; color:#7f849c; margin-top:9px; line-height:1.5;';
+    dlsiteNote.textContent = dlsiteNoteText;
+    gameCard.appendChild(dlsiteNote);
+  }
   wrap.appendChild(gameCard);
 
   outer.appendChild(wrap);
-  const noticeBar = document.createElement('div');
-  noticeBar.style.cssText = 'width:100%; max-width:1280px; box-sizing:border-box; background:#fab38714; border:1px solid #fab38788; border-left:4px solid #fab387; border-radius:8px; padding:12px 16px; font-size:0.84em; line-height:1.7; color:#cdd6f4;';
-  noticeBar.innerHTML = L('help.welcome.notice_banner_html');
-  outer.appendChild(noticeBar);
   area.appendChild(outer);
 }
 
 // ==========================================
-// 2) 詳細說明與關於彈窗 (三合一分頁)
+// 2) 更新日誌模組化渲染（自動標記目前版本 ＋ 折疊早期紀錄）
+// ==========================================
+function buildChangelogCard(ver, isCurrent) {
+  const titleKey = `help.changelog.${ver}.title`;
+  const htmlKey = `help.changelog.${ver}_html`;
+  const titleText = L(titleKey);
+  const listHtml = L(htmlKey);
+  if (titleText === titleKey && listHtml === htmlKey) return null;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.background = '#11111b';
+
+  const h3 = document.createElement('h3');
+  h3.style.cssText = 'margin-bottom:6px; display:flex; align-items:center; flex-wrap:wrap; gap:8px;';
+
+  const titleSpan = document.createElement('span');
+  titleSpan.textContent = titleText;
+  h3.appendChild(titleSpan);
+
+  if (isCurrent) {
+    const badgeKey = 'help.changelog.current_badge';
+    const badgeText = L(badgeKey);
+    if (badgeText && badgeText !== badgeKey) {
+      const badge = document.createElement('span');
+      badge.className = 'mini-tag info';
+      badge.style.cssText = 'font-size:0.74em; font-weight:bold;';
+      badge.textContent = badgeText;
+      h3.appendChild(badge);
+    }
+  }
+  card.appendChild(h3);
+
+  const ul = document.createElement('ul');
+  ul.style.cssText = 'margin:0; padding-left:18px;';
+  ul.innerHTML = listHtml;
+  card.appendChild(ul);
+  return card;
+}
+
+function renderChangelogBox(container) {
+  const box = document.createElement('div');
+  box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:#cdd6f4;';
+
+  const cards = CHANGELOG_VERSIONS
+    .map((ver, idx) => buildChangelogCard(ver, idx === 0))
+    .filter(Boolean);
+
+  // 相容舊版字典：若尚未匯入拆分後的版本鍵，平滑退回舊版整段 HTML
+  if (cards.length === 0) {
+    box.innerHTML = L('help.changelog.content_html');
+    container.appendChild(box);
+    return;
+  }
+
+  const recentCards = cards.slice(0, CHANGELOG_VISIBLE_COUNT);
+  const olderCards = cards.slice(CHANGELOG_VISIBLE_COUNT);
+
+  recentCards.forEach(c => box.appendChild(c));
+
+  if (olderCards.length > 0) {
+    const det = document.createElement('details');
+    det.style.cssText = 'background:#11111b; border:1px dashed #45475a; border-radius:8px; padding:10px 14px;';
+
+    const sum = document.createElement('summary');
+    sum.style.cssText = 'cursor:pointer; font-weight:bold; color:#a6adc8; user-select:none;';
+    sum.textContent = L('help.changelog.older_toggle', { n: olderCards.length });
+    det.appendChild(sum);
+
+    const oldWrap = document.createElement('div');
+    oldWrap.style.cssText = 'display:flex; flex-direction:column; gap:12px; margin-top:12px;';
+    olderCards.forEach(c => {
+      c.style.background = '#181825';
+      oldWrap.appendChild(c);
+    });
+    det.appendChild(oldWrap);
+    box.appendChild(det);
+  }
+
+  container.appendChild(box);
+}
+
+// ==========================================
+// 3) 詳細說明與關於彈窗 (三合一分頁)
 // ==========================================
 function openHelpModal(defaultTab = "guide") {
   currentHelpTab = defaultTab;
@@ -179,11 +288,11 @@ function renderHelpModalContent(body) {
     box.innerHTML = L('help.guide.content_html');
     body.appendChild(box);
   } else if (currentHelpTab === 'changelog') {
-    const box = document.createElement('div');
-    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:#cdd6f4;';
-    box.innerHTML = L('help.changelog.content_html');
-    body.appendChild(box);
+    renderChangelogBox(body);
   } else if (currentHelpTab === 'about') {
+    const dlsiteNoteText = L('help.link.dlsite_region_note');
+    const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
+
     const box = document.createElement('div');
     box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:#cdd6f4;';
     box.innerHTML = `
@@ -193,7 +302,8 @@ function renderHelpModalContent(body) {
       </div>
       <div class="card" style="background:#11111b;">
         <h3 style="margin-bottom:8px;">${L('help.about.sec_links', { creator: HELP_CONFIG.creatorName })}</h3>
-        <div id="helpAboutLinks" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+        <div id="helpAboutLinks" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
+        <div id="helpAboutDlsiteNote" style="display:none; font-size:0.78em; color:#7f849c; margin-bottom:8px; line-height:1.5;"></div>
         <div style="font-size:0.84em; color:#a6adc8;">
           ${L('help.about.save_path_inline')} <code>${HELP_CONFIG.savePathCopy}</code>
         </div>
@@ -202,9 +312,14 @@ function renderHelpModalContent(body) {
     `;
     const lWrap = box.querySelector('#helpAboutLinks');
     lWrap.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'green'));
-    lWrap.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple'));
+    lWrap.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple', { title: hasDlsiteNote ? dlsiteNoteText : '' }));
     lWrap.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'info'));
     lWrap.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'secondary'));
+    if (hasDlsiteNote) {
+      const noteEl = box.querySelector('#helpAboutDlsiteNote');
+      noteEl.textContent = dlsiteNoteText;
+      noteEl.style.display = 'block';
+    }
     body.appendChild(box);
   }
 }

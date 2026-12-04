@@ -271,6 +271,18 @@ function renderPcTitlesModal(body) {
   actRow.append(unlockAllBtn, maxAllBtn, resetLvBtn, revertBtn);
   topCard.appendChild(actRow);
 
+  // 非日文介面顯示「為何保留日文原文」對照提示（v0.13 體驗版尚未完整翻譯稱號與心得）
+  if ((window.CURRENT_LANG_CODE || 'zh_tw') !== 'ja') {
+    const jpNoteText = L('modal.titles.jp_orig_note');
+    if (jpNoteText && jpNoteText !== 'modal.titles.jp_orig_note') {
+      const jpNote = document.createElement('div');
+      jpNote.className = 'hint';
+      jpNote.style.cssText = 'margin:10px 0 0 0;';
+      jpNote.textContent = jpNoteText;
+      topCard.appendChild(jpNote);
+    }
+  }
+
   if (isOver) {
     const overNote = document.createElement('div');
     overNote.className = 'hint';

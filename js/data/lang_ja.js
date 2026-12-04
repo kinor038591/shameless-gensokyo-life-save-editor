@@ -1,10 +1,90 @@
-// === 日本語語系字典（未翻譯項目會自動回退至 LANG_ZH_TW） ===
+// === 日本語 (ja) 語系字典（由 i18n Studio 決定性編譯） ===
 
 const LANG_JA = {
+  // 通用
+  "common.unknown": "不明",
+  "common.unclear": "不明",
+  "common.none": "なし",
+  "common.revert_to": "初期値に戻す：{val}",
+  "common.revert_group": "このグループを初期状態に戻す",
+  "common.param_prefix": "内部パラメータ：{param}",
+
+  // 角色通用狀態
+  "stat.name": "名前",
+  "stat.money": "お金", // [ORIG]
+  "stat.owed": "借りていたお金",
+  "stat.lust": "性欲", // [ORIG]
+  "stat.drunk": "酔い度",
+  "stat.trust": "信用", // [ORIG]
+  "stat.self_trust": "自身の信用",
+  "stat.charm": "魅力", // [ORIG]
+  "stat.skill": "性技", // [ORIG]
+  "stat.vitality": "体力", // [ORIG]
+  "stat.stealth": "隠密", // [ORIG]
+  "stat.ap": "行動力", // [ORIG]
+  "stat.stamina": "体力", // [ORIG]
+  "stat.stamina_max": "体力上限", // [TEMP]
+  "stat.condoms": "ゴム",
+  "stat.size": "サイズ",
+  "stat.cum_speed": "射精の早さ",
+
+  // 關係卡片常用標籤
+  "rel.relation": "関係",
+  "rel.flags": "関係フラグ",
+  "rel.flags_tip": "クリックで関係フラグを展開／折りたたむ",
+  "rel.f2pc_aff": "{name} ➔ 主人公 好感",
+  "rel.f2pc_mood": "{name} ➔ 主人公 機嫌",
+  "rel.f2m_aff": "{name} ➔ 彼 好感",
+  "rel.f2m_mood": "{name} ➔ 彼 機嫌",
+  "rel.m2f_aff": "彼 ➔ {name} 好感",
+  "rel.her_aff_to_pc": "主人公への好感度",
+  "rel.her_mood_to_pc": "主人公への機嫌",
+  "rel.her_aff_to_him": "彼への好感度",
+  "rel.her_mood_to_him": "彼への機嫌",
+  "rel.him_aff_to_her": "彼から彼女への好感度",
+  "rel.man_to_her_aff": "【{name}】への好感度",
+  "rel.her_to_man_aff": "【{name}】から彼への好感度",
+  "rel.her_to_man_mood": "【{name}】から彼への機嫌",
+  "rel.her_attitude_to_him": "【{name}】から彼への態度",
+  "rel.loneliness": "寂しさ", // [ORIG]
+  "rel.dev": "開発度",
+  "rel.avoid_until": "怯え/回避期限",
+  "rel.lend_level": "貸し出し許可",
+
+  // 按鈕列共用文字
+  "btn.assets": "🎒 所持品・屋敷",
+  "btn.map": "🗺️ マップ",
+  "btn.dates": "📅 デート ({n})",
+  "btn.intel": "🕵️ 把握情報 ({n})",
+  "btn.advanced": "🧪 詳細パラメータ",
+  "btn.hero_design": "🎛️ 性格設定",
+  "btn.man_design": "🎛️ 特性設定",
+
+  // 醉意與狀態徽章
+  "drunk.0": "しらふ",
+  "drunk.1": "軽酔い", // [ORIG]
+  "drunk.2": "深酔い", // [ORIG]
+  "drunk.3": "泥酔", // [ORIG]
+  "drunk.other": "泥酔/その他 ({val}) [元の値]",
+  "badge.preg": "🤰 妊娠 {days} 日 ({father})",
+  "badge.danger_today": "🔥 危険日",
+  "badge.danger_rem": "あと {days} 日",
+  "badge.uncalibrated": "位相:{phase} · ",
+  "badge.uncalibrated_tag": "未設定",
+  "badge.uncalibrated_tip": "危険日の基準が未設定です。クリックして設定",
+
+  // 通用補充
+  "common.none_unknown": "なし / 不明",
+  "common.pc_default": "主人公",
+  "common.raw_val": "{val} [元の値]",
+  "common.close": "✕ 閉じる",
+  "common.modal_title_default": "ウィンドウ",
+  "common.yes": "はい",
+  "common.no": "いいえ",
+
   // 首頁工具列與標題 (index.html)
   "app.page_title": "ふしだら幻想郷生活 — セーブエディタ v4",
   "app.brand_title": "ふしだら幻想郷生活 テスト体験版 — セーブエディタ v4",
-  "app.brand_sub": "非公式ローカル編集ツール · 体験版 v0.13 対応 · 改変セーブの不具合は原作者へ報告しないでください",
   "app.brand_sub_tip": "項目名にカーソルを合わせるとセーブデータの英語パラメータを確認できます",
   "app.load_save": "📂 セーブ読込 (save_*.json)",
   "app.export_save": "💾 セーブ出力",
@@ -19,48 +99,6 @@ const LANG_JA = {
   "nav.audit": "📜 経歴・弱み・ログ監査",
   "nav.world": "🗺️ マップ配置・システム設定",
   "nav.collection": "🔮 記憶の宝珠・写真庫",
-
-  // 系統提示
-  "msg.confirm_lang_reload": "言語を切り替えるためページを再読み込みします。\n未出力の編集内容は失われますがよろしいですか？",
-
-  // 女角原版全名與簡稱
-  "const.hero.full.reimu": "博麗霊夢",
-  "const.hero.full.marisa": "霧雨魔理沙",
-  "const.hero.full.sanae": "東風谷早苗",
-  "const.hero.full.sakuya": "十六夜咲夜",
-  "const.hero.full.alice": "アリス・マーガトロイド",
-  "const.hero.full.nitori": "河城にとり",
-
-  "const.hero.short.reimu": "霊夢",
-  "const.hero.short.marisa": "魔理沙",
-  "const.hero.short.sanae": "早苗",
-  "const.hero.short.sakuya": "咲夜",
-  "const.hero.short.alice": "アリス",
-  "const.hero.short.nitori": "にとり",
-
-  // 通用
-  "common.unknown": "不明",
-  "common.unclear": "不明",
-  "common.none": "なし",
-  "common.yes": "はい",
-  "common.no": "いいえ",
-  "common.none_unknown": "なし / 不明",
-  "common.pc_default": "主人公",
-  "common.raw_val": "{val} [元の値]",
-  "common.close": "✕ 閉じる",
-  "common.modal_title_default": "ウィンドウ",
-  "common.revert_to": "初期値に戻す：{val}",
-  "common.revert_group": "このグループを初期状態に戻す",
-  "common.param_prefix": "内部パラメータ：{param}",
-
-  // 按鈕列共用文字
-  "btn.assets": "🎒 所持品・屋敷",
-  "btn.map": "🗺️ マップ",
-  "btn.dates": "📅 デート ({n})",
-  "btn.intel": "🕵️ 把握情報 ({n})",
-  "btn.advanced": "🧪 詳細パラメータ",
-  "btn.hero_design": "🎛️ 性格設定",
-  "btn.man_design": "🎛️ 特性設定",
 
   // 子分頁導覽 (main.js)
   "sub.rel_matrix": "💞 男女関係一覧マトリクス",
@@ -87,6 +125,7 @@ const LANG_JA = {
   // 系統提示與確認視窗 (main.js)
   "msg.json_parse_err": "JSON の解析に失敗しました。ファイル形式を確認してください：\n{err}",
   "msg.confirm_revert_all": "すべての変更を破棄し、読み込み時の初期状態に戻しますか？",
+  "msg.confirm_lang_reload": "言語を切り替えるためページを再読み込みします。\n未出力の編集内容は失われますがよろしいですか？",
 
   // modal_assets.js（道具與屋敷裝修）
   "modal.assets.title": "🎒 所持品・プレゼント庫 & 🏠 屋敷の改装",
@@ -164,6 +203,7 @@ const LANG_JA = {
   "modal.adv.banner_default": "以下の項目には挙動未検証のものが含まれます。変更前に元のセーブをバックアップしてください。",
   "modal.adv.title": "🧪 【{name}】詳細・未検証パラメータ",
 
+  // 主角進階
   "modal.adv.pc_banner": "主人公の体格、称号、過去経験数、特殊装置の状態などを含みます。",
   "modal.adv.pc_card_extra": "👤 主人公の追加ステータス",
   "modal.adv.pc_build": "体格",
@@ -182,11 +222,12 @@ const LANG_JA = {
   "modal.adv.pc_dev_stage": "装置段階",
   "modal.adv.pc_dev_full": "装置最大",
 
+  // 女角進階
   "modal.adv.hero_banner": "把握済みの好みプレゼント、服装・泥酔フラグ、催眠深度、各相手ごとの詳細カウントを含みます。",
   "modal.adv.hero_card_self": "🎀 【{name}】自身の詳細ステータス",
-  "modal.adv.cloth_normal": "通常服",
-  "modal.adv.cloth_underwear": "下着",
-  "modal.adv.cloth_nude": "全裸",
+  "modal.adv.cloth_normal": "通常服", // [TEMP]
+  "modal.adv.cloth_underwear": "下着", // [TEMP]
+  "modal.adv.cloth_nude": "全裸", // [TEMP]
   "modal.adv.hero_fav_known": "把握済みの好みプレゼント",
   "modal.adv.hero_fav_known_tip": "会話で聞き出した好みのプレゼント記録",
   "modal.adv.hero_clothing": "服装状態",
@@ -197,9 +238,9 @@ const LANG_JA = {
   "modal.adv.hero_company_today": "本日同伴あり",
   "modal.adv.hero_resident_since": "入居開始日",
   "modal.adv.hero_resident_since_tip": "-1 は未入居",
-  "modal.adv.hypno": "催眠状態",
+  "modal.adv.hypno": "催眠状態", // [TEMP]
   "modal.adv.hypno_depth": "催眠深度",
-  "modal.adv.sleep_drug": "睡眠薬効果中",
+  "modal.adv.sleep_drug": "睡眠薬効果中", // [TEMP]
   "modal.adv.hero_card_sides": "💞 相手別関係の詳細カウント",
   "modal.adv.hero_sides_empty": "関係データがありません。",
   "modal.adv.side_date_count": "デート回数",
@@ -211,7 +252,6 @@ const LANG_JA = {
   "modal.adv.side_assaults": "記憶している強要回数",
   "modal.adv.side_coercions": "記憶している脅迫回数",
   "modal.adv.side_clear_tip": "0 にするとネガティブな記憶を消去しやすくなります",
-
   "modal.adv.hero_lodge_with": "同棲中の男キャラ",
   "modal.adv.hero_lodge_with_tip": "男キャラの部屋へ移り住んだ際に紐づくID（own_roomsとは別管理）",
   "modal.adv.hero_body_lean": "体の傾倒先",
@@ -231,7 +271,7 @@ const LANG_JA = {
   "modal.adv.hero_report_due": "事後報告の予約",
   "modal.adv.hero_report_due_tip": "翌日以降に昨夜の出来事を報告しに来る予約イベント",
   "modal.adv.btn_cancel_report": "✕ 予約を取消",
-  "modal.adv.side_was_lover": "元恋人フラグ",
+  "modal.adv.side_was_lover": "元恋人",
   "modal.adv.side_was_lover_tip": "実測では男キャラとの交際・破局で自動ONになりません（主人公ルート専用または特定イベント用と推測）",
   "modal.adv.side_surpass_count": "恋人超え回数",
   "modal.adv.side_surpass_tip": "恋人の最高満足度を上回った累計回数",
@@ -245,6 +285,7 @@ const LANG_JA = {
   "modal.adv.side_accepted": "公認／黙認済みヒロイン",
   "modal.adv.side_accepted_tip": "相手との同時交際を黙認した他ヒロイン一覧（ON時に accept_how: smooth を同期）",
 
+  // 男角進階
   "modal.adv.man_banner": "同居人の指示残り日数（手を引かせる／狙わせる）、麻痺・催眠フラグ、行動カウントを含みます。",
   "modal.adv.man_card_cmd": "🎯 指示・行動カウント",
   "modal.adv.man_hands_off_id": "手を引かせる対象",
@@ -258,7 +299,6 @@ const LANG_JA = {
   "modal.adv.man_numbed_day": "麻痺日数",
   "modal.adv.man_numbed_day_tip": "-1 はなし",
   "modal.adv.man_gone": "屋敷から退去済み",
-
   "modal.adv.man_gone_ro_tip": "読み取り専用：ゲーム内の退去処理で管理されるため、上限や部屋整合性維持のため手動変更は無効です",
 
   // tab_1_dynamic.js — 關係矩陣與同性矩陣
@@ -282,7 +322,6 @@ const LANG_JA = {
   "tab1.rel.tag_cheat_open": "浮気露見",
   "tab1.rel.tag_confessed": "告白済",
   "tab1.rel.tag_dumped": "振られた",
-
   "tab1.samesex.hero_title": "👭 ヒロイン同士の親密度マトリクス（変更は双方向に自動同期）",
   "tab1.samesex.men_title": "⚔️ 同居人 ↔ 主人公の好感度・自身の機嫌・同居人間の敵対値",
   "tab1.samesex.th_man": "同居人 ＼ 関係項目",
@@ -336,7 +375,7 @@ const LANG_JA = {
   "tab1.hero.parts_breast": "胸の開発度 Lv",
   "tab1.hero.parts_pussy": "秘所の開発度 Lv",
   "tab1.hero.lbl_finance": "収支・借金",
-  "tab1.hero.lbl_fertility": "妊娠しやすさ",
+  "tab1.hero.lbl_fertility": "妊娠のしやすさ",
   "tab1.hero.lbl_danger_cal": "危険日調整 (基準設定済)",
   "tab1.hero.lbl_cycle_phase": "周期位相",
   "tab1.hero.lbl_preg": "妊娠状態",
@@ -360,7 +399,7 @@ const LANG_JA = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — 動的ステータス・目標",
   "tab1.man.design_modal_title": "🎛️ 【{name}】特性・能力・素質設定",
-  "tab1.man.lbl_fav": "本命ヒロイン",
+  "tab1.man.lbl_fav": "本命",
   "tab1.man.lbl_target": "現在の目標",
   "tab1.man.tip_owed": "部屋を借りていて家賃が不足した際に累積する帳簿上の借金",
   "tab1.man.finance_tip": "クリックで所持金・借金設定を展開／折りたたむ",
@@ -382,29 +421,111 @@ const LANG_JA = {
   "tab1.man.rel_card_title": "💞 🎀 {name} との双方向関係",
   "tab1.man.her_attitude_btn": "好感 {aff} / 機嫌 {mood} ▸",
   "tab1.man.her_attitude_tip": "クリックで彼女から彼への好感度・機嫌を展開／折りたたむ",
-
   "tab1.gone_modal.title": "🚪 退去済み男キャラの履歴データ ({n} 名)",
   "tab1.gone_modal.hint": "💡 以下の男キャラは幻想郷を去っています (gone: true)。履歴のみ保持され、関係表・デザイン表・マップには表示されません。",
   "tab1.hero.btn_gone_rels": "🚪 退去済み関係 ({n})",
   "tab1.hero.gone_rels_title": "🚪 【{name}】と退去済み男キャラの関係履歴 ({n} 名)",
+
+  // tab_4_rules.js — 系統規則、債務與殘留清理
+  "tab4.rules.card_save_info": "🕒 セーブ情報・バージョン・乱数シード",
+  "tab4.rules.save_info_hint": "⚠️ 警告：version はゲーム本体と一致させる必要があります（ver 0.13 は 45、ver 0.12 は 41）。不用意に変更しないでください。",
+  "tab4.rules.saved_at": "保存日時",
+  "tab4.rules.version": "⚠️ セーブバージョン",
+  "tab4.rules.version_tip": "警告：ver 0.13 は 45、ver 0.12 は 41",
+  "tab4.rules.day": "現在の日数",
+  "tab4.rules.slot": "現在の時間帯",
+  "tab4.rules.tick": "時間帯内の行動数 (tick)",
+  "tab4.rules.tick_tip": "同じ時間帯に実行した行動回数。増えるほど他NPCの交流・関係が進みやすい",
+  "tab1.pc.ap_tip": "初期上限 5。体力上限のランクが1上がるごとに+1（E:5 / D:6 / C:7 / B:8 / A:9 / S:10）",
+  "tab1.pc.stamina_max_tip": "200ごとにランク上昇し行動力上限が増加（E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000）",
+  "tab1.pc.charm_tip": "好感度上昇・告白・入居勧誘に影響（20ごと：E×0.6 / D×0.8 / C×1.0 / B×1.2 / A×1.4 / S×1.6）",
+  "tab1.pc.stealth_tip": "覗き・夜這い・浮気の隠蔽に影響（開錠率：E:25% / D:50% / C:75% / B~S:100%）",
+  "tab1.pc.skill_tip": "相手の快感倍率（20ごと：E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8）と、マッサージ時の各部位許可率に影響",
+  "tab1.pc.trust_tip": "入居勧誘・評判操作の効果に影響（20ごと：E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5）",
+  "tab4.rules.rng_seed": "乱数シード",
+  "tab4.rules.rng_seed_tip": "進行に応じて変化します（参考値）",
+  "tab4.rules.rng_state": "乱数ステート",
+  "tab4.rules.rng_state_tip": "乱数生成器の内部状態",
+  "tab4.rules.card_rules": "⚖️ ゲーム規則設定",
+  "tab4.rules.rule_flags": "ルール切替 (複数選択)",
+  "tab4.rules.ap_free": "行動力消費なし",
+  "tab4.rules.stamina_free": "体力消費なし",
+  "tab4.rules.orb_days": "宝珠の保持日数",
+  "tab4.rules.difficulty": "難易度",
+  "tab4.rules.judge": "成否判定モード",
+  "tab4.rules.card_debt": "💰 住人の生活費借金・未払い一覧",
+  "tab4.rules.debt_row_lbl": "{name} (累積 / 本日)",
+  "tab4.rules.debt_row_tip": "左：累積借金 (owed) ／ 右：本日の未払い (unpaid_today)",
+  "tab4.rules.owed_tip": "累積借金",
+  "tab4.rules.unpaid_tip": "本日の未払い",
+  "tab4.rules.card_cleanup": "🧪 現場残留フラグ・ログ消去",
+  "tab4.rules.btn_clear": "クリア",
+  "tab4.rules.count_places": "{n} 箇所",
+  "tab4.rules.count_items": "{n} 件",
+  "tab4.rules.incense": "部屋の残留お香",
+  "tab4.rules.incense_tip": "部屋に残っている睡眠香・媚薬香の効果を消去",
+  "tab4.rules.used_condoms": "使用済みゴム痕跡",
+  "tab4.rules.used_condoms_tip": "部屋に残っている使用済みゴムの証拠を消去",
+  "tab4.rules.log": "メイン画面メッセージ履歴",
+  "tab4.rules.log_tip": "メイン画面のスクロールログを消去",
+  "tab4.rules.men_log": "NPC行動ログ",
+  "tab4.rules.men_log_tip": "同居人の行動ログを消去",
 
   // tab_2_design.js — 角色人設、對比總表與招募設計
   "tab2.talent.on": "✓ 所持",
   "tab2.talent.off": "— 未所持",
   "tab2.jump_char_tip": "クリックで個別編集へ移動",
 
+  // 單角設計彈窗
   "tab2.hero_modal.hint": "💡 【{name}】の先天性格と先天素質を直接調整できます。閉じると元の関係画面に戻ります。",
   "tab2.hero_modal.btn_all": "📊 全ヒロイン横断比較表へ切替 ↗",
   "tab2.hero_modal.card_traits": "🧠 【{name}】9大性格パラメータ・体質",
   "tab2.hero_modal.card_talents": "✨ 【{name}】先天素質スイッチ",
   "tab2.hero_modal.lbl_talents": "先天素質 (複数選択・ホバーで効果表示)",
-
   "tab2.man_modal.hint": "💡 【{name}】のタイプ・4大能力・性格4軸・素質を直接調整できます。閉じると元の関係画面に戻ります。",
   "tab2.man_modal.btn_all": "📊 全同居人横断比較表へ切替 ↗",
   "tab2.man_modal.card_base": "📌 【{name}】基本設定・4大能力",
   "tab2.man_modal.card_axes": "🎭 性格4軸・素質",
   "tab2.man_modal.lbl_talents": "所持素質 (複数選択・ホバーで効果表示)",
 
+  // 女角個性維度標籤
+  "tab2.trait.fertility": "妊娠のしやすさ", // [ORIG]
+  "tab2.trait.fertility_tip": "妊娠確率に影響します",
+  "tab2.trait.sociability": "人付き合い", // [ORIG]
+  "tab2.trait.chastity": "貞操観念", // [ORIG]
+  "tab2.trait.fickleness": "惚れっぽさ", // [ORIG]
+  "tab2.trait.jealousy": "嫉妬深さ", // [ORIG]
+  "tab2.trait.initiative": "積極性", // [ORIG]
+  "tab2.trait.sensitivity": "感じやすさ", // [ORIG]
+  "tab2.trait.loneliness": "寂しがり", // [ORIG]
+  "tab2.trait.libido": "性欲の強さ", // [ORIG]
+  "tab2.trait.shyness": "羞恥心", // [ORIG]
+
+  // 男角基礎與四軸標籤
+  "tab2.man.pattern": "タイプ",
+  "tab2.man.pattern_tip": "初期の性格テンプレートと行動傾向を決定します",
+  "tab2.man.power": "強さ",
+  "tab2.man.power_tip": "説得力・腕力・アプローチ傾向を決定（この表で変更すると4大能力も 10/50/90/100 に連動）",
+  "tab2.man.power_tip_short": "説得力・腕力・アプローチ傾向を決定",
+  "tab2.man.size": "サイズ",
+  "tab2.man.size_tip": "サイズ評価と開発時の負担に影響します",
+  "tab2.man.cum_speed": "射精の早さ",
+  "tab2.man.cum_speed_tip": "行為の持続時間の長さを決定します",
+  "tab2.man.favorite": "本命", // [ORIG]
+  "tab2.man.favorite_tip": "優先的に狙うヒロイン",
+  "tab2.man.initiative": "積極性",
+  "tab2.man.initiative_short": "積極",
+  "tab2.man.money_short": "お金",
+  "tab2.man.eagerness": "積極性", // [ORIG]
+  "tab2.man.eagerness_tip": "自分から話しかけたり誘ったりする積極度",
+  "tab2.man.pushiness": "強引さ",
+  "tab2.man.pushiness_tip": "断られた際の押し強さ・ゴム着用約束の遵守度",
+  "tab2.man.roughness": "責め方",
+  "tab2.man.roughness_tip": "前戯の長さやピストンの激しさ",
+  "tab2.man.levity": "ノリ",
+  "tab2.man.levity_tip": "けしかけ・3P・恋人貸し出しへの応じやすさ",
+
+  // 全角色橫向對比總表
   "tab2.men_matrix.empty": "現在のセーブには同居人がいません。",
   "tab2.men_matrix.hint": "💡 各ボタンや素質名にカーソルを合わせると説明が表示されます。見出しのID（例：<code>man1</code>）をクリックすると個別編集へ移動します。",
   "tab2.men_matrix.th_item": "項目 ＼ キャラ",
@@ -412,11 +533,11 @@ const LANG_JA = {
   "tab2.men_matrix.row_stats": "ステータス微調整 & 所持金",
   "tab2.men_matrix.sec_axes": "🎭 性格4軸",
   "tab2.men_matrix.sec_talents": "✨ 同居人素質 (クリックで切替・ホバーで効果表示)",
-
   "tab2.hero_matrix.th_item": "性格・体質 ＼ ヒロイン",
   "tab2.hero_matrix.sec_traits": "🧠 9大性格パラメータ・妊娠しやすさ (クリックで切替)",
   "tab2.hero_matrix.sec_talents": "✨ ヒロイン先天素質スイッチ (クリックで切替)",
 
+  // 仲介所候選人
   "tab2.recruits.title": "📋 職業紹介所の募集候補デザイン (現在 {n} 名)",
   "tab2.recruits.hint": "💡 項目名やボタンにカーソルを合わせると効果説明が表示されます。",
   "tab2.recruits.btn_add": "➕ デフォルト候補を追加",
@@ -460,7 +581,7 @@ const LANG_JA = {
   "tab2.recruits.roster_del_confirm": "保存セット「{name}」を削除しますか？",
   "tab2.recruits.roster_dup_confirm": "{n} 名の名前が重複しています（{names}）。\n重複した候補の名前を自動でランダム変更しますか？\n（「キャンセル」で元の名前を維持し警告を表示します）",
 
-  // blueprint_manager.js（キャラ純粋テンプレート・一括バックアップ）
+  // blueprint_manager.js（角色純淨範本與整包備份）
   "bp.starter.tech_master": "🔧 高技巧・低体力（テクニシャン）",
   "bp.starter.stamina_tank": "💪 魅力ゼロ・高体力（スロースターター）",
   "bp.starter.stealth_pro": "🕶️ 高隠密ステルス（覗き・夜這い特化）",
@@ -511,112 +632,6 @@ const LANG_JA = {
   "bp.preview.no_talents": "（なし）",
   "bp.preview.empty": "プレビューできるテンプレートがありません",
 
-  // tab_3_history.js — 經歷稽核、把柄與紀錄
-  "tab3.need_save": "先にメインセーブ (save_*.json) を読み込んでください。",
-  "tab3.btn_expand": "▸ 展開",
-  "tab3.btn_collapse": "▾ 折りたたむ",
-  "tab3.btn_delete": "🗑️ 削除",
-  "tab3.day_slot": "Day {day} ({slot})",
-
-  "tab3.sex.pick_hero": "🎀 性交履歴を監査・編集するヒロインを選択",
-  "tab3.sex.ev_title": "🧪 [実験的] 【{name}】妊娠認識 (believes) と危険日証拠チェーン調整",
-  "tab3.sex.ledger_title": "📊 【{name}】相手別の性交総計と個別クリア",
-  "tab3.sex.btn_wipe_all": "🧹 このヒロインの全相手履歴をリセット（純潔化）",
-  "tab3.sex.confirm_wipe_all": "【{name}】のすべての男性との性交・キス・中出し記録を完全に消去しますか？",
-  "tab3.sex.th_actor": "相手",
-  "tab3.sex.th_kissed": "キス済",
-  "tab3.sex.th_sex": "性交回数",
-  "tab3.sex.th_consensual": "合意回数",
-  "tab3.sex.th_creampie": "中出し回数",
-  "tab3.sex.th_cheat": "浮気回数",
-  "tab3.sex.th_max_sat": "最高満足度",
-  "tab3.sex.th_clean": "個別クリア操作",
-  "tab3.sex.btn_wipe_both": "両方全消去",
-  "tab3.sex.btn_wipe_aware": "記憶のみ消去",
-
-  "tab3.sex.detail_title": "🔞 個別性交スナップショットの閲覧・編集",
-  "tab3.sex.mode_all": "📖 客観的事実ログ (sexlog.all)",
-  "tab3.sex.mode_aware": "🧠 ヒロインの主観記憶ログ (sexlog.aware)",
-  "tab3.sex.detail_empty": "このログ ({mode}) には個別記録がありません。",
-  "tab3.sex.actor_sub": "相手：{actor}（直近 {n} 件を保持）",
-  "tab3.sex.rec_meta": "📍 <strong>{room}</strong> ｜ 関係: <code>{rel}</code> ｜ 主導: <code>{inv}</code>",
-  "tab3.sex.inv_her": "ヒロインから",
-  "tab3.sex.inv_him": "男性から",
-  "tab3.sex.btn_del_rec": "🗑️ この記録を削除",
-  "tab3.sex.flag_cheat": "浮気",
-  "tab3.sex.flag_condom": "実際はゴム有",
-  "tab3.sex.flag_bel_condom": "ゴム有と認識",
-  "tab3.sex.flag_drunk": "泥酔",
-  "tab3.sex.flag_forced": "強要",
-  "tab3.sex.flag_coerced": "脅迫",
-  "tab3.sex.flag_sleeping": "睡眠姦",
-  "tab3.sex.flag_hypno": "催眠",
-  "tab3.sex.flag_paid": "金銭取引",
-  "tab3.sex.num_inside": "中出し数",
-  "tab3.sex.num_holed": "穴あきゴム",
-  "tab3.sex.num_orgasms": "絶頂回数",
-  "tab3.sex.num_faints": "気絶回数",
-  "tab3.sex.num_pct": "快感%",
-  "tab3.sex.num_sat": "満足度",
-
-  "tab3.intel.title": "🕵️ キャラが把握している目撃・弱み・秘密 (複数条件フィルタ + ソート)",
-  "tab3.intel.all_holder": "すべての所持者",
-  "tab3.intel.all_actor": "すべての行為者 (A)",
-  "tab3.intel.all_about": "すべての対象 (B)",
-  "tab3.intel.all_kind": "すべての種別 (C)",
-  "tab3.intel.all_source": "すべての情報源 (D)",
-  "tab3.intel.lbl_holder": "所持者",
-  "tab3.intel.lbl_actor": "行為者 (A)",
-  "tab3.intel.lbl_about": "対象 (B)",
-  "tab3.intel.lbl_kind": "イベント種別 (C)",
-  "tab3.intel.lbl_source": "情報源 (D)",
-  "tab3.intel.lbl_sort": "並び替え",
-  "tab3.intel.sort_desc": "日数：新しい順",
-  "tab3.intel.sort_asc": "日数：古い順",
-  "tab3.intel.sort_holder": "所持者順",
-  "tab3.intel.row_html": "<span class=\"badge-day\">Day {day}</span> <strong>[{holder}]</strong> が把握：<strong>{actor}</strong> → <strong>{about}</strong> <code>[{kind}]</code>（情報源：{src}）",
-  "tab3.intel.empty": "条件に一致する情報はありません。",
-  "tab3.rumor.title": "🗣️ 人里の噂データベース (flags.town_rumors)",
-  "tab3.rumor.row_html": "<span class=\"badge-day\">Day {day}</span> 噂：<strong>{actor}</strong> と <strong>{about}</strong> <code>[{kind}]</code>（拡散度：{power}）",
-  "tab3.rumor.empty": "現在、人里の噂はありません。",
-
-  "tab3.drug.title": "💊 薬・お香の使用履歴 (pc.drug_log — 計 {n} 件)",
-  "tab3.drug.btn_clear": "🗑️ 使用履歴をすべて消去",
-  "tab3.drug.confirm_clear": "計 {n} 件の薬・お香の使用履歴をすべて消去しますか？",
-  "tab3.drug.empty": "薬やお香の使用履歴はありません。",
-  "tab3.drug.unknown": "不明な薬",
-  "tab3.drug.via_incense": "お香",
-  "tab3.drug.via_direct": "直接投与",
-  "tab3.drug.row_html": "<span class=\"badge-day\">{daySlot}</span> 対象：<strong>{actor}</strong> ｜ 薬：<code>{drug}</code> ｜ 経路：{via}",
-
-  "tab3.tl.title": "📜 屋敷の主要な関係変化年表",
-  "tab3.tl.all_char": "すべての関連キャラ",
-  "tab3.tl.ev_end": "🏆 ルート／エンディング達成：<code>{key}</code>",
-  "tab3.tl.ev_kiss": "💋 <strong>{name}</strong> のファーストキス相手：{actor}",
-  "tab3.tl.ev_sex": "❤️ <strong>{name}</strong> の初体験相手：{actor}",
-  "tab3.tl.ev_child": "👶 <strong>{name}</strong> が出産（実父：{actor}）",
-  "tab3.tl.lbl_char": "関連キャラ",
-  "tab3.tl.lbl_type": "種別",
-  "tab3.tl.lbl_sort": "並び替え",
-  "tab3.tl.type_all": "すべて",
-  "tab3.tl.type_end": "🏆 達成",
-  "tab3.tl.type_kiss": "💋 初キス",
-  "tab3.tl.type_sex": "❤️ 初体験",
-  "tab3.tl.type_child": "👶 出産",
-  "tab3.tl.sort_asc": "古い順",
-  "tab3.tl.sort_desc": "新しい順",
-  "tab3.tl.empty": "条件に一致するイベントはありません。",
-
-  "tab3.dlg.title": "📖 既読セリフ・イベントテキスト図鑑 (計 {n} 件)",
-  "tab3.dlg.btn_add_rule": "➕ キーワード条件を追加",
-  "tab3.dlg.btn_clear": "🗑️ セリフ図鑑を消去",
-  "tab3.dlg.clear_tip": "flags.text_days を空にします（ファイル軽量化・既読リセット）",
-  "tab3.dlg.confirm_clear": "計 {n} 件の既読セリフ記録 (flags.text_days) をすべて消去しますか？",
-  "tab3.dlg.logic_and": "AND (すべて含む)",
-  "tab3.dlg.logic_or": "OR (いずれか含む)",
-  "tab3.dlg.logic_not": "NOT (含まない)",
-  "tab3.dlg.kw_placeholder": "キーワード #{idx} を入力（例：キス、危ない日、{man}）...",
-
   // tab_4_map.js — 視覺地圖與住房調度
   "tab4.map.no_chars_zone": "このエリアにキャラなし",
   "tab4.map.btn_to_world": "🗺️ 幻想郷全体マップへ切替",
@@ -651,53 +666,115 @@ const LANG_JA = {
   "tab4.map.th_own_room": "現在の自室",
   "tab4.map.th_checkout": "退去操作",
 
-  // tab_4_rules.js — 系統規則、債務與殘留清理
-  "tab4.rules.card_save_info": "🕒 セーブ情報・バージョン・乱数シード",
-  "tab4.rules.save_info_hint": "⚠️ 警告：version はゲーム本体と一致させる必要があります（ver 0.13 は 45、ver 0.12 は 41）。不用意に変更しないでください。",
-  "tab4.rules.saved_at": "保存日時",
-  "tab4.rules.version": "⚠️ セーブバージョン",
-  "tab4.rules.version_tip": "警告：ver 0.13 は 45、ver 0.12 は 41",
-  "tab4.rules.day": "現在の日数",
-  "tab4.rules.slot": "現在の時間帯",
-  "tab1.pc.ap_tip": "初期上限 5。体力上限のランクが1上がるごとに+1（E:5 / D:6 / C:7 / B:8 / A:9 / S:10）",
-  "tab1.pc.stamina_max_tip": "200ごとにランク上昇し行動力上限が増加（E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000）",
-  "tab1.pc.charm_tip": "好感度上昇・告白・入居勧誘に影響（20ごと：E×0.6 / D×0.8 / C×1.0 / B×1.2 / A×1.4 / S×1.6）",
-  "tab1.pc.stealth_tip": "覗き・夜這い・浮気の隠蔽に影響（開錠率：E:25% / D:50% / C:75% / B~S:100%）",
-  "tab1.pc.skill_tip": "相手の快感倍率（20ごと：E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8）と、マッサージ時の各部位許可率に影響",
-  "tab1.pc.trust_tip": "入居勧誘・評判操作の効果に影響（20ごと：E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5）",
-  "tab4.rules.tick": "時間帯内の行動数 (tick)",
-  "tab4.rules.tick_tip": "同じ時間帯に実行した行動回数。増えるほど他NPCの交流・関係が進みやすい",
-  "tab4.rules.rng_seed": "乱数シード",
-  "tab4.rules.rng_seed_tip": "進行に応じて変化します（参考値）",
-  "tab4.rules.rng_state": "乱数ステート",
-  "tab4.rules.rng_state_tip": "乱数生成器の内部状態",
+  // tab_3_history.js — 通用
+  "tab3.need_save": "先にメインセーブ (save_*.json) を読み込んでください。",
+  "tab3.btn_expand": "▸ 展開",
+  "tab3.btn_collapse": "▾ 折りたたむ",
+  "tab3.btn_delete": "🗑️ 削除",
+  "tab3.day_slot": "Day {day} ({slot})",
 
-  "tab4.rules.card_rules": "⚖️ ゲーム規則設定",
-  "tab4.rules.rule_flags": "ルール切替 (複数選択)",
-  "tab4.rules.ap_free": "行動力消費なし",
-  "tab4.rules.stamina_free": "体力消費なし",
-  "tab4.rules.orb_days": "宝珠の保持日数",
-  "tab4.rules.difficulty": "難易度",
-  "tab4.rules.judge": "成否判定モード",
+  // tab_3_history.js — 親密明細與懷孕證據鏈
+  "tab3.sex.pick_hero": "🎀 性交履歴を監査・編集するヒロインを選択",
+  "tab3.sex.ev_title": "🧪 [実験的] 【{name}】妊娠認識 (believes) と危険日証拠チェーン調整",
+  "tab3.sex.ledger_title": "📊 【{name}】相手別の性交総計と個別クリア",
+  "tab3.sex.btn_wipe_all": "🧹 このヒロインの全相手履歴をリセット（純潔化）",
+  "tab3.sex.confirm_wipe_all": "【{name}】のすべての男性との性交・キス・中出し記録を完全に消去しますか？",
+  "tab3.sex.th_actor": "相手",
+  "tab3.sex.th_kissed": "キス済",
+  "tab3.sex.th_sex": "性交回数",
+  "tab3.sex.th_consensual": "合意回数",
+  "tab3.sex.th_creampie": "中出し回数",
+  "tab3.sex.th_cheat": "浮気回数",
+  "tab3.sex.th_max_sat": "最高満足度",
+  "tab3.sex.th_clean": "個別クリア操作",
+  "tab3.sex.btn_wipe_both": "両方全消去",
+  "tab3.sex.btn_wipe_aware": "記憶のみ消去",
+  "tab3.sex.detail_title": "🔞 個別性交スナップショットの閲覧・編集",
+  "tab3.sex.mode_all": "📖 客観的事実ログ (sexlog.all)",
+  "tab3.sex.mode_aware": "🧠 ヒロインの主観記憶ログ (sexlog.aware)",
+  "tab3.sex.detail_empty": "このログ ({mode}) には個別記録がありません。",
+  "tab3.sex.actor_sub": "相手：{actor}（直近 {n} 件を保持）",
+  "tab3.sex.rec_meta": "📍 <strong>{room}</strong> ｜ 関係: <code>{rel}</code> ｜ 主導: <code>{inv}</code>",
+  "tab3.sex.inv_her": "ヒロインから",
+  "tab3.sex.inv_him": "男性から",
+  "tab3.sex.btn_del_rec": "🗑️ この記録を削除",
+  "tab3.sex.flag_cheat": "浮気",
+  "tab3.sex.flag_condom": "実際はゴム有",
+  "tab3.sex.flag_bel_condom": "ゴム有と認識",
+  "tab3.sex.flag_drunk": "泥酔",
+  "tab3.sex.flag_forced": "強要",
+  "tab3.sex.flag_coerced": "脅迫",
+  "tab3.sex.flag_sleeping": "睡眠姦",
+  "tab3.sex.flag_hypno": "催眠",
+  "tab3.sex.flag_paid": "金銭取引",
+  "tab3.sex.num_inside": "中出し数",
+  "tab3.sex.num_holed": "穴あきゴム",
+  "tab3.sex.num_orgasms": "絶頂回数",
+  "tab3.sex.num_faints": "気絶回数",
+  "tab3.sex.num_pct": "快感%",
+  "tab3.sex.num_sat": "満足度",
 
-  "tab4.rules.card_debt": "💰 住人の生活費借金・未払い一覧",
-  "tab4.rules.debt_row_lbl": "{name} (累積 / 本日)",
-  "tab4.rules.debt_row_tip": "左：累積借金 (owed) ／ 右：本日の未払い (unpaid_today)",
-  "tab4.rules.owed_tip": "累積借金",
-  "tab4.rules.unpaid_tip": "本日の未払い",
+  // tab_3_history.js — 把柄與流言庫
+  "tab3.intel.title": "🕵️ キャラが把握している目撃・弱み・秘密 (複数条件フィルタ + ソート)",
+  "tab3.intel.all_holder": "すべての所持者",
+  "tab3.intel.all_actor": "すべての行為者 (A)",
+  "tab3.intel.all_about": "すべての対象 (B)",
+  "tab3.intel.all_kind": "すべての種別 (C)",
+  "tab3.intel.all_source": "すべての情報源 (D)",
+  "tab3.intel.lbl_holder": "所持者",
+  "tab3.intel.lbl_actor": "行為者 (A)",
+  "tab3.intel.lbl_about": "対象 (B)",
+  "tab3.intel.lbl_kind": "イベント種別 (C)",
+  "tab3.intel.lbl_source": "情報源 (D)",
+  "tab3.intel.lbl_sort": "並び替え",
+  "tab3.intel.sort_desc": "日数：新しい順",
+  "tab3.intel.sort_asc": "日数：古い順",
+  "tab3.intel.sort_holder": "所持者順",
+  "tab3.intel.row_html": "<span class=\"badge-day\">Day {day}</span> <strong>[{holder}]</strong> が把握：<strong>{actor}</strong> → <strong>{about}</strong> <code>[{kind}]</code>（情報源：{src}）",
+  "tab3.intel.empty": "条件に一致する情報はありません。",
+  "tab3.rumor.title": "🗣️ 人里の噂データベース (flags.town_rumors)",
+  "tab3.rumor.row_html": "<span class=\"badge-day\">Day {day}</span> 噂：<strong>{actor}</strong> と <strong>{about}</strong> <code>[{kind}]</code>（拡散度：{power}）",
+  "tab3.rumor.empty": "現在、人里の噂はありません。",
 
-  "tab4.rules.card_cleanup": "🧪 現場残留フラグ・ログ消去",
-  "tab4.rules.btn_clear": "消去",
-  "tab4.rules.count_places": "{n} 箇所",
-  "tab4.rules.count_items": "{n} 件",
-  "tab4.rules.incense": "部屋の残留お香",
-  "tab4.rules.incense_tip": "部屋に残っている睡眠香・媚薬香の効果を消去",
-  "tab4.rules.used_condoms": "使用済みゴム痕跡",
-  "tab4.rules.used_condoms_tip": "部屋に残っている使用済みゴムの証拠を消去",
-  "tab4.rules.log": "メイン画面メッセージ履歴",
-  "tab4.rules.log_tip": "メイン画面のスクロールログを消去",
-  "tab4.rules.men_log": "NPC行動ログ",
-  "tab4.rules.men_log_tip": "同居人の行動ログを消去",
+  // tab_3_history.js — 用藥與薰香歷史
+  "tab3.drug.title": "💊 薬・お香の使用履歴 (pc.drug_log — 計 {n} 件)",
+  "tab3.drug.btn_clear": "🗑️ 使用履歴をすべて消去",
+  "tab3.drug.confirm_clear": "計 {n} 件の薬・お香の使用履歴をすべて消去しますか？",
+  "tab3.drug.empty": "薬やお香の使用履歴はありません。",
+  "tab3.drug.unknown": "不明な薬",
+  "tab3.drug.via_incense": "お香",
+  "tab3.drug.via_direct": "直接投与",
+  "tab3.drug.row_html": "<span class=\"badge-day\">{daySlot}</span> 対象：<strong>{actor}</strong> ｜ 薬：<code>{drug}</code> ｜ 経路：{via}",
+
+  // tab_3_history.js — 關係演變年表
+  "tab3.tl.title": "📜 屋敷の主要な関係変化年表",
+  "tab3.tl.all_char": "すべての関連キャラ",
+  "tab3.tl.ev_end": "🏆 ルート／エンディング達成：<code>{key}</code>",
+  "tab3.tl.ev_kiss": "💋 <strong>{name}</strong> のファーストキス相手：{actor}",
+  "tab3.tl.ev_sex": "❤️ <strong>{name}</strong> の初体験相手：{actor}",
+  "tab3.tl.ev_child": "👶 <strong>{name}</strong> が出産（実父：{actor}）",
+  "tab3.tl.lbl_char": "関連キャラ",
+  "tab3.tl.lbl_type": "種別",
+  "tab3.tl.lbl_sort": "並び替え",
+  "tab3.tl.type_all": "すべて",
+  "tab3.tl.type_end": "🏆 達成",
+  "tab3.tl.type_kiss": "💋 初キス",
+  "tab3.tl.type_sex": "❤️ 初体験",
+  "tab3.tl.type_child": "👶 出産",
+  "tab3.tl.sort_asc": "古い順",
+  "tab3.tl.sort_desc": "新しい順",
+  "tab3.tl.empty": "条件に一致するイベントはありません。",
+
+  // tab_3_history.js — 已觸發台詞圖鑑
+  "tab3.dlg.title": "📖 既読セリフ・イベントテキスト図鑑 (計 {n} 件)",
+  "tab3.dlg.btn_add_rule": "➕ キーワード条件を追加",
+  "tab3.dlg.btn_clear": "🗑️ セリフ図鑑を消去",
+  "tab3.dlg.clear_tip": "flags.text_days を空にします（ファイル軽量化・既読リセット）",
+  "tab3.dlg.confirm_clear": "計 {n} 件の既読セリフ記録 (flags.text_days) をすべて消去しますか？",
+  "tab3.dlg.logic_and": "AND (すべて含む)",
+  "tab3.dlg.logic_or": "OR (いずれか含む)",
+  "tab3.dlg.logic_not": "NOT (含まない)",
+  "tab3.dlg.kw_placeholder": "キーワード #{idx} を入力（例：キス、危ない日、{man}）...",
 
   // tab_5_collection.js — 記憶寶珠庫
   "tab5.orb.unknown_man": "不明な男性",
@@ -723,7 +800,6 @@ const LANG_JA = {
   "tab5.orb.btn_clear_map": "🗑️ マップの宝珠を全消去",
   "tab5.orb.confirm_clear_map": "マップ上にある計 {n} 個の記憶の宝珠をすべて削除しますか？",
   "tab5.orb.map_empty": "現在マップ上に未回収の記憶の宝珠はありません。",
-
   "tab5.orb.you_default": "あなた",
   "tab5.orb.unknown_place": "不明な場所",
   "tab5.orb.summary_meta": "📍 {place} ｜ 絶頂 {orgasms} 回 ｜ 気絶 {faints} 回 ｜ 累計快感 {pleasure} ｜ 全 {steps} ステップ",
@@ -731,7 +807,6 @@ const LANG_JA = {
   "tab5.orb.tag_watched": "｜ <span style=\"color:#fab387;\">[覗き見あり]</span>",
   "tab5.orb.btn_edit": "✏️ パラメータ・セリフを編集",
   "tab5.orb.btn_export_one": "📤 独立宝珠として出力",
-
   "tab5.orb.lbl_day": "記録日",
   "tab5.orb.lbl_place": "表示場所",
   "tab5.orb.lbl_orgasms": "絶頂回数",
@@ -765,7 +840,6 @@ const LANG_JA = {
   "tab5.cam.add_ph": "盗撮カメラを設置する部屋を選択...",
   "tab5.cam.btn_install": "➕ 直接設置",
   "tab5.cam.all_installed": "すべての部屋に設置済み",
-
   "tab5.photo.title": "📷 写真・盗撮アルバム (pc.photos — 計 {n} 枚)",
   "tab5.photo.btn_clear": "🗑️ 写真をすべて消去",
   "tab5.photo.confirm_clear": "計 {n} 枚の写真をすべて消去しますか？",
@@ -776,7 +850,7 @@ const LANG_JA = {
   "tab5.photo.filter_manual": "📷 手動 ({n})",
   "tab5.photo.filter_cam": "📹 盗撮 ({n})",
   "tab5.photo.th_time": "撮影日時",
-  "tab5.photo.th_source": "経路",
+  "tab5.photo.th_source": "情報源",
   "tab5.photo.th_about": "被写体",
   "tab5.photo.th_kind": "種別",
   "tab5.photo.th_look": "服装 / 表情",
@@ -787,46 +861,513 @@ const LANG_JA = {
   "tab5.photo.src_manual": "📷 手動",
   "tab5.photo.src_cam": "📹 盗撮",
   "tab5.photo.tag_secret": "秘密",
-  "tab5.photo.kind.hame": "ハメ撮り",
-  "tab5.photo.kind.bath": "入浴",
-  "tab5.photo.kind.solo": "自慰",
-  "tab5.photo.kind.sleep_sex": "睡眠姦",
-  "tab5.photo.kind.drunk_sex": "泥酔姦",
-  "tab5.photo.kind.sex": "性交盗撮",
+  "tab5.photo.kind.hame": "ハメ撮り", // [TEMP]
+  "tab5.photo.kind.bath": "入浴", // [TEMP]
+  "tab5.photo.kind.solo": "自慰", // [TEMP]
+  "tab5.photo.kind.sleep_sex": "睡眠姦", // [TEMP]
+  "tab5.photo.kind.drunk_sex": "泥酔姦", // [TEMP]
+  "tab5.photo.kind.sex": "性交盗撮", // [TEMP]
   "tab5.photo.preg_yes": "🤰 あり",
   "tab5.photo.spy_title": "📹 その他盗撮一時記録 (pc.spy_shots — 計 {n} 枚)",
   "tab5.photo.btn_clear_spy": "🗑️ 一時記録を消去",
   "tab5.photo.confirm_clear_spy": "計 {n} 枚の盗撮一時記録をすべて消去しますか？",
   "tab5.photo.spy_empty": "盗撮一時記録はありません。",
 
-  "help.welcome.notice_banner_html": `
-    <div style="color:#fab387; font-weight:bold; margin-bottom:4px;">⚠️ 重要：改変セーブに関する不具合を原作者様へ報告しないでください</div>
-    <div>本ツールは非公式のファンメイド・エディタであり、原作者「大アザラシ帝国」様とは一切関係ありません。現在の対応バージョンはテスト体験版 v0.13（セーブ版 45）です。ゲーム仕様の検証途中およびエディタ開発中のため、一部機能が不完全であったり、表記が実機と異なる場合があります。編集前に必ずバックアップをお取りください。</div>
-  `,
+  // map_data.js — 7 大區域
+  "map.zone.forest": "🌲 魔法の森", // [ORIG]
+  "map.zone.mountain": "⛰️ 妖怪の山", // [ORIG]
+  "map.zone.house": "🏯 屋敷", // [ORIG]
+  "map.zone.scarlet": "🏰 紅魔館", // [ORIG]
+  "map.zone.nagaya": "🏘️ 長屋", // [ORIG]
+  "map.zone.shrine": "⛩️ 博麗神社", // [ORIG]
+  "map.zone.village": "🏮 人里", // [ORIG]
 
-  "help.link.demo": "⬇️ 体験版ダウンロード (Ci-en)",
-  "help.link.prev_work": "🛒 前作『ルームシェア』購入 (DLsite)",
-  "help.link.cien": "📰 作者 Ci-en ページ（更新情報）",
-  "help.link.twitter": "𝕏 作者 X (Twitter) (@AzarashiEmpire)",
+  // map_data.js — 房間名稱
+  "map.room.forest_path": "森の小道", // [ORIG]
+  "map.room.forest_mushroom": "茸の群生地", // [ORIG]
+  "map.room.forest_marisa": "霧雨魔法店", // [ORIG]
+  "map.room.forest_alice": "アリスの家", // [ORIG]
+  "map.room.mountain_trail": "山道", // [ORIG]
+  "map.room.mountain_river": "川べり", // [ORIG]
+  "map.room.mountain_moriya": "守矢神社の境内", // [ORIG]
+  "map.room.mountain_sanae": "早苗の部屋", // [ORIG]
+  "map.room.mountain_nitori": "にとりの家", // [ORIG]
+  "map.room.living": "居間", // [ORIG]
+  "map.room.shower": "お風呂", // [ORIG]
+  "map.room.corridor": "廊下", // [ORIG]
+  "map.room.room_pc": "自室", // [ORIG]
+  "map.room.room_1": "空き部屋1", // [ORIG]
+  "map.room.room_2": "空き部屋2", // [ORIG]
+  "map.room.room_3": "空き部屋3", // [ORIG]
+  "map.room.room_4": "空き部屋4", // [ORIG]
+  "map.room.room_5": "空き部屋5", // [ORIG]
+  "map.room.scarlet_library": "図書館", // [ORIG]
+  "map.room.scarlet_hall": "大広間", // [ORIG]
+  "map.room.scarlet_sakuya": "咲夜の部屋", // [ORIG]
+  "map.room.scarlet_gate": "門", // [ORIG]
+  "map.room.scarlet_lake": "湖のほとり", // [ORIG]
+  "map.room.nagaya_gate": "玄関", // [ORIG]
+  "map.room.nagaya_living": "居間", // [ORIG]
+  "map.room.nagaya_room_1": "一の間", // [ORIG]
+  "map.room.nagaya_room_2": "二の間", // [ORIG]
+  "map.room.nagaya_room_3": "三の間", // [ORIG]
+  "map.room.nagaya_room_4": "四の間", // [ORIG]
+  "map.room.nagaya_room_5": "五の間", // [ORIG]
+  "map.room.shrine_grounds": "境内", // [ORIG]
+  "map.room.shrine_hall": "拝殿", // [ORIG]
+  "map.room.shrine_woods": "裏の林", // [ORIG]
+  "map.room.shrine_reimu": "霊夢の部屋", // [ORIG]
+  "map.room.village_school": "寺子屋", // [ORIG]
+  "map.room.village_market": "にとりの商店", // [ORIG]
+  "map.room.village_backshop": "路地裏の店", // [ORIG]
+  "map.room.village_street": "表通り", // [ORIG]
+  "map.room.village_agency": "口入れ屋", // [ORIG]
+  "map.room.village_bamboo": "竹林", // [ORIG]
+  "map.room.village_inn": "連れ込み宿", // [ORIG]
+
+  // map_data.js — 房間特殊備註
+  "map.note.room_4": "ゲーム v0.13 の見取り図では「空き部屋5」と表示される場合があります（内部IDは room_4）",
+  "map.note.room_5": "ゲーム v0.13 の見取り図では「空き部屋4」と表示される場合があります（内部IDは room_5）",
+
+  // PILL_OPTIONS — 男角模板與能力
+  "const.pill.pattern.naive": "純朴な男", // [ORIG]
+  "const.pill.pattern.naive.desc": "実直な性格で、序盤の積極性は低め",
+  "const.pill.pattern.chara": "チャラ男", // [ORIG]
+  "const.pill.pattern.chara.desc": "軽くて外向的、ナンパや会話が得意",
+  "const.pill.pattern.pushy": "強引な男", // [ORIG]
+  "const.pill.pattern.pushy.desc": "強引な性格で、押し強く迫りやすい",
+  "const.pill.pattern.femboy": "男の娘", // [ORIG]
+  "const.pill.pattern.femboy.desc": "中性的な外見の男の娘",
+  "const.pill.pattern.futanari": "ふたなり", // [ORIG]
+  "const.pill.pattern.futanari.desc": "ふたなり体質",
+  "const.pill.power.weak": "弱", // [ORIG]
+  "const.pill.power.weak.desc": "説得も強要も苦手で、腕力は主人公より弱い",
+  "const.pill.power.mid": "中", // [ORIG]
+  "const.pill.power.mid.desc": "説得力・腕力ともに主人公と同等",
+  "const.pill.power.strong": "強", // [ORIG]
+  "const.pill.power.strong.desc": "説得が得意で主人公の恋人にも早く手を出す",
+  "const.pill.power.strongest": "最強", // [ORIG]
+  "const.pill.power.strongest.desc": "主人公の目の前でも平気で口説き、初日から恋人を狙う",
+  "const.pill.size.tiny": "極小", // [ORIG]
+  "const.pill.size.tiny.desc": "極小サイズ：挿入しやすく痛みが出にくい",
+  "const.pill.size.small": "小さめ", // [ORIG]
+  "const.pill.size.small.desc": "小さめサイズ：負担が少なめ",
+  "const.pill.size.large": "大きい", // [ORIG]
+  "const.pill.size.large.desc": "大きめサイズ：快感と負担がともに高い",
+  "const.pill.size.huge": "特大", // [ORIG]
+  "const.pill.size.huge.desc": "特大サイズ：初体験は痛みやすいが、開発後の快感が非常に高い",
+  "const.pill.cum_speed.early": "早漏",
+  "const.pill.cum_speed.early.desc": "行為がすぐ終わる",
+  "const.pill.cum_speed.normal": "普通",
+  "const.pill.cum_speed.normal.desc": "標準的な持続力",
+  "const.pill.cum_speed.late": "遅漏",
+  "const.pill.cum_speed.late.desc": "長く続き、相手が何度も絶頂しやすい",
+  "const.pill.favorite.reimu": "霊夢", // [ORIG]
+  "const.pill.favorite.reimu.desc": "博麗霊夢を優先的に狙う",
+  "const.pill.favorite.marisa": "魔理沙", // [ORIG]
+  "const.pill.favorite.marisa.desc": "霧雨魔理沙を優先的に狙う",
+  "const.pill.favorite.sanae": "早苗", // [ORIG]
+  "const.pill.favorite.sanae.desc": "東風谷早苗を優先的に狙う",
+  "const.pill.favorite.sakuya": "咲夜", // [ORIG]
+  "const.pill.favorite.sakuya.desc": "十六夜咲夜を優先的に狙う",
+  "const.pill.favorite.alice": "アリス", // [ORIG]
+  "const.pill.favorite.alice.desc": "アリスを優先的に狙う",
+  "const.pill.favorite.nitori": "にとり", // [ORIG]
+  "const.pill.favorite.nitori.desc": "河城にとりを優先的に狙う",
+  "const.pill.fertility.off": "オフ", // [ORIG]
+  "const.pill.fertility.off.desc": "妊娠しない",
+  "const.pill.fertility.low": "しにくい", // [ORIG]
+  "const.pill.fertility.low.desc": "妊娠確率が低め",
+  "const.pill.fertility.normal": "普通",
+  "const.pill.fertility.normal.desc": "標準的な妊娠確率",
+  "const.pill.fertility.high": "しやすい", // [ORIG]
+  "const.pill.fertility.high.desc": "妊娠確率が高め",
+  "const.pill.fertility.certain": "確実", // [ORIG]
+  "const.pill.fertility.certain.desc": "危険日の生中出しで確実に妊娠する",
+  "const.pill.eagerness.shy": "控えめ", // [ORIG]
+  "const.pill.eagerness.shy.desc": "自分からはあまり誘わず、少しずつ距離を縮める",
+  "const.pill.eagerness.normal": "普通", // [ORIG]
+  "const.pill.eagerness.normal.desc": "適度に会い、早めに誘いをかける",
+  "const.pill.eagerness.eager": "がっつく", // [TEMP]
+  "const.pill.eagerness.eager.desc": "頻繁に会いに行き、すぐに誘う",
+  "const.pill.pushiness.yields": "引き下がる", // [TEMP]
+  "const.pill.pushiness.yields.desc": "断られると引く。ゴムの約束も守る",
+  "const.pill.pushiness.persists": "粘る", // [TEMP]
+  "const.pill.pushiness.persists.desc": "体力があれば押し倒すことがあり、ゴムをこっそり外すことも",
+  "const.pill.pushiness.forceful": "力ずく", // [TEMP]
+  "const.pill.pushiness.forceful.desc": "断られても無理やり押し倒し、ゴムも付けない",
+  "const.pill.roughness.gentle": "優しい", // [TEMP]
+  "const.pill.roughness.gentle.desc": "前戯が長く、動きも優しい",
+  "const.pill.roughness.normal": "普通", // [ORIG]
+  "const.pill.roughness.normal.desc": "適度な前戯と激しさ",
+  "const.pill.roughness.rough": "激しい", // [TEMP]
+  "const.pill.roughness.rough.desc": "前戯が短く激しく責め、気絶しても続ける",
+  "const.pill.levity.stiff": "堅い (30%)", // [TEMP]
+  "const.pill.levity.stiff.desc": "けしかけや3Pに乗りにくく、貸し出しは口まで",
+  "const.pill.levity.normal": "普通 (50%)", // [TEMP]
+  "const.pill.levity.normal.desc": "時々けしかけや3Pに乗り、貸し出しはゴム必須",
+  "const.pill.levity.light": "軽い (80%)", // [TEMP]
+  "const.pill.levity.light.desc": "けしかけや3Pに乗りやすく、貸し出しも制限なし",
+
+  // PILL_OPTIONS — 女角九大個性維度
+  "const.pill.h_sociability.aloof": "あんまり…", // [ORIG]
+  "const.pill.h_sociability.aloof.desc": "自分からはあまり交流しない",
+  "const.pill.h_sociability.reserved": "控えめ", // [ORIG]
+  "const.pill.h_sociability.reserved.desc": "控えめで慎重な性格",
+  "const.pill.h_sociability.sociable": "社交的", // [ORIG]
+  "const.pill.h_sociability.sociable.desc": "みんなとの会話や交流が好き",
+  "const.pill.h_sociability.outgoing": "コミュ強", // [ORIG]
+  "const.pill.h_sociability.outgoing.desc": "社交性が非常に高く、すぐに打ち解ける",
+  "const.pill.h_chastity.lover_only": "恋人だけ", // [ORIG]
+  "const.pill.h_chastity.lover_only.desc": "正式な恋人としか関係を持たない",
+  "const.pill.h_chastity.cautious": "慎重", // [ORIG]
+  "const.pill.h_chastity.cautious.desc": "性行為に対して慎重",
+  "const.pill.h_chastity.moody": "気分次第",
+  "const.pill.h_chastity.moody.desc": "その場の機嫌や雰囲気次第で応じる",
+  "const.pill.h_chastity.easy": "誰とでも", // [ORIG]
+  "const.pill.h_chastity.easy.desc": "貞操観念が緩い（ゲーム内未表示の可能性あり）",
+  "const.pill.h_fickleness.devoted": "一途", // [ORIG]
+  "const.pill.h_fickleness.devoted.desc": "一途で、恋人がいると他人の告白を受けない",
+  "const.pill.h_fickleness.careful": "慎重", // [ORIG]
+  "const.pill.h_fickleness.careful.desc": "恋愛相手を慎重に選ぶ",
+  "const.pill.h_fickleness.fickle": "移り気", // [ORIG]
+  "const.pill.h_fickleness.fickle.desc": "他人に惹かれて心変わりしやすい",
+  "const.pill.h_jealousy.easygoing": "おおらか", // [ORIG]
+  "const.pill.h_jealousy.easygoing.desc": "おおらかで嫉妬しにくい",
+  "const.pill.h_jealousy.jealous": "嫉妬深い", // [ORIG]
+  "const.pill.h_jealousy.jealous.desc": "浮気を知ると大きく機嫌を損ねる",
+  "const.pill.h_jealousy.possessive": "束縛", // [ORIG]
+  "const.pill.h_jealousy.possessive.desc": "独占欲が非常に強い",
+  "const.pill.h_initiative.passive": "受け身", // [ORIG]
+  "const.pill.h_initiative.passive.desc": "相手からの誘いを待つ",
+  "const.pill.h_initiative.modest": "控えめ", // [ORIG]
+  "const.pill.h_initiative.modest.desc": "たまに自分から近づく",
+  "const.pill.h_initiative.active": "積極的", // [ORIG]
+  "const.pill.h_initiative.active.desc": "自分から誘ったり夜這いをかけたりする",
+  "const.pill.h_sensitivity.slightly_dull": "やや鈍い", // [ORIG]
+  "const.pill.h_sensitivity.slightly_dull.desc": "快感が溜まりにくい",
+  "const.pill.h_sensitivity.sensitive": "敏感", // [ORIG]
+  "const.pill.h_sensitivity.sensitive.desc": "体が敏感で快感・絶頂しやすい",
+  "const.pill.h_loneliness.fine": "平気", // [ORIG]
+  "const.pill.h_loneliness.fine.desc": "一人でも寂しさが溜まらない",
+  "const.pill.h_loneliness.sometimes": "たまに", // [ORIG]
+  "const.pill.h_loneliness.sometimes.desc": "たまに寂しさを感じる",
+  "const.pill.h_loneliness.lonely": "寂しがり", // [ORIG]
+  "const.pill.h_loneliness.lonely.desc": "寂しさを感じやすく、構ってほしがる",
+  "const.pill.h_loneliness.needy": "構ってちゃん", // [ORIG]
+  "const.pill.h_loneliness.needy.desc": "非常に寂しがりで、放置すると他人へ慰めを求める",
+  "const.pill.h_libido.low": "控えめ", // [ORIG]
+  "const.pill.h_libido.low.desc": "性欲の上昇が遅い",
+  "const.pill.h_libido.modest": "控えめ", // [ORIG]
+  "const.pill.h_libido.modest.desc": "標準的な性欲の上昇速度",
+  "const.pill.h_libido.high": "絶倫", // [ORIG]
+  "const.pill.h_libido.high.desc": "性欲が非常に強く、すぐに欲求不満になる",
+  "const.pill.h_shyness.shy": "恥ずかしがり", // [ORIG]
+  "const.pill.h_shyness.shy.desc": "恥ずかしがり屋で見られるのを嫌う",
+  "const.pill.h_shyness.normal": "普通", // [ORIG]
+  "const.pill.h_shyness.normal.desc": "標準的な羞恥心",
+  "const.pill.h_shyness.bold": "大胆", // [ORIG]
+  "const.pill.h_shyness.bold.desc": "大胆で見られたり露出したりするのに抵抗が少ない",
+
+  // VERIFIED_OPTIONS — 下拉選單選項
+  "const.opt.slot.early": "早朝", // [ORIG]
+  "const.opt.slot.morning": "朝", // [ORIG]
+  "const.opt.slot.noon": "昼", // [ORIG]
+  "const.opt.slot.evening": "夕方", // [ORIG]
+  "const.opt.slot.night": "夜", // [ORIG]
+  "const.opt.slot.late": "深夜", // [ORIG]
+  "const.opt.judge.difficulty": "難易度準拠", // [TEMP]
+  "const.opt.judge.auto_success": "強制成功", // [TEMP]
+  "const.opt.judge.auto_fail": "強制失敗", // [TEMP]
+  "const.opt.difficulty.easy": "簡単", // [TEMP]
+  "const.opt.difficulty.normal": "普通", // [ORIG]
+  "const.opt.difficulty.hard": "難しい", // [TEMP]
+  "const.opt.lend_level.all": "すべて許可", // [TEMP]
+  "const.opt.lend_level.condom": "ゴム必須", // [TEMP]
+  "const.opt.lend_level.mouth": "口のみ", // [TEMP]
+  "const.opt.lend_level.none": "不許可", // [TEMP]
+  "const.opt.relation.stranger": "知り合い", // [ORIG]
+  "const.opt.relation.friend": "友人", // [ORIG]
+  "const.opt.relation.crush": "片思い", // [ORIG]
+  "const.opt.relation.lover": "恋人", // [ORIG]
+  "const.opt.relation.wavering": "心変わり", // [ORIG]
+  "const.opt.relation.quarrel": "喧嘩中", // [ORIG]
+  "const.opt.relation.ex": "元恋人", // [ORIG]
+  "const.opt.relation.hate": "苦手 / 嫌い", // [ORIG]
+  "const.opt.relation.coerced": "脅迫中", // [ORIG]
+  "const.opt.relation.submit": "服従", // [ORIG]
+  "const.opt.target_heroine.empty": "目標なし (空)", // [TEMP]
+  "const.opt.target_heroine.reimu": "霊夢", // [ORIG]
+  "const.opt.target_heroine.marisa": "魔理沙", // [ORIG]
+  "const.opt.target_heroine.sanae": "早苗", // [ORIG]
+  "const.opt.target_heroine.sakuya": "咲夜", // [ORIG]
+  "const.opt.target_heroine.alice": "アリス", // [ORIG]
+  "const.opt.target_heroine.nitori": "にとり", // [ORIG]
+  "const.opt.permanent_room.empty": "自室なし（外の自宅に住む）",
+  "const.opt.permanent_room.room_1": "屋敷：空き部屋 1", // [ORIG]
+  "const.opt.permanent_room.room_2": "屋敷：空き部屋 2", // [ORIG]
+  "const.opt.permanent_room.room_3": "屋敷：空き部屋 3", // [ORIG]
+  "const.opt.permanent_room.room_4": "屋敷：空き部屋 4", // [ORIG]
+  "const.opt.permanent_room.room_5": "屋敷：空き部屋 5", // [ORIG]
+  "const.opt.permanent_room.room_pc": "屋敷：自室", // [ORIG]
+  "const.opt.permanent_room.nagaya_room_1": "長屋：一の間", // [ORIG]
+  "const.opt.permanent_room.nagaya_room_2": "長屋：二の間", // [ORIG]
+  "const.opt.permanent_room.nagaya_room_3": "長屋：三の間", // [ORIG]
+  "const.opt.permanent_room.nagaya_room_4": "長屋：四の間", // [ORIG]
+  "const.opt.permanent_room.nagaya_room_5": "長屋：五の間", // [ORIG]
+
+  // REL_LABELS
+  "const.rel.stranger": "知り合い", // [ORIG]
+  "const.rel.friend": "友人", // [ORIG]
+  "const.rel.crush": "片思い", // [ORIG]
+  "const.rel.lover": "恋人", // [ORIG]
+  "const.rel.wavering": "心変わり", // [ORIG]
+  "const.rel.quarrel": "喧嘩中", // [ORIG]
+  "const.rel.ex": "元恋人", // [ORIG]
+  "const.rel.hate": "苦手 / 嫌い", // [ORIG]
+  "const.rel.coerced": "脅迫中", // [ORIG]
+  "const.rel.submit": "服従", // [ORIG]
+
+  // VERIFIED_MEN_TALENTS
+  "const.talent.men.night_raid": "夜這い", // [TEMP]
+  "const.talent.men.night_raid.desc": "深夜に一人で眠るヒロインの部屋へ忍び込む",
+  "const.talent.men.ply_drink": "酒を飲ませる", // [TEMP]
+  "const.talent.men.ply_drink.desc": "夜に居間で酒を飲ませて酔わせ、自室へ連れ込む",
+  "const.talent.men.blackmail": "脅迫", // [TEMP]
+  "const.talent.men.blackmail.desc": "握った弱みを使ってヒロインを脅す",
+  "const.talent.men.womanizer": "女たらし", // [ORIG]
+  "const.talent.men.womanizer.desc": "攻略後、別の未攻略ヒロインへ目標を移す",
+  "const.talent.men.buys_sex": "金で買う", // [ORIG]
+  "const.talent.men.buys_sex.desc": "断られそうな時に金銭で誘う",
+  "const.talent.men.ntr_hobby": "寝取り趣味", // [ORIG]
+  "const.talent.men.ntr_hobby.desc": "主人公の恋人を貸してほしいと頼んでくる",
+  "const.talent.men.lend_demand": "寝取らせ趣味", // [ORIG]
+  "const.talent.men.lend_demand.desc": "自分の恋人を主人公に抱かせたがり、事後に感想を聞きたがる",
+  "const.talent.men.leads": "責めたがり", // [ORIG]
+  "const.talent.men.leads.desc": "自分が主導すると双方の快感が高まる",
+  "const.talent.men.wants_led": "責められたい", // [ORIG]
+  "const.talent.men.wants_led.desc": "女性主導だと快感が高まる",
+  "const.talent.men.backs_off": "身を引く", // [ORIG]
+  "const.talent.men.backs_off.desc": "相手に恋人がいると知ると身を引く",
+  "const.talent.men.elope": "駆け落ち", // [ORIG]
+  "const.talent.men.elope.desc": "恋人になったヒロインと屋敷から駆け落ちする",
+  "const.talent.men.grow_charm": "人たらし", // [ORIG]
+  "const.talent.men.grow_charm.desc": "魅力の成長速度が大きく上昇する",
+  "const.talent.men.grow_stealth": "忍び足", // [ORIG]
+  "const.talent.men.grow_stealth.desc": "隠密の成長速度が大きく上昇する",
+  "const.talent.men.grow_vitality": "元気いっぱい", // [ORIG]
+  "const.talent.men.grow_vitality.desc": "鍛錬時に体力上限が上がりやすい",
+  "const.talent.men.grow_skill": "器用", // [ORIG]
+  "const.talent.men.grow_skill.desc": "性技の成長速度が大きく上昇する",
+  "const.talent.men.potent": "精が強い", // [ORIG]
+  "const.talent.men.potent.desc": "射精量が多く、妊娠させやすい",
+
+  // INNATE_HEROINE_TALENTS
+  "const.talent.hero.money_weak": "お金に弱い", // [ORIG]
+  "const.talent.hero.money_weak.desc": "お金に弱く、金銭絡みの誘いを断りにくい",
+  "const.talent.hero.drinker": "酒好き", // [ORIG]
+  "const.talent.hero.drinker.desc": "夜によく居間でお酒を飲む",
+  "const.talent.hero.strong_drinker": "酒に強い", // [ORIG]
+  "const.talent.hero.strong_drinker.desc": "酒に強く、酔いにくい",
+  "const.talent.hero.flirty": "移り気", // [ORIG]
+  "const.talent.hero.flirty.desc": "軽い誘いに乗りやすい",
+  "const.talent.hero.night_owl": "夜更かし", // [ORIG]
+  "const.talent.hero.night_owl.desc": "深夜によく出歩いている",
+  "const.talent.hero.danger_heat": "危険日に昂る", // [ORIG]
+  "const.talent.hero.danger_heat.desc": "危険日に性欲が高まりやすい",
+  "const.talent.hero.guiltless": "罪悪感が薄い", // [ORIG]
+  "const.talent.hero.guiltless.desc": "浮気しても罪悪感を抱きにくい",
+  "const.talent.hero.temperamental": "気分屋", // [ORIG]
+  "const.talent.hero.temperamental.desc": "機嫌の波が大きい",
+  "const.talent.hero.dependent": "依存", // [ORIG]
+  "const.talent.hero.dependent.desc": "依存心が強く甘えやすい",
+  "const.talent.hero.crybaby": "泣き虫", // [ORIG]
+  "const.talent.hero.crybaby.desc": "涙もろい",
+  "const.talent.hero.shy_stranger": "人見知り", // [ORIG]
+  "const.talent.hero.shy_stranger.desc": "初対面の相手への警戒心が強め",
+  "const.talent.hero.cool": "冷静", // [ORIG]
+  "const.talent.hero.cool.desc": "落ち着いた冷静な態度",
+  "const.talent.hero.serious": "真面目", // [ORIG]
+  "const.talent.hero.serious.desc": "真面目で几帳面な性格。昼間は持ち場を離れず、昼の誘いも断る",
+
+  // ACQUIRED_HEROINE_TALENTS
+  "const.talent.acq.sensitive_mouth": "口が敏感", // [ORIG]
+  "const.talent.acq.sensitive_mouth.desc": "キスやフェラでの快感が大きく上昇",
+  "const.talent.acq.sensitive_breast": "胸が敏感", // [ORIG]
+  "const.talent.acq.sensitive_breast.desc": "胸への愛撫での快感が大きく上昇",
+  "const.talent.acq.sensitive_pussy": "秘部が敏感", // [ORIG]
+  "const.talent.acq.sensitive_pussy.desc": "指・クンニ・挿入での快感が大きく上昇",
+  "const.talent.acq.lewd": "淫乱", // [TEMP]
+  "const.talent.acq.lewd.desc": "度重なる絶頂で覚醒し、性欲増大・貞操観念が緩む",
+  "const.talent.acq.creampie_lover": "中出し好き", // [TEMP]
+  "const.talent.acq.creampie_lover.desc": "中出しに慣れ、専用セリフが変化する",
+  "const.talent.acq.cheater": "浮気癖", // [TEMP]
+  "const.talent.acq.cheater.desc": "恋人がいても他人の誘いに応じやすくなる",
+  "const.talent.acq.motherly": "母性", // [TEMP]
+  "const.talent.acq.motherly.desc": "出産後に覚醒し、専用セリフが変化する",
+  "const.talent.acq.tells_all": "話し好き", // [TEMP]
+  "const.talent.acq.tells_all.desc": "翌日に昨夜の出来事を誰かへ話したがる",
+  "const.talent.acq.exhibitionist": "露出癖", // [TEMP]
+  "const.talent.acq.exhibitionist.desc": "露出や野外行為を好む",
+  "const.talent.acq.milk": "母乳", // [TEMP]
+  "const.talent.acq.milk.desc": "妊娠自覚日に獲得し、産後一定期間で消失する",
+  "const.talent.acq.seducer": "誘惑", // [TEMP]
+  "const.talent.acq.seducer.desc": "生活費を体で3回支払うと獲得し、朝に自ら体での支払いを提案することがある",
+  "const.talent.acq.sells_body": "売春体質", // [TEMP]
+  "const.talent.acq.sells_body.desc": "金銭取引 (paid_sex) を繰り返すと獲得（原版表記未確認）",
+
+  // VERIFIED_UPGRADES
+  "const.upgrade.peephole": "覗き穴", // [ORIG]
+  "const.upgrade.secret_passage": "隠し通路", // [ORIG]
+  "const.upgrade.big_bed": "大きな寝台", // [ORIG]
+  "const.upgrade.liquor_shelf": "居間の酒棚", // [ORIG]
+  "const.upgrade.kitchen": "台所と食堂の改装", // [ORIG]
+  "const.upgrade.futon": "布団の新調", // [ORIG]
+  "const.upgrade.kotatsu": "居間の炬燵", // [ORIG]
+  "const.upgrade.tatami": "畳と障子の張り替え", // [ORIG]
+  "const.upgrade.garden": "庭と玄関の手入れ", // [ORIG]
+  "const.upgrade.roof": "屋根と雨戸の修繕", // [ORIG]
+  "const.upgrade.lamp": "河童の灯り", // [ORIG]
+  "const.upgrade.pump": "井戸の手押しポンプ", // [ORIG]
+  "const.upgrade.bath": "お風呂の改装", // [ORIG]
+  "const.upgrade.grand_bath": "檜の大浴場", // [ORIG]
+  "const.upgrade.gold_statue": "金のにとり像", // [ORIG]
+  "const.upgrade.koi_pond": "庭の大池と鯉", // [ORIG]
+  "const.upgrade.signboard": "屋敷の看板", // [ORIG]
+
+  // VERIFIED_ITEMS
+  "const.item.vigor": "回復薬", // [ORIG]
+  "const.item.sedative": "しびれ薬", // [ORIG]
+  "const.item.aphro": "媚薬", // [ORIG]
+  "const.item.ovul": "排卵誘発剤", // [ORIG]
+  "const.item.forget": "忘れ薬", // [ORIG]
+  "const.item.stamina": "強精剤", // [ORIG]
+  "const.item.sleep": "睡眠薬", // [ORIG]
+  "const.item.camera": "カメラ", // [ORIG]
+  "const.item.spy_camera": "盗撮カメラ", // [ORIG]
+  "const.item.master_key": "万能鍵", // [ORIG]
+  "const.item.letter_paper": "便箋", // [ORIG]
+  "const.item.sake": "酒", // [ORIG]
+  "const.item.ring": "指輪", // [ORIG]
+  "const.item.holed_condom": "穴あきゴム", // [ORIG]
+  "const.item.aphro_incense": "媚薬の香", // [ORIG]
+  "const.item.sleep_incense": "眠りの香", // [ORIG]
+  "const.item.yokan": "羊羹", // [ORIG]
+  "const.item.tea": "上等な緑茶", // [ORIG]
+  "const.item.mushroom": "珍しい茸", // [ORIG]
+  "const.item.book": "古書", // [ORIG]
+  "const.item.manju": "饅頭", // [ORIG]
+  "const.item.ribbon": "絹のリボン", // [ORIG]
+  "const.item.black_tea": "舶来の紅茶", // [ORIG]
+  "const.item.flowers": "花束", // [ORIG]
+  "const.item.fine_sake": "上等な酒", // [ORIG]
+  "const.item.aburaage": "油揚げ", // [ORIG]
+  "const.item.cloth": "人形用の布", // [ORIG]
+  "const.item.peach": "桃", // [ORIG]
+  "const.item.bamboo_shoot": "筍", // [ORIG]
+  "const.item.cucumber": "胡瓜", // [ORIG]
+  "const.item.gear": "機械の部品", // [ORIG]
+  "const.item.fish_small": "小さな魚", // [ORIG]
+  "const.item.fish": "魚", // [ORIG]
+  "const.item.fish_big": "大きい魚", // [ORIG]
+
+  // HEROINE_NAMES / HEROINE_SHORT_NAMES
+  "const.hero.full.reimu": "博麗霊夢", // [ORIG]
+  "const.hero.full.marisa": "霧雨魔理沙", // [ORIG]
+  "const.hero.full.sanae": "東風谷早苗", // [ORIG]
+  "const.hero.full.sakuya": "十六夜咲夜", // [ORIG]
+  "const.hero.full.alice": "アリス・マーガトロイド", // [ORIG]
+  "const.hero.full.nitori": "河城にとり", // [ORIG]
+  "const.hero.short.reimu": "霊夢", // [ORIG]
+  "const.hero.short.marisa": "魔理沙", // [ORIG]
+  "const.hero.short.sanae": "早苗", // [ORIG]
+  "const.hero.short.sakuya": "咲夜", // [ORIG]
+  "const.hero.short.alice": "アリス", // [ORIG]
+  "const.hero.short.nitori": "にとり", // [ORIG]
+
+  // FLAG_SPECS
+  "const.flag.side.is_public": "公認", // [ORIG]
+  "const.flag.side.is_public.tip": "is_public：公認の恋人関係（全員が知っている）",
+  "const.flag.side.was_lover": "元恋人", // [TEMP]
+  "const.flag.side.was_lover.tip": "was_lover：過去に交際していた",
+  "const.flag.side.disdain": "軽蔑", // [TEMP]
+  "const.flag.side.disdain.tip": "disdain：軽蔑・嫌悪フラグ",
+  "const.flag.side.foul": "約束違反", // [TEMP]
+  "const.flag.side.foul.tip": "foul：約束違反（無断中出しや騙し行為など）",
+  "const.flag.side.cheat_open": "浮気露見", // [TEMP]
+  "const.flag.side.cheat_open.tip": "cheat_open：浮気が双方の間で露見している",
+  "const.flag.side.self_confessed": "自ら告白", // [TEMP]
+  "const.flag.side.self_confessed.tip": "self_confessed：ヒロインが自ら恋人へ浮気を告白した",
+  "const.flag.side.last_dumped": "振られた直後", // [TEMP]
+  "const.flag.side.last_dumped.tip": "last_dumped：直近の破局で相手から振られた",
+  "const.flag.hself.asleep": "就寝中", // [TEMP]
+  "const.flag.hself.asleep.tip": "asleep：現在熟睡中（夜這い可能）",
+  "const.flag.hself.solo": "自慰中", // [TEMP]
+  "const.flag.hself.solo.tip": "solo：現在部屋で自慰をしている",
+  "const.flag.hself.bathing_home": "入浴中", // [TEMP]
+  "const.flag.hself.bathing_home.tip": "bathing_home：現在屋敷のお風呂に入浴中",
+  "const.flag.hself.sleepless": "不眠", // [TEMP]
+  "const.flag.hself.sleepless.tip": "sleepless：今夜は眠れずにいる",
+  "const.flag.hpreg.known": "妊娠自覚済", // [TEMP]
+  "const.flag.hpreg.known.tip": "known：本人が妊娠を自覚している（7日目に自動ON）",
+  "const.flag.hpreg.told": "父親へ報告済", // [TEMP]
+  "const.flag.hpreg.told.tip": "told：父親へ妊娠を伝えたかどうか",
+  "const.flag.hpreg.forced": "強要による妊娠", // [TEMP]
+  "const.flag.hpreg.forced.tip": "forced：強要行為によって妊娠した",
+  "const.flag.hpreg.man_accepts_child": "認知済", // [TEMP]
+  "const.flag.hpreg.man_accepts_child.tip": "man_accepts_child：男性側が子供の責任を引き受けた",
+  "const.flag.man.natural_ntr": "自然NTR", // [TEMP]
+  "const.flag.man.natural_ntr.tip": "natural_ntr：主人公の恋人に自ら手を出す",
+  "const.flag.man.gave_up": "諦め済", // [TEMP]
+  "const.flag.man.gave_up.tip": "gave_up：競争に敗れて身を引いた状態",
+  "const.flag.man.sedated": "鎮静/昏睡中", // [TEMP]
+  "const.flag.man.sedated.tip": "sedated：しびれ薬等で鎮静・昏睡状態",
+  "const.flag.man.trained": "本日鍛錬済", // [TEMP]
+  "const.flag.man.trained.tip": "trained：本日すでに鍛錬を行った",
+  "const.flag.man.worked": "本日労働済", // [TEMP]
+  "const.flag.man.worked.tip": "worked：本日すでに仕事へ出かけた",
+  "const.flag.man.apology_tried": "謝罪試行済", // [TEMP]
+  "const.flag.man.apology_tried.tip": "apology_tried：相手を怒らせた後に謝罪を試みた",
+
+  // SPECIAL_EVENT_LABELS & SOURCE_LABELS
+  "const.event.date": "デート", // [ORIG]
+  "const.event.date_plan": "デート予定", // [TEMP]
+  "const.event.sex": "性交", // [TEMP]
+  "const.event.paid": "金銭取引", // [TEMP]
+  "const.event.entered": "入室", // [TEMP]
+  "const.event.lover": "恋人成立", // [TEMP]
+  "const.event.exhibit": "露出行為", // [TEMP]
+  "const.event.leverage": "弱み/脅迫", // [TEMP]
+  "const.event.report": "報告/相談", // [TEMP]
+  "const.event.trace": "事後の痕跡", // [TEMP]
+  "const.event.broke_up": "破局", // [TEMP]
+  "const.event.sneak": "忍び込み/夜這い", // [TEMP]
+  "const.event.pregnancy": "妊娠情報", // [TEMP]
+  "const.event.pregnant_look": "妊娠腹の目撃", // [TEMP]
+  "const.event.kissed": "キス目撃", // [TEMP]
+  "const.event.solo": "自慰現場", // [TEMP]
+  "const.event.seen": "目撃", // [TEMP]
+  "const.event.unknown": "不明な相手", // [TEMP]
+  "const.event.cheat": "浮気現場", // [TEMP]
+  "const.event.weird": "怪しい行動", // [TEMP]
+  "const.source.seen": "直接目撃", // [TEMP]
+  "const.source.told": "本人から聞いた", // [TEMP]
+  "const.source.heard": "噂で聞いた", // [TEMP]
+  "const.source.public": "公然の事実", // [TEMP]
+  "const.source.suspect": "痕跡から疑念", // [TEMP]
 
   // 主分頁右側說明按鈕
   "nav.help": "📖 使い方 / について",
 
   // modal_help.js — 首頁引導與說明彈窗
-  "help.btn_copy_path": "📋 セーブパスをコピー",
   "help.btn_copied": "✅ パスをコピーしました！",
   "help.copy_fallback": "以下のセーブパスを手動でコピーしてください：",
   "help.modal.title": "📖 セーブエディタの使い方・更新履歴・関連リンク",
   "help.tab.guide": "📖 機能ガイド",
   "help.tab.changelog": "📝 更新履歴",
-  "help.tab.about": "🔗 制作者・関連リンク",
-
   "help.welcome.start_title": "📂 クイックスタート・セーブ場所",
   "help.welcome.start_desc": "上部の「<strong>セーブ読込</strong>」ボタンをクリックするか、<code>save_*.json</code>・<code>progress.json</code>・<code>orbs/*.json</code> をウィンドウにドラッグ＆ドロップして編集を開始できます。",
-  "help.welcome.path_label": "デフォルトのセーブフォルダ（エクスプローラーのアドレスバーに貼り付け可能）：",
-  "help.welcome.path_display": "C:\\Users\\<ユーザー名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.safety_hint": "🔒 <strong>プライバシーと安全</strong>：本ツールはブラウザ上のローカル環境のみで動作し、セーブデータを外部へ送信することはありません。編集前に必ず元データのバックアップをお取りください。",
-
   "help.welcome.feat_title": "✨ 主な機能ガイド",
   "help.welcome.feat_list_html": `
     <ul style="margin:0; padding-left:18px;">
@@ -834,25 +1375,13 @@ const LANG_JA = {
       <li><strong>👤 キャラ個別編集</strong>：主人公・ヒロイン・同居人の詳細編集（所持品・屋敷改装・デート・把握情報・詳細パラメータ）と右上の「<strong>🧪 シナリオ [実験]</strong>」。</li>
       <li><strong>🎛️ キャラ設定・募集管理</strong>：全キャラ横断比較表、キャラテンプレート (Blueprint) の保存・一括バックアップ、口入れ屋8タイプ別ランダム生成。</li>
       <li><strong>📜 経歴・弱み・ログ監査</strong>：性交履歴明細・危険日ログ、弱み・噂ライブラリ、薬の使用履歴、関係年表、既読セリフ図鑑。</li>
-      <li><strong>🗺️ マップ配置・システム設定</strong>：幻想郷7エリアの視覚的移動・自室／同棲 (<code>lodge_with</code>) 管理、危険日基準合わせ、借金・残留フラグ消去。</li>
+      <li><strong>🗺️ マップ配置・システム設定</strong>：幻想郷7エリアの視覚的移動・自室／同棲管理、危険日基準合わせ、借金・残留フラグ消去。</li>
       <li><strong>🔮 記憶の宝珠・写真庫</strong>：3層構造の記憶の宝珠編集（キャラ名一括置換対応）、撮影・盗撮写真アルバム。</li>
     </ul>
   `,
   "help.welcome.btn_open_guide": "📖 詳細な機能ガイドと更新履歴を見る",
-
-  "help.welcome.game_title": "🎮 『ふしだら幻想郷生活』について",
-  "help.about.creator_line": "制作者：<strong>{creator}</strong>（体験版のダウンロードや前作の購入は下記公式ページよりお願いします）",
-  "help.about.game_intro_html": `
-    <p style="margin:0 0 8px 0;">『ふしだら幻想郷ルームシェア』の続編『ふしだら幻想郷生活』を作ってます！</p>
-    <p style="margin:0 0 8px 0;">屋敷を拠点に幻想郷を歩いて、出会った子と働いたりデートしたり。仲良くなったら屋敷に誘って一緒に暮らせます。ご飯にお風呂、夜這い…浮気も寝取りも、男の住人に寝取られることも。</p>
-    <p style="margin:0;">幻想郷に出かけて、そこにいる子に話しかけて仲良くなりましょう。朝と夜のご飯、夜のお風呂、深夜に部屋を訪ねたり訪ねられたり…一つ屋根の下での生活が始まります。</p>
-  `,
-
   "help.link.demo": "⬇️ 体験版ダウンロード (Ci-en)",
   "help.link.prev_work": "🛒 前作『ルームシェア』購入 (DLsite)",
-  "help.link.cien": "📰 作者 Ci-en ページ（更新情報）",
-  "help.link.twitter": "𝕏 作者 X (Twitter) (@AzarashiEmpire)",
-
   "help.guide.content_html": `
     <div class="card" style="background:#11111b;">
       <h3 style="margin-bottom:6px;">💡 便利な操作ヒント・ショートカット</h3>
@@ -880,655 +1409,10 @@ const LANG_JA = {
       <p style="margin:0;">危険日は未妊娠ヒロインのゲーム内表示に合わせて「📍 基準を確定」するとブラウザに一時保存されます（別ファイルや過去セーブ読込時は自動リセット）。宝珠は <code>save_*.json</code>・<code>progress.json</code>・<code>orbs/1_orb*.json</code> すべてを直接ドラッグ編集できます。</p>
     </div>
   `,
-
-  "help.changelog.content_html": `
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.4 — 称号・心得、差分比較、総覧全面強化（現在バージョン）</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li><strong>🏅 称号・心得（スキルツリー）エディタ</strong>を追加：装備称号 (<code>pc.title</code>)・検証済み14称号と11心得ラインの配点（残ポイント試算・超過配点対応）・満室／信用A改装の称号自動解放・未知称号の自動検出を実装。</li>
-        <li><strong>🔍 セーブ差分比較（Tab 3）</strong>を実装：プレイヤー向け要約へ特化し、カテゴリ＆ノイズ除外の複数選択・キャラ絞込・要約コピー・安全解除式の個別書き戻しに対応。<code>quarrel</code>（喧嘩中）・<code>sells_body</code>・恋人経緯 (<code>how</code>)・同性20刻み境界も反映。</li>
-        <li><strong>Tab 0 総覧ダッシュボード</strong>を強化：ヒートマップの基準色切替＋複数重ね表示（開発度含む）、SVG関係図の7独立レイヤー＆新線種（本命金点線）、戦況ページの最高満足記録・3視点性交詳細分析・妊娠マイルストーン年表・複数セーブ推移グラフを搭載。</li>
-        <li><strong>🧪 シナリオ [実験]</strong>を全9種へ拡充（設定記憶・妊娠日数連動）、<strong>Tab 5 盗撮カメラ管理</strong>、<strong>危険日SL巻き戻り自動リセット</strong>、<code>1</code>～<code>6</code>／<code>Q</code>／<code>E</code>／<code>Esc</code> ショートカット・高バージョン警告を実装。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🚀 v4.3 — SVG関係図・戦況推移ダッシュボード</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li><strong>🕸️ SVG 関係図</strong>を追加：上下2列／円形／多角形レイアウト、複数レイヤー切替、上部動的凡例、クリック注目モードを搭載。</li>
-        <li><strong>🏆 戦況ランク・推移</strong>を追加：妊娠リスク一覧、ヒロイン争奪戦、男性陣アリーナ、日別マイルストーン年表、複数セーブ推移折れ線グラフを実装。</li>
-        <li>読込直後の既定画面を「📋 キャラ動的状態一覧」へ変更。破局理由 (<code>ex_reason</code>) 多言語訳を追加。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">✨ v4.2 — 6大メインタブ再編とシナリオマクロ</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li>読み取り専用の「📊 状態・関係一覧」と「👤 キャラ個別編集」を分離した <strong>6大メインタブ構成</strong>へ刷新。</li>
-        <li><strong>🧪 シナリオ [実験]</strong>（差分プレビュー・1回復元）を追加し、妊娠操作を3層へ整理。</li>
-        <li>マップと住人管理で同棲 (<code>lodge_with</code>) に対応。ヒロイン詳細パラメータを3列構成へ拡張。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🎛️ v4.1 — 募集生成・テンプレート・UI統一</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li>口入れ屋の<strong>8タイプ別ランダム生成</strong>、多言語名前プール、セット保存・重複チェックを追加。</li>
-        <li><strong>キャラテンプレート (Blueprint)</strong>（差分プレビュー・サンプル内蔵・JSON一括バックアップ）を実装。</li>
-        <li>退去済み男キャラ (<code>gone: true</code>) を専用ウィンドウへ分離し、双方向関係カードと把握情報モーダルを統一。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🧱 v4.0 および v1 ～ v3 の歩み</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li><strong>v4.0</strong>：5層モジュール化リファクタリング、写真アルバム刷新、繁中／日／英の3言語切替・トップ案内を実装。</li>
-        <li><strong>v3</strong>：幻想郷7エリアの全体マップ、<code>2/3/4 列</code> 切替、住人管理、危険日基準合わせと個別性交ログ編集を実装。</li>
-        <li><strong>v2</strong>：5大メインタブ構成、エリア別部屋カード、妊娠証拠チェーン調整・相手別履歴クリアを追加。</li>
-        <li><strong>v1</strong>：初代ローカル版エディタ。関係マトリクス、システム規則、3層記憶の宝珠エディタを構築。</li>
-      </ul>
-    </div>
-  `,
-
   "help.about.sec_game": "🎮 ゲーム紹介",
-  "help.about.sec_links": "🔗 制作者「{creator}」公式ページ・応援リンク",
   "help.about.save_path_inline": "デフォルトのセーブパス：",
-  "help.about.disclaimer": "⚠️ <strong>免責事項</strong>：本ツールは非公式のファンメイド・セーブエディタであり、原作者「大アザラシ帝国」様とは一切関係ありません。個人の検証・バックアップ目的でのみご利用ください。編集済みセーブに関する不具合を原作者様へ報告することはお控えください。",
 
-  // ==========================================
-  // B 類：角色數值、關係、狀態與個性標籤
-  // ==========================================
-  "stat.name": "名前",
-  "stat.money": "お金",
-  "stat.owed": "借りていたお金",
-  "stat.lust": "性欲",
-  "stat.drunk": "酔い度", // [暫訳]
-  "stat.trust": "信用",
-  "stat.self_trust": "自身の信用",
-  "stat.charm": "魅力",
-  "stat.skill": "性技",
-  "stat.vitality": "体力",
-  "stat.stealth": "隠密",
-  "stat.ap": "行動力",
-  "stat.stamina": "現在体力",
-  "stat.stamina_max": "体力上限",
-  "stat.condoms": "携帯ゴム", // [暫訳]
-  "stat.size": "サイズ",
-  "stat.cum_speed": "射精の早さ",
-
-  "rel.relation": "関係",
-  "rel.flags": "関係フラグ",
-  "rel.flags_tip": "クリックで関係フラグを展開／折りたたむ",
-  "rel.f2pc_aff": "{name} ➔ 主人公 好感",
-  "rel.f2pc_mood": "{name} ➔ 主人公 機嫌",
-  "rel.f2m_aff": "{name} ➔ 彼 好感",
-  "rel.f2m_mood": "{name} ➔ 彼 機嫌",
-  "rel.m2f_aff": "彼 ➔ {name} 好感",
-  "rel.her_aff_to_pc": "主人公への好感度",
-  "rel.her_mood_to_pc": "主人公への機嫌",
-  "rel.her_aff_to_him": "彼への好感度",
-  "rel.her_mood_to_him": "彼への機嫌",
-  "rel.him_aff_to_her": "彼から彼女への好感度",
-  "rel.man_to_her_aff": "【{name}】への好感度",
-  "rel.her_to_man_aff": "【{name}】から彼への好感度",
-  "rel.her_to_man_mood": "【{name}】から彼への機嫌",
-  "rel.her_attitude_to_him": "【{name}】から彼への態度",
-  "rel.loneliness": "寂しさ",
-  "rel.dev": "開発度",
-  "rel.avoid_until": "怯え/回避期限", // [暫訳]
-  "rel.lend_level": "貸し出し許可", // [暫訳]
-
-  "drunk.0": "しらふ", // [暫訳] 遊戲內無顯示
-  "drunk.1": "軽酔い",
-  "drunk.2": "深酔い",
-  "drunk.3": "泥酔",
-  "drunk.other": "泥酔/その他 ({val}) [元の値]",
-  "badge.preg": "🤰 妊娠 {days} 日 ({father})",
-  "badge.danger_today": "🔥 危険日",
-  "badge.danger_rem": "あと {days} 日",
-  "badge.uncalibrated": "位相:{phase} · ",
-  "badge.uncalibrated_tag": "未設定",
-  "badge.uncalibrated_tip": "危険日の基準が未設定です。クリックして設定",
-
-  // tab_2_design.js — 女角個性維度與男角四軸標籤
-  "tab2.trait.fertility": "妊娠しやすさ",
-  "tab2.trait.fertility_tip": "妊娠確率に影響します",
-  "tab2.trait.sociability": "人付き合い",
-  "tab2.trait.chastity": "貞操観念",
-  "tab2.trait.fickleness": "惚れっぽさ",
-  "tab2.trait.jealousy": "嫉妬深さ",
-  "tab2.trait.initiative": "積極性",
-  "tab2.trait.sensitivity": "感じやすさ",
-  "tab2.trait.loneliness": "寂しがり",
-  "tab2.trait.libido": "性欲の強さ",
-  "tab2.trait.shyness": "羞恥心",
-
-  "tab2.man.pattern": "タイプ",
-  "tab2.man.pattern_tip": "初期の性格テンプレートと行動傾向を決定します",
-  "tab2.man.power": "強さ",
-  "tab2.man.power_tip": "説得力・腕力・アプローチ傾向を決定（この表で変更すると4大能力も 10/50/90/100 に連動）",
-  "tab2.man.power_tip_short": "説得力・腕力・アプローチ傾向を決定",
-  "tab2.man.size": "サイズ",
-  "tab2.man.size_tip": "サイズ評価と開発時の負担に影響します",
-  "tab2.man.cum_speed": "射精の早さ",
-  "tab2.man.cum_speed_tip": "行為の持続時間の長さを決定します",
-  "tab2.man.favorite": "本命ヒロイン",
-  "tab2.man.favorite_tip": "優先的に狙うヒロイン",
-  "tab2.man.initiative": "積極性",
-  "tab2.man.initiative_short": "積極",
-  "tab2.man.money_short": "お金",
-  "tab2.man.eagerness": "積極性",
-  "tab2.man.eagerness_tip": "自分から話しかけたり誘ったりする積極度",
-  "tab2.man.pushiness": "強引さ",
-  "tab2.man.pushiness_tip": "断られた際の押し強さ・ゴム着用約束の遵守度",
-  "tab2.man.roughness": "責め方",
-  "tab2.man.roughness_tip": "前戯の長さやピストンの激しさ",
-  "tab2.man.levity": "ノリ",
-  "tab2.man.levity_tip": "けしかけ・3P・恋人貸し出しへの応じやすさ",
-
-  // ==========================================
-  // map_data.js — 7 大區域與 41 房間
-  // ==========================================
-  "map.zone.forest": "🌲 魔法の森",
-  "map.zone.mountain": "⛰️ 妖怪の山",
-  "map.zone.house": "🏯 屋敷",
-  "map.zone.scarlet": "🏰 紅魔館",
-  "map.zone.nagaya": "🏘️ 長屋",
-  "map.zone.shrine": "⛩️ 博麗神社",
-  "map.zone.village": "🏮 人里",
-
-  "map.room.forest_path": "森の小道",
-  "map.room.forest_mushroom": "茸の群生地",
-  "map.room.forest_marisa": "霧雨魔法店",
-  "map.room.forest_alice": "アリスの家",
-
-  "map.room.mountain_trail": "山道",
-  "map.room.mountain_river": "川べり",
-  "map.room.mountain_moriya": "守矢神社の境内",
-  "map.room.mountain_sanae": "早苗の部屋",
-  "map.room.mountain_nitori": "にとりの家",
-
-  "map.room.living": "居間",
-  "map.room.shower": "お風呂",
-  "map.room.corridor": "廊下",
-  "map.room.room_pc": "自室",
-  "map.room.room_1": "空き部屋1",
-  "map.room.room_2": "空き部屋2",
-  "map.room.room_3": "空き部屋3",
-  "map.room.room_4": "空き部屋4",
-  "map.room.room_5": "空き部屋5",
-
-  "map.room.scarlet_library": "図書館",
-  "map.room.scarlet_hall": "大広間",
-  "map.room.scarlet_sakuya": "咲夜の部屋",
-  "map.room.scarlet_gate": "門",
-  "map.room.scarlet_lake": "湖のほとり",
-
-  "map.room.nagaya_gate": "玄関",
-  "map.room.nagaya_living": "居間",
-  "map.room.nagaya_room_1": "一の間",
-  "map.room.nagaya_room_2": "二の間",
-  "map.room.nagaya_room_3": "三の間",
-  "map.room.nagaya_room_4": "四の間",
-  "map.room.nagaya_room_5": "五の間",
-
-  "map.room.shrine_grounds": "境内",
-  "map.room.shrine_hall": "拝殿",
-  "map.room.shrine_woods": "裏の林",
-  "map.room.shrine_reimu": "霊夢の部屋",
-
-  "map.room.village_school": "寺子屋",
-  "map.room.village_market": "にとりの商店",
-  "map.room.village_backshop": "路地裏の店",
-  "map.room.village_street": "表通り",
-  "map.room.village_agency": "口入れ屋",
-  "map.room.village_bamboo": "竹林",
-  "map.room.village_inn": "連れ込み宿",
-
-  "map.note.room_4": "ゲーム v0.13 の見取り図では「空き部屋5」と表示される場合があります（内部IDは room_4）",
-  "map.note.room_5": "ゲーム v0.13 の見取り図では「空き部屋4」と表示される場合があります（内部IDは room_5）",
-
-  // ==========================================
-  // constants.js — 選項、素質、道具、裝修與事件字典
-  // ==========================================
-
-  // PILL_OPTIONS — 男角模板與能力
-  "const.pill.pattern.naive": "純朴な男",
-  "const.pill.pattern.naive.desc": "実直な性格で、序盤の積極性は低め",
-  "const.pill.pattern.chara": "チャラ男",
-  "const.pill.pattern.chara.desc": "軽くて外向的、ナンパや会話が得意",
-  "const.pill.pattern.pushy": "強引な男",
-  "const.pill.pattern.pushy.desc": "強引な性格で、押し強く迫りやすい",
-  "const.pill.pattern.femboy": "男の娘",
-  "const.pill.pattern.femboy.desc": "中性的な外見の男の娘",
-  "const.pill.pattern.futanari": "ふたなり",
-  "const.pill.pattern.futanari.desc": "ふたなり体質",
-
-  "const.pill.power.weak": "弱",
-  "const.pill.power.weak.desc": "説得も強要も苦手で、腕力は主人公より弱い",
-  "const.pill.power.mid": "中",
-  "const.pill.power.mid.desc": "説得力・腕力ともに主人公と同等",
-  "const.pill.power.strong": "強",
-  "const.pill.power.strong.desc": "説得が得意で主人公の恋人にも早く手を出す",
-  "const.pill.power.strongest": "最強",
-  "const.pill.power.strongest.desc": "主人公の目の前でも平気で口説き、初日から恋人を狙う",
-
-  "const.pill.size.tiny": "極小",
-  "const.pill.size.tiny.desc": "極小サイズ：挿入しやすく痛みが出にくい",
-  "const.pill.size.small": "小さめ",
-  "const.pill.size.small.desc": "小さめサイズ：負担が少なめ",
-  "const.pill.size.large": "大きい",
-  "const.pill.size.large.desc": "大きめサイズ：快感と負担がともに高い",
-  "const.pill.size.huge": "特大",
-  "const.pill.size.huge.desc": "特大サイズ：初体験は痛みやすいが、開発後の快感が非常に高い",
-
-  "const.pill.cum_speed.early": "早漏",
-  "const.pill.cum_speed.early.desc": "行為がすぐ終わる",
-  "const.pill.cum_speed.normal": "普通",
-  "const.pill.cum_speed.normal.desc": "標準的な持続力",
-  "const.pill.cum_speed.late": "遅漏",
-  "const.pill.cum_speed.late.desc": "長く続き、相手が何度も絶頂しやすい",
-
-  "const.pill.favorite.reimu": "霊夢",
-  "const.pill.favorite.reimu.desc": "博麗霊夢を優先的に狙う",
-  "const.pill.favorite.marisa": "魔理沙",
-  "const.pill.favorite.marisa.desc": "霧雨魔理沙を優先的に狙う",
-  "const.pill.favorite.sanae": "早苗",
-  "const.pill.favorite.sanae.desc": "東風谷早苗を優先的に狙う",
-  "const.pill.favorite.sakuya": "咲夜",
-  "const.pill.favorite.sakuya.desc": "十六夜咲夜を優先的に狙う",
-  "const.pill.favorite.alice": "アリス",
-  "const.pill.favorite.alice.desc": "アリスを優先的に狙う",
-  "const.pill.favorite.nitori": "にとり",
-  "const.pill.favorite.nitori.desc": "河城にとりを優先的に狙う",
-
-  "const.pill.fertility.off": "オフ",
-  "const.pill.fertility.off.desc": "妊娠しない",
-  "const.pill.fertility.low": "しにくい",
-  "const.pill.fertility.low.desc": "妊娠確率が低め",
-  "const.pill.fertility.normal": "普通",
-  "const.pill.fertility.normal.desc": "標準的な妊娠確率",
-  "const.pill.fertility.high": "しやすい",
-  "const.pill.fertility.high.desc": "妊娠確率が高め",
-  "const.pill.fertility.certain": "確実",
-  "const.pill.fertility.certain.desc": "危険日の生中出しで確実に妊娠する",
-
-  "const.pill.eagerness.shy": "控えめ",
-  "const.pill.eagerness.shy.desc": "自分からはあまり誘わず、少しずつ距離を縮める",
-  "const.pill.eagerness.normal": "普通",
-  "const.pill.eagerness.normal.desc": "適度に会い、早めに誘いをかける",
-  "const.pill.eagerness.eager": "がっつく",
-  "const.pill.eagerness.eager.desc": "頻繁に会いに行き、すぐに誘う",
-
-  "const.pill.pushiness.yields": "引き下がる",
-  "const.pill.pushiness.yields.desc": "断られると引く。ゴムの約束も守る",
-  "const.pill.pushiness.persists": "粘る",
-  "const.pill.pushiness.persists.desc": "体力があれば押し倒すことがあり、ゴムをこっそり外すことも",
-  "const.pill.pushiness.forceful": "力ずく",
-  "const.pill.pushiness.forceful.desc": "断られても無理やり押し倒し、ゴムも付けない",
-
-  "const.pill.roughness.gentle": "優しい",
-  "const.pill.roughness.gentle.desc": "前戯が長く、動きも優しい",
-  "const.pill.roughness.normal": "普通",
-  "const.pill.roughness.normal.desc": "適度な前戯と激しさ",
-  "const.pill.roughness.rough": "激しい",
-  "const.pill.roughness.rough.desc": "前戯が短く激しく責め、気絶しても続ける",
-
-  "const.pill.levity.stiff": "堅い (30%)",
-  "const.pill.levity.stiff.desc": "けしかけや3Pに乗りにくく、貸し出しは口まで",
-  "const.pill.levity.normal": "普通 (50%)",
-  "const.pill.levity.normal.desc": "時々けしかけや3Pに乗り、貸し出しはゴム必須",
-  "const.pill.levity.light": "軽い (80%)",
-  "const.pill.levity.light.desc": "けしかけや3Pに乗りやすく、貸し出しも制限なし",
-
-  // PILL_OPTIONS — 女角九大個性維度
-  "const.pill.h_sociability.aloof": "あんまり…",
-  "const.pill.h_sociability.aloof.desc": "自分からはあまり交流しない",
-  "const.pill.h_sociability.reserved": "控えめ",
-  "const.pill.h_sociability.reserved.desc": "控えめで慎重な性格",
-  "const.pill.h_sociability.sociable": "社交的",
-  "const.pill.h_sociability.sociable.desc": "みんなとの会話や交流が好き",
-  "const.pill.h_sociability.outgoing": "コミュ強",
-  "const.pill.h_sociability.outgoing.desc": "社交性が非常に高く、すぐに打ち解ける",
-
-  "const.pill.h_chastity.lover_only": "恋人だけ",
-  "const.pill.h_chastity.lover_only.desc": "正式な恋人としか関係を持たない",
-  "const.pill.h_chastity.cautious": "恋人でも慎重",
-  "const.pill.h_chastity.cautious.desc": "性行為に対して慎重",
-  "const.pill.h_chastity.moody": "気分次第",
-  "const.pill.h_chastity.moody.desc": "その場の機嫌や雰囲気次第で応じる",
-  "const.pill.h_chastity.easy": "誰とでも", // [暫訳] 遊戲內不顯示
-  "const.pill.h_chastity.easy.desc": "貞操観念が緩い（ゲーム内未表示の可能性あり）",
-
-  "const.pill.h_fickleness.devoted": "一途",
-  "const.pill.h_fickleness.devoted.desc": "一途で、恋人がいると他人の告白を受けない",
-  "const.pill.h_fickleness.careful": "慎重",
-  "const.pill.h_fickleness.careful.desc": "恋愛相手を慎重に選ぶ",
-  "const.pill.h_fickleness.fickle": "移り気",
-  "const.pill.h_fickleness.fickle.desc": "他人に惹かれて心変わりしやすい",
-
-  "const.pill.h_jealousy.easygoing": "おおらか",
-  "const.pill.h_jealousy.easygoing.desc": "おおらかで嫉妬しにくい",
-  "const.pill.h_jealousy.jealous": "嫉妬深い",
-  "const.pill.h_jealousy.jealous.desc": "浮気を知ると大きく機嫌を損ねる",
-  "const.pill.h_jealousy.possessive": "束縛",
-  "const.pill.h_jealousy.possessive.desc": "独占欲が非常に強い",
-
-  "const.pill.h_initiative.passive": "受け身",
-  "const.pill.h_initiative.passive.desc": "相手からの誘いを待つ",
-  "const.pill.h_initiative.modest": "控えめ",
-  "const.pill.h_initiative.modest.desc": "たまに自分から近づく",
-  "const.pill.h_initiative.active": "積極的",
-  "const.pill.h_initiative.active.desc": "自分から誘ったり夜這いをかけたりする",
-
-  "const.pill.h_sensitivity.slightly_dull": "やや鈍い",
-  "const.pill.h_sensitivity.slightly_dull.desc": "快感が溜まりにくい",
-  "const.pill.h_sensitivity.sensitive": "敏感",
-  "const.pill.h_sensitivity.sensitive.desc": "体が敏感で快感・絶頂しやすい",
-
-  "const.pill.h_loneliness.fine": "平気",
-  "const.pill.h_loneliness.fine.desc": "一人でも寂しさが溜まらない",
-  "const.pill.h_loneliness.sometimes": "たまに",
-  "const.pill.h_loneliness.sometimes.desc": "たまに寂しさを感じる",
-  "const.pill.h_loneliness.lonely": "寂しがり", // [暫訳]
-  "const.pill.h_loneliness.lonely.desc": "寂しさを感じやすく、構ってほしがる",
-  "const.pill.h_loneliness.needy": "構ってちゃん",
-  "const.pill.h_loneliness.needy.desc": "非常に寂しがりで、放置すると他人へ慰めを求める",
-
-  "const.pill.h_libido.low": "淡白",
-  "const.pill.h_libido.low.desc": "性欲の上昇が遅い",
-  "const.pill.h_libido.modest": "控えめ",
-  "const.pill.h_libido.modest.desc": "標準的な性欲の上昇速度",
-  "const.pill.h_libido.high": "絶倫 / 旺盛",
-  "const.pill.h_libido.high.desc": "性欲が非常に強く、すぐに欲求不満になる",
-
-  "const.pill.h_shyness.shy": "恥ずかしがり",
-  "const.pill.h_shyness.shy.desc": "恥ずかしがり屋で見られるのを嫌う",
-  "const.pill.h_shyness.normal": "ふつう",
-  "const.pill.h_shyness.normal.desc": "標準的な羞恥心",
-  "const.pill.h_shyness.bold": "大胆",
-  "const.pill.h_shyness.bold.desc": "大胆で見られたり露出したりするのに抵抗が少ない",
-
-  // VERIFIED_OPTIONS — 下拉選單選項
-  "const.opt.slot.early": "早朝",
-  "const.opt.slot.morning": "朝",
-  "const.opt.slot.noon": "昼",
-  "const.opt.slot.evening": "夕方",
-  "const.opt.slot.night": "夜",
-  "const.opt.slot.late": "深夜",
-
-  "const.opt.judge.difficulty": "難易度準拠", // [暫訳]
-  "const.opt.judge.auto_success": "強制成功", // [暫訳]
-  "const.opt.judge.auto_fail": "強制失敗", // [暫訳]
-
-  "const.opt.difficulty.easy": "簡単", // [暫訳]
-  "const.opt.difficulty.normal": "普通", // [暫訳]
-  "const.opt.difficulty.hard": "難しい", // [暫訳]
-
-  "const.opt.lend_level.all": "すべて許可", // [暫訳]
-  "const.opt.lend_level.condom": "ゴム必須", // [暫訳]
-  "const.opt.lend_level.mouth": "口のみ", // [暫訳]
-  "const.opt.lend_level.none": "不許可", // [暫訳]
-
-  "const.opt.relation.stranger": "知り合い",
-  "const.opt.relation.friend": "友人",
-  "const.opt.relation.crush": "片思い",
-  "const.opt.relation.lover": "恋人",
-  "const.opt.relation.wavering": "心変わり",
-  "const.opt.relation.quarrel": "喧嘩中",
-  "const.opt.relation.ex": "元恋人",
-  "const.opt.relation.hate": "苦手 / 嫌い",
-  "const.opt.relation.coerced": "脅迫中",
-  "const.opt.relation.submit": "服従",
-
-  "const.opt.target_heroine.empty": "目標なし (空)",
-  "const.opt.target_heroine.reimu": "霊夢",
-  "const.opt.target_heroine.marisa": "魔理沙",
-  "const.opt.target_heroine.sanae": "早苗",
-  "const.opt.target_heroine.sakuya": "咲夜",
-  "const.opt.target_heroine.alice": "アリス",
-  "const.opt.target_heroine.nitori": "にとり",
-
-  "const.opt.permanent_room.empty": "自室なし（外の自宅に住む）",
-  "const.opt.permanent_room.room_1": "屋敷：空き部屋1",
-  "const.opt.permanent_room.room_2": "屋敷：空き部屋2",
-  "const.opt.permanent_room.room_3": "屋敷：空き部屋3",
-  "const.opt.permanent_room.room_4": "屋敷：空き部屋4",
-  "const.opt.permanent_room.room_5": "屋敷：空き部屋5",
-  "const.opt.permanent_room.room_pc": "屋敷：自室",
-  "const.opt.permanent_room.nagaya_room_1": "長屋：一の間",
-  "const.opt.permanent_room.nagaya_room_2": "長屋：二の間",
-  "const.opt.permanent_room.nagaya_room_3": "長屋：三の間",
-  "const.opt.permanent_room.nagaya_room_4": "長屋：四の間",
-  "const.opt.permanent_room.nagaya_room_5": "長屋：五の間",
-
-  // REL_LABELS
-  "const.rel.stranger": "知り合い",
-  "const.rel.friend": "友人",
-  "const.rel.crush": "片思い",
-  "const.rel.lover": "恋人",
-  "const.rel.wavering": "心変わり",
-  "const.rel.quarrel": "喧嘩中",
-  "const.rel.ex": "元恋人",
-  "const.rel.hate": "苦手/嫌い",
-  "const.rel.coerced": "脅迫中",
-  "const.rel.submit": "服従",
-
-  // VERIFIED_MEN_TALENTS
-  "const.talent.men.night_raid": "夜這い", // [暫訳]
-  "const.talent.men.night_raid.desc": "深夜に一人で眠るヒロインの部屋へ忍び込む",
-  "const.talent.men.ply_drink": "酒を飲ませる", // [暫訳]
-  "const.talent.men.ply_drink.desc": "夜に居間で酒を飲ませて酔わせ、自室へ連れ込む",
-  "const.talent.men.blackmail": "脅迫", // [暫訳]
-  "const.talent.men.blackmail.desc": "握った弱みを使ってヒロインを脅す",
-  "const.talent.men.womanizer": "女たらし",
-  "const.talent.men.womanizer.desc": "攻略後、別の未攻略ヒロインへ目標を移す",
-  "const.talent.men.buys_sex": "金で買う",
-  "const.talent.men.buys_sex.desc": "断られそうな時に金銭で誘う",
-  "const.talent.men.ntr_hobby": "寝取り趣味",
-  "const.talent.men.ntr_hobby.desc": "主人公の恋人を貸してほしいと頼んでくる",
-  "const.talent.men.lend_demand": "寝取らせ趣味",
-  "const.talent.men.lend_demand.desc": "自分の恋人を主人公に抱かせたがり、事後に感想を聞きたがる",
-  "const.talent.men.leads": "責めたがり",
-  "const.talent.men.leads.desc": "自分が主導すると双方の快感が高まる",
-  "const.talent.men.wants_led": "責められたい",
-  "const.talent.men.wants_led.desc": "女性主導だと快感が高まる",
-  "const.talent.men.backs_off": "身を引く",
-  "const.talent.men.backs_off.desc": "相手に恋人がいると知ると身を引く",
-  "const.talent.men.elope": "駆け落ち",
-  "const.talent.men.elope.desc": "恋人になったヒロインと屋敷から駆け落ちする",
-  "const.talent.men.grow_charm": "人たらし",
-  "const.talent.men.grow_charm.desc": "魅力の成長速度が大きく上昇する",
-  "const.talent.men.grow_stealth": "忍び足",
-  "const.talent.men.grow_stealth.desc": "隠密の成長速度が大きく上昇する",
-  "const.talent.men.grow_vitality": "元気いっぱい",
-  "const.talent.men.grow_vitality.desc": "鍛錬時に体力上限が上がりやすい",
-  "const.talent.men.grow_skill": "器用",
-  "const.talent.men.grow_skill.desc": "性技の成長速度が大きく上昇する",
-  "const.talent.men.potent": "精が強い",
-  "const.talent.men.potent.desc": "射精量が多く、妊娠させやすい",
-
-  // INNATE_HEROINE_TALENTS
-  "const.talent.hero.money_weak": "お金に弱い",
-  "const.talent.hero.money_weak.desc": "お金に弱く、金銭絡みの誘いを断りにくい",
-  "const.talent.hero.drinker": "酒好き",
-  "const.talent.hero.drinker.desc": "夜によく居間でお酒を飲む",
-  "const.talent.hero.strong_drinker": "酒に強い",
-  "const.talent.hero.strong_drinker.desc": "酒に強く、酔いにくい",
-  "const.talent.hero.flirty": "移り気",
-  "const.talent.hero.flirty.desc": "軽い誘いに乗りやすい",
-  "const.talent.hero.night_owl": "夜更かし",
-  "const.talent.hero.night_owl.desc": "深夜によく出歩いている",
-  "const.talent.hero.danger_heat": "危険日に昂る",
-  "const.talent.hero.danger_heat.desc": "危険日に性欲が高まりやすい",
-  "const.talent.hero.guiltless": "罪悪感が薄い",
-  "const.talent.hero.guiltless.desc": "浮気しても罪悪感を抱きにくい",
-  "const.talent.hero.temperamental": "気分屋",
-  "const.talent.hero.temperamental.desc": "機嫌の波が大きい",
-  "const.talent.hero.dependent": "依存",
-  "const.talent.hero.dependent.desc": "依存心が強く甘えやすい",
-  "const.talent.hero.crybaby": "泣き虫",
-  "const.talent.hero.crybaby.desc": "涙もろい",
-  "const.talent.hero.shy_stranger": "人見知り",
-  "const.talent.hero.shy_stranger.desc": "初対面の相手への警戒心が強め",
-  "const.talent.hero.cool": "冷静",
-  "const.talent.hero.cool.desc": "落ち着いた冷静な態度",
-  "const.talent.hero.serious": "真面目",
-  "const.talent.hero.serious.desc": "真面目で几帳面な性格。昼間は持ち場を離れず、昼の誘いも断る",
-
-  // ACQUIRED_HEROINE_TALENTS
-  "const.talent.acq.sensitive_mouth": "口が敏感",
-  "const.talent.acq.sensitive_mouth.desc": "キスやフェラでの快感が大きく上昇",
-  "const.talent.acq.sensitive_breast": "胸が敏感",
-  "const.talent.acq.sensitive_breast.desc": "胸への愛撫での快感が大きく上昇",
-  "const.talent.acq.sensitive_pussy": "秘部が敏感",
-  "const.talent.acq.sensitive_pussy.desc": "指・クンニ・挿入での快感が大きく上昇",
-  "const.talent.acq.lewd": "淫乱", // [暫訳]
-  "const.talent.acq.lewd.desc": "度重なる絶頂で覚醒し、性欲増大・貞操観念が緩む",
-  "const.talent.acq.creampie_lover": "中出し好き", // [暫訳]
-  "const.talent.acq.creampie_lover.desc": "中出しに慣れ、専用セリフが変化する",
-  "const.talent.acq.cheater": "浮気癖", // [暫訳]
-  "const.talent.acq.cheater.desc": "恋人がいても他人の誘いに応じやすくなる",
-  "const.talent.acq.motherly": "母性", // [暫訳]
-  "const.talent.acq.motherly.desc": "出産後に覚醒し、専用セリフが変化する",
-  "const.talent.acq.tells_all": "話し好き", // [暫訳]
-  "const.talent.acq.tells_all.desc": "翌日に昨夜の出来事を誰かへ話したがる",
-  "const.talent.acq.exhibitionist": "露出癖", // [暫訳]
-  "const.talent.acq.exhibitionist.desc": "露出や野外行為を好む",
-  "const.talent.acq.milk": "母乳", // [暫訳]
-  "const.talent.acq.milk.desc": "妊娠自覚日に獲得し、産後一定期間で消失する",
-  "const.talent.acq.seducer": "誘惑", // [暫訳]
-  "const.talent.acq.seducer.desc": "生活費を体で3回支払うと獲得し、朝に自ら体での支払いを提案することがある",
-  "const.talent.acq.sells_body": "売春体質", // [暫訳]
-  "const.talent.acq.sells_body.desc": "金銭取引 (paid_sex) を繰り返すと獲得（原版表記未確認）",
-
-  // VERIFIED_UPGRADES
-  "const.upgrade.peephole": "覗き穴",
-  "const.upgrade.secret_passage": "隠し通路",
-  "const.upgrade.big_bed": "大きな寝台",
-  "const.upgrade.liquor_shelf": "居間の酒棚",
-  "const.upgrade.kitchen": "台所と食堂の改装",
-  "const.upgrade.futon": "布団の新調",
-  "const.upgrade.kotatsu": "居間の炬燵",
-  "const.upgrade.tatami": "畳と障子の張り替え",
-  "const.upgrade.garden": "庭と玄関の手入れ",
-  "const.upgrade.roof": "屋根と雨戸の修繕",
-  "const.upgrade.lamp": "河童の灯り",
-  "const.upgrade.pump": "井戸の手押しポンプ",
-  "const.upgrade.bath": "お風呂の改装",
-  "const.upgrade.grand_bath": "檜の大浴場",
-  "const.upgrade.gold_statue": "金のにとり像",
-  "const.upgrade.koi_pond": "庭の大池と鯉",
-  "const.upgrade.signboard": "屋敷の看板",
-
-  // VERIFIED_ITEMS
-  "const.item.vigor": "回復薬",
-  "const.item.sedative": "しびれ薬",
-  "const.item.aphro": "媚薬",
-  "const.item.ovul": "排卵誘発剤",
-  "const.item.forget": "忘れ薬",
-  "const.item.stamina": "強精剤",
-  "const.item.sleep": "睡眠薬",
-  "const.item.camera": "カメラ",
-  "const.item.spy_camera": "盗撮カメラ",
-  "const.item.master_key": "万能鍵",
-  "const.item.letter_paper": "便箋",
-  "const.item.sake": "酒",
-  "const.item.ring": "指輪",
-  "const.item.holed_condom": "穴あきゴム",
-  "const.item.aphro_incense": "媚薬の香",
-  "const.item.sleep_incense": "眠りの香",
-  "const.item.yokan": "羊羹",
-  "const.item.tea": "上等な緑茶",
-  "const.item.mushroom": "珍しい茸",
-  "const.item.book": "古書",
-  "const.item.manju": "饅頭",
-  "const.item.ribbon": "絹のリボン",
-  "const.item.black_tea": "舶来の紅茶",
-  "const.item.flowers": "花束",
-  "const.item.fine_sake": "上等な酒",
-  "const.item.aburaage": "油揚げ",
-  "const.item.cloth": "人形用の布",
-  "const.item.peach": "桃",
-  "const.item.bamboo_shoot": "筍",
-  "const.item.cucumber": "胡瓜",
-  "const.item.gear": "機械の部品",
-  "const.item.fish_small": "小さな魚",
-  "const.item.fish": "魚",
-  "const.item.fish_big": "大きい魚",
-
-  // FLAG_SPECS [暫訳]
-  "const.flag.side.is_public": "公認",
-  "const.flag.side.is_public.tip": "is_public：公認の恋人関係（全員が知っている）",
-  "const.flag.side.was_lover": "元恋人",
-  "const.flag.side.was_lover.tip": "was_lover：過去に交際していた",
-  "const.flag.side.disdain": "軽蔑",
-  "const.flag.side.disdain.tip": "disdain：軽蔑・嫌悪フラグ",
-  "const.flag.side.foul": "約束違反",
-  "const.flag.side.foul.tip": "foul：約束違反（無断中出しや騙し行為など）",
-  "const.flag.side.cheat_open": "浮気露見",
-  "const.flag.side.cheat_open.tip": "cheat_open：浮気が双方の間で露見している",
-  "const.flag.side.self_confessed": "自ら告白",
-  "const.flag.side.self_confessed.tip": "self_confessed：ヒロインが自ら恋人へ浮気を告白した",
-  "const.flag.side.last_dumped": "振られた直後",
-  "const.flag.side.last_dumped.tip": "last_dumped：直近の破局で相手から振られた",
-
-  "const.flag.hself.asleep": "就寝中",
-  "const.flag.hself.asleep.tip": "asleep：現在熟睡中（夜這い可能）",
-  "const.flag.hself.solo": "自慰中",
-  "const.flag.hself.solo.tip": "solo：現在部屋で自慰をしている",
-  "const.flag.hself.bathing_home": "入浴中",
-  "const.flag.hself.bathing_home.tip": "bathing_home：現在屋敷のお風呂に入浴中",
-  "const.flag.hself.sleepless": "不眠",
-  "const.flag.hself.sleepless.tip": "sleepless：今夜は眠れずにいる",
-
-  "const.flag.hpreg.known": "妊娠自覚済",
-  "const.flag.hpreg.known.tip": "known：本人が妊娠を自覚している（7日目に自動ON）",
-  "const.flag.hpreg.told": "父親へ報告済",
-  "const.flag.hpreg.told.tip": "told：父親へ妊娠を伝えたかどうか",
-  "const.flag.hpreg.forced": "強要による妊娠",
-  "const.flag.hpreg.forced.tip": "forced：強要行為によって妊娠した",
-  "const.flag.hpreg.man_accepts_child": "認知済",
-  "const.flag.hpreg.man_accepts_child.tip": "man_accepts_child：男性側が子供の責任を引き受けた",
-
-  "const.flag.man.natural_ntr": "自然NTR",
-  "const.flag.man.natural_ntr.tip": "natural_ntr：主人公の恋人に自ら手を出す",
-  "const.flag.man.gave_up": "諦め済",
-  "const.flag.man.gave_up.tip": "gave_up：競争に敗れて身を引いた状態",
-  "const.flag.man.sedated": "鎮静/昏睡中",
-  "const.flag.man.sedated.tip": "sedated：しびれ薬等で鎮静・昏睡状態",
-  "const.flag.man.trained": "本日鍛錬済",
-  "const.flag.man.trained.tip": "trained：本日すでに鍛錬を行った",
-  "const.flag.man.worked": "本日労働済",
-  "const.flag.man.worked.tip": "worked：本日すでに仕事へ出かけた",
-  "const.flag.man.apology_tried": "謝罪試行済",
-  "const.flag.man.apology_tried.tip": "apology_tried：相手を怒らせた後に謝罪を試みた",
-
-  // SPECIAL_EVENT_LABELS & SOURCE_LABELS [暫訳]
-  "const.event.date": "デート",
-  "const.event.date_plan": "デート予定",
-  "const.event.sex": "性交",
-  "const.event.paid": "金銭取引",
-  "const.event.entered": "入室",
-  "const.event.lover": "恋人成立",
-  "const.event.exhibit": "露出行為",
-  "const.event.leverage": "弱み/脅迫",
-  "const.event.report": "報告/相談",
-  "const.event.trace": "事後の痕跡",
-  "const.event.broke_up": "破局",
-  "const.event.sneak": "忍び込み/夜這い",
-  "const.event.pregnancy": "妊娠情報",
-  "const.event.pregnant_look": "妊娠腹の目撃",
-  "const.event.kissed": "キス目撃",
-  "const.event.solo": "自慰現場",
-  "const.event.seen": "目撃",
-  "const.event.unknown": "不明な相手",
-  "const.event.cheat": "浮気現場",
-  "const.event.weird": "怪しい行動",
-
-  "const.source.seen": "直接目撃",
-  "const.source.told": "本人から聞いた",
-  "const.source.heard": "噂で聞いた",
-  "const.source.public": "公然の事実",
-  "const.source.suspect": "痕跡から疑念",
-
-  // tab_0_overview.js
+  // tab_0_overview.js（唯讀總覽與批次編輯）
   "ov.rel.title": "💞 男女関係ヒートマップ一覧（キャラ名クリックで個別編集へ）",
   "ov.rel.base_f2m": "🎀 女性関係カラー",
   "ov.rel.base_m2f": "🧑 男性好感カラー",
@@ -1548,7 +1432,6 @@ const LANG_JA = {
   "ov.rel.badge_res_tip": "専用部屋に入居中",
   "ov.rel.badge_lodge": "同棲",
   "ov.rel.badge_lodge_tip": "【{man}】の部屋で同棲中",
-
   "ov.status.hero_title": "🎀 ヒロイン動的ステータス一覧（6 名）",
   "ov.status.man_title": "🧑 現在の同居人ステータス一覧",
   "ov.status.th_char": "キャラ",
@@ -1578,7 +1461,6 @@ const LANG_JA = {
   "ov.status.alert_hoff": "✋ 手引き({who} {d}d)",
   "ov.status.alert_steer": "🎯 狙い({who} {d}d)",
   "ov.status.open_map_tip": "クリックで現在エリアのマップを開く",
-
   "ov.samesex.title": "👭 ヒロイン親密度・同居人敵対ヒートマップ一覧",
   "ov.samesex.btn_batch": "✏️ 一括編集",
   "ov.samesex.hero_card": "🎀 ヒロイン同士の親密度",
@@ -1596,9 +1478,11 @@ const LANG_JA = {
   "ov.int.friendly": "仲良し",
   "ov.int.best": "親友",
 
+  // 女角進階彈窗：父親同步鈕
   "modal.adv.btn_sync_believes": "🔗 同期",
   "modal.adv.sync_believes_tip": "「認識している父親」を直接変更すると日経過で不明に戻る場合があります。同期を押すと危険日・記憶ログを補完します",
 
+  // tab_2_macros.js & scenario_macros.js（情境劇本巨集）
   "macro.exp_banner_html": "⚠️ <strong>[実験的機能]</strong> シナリオマクロは複数の関係・詳細カウント・履歴を連動して書き換えます。元に戻しにくい変化が起きる場合があるため、<strong>適用前に必ず元セーブをバックアップ</strong>してください。",
   "macro.btn_undo_empty": "↺ 戻せるシナリオなし",
   "macro.btn_undo_named": "↺ 直前のシナリオを戻す（{name}）",
@@ -1674,7 +1558,7 @@ const LANG_JA = {
   "macro.eff.peace_debts": "全ヒロイン・同居人の借金および本日の未払いを0にリセット",
   "macro.eff.peace_residuals": "部屋の残留お香 (incense) と使用済みゴム (used_condoms) を消去",
 
-  // tab_0_graph.js
+  // tab_0_graph.js（SVG 視覺化關係網）
   "ov.graph.title": "🕸️ 関係図（クリックで注目・ダブルクリックで編集）",
   "ov.graph.layout_rows": "⇕ 上下2列",
   "ov.graph.layout_circle": "⭕ 円形配置",
@@ -1711,25 +1595,27 @@ const LANG_JA = {
   "ov.graph.focus_empty": "現在有効なレイヤーにこのキャラの線はありません。",
   "ov.graph.focus_switch_tip": "クリックでこの相手へ注目を切替",
 
-  "const.how.straight": "通常告白",
-  "const.how.stole": "略奪",
-  "const.how.back": "復縁",
-  "const.ex_reason.cheated": "浮気による破局",
-  "const.ex_reason.dumped": "振られた",
-  "const.ex_reason.mutual": "合意の破局",
-  "const.ex_reason.persuaded": "説得による破局",
-  "const.ex_reason.swayed": "心変わり",
-  "const.ex_reason.neglect": "放置・すれ違い",
-  "const.ex_reason.forced": "強要による破局",
-  "const.ex_reason.hypno": "催眠による破局",
+  // 成為戀人途徑 (sides.*.how) 與分手原因字典 (sides.*.ex_reason)
+  "const.how.straight": "通常告白", // [TEMP]
+  "const.how.stole": "略奪", // [TEMP]
+  "const.how.back": "復縁", // [TEMP]
+  "const.ex_reason.cheated": "浮気による破局", // [TEMP]
+  "const.ex_reason.dumped": "振られた", // [ORIG]
+  "const.ex_reason.mutual": "合意の破局", // [TEMP]
+  "const.ex_reason.persuaded": "説得による破局", // [TEMP]
+  "const.ex_reason.swayed": "心変わり", // [TEMP]
+  "const.ex_reason.neglect": "放置・すれ違い", // [TEMP]
+  "const.ex_reason.forced": "強要による破局", // [TEMP]
+  "const.ex_reason.hypno": "催眠による破局", // [TEMP]
 
+  // tab_0_graph.js 補充
   "ov.graph.mode_badge_hero": "🎀 専用ビュー：ヒロイン同士の親密度（他モードのレイヤー設定に影響しません）",
   "ov.graph.mode_badge_man": "🧑 専用ビュー：同居人同士の敵対値 ≥50（他モードのレイヤー設定に影響しません）",
   "ov.graph.leg_hos_mid": "敵対 中 (50–79)",
   "ov.graph.leg_hos_high": "敵対 高 (≥80)",
   "ov.graph.leg_m2pc": "主人公への好感",
 
-  // tab_0_charts.js
+  // tab_0_charts.js（戰況排行與趨勢）
   "ov.chart.kpi_sex": "総性交回数",
   "ov.chart.kpi_dates_sub": "累計デート {n} 回",
   "ov.chart.kpi_preg": "現在妊娠中",
@@ -1739,7 +1625,6 @@ const LANG_JA = {
   "ov.chart.kpi_best": "最高満足度記録",
   "ov.chart.no_record": "記録なし",
   "ov.chart.empty_metric": "この指標の記録はまだありません。",
-
   "ov.chart.preg_title": "🤰 妊娠・血統・危険日中出しリスク一覧",
   "ov.chart.preg_days_prog": "妊娠 {d} / 14 日",
   "ov.chart.preg_mismatch": "⚠️ 父親の誤認 / 隠蔽",
@@ -1749,12 +1634,10 @@ const LANG_JA = {
   "ov.chart.preg_bloodline": "👶 累計出産・実父内訳",
   "ov.chart.preg_risk_rank": "💧 危険日生中出し累計ランク",
   "ov.chart.preg_unaware": "未自覚",
-
   "ov.chart.rivalry_title": "⚔️ ヒロイン争奪戦（リード中 vs. 挑戦者・NTR進捗）",
   "ov.chart.rivalry_empty": "現在目立った競争相手なし",
   "ov.chart.rivalry_surpass": "⚡ 恋人ベスト超え {n} 回",
   "ov.chart.rivalry_max_sat": "最高",
-
   "ov.chart.arena_title": "💪 男性陣アリーナ（主人公 vs. 同居人 実力・戦績比較）",
   "ov.chart.arena_sort_sex": "性交数順",
   "ov.chart.arena_sort_org": "絶頂数順",
@@ -1771,7 +1654,6 @@ const LANG_JA = {
   "ov.chart.arena_power_man": "魅{c} 技{s} 体{v} 隠{st}",
   "ov.chart.arena_counts_fmt": "{sex} / {cr} / {org} / {d}",
   "ov.chart.arena_ntr_fmt": "{ch} 回 / {fn} 回",
-
   "ov.chart.hero_bar_title": "🎀 ヒロイン別実績（相手内訳）",
   "ov.chart.parts_title": "💗 部位開発度 Lv（★は敏感所持）",
   "ov.chart.m_sex": "性交",
@@ -1784,7 +1666,6 @@ const LANG_JA = {
   "ov.chart.part_b": "胸",
   "ov.chart.part_p": "秘所",
   "ov.chart.include_gone": "退去済含む",
-
   "ov.chart.swim_title": "📅 日別マイルストーン年表（単体セーブのイベント推移）",
   "ov.chart.swim_f_first": "💋 初キス/初体験",
   "ov.chart.swim_f_rel": "💍 恋人/告白失敗",
@@ -1830,7 +1711,6 @@ const LANG_JA = {
   "ov.chart.swim_ev_preg_ended": "妊娠中断",
   "ov.chart.swim_preg_ended_n": "累計中断回数：{n}",
   "ov.chart.swim_multi_title": "{name} · Day {day}（計 {n} 件）",
-
   "ov.chart.trend_title": "📈 複数セーブ日別推移グラフ（読取専用比較）",
   "ov.chart.trend_btn_load": "📂 複数セーブを読込",
   "ov.chart.trend_btn_clear": "🗑️ 履歴セーブをクリア",
@@ -1843,7 +1723,6 @@ const LANG_JA = {
   "ov.chart.trend_m_all_parts": "📊 全ヒロイン部位開発合計",
   "ov.chart.trend_m_men_hos": "⚔️ 同居人の平均敵対値",
   "ov.chart.trend_parse_err": "有効なセーブ JSON ではないためスキップしました：{files}",
-
   "ov.chart.trend_gran_all": "全データ",
   "ov.chart.trend_gran_slot": "同時間帯まとめ",
   "ov.chart.trend_gran_day": "日別最終",
@@ -1856,7 +1735,7 @@ const LANG_JA = {
   "ov.chart.trend_all_hidden": "すべての線が非表示です。上の凡例をクリックして再表示してください",
   "ov.chart.trend_gran_need_more": "現在の粒度では1点のみになるため、「全データ」や「同時間帯まとめ」へ切り替えるか別日のセーブを追加してください",
 
-  // tab_3_diff.js & save_diff.js（セーブ差分比較 — プレイヤー向け要約）
+  // tab_3_diff.js & save_diff.js（雙存檔差異比對 — 純玩家摘要）
   "sub.save_diff": "🔍 セーブ差分比較",
   "diff.title": "🔍 2つのセーブ差分比較 (Save Diff)",
   "diff.hint": "💡 既定で編集中のセーブがスロット B に入ります。比較したい旧セーブをスロット A へドラッグするだけで差分を表示できます（書き戻しを解除しない限り読取専用）。",
@@ -1910,7 +1789,7 @@ const LANG_JA = {
   "diff.copy_header": "セーブ差分要約：{fileA} ➔ {fileB}",
   "diff.copy_time_fmt": "日時：{timeA} ➔ {timeB}｜表示 {n} 件",
 
-  // v4.4 新規シナリオと初期値リセット
+  // v4.4 新增劇本與表單重置
   "macro.btn_reset_def": "↺ 既定値へ戻す",
   "macro.item.starter_boost": "💰 序盤資源・能力ブースト",
   "macro.item.all_residents": "🏠 ヒロイン全員入居",
@@ -1933,7 +1812,7 @@ const LANG_JA = {
   "macro.res.use_pc_room": "6人目を自室 (room_pc) に割り当てる",
   "macro.res.use_pc_room_tip": "空き部屋は5室のみ。ONで6人目を自室へ、OFFで1号室と相部屋にします",
   "macro.res.move_now": "割り当てた部屋へ今すぐ移動させる",
-  "macro.res.clear_lodge": "男キャラとの同棲 (lodge_with) を解除する",
+  "macro.res.clear_lodge": "男キャラとの同棲を解除する",
   "macro.eff.res_assign": "{n} 名のヒロインに屋敷の自室と入居日を設定",
   "macro.drama.victim": "発見者 / 被害側パートナー",
   "macro.drama.intruder": "浮気相手",
@@ -1951,7 +1830,7 @@ const LANG_JA = {
   "macro.eff.drama_hos": "【{victim}】と【{intruder}】の相互敵対値を 100 に設定",
   "macro.eff.unlock_good_landlord": "屋敷の空き部屋5室が満室になるため、称号「頼れる大家 (good_landlord)」を自動解放",
 
-  // v4.4 高バージョン警告・ホバーメニュー・詳細新パラメータ
+  // v4.4 跨版本提醒、懸停選單與進階新參數
   "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（v0.13 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。",
   "modal.adv.tc_body_paid": "体での生活費支払回数",
   "modal.adv.tc_public_orgasms": "露出・野外絶頂回数",
@@ -1963,7 +1842,7 @@ const LANG_JA = {
   "modal.adv.side_hate_tier": "嫌悪段階",
   "modal.adv.side_hate_tier_tip": "hate_tier：重度の嫌悪段階（severe など）",
 
-  // バッチ 3：🏅 称号・心得（スキルツリー）エディタ
+  // 批次 3：🏅 稱號與心得（技能樹）編輯器
   "btn.titles": "🏅 称号・心得 ({spent}/{total})",
   "btn.titles_tip": "使用 {spent} / 合計 {total} 点（残り {rem} 点）",
   "macro.eff.unlock_estate_titles": "信用 A 屋敷改装に対応する称号 {n} 件を自動解放（+1 点/件）",
@@ -1982,12 +1861,12 @@ const LANG_JA = {
   "modal.titles.tag_default": "初期解放",
   "modal.titles.lv_zero": "0",
   "modal.titles.cond_prefix": "条件：",
-  "modal.titles.cat.life": "💼 暮らし",
-  "modal.titles.cat.social": "💬 人づきあい",
-  "modal.titles.cat.stealth": "👁️ こっそり",
-  "modal.titles.cat.hypno": "🌀 催眠（参考）",
-  "modal.titles.cat.estate": "🏠 屋敷改装称号（ポイント加算のみ）",
-  "modal.titles.cat.unknown": "🔍 セーブから検出されたその他の称号・心得 ({n})",
+  "modal.titles.cat.life": "💼 暮らし", // [TEMP]
+  "modal.titles.cat.social": "💬 人づきあい", // [TEMP]
+  "modal.titles.cat.stealth": "👁️ こっそり", // [TEMP]
+  "modal.titles.cat.hypno": "🌀 催眠（参考）", // [TEMP]
+  "modal.titles.cat.estate": "🏠 屋敷改装称号（ポイント加算のみ）", // [TEMP]
+  "modal.titles.cat.unknown": "🔍 セーブから検出されたその他の称号・心得 ({n})", // [TEMP]
   "modal.titles.estate_bonus_tag": "+1 点",
   "modal.titles.estate_owned": "改装済み",
   "modal.titles.estate_not_owned": "未改装",
@@ -1997,41 +1876,125 @@ const LANG_JA = {
   "modal.titles.unknown_hint": "セーブ内で検出された未登録の称号・心得IDです。解放状態やレベルを直接編集できます。",
   "modal.titles.unknown_lv": "Lv：",
   "modal.titles.unknown_del": "削除",
+  "modal.titles.jp_orig_note": "（日本語UIでは非表示）",
 
-  "modal.titles.item.hard_worker.trans": "働き者",
-  "modal.titles.item.hard_worker.eff": "働いた時の稼ぎ",
-  "modal.titles.item.hard_worker.cond": "仕事 10 回",
-  "modal.titles.item.village_face.trans": "人里の顔役",
-  "modal.titles.item.village_face.eff": "信用の上がり方",
-  "modal.titles.item.village_face.cond": "信用が A に到達",
-  "modal.titles.item.workshop_regular.trans": "商店のお得意様",
-  "modal.titles.item.workshop_regular.eff": "にとりの商店の値段",
-  "modal.titles.item.workshop_regular.cond": "にとりの商店で10回購入（改装含む）",
-  "modal.titles.item.landlord.trans": "大家",
-  "modal.titles.item.landlord.eff": "好感度の上がり方",
-  "modal.titles.item.landlord.cond": "最初から解放",
-  "modal.titles.item.good_landlord.trans": "頼れる大家",
-  "modal.titles.item.good_landlord.eff": "屋敷に誘った時の受けてもらいやすさ",
-  "modal.titles.item.good_landlord.cond": "屋敷の空き部屋5室が満室",
-  "modal.titles.item.traveler.trans": "幻想郷の旅人",
-  "modal.titles.item.traveler.eff": "屋敷の外での会話の好感度",
-  "modal.titles.item.traveler.cond": "全7エリアを訪問",
-  "modal.titles.item.sweets_regular.trans": "甘味処の常連",
-  "modal.titles.item.sweets_regular.eff": "デートの好感度の上がり",
-  "modal.titles.item.sweets_regular.cond": "デートで5か所に行く（相手不問）",
-  "modal.titles.item.doting.trans": "子煩悩",
-  "modal.titles.item.doting.eff": "子供のいる子への会話の好感度",
-  "modal.titles.item.doting.cond": "主人公の子が誕生",
-  "modal.titles.item.sneak.trans": "忍び足の名人",
-  "modal.titles.item.sneak.eff": "覗く・盗むで見つかる率",
-  "modal.titles.item.sneak.cond": "初めて盗む・隠密 A",
-  "modal.titles.item.photographer.trans": "写真家",
-  "modal.titles.item.photographer.eff": "写真を撮る時に気づかれる率",
-  "modal.titles.item.photographer.cond": "アルバムに写真10枚",
-  "modal.titles.item.ladies_man.trans": "色男",
-  "modal.titles.item.ladies_man.eff": "浮気の噂を聞いたほかの恋人に疑われる率",
-  "modal.titles.item.ladies_man.cond": "同時に3人と恋人になる",
-  "modal.titles.item.nouveau_landlord.trans": "成金大家",
-  "modal.titles.item.famous_house.trans": "名の通った屋敷の主",
-  "modal.titles.item.elegant_landlord.trans": "風流な大家",
+  // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
+  "modal.titles.item.hard_worker.trans": "働き者", // [ORIG]
+  "modal.titles.item.hard_worker.eff": "働いた時の稼ぎ", // [TEMP]
+  "modal.titles.item.hard_worker.cond": "仕事 10 回", // [TEMP]
+  "modal.titles.item.village_face.trans": "人里の顔役", // [ORIG]
+  "modal.titles.item.village_face.eff": "信用の上がり方", // [TEMP]
+  "modal.titles.item.village_face.cond": "信用が A に到達", // [TEMP]
+  "modal.titles.item.workshop_regular.trans": "商店のお得意様", // [ORIG]
+  "modal.titles.item.workshop_regular.eff": "にとりの商店の値段", // [TEMP]
+  "modal.titles.item.workshop_regular.cond": "にとりの商店で10回購入（改装含む）", // [TEMP]
+  "modal.titles.item.landlord.trans": "大家", // [ORIG]
+  "modal.titles.item.landlord.eff": "好感度の上がり方", // [TEMP]
+  "modal.titles.item.landlord.cond": "最初から解放", // [TEMP]
+  "modal.titles.item.good_landlord.trans": "頼れる大家", // [ORIG]
+  "modal.titles.item.good_landlord.eff": "屋敷に誘った時の受けてもらいやすさ", // [TEMP]
+  "modal.titles.item.good_landlord.cond": "屋敷の空き部屋5室が満室", // [TEMP]
+  "modal.titles.item.traveler.trans": "幻想郷の旅人", // [ORIG]
+  "modal.titles.item.traveler.eff": "屋敷の外での会話の好感度", // [TEMP]
+  "modal.titles.item.traveler.cond": "全7エリアを訪問", // [TEMP]
+  "modal.titles.item.sweets_regular.trans": "甘味処の常連", // [ORIG]
+  "modal.titles.item.sweets_regular.eff": "デートの好感度の上がり", // [TEMP]
+  "modal.titles.item.sweets_regular.cond": "デートで5か所に行く（相手不問）", // [TEMP]
+  "modal.titles.item.doting.trans": "子煩悩", // [ORIG]
+  "modal.titles.item.doting.eff": "子供のいる子への会話の好感度", // [TEMP]
+  "modal.titles.item.doting.cond": "主人公の子が誕生", // [TEMP]
+  "modal.titles.item.sneak.trans": "忍び足の名人", // [ORIG]
+  "modal.titles.item.sneak.eff": "覗く・盗むで見つかる率", // [TEMP]
+  "modal.titles.item.sneak.cond": "初めて盗む・隠密 A", // [TEMP]
+  "modal.titles.item.photographer.trans": "写真家", // [ORIG]
+  "modal.titles.item.photographer.eff": "写真を撮る時に気づかれる率", // [TEMP]
+  "modal.titles.item.photographer.cond": "アルバムに写真10枚", // [TEMP]
+  "modal.titles.item.ladies_man.trans": "色男", // [ORIG]
+  "modal.titles.item.ladies_man.eff": "浮気の噂を聞いたほかの恋人に疑われる率", // [TEMP]
+  "modal.titles.item.ladies_man.cond": "同時に3人と恋人になる", // [TEMP]
+  "modal.titles.item.nouveau_landlord.trans": "成金大家", // [ORIG]
+  "modal.titles.item.famous_house.trans": "名の通った屋敷の主", // [ORIG]
+  "modal.titles.item.elegant_landlord.trans": "風流な大家", // [ORIG]
+
+  // 各階心得暫譯（懸停顯示）
+  "modal.titles.lv.hard_worker.1": "勤勉", // [ORIG]
+  "modal.titles.lv.hard_worker.2": "働き者", // [ORIG]
+  "modal.titles.lv.hard_worker.3": "超労働者", // [ORIG]
+  "modal.titles.lv.village_face.1": "顔なじみ", // [ORIG]
+  "modal.titles.lv.village_face.2": "顔役", // [ORIG]
+  "modal.titles.lv.workshop_regular.1": "常連客", // [ORIG]
+  "modal.titles.lv.workshop_regular.2": "値切り上手", // [ORIG]
+  "modal.titles.lv.landlord.1": "人当たり", // [ORIG]
+  "modal.titles.lv.landlord.2": "人好き", // [ORIG]
+  "modal.titles.lv.landlord.3": "人たらし", // [ORIG]
+  "modal.titles.lv.good_landlord.1": "口上手", // [ORIG]
+  "modal.titles.lv.good_landlord.2": "頼れる家主", // [ORIG]
+  "modal.titles.lv.traveler.1": "旅慣れ", // [ORIG]
+  "modal.titles.lv.traveler.2": "風来坊", // [ORIG]
+  "modal.titles.lv.sweets_regular.1": "連れ歩き", // [ORIG]
+  "modal.titles.lv.sweets_regular.2": "名所通", // [ORIG]
+  "modal.titles.lv.sweets_regular.3": "逢瀬の達人", // [ORIG]
+  "modal.titles.lv.doting.1": "子ども好き", // [ORIG]
+  "modal.titles.lv.doting.2": "子煩悩", // [ORIG]
+  "modal.titles.lv.sneak.1": "抜き足", // [ORIG]
+  "modal.titles.lv.sneak.2": "差し足", // [ORIG]
+  "modal.titles.lv.sneak.3": "忍び足", // [ORIG]
+  "modal.titles.lv.photographer.1": "盗み撮り", // [ORIG]
+  "modal.titles.lv.photographer.2": "早撮り", // [ORIG]
+  "modal.titles.lv.ladies_man.1": "言い逃れ", // [ORIG]
+  "modal.titles.lv.ladies_man.2": "色男", // [ORIG]
+
+  // modal_help.js（更新日誌模組化）
+  "help.changelog.current_badge": "現在バージョン",
+  "help.changelog.older_toggle": "📜 過去の更新履歴を表示（全 {n} 件）",
+  "help.changelog.v4_5.title": "🌐 v4.5 — 5言語対応・称号モーダル改善・更新履歴モジュール化",
+  "help.changelog.v4_5_html": `<li><strong>簡体字中国語・韓国語 UI</strong> を追加：全画面を5言語対応（繁體中文／简体中文／日本語／English／한국어）へ拡張し、初回起動時のブラウザ言語自動判定および募集候補の名前プールも5言語に対応しました。</li>
+<li><strong>🏅 称号・心得モーダル</strong>を改善：非日本語 UI 向けに、体験版 v0.13 の未翻訳仕様に合わせて実機照合用の日本語原名を維持している旨の案内を追加しました。</li>
+<li><strong>更新履歴をバージョン別へモジュール化</strong>：各バージョンを独立管理し、現在バージョンバッジの自動付与および過去履歴の折りたたみ表示に対応しました。</li>`,
+  "help.changelog.v4_4.title": "🚀 v4.4 — 称号・心得、差分比較、総覧全面強化",
+  "help.changelog.v4_4_html": `<li><strong>🏅 称号・心得（スキルツリー）エディタ</strong>を追加：装備称号 (<code>pc.title</code>)・検証済み14称号と11心得ラインの配点（残ポイント試算・超過配点対応）・満室／信用A改装の称号自動解放・未知称号の自動検出を実装。</li>
+<li><strong>🔍 セーブ差分比較（Tab 3）</strong>を実装：プレイヤー向け要約へ特化し、カテゴリ＆ノイズ除外の複数選択・キャラ絞込・要約コピー・安全解除式の個別書き戻しに対応。<code>quarrel</code>（喧嘩中）・<code>sells_body</code>・恋人経緯 (<code>how</code>)・同性20刻み境界も反映。</li>
+<li><strong>Tab 0 総覧ダッシュボード</strong>を強化：ヒートマップの基準色切替＋複数重ね表示（開発度含む）、SVG関係図の7独立レイヤー＆新線種（本命金点線）、戦況ページの最高満足記録・3視点性交詳細分析・妊娠マイルストーン年表・複数セーブ推移グラフを搭載。</li>
+<li><strong>🧪 シナリオ [実験]</strong>を全9種へ拡充（設定記憶・妊娠日数連動）、<strong>Tab 5 盗撮カメラ管理</strong>、<strong>危険日SL巻き戻り自動リセット</strong>、<code>1</code>～<code>6</code>／<code>Q</code>／<code>E</code>／<code>Esc</code> ショートカット・高バージョン警告を実装。</li>`,
+  "help.changelog.v4_3.title": "🚀 v4.3 — SVG関係図・戦況推移ダッシュボード",
+  "help.changelog.v4_3_html": `<li><strong>🕸️ SVG 関係図</strong>を追加：上下2列／円形／多角形レイアウト、複数レイヤー切替、上部動的凡例、クリック注目モードを搭載。</li>
+<li><strong>🏆 戦況ランク・推移</strong>を追加：妊娠リスク一覧、ヒロイン争奪戦、男性陣アリーナ、日別マイルストーン年表、複数セーブ推移折れ線グラフを実装。</li>
+<li>読込直後の既定画面を「📋 キャラ動的状態一覧」へ変更。破局理由 (<code>ex_reason</code>) 多言語訳を追加。</li>`,
+  "help.changelog.v4_2.title": "✨ v4.2 — 6大メインタブ再編とシナリオマクロ",
+  "help.changelog.v4_2_html": `<li>読み取り専用の「📊 状態・関係一覧」と「👤 キャラ個別編集」を分離した <strong>6大メインタブ構成</strong>へ刷新。</li>
+<li><strong>🧪 シナリオ [実験]</strong>（差分プレビュー・1回復元）を追加し、妊娠操作を3層へ整理。</li>
+<li>マップと住人管理で同棲 (<code>lodge_with</code>) に対応。ヒロイン詳細パラメータを3列構成へ拡張。</li>`,
+  "help.changelog.v4_1.title": "🎛️ v4.1 — 募集生成・テンプレート・UI統一",
+  "help.changelog.v4_1_html": `<li>口入れ屋の<strong>8タイプ別ランダム生成</strong>、多言語名前プール、セット保存・重複チェックを追加。</li>
+<li><strong>キャラテンプレート (Blueprint)</strong>（差分プレビュー・サンプル内蔵・JSON一括バックアップ）を実装。</li>
+<li>退去済み男キャラ (<code>gone: true</code>) を専用ウィンドウへ分離し、双方向関係カードと把握情報モーダルを統一。</li>`,
+  "help.changelog.v4_0.title": "🧱 v4.0 および v1 ～ v3 の歩み",
+  "help.changelog.v4_0_html": `<li><strong>v4.0</strong>：5層モジュール化リファクタリング、写真アルバム刷新、繁中／日／英の3言語切替・トップ案内を実装。</li>
+<li><strong>v3</strong>：幻想郷7エリアの全体マップ、<code>2/3/4 列</code> 切替、住人管理、危険日基準合わせと個別性交ログ編集を実装。</li>
+<li><strong>v2</strong>：5大メインタブ構成、エリア別部屋カード、妊娠証拠チェーン調整・相手別履歴クリアを追加。</li>
+<li><strong>v1</strong>：初代ローカル版エディタ。関係マトリクス、システム規則、3層記憶の宝珠エディタを構築。</li>`,
+
+  // modal_help.js（首頁非官方聲明與關於分頁）
+  "help.tab.about": "🔗 ゲーム原作者・関連リンク",
+  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">『ふしだら幻想郷ルームシェア』の続編として開発中の作品『ふしだら幻想郷生活』（テスト体験版）です。</p>
+<p style="margin:0;">屋敷を拠点に幻想郷を巡り、出会ったキャラクターと働いたりデートしたりして交流を深め、仲良くなれば屋敷に招いて一緒に暮らせる生活シミュレーションゲームです。</p>`,
+  "help.about.sec_links": "🔗 ゲーム原作者「{creator}」様 公式ページ・応援リンク",
+  "help.about.disclaimer": "⚠️ 免責・権利表記：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が制作した非公式セーブエディタであり、個人の検証・バックアップ目的でのみご利用ください。通常プレイで生成されるセーブデータ（JSON）の観察・検証のみに基づいて作成されており、ゲーム本体の解析・逆コンパイルや内部データの抽出、ならびに画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。本ツールおよび改変セーブに関する不具合・お問い合わせを原作者様へ送ることはお控えください。また、原作者様より公開停止や削除のご要請があった場合は、速やかに対応いたします。",
+
+  // modal_help.js ＋ index.html（首頁細節與遊戲原作者稱呼統一）
+  "app.brand_sub": "非公式の第三者ローカル編集ツール・体験版 v0.13 対応・不具合はゲーム原作者様へ報告しないでください",
+  "help.btn_copy_path": "📋 ショートカットパスをコピー (%APPDATA%)",
+  "help.welcome.path_label": "デフォルトのセーブパス（下のボタンでコピーし、エクスプローラーのアドレスバーに貼り付けて Enter で自動で開きます）：",
+  "help.welcome.path_display": "実際の展開先（参考）：C:\\Users\\<ユーザー名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
+  "help.welcome.game_title": "🎮 ゲーム本編について：『ふしだら幻想郷生活』",
+  "help.about.creator_line": "ゲーム原作者：{creator} 様（体験版のダウンロードや前作のご購入は下記公式ページよりお願いいたします）",
+  "help.welcome.notice_banner_html": `<div style="font-weight:bold; color:#fab387; margin-bottom:4px;">⚠️ 非公式ツールについて（重要）</div>
+<ul style="margin:0; padding-left:18px;">
+  <li>本ツールは第三者が個人で制作した<strong>非公式セーブエディタ</strong>であり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールおよび改変セーブに関する不具合・お問い合わせはゲーム原作者様へご遠慮ください。</li>
+  <li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、<strong>ゲーム本体の解析・逆コンパイル</strong>や素材（画像・音声・シナリオ等）の収録・再配布は一切行っていません。</li>
+  <li>対応目安：テスト体験版 <strong>v0.13</strong>（セーブ版 <code>45</code>）。検証・開発途中のため未完成な部分や表記差があります。編集前は必ずバックアップをお取りください。</li>
+</ul>`,
+  "help.link.cien": "📰 ゲーム原作者 Ci-en ページ（更新情報）",
+  "help.link.twitter": "𝕏 ゲーム原作者 X (Twitter) (@AzarashiEmpire)",
+  "help.link.dlsite_region_note": "※ 一部地域からは DLsite の地域制限によりトップページへリダイレクトされる場合があります（前作の作品ID：RJ01730150）。"
 };

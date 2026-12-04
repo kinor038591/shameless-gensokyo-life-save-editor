@@ -1,15 +1,17 @@
 # ふしだら幻想郷生活 — Save Editor v4
 
-[繁體中文](#繁體中文) | [日本語](#日本語) | [English](#english)
+[繁體中文](#繁體中文) | [简体中文](#简体中文) | [日本語](#日本語) | [English](#english) | [한국어](#한국어)
 
-🌐 **線上版 / オンライン版 / Online Editor**
+🌐 **線上版 / 在线版 / オンライン版 / Online Editor / 온라인 에디터**
 👉 **<https://kinor038591.github.io/shameless-gensokyo-life-save-editor/>**
 
-> ⚠️ **IMPORTANT / 重要提醒 / 重要**
+> ⚠️ **IMPORTANT / 重要提醒 / 重要 / 중요 안내**
 >
-> - 本工具為非官方玩家自製編輯器，與原作者「**大アザラシ帝国**」無關。**請勿將修改後的存檔問題回報給原作者。**
-> - 本ツールは非公式のファンメイド・エディタであり、原作者「**大アザラシ帝国**」様とは一切関係ありません。**改変セーブに関する不具合を原作者様へ報告しないでください。**
-> - This is an unofficial fan-made save editor unaffiliated with the creator (**大アザラシ帝国**). **Do NOT report issues caused by edited saves to the game creator.**
+> - 本工具為第三方個人製作之**非官方存檔編輯器**，與遊戲原作者「**大アザラシ帝国**」無任何關聯。**本工具或修改存檔相關問題請勿回報給遊戲原作者。** 本工具僅基於正常遊玩產生之存檔（JSON）觀察製作，未對遊戲本體進行解析或反編譯，亦未收錄任何遊戲素材；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
+> - 本工具为第三方个人制作的**非官方存档编辑器**，与游戏原作者“**大アザラシ帝国**”无任何关联。**本工具或修改存档相关问题请勿反馈给游戏原作者。** 本工具仅基于正常游玩产生的存档（JSON）观察制作，未对游戏本体进行解析或反编译，亦未收录任何游戏素材；若游戏原作者提出停止公开或删除要求，将立即配合处理。
+> - 本ツールは第三者が個人で制作した**非公式セーブエディタ**であり、ゲーム原作者「**大アザラシ帝国**」様とは一切関係ありません。**本ツールおよび改変セーブに関する不具合・お問い合わせをゲーム原作者様へ送ることはご遠慮ください。** 通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや素材の収録は一切行っていません。ゲーム原作者様より公開停止・削除のご要請があった場合は速やかに対応いたします。
+> - This is an **unofficial third-party save editor** unaffiliated with the game creator (**大アザラシ帝国**). **Do NOT report issues regarding this tool or edited saves to the game creator.** Built strictly by observing normal-play save files (JSON) with no decompiling or game assets included; upon any takedown request from the game creator, it will be complied with promptly.
+> - 본 도구는 제3자가 개인적으로 제작한 **비공식 세이브 에디터**이며 게임 원작자(**大アザラシ帝国**)와는 일절 관련이 없습니다. **본 도구 및 수정된 세이브로 인한 오류나 문의는 게임 원작자에게 제보하지 말아 주세요.** 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 역컴파일이나 게임 소재 수록은 일절 하지 않았습니다. 게임 원작자의 공개 중단 또는 삭제 요청 시 즉시 조치하겠습니다.
 
 ---
 
@@ -17,22 +19,23 @@
 
 《ふしだら幻想郷生活》（測試體驗版）專用的純前端本機存檔編輯器。
 
-### ⚠️ 使用前須知
+### ⚠️ 使用前須知與權利聲明
 
 - **對應版本**：目前驗證對應測試體驗版 **v0.13**（存檔版本 `45`，讀入更高版本時自動顯示相容提醒）。
+- **非反編譯與權利尊重**：本工具為第三方非官方作品，僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材**；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
 - **隱私與安全**：本工具 100% 於瀏覽器本機端運行，不會上傳任何存檔檔案。修改前請務必備份原始存檔。
 - **開發與更新狀態**：因遊戲仍在開發中且部分底層機制尚待釐清，部分功能可能尚不完整，譯名亦可能與實機略有差異（滑鼠懸停欄位可檢視英文參數）。本專案為個人興趣維護，**將視情況不定期更新**。
 
 ### ✨ 主要功能（六大主分頁）
 
-- **🌐 多語言與快捷鍵**：支援繁體中文、日本語、English（首次開啟自動偵測瀏覽器語系）；支援 `1`～`6` 主分頁切換、`Q`/`E` 子分頁循環與 `Esc` 關閉彈窗。
+- **🌐 五語系與快捷鍵**：支援繁體中文、简体中文、日本語、English、한국어（首次開啟自動偵測瀏覽器語系）；支援 `1`～`6` 主分頁切換、`Q`/`E` 子分頁循環與 `Esc` 關閉彈窗。
 - **📊 狀態與關係總覽（純唯讀門面）**：
   - **角色動態狀態總覽**：集中檢視全體女角與現存男角的即時狀態、財務欠款與異常事件提醒（點擊房間直開地圖）。
   - **SVG 視覺化關係網**：動態幾何排版（上下雙排／環形／女角與男角專屬多邊形）、7 獨立複選圖層（含身體淪陷／男角目標／柔金最愛線）、點擊聚焦高亮。
   - **男女關係熱力矩陣 & 同性／敵對總覽**：支援 2 選 1 底色基準 ＋ 4 疊加資訊膠囊（雙向數值、最愛與目標、開發度、完整標記），內建同性親密度 5 階稱號與批次編輯彈窗。
   - **戰況排行與趨勢**：懷孕血統看板、女角爭奪擂台（附各女角最高滿足紀錄）、男方競技場、全生涯 3 視角親密深度分析、單檔逐日里程碑泳道圖（同日合併＋優先序收合），以及支援拖曳多份存檔比對的跨日演變折線圖。
 - **👤 角色動態編輯 & 情境劇本**：
-  - 主角、女角與現存男角個體精修（已離開男角收斂至獨立彈窗）、隨身道具與屋敷裝修、**🏅 稱號與心得（技能樹）編輯器**（14 項已驗證稱號與 11 條心得配點，滿房／A 級裝修自動連動）、約會排程、掌握情報與進階參數。
+  - 主角、女角與現存男角個體精修（已離開男角收斂至獨立彈窗）、隨身道具與屋敷裝修、**🏅 稱號與心得（技能樹）編輯器**（14 項已驗證稱號與 11 條心得配點，滿房／A 級裝修自動連動；因體驗版尚未完整翻譯，保留日文原文供實機對照，懸停可看譯文）、約會排程、掌握情報與進階參數。
   - **🧪 情境劇本 [實驗]**：9 組一鍵劇本（確立戀人、懷孕、NTR 淪陷、後宮默許、開局強化、全員入住、修羅場抓姦、純潔還原、和平重置），提供偏好記憶、套用前差異預覽與單步復原。
 - **🎛️ 角色人設與招募設計**：
   - 全女角九大個性與全男角特質四軸對比表、**角色純淨範本系統 (Blueprint)**（支援差異預覽與整包 JSON 備份匯出／匯入）。
@@ -47,34 +50,89 @@
 
 1. 直接點擊開啟 **[線上網頁版](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)**（免下載，同樣於瀏覽器本機運行），或下載本專案後以瀏覽器開啟 `index.html`。
 2. 點擊上方「載入存檔」，或直接將存檔 JSON 拖曳至視窗即可開始編輯。
-3. 遊戲預設存檔路徑（可直接貼至 Windows 檔案總管網址列）：
+3. 遊戲預設存檔快捷路徑（直接貼至 Windows 檔案總管網址列按 Enter 即可自動開啟）：
 
    ```text
    %APPDATA%\Godot\app_userdata\GodotEra2\alpha
    ```
 
-### 🔗 支持原作者（大アザラシ帝国）
+### 🔗 支持遊戲原作者（大アザラシ帝国）
 
 - ⬇️ [下載本作試玩版 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2021609)
 - 🛒 [購買前作《ふしだら幻想郷ルームシェア》 (DLsite)](https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html)
-- 📰 [作者 Ci-en 專頁（更新資訊）](https://ci-en.dlsite.com/creator/35295)
-- 𝕏 [作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+- 📰 [遊戲原作者 Ci-en 專頁（更新資訊）](https://ci-en.dlsite.com/creator/35295)
+- 𝕏 [遊戲原作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+
+> ※ 部分地區可能因 DLsite 地區限制而自動跳轉至首頁（前作作品編號：`RJ01730150`）。
+
+---
+
+## 简体中文
+
+《ふしだら幻想郷生活》（测试体验版）专用的纯前端本地存档编辑器。
+
+### ⚠️ 使用前须知与权利声明
+
+- **对应版本**：目前验证对应测试体验版 **v0.13**（存档版本 `45`，读入更高版本时自动显示兼容提醒）。
+- **非反编译与权利尊重**：本工具为第三方非官方作品，仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材**；若游戏原作者提出停止公开或删除要求，将立即配合处理。
+- **隐私与安全**：本工具 100% 在浏览器本地运行，不会上传任何存档文件。修改前请务必备份原始存档。
+- **开发与更新状态**：因游戏仍在开发中且部分底层机制尚待厘清，部分功能可能尚不完整，译名亦可能与实机略有差异（鼠标悬停字段可查看英文参数）。本项目为个人兴趣维护，**将视情况不定期更新**。
+
+### ✨ 主要功能（六大主标签页）
+
+- **🌐 五语言与快捷键**：支持繁體中文、简体中文、日本語、English、한국어（首次打开自动检测浏览器语言）；支持 `1`～`6` 主标签页切换、`Q`/`E` 子标签页循环与 `Esc` 关闭弹窗。
+- **📊 状态与关系总览（纯只读面板）**：
+  - **角色动态状态总览**：集中查看全体女角与现存男角的实时状态、财务欠款与异常事件提醒（点击房间直达地图）。
+  - **SVG 可视化关系网**：动态几何排版（上下双排／环形／女角与男角专属多边形）、7 个独立复选图层（含身体沦陷／男角目标／柔金最爱线）、点击聚焦高亮。
+  - **男女关系热力矩阵 & 同性／敌对总览**：支持 2 选 1 底色基准 ＋ 4 种叠加信息胶囊（双向数值、最爱与目标、开发度、完整标记），内置同性亲密度 5 阶称号与批量编辑弹窗。
+  - **战况排行与趋势**：怀孕血统看板、女角争夺擂台（附各女角最高满足记录）、男方竞技场、全生涯 3 视角亲密深度分析、单档逐日里程碑泳道图（同日合并＋优先级收起），以及支持拖拽多份存档对比的跨日演变折线图。
+- **👤 角色动态编辑 & 情境剧本**：
+  - 主角、女角与现存男角个体精修（已离开男角收敛至独立弹窗）、随身道具与宅邸装修、**🏅 称号与心得（技能树）编辑器**（14 项已验证称号与 11 条心得加点，满房／A 级装修自动联动；因体验版尚未完整翻译，保留日文原文供实机对照，悬停可查看译文）、约会排程、掌握情报与进阶参数。
+  - **🧪 情境剧本 [实验]**：9 组一键剧本（确立恋人、怀孕、NTR 沦陷、后宫默许、开局强化、全员入住、修罗场抓奸、纯洁还原、和平重置），提供偏好记忆、应用前差异预览与单步撤销。
+- **🎛️ 角色人设与招募设计**：
+  - 全女角九大个性与全男角特质四轴对比表、**角色纯净模板系统 (Blueprint)**（支持差异预览与整包 JSON 备份导出／导入）。
+  - 仲介所待招募候选人：内置 8 种权重原型与混沌随机生成、多语言名称池、重名检查与组合记录。
+- **📜 经历稽核、把柄与记录**：
+  - 亲密经历总账与单场快照、轻量危险期记录 (`danger_log`)、把柄与流言库、用药历史、关系年表、台词图鉴。
+  - **🔍 双存档差异对比器 (Save Diff)**：自动带入主档至槽位 B，支持拖拽旧档对比（分类／角色／降噪筛选、一键复制摘要与安全解锁局部回写）。
+- **🗺️ 地图调度与系统规则**：幻想乡 7 区可视化移动与住房调度（支持 `own_rooms` 与同居 `lodge_with`）、防 SL 回溯危险日基准定位、债务与现场残留清理。
+- **🔮 记忆宝珠与照片库**：三层记忆宝珠编辑（`save_*.json` / `progress.json` / `orbs/*.json`，含对话名批量替换）、偷拍相机架设管理与照片相册。
+
+### 📂使用方式
+
+1. 直接点击打开 **[在线网页版](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)**（免下载，同样在浏览器本地运行），或下载本项目后用浏览器打开 `index.html`。
+2. 点击上方“加载存档”，或直接将存档 JSON 拖拽至窗口即可开始编辑。
+3. 游戏默认存档快捷路径（直接粘贴至 Windows 资源管理器地址栏按 Enter 即可自动打开）：
+
+   ```text
+   %APPDATA%\Godot\app_userdata\GodotEra2\alpha
+   ```
+
+### 🔗 支持游戏原作者（大アザラシ帝国）
+
+- ⬇️ [下载本作试玩版 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2021609)
+- 🛒 [购买前作《ふしだら幻想郷ルームシェア》 (DLsite)](https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html)
+- 📰 [游戏原作者 Ci-en 专页（更新信息）](https://ci-en.dlsite.com/creator/35295)
+- 𝕏 [游戏原作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+
+> ※ 部分地区可能因 DLsite 地区限制而自动跳转至首页（前作作品编号：`RJ01730150`）。
 
 ---
 
 ## 日本語
 
-『ふしだら幻想郷生活』（テスト体験版）向けのローカル動作型セーブエディタです。
+『ふしだら幻想郷生活』（テスト体験版）向けのローカル動作型・非公式セーブエディタです。
 
-### ⚠️ ご利用にあたって
+### ⚠️ ご利用にあたって・権利表記
 
 - **対応バージョン**：テスト体験版 **v0.13**（セーブ版 `45`）にて動作確認済み（高バージョン読込時は互換通知を表示）。
+- **非公式・非逆コンパイルについて**：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が個人で制作したものであり、通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。** ゲーム原作者様より公開停止や削除のご要請があった場合は、速やかに対応いたします。
 - **プライバシーと安全**：本ツールはブラウザ上のローカル環境のみで動作し、セーブデータを外部へ送信することはありません。編集前に必ず元データのバックアップをお取りください。
 - **開発・更新について**：ゲーム仕様の検証途中およびエディタ開発中のため、一部機能が不完全であったり、表記が実機と異なる場合があります（項目ホバーで内部パラメータを確認可能）。個人制作のため、**更新は不定期**となります。
 
 ### ✨ 主な機能（6 大メインタブ）
 
-- **🌐 多言語対応・ショートカット**：繁體中文・日本語・English に対応（初回起動時はブラウザ言語を自動判定）。数字キー `1`～`6`、`Q`/`E` サブタブ循環、`Esc` に対応。
+- **🌐 5 言語対応・ショートカット**：繁體中文・简体中文・日本語・English・한국어 に対応（初回起動時はブラウザ言語を自動判定）。数字キー `1`～`6`、`Q`/`E` サブタブ循環、`Esc` に対応。
 - **📊 状態・関係一覧（読み取り専用ダッシュボード）**：
   - **キャラ動的状態一覧**：全ヒロイン・現同居人のステータス、借金、異常・イベント通知を一括確認（現在地クリックでマップ起動）。
   - **SVG 関係図**：動的レイアウト（上下2列／円形／多角形）、7 種の独立レイヤー切替（体傾倒・目標・本命を含む）、クリック注目モード。
@@ -96,41 +154,44 @@
 
 1. **[オンライン版](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)** をそのままブラウザで開きます（ダウンロード不要・ローカル動作）。または本リポジトリをダウンロードして `index.html` を開きます。
 2. 上部の「セーブ読込」ボタンをクリックするか、セーブ JSON をウィンドウへドラッグ＆ドロップします。
-3. デフォルトのセーブフォルダ（エクスプローラーのアドレスバーに貼り付け可能）：
+3. デフォルトのセーブパス（エクスプローラーのアドレスバーに貼り付けて Enter を押すと自動で開きます）：
 
    ```text
    %APPDATA%\Godot\app_userdata\GodotEra2\alpha
    ```
 
-### 🔗 原作者様（大アザラシ帝国）公式リンク
+### 🔗 ゲーム原作者様（大アザラシ帝国）公式リンク
 
 - ⬇️ [体験版ダウンロード (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2021609)
 - 🛒 [前作『ふしだら幻想郷ルームシェア』購入 (DLsite)](https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html)
-- 📰 [作者 Ci-en ページ（更新情報）](https://ci-en.dlsite.com/creator/35295)
-- 𝕏 [作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+- 📰 [ゲーム原作者 Ci-en ページ（更新情報）](https://ci-en.dlsite.com/creator/35295)
+- 𝕏 [ゲーム原作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+
+> ※ 一部地域からは DLsite の地域制限によりトップページへリダイレクトされる場合があります（前作の作品ID：`RJ01730150`）。
 
 ---
 
 ## English
 
-A pure client-side local save editor for *Shameless Gensokyo Life* (`ふしだら幻想郷生活`) Test Demo.
+A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`ふしだら幻想郷生活`) Test Demo.
 
-### ⚠️ Notice
+### ⚠️ Notice & Rights
 
 - **Supported Version**: Verified for Test Demo **v0.13** (save version `45`, with automatic compatibility notices for newer save versions).
+- **No Decompiling & Creator Rights**: This is an independent, unofficial third-party tool built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or extraction of game files was performed, and no game assets (images, audio, or scripts) are included or redistributed.** Any request from the game creator to cease distribution or remove this tool will be complied with promptly.
 - **Privacy & Safety**: Runs 100% locally in your browser—no files are ever uploaded. Always back up your original save before editing.
 - **Development & Updates**: Because the game is still in development and not all mechanics are fully understood yet, some features may be incomplete and labels may differ slightly from in-game text (hover over fields to inspect raw JSON keys). Maintained as a hobby project with **irregular updates**.
 
 ### ✨ Features (6 Main Tabs)
 
-- **🌐 Multilingual & Shortcuts**: Traditional Chinese, Japanese, and English (auto-detects browser language on first visit). Supports `1`–`6` main tab switching, `Q`/`E` sub-tab cycling, and `Esc` to close modals.
+- **🌐 5 Languages & Shortcuts**: Traditional Chinese, Simplified Chinese, Japanese, English, and Korean (auto-detects browser language on first visit). Supports `1`–`6` main tab switching, `Q`/`E` sub-tab cycling, and `Esc` to close modals.
 - **📊 Status & Relations (Read-Only Overview)**:
   - **Live Status Board**: View all heroines and active residents' live stats, debts, and event alerts at a glance (click locations to open the map).
   - **SVG Relationship Graph**: Dynamic geometric layouts (Two Rows / Circle / Heroine & Men Polygons), 7 independent layer toggles (including Body Lean, Man Target, and Man Favorite), and click-to-focus highlighting.
   - **Relation & Same-Sex Heatmaps**: 2-base color switcher + 4 overlay toggles (Both Numbers, Fav & Target, Dev, Full Flags), 5-tier friendship labels, and a Batch Edit modal.
   - **Rivalry & Trends**: Pregnancy & bloodline risk board, heroine rivalry arena (with top satisfaction strips), male arena, 3-view lifetime intimacy deep analysis, priority-grouped daily milestone swimlanes, and drag-and-drop multi-save trend line charts.
 - **👤 Character Editor & Scenarios**:
-  - Individual editors for Protagonist, Heroines, and Active Residents (departed men separated into a dedicated modal), items & mansion upgrades, **🏅 Titles & Know-How Editor** (14 verified titles & 11 skill lines with full-house & Rank-A upgrade auto-unlock), date plans, intel viewer, and advanced parameters.
+  - Individual editors for Protagonist, Heroines, and Active Residents (departed men separated into a dedicated modal), items & mansion upgrades, **🏅 Titles & Know-How Editor** (14 verified titles & 11 skill lines with full-house & Rank-A upgrade auto-unlock; original Japanese names are retained for in-game reference in Demo v0.13, with hover translations), date plans, intel viewer, and advanced parameters.
   - **🧪 Scenarios [Exp]**: 9 one-click scenario macros (Establish Lovers, Pregnancy, NTR Fall, Accepted Harem, Starter Boost, Move All In, Caught Drama, Pure Reset, Mansion Peace Reset) with saved form prefs, live diff preview, and single-step undo.
 - **🎛️ Character & Recruits**:
   - Heroine 9-dimension & male 4-axis comparison tables, **Character Blueprints** (save/apply with diff preview & full JSON backup export/import).
@@ -145,15 +206,69 @@ A pure client-side local save editor for *Shameless Gensokyo Life* (`ふしだ�
 
 1. Open the **[Online Editor](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)** directly in your browser (no download required, runs 100% locally), or download this repository and open `index.html`.
 2. Click **Load Save** or drag & drop your save JSON directly onto the window.
-3. Default save folder (paste into File Explorer address bar):
+3. Default save shortcut path (paste into the File Explorer address bar and press Enter to open):
 
    ```text
    %APPDATA%\Godot\app_userdata\GodotEra2\alpha
    ```
 
-### 🔗 Support the Creator (大アザラシ帝国)
+### 🔗 Support the Game Creator (大アザラシ帝国)
 
 - ⬇️ [Download Demo (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2021609)
 - 🛒 [Buy Previous Game: *Shameless Gensokyo Roomshare* (DLsite)](https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html)
-- 📰 [Creator's Ci-en Page (Updates)](https://ci-en.dlsite.com/creator/35295)
-- 𝕏 [Creator's X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+- 📰 [Game Creator's Ci-en Page (Updates)](https://ci-en.dlsite.com/creator/35295)
+- 𝕏 [Game Creator's X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+
+> ※ In some regions, DLsite's regional restrictions may redirect the store link to the homepage (Previous work ID: `RJ01730150`).
+
+---
+
+## 한국어
+
+『후시다라 환상향 생활(ふしだら幻想郷生活)』(테스트 체험판) 전용 순수 클라이언트 로컬 비공식 세이브 에디터입니다.
+
+### ⚠️ 사용 전 안내 및 권리 표기
+
+- **지원 버전**: 테스트 체험판 **v0.13**（세이브 버전 `45`）기준으로 검증되었으며, 상위 버전 세이브를 불러오면 자동으로 호환 안내가 표시됩니다.
+- **비역컴파일 및 권리 존중**: 본 도구는 게임 원작자(大アザラシ帝国)와 무관한 제3자가 제작한 비공식 도구이며, 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다.** 게임 원작자로부터 공개 중단이나 삭제 요청이 있을 경우 즉시 조치하겠습니다.
+- **개인정보 및 안전**: 본 도구는 100% 브라우저 로컬 환경에서만 동작하며 어떠한 세이브 파일도 외부로 전송하지 않습니다. 편집 전 반드시 원본 세이브를 백업해 주세요.
+- **개발 및 업데이트 상태**: 게임이 아직 개발 중이고 일부 내부 메커니즘이 완전히 파악되지 않아 일부 기능이 미완성이거나 표기가 실제 게임과 다소 다를 수 있습니다（항목에 마우스를 올리면 내부 영문 파라미터를 확인할 수 있습니다）. 개인 취미로 관리되며 **비정기적으로 업데이트**됩니다.
+
+### ✨ 주요 기능（6대 메인 탭）
+
+- **🌐 5개 언어 및 단축키**: 번체 중국어, 간체 중국어, 일본어, 영어, 한국어 지원（최초 실행 시 브라우저 언어 자동 감지）. `1`~`6` 메인 탭 전환, `Q`/`E` 서브 탭 순환, `Esc` 모달 닫기 지원.
+- **📊 상태 및 관계 개요（읽기 전용 대시보드）**：
+  - **캐릭터 동적 상태 개요**: 전체 히로인과 현 동거인의 실시간 상태, 부채, 이상 및 이벤트 알림을 한눈에 확인（위치 클릭 시 지도 열기）.
+  - **SVG 관계도**: 동적 레이아웃（상하 2열 / 원형 / 다각형）, 7종 독립 레이어 토글（몸의 기울어짐 / 목표 / 최애 포함）, 클릭 포커스 강조.
+  - **남녀 관계 히트맵 & 동성/적대 개요**: 2종 배경 기준 전환 + 4종 오버레이 캡슐（양방향 수치, 최애/목표, 개발도, 전체 태그）, 동성 친밀도 5단계 표기 및 일괄 편집 모달 제공.
+  - **전황 순위 및 추세**: 임신·혈통 리스크 보드, 히로인 쟁탈전（최고 만족 기록 포함）, 남성 아레나, 통산 3관점 친밀도 심층 분석, 단일 세이브 일별 마일스톤 타임라인, 여러 세이브를 드래그해 비교하는 일별 추세 꺾은선 그래프.
+- **👤 캐릭터 개별 편집 & 시나리오 매크로**：
+  - 주인공·히로인·현 동거인 개별 편집（퇴거한 남성은 전용 모달로 분리）, 소지품 및 저택 인테리어, **🏅 칭호 및 비결（스킬 트리） 에디터**（검증된 14종 칭호와 11종 비결 배분, 만실/신용 A 인테리어 자동 해금 연동; 체험판 v0.13 미번역으로 인해 실제 화면 대조용 일본어 원문을 유지하며 마우스 오버 시 한국어 번역 표시）, 데이트 일정, 파악 정보, 상세 파라미터.
+  - **🧪 시나리오 [실험]**: 9종 원클릭 매크로（연인 성립, 임신, NTR 타락, 하렘 묵인, 초반 부스트, 전원 입주, 수라장, 순결 복원, 평화 초기화）를 설정 기억, 적용 전 차이 미리보기, 1단계 실행 취소와 함께 제공.
+- **🎛️ 캐릭터 설정 및 모집 관리**：
+  - 히로인 9대 성향 및 동거인 4축 비교표, **캐릭터 프리셋 시스템 (Blueprint)**（차이 미리보기 및 일괄 JSON 백업 내보내기/가져오기）.
+  - 직업소개소 모집 후보: 8종 가중치 원형 및 혼돈 랜덤 생성, 다국어 이름 풀, 중복 이름 경고, 조합 저장 기능.
+- **📜 경력·약점·기록 조회**：
+  - 친밀 경력 내역 및 스냅샷, 위험일 기록 (`danger_log`) 정리, 약점·소문 보관함, 약물 사용 이력, 관계 연표, 대사 도감.
+  - **🔍 두 세이브 차이 비교 (Save Diff)**: 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 드래그해 카테고리/캐릭터/노이즈 필터, 요약 복사, 안전 잠금 해제 부분 되돌리기 가능.
+- **🗺️ 지도 배치 및 시스템 규칙**: 환상향 7개 구역 시각화 이동 및 거주 관리（`own_rooms` 및 동거 `lodge_with` 지원）, SL 되감기 방지 위험일 기준 보정, 부채 및 잔류 플래그 정리.
+- **🔮 기억의 보주 및 사진첩**: 3계층 기억의 보주 편집（`save_*.json` / `progress.json` / `orbs/*.json`, 대화 이름 일괄 치환 포함）, 몰래카메라 설치 관리 및 사진첩.
+
+### 📂 사용 방법
+
+1. **[온라인 에디터](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)** 를 브라우저에서 바로 열거나（다운로드 불필요, 로컬 동작）, 이 저장소를 내려받아 `index.html`을 여세요.
+2. 상단의 **세이브 불러오기** 버튼을 클릭하거나 세이브 JSON 파일을 창에 드래그 앤 드롭하세요.
+3. 기본 세이브 바로가기 경로（Windows 파일 탐색기 주소창에 붙여넣고 Enter를 누르면 자동으로 열립니다）：
+
+   ```text
+   %APPDATA%\Godot\app_userdata\GodotEra2\alpha
+   ```
+
+### 🔗 게임 원작자（大アザラシ帝国） 공식 링크
+
+- ⬇️ [체험판 다운로드 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2021609)
+- 🛒 [전작 『ふしだら幻想郷ルームシェア』 구매 (DLsite)](https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html)
+- 📰 [게임 원작자 Ci-en 페이지（업데이트 소식）](https://ci-en.dlsite.com/creator/35295)
+- 𝕏 [게임 원작자 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
+
+> ※ 일부 지역에서는 DLsite의 지역 제한으로 인해 메인 페이지로 리디렉션될 수 있습니다（전작 작품 번호: `RJ01730150`）.
