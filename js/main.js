@@ -1,4 +1,4 @@
-// === 主入口與六大分頁路由與鍵盤快捷鍵 (v4.4) ===
+// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.5) ===
 
 const fileInput = document.getElementById('fileInput');
 const exportGroup = document.getElementById('exportGroup');
@@ -10,10 +10,163 @@ const subNav = document.getElementById('subNav');
 const editorArea = document.getElementById('editorArea');
 
 const MAIN_SECTION_ORDER = ['overview', 'dynamic', 'compare', 'audit', 'world', 'collection'];
+const UI_PREFS_STORAGE_KEY = 'sgl_editor_ui_prefs_v1';
+const UI_PREFS_DEFAULT = { scale: 'md', density: 'normal', contrast: 'normal' };
+const UI_SCALE_VALID = new Set(['sm', 'md', 'lg', 'xl']);
+const UI_DENSITY_VALID = new Set(['compact', 'normal', 'cozy']);
+const UI_SCALE_FALLBACK_LABELS = { sm: '小', md: '中', lg: '大', xl: '特大' };
+
 let versionWarnDismissed = false;
 let lastDynamicSubTab = 'pc';
 
 applyStaticI18n();
+
+// --- 顯示與閱讀偏好（字體大小 / 介面密度 / 次要字提亮） ---
+function loadUiDisplayPrefs() {
+  try {
+    const raw = localStorage.getItem(UI_PREFS_STORAGE_KEY);
+    if (!raw) return { ...UI_PREFS_DEFAULT };
+    const parsed = JSON.parse(raw);
+    return {
+      scale: UI_SCALE_VALID.has(parsed?.scale) ? parsed.scale : UI_PREFS_DEFAULT.scale,
+      density: UI_DENSITY_VALID.has(parsed?.density) ? parsed.density : UI_PREFS_DEFAULT.density,
+      contrast: parsed?.contrast === 'high' ? 'high' : 'normal'
+    };
+  } catch (_) {
+    return { ...UI_PREFS_DEFAULT };
+  }
+}
+
+function saveUiDisplayPrefs(prefs) {
+  try {
+    localStorage.setItem(UI_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+  } catch (_) {}
+}
+
+let currentUiPrefs = loadUiDisplayPrefs();
+
+function positionUiPrefsPopover() {
+  const wrap = document.getElementById('uiPrefsWrap');
+  const pop = document.getElementById('uiPrefsPopover');
+  if (!wrap || !pop || pop.style.display === 'none') return;
+
+  pop.style.left = '0px';
+  pop.style.right = 'auto';
+
+  const wrapRect = wrap.getBoundingClientRect();
+  const popW = pop.offsetWidth || 300;
+  const margin = 12;
+  let desiredLeft = 0;
+
+  if (wrapRect.left + popW > window.innerWidth - margin) {
+    desiredLeft = Math.min(
+      wrapRect.width - popW,
+      window.innerWidth - margin - wrapRect.left - popW
+    );
+  }
+  if (wrapRect.left + desiredLeft < margin) {
+    desiredLeft = margin - wrapRect.left;
+  }
+  pop.style.left = `${Math.round(desiredLeft)}px`;
+}
+
+function closeUiPrefsPopover() {
+  const pop = document.getElementById('uiPrefsPopover');
+  const btn = document.getElementById('uiPrefsBtn');
+  if (pop) pop.style.display = 'none';
+  if (btn) btn.classList.remove('is-open');
+}
+
+function applyUiDisplayPrefs(prefs) {
+  currentUiPrefs = prefs;
+  const root = document.documentElement;
+  if (root) {
+    root.dataset.uiScale = prefs.scale;
+    root.dataset.uiDensity = prefs.density;
+    root.dataset.uiContrast = prefs.contrast;
+  }
+
+  const tagEl = document.getElementById('uiPrefsBtnTag');
+  if (tagEl) {
+    const k = `ui.prefs.scale.${prefs.scale}`;
+    const lbl = L(k);
+    tagEl.textContent = (lbl && lbl !== k) ? lbl : (UI_SCALE_FALLBACK_LABELS[prefs.scale] || prefs.scale);
+  }
+
+  document.querySelectorAll('#uiScaleSeg .ui-prefs-opt').forEach(b => {
+    b.classList.toggle('active', b.dataset.scale === prefs.scale);
+  });
+  document.querySelectorAll('#uiDensitySeg .ui-prefs-opt').forEach(b => {
+    b.classList.toggle('active', b.dataset.density === prefs.density);
+  });
+  const contrastChk = document.getElementById('uiContrastCheck');
+  if (contrastChk) contrastChk.checked = (prefs.contrast === 'high');
+
+  // 讓依賴容器寬度偵測捲軸的橫向總表即時同步，並重算已展開浮層的位置
+  window.dispatchEvent(new Event('resize'));
+  requestAnimationFrame(positionUiPrefsPopover);
+}
+
+(function initUiDisplayPrefsControls() {
+  applyUiDisplayPrefs(currentUiPrefs);
+
+  const wrap = document.getElementById('uiPrefsWrap');
+  const btn = document.getElementById('uiPrefsBtn');
+  const pop = document.getElementById('uiPrefsPopover');
+  if (!wrap || !btn || !pop) return;
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const nextOpen = (pop.style.display === 'none' || !pop.style.display);
+    pop.style.display = nextOpen ? 'block' : 'none';
+    btn.classList.toggle('is-open', nextOpen);
+    if (nextOpen) positionUiPrefsPopover();
+  });
+
+  document.querySelectorAll('#uiScaleSeg .ui-prefs-opt').forEach(b => {
+    b.addEventListener('click', () => {
+      const next = { ...currentUiPrefs, scale: b.dataset.scale };
+      saveUiDisplayPrefs(next);
+      applyUiDisplayPrefs(next);
+    });
+  });
+
+  document.querySelectorAll('#uiDensitySeg .ui-prefs-opt').forEach(b => {
+    b.addEventListener('click', () => {
+      const next = { ...currentUiPrefs, density: b.dataset.density };
+      saveUiDisplayPrefs(next);
+      applyUiDisplayPrefs(next);
+    });
+  });
+
+  const contrastChk = document.getElementById('uiContrastCheck');
+  if (contrastChk) {
+    contrastChk.addEventListener('change', (e) => {
+      const next = { ...currentUiPrefs, contrast: e.target.checked ? 'high' : 'normal' };
+      saveUiDisplayPrefs(next);
+      applyUiDisplayPrefs(next);
+    });
+  }
+
+  const resetBtn = document.getElementById('uiPrefsResetBtn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      const next = { ...UI_PREFS_DEFAULT };
+      saveUiDisplayPrefs(next);
+      applyUiDisplayPrefs(next);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (pop.style.display !== 'none' && !wrap.contains(e.target)) {
+      closeUiPrefsPopover();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (pop.style.display !== 'none') positionUiPrefsPopover();
+  });
+})();
 
 const langSelect = document.getElementById('langSelect');
 if (langSelect) {
@@ -223,12 +376,19 @@ function getSubNavItems(sec) {
   return items;
 }
 
-// 全域鍵盤快捷鍵：1~6 切換六大主分頁、Q/E 循環子分頁、Esc 關閉彈窗
+// 全域鍵盤快捷鍵：1~6 切換六大主分頁、Q/E 循環子分頁、Esc 關閉彈窗與設定浮層
 document.addEventListener('keydown', (e) => {
   const modalOpen = Boolean(activeModalRenderer);
-  if (e.key === 'Escape' && modalOpen) {
-    closeModal();
-    return;
+  if (e.key === 'Escape') {
+    const pop = document.getElementById('uiPrefsPopover');
+    if (pop && pop.style.display !== 'none') {
+      closeUiPrefsPopover();
+      return;
+    }
+    if (modalOpen) {
+      closeModal();
+      return;
+    }
   }
   if (!saveData || modalOpen || e.ctrlKey || e.altKey || e.metaKey) return;
   const tag = (e.target?.tagName || '').toLowerCase();

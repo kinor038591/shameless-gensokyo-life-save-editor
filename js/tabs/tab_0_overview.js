@@ -881,7 +881,7 @@ function renderSameSexBatchEditModal(body) {
           if (!saveData.intimacy[cKey]) saveData.intimacy[cKey] = {};
           saveData.intimacy[cKey][rKey] = num;
         }, false, ['intimacy', rKey, cKey]);
-        inpCtrl.querySelector('input').style.width = '64px';
+        inpCtrl.querySelector('input').classList.add('w-num-sm');
         td.appendChild(inpCtrl);
       }
       tr.appendChild(td);
@@ -975,7 +975,7 @@ function renderSameSexBatchEditModal(body) {
 
       const tdPcAff = document.createElement('td');
       const pcCtrl = createInput(man.affection, 'pc', 'number', null, null, false, ['men', rKey, 'affection', 'pc']);
-      pcCtrl.querySelector('input').style.width = '64px';
+      pcCtrl.querySelector('input').classList.add('w-num-sm');
       tdPcAff.appendChild(pcCtrl);
       tr.appendChild(tdPcAff);
 
@@ -987,7 +987,7 @@ function renderSameSexBatchEditModal(body) {
         } else {
           if (man.hostility[cKey] === undefined) man.hostility[cKey] = 0;
           const hosCtrl = createInput(man.hostility, cKey, 'number', null, null, false, ['men', rKey, 'hostility', cKey]);
-          hosCtrl.querySelector('input').style.width = '64px';
+          hosCtrl.querySelector('input').classList.add('w-num-sm');
           tdHos.appendChild(hosCtrl);
         }
         tr.appendChild(tdHos);

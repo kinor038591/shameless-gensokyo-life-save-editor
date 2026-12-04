@@ -434,7 +434,7 @@ const LANG_EN = {
   "tab4.rules.version_tip": "Warning: 45 for ver 0.13; 41 for ver 0.12",
   "tab4.rules.day": "Current Day",
   "tab4.rules.slot": "Current Time Slot",
-  "tab4.rules.tick": "Slot Action Steps (tick)",
+  "tab4.rules.tick": "Slot Action Steps",
   "tab4.rules.tick_tip": "Number of actions taken in the current time slot; more steps advance NPC interactions",
   "tab1.pc.ap_tip": "Starts at 5; +1 per Stamina Max rank (E:5 / D:6 / C:7 / B:8 / A:9 / S:10)",
   "tab1.pc.stamina_max_tip": "+1 rank every 200, raising AP max (E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000)",
@@ -1996,5 +1996,21 @@ const LANG_EN = {
 </ul>`,
   "help.link.cien": "📰 Game Creator's Ci-en (Updates)",
   "help.link.twitter": "𝕏 Game Creator's X (@AzarashiEmpire)",
-  "help.link.dlsite_region_note": "※ In some regions, DLsite's regional restrictions may redirect this link to the homepage (Previous work ID: RJ01730150)."
+  "help.link.dlsite_region_note": "※ In some regions, DLsite's regional restrictions may redirect this link to the homepage (Previous work ID: RJ01730150).",
+
+  // index.html ＋ main.js（顯示與閱讀設定浮層）
+  "ui.prefs.btn_tip": "Adjust font size, UI density, and muted text contrast (auto-saved)",
+  "ui.prefs.title": "⚙️ Display & Readability",
+  "ui.prefs.reset": "↺ Reset",
+  "ui.prefs.scale_lbl": "Font Size",
+  "ui.prefs.scale.sm": "S",
+  "ui.prefs.scale.md": "M",
+  "ui.prefs.scale.lg": "L",
+  "ui.prefs.scale.xl": "XL",
+  "ui.prefs.density_lbl": "UI Density",
+  "ui.prefs.density.compact": "Compact",
+  "ui.prefs.density.normal": "Normal",
+  "ui.prefs.density.cozy": "Cozy",
+  "ui.prefs.contrast_lbl": "Brighten muted text (distant viewing)",
+  "ui.prefs.hint": "Scales text and spacing independently without collapsing columns. Try \"L / XL + Compact\" when leaning back."
 };

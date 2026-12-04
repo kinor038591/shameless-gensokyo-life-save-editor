@@ -40,13 +40,13 @@ function renderSysRulesEditor(area) {
       if (saveData.flags.unpaid_today[hKey] === undefined) saveData.flags.unpaid_today[hKey] = 0;
 
       const dualWrap = document.createElement('div');
-      dualWrap.style.cssText = 'display:flex; align-items:center; gap:6px;';
+      dualWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-shrink:0;';
       const owedInp = createInput(h, "owed", "number", null, null, false, ["heroines", hKey, "owed"]);
-      owedInp.querySelector('input').style.width = '68px';
+      owedInp.querySelector('input').classList.add('w-num-sm');
       owedInp.title = L('tab4.rules.owed_tip');
 
       const unpaidInp = createInput(saveData.flags.unpaid_today, hKey, "number", null, null, false, ["flags", "unpaid_today", hKey]);
-      unpaidInp.querySelector('input').style.width = '68px';
+      unpaidInp.querySelector('input').classList.add('w-num-sm');
       unpaidInp.title = L('tab4.rules.unpaid_tip');
 
       dualWrap.appendChild(owedInp);
@@ -59,7 +59,7 @@ function renderSysRulesEditor(area) {
 
   const makeClearCtrl = (countText, onClear, disabled = false) => {
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex; align-items:center; gap:8px;';
+    wrap.style.cssText = 'display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex-shrink:0;';
     const tag = document.createElement('span');
     tag.className = 'mini-tag';
     tag.textContent = countText;

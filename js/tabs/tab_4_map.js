@@ -100,7 +100,7 @@ function buildWorldOverviewCanvas(allChars, activeZoneId, onZoneClick) {
     const nChars = document.createElement('div');
     nChars.className = 'world-node-chars';
     if (zoneChars.length === 0) {
-      nChars.innerHTML = `<span style="font-size:0.73em; color:#6c7086;">${L('tab4.map.no_chars_zone')}</span>`;
+      nChars.innerHTML = `<span class="world-node-empty">${L('tab4.map.no_chars_zone')}</span>`;
     } else {
       zoneChars.forEach(c => {
         const chip = document.createElement('span');
@@ -163,7 +163,7 @@ function buildCompactZoneCard(z, allChars) {
 
 function buildModalScaledZoneCard(z, allChars, onSwitchToWorld) {
   const zBox = document.createElement('div');
-  zBox.className = 'map-zone-box focused';
+  zBox.className = 'map-zone-box focused map-modal-zone';
 
   const zTitle = document.createElement('div');
   zTitle.className = 'map-zone-title';
@@ -174,7 +174,7 @@ function buildModalScaledZoneCard(z, allChars, onSwitchToWorld) {
   const gridRows = Math.max(...z.rooms.map(r => (r.y - 1) + r.h));
 
   const grid = document.createElement('div');
-  grid.style.cssText = `display:grid; grid-template-columns:repeat(${gridCols}, minmax(0, 1fr)); grid-template-rows:repeat(${gridRows}, minmax(44px, auto)); gap:4px; width:100%; min-width:0;`;
+  grid.style.cssText = `display:grid; grid-template-columns:repeat(${gridCols}, minmax(0, 1fr)); grid-template-rows:repeat(${gridRows}, minmax(26px, auto)); gap:6px; width:100%; min-width:0;`;
 
   z.rooms.forEach(sr => {
     const tile = buildRoomTileElement(sr, allChars);
@@ -296,6 +296,7 @@ function renderCharacterMapModalContent(container) {
       container.innerHTML = '';
       renderCharacterMapModalContent(container);
     });
+    canvas.classList.add('map-modal-world');
     container.appendChild(canvas);
   } else {
     const zoneObj = MAP_ZONES_DEF.find(z => z.id === modalZoneId) || MAP_ZONES_DEF[0];
@@ -331,8 +332,7 @@ function buildRoomTileElement(rm, allChars) {
 
   if (rm.isSleepRoom) {
     const sleepBtn = document.createElement('button');
-    sleepBtn.className = 'small-btn secondary';
-    sleepBtn.style.cssText = 'padding:1px 5px; font-size:0.72em;';
+    sleepBtn.className = 'small-btn secondary room-sleep-btn';
     sleepBtn.textContent = '🏠';
     sleepBtn.title = L('tab4.map.sleep_btn_tip');
     sleepBtn.onclick = () => openModal(L('tab4.map.modal_room_title', { title: rmTitle }), (b) => renderSingleRoomResidentsModal(b, rm));
@@ -499,7 +499,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   const addBar = document.createElement('div');
   addBar.style.cssText = 'display:flex; gap:8px; align-items:center;';
   const sel = document.createElement('select');
-  sel.style.width = '200px';
+  sel.classList.add('w-sel-lg');
   const heroOpts = getAllHeroineKeys().filter(hKey => saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id);
   if (heroOpts.length > 0) {
     const ogH = document.createElement('optgroup');

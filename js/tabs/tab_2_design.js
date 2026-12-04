@@ -242,7 +242,6 @@ function renderMenCompareMatrix(area) {
       item.innerHTML = `<span>${lbl}</span>`;
       const inp = document.createElement('input');
       inp.type = 'number'; inp.value = m[prop] ?? 0;
-      if (prop === 'money') inp.style.width = '58px';
       inp.onchange = (e) => { m[prop] = Number(e.target.value); notifyDataChanged(); };
       item.appendChild(inp);
       box.appendChild(item);

@@ -69,37 +69,37 @@ function buildLinkButton(label, url, theme = "secondary", opts = {}) {
 }
 
 // ==========================================
-// 1) 未載入存檔時：首頁引導畫面（非官方聲明置頂 ＋ 三欄導覽卡）
+// 1) 未載入存檔時：首頁引導畫面（非官方聲明置頂 ＋ 固定三欄導覽卡）
 // ==========================================
 function renderWelcomeScreen(area) {
   area.innerHTML = '';
 
   const outer = document.createElement('div');
-  outer.style.cssText = 'min-height:calc(100vh - 130px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px 0 6vh 0; box-sizing:border-box;';
+  outer.style.cssText = 'min-height:calc(100vh - 130px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--gap-main); padding:16px 0 6vh 0; box-sizing:border-box;';
 
-  // 頂部非官方工具與權利聲明條（置於三欄導覽卡上方，直接開啟網址即可一眼確認）
+  // 頂部非官方工具與權利聲明條（置於三欄導覽卡上方，寬度隨字級彈性擴寬）
   const noticeBar = document.createElement('div');
-  noticeBar.style.cssText = 'width:100%; max-width:1280px; box-sizing:border-box; background:#fab38714; border:1px solid #fab38788; border-left:4px solid #fab387; border-radius:8px; padding:11px 16px; font-size:0.84em; line-height:1.65; color:#cdd6f4;';
+  noticeBar.className = 'welcome-inner';
+  noticeBar.style.cssText = 'background:#fab38714; border:1px solid #fab38788; border-left:4px solid #fab387; border-radius:8px; padding:11px 16px; font-size:0.84em; line-height:1.65; color:var(--text-main);';
   noticeBar.innerHTML = L('help.welcome.notice_banner_html');
   outer.appendChild(noticeBar);
 
   const wrap = document.createElement('div');
-  wrap.className = 'grid';
-  wrap.style.cssText = 'width:100%; max-width:1280px;';
+  wrap.className = 'welcome-grid welcome-inner';
 
   // 卡片 1：快速開始與存檔路徑（將複製按鈕緊貼 %APPDATA% 快捷路徑，展開路徑退為下方參考）
   const startCard = document.createElement('div');
   startCard.className = 'card';
   startCard.innerHTML = `
     <h3>${L('help.welcome.start_title')}</h3>
-    <div style="font-size:0.86em; line-height:1.65; color:#cdd6f4; margin-bottom:10px;">
+    <div style="font-size:0.86em; line-height:1.65; color:var(--text-main); margin-bottom:10px;">
       ${L('help.welcome.start_desc')}
     </div>
     <div class="welcome-path-box" style="background:#11111b; border:1px solid #45475a; border-radius:6px; padding:10px; margin-bottom:10px;">
-      <div style="font-size:0.78em; color:#a6adc8; margin-bottom:6px; line-height:1.5;">${L('help.welcome.path_label')}</div>
+      <div style="font-size:0.78em; color:var(--text-sub); margin-bottom:6px; line-height:1.5;">${L('help.welcome.path_label')}</div>
       <code style="display:block; word-break:break-all; color:#f9e2af; font-size:0.84em; background:#181825; border:1px solid #313244; border-radius:4px; padding:6px 8px; margin-bottom:8px;">${HELP_CONFIG.savePathCopy}</code>
       <div class="welcome-path-copy-slot" style="margin-bottom:9px;"></div>
-      <div style="border-top:1px dashed #313244; padding-top:7px; font-size:0.74em; color:#7f849c; line-height:1.5; word-break:break-all;">
+      <div style="border-top:1px dashed #313244; padding-top:7px; font-size:0.74em; color:var(--text-muted); line-height:1.5; word-break:break-all;">
         <span class="welcome-path-full"></span>
       </div>
     </div>
@@ -120,7 +120,7 @@ function renderWelcomeScreen(area) {
   featCard.className = 'card';
   featCard.innerHTML = `
     <h3>${L('help.welcome.feat_title')}</h3>
-    <div style="font-size:0.85em; line-height:1.75; color:#cdd6f4;">
+    <div style="font-size:0.85em; line-height:1.75; color:var(--text-main);">
       ${L('help.welcome.feat_list_html')}
     </div>
   `;
@@ -137,10 +137,10 @@ function renderWelcomeScreen(area) {
   gameCard.className = 'card';
   gameCard.innerHTML = `
     <h3>${L('help.welcome.game_title')}</h3>
-    <div style="font-size:0.85em; line-height:1.7; color:#cdd6f4; margin-bottom:12px;">
+    <div style="font-size:0.85em; line-height:1.7; color:var(--text-main); margin-bottom:12px;">
       ${L('help.about.game_intro_html')}
     </div>
-    <div style="font-size:0.82em; color:#a6adc8; margin-bottom:10px;">
+    <div style="font-size:0.82em; color:var(--text-sub); margin-bottom:10px;">
       ${L('help.about.creator_line', { creator: HELP_CONFIG.creatorName })}
     </div>
   `;
@@ -158,7 +158,7 @@ function renderWelcomeScreen(area) {
 
   if (hasDlsiteNote) {
     const dlsiteNote = document.createElement('div');
-    dlsiteNote.style.cssText = 'font-size:0.75em; color:#7f849c; margin-top:9px; line-height:1.5;';
+    dlsiteNote.style.cssText = 'font-size:0.75em; color:var(--text-muted); margin-top:9px; line-height:1.5;';
     dlsiteNote.textContent = dlsiteNoteText;
     gameCard.appendChild(dlsiteNote);
   }
@@ -211,7 +211,7 @@ function buildChangelogCard(ver, isCurrent) {
 
 function renderChangelogBox(container) {
   const box = document.createElement('div');
-  box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:#cdd6f4;';
+  box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
 
   const cards = CHANGELOG_VERSIONS
     .map((ver, idx) => buildChangelogCard(ver, idx === 0))
@@ -234,7 +234,7 @@ function renderChangelogBox(container) {
     det.style.cssText = 'background:#11111b; border:1px dashed #45475a; border-radius:8px; padding:10px 14px;';
 
     const sum = document.createElement('summary');
-    sum.style.cssText = 'cursor:pointer; font-weight:bold; color:#a6adc8; user-select:none;';
+    sum.style.cssText = 'cursor:pointer; font-weight:bold; color:var(--text-sub); user-select:none;';
     sum.textContent = L('help.changelog.older_toggle', { n: olderCards.length });
     det.appendChild(sum);
 
@@ -284,7 +284,7 @@ function renderHelpModalContent(body) {
 
   if (currentHelpTab === 'guide') {
     const box = document.createElement('div');
-    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:#cdd6f4;';
+    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
     box.innerHTML = L('help.guide.content_html');
     body.appendChild(box);
   } else if (currentHelpTab === 'changelog') {
@@ -294,7 +294,7 @@ function renderHelpModalContent(body) {
     const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 
     const box = document.createElement('div');
-    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:#cdd6f4;';
+    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
     box.innerHTML = `
       <div class="card" style="background:#11111b;">
         <h3 style="margin-bottom:8px;">${L('help.about.sec_game')}</h3>
@@ -303,8 +303,8 @@ function renderHelpModalContent(body) {
       <div class="card" style="background:#11111b;">
         <h3 style="margin-bottom:8px;">${L('help.about.sec_links', { creator: HELP_CONFIG.creatorName })}</h3>
         <div id="helpAboutLinks" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
-        <div id="helpAboutDlsiteNote" style="display:none; font-size:0.78em; color:#7f849c; margin-bottom:8px; line-height:1.5;"></div>
-        <div style="font-size:0.84em; color:#a6adc8;">
+        <div id="helpAboutDlsiteNote" style="display:none; font-size:0.78em; color:var(--text-muted); margin-bottom:8px; line-height:1.5;"></div>
+        <div style="font-size:0.84em; color:var(--text-sub);">
           ${L('help.about.save_path_inline')} <code>${HELP_CONFIG.savePathCopy}</code>
         </div>
       </div>

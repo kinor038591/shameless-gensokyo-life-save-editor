@@ -164,7 +164,7 @@ function renderSexDetailAuditor(area) {
       const makeNum = (prop, cb) => {
         const td = document.createElement('td');
         const c = createInput(side, prop, "number", null, cb, false, ["heroines", hKey, "sides", aKey, prop]);
-        c.querySelector('input').style.width = '58px';
+        c.querySelector('input').classList.add('w-num-sm');
         td.appendChild(c);
         return td;
       };

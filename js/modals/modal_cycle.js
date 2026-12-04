@@ -28,13 +28,13 @@ function buildCycleCalibratorCard(isModal = false) {
     <div class="hint">${L('modal.cycle.hint_html', { status: statusText })}</div>`;
 
   const calBar = document.createElement('div');
-  calBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#11111b; padding:10px; border-radius:6px; border:1px solid #45475a; margin-bottom:12px;';
+  calBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#11111b; padding:10px; border-radius:6px; border:1px solid #45475a; margin-bottom:12px; font-size:0.86em;';
 
   const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
   if (!hKeys.includes(anchorHeroineChoice) && hKeys.length > 0) anchorHeroineChoice = hKeys[0];
 
   const hSel = document.createElement('select');
-  hSel.style.width = '105px';
+  hSel.classList.add('w-sel-sm');
   hKeys.forEach(k => {
     const o = document.createElement('option');
     o.value = k; o.textContent = getHeroineName(k, true);
@@ -44,7 +44,7 @@ function buildCycleCalibratorCard(isModal = false) {
   hSel.onchange = (e) => { anchorHeroineChoice = e.target.value; };
 
   const remSel = document.createElement('select');
-  remSel.style.width = '130px';
+  remSel.classList.add('w-sel-md');
   [
     { v: 0, t: L('modal.cycle.opt_0') },
     { v: 1, t: L('modal.cycle.opt_rem', { n: 1 }) },
@@ -94,7 +94,7 @@ function buildCycleCalibratorCard(isModal = false) {
 
     const lbl = document.createElement('label');
     lbl.textContent = getHeroineName(hKey, true);
-    if (isModal) lbl.style.minWidth = '115px';
+    if (isModal) lbl.style.minWidth = '7em';
     row.appendChild(lbl);
 
     const rightGrp = document.createElement('div');
@@ -103,7 +103,7 @@ function buildCycleCalibratorCard(isModal = false) {
     const rem = calcHeroineDangerRemDays(h);
     if (rem !== null) {
       const dSel = document.createElement('select');
-      dSel.style.width = '130px';
+      dSel.classList.add('w-sel-md');
       [
         { v: 0, t: L('modal.cycle.opt_0_fire') },
         { v: 1, t: L('modal.cycle.opt_rem', { n: 1 }) },

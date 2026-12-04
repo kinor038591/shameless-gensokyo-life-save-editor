@@ -434,7 +434,7 @@ const LANG_JA = {
   "tab4.rules.version_tip": "警告：ver 0.13 は 45、ver 0.12 は 41",
   "tab4.rules.day": "現在の日数",
   "tab4.rules.slot": "現在の時間帯",
-  "tab4.rules.tick": "時間帯内の行動数 (tick)",
+  "tab4.rules.tick": "時間帯内の行動数",
   "tab4.rules.tick_tip": "同じ時間帯に実行した行動回数。増えるほど他NPCの交流・関係が進みやすい",
   "tab1.pc.ap_tip": "初期上限 5。体力上限のランクが1上がるごとに+1（E:5 / D:6 / C:7 / B:8 / A:9 / S:10）",
   "tab1.pc.stamina_max_tip": "200ごとにランク上昇し行動力上限が増加（E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000）",
@@ -1996,5 +1996,21 @@ const LANG_JA = {
 </ul>`,
   "help.link.cien": "📰 ゲーム原作者 Ci-en ページ（更新情報）",
   "help.link.twitter": "𝕏 ゲーム原作者 X (Twitter) (@AzarashiEmpire)",
-  "help.link.dlsite_region_note": "※ 一部地域からは DLsite の地域制限によりトップページへリダイレクトされる場合があります（前作の作品ID：RJ01730150）。"
+  "help.link.dlsite_region_note": "※ 一部地域からは DLsite の地域制限によりトップページへリダイレクトされる場合があります（前作の作品ID：RJ01730150）。",
+
+  // index.html ＋ main.js（顯示與閱讀設定浮層）
+  "ui.prefs.btn_tip": "文字サイズ・表示密度・補助文字の明るさを調整（自動保存）",
+  "ui.prefs.title": "⚙️ 表示・読みやすさ設定",
+  "ui.prefs.reset": "↺ 既定に戻す",
+  "ui.prefs.scale_lbl": "文字サイズ",
+  "ui.prefs.scale.sm": "小",
+  "ui.prefs.scale.md": "中",
+  "ui.prefs.scale.lg": "大",
+  "ui.prefs.scale.xl": "特大",
+  "ui.prefs.density_lbl": "レイアウト密度",
+  "ui.prefs.density.compact": "狭い",
+  "ui.prefs.density.normal": "標準",
+  "ui.prefs.density.cozy": "ゆったり",
+  "ui.prefs.contrast_lbl": "薄い文字を明るくする（遠目向け）",
+  "ui.prefs.hint": "列数を崩さず文字サイズと余白だけを独立調整します。少し離れて見る時は「大・特大 ＋ 狭い」がおすすめです。"
 };

@@ -434,7 +434,7 @@ const LANG_ZH_CN = {
   "tab4.rules.version_tip": "警告：ver 0.13 为 45；ver 0.12 为 41",
   "tab4.rules.day": "当前天数",
   "tab4.rules.slot": "当前时段",
-  "tab4.rules.tick": "时段动作步数 (tick)",
+  "tab4.rules.tick": "时段动作步数",
   "tab4.rules.tick_tip": "同一时段内执行动作的次数，步数越多越容易推进其他 NPC 的互动与关系",
   "tab1.pc.ap_tip": "初始上限 5，随体力上限每升一级 +1（E:5 / D:6 / C:7 / B:8 / A:9 / S:10）",
   "tab1.pc.stamina_max_tip": "每 200 升一级并增加行动点上限（E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000）",
@@ -1996,5 +1996,21 @@ const LANG_ZH_CN = {
 </ul>`,
   "help.link.cien": "📰 游戏原作者 Ci-en 专页（更新信息）",
   "help.link.twitter": "𝕏 游戏原作者 X 页面 (@AzarashiEmpire)",
-  "help.link.dlsite_region_note": "※ 部分地区可能因 DLsite 地区限制而自动跳转至首页（前作作品编号：RJ01730150）。"
+  "help.link.dlsite_region_note": "※ 部分地区可能因 DLsite 地区限制而自动跳转至首页（前作作品编号：RJ01730150）。",
+
+  // index.html ＋ main.js（顯示與閱讀設定浮層）
+  "ui.prefs.btn_tip": "调整字体大小、界面密度与次要文字对比度（自动记忆）",
+  "ui.prefs.title": "⚙️ 显示与阅读设置",
+  "ui.prefs.reset": "↺ 重置默认",
+  "ui.prefs.scale_lbl": "字体大小",
+  "ui.prefs.scale.sm": "小",
+  "ui.prefs.scale.md": "中",
+  "ui.prefs.scale.lg": "大",
+  "ui.prefs.scale.xl": "特大",
+  "ui.prefs.density_lbl": "界面密度",
+  "ui.prefs.density.compact": "紧凑",
+  "ui.prefs.density.normal": "标准",
+  "ui.prefs.density.cozy": "宽松",
+  "ui.prefs.contrast_lbl": "次要文字提亮（远距离阅读）",
+  "ui.prefs.hint": "仅调整字号与间距，不会压缩页面栏数；远看推荐「大／特大 ＋ 紧凑」。"
 };

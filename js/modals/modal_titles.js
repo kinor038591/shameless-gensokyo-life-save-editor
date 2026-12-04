@@ -175,7 +175,7 @@ function renderPcTitlesModal(body) {
   const eqCtrl = document.createElement('div');
   eqCtrl.className = 'ctrl-wrap';
   const eqSel = document.createElement('select');
-  eqSel.style.width = '230px';
+  eqSel.classList.add('w-sel-lg');
 
   const availTitleIds = ['landlord', ...saveData.titles_open.filter(id => id && id !== 'landlord')];
   if (saveData.pc.title && !availTitleIds.includes(saveData.pc.title)) {
@@ -491,7 +491,7 @@ function renderPcTitlesModal(body) {
       lvInp.min = 0;
       lvInp.max = 10;
       lvInp.value = curLv;
-      lvInp.style.width = '58px';
+      lvInp.classList.add('w-num-sm');
       lvInp.onchange = (e) => {
         setSkillLevel(uId, Number(e.target.value));
         notifyDataChanged();

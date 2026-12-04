@@ -434,7 +434,7 @@ const LANG_ZH_TW = {
   "tab4.rules.version_tip": "警告：ver 0.13 為 45；ver 0.12 為 41",
   "tab4.rules.day": "當前天數",
   "tab4.rules.slot": "當前時段",
-  "tab4.rules.tick": "時段動作步數 (tick)",
+  "tab4.rules.tick": "時段動作步數",
   "tab4.rules.tick_tip": "同一時段內執行動作的次數，步數越多越容易推進其他 NPC 的互動與關係",
   "tab1.pc.ap_tip": "初始上限 5，隨體力上限每升一級 +1（E:5 / D:6 / C:7 / B:8 / A:9 / S:10）",
   "tab1.pc.stamina_max_tip": "每 200 升一級並增加行動點上限（E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000）",
@@ -1996,5 +1996,21 @@ const LANG_ZH_TW = {
 </ul>`,
   "help.link.cien": "📰 遊戲原作者 Ci-en 專頁（更新資訊）",
   "help.link.twitter": "𝕏 遊戲原作者 X 頁面 (@AzarashiEmpire)",
-  "help.link.dlsite_region_note": "※ 部分地區可能因 DLsite 地區限制而自動跳轉至首頁（前作作品編號：RJ01730150）。"
+  "help.link.dlsite_region_note": "※ 部分地區可能因 DLsite 地區限制而自動跳轉至首頁（前作作品編號：RJ01730150）。",
+
+  // index.html ＋ main.js（顯示與閱讀設定浮層）
+  "ui.prefs.btn_tip": "調整字體大小、介面密度與次要文字對比（自動記憶）",
+  "ui.prefs.title": "⚙️ 顯示與閱讀設定",
+  "ui.prefs.reset": "↺ 重設預設",
+  "ui.prefs.scale_lbl": "字體大小",
+  "ui.prefs.scale.sm": "小",
+  "ui.prefs.scale.md": "中",
+  "ui.prefs.scale.lg": "大",
+  "ui.prefs.scale.xl": "特大",
+  "ui.prefs.density_lbl": "介面密度",
+  "ui.prefs.density.compact": "緊湊",
+  "ui.prefs.density.normal": "標準",
+  "ui.prefs.density.cozy": "寬鬆",
+  "ui.prefs.contrast_lbl": "次要文字提亮（遠距離閱讀）",
+  "ui.prefs.hint": "僅調整字級與間距，不會壓縮版面欄數；遠看推薦「大／特大 ＋ 緊湊」。"
 };

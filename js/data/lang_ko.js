@@ -434,7 +434,7 @@ const LANG_KO = {
   "tab4.rules.version_tip": "경고: ver 0.13은 45 / ver 0.12는 41",
   "tab4.rules.day": "현재 일수",
   "tab4.rules.slot": "현재 시간대",
-  "tab4.rules.tick": "시간대 행동 스텝 (tick)",
+  "tab4.rules.tick": "시간대 행동 스텝",
   "tab4.rules.tick_tip": "같은 시간대에 실행한 행동 횟수로, 스텝이 많을수록 다른 NPC의 상호작용과 관계가 진전되기 쉬움",
   "tab1.pc.ap_tip": "초기 상한 5, 체력 상한 등급이 오를 때마다 +1 (E:5 / D:6 / C:7 / B:8 / A:9 / S:10)",
   "tab1.pc.stamina_max_tip": "200마다 등급 상승 및 행동력 상한 증가 (E:1000 / D:1200 / C:1400 / B:1600 / A:1800 / S:2000)",
@@ -1996,5 +1996,21 @@ const LANG_KO = {
 </ul>`,
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
   "help.link.twitter": "𝕏 게임 원작자 X 페이지 (@AzarashiEmpire)",
-  "help.link.dlsite_region_note": "※ 일부 지역에서는 DLsite의 지역 제한으로 인해 메인 페이지로 리디렉션될 수 있습니다 (전작 작품 번호: RJ01730150)."
+  "help.link.dlsite_region_note": "※ 일부 지역에서는 DLsite의 지역 제한으로 인해 메인 페이지로 리디렉션될 수 있습니다 (전작 작품 번호: RJ01730150).",
+
+  // index.html ＋ main.js（顯示與閱讀設定浮層）
+  "ui.prefs.btn_tip": "글자 크기, 화면 밀도 및 보조 텍스트 대비 조정 (자동 저장)",
+  "ui.prefs.title": "⚙️ 화면 및 가독성 설정",
+  "ui.prefs.reset": "↺ 기본값",
+  "ui.prefs.scale_lbl": "글자 크기",
+  "ui.prefs.scale.sm": "소",
+  "ui.prefs.scale.md": "중",
+  "ui.prefs.scale.lg": "대",
+  "ui.prefs.scale.xl": "특대",
+  "ui.prefs.density_lbl": "화면 밀도",
+  "ui.prefs.density.compact": "좁게",
+  "ui.prefs.density.normal": "표준",
+  "ui.prefs.density.cozy": "넓게",
+  "ui.prefs.contrast_lbl": "흐린 글자 밝게 표시 (원거리 읽기)",
+  "ui.prefs.hint": "레이아웃 열 수를 유지한 채 글자 크기와 여백만 조정합니다. 멀리서 볼 때는 「대/특대 + 좁게」 조합을 추천합니다."
 };

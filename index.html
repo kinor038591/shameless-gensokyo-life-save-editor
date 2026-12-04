@@ -32,6 +32,40 @@
     <option value="ko">🌐 한국어</option>
   </select>
 
+  <div class="ui-prefs-wrap" id="uiPrefsWrap">
+    <button type="button" id="uiPrefsBtn" class="ui-prefs-btn" data-i18n-title="ui.prefs.btn_tip" title="字體大小與介面密度設定">
+      <span>Aa</span><span id="uiPrefsBtnTag">中</span>
+    </button>
+    <div id="uiPrefsPopover" class="ui-prefs-popover" style="display:none;">
+      <div class="ui-prefs-head">
+        <span data-i18n="ui.prefs.title">⚙️ 顯示與閱讀設定</span>
+        <button type="button" id="uiPrefsResetBtn" class="small-btn secondary" data-i18n="ui.prefs.reset">↺ 重設預設</button>
+      </div>
+      <div class="ui-prefs-row">
+        <span class="ui-prefs-lbl" data-i18n="ui.prefs.scale_lbl">字體大小</span>
+        <div class="ui-prefs-seg" id="uiScaleSeg">
+          <button type="button" class="ui-prefs-opt" data-scale="sm" data-i18n="ui.prefs.scale.sm">小</button>
+          <button type="button" class="ui-prefs-opt" data-scale="md" data-i18n="ui.prefs.scale.md">中</button>
+          <button type="button" class="ui-prefs-opt" data-scale="lg" data-i18n="ui.prefs.scale.lg">大</button>
+          <button type="button" class="ui-prefs-opt" data-scale="xl" data-i18n="ui.prefs.scale.xl">特大</button>
+        </div>
+      </div>
+      <div class="ui-prefs-row">
+        <span class="ui-prefs-lbl" data-i18n="ui.prefs.density_lbl">介面密度</span>
+        <div class="ui-prefs-seg" id="uiDensitySeg">
+          <button type="button" class="ui-prefs-opt" data-density="compact" data-i18n="ui.prefs.density.compact">緊湊</button>
+          <button type="button" class="ui-prefs-opt" data-density="normal" data-i18n="ui.prefs.density.normal">標準</button>
+          <button type="button" class="ui-prefs-opt" data-density="cozy" data-i18n="ui.prefs.density.cozy">寬鬆</button>
+        </div>
+      </div>
+      <label class="ui-prefs-check">
+        <input type="checkbox" id="uiContrastCheck">
+        <span data-i18n="ui.prefs.contrast_lbl">次要文字提亮（遠距離閱讀）</span>
+      </label>
+      <div class="ui-prefs-hint" data-i18n="ui.prefs.hint">僅調整字級與間距，不會壓縮版面欄數；遠看推薦「大／特大 ＋ 緊湊」。</div>
+    </div>
+  </div>
+
   <div class="meta-bar" id="metaInfo" data-i18n="app.meta_empty">尚未載入檔案（支援點擊載入或直接拖曳 JSON 至視窗）</div>
 </div>
 
@@ -46,7 +80,7 @@
   </div>
 </div>
 
-<!-- 第一層：五大主功能區 -->
+<!-- 第一層：六大主功能區 -->
 <div class="main-nav" id="mainNav" style="display:none;">
   <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 狀態與關係總覽</div>
   <div class="nav-btn" data-sec="dynamic" onclick="switchSection('dynamic')" data-i18n="nav.dynamic">👤 角色動態編輯</div>
@@ -89,7 +123,7 @@
 <script src="js/modals/modal_advanced.js"></script>
 <script src="js/modals/modal_help.js"></script>
 
-<!-- 5. 五大主分頁層 -->
+<!-- 5. 六大主分頁層 -->
 <script src="js/tabs/tab_0_overview.js"></script>
 <script src="js/tabs/tab_0_graph.js"></script>
 <script src="js/tabs/tab_0_charts.js"></script>
