@@ -158,6 +158,10 @@ function getF2MRelMeta(sideObj) {
 
   const tipParts = [`${label} (${aff})`];
   if (rel === 'hate') tipParts.push(L('tab1.hero.tip_hate'));
+  const moodThreshold = (typeof isV14Save === 'function' && isV14Save()) ? 40 : 30;
+  if (sideObj.mood !== undefined && Number(sideObj.mood) < moodThreshold) {
+    tipParts.push(L('ov.rel.tip_low_mood', { val: Number(sideObj.mood), th: moodThreshold }));
+  }
   if (dev > 0) tipParts.push(`${L('rel.dev')} ${dev}`);
   if (sideObj.how) tipParts.push(L('ov.rel.tip_how', { how: formatLoverHow(sideObj.how, sideObj.how_day) }));
   if (sideObj.waver_to) tipParts.push(L('ov.rel.tip_waver', { who: getShortActorLabel(sideObj.waver_to) }));
@@ -230,12 +234,14 @@ function renderRelMatrixOverview(area) {
   });
   ctrlGroup.appendChild(baseSeg);
 
-  // (2) 多選疊加資訊膠囊
+  // (2) 多選疊加資訊膠囊（v0.14 已移除最愛，動態切換為純「目標」標籤）
+  const hasAnyFav = (typeof isV14Save === 'function' && !isV14Save())
+    || manKeys.some(k => Boolean(saveData.men?.[k]?.favorite));
   const layerGroup = document.createElement('div');
   layerGroup.className = 'pill-group';
   [
     { key: 'both',      label: L('ov.rel.layer_both') },
-    { key: 'favTarget', label: L('ov.rel.layer_fav_tgt') },
+    { key: 'favTarget', label: hasAnyFav ? L('ov.rel.layer_fav_tgt') : L('ov.rel.layer_tgt_only') },
     { key: 'dev',       label: L('ov.rel.layer_dev') },
     { key: 'fullFlags', label: L('ov.rel.layer_full_flags') }
   ].forEach(ly => {
@@ -532,6 +538,10 @@ function renderStatusBoardOverview(area) {
       alertList.appendChild(sp);
     };
 
+    if (h.leaving && typeof h.leaving === 'object' && Object.keys(h.leaving).length > 0) {
+      const lvDays = h.leaving.days ?? h.leaving.rem_days ?? h.leaving.left ?? '';
+      addBadge(lvDays !== '' ? L('ov.status.alert_leaving_days', { d: lvDays }) : L('ov.status.alert_leaving'), 'warn');
+    }
     if ((Number(self.spite_days) || 0) > 0) addBadge(L('ov.status.alert_spite', { n: self.spite_days }), 'warn');
     if ((Number(self.heartbroken_days) || 0) > 0) addBadge(L('ov.status.alert_hb', { n: self.heartbroken_days }), 'warn');
     if (self.mark?.by) addBadge(L('ov.status.alert_mark', { who: getShortActorLabel(self.mark.by) }), 'warn');
@@ -568,12 +578,21 @@ function renderStatusBoardOverview(area) {
     return;
   }
 
+  const v14Men = manKeys.some(k => typeof isManV14 === 'function' && isManV14(saveData.men[k]))
+    || (typeof isV14Save === 'function' && isV14Save());
+  const fmtManAxis = (grp, val) => {
+    if (!val) return '';
+    const k = `const.pill.${grp}.${val}`;
+    const t = L(k);
+    return (t && t !== k) ? t : val;
+  };
+
   const mTbl = document.createElement('table');
   mTbl.className = 'rel-table ov-status-table';
   mTbl.innerHTML = `<thead><tr>
     <th>${L('ov.status.th_char')}</th>
     <th>${L('ov.status.th_room')}</th>
-    <th>${L('ov.status.th_fav_target')}</th>
+    <th>${v14Men ? L('ov.status.th_taste_target') : L('ov.status.th_fav_target')}</th>
     <th>${L('ov.status.th_mood')}</th>
     <th>${L('ov.status.th_lust')}</th>
     <th>${L('ov.status.th_drunk')}</th>
@@ -585,6 +604,7 @@ function renderStatusBoardOverview(area) {
   const mTbody = document.createElement('tbody');
   manKeys.forEach(mKey => {
     const m = saveData.men[mKey];
+    const mIsV14 = typeof isManV14 === 'function' && isManV14(m);
     const tr = document.createElement('tr');
 
     // 1. 角色
@@ -597,21 +617,36 @@ function renderStatusBoardOverview(area) {
     tdRoom.appendChild(createRoomJumpBtn(m.room));
     tr.appendChild(tdRoom);
 
-    // 3. 本命 / 目標
+    // 3. 偏好 / 目標（v0.14）或 本命 / 目標（v0.13）
     const tdFav = document.createElement('td');
-    const favHtml = m.favorite
-      ? `<span class="${getHeroColorClass(m.favorite)}">★ ${getHeroineName(m.favorite, true)}</span>`
-      : `<span class="ov-val-muted">—</span>`;
-    const tgtHtml = m.target
-      ? ` <span class="ov-sep">/</span> <span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span>`
-      : '';
-    tdFav.innerHTML = `${favHtml}${tgtHtml}`;
+    if (mIsV14) {
+      const tTrait = fmtManAxis('m_taste_trait', m.axes?.taste_trait);
+      const tScene = fmtManAxis('m_taste_scene', m.axes?.taste_scene);
+      const tasteList = [tTrait, tScene].filter(Boolean);
+      const tasteHtml = tasteList.length > 0
+        ? `<span style="color:#f9e2af; font-size:0.86em;">${tasteList.join(' · ')}</span>`
+        : `<span class="ov-val-muted">—</span>`;
+      const tgtHtml = m.target
+        ? `<div style="margin-top:2px;"><span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span></div>`
+        : '';
+      tdFav.innerHTML = `${tasteHtml}${tgtHtml}`;
+    } else {
+      const favHtml = m.favorite
+        ? `<span class="${getHeroColorClass(m.favorite)}">★ ${getHeroineName(m.favorite, true)}</span>`
+        : `<span class="ov-val-muted">—</span>`;
+      const tgtHtml = m.target
+        ? ` <span class="ov-sep">/</span> <span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span>`
+        : '';
+      tdFav.innerHTML = `${favHtml}${tgtHtml}`;
+    }
     tr.appendChild(tdFav);
 
-    // 4. 心情
+    // 4. 心情（v0.14 起低於 40 即扣好感；v0.13 為 30）
     const moodVal = Number(m.mood ?? 50);
     const tdMood = document.createElement('td');
-    tdMood.className = moodVal <= 30 ? 'ov-val-danger' : (moodVal <= 40 ? 'ov-val-warn' : '');
+    const isMoodDanger = v14Men ? (moodVal < 40) : (moodVal <= 30);
+    const isMoodWarn = v14Men ? (moodVal <= 45) : (moodVal <= 40);
+    tdMood.className = isMoodDanger ? 'ov-val-danger' : (isMoodWarn ? 'ov-val-warn' : '');
     tdMood.textContent = moodVal;
     tr.appendChild(tdMood);
 
@@ -669,6 +704,13 @@ function renderStatusBoardOverview(area) {
     }
     if ((Number(m.steer?.days) || 0) > 0 && m.steer?.id) {
       addBadge(L('ov.status.alert_steer', { who: getHeroineName(m.steer.id, true), d: m.steer.days }), 'warn');
+    }
+    const wonCount = Array.isArray(m.won) ? m.won.length : (m.won && typeof m.won === 'object' ? Object.keys(m.won).length : 0);
+    if (wonCount > 0) {
+      addBadge(L('ov.status.alert_won', { n: wonCount }), 'info', () => openManAdvancedModal(mKey));
+    }
+    if (Array.isArray(m.tossed) && m.tossed.length > 0) {
+      addBadge(L('ov.status.alert_tossed', { n: m.tossed.length }), '', () => openManAdvancedModal(mKey));
     }
     if (Array.isArray(m.knowledge) && m.knowledge.length > 0) {
       addBadge(L('ov.status.alert_intel', { n: m.knowledge.length }), 'info', () => openKnowledgeModal('man', mKey));
@@ -768,11 +810,14 @@ function renderSameSexOverview(area) {
     });
     html += `</tr></thead><tbody>`;
 
+    const v14MoodRule = typeof isV14Save === 'function' && isV14Save();
     manKeys.forEach(rKey => {
       const man = saveData.men[rKey];
       const moodVal = Number(man.mood ?? 50);
       const pcAff = Number(man.affection?.pc ?? 0);
-      const moodCls = moodVal <= 30 ? 'ov-val-danger' : (moodVal <= 40 ? 'ov-val-warn' : '');
+      const moodCls = (v14MoodRule ? moodVal < 40 : moodVal <= 30)
+        ? 'ov-val-danger'
+        : ((v14MoodRule ? moodVal <= 45 : moodVal <= 40) ? 'ov-val-warn' : '');
       const pcHeat = getManAffHeatClass(pcAff);
 
       html += `<tr><td class="ov-row-head"><span class="char-link" onclick="jumpToCharacter('man:${rKey}')">🧑 ${man.name || rKey}</span></td>`;

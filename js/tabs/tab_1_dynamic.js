@@ -96,6 +96,29 @@ function openKnowledgeModal(holderType, holderKey = null) {
   });
 }
 
+function getMoodDropThreshold() {
+  return (typeof isV14Save === 'function' && isV14Save()) ? 40 : 30;
+}
+
+function getMoodDropTooltip() {
+  return getMoodDropThreshold() >= 40 ? L('tab1.mood_drop_tip_v14') : L('tab1.mood_drop_tip_v13');
+}
+
+function createMoodInputWithWarn(targetObj, prop, initPath) {
+  const ctrl = createInput(targetObj, prop, 'number', null, null, false, initPath);
+  const val = Number(targetObj?.[prop] ?? 50);
+  const th = getMoodDropThreshold();
+  if (val < th) {
+    const rawInp = ctrl.tagName === 'INPUT' ? ctrl : ctrl.querySelector('input');
+    if (rawInp) {
+      rawInp.style.borderColor = '#f38ba8';
+      rawInp.style.color = '#f38ba8';
+      rawInp.title = getMoodDropTooltip();
+    }
+  }
+  return ctrl;
+}
+
 // 共用元件：男女角雙向關係卡（女角頁與男角頁完全統一 6 列結構）
 function buildHeroManRelCard(hKey, mKey, viewMode = 'hero') {
   const h = saveData?.heroines?.[hKey];
@@ -126,7 +149,7 @@ function buildHeroManRelCard(hKey, mKey, viewMode = 'hero') {
     rows.push([L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", mKey, "relation"]), L('tab1.hero.tip_hate'), false, "relation"]);
     rows.push([L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false]);
     rows.push([L("rel.f2m_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", mKey, "affection"]), null, false, "affection", "lbl-f2m"]);
-    rows.push([L("rel.f2m_mood", { name: hShort }), createInput(side, "mood", "number", null, null, false, ["heroines", hKey, "sides", mKey, "mood"]), null, false, "mood", "lbl-f2m"]);
+    rows.push([L("rel.f2m_mood", { name: hShort }), createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", mKey, "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"]);
   }
 
   if (man) {
@@ -221,7 +244,7 @@ function renderPcEditor(area) {
       [L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
       [L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false],
       [L("rel.f2pc_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
-      [L("rel.f2pc_mood", { name: hShort }), createInput(side, "mood", "number", null, null, false, ["heroines", hKey, "sides", "pc", "mood"]), null, false, "mood", "lbl-f2m"],
+      [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
       [L("rel.dev"), createInput(side, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
     ]);
     if (flagsFold.detailBox) {
@@ -528,7 +551,7 @@ function renderHeroineEditor(area, hKey) {
       [L("rel.relation"), createInput(pcSide, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
       [L("rel.flags"), pcFlagsFold.btn, L("rel.flags_tip"), false],
       [L("rel.f2pc_aff", { name: hShort }), createInput(pcSide, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
-      [L("rel.f2pc_mood", { name: hShort }), createInput(pcSide, "mood", "number", null, null, false, ["heroines", hKey, "sides", "pc", "mood"]), null, false, "mood", "lbl-f2m"],
+      [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(pcSide, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
       [L("rel.dev"), createInput(pcSide, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
     ]);
     if (pcFlagsFold.detailBox) {
@@ -602,13 +625,38 @@ function renderManEditor(area, manKey) {
     tooltip: L('tab1.man.flags_tip')
   });
 
+  const manIsV14 = (typeof isManV14 === 'function') ? isManV14(man) : false;
+
+  // v0.14：以「偏好 (好み)」摘要按鈕取代已移除的 favorite，點擊直開特質設計彈窗
+  let favOrTasteRow;
+  if (manIsV14) {
+    const fmtAxis = (grp, val) => {
+      if (!val) return L('common.none');
+      const k = `const.pill.${grp}.${val}`;
+      const t = L(k);
+      return (t && t !== k) ? t : val;
+    };
+    const traitTxt = fmtAxis('m_taste_trait', man.axes?.taste_trait);
+    const sceneTxt = fmtAxis('m_taste_scene', man.axes?.taste_scene);
+    const tasteBtn = document.createElement('button');
+    tasteBtn.type = 'button';
+    tasteBtn.className = 'small-btn secondary';
+    tasteBtn.style.cssText = 'border:1px solid #45475a; color:#f9e2af; font-weight:normal; white-space:normal; text-align:right; line-height:1.35;';
+    tasteBtn.textContent = `${traitTxt} · ${sceneTxt} ↗`;
+    tasteBtn.title = L('tab1.man.taste_tip');
+    tasteBtn.onclick = () => openModal(L('tab1.man.design_modal_title', { name: man.name || manKey }), (b) => renderSingleManDesignModal(b, manKey));
+    favOrTasteRow = [L('tab1.man.lbl_taste'), tasteBtn, L('tab1.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
+  } else {
+    favOrTasteRow = [L('tab1.man.lbl_fav'), createInput(man, "favorite", "text", "favorite", null, false, ["men", manKey, "favorite"]), null, false, "favorite"];
+  }
+
   const statusCard = buildCard(L('tab1.man.card_title', { name: man.name || manKey }), [
     [L("stat.name"), createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", manKey, "name"]), null, false, "name & short"],
-    [L('tab1.man.lbl_fav'), createInput(man, "favorite", "text", "favorite", null, false, ["men", manKey, "favorite"]), null, false, "favorite"],
+    favOrTasteRow,
     [L('tab1.man.lbl_target'), createInput(man, "target", "text", "target_heroine", null, false, ["men", manKey, "target"]), null, false, "target"],
     [L('tab1.man.stats4_lbl'), stats4Fold.btn, null, false, "charm / skill / vitality / stealth"],
     [L("stat.self_trust"), man.reputation ? createInput(man.reputation, "trust", "number", null, null, false, ["men", manKey, "reputation", "trust"]) : document.createTextNode("-"), null, false, "reputation.trust"],
-    [L("tab1.samesex.th_mood"), createInput(man, "mood", "number", null, null, false, ["men", manKey, "mood"]), null, false, "mood"],
+    [L("tab1.samesex.th_mood"), createMoodInputWithWarn(man, "mood", ["men", manKey, "mood"]), getMoodDropTooltip(), false, "mood"],
     [L("stat.lust"), createInput(man, "lust", "number", null, null, false, ["men", manKey, "lust"]), null, false, "lust"],
     [L("stat.drunk"), createDrunkSelect(man, "drunk", ["men", manKey, "drunk"]), L('tab1.man.tip_drunk'), false, "drunk"],
     [L('tab1.hero.lbl_finance'), manFinanceFold.btn, L('tab1.man.finance_tip')],

@@ -1,6 +1,99 @@
 // === 日本語 (ja) 語系字典（由 i18n Studio 決定性編譯） ===
 
 const LANG_JA = {
+  // 一般詞條
+  "app.brand_sub": "非公式ツール・体験版 v0.14 クイック対応・不具合はゲーム原作者様へご遠慮ください",
+  "tab2.man.roughness": "プレイ傾向",
+  "const.pill.roughness.gentle.desc": "前戯が長く、動きもゆっくり",
+  "const.pill.roughness.normal.desc": "ほどよく焦らし、ほどよく激しい",
+  "const.pill.roughness.rough.desc": "前戯が短く、激しく突き、相手が気を失っても続ける",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・ご質問はゲーム原作者様へ送らないでください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて制作しており、ゲーム本体の逆コンパイル・解析や画像・音声・シナリオ等の素材収録は一切行っていません。</li><li>本版はテスト体験版 <strong>v0.14</strong>（セーブ版 49・v0.13 後方互換）向けの<strong>クイック対応版</strong>です。詳細な仕様変更や未確認項目は今後も継続確認予定のため、実機と一部表記が異なる場合があります。編集前に必ず元セーブをバックアップしてください。</li></ul>",
+  "modal.adv.hero_talent_ask_tip": "素質獲得のクールダウンや ver 0.14 で「淫乱／服従」を断った記録を保持（削除で再確認可能）",
+  "modal.titles.hypno_eff": "個別に催眠をかけた際の「様子がおかしい」発生率を軽減",
+  "modal.titles.mode_v14": "v0.14 心得独立モード",
+  "modal.titles.mode_legacy": "v0.13 旧版互換モード",
+  "modal.titles.v14_decoupled_note": "💡 ver 0.14 より称号と心得は切り離されました。称号を 1 つ開くごとに心得ポイントが +1 増え、全 13 系統の心得を最初から自由に取得できます。",
+  "modal.titles.cat.titles_pool": "🏅 称号解放・ポイント源（全 14 種）", // [TEMP]
+  "modal.titles.sub_general_titles": "一般称号（解放ごとに +1 pt・既定「大家」は初期 1 pt／ホバーで条件表示）",
+  "modal.titles.sub_estate_titles": "屋敷改装称号（解放ごとに +1 pt・信用 A 改装と連動）",
+  "modal.titles.legacy_only_v14_tag": "v0.14+ 専用",
+  "modal.titles.legacy_bind_tip": "旧版 v0.13 連動称号：{title}",
+  "modal.titles.item.date_hint.eff": "デート選択肢の相性表示（Lv1 好みに ○ ／ Lv2 不一致に ×）", // [TEMP]
+  "modal.titles.lv.date_hint.1": "察し上手", // [TEMP]
+  "modal.titles.lv.date_hint.2": "以心伝心", // [TEMP]
+  "modal.titles.lv.hypno_odd.1": "暗示上手", // [TEMP]
+  "modal.titles.lv.hypno_odd.2": "催眠術師", // [TEMP]
+  "modal.titles.unknown_kind_title": "称号",
+  "modal.titles.unknown_kind_skill": "心得",
+  "const.pill.m_taste_trait.quiet": "大人しい子", // [TEMP]
+  "const.pill.m_taste_trait.quiet.desc": "人づきあいが控えめな女の子を好みやすい",
+  "const.pill.m_taste_trait.shy": "恥ずかしがり屋", // [TEMP]
+  "const.pill.m_taste_trait.shy.desc": "照れ屋・羞恥心の強い女の子を好みやすい",
+  "const.pill.m_taste_trait.bold": "気が強い子", // [TEMP]
+  "const.pill.m_taste_trait.bold.desc": "積極的な女の子を好みやすい",
+  "const.pill.m_taste_scene.lonely": "寂しがりな子", // [TEMP]
+  "const.pill.m_taste_scene.lonely.desc": "寂しさが溜まっている女の子を狙いやすい",
+  "const.pill.m_taste_scene.taken": "恋人持ちの子", // [TEMP]
+  "const.pill.m_taste_scene.taken.desc": "恋人がいる女の子を狙いやすい（あなたの恋人なら貸すよう迫ることも）",
+  "const.pill.m_approach.court": "まじめに口説く", // [TEMP]
+  "const.pill.m_approach.court.desc": "好感度を上げて恋人にする。デートに誘い、贈り物を渡す",
+  "const.pill.m_approach.body": "体から入る", // [TEMP]
+  "const.pill.m_approach.body.desc": "仲良くなる前から誘ってセフレにする。酒を勧め、金で買う。堅い子にはゆっくり近づく",
+  "const.pill.m_keep.devoted": "一途", // [TEMP]
+  "const.pill.m_keep.devoted.desc": "落とした 1 人だけを大事にし、他の子を狙わない。妊娠や駆け落ちへ発展する",
+  "const.pill.m_keep.harem": "ハーレム", // [TEMP]
+  "const.pill.m_keep.harem.desc": "落とした子を手放さず、次の子も狙う。浮気がばれても「どっちも大事」と言う",
+  "const.pill.m_stance.normal": "ふつう", // [TEMP]
+  "const.pill.m_stance.normal.desc": "あなたの前でも背後でも変わらず手を出してくる",
+  "tab2.man.taste_trait": "性格の好み", // [TEMP]
+  "tab2.man.taste_trait_tip": "下宿人が狙いやすい女の子の性格傾向（ver 0.14 で旧本命から置換）",
+  "tab2.man.taste_scene": "状況の好み", // [TEMP]
+  "tab2.man.taste_scene_tip": "下宿人が狙いやすい女の子の状況（ver 0.14 追加）",
+  "tab2.man.approach": "口説き方", // [TEMP]
+  "tab2.man.approach_tip": "下宿人のアプローチ方針（まじめに口説く／体から入る）",
+  "tab2.man.keep": "付き合い方", // [TEMP]
+  "tab2.man.keep_tip": "落とした後の関係維持方針（一途／ハーレム）",
+  "tab2.man.stance": "あなたへの態度", // [TEMP]
+  "tab2.man.stance_tip": "下宿人の行動スタンス軸（現時点で normal のみ確認。新値は自動補完）",
+  "tab2.man.unknown_axis_tip": "未登録の軸値を検出：{prop} = {val}",
+  "tab2.men_matrix.sec_axes_v14": "🎭 好み・行動 6 軸 (ver 0.14)",
+  "tab2.man_modal.card_axes_v14": "🎭 好み・行動 6 軸と素質",
+  "tab1.man.lbl_taste": "好み",
+  "tab1.man.taste_tip": "ver 0.14 で導入された性格・状況の好み（クリックで特性デザイン画面を開く）",
+  "ov.rel.layer_tgt_only": "🎯 狙い",
+  "ov.status.th_taste_target": "好み / 狙い",
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>テスト体験版 ver 0.14 注意</strong>：人里の口入れ屋では途中からの下宿人募集が停止されました（新規開始時の 0～1 人のみ）。このタブは旧セーブの確認・セット保存や製品版向けに残しています。",
+  "modal.adv.hero_leave_grace": "退去猶予の期限日",
+  "modal.adv.hero_leave_grace_tip": "屋敷を出ていく猶予期間の終了日（-1 は未発生）",
+  "modal.adv.hero_leaving": "退去予定状態",
+  "modal.adv.hero_leaving_tip": "ver 0.14 で出ていきそうな子の残り日数や理由を保持する項目（消去で解除）",
+  "modal.adv.btn_clear_leaving": "退去を解除",
+  "modal.adv.btn_del_ask_tip": "削除すると再度確認が出るようになります",
+  "modal.adv.btn_clear_ask": "すべて消去",
+  "modal.adv.side_unaware_sex": "本人が覚えていない回数",
+  "modal.adv.side_unaware_sex_tip": "睡眠・泥酔・忘れ薬などで本人が覚えていない回数（ver 0.14 では忘れ薬後も残ります）",
+  "modal.adv.low_mood_tip_v14": "ver 0.14 より機嫌が 40 未満の日に好感度が下がります",
+  "modal.adv.low_mood_tip_v13": "ver 0.13 では機嫌が 30 未満の日に好感度が下がります",
+  "modal.adv.man_won": "攻略済み (won)",
+  "modal.adv.man_won_tip": "ver 0.14 で下宿人が攻略・落とした女の子の記録",
+  "modal.adv.man_tossed": "諦め・対象外 (tossed)",
+  "modal.adv.man_tossed_tip": "ver 0.14 で下宿人が見切りをつけた女の子のリスト",
+  "ov.rel.tip_low_mood": "機嫌低下注意：{val}（{th} 未満で好感度低下）",
+  "ov.status.alert_leaving": "退去間近",
+  "ov.status.alert_leaving_days": "あと {d} 日で退去",
+  "ov.status.alert_won": "攻略済 {n}",
+  "ov.status.alert_tossed": "対象外 {n}",
+  "tab1.mood_drop_tip_v14": "ver 0.14 仕様：機嫌が 40 未満（「素っ気ない」より下）の日に好感度が下がります",
+  "tab1.mood_drop_tip_v13": "ver 0.13 仕様：機嫌が 30 未満の日に好感度が下がります",
+  "tab3.sex.th_unaware": "無自覚",
+  "tab3.sex.th_unaware_tip": "本人が覚えていない回数（unaware_sex_count／ver 0.14 忘れ薬後も残存）",
+  "tab3.sex.first_kiss_lbl": "💋 初キス",
+  "tab3.sex.first_sex_lbl": "❤️ 初えっち",
+  "help.changelog.v4_6.title": "v4.6 — テスト体験版 ver 0.14（Save v49）クイック対応版（詳細は継続確認中）",
+  "help.changelog.v4_6_html": "<li><strong>クイック対応版について</strong>：ver 0.14 の主な構造変更へ優先対応しつつ旧版 v0.13 互換を維持しました。未観測の軸値や細かい挙動は今後も継続検証予定であり、現段階ではデータ欠落を防ぐ保護表示を優先しています。</li><li><strong>称号と心得の切り離し対応</strong>：<code>kokoroe_levels</code> に対応（旧版 v0.13 の <code>title_levels</code> も自動互換）。新心得 <code>date_hint</code>（察し上手／以心伝心）および <code>hypno_odd</code>（暗示上手／催眠術師）を含む確認済み 13 系統を自由配分できるよう刷新しました。</li><li><strong>下宿人の好み・行動 6 軸と素質整理（初版）</strong>：廃止された <code>favorite</code>・<code>futanari</code> および旧 5 素質を除外し、性格の好み・状況の好み・口説き方・付き合い方・あなたへの態度・プレイ傾向の 6 軸へ再構成（未登録の軸値は破線ピルで自動保護）。Blueprint のバージョン間変換にも対応しました。</li><li><strong>一覧・関係図・口入れ屋の先行追従</strong>：動的状態一覧を「好み / 狙い」表示および <code>leaving / won / tossed</code> 通知へ更新し、関係図では v0.14 で無効な本命レイヤーを自動非表示化。口入れ屋タブへ体験版での途中募集停止案内を追加しました。</li><li><strong>機嫌しきい値と詳細・履歴項目の対応</strong>：機嫌低下による好感度減少ラインを ver 0.14 仕様の <code>40 未満</code> へ連動警告化。詳細モーダルへ <code>leaving / leave_grace_until / won / tossed</code> と再確認拒否の解除機能を追加し、性交履歴へ無自覚回数・初キス／初えっち場所要約を追加しました。</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — 表示・読みやすさ設定 (Aa) とレイアウト弾力化",
+  "help.changelog.v4_5_1_html": "<li><strong>表示・読みやすさ設定 (Aa)</strong>：ツールバーに文字サイズ 4 段階（小／中 110% 既定／大／特大）・レイアウト密度 3 段階・補助文字の明度補正ポップオーバーを追加しました（自動保存・画面端自動調整対応）。</li><li><strong>多言語の崩れ防止とマップ視認性調整</strong>：上部バーの文字サイズ上限分離、トップ画面の 3 列固定グリッド化、比較表入力欄の縮小不具合修正、およびマップの文字比率と単一エリアモーダル幅を最適化しました。</li>",
+
   // 通用
   "common.unknown": "不明",
   "common.unclear": "不明",
@@ -520,7 +613,6 @@ const LANG_JA = {
   "tab2.man.eagerness_tip": "自分から話しかけたり誘ったりする積極度",
   "tab2.man.pushiness": "強引さ",
   "tab2.man.pushiness_tip": "断られた際の押し強さ・ゴム着用約束の遵守度",
-  "tab2.man.roughness": "責め方",
   "tab2.man.roughness_tip": "前戯の長さやピストンの激しさ",
   "tab2.man.levity": "ノリ",
   "tab2.man.levity_tip": "けしかけ・3P・恋人貸し出しへの応じやすさ",
@@ -997,11 +1089,8 @@ const LANG_JA = {
   "const.pill.pushiness.forceful": "力ずく", // [TEMP]
   "const.pill.pushiness.forceful.desc": "断られても無理やり押し倒し、ゴムも付けない",
   "const.pill.roughness.gentle": "優しい", // [TEMP]
-  "const.pill.roughness.gentle.desc": "前戯が長く、動きも優しい",
   "const.pill.roughness.normal": "普通", // [ORIG]
-  "const.pill.roughness.normal.desc": "適度な前戯と激しさ",
   "const.pill.roughness.rough": "激しい", // [TEMP]
-  "const.pill.roughness.rough.desc": "前戯が短く激しく責め、気絶しても続ける",
   "const.pill.levity.stiff": "堅い (30%)", // [TEMP]
   "const.pill.levity.stiff.desc": "けしかけや3Pに乗りにくく、貸し出しは口まで",
   "const.pill.levity.normal": "普通 (50%)", // [TEMP]
@@ -1836,7 +1925,6 @@ const LANG_JA = {
   "modal.adv.tc_public_orgasms": "露出・野外絶頂回数",
   "modal.adv.tc_forced": "強要された回数",
   "modal.adv.hero_talent_ask": "素質再判定クールダウン",
-  "modal.adv.hero_talent_ask_tip": "talent_ask：素質削除後の再判定しきい値。✕ で解除可能",
   "modal.adv.side_tiff_day": "直近の小揉め事日",
   "modal.adv.side_tiff_day_tip": "tiff_day：日常の小さな揉め事が発生した日（喧嘩中 quarrel とは別管理）",
   "modal.adv.side_hate_tier": "嫌悪段階",
@@ -1870,7 +1958,6 @@ const LANG_JA = {
   "modal.titles.estate_bonus_tag": "+1 点",
   "modal.titles.estate_owned": "改装済み",
   "modal.titles.estate_not_owned": "未改装",
-  "modal.titles.hypno_eff": "1人ずつかける時の「様子がおかしい」の率",
   "modal.titles.hypno_cond": "催眠装置が段階6に到達",
   "modal.titles.hypno_pending_note": "※ 体験版では内部ID未確認（装置上限は段階2）。将来版で解放された場合は下の検出エリアへ自動表示されます。",
   "modal.titles.unknown_hint": "セーブ内で検出された未登録の称号・心得IDです。解放状態やレベルを直接編集できます。",
@@ -1982,18 +2069,11 @@ const LANG_JA = {
   "help.about.disclaimer": "⚠️ 免責・権利表記：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が制作した非公式セーブエディタであり、個人の検証・バックアップ目的でのみご利用ください。通常プレイで生成されるセーブデータ（JSON）の観察・検証のみに基づいて作成されており、ゲーム本体の解析・逆コンパイルや内部データの抽出、ならびに画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。本ツールおよび改変セーブに関する不具合・お問い合わせを原作者様へ送ることはお控えください。また、原作者様より公開停止や削除のご要請があった場合は、速やかに対応いたします。",
 
   // modal_help.js ＋ index.html（首頁細節與遊戲原作者稱呼統一）
-  "app.brand_sub": "非公式の第三者ローカル編集ツール・体験版 v0.13 対応・不具合はゲーム原作者様へ報告しないでください",
   "help.btn_copy_path": "📋 ショートカットパスをコピー (%APPDATA%)",
   "help.welcome.path_label": "デフォルトのセーブパス（下のボタンでコピーし、エクスプローラーのアドレスバーに貼り付けて Enter で自動で開きます）：",
   "help.welcome.path_display": "実際の展開先（参考）：C:\\Users\\<ユーザー名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.game_title": "🎮 ゲーム本編について：『ふしだら幻想郷生活』",
   "help.about.creator_line": "ゲーム原作者：{creator} 様（体験版のダウンロードや前作のご購入は下記公式ページよりお願いいたします）",
-  "help.welcome.notice_banner_html": `<div style="font-weight:bold; color:#fab387; margin-bottom:4px;">⚠️ 非公式ツールについて（重要）</div>
-<ul style="margin:0; padding-left:18px;">
-  <li>本ツールは第三者が個人で制作した<strong>非公式セーブエディタ</strong>であり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールおよび改変セーブに関する不具合・お問い合わせはゲーム原作者様へご遠慮ください。</li>
-  <li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、<strong>ゲーム本体の解析・逆コンパイル</strong>や素材（画像・音声・シナリオ等）の収録・再配布は一切行っていません。</li>
-  <li>対応目安：テスト体験版 <strong>v0.13</strong>（セーブ版 <code>45</code>）。検証・開発途中のため未完成な部分や表記差があります。編集前は必ずバックアップをお取りください。</li>
-</ul>`,
   "help.link.cien": "📰 ゲーム原作者 Ci-en ページ（更新情報）",
   "help.link.twitter": "𝕏 ゲーム原作者 X (Twitter) (@AzarashiEmpire)",
   "help.link.dlsite_region_note": "※ 一部地域からは DLsite の地域制限によりトップページへリダイレクトされる場合があります（前作の作品ID：RJ01730150）。",

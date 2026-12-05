@@ -7,6 +7,18 @@ let timelineFilters = { char: "ALL", type: "ALL", sort: "day_asc" };
 let intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc" };
 let dialogueRules = [{ logic: "AND", kw: "" }];
 
+function formatHistoryRoomDisplay(rec) {
+  if (!rec) return L('common.unknown');
+  const roomId = rec.room || '';
+  const customName = rec.room_name || rec.place_name || '';
+  const roomKey = roomId ? `map.room.${roomId}` : '';
+  const localized = (roomKey && L(roomKey) !== roomKey) ? L(roomKey) : '';
+  if (customName && localized && customName !== localized) return `${customName} (${localized})`;
+  if (customName) return roomId ? `${customName} (${roomId})` : customName;
+  if (localized) return `${localized} (${roomId})`;
+  return roomId || L('common.unknown');
+}
+
 function renderHistoryAuditTab(area) {
   if (currentSubTab === "sex_detail") {
     renderSexDetailAuditor(area);
@@ -134,6 +146,7 @@ function renderSexDetailAuditor(area) {
       <th>${L('tab3.sex.th_actor')}</th>
       <th>${L('tab3.sex.th_kissed')}</th>
       <th title="${L('common.param_prefix', { param: 'sex_count' })}">${L('tab3.sex.th_sex')}</th>
+      <th title="${L('tab3.sex.th_unaware_tip')}">${L('tab3.sex.th_unaware')}</th>
       <th title="${L('common.param_prefix', { param: 'consensual_count' })}">${L('tab3.sex.th_consensual')}</th>
       <th title="${L('common.param_prefix', { param: 'creampie_count' })}">${L('tab3.sex.th_creampie')}</th>
       <th title="${L('common.param_prefix', { param: 'cheat_count' })}">${L('tab3.sex.th_cheat')}</th>
@@ -177,6 +190,8 @@ function renderSexDetailAuditor(area) {
         });
         recalcSexTotals(hKey);
       }));
+      if (side.unaware_sex_count === undefined) side.unaware_sex_count = 0;
+      tr.appendChild(makeNum("unaware_sex_count", null));
       tr.appendChild(makeNum("consensual_count", null));
       tr.appendChild(makeNum("creampie_count", () => recalcSexTotals(hKey)));
       tr.appendChild(makeNum("cheat_count", null));
@@ -229,7 +244,31 @@ function renderSexDetailAuditor(area) {
   dHead.appendChild(modeToggle);
   detailCard.appendChild(dHead);
 
-  const pairsObj = h.self.sexlog?.[auditLogMode]?.pairs || {};
+  // 初吻／初體驗紀錄摘要（對照 all / aware 模式與記錄當下地點）
+  const curLogObj = h.self.sexlog?.[auditLogMode] || {};
+  const fkRec = curLogObj.first_kiss;
+  const fsRec = curLogObj.first_sex;
+  if ((fkRec && fkRec.actor) || (fsRec && fsRec.actor)) {
+    const firstBar = document.createElement('div');
+    firstBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; background:#11111b; border:1px solid #313244; border-radius:6px; padding:8px 12px; margin-bottom:10px; font-size:0.82em;';
+    const buildFirstItem = (lbl, recObj) => {
+      const box = document.createElement('div');
+      box.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+      const locTxt = formatHistoryRoomDisplay(recObj);
+      const flags = [];
+      if (recObj.sleeping) flags.push(L('tab3.sex.flag_sleeping'));
+      if (recObj.drunk) flags.push(L('tab3.sex.flag_drunk'));
+      if (recObj.forced) flags.push(L('tab3.sex.flag_forced'));
+      const flagSuffix = flags.length > 0 ? ` [${flags.join('/')}]` : '';
+      box.innerHTML = `<strong style="color:#f5c2e7;">${lbl}</strong><span class="badge-day">Day ${recObj.day ?? '?'}</span><span>${getActorDisplayName(recObj.actor)}</span><span class="mini-tag">📍 ${locTxt}</span>${flagSuffix ? `<span class="mini-tag warn">${flagSuffix.trim()}</span>` : ''}`;
+      return box;
+    };
+    if (fkRec && fkRec.actor) firstBar.appendChild(buildFirstItem(L('tab3.sex.first_kiss_lbl'), fkRec));
+    if (fsRec && fsRec.actor) firstBar.appendChild(buildFirstItem(L('tab3.sex.first_sex_lbl'), fsRec));
+    detailCard.appendChild(firstBar);
+  }
+
+  const pairsObj = curLogObj.pairs || {};
   const pairActors = Object.keys(pairsObj);
 
   if (pairActors.length === 0) {
@@ -255,7 +294,7 @@ function renderSexDetailAuditor(area) {
         const topRow = document.createElement('div');
         topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.82em;';
         const metaStr = L('tab3.sex.rec_meta', {
-          room: rec.room || L('common.unknown'),
+          room: formatHistoryRoomDisplay(rec),
           rel: rec.relation || '-',
           inv: rec.invited === 'her' ? L('tab3.sex.inv_her') : L('tab3.sex.inv_him')
         });
@@ -538,12 +577,14 @@ function renderTimelineEditor(area) {
     const fk = h.self?.sexlog?.all?.first_kiss;
     if (fk && fk.day) {
       [hKey, fk.actor].forEach(regChar);
-      events.push({ day: fk.day, type: "kiss", chars: [hKey, fk.actor], text: L('tab3.tl.ev_kiss', { name: hName, actor: getActorDisplayName(fk.actor) }) });
+      const fkLoc = (fk.room || fk.room_name) ? ` <span style="color:var(--text-muted); font-size:0.9em;">(📍 ${formatHistoryRoomDisplay(fk)})</span>` : '';
+      events.push({ day: fk.day, type: "kiss", chars: [hKey, fk.actor], text: L('tab3.tl.ev_kiss', { name: hName, actor: getActorDisplayName(fk.actor) }) + fkLoc });
     }
     const fs = h.self?.sexlog?.all?.first_sex;
     if (fs && fs.day) {
       [hKey, fs.actor].forEach(regChar);
-      events.push({ day: fs.day, type: "sex", chars: [hKey, fs.actor], text: L('tab3.tl.ev_sex', { name: hName, actor: getActorDisplayName(fs.actor) }) });
+      const fsLoc = (fs.room || fs.room_name) ? ` <span style="color:var(--text-muted); font-size:0.9em;">(📍 ${formatHistoryRoomDisplay(fs)})</span>` : '';
+      events.push({ day: fs.day, type: "sex", chars: [hKey, fs.actor], text: L('tab3.tl.ev_sex', { name: hName, actor: getActorDisplayName(fs.actor) }) + fsLoc });
     }
     (h.self?.children || []).forEach(c => {
       [hKey, c.father].forEach(regChar);

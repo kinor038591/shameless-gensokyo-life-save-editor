@@ -38,16 +38,40 @@ const HEROINE_DAILY_INCOME = {
   sakuya: 50
 };
 
+// v0.14 (Save v49+) 結構偵測輔助函式（相容舊版 v0.13）
+function isV14Save(root = (typeof saveData !== 'undefined' ? saveData : null)) {
+  if (!root) return false;
+  return Number(root.version) >= 49 || Boolean(root.kokoroe_levels);
+}
+
+function isManV14(m, root = (typeof saveData !== 'undefined' ? saveData : null)) {
+  if (m?.axes && (
+    'approach' in m.axes || 'keep' in m.axes || 'stance' in m.axes ||
+    'taste_trait' in m.axes || 'taste_scene' in m.axes
+  )) {
+    return true;
+  }
+  return isV14Save(root);
+}
+
 const PILL_OPTIONS = {
-  pattern: _buildPills("pattern", ["naive", "chara", "pushy", "femboy", "futanari"]),
+  pattern: _buildPills("pattern", ["naive", "chara", "pushy", "femboy"]),
+  pattern_v13: _buildPills("pattern", ["naive", "chara", "pushy", "femboy", "futanari"]),
   power: _buildPills("power", ["weak", "mid", "strong", "strongest"]),
   size: _buildPills("size", ["tiny", "small", "large", "huge"]),
   cum_speed: _buildPills("cum_speed", ["early", "normal", "late"]),
   favorite: _buildPills("favorite", ["reimu", "marisa", "sanae", "sakuya", "alice", "nitori"]),
   fertility: _buildPills("fertility", ["off", "low", "normal", "high", "certain"]),
+  // v0.14 男角新 6 軸（roughness 沿用）
+  m_taste_trait: _buildPills("m_taste_trait", ["quiet", "shy", "bold"]),
+  m_taste_scene: _buildPills("m_taste_scene", ["lonely", "taken"]),
+  m_approach: _buildPills("m_approach", ["court", "body"]),
+  m_keep: _buildPills("m_keep", ["devoted", "harem"]),
+  m_stance: _buildPills("m_stance", ["normal"]),
+  roughness: _buildPills("roughness", ["gentle", "normal", "rough"]),
+  // v0.13 舊版男角軸（相容舊檔）
   eagerness: _buildPills("eagerness", ["shy", "normal", "eager"]),
   pushiness: _buildPills("pushiness", ["yields", "persists", "forceful"]),
-  roughness: _buildPills("roughness", ["gentle", "normal", "rough"]),
   levity: _buildPills("levity", ["stiff", "normal", "light"]),
   h_sociability: _buildPills("h_sociability", ["aloof", "reserved", "sociable", "outgoing"]),
   h_chastity: _buildPills("h_chastity", ["lover_only", "cautious", "moody", "easy"]),
@@ -92,8 +116,14 @@ const VERIFIED_OPTIONS = {
   size: PILL_OPTIONS.size.map(o => ({ val: o.val, label: o.label })),
   cum_speed: PILL_OPTIONS.cum_speed.map(o => ({ val: o.val, label: o.label })),
   pattern: PILL_OPTIONS.pattern.map(o => ({ val: o.val, label: o.label })),
+  pattern_v13: PILL_OPTIONS.pattern_v13.map(o => ({ val: o.val, label: o.label })),
   power: PILL_OPTIONS.power.map(o => ({ val: o.val, label: o.label })),
   favorite: PILL_OPTIONS.favorite.map(o => ({ val: o.val, label: o.label })),
+  m_taste_trait: PILL_OPTIONS.m_taste_trait.map(o => ({ val: o.val, label: o.label })),
+  m_taste_scene: PILL_OPTIONS.m_taste_scene.map(o => ({ val: o.val, label: o.label })),
+  m_approach: PILL_OPTIONS.m_approach.map(o => ({ val: o.val, label: o.label })),
+  m_keep: PILL_OPTIONS.m_keep.map(o => ({ val: o.val, label: o.label })),
+  m_stance: PILL_OPTIONS.m_stance.map(o => ({ val: o.val, label: o.label })),
   eagerness: PILL_OPTIONS.eagerness.map(o => ({ val: o.val, label: o.label })),
   pushiness: PILL_OPTIONS.pushiness.map(o => ({ val: o.val, label: o.label })),
   roughness: PILL_OPTIONS.roughness.map(o => ({ val: o.val, label: o.label })),
@@ -104,11 +134,24 @@ const REL_LABELS = _buildDict("const.rel", [
   "stranger", "friend", "crush", "lover", "wavering", "quarrel", "ex", "hate", "coerced", "submit"
 ]);
 
+// v0.14 移除的 5 項舊男角行為素質（改由 approach / keep / stance 新軸接管）
+const LEGACY_REMOVED_MEN_TALENT_IDS = new Set([
+  "womanizer", "buys_sex", "backs_off", "elope", "lend_demand"
+]);
+
+// 完整 16 項清單（保留給 v0.13 舊檔與仲介所相容）
 const VERIFIED_MEN_TALENTS = _buildTalents("men", [
   "night_raid", "ply_drink", "blackmail", "womanizer", "buys_sex", "ntr_hobby",
   "lend_demand", "leads", "wants_led", "backs_off", "elope",
   "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
 ]);
+
+// v0.14 現行 11 項男角素質
+const VERIFIED_MEN_TALENTS_V14 = VERIFIED_MEN_TALENTS.filter(t => !LEGACY_REMOVED_MEN_TALENT_IDS.has(t.id));
+
+function getActiveMenTalents(v14Mode = isV14Save()) {
+  return v14Mode ? VERIFIED_MEN_TALENTS_V14 : VERIFIED_MEN_TALENTS;
+}
 
 const INNATE_HEROINE_TALENTS = _buildTalents("hero", [
   "money_weak", "drinker", "strong_drinker", "flirty", "night_owl", "danger_heat",

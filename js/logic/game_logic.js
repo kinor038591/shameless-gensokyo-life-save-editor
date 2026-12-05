@@ -1,7 +1,21 @@
 // === 共用遊戲邏輯層（純資料運算與跨角色連動，不依賴特定分頁 UI） ===
 
 // 0. 跨版本相容檢查與動態女主角清單（支援未來新版自動納入新女角）
-const MAX_VERIFIED_SAVE_VERSION = 45;
+const MAX_VERIFIED_SAVE_VERSION = 49; // 49 = 測試體驗版 v0.14（向下相容 45 = v0.13）
+
+function usesKokoroeLevels(root = saveData) {
+  if (!root) return false;
+  return Number(root.version) >= 49 || (Boolean(root.kokoroe_levels) && typeof root.kokoroe_levels === 'object');
+}
+
+function getPcSkillLevelsObj(root = saveData, ensureObj = false) {
+  if (!root) return {};
+  const prop = usesKokoroeLevels(root) ? 'kokoroe_levels' : 'title_levels';
+  if (ensureObj && (!root[prop] || typeof root[prop] !== 'object')) {
+    root[prop] = {};
+  }
+  return (root[prop] && typeof root[prop] === 'object') ? root[prop] : {};
+}
 
 function isHighSaveVersion(root = saveData) {
   return Boolean(root && Number(root.version) > MAX_VERIFIED_SAVE_VERSION);
@@ -168,7 +182,7 @@ function getPcTitlePointsInfo(root = saveData) {
   const openCount = openSet.size;
   const total = 1 + openCount; // 預設「大家 (landlord)」自帶 1 點 ＋ 已解鎖稱號數
   let spent = 0;
-  Object.values(root?.title_levels || {}).forEach(lv => {
+  Object.values(getPcSkillLevelsObj(root, false)).forEach(lv => {
     const n = Number(lv) || 0;
     if (n > 0) spent += n;
   });

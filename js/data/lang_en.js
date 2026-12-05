@@ -1,6 +1,99 @@
 // === English (en) 語系字典（由 i18n Studio 決定性編譯） ===
 
 const LANG_EN = {
+  // 一般詞條
+  "app.brand_sub": "Unofficial · Demo v0.14 Rapid Support · Do not report to game creator",
+  "tab2.man.roughness": "Bed Style",
+  "const.pill.roughness.gentle.desc": "Long foreplay with slow, gentle pacing",
+  "const.pill.roughness.normal.desc": "Moderate teasing and balanced intensity",
+  "const.pill.roughness.rough.desc": "Short foreplay, fast and rough thrusting; keeps going even if she faints",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues caused by this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, unpacking, or redistribution of any game images, audio, or script assets.</li><li>This is a <strong>rapid compatibility release</strong> for Test Demo <strong>v0.14</strong> (Save v49, backward compatible with v0.13); finer details and unverified mechanics remain under ongoing investigation. Always back up your saves before editing.</li></ul>",
+  "modal.adv.hero_talent_ask_tip": "Tracks acquired talent cooldowns and v0.14 declined Lewd/Submit prompts; delete to re-enable prompts",
+  "modal.titles.hypno_eff": "Reduces \"acting strange\" chance during individual hypnosis",
+  "modal.titles.mode_v14": "v0.14 Decoupled Mode",
+  "modal.titles.mode_legacy": "v0.13 Legacy Mode",
+  "modal.titles.v14_decoupled_note": "💡 Starting in ver 0.14, Titles and Know-How are decoupled: each unlocked title grants +1 point, and all 13 Know-How lines can be leveled freely (hover for Japanese names & JSON keys).",
+  "modal.titles.cat.titles_pool": "🏅 Unlocked Titles & Point Sources (14)", // [TEMP]
+  "modal.titles.sub_general_titles": "General Titles (+1 pt each; default \"Landlord\" includes 1 pt; hover for unlock conditions)",
+  "modal.titles.sub_estate_titles": "Mansion Upgrade Titles (+1 pt each; linked to Rank-A upgrades)",
+  "modal.titles.legacy_only_v14_tag": "v0.14+ Only",
+  "modal.titles.legacy_bind_tip": "Linked v0.13 Title: {title}",
+  "modal.titles.item.date_hint.eff": "Date choice indicators (Lv1 ○ for preferred / Lv2 × for disliked)", // [TEMP]
+  "modal.titles.lv.date_hint.1": "Perceptive", // [TEMP]
+  "modal.titles.lv.date_hint.2": "Unspoken Bond", // [TEMP]
+  "modal.titles.lv.hypno_odd.1": "Suggestion Pro", // [TEMP]
+  "modal.titles.lv.hypno_odd.2": "Hypnotist", // [TEMP]
+  "modal.titles.unknown_kind_title": "Title",
+  "modal.titles.unknown_kind_skill": "Know-How",
+  "const.pill.m_taste_trait.quiet": "Quiet Girls", // [TEMP]
+  "const.pill.m_taste_trait.quiet.desc": "Prefers heroines who are reserved socially",
+  "const.pill.m_taste_trait.shy": "Shy Girls", // [TEMP]
+  "const.pill.m_taste_trait.shy.desc": "Prefers shy, bashful heroines",
+  "const.pill.m_taste_trait.bold": "Bold Girls", // [TEMP]
+  "const.pill.m_taste_trait.bold.desc": "Prefers proactive, bold heroines",
+  "const.pill.m_taste_scene.lonely": "Lonely Girls", // [TEMP]
+  "const.pill.m_taste_scene.lonely.desc": "Targets heroines who have built up loneliness",
+  "const.pill.m_taste_scene.taken": "Taken Girls", // [TEMP]
+  "const.pill.m_taste_scene.taken.desc": "Targets heroines who already have a lover (may pressure you to lend yours)",
+  "const.pill.m_approach.court": "Earnest Courtship", // [TEMP]
+  "const.pill.m_approach.court.desc": "Raises affection to make her a lover via dates and gifts",
+  "const.pill.m_approach.body": "Physical First", // [TEMP]
+  "const.pill.m_approach.body.desc": "Invites her to bed early to make her a FWB; plies drinks or pays; approaches strict girls slowly",
+  "const.pill.m_keep.devoted": "Devoted", // [TEMP]
+  "const.pill.m_keep.devoted.desc": "Focuses solely on the 1 heroine he wins over; can progress to pregnancy and elopement",
+  "const.pill.m_keep.harem": "Harem", // [TEMP]
+  "const.pill.m_keep.harem.desc": "Never lets go of conquered heroines while pursuing the next; claims both matter if caught cheating",
+  "const.pill.m_stance.normal": "Normal", // [TEMP]
+  "const.pill.m_stance.normal.desc": "Makes moves normally whether in front of you or behind your back",
+  "tab2.man.taste_trait": "Trait Preference", // [TEMP]
+  "tab2.man.taste_trait_tip": "Heroine personality type this resident prefers to target (replaces Favorite in v0.14)",
+  "tab2.man.taste_scene": "Situation Preference", // [TEMP]
+  "tab2.man.taste_scene_tip": "Heroine situation this resident prefers to target (added in v0.14)",
+  "tab2.man.approach": "Pursuit Style", // [TEMP]
+  "tab2.man.approach_tip": "How the resident pursues heroines (Earnest Courtship / Physical First)",
+  "tab2.man.keep": "Relationship Style", // [TEMP]
+  "tab2.man.keep_tip": "Whether he stays devoted or builds a harem after winning a heroine",
+  "tab2.man.stance": "Attitude Toward You", // [TEMP]
+  "tab2.man.stance_tip": "Behavioral stance axis (only \"normal\" verified so far; extra save values display automatically)",
+  "tab2.man.unknown_axis_tip": "Detected uncataloged axis value: {prop} = {val}",
+  "tab2.men_matrix.sec_axes_v14": "🎭 Preferences & 6 Behavior Axes (ver 0.14)",
+  "tab2.man_modal.card_axes_v14": "🎭 Preferences, 6 Axes & Talents",
+  "tab1.man.lbl_taste": "Preferences",
+  "tab1.man.taste_tip": "Trait & situation preferences replacing Favorite in v0.14 (click to edit in Design modal)",
+  "ov.rel.layer_tgt_only": "🎯 Target",
+  "ov.status.th_taste_target": "Preferences / Target",
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>Test Demo ver 0.14 Note</strong>: Mid-game hiring at the Job Broker is disabled in this demo (new games start with 0–1 resident). This tab remains available for older saves, saved rosters, and future full-version support.",
+  "modal.adv.hero_leave_grace": "Leave Grace Until Day",
+  "modal.adv.hero_leave_grace_tip": "Day deadline before a heroine leaves the mansion (-1 = inactive)",
+  "modal.adv.hero_leaving": "Leaving State",
+  "modal.adv.hero_leaving_tip": "ver 0.14 pending departure countdown/reason (click Clear to cancel)",
+  "modal.adv.btn_clear_leaving": "Clear Leaving",
+  "modal.adv.btn_del_ask_tip": "Delete to allow re-prompting or reset cooldown",
+  "modal.adv.btn_clear_ask": "Clear All",
+  "modal.adv.side_unaware_sex": "Unaware Intimacy Count",
+  "modal.adv.side_unaware_sex_tip": "Times not remembered by her (sleep/forgetting drug; retained in v0.14 after Forgetting Drug)",
+  "modal.adv.low_mood_tip_v14": "In v0.14+, mood below 40 reduces affection overnight and increments low-mood days",
+  "modal.adv.low_mood_tip_v13": "In v0.13, mood below 30 reduces affection overnight and increments low-mood days",
+  "modal.adv.man_won": "Conquered (won)",
+  "modal.adv.man_won_tip": "v0.14 record of heroines won over by this resident",
+  "modal.adv.man_tossed": "Dropped (tossed)",
+  "modal.adv.man_tossed_tip": "v0.14 list of heroines dropped/skipped by this resident",
+  "ov.rel.tip_low_mood": "Low mood alert: {val} (<{th} drops affection)",
+  "ov.status.alert_leaving": "Leaving Soon",
+  "ov.status.alert_leaving_days": "Leaves in {d}d",
+  "ov.status.alert_won": "Won {n}",
+  "ov.status.alert_tossed": "Dropped {n}",
+  "tab1.mood_drop_tip_v14": "v0.14 rule: mood below 40 causes affection to drop overnight",
+  "tab1.mood_drop_tip_v13": "v0.13 rule: mood below 30 causes affection to drop overnight",
+  "tab3.sex.th_unaware": "Unaware",
+  "tab3.sex.th_unaware_tip": "Unremembered count (unaware_sex_count; retained after Forgetting Drug in v0.14)",
+  "tab3.sex.first_kiss_lbl": "💋 First Kiss",
+  "tab3.sex.first_sex_lbl": "❤️ First Time",
+  "help.changelog.v4_6.title": "v4.6 — Test Demo ver 0.14 (Save v49) Rapid Compatibility Update (Details Ongoing)",
+  "help.changelog.v4_6_html": "<li><strong>Rapid Compatibility Release</strong>: Prioritizes major ver 0.14 structural changes while keeping v0.13 backward compatibility. Unobserved axis values and finer mechanics remain under ongoing verification, with safe fallback preservation enabled to prevent data loss.</li><li><strong>Decoupled Titles &amp; Know-How</strong>: Supports <code>kokoroe_levels</code> (with automatic v0.13 <code>title_levels</code> fallback), covering 13 verified Know-How lines including new <code>date_hint</code> (Perceptive / Unspoken Bond) and <code>hypno_odd</code> (Suggestion Pro / Hypnotist), decoupled from title unlocks.</li><li><strong>Initial Resident 6-Axis &amp; Talent Refactor</strong>: Retired <code>favorite</code>, <code>futanari</code>, and 5 legacy behavior talents; introduced Trait/Situation Preferences, Pursuit Style, Relationship Style, Attitude Toward You, and Bed Style (uncataloged values auto-preserved), plus cross-version Blueprint conversion.</li><li><strong>Overview, Graph &amp; Job Broker Adaptation</strong>: Updated Live Status Board to Preferences / Target with <code>leaving / won / tossed</code> badges, auto-hid obsolete Favorite graph layer on v0.14 saves, and added Demo v0.14 hiring-disabled notice &amp; updated archetype weights to Job Broker.</li><li><strong>Mood Threshold, Advanced &amp; History Fields</strong>: Synced low-mood affection-drop warnings to v0.14 <code>&lt; 40</code>, added <code>leaving / leave_grace_until / won / tossed</code> &amp; declined-prompt clearing to Advanced modals, and added unaware intimacy counts plus First Kiss/First Time location summaries to History.</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — Display & Readability Settings (Aa) & Fluid Layout Polish",
+  "help.changelog.v4_5_1_html": "<li><strong>Display &amp; Readability (Aa)</strong>: Added a live toolbar popover for S/M (new 110% default)/L/XL font scaling, 3 UI densities (Compact/Normal/Cozy), and muted-text contrast boost with auto-save and viewport edge clamping.</li><li><strong>Multi-Language Layout &amp; Map Polish</strong>: Capped header chrome scaling to prevent wrapping in EN/JA/KO, locked Welcome Screen to a fluid 3-column grid, fixed nested-<code>em</code> input shrinking in comparison tables, and improved map typography proportions.</li>",
+
   // 通用
   "common.unknown": "Unknown",
   "common.unclear": "Unclear",
@@ -520,7 +613,6 @@ const LANG_EN = {
   "tab2.man.eagerness_tip": "How actively he approaches and invites heroines",
   "tab2.man.pushiness": "Pushiness",
   "tab2.man.pushiness_tip": "Whether he forces himself on rejection or ignores condom promises",
-  "tab2.man.roughness": "Style",
   "tab2.man.roughness_tip": "Foreplay length and intensity",
   "tab2.man.levity": "Openness",
   "tab2.man.levity_tip": "Openness to instigation, 3P, and lending lovers",
@@ -997,11 +1089,8 @@ const LANG_EN = {
   "const.pill.pushiness.forceful": "By force", // [TEMP]
   "const.pill.pushiness.forceful.desc": "Forces on rejection and never wears a condom",
   "const.pill.roughness.gentle": "Gentle", // [TEMP]
-  "const.pill.roughness.gentle.desc": "Long foreplay, gentle pace",
   "const.pill.roughness.normal": "Normal", // [ORIG]
-  "const.pill.roughness.normal.desc": "Moderate foreplay and intensity",
   "const.pill.roughness.rough": "Intense", // [TEMP]
-  "const.pill.roughness.rough.desc": "Short foreplay, rough pace, continues even if partner faints",
   "const.pill.levity.stiff": "Stiff (30%)", // [TEMP]
   "const.pill.levity.stiff.desc": "Unlikely to accept instigation/3P; lending limited to oral",
   "const.pill.levity.normal": "Normal (50%)", // [TEMP]
@@ -1836,7 +1925,6 @@ const LANG_EN = {
   "modal.adv.tc_public_orgasms": "Public Orgasms",
   "modal.adv.tc_forced": "Forced Count",
   "modal.adv.hero_talent_ask": "Talent Re-Check Cooldown",
-  "modal.adv.hero_talent_ask_tip": "talent_ask: Next threshold before re-checking a removed talent; click ✕ to clear",
   "modal.adv.side_tiff_day": "Last Minor Tiff Day",
   "modal.adv.side_tiff_day_tip": "tiff_day: Day of minor daily argument (separate from Fighting / quarrel)",
   "modal.adv.side_hate_tier": "Hate Tier",
@@ -1870,7 +1958,6 @@ const LANG_EN = {
   "modal.titles.estate_bonus_tag": "+1 pt",
   "modal.titles.estate_owned": "Owned",
   "modal.titles.estate_not_owned": "Not owned",
-  "modal.titles.hypno_eff": "Suspicion rate when hypnotizing one by one",
   "modal.titles.hypno_cond": "Hypnosis device reaches Stage 6",
   "modal.titles.hypno_pending_note": "* Internal ID unverified in demo (device caps at Stage 2). If unlocked in a future build, it will appear in the Detected section below.",
   "modal.titles.unknown_hint": "Unlisted title or skill IDs detected in this save. You can toggle unlock status and edit levels directly.",
@@ -1982,18 +2069,11 @@ const LANG_EN = {
   "help.about.disclaimer": "⚠️ Disclaimer & Rights Notice: This is an unofficial save editor created by an independent third party unaffiliated with the game creator (大アザラシ帝国), intended for personal testing and backup use only. It was developed solely by observing save files (JSON) generated during normal gameplay; no decompiling, reverse-engineering, or extraction of game files was performed, and no game assets (images, audio, scripts, etc.) are included or redistributed. Please do NOT contact or report issues regarding this tool or edited saves to the game creator. Upon any request from the game creator to cease distribution or take this tool down, it will be complied with promptly.",
 
   // modal_help.js ＋ index.html（首頁細節與遊戲原作者稱呼統一）
-  "app.brand_sub": "Unofficial Third-Party Save Editor · Demo v0.13 · Do not report tool or edited-save issues to the game creator",
   "help.btn_copy_path": "📋 Copy Shortcut Path (%APPDATA%)",
   "help.welcome.path_label": "Default save shortcut path (click below to copy, paste into the File Explorer address bar, and press Enter to open):",
   "help.welcome.path_display": "Expanded path (reference): C:\\Users\\<Username>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.game_title": "🎮 About the Game: Shameless Gensokyo Life",
   "help.about.creator_line": "Game Creator: {creator} (Please support the game creator via the official links below)",
-  "help.welcome.notice_banner_html": `<div style="font-weight:bold; color:#fab387; margin-bottom:4px;">⚠️ Unofficial Tool Notice (Important)</div>
-<ul style="margin:0; padding-left:18px;">
-  <li>This is an <strong>unofficial third-party save editor</strong> unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues or inquiries regarding this tool or edited saves to the game creator.</li>
-  <li>Built strictly by observing save files (JSON) generated during normal gameplay—<strong>no decompiling or reverse-engineering of the game executable</strong>, and no game assets (images, audio, or scripts) are included or redistributed.</li>
-  <li>Verified for Test Demo <strong>v0.13</strong> (Save <code>v45</code>). Features and labels may be incomplete or differ slightly from in-game text; always back up your save before editing.</li>
-</ul>`,
   "help.link.cien": "📰 Game Creator's Ci-en (Updates)",
   "help.link.twitter": "𝕏 Game Creator's X (@AzarashiEmpire)",
   "help.link.dlsite_region_note": "※ In some regions, DLsite's regional restrictions may redirect this link to the homepage (Previous work ID: RJ01730150).",

@@ -1,9 +1,11 @@
-// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（方案 A：顯示餘額並允許超點） ===
+// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.6：支援 v0.14 稱號／心得脫鉤與 kokoroe_levels，向下相容 v0.13） ===
 
-const TITLE_SKILL_CATALOG = [
-  // 生活 (暮らし)
+// 13 條心得技能線（v0.14 存於 kokoroe_levels[id]；v0.13 舊檔自動對應 title_levels[legacyId]）
+const KOKOROE_SKILL_CATALOG = [
+  // 生活 (暮らし / Daily life)
   {
-    id: 'hard_worker', cat: 'life', jpTitle: '働き者',
+    id: 'wage', legacyId: 'hard_worker', cat: 'life',
+    effKey: 'modal.titles.item.hard_worker.eff', lvKeyPrefix: 'hard_worker',
     levels: [
       { lv: 1, jp: '勤勉', val: '×1.1' },
       { lv: 2, jp: '働き者', val: '×1.2' },
@@ -11,22 +13,25 @@ const TITLE_SKILL_CATALOG = [
     ]
   },
   {
-    id: 'village_face', cat: 'life', jpTitle: '人里の顔役',
+    id: 'trust', legacyId: 'village_face', cat: 'life',
+    effKey: 'modal.titles.item.village_face.eff', lvKeyPrefix: 'village_face',
     levels: [
       { lv: 1, jp: '顔なじみ', val: '×1.2' },
       { lv: 2, jp: '顔役', val: '×1.4' }
     ]
   },
   {
-    id: 'workshop_regular', cat: 'life', jpTitle: '商店のお得意様',
+    id: 'nitori_price', legacyId: 'workshop_regular', cat: 'life',
+    effKey: 'modal.titles.item.workshop_regular.eff', lvKeyPrefix: 'workshop_regular',
     levels: [
       { lv: 1, jp: '常連客', val: '×0.95' },
       { lv: 2, jp: '値切り上手', val: '×0.9' }
     ]
   },
-  // 人際交往 (人づきあい)
+  // 社交 (人づきあい / Socializing)
   {
-    id: 'landlord', cat: 'social', jpTitle: '大家', isDefault: true,
+    id: 'affection', legacyId: 'landlord', cat: 'social',
+    effKey: 'modal.titles.item.landlord.eff', lvKeyPrefix: 'landlord',
     levels: [
       { lv: 1, jp: '人当たり', val: '×1.1' },
       { lv: 2, jp: '人好き', val: '×1.2' },
@@ -34,21 +39,24 @@ const TITLE_SKILL_CATALOG = [
     ]
   },
   {
-    id: 'good_landlord', cat: 'social', jpTitle: '頼れる大家',
+    id: 'invite', legacyId: 'good_landlord', cat: 'social',
+    effKey: 'modal.titles.item.good_landlord.eff', lvKeyPrefix: 'good_landlord',
     levels: [
       { lv: 1, jp: '口上手', val: '×1.1' },
       { lv: 2, jp: '頼れる家主', val: '×1.2' }
     ]
   },
   {
-    id: 'traveler', cat: 'social', jpTitle: '幻想郷の旅人',
+    id: 'away_talk', legacyId: 'traveler', cat: 'social',
+    effKey: 'modal.titles.item.traveler.eff', lvKeyPrefix: 'traveler',
     levels: [
       { lv: 1, jp: '旅慣れ', val: '×1.1' },
       { lv: 2, jp: '風来坊', val: '×1.2' }
     ]
   },
   {
-    id: 'sweets_regular', cat: 'social', jpTitle: '甘味処の常連',
+    id: 'date_affection', legacyId: 'sweets_regular', cat: 'social',
+    effKey: 'modal.titles.item.sweets_regular.eff', lvKeyPrefix: 'sweets_regular',
     levels: [
       { lv: 1, jp: '連れ歩き', val: '×1.2' },
       { lv: 2, jp: '名所通', val: '×1.3' },
@@ -56,15 +64,25 @@ const TITLE_SKILL_CATALOG = [
     ]
   },
   {
-    id: 'doting', cat: 'social', jpTitle: '子煩悩',
+    id: 'date_hint', legacyId: null, cat: 'social',
+    effKey: 'modal.titles.item.date_hint.eff', lvKeyPrefix: 'date_hint',
+    levels: [
+      { lv: 1, jp: '察し上手', val: '○' },
+      { lv: 2, jp: '以心伝心', val: '○×' }
+    ]
+  },
+  {
+    id: 'mother_talk', legacyId: 'doting', cat: 'social',
+    effKey: 'modal.titles.item.doting.eff', lvKeyPrefix: 'doting',
     levels: [
       { lv: 1, jp: '子ども好き', val: '×1.2' },
       { lv: 2, jp: '子煩悩', val: '×1.4' }
     ]
   },
-  // 潛行 (こっそり)
+  // 潛行 (こっそり / Sneaking)
   {
-    id: 'sneak', cat: 'stealth', jpTitle: '忍び足の名人',
+    id: 'stealth', legacyId: 'sneak', cat: 'stealth',
+    effKey: 'modal.titles.item.sneak.eff', lvKeyPrefix: 'sneak',
     levels: [
       { lv: 1, jp: '抜き足', val: '-10%' },
       { lv: 2, jp: '差し足', val: '-20%' },
@@ -72,49 +90,78 @@ const TITLE_SKILL_CATALOG = [
     ]
   },
   {
-    id: 'photographer', cat: 'stealth', jpTitle: '写真家',
+    id: 'photo', legacyId: 'photographer', cat: 'stealth',
+    effKey: 'modal.titles.item.photographer.eff', lvKeyPrefix: 'photographer',
     levels: [
       { lv: 1, jp: '盗み撮り', val: '-10%' },
       { lv: 2, jp: '早撮り', val: '-20%' }
     ]
   },
   {
-    id: 'ladies_man', cat: 'stealth', jpTitle: '色男',
+    id: 'excuse', legacyId: 'ladies_man', cat: 'stealth',
+    effKey: 'modal.titles.item.ladies_man.eff', lvKeyPrefix: 'ladies_man',
     levels: [
       { lv: 1, jp: '言い逃れ', val: '-10%' },
       { lv: 2, jp: '色男', val: '-20%' }
     ]
+  },
+  // 催眠 (催眠 / Hypnosis)
+  {
+    id: 'hypno_odd', legacyId: null, cat: 'hypno',
+    effKey: 'modal.titles.hypno_eff', lvKeyPrefix: 'hypno_odd',
+    levels: [
+      { lv: 1, jp: '暗示上手', val: '-20%' },
+      { lv: 2, jp: '催眠術師', val: '-40%' }
+    ]
   }
 ];
 
+// 一般稱號 (11 項：預設 landlord 自帶 1 點，其餘解鎖各 +1 點)
+const TITLE_GENERAL_CATALOG = [
+  { id: 'landlord',         jpTitle: '大家', isDefault: true },
+  { id: 'hard_worker',      jpTitle: '働き者' },
+  { id: 'village_face',     jpTitle: '人里の顔役' },
+  { id: 'workshop_regular', jpTitle: '商店のお得意様' },
+  { id: 'good_landlord',    jpTitle: '頼れる大家' },
+  { id: 'traveler',         jpTitle: '幻想郷の旅人' },
+  { id: 'sweets_regular',   jpTitle: '甘味処の常連' },
+  { id: 'doting',           jpTitle: '子煩悩' },
+  { id: 'sneak',            jpTitle: '忍び足の名人' },
+  { id: 'photographer',     jpTitle: '写真家' },
+  { id: 'ladies_man',       jpTitle: '色男' }
+];
+
+// 屋敷裝修稱號 (3 項：解鎖各 +1 點，與信用 A 裝修連動)
 const TITLE_ESTATE_CATALOG = [
   { id: 'nouveau_landlord', jpTitle: '成金大家', upgradeId: 'gold_statue' },
   { id: 'famous_house',     jpTitle: '名の通った屋敷の主', upgradeId: 'signboard' },
   { id: 'elegant_landlord', jpTitle: '風流な大家', upgradeId: 'koi_pond' }
 ];
 
-// 試玩版尚未開放至階段 6 的參考列（底層 ID 待取得）
-const TITLE_PENDING_REF = {
-  jpTitle: '催眠術師',
-  levels: [
-    { lv: 1, jp: '暗示上手', val: '-20%' },
-    { lv: 2, jp: '催眠術師', val: '-40%' }
-  ]
-};
-
 const KNOWN_TITLE_ID_SET = new Set([
-  ...TITLE_SKILL_CATALOG.map(t => t.id),
+  ...TITLE_GENERAL_CATALOG.map(t => t.id),
   ...TITLE_ESTATE_CATALOG.map(t => t.id)
 ]);
 
 const KNOWN_TITLE_JP_MAP = new Map([
-  ...TITLE_SKILL_CATALOG.map(t => [t.id, t.jpTitle]),
+  ...TITLE_GENERAL_CATALOG.map(t => [t.id, t.jpTitle]),
   ...TITLE_ESTATE_CATALOG.map(t => [t.id, t.jpTitle])
 ]);
+
+const KNOWN_KOKOROE_ID_SET = new Set(KOKOROE_SKILL_CATALOG.map(s => s.id));
+const KNOWN_LEGACY_SKILL_ID_SET = new Set(KOKOROE_SKILL_CATALOG.map(s => s.legacyId).filter(Boolean));
 
 function openPcTitlesModal() {
   if (!saveData?.pc) return;
   openModal(L('modal.titles.title'), renderPcTitlesModal);
+}
+
+function getLocalizedTitleLabel(tId, jpTitle) {
+  if ((window.CURRENT_LANG_CODE || 'zh_tw') === 'ja') return jpTitle || tId;
+  const transKey = `modal.titles.item.${tId}.trans`;
+  const trans = L(transKey);
+  if (trans && trans !== transKey) return trans;
+  return jpTitle || tId;
 }
 
 function getTitleTransTip(tId, jpTitle) {
@@ -122,14 +169,28 @@ function getTitleTransTip(tId, jpTitle) {
   const trans = L(transKey);
   const parts = [`${jpTitle} (${tId})`];
   if (trans && trans !== transKey && trans !== jpTitle) parts.push(trans);
+  const condKey = `modal.titles.item.${tId}.cond`;
+  const cond = L(condKey);
+  if (cond && cond !== condKey) parts.push(`${L('modal.titles.cond_prefix')}${cond}`);
   return parts.join('｜');
+}
+
+function getSkillLevelDisplayName(skill, st) {
+  if ((window.CURRENT_LANG_CODE || 'zh_tw') === 'ja') return st.jp;
+  const k = `modal.titles.lv.${skill.lvKeyPrefix}.${st.lv}`;
+  const trans = L(k);
+  return (trans && trans !== k) ? trans : st.jp;
 }
 
 function renderPcTitlesModal(body) {
   if (!saveData?.pc) return;
   if (!Array.isArray(saveData.titles_open)) saveData.titles_open = [];
-  if (!saveData.title_levels || typeof saveData.title_levels !== 'object') saveData.title_levels = {};
   if (!saveData.pc.title) saveData.pc.title = 'landlord';
+
+  const isV14 = typeof usesKokoroeLevels === 'function' ? usesKokoroeLevels(saveData) : Boolean(saveData.kokoroe_levels);
+  const levelsProp = isV14 ? 'kokoroe_levels' : 'title_levels';
+  if (!saveData[levelsProp] || typeof saveData[levelsProp] !== 'object') saveData[levelsProp] = {};
+  const levelsObj = saveData[levelsProp];
 
   const openSet = new Set(saveData.titles_open);
   const pts = getPcTitlePointsInfo(saveData);
@@ -141,20 +202,25 @@ function renderPcTitlesModal(body) {
       if (!saveData.titles_open.includes(tId)) saveData.titles_open.push(tId);
     } else {
       saveData.titles_open = saveData.titles_open.filter(x => x !== tId);
-      if (saveData.title_levels[tId] !== undefined) delete saveData.title_levels[tId];
+      // 僅舊版 v0.13（title_levels 與稱號綁定）在取消稱號時連動清空技能
+      if (!isV14 && saveData.title_levels && saveData.title_levels[tId] !== undefined) {
+        delete saveData.title_levels[tId];
+      }
       if (saveData.pc.title === tId) saveData.pc.title = 'landlord';
     }
   };
 
-  const setSkillLevel = (tId, lv) => {
+  const setSkillLevel = (skillKey, lv) => {
+    if (!skillKey) return;
     const n = Math.max(0, Number(lv) || 0);
     if (n === 0) {
-      delete saveData.title_levels[tId];
+      delete levelsObj[skillKey];
     } else {
-      if (tId !== 'landlord' && !saveData.titles_open.includes(tId)) {
-        saveData.titles_open.push(tId);
+      // 舊版 v0.13 點技能時同步解鎖對應稱號；v0.14+ 完全脫鉤
+      if (!isV14 && skillKey !== 'landlord' && !saveData.titles_open.includes(skillKey)) {
+        saveData.titles_open.push(skillKey);
       }
-      saveData.title_levels[tId] = n;
+      levelsObj[skillKey] = n;
     }
   };
 
@@ -188,7 +254,7 @@ function renderPcTitlesModal(body) {
     const transKey = `modal.titles.item.${tId}.trans`;
     const trans = L(transKey);
     if (jp) {
-      o.textContent = (trans && trans !== transKey && trans !== jp) ? `${jp} — ${trans}` : jp;
+      o.textContent = (trans && trans !== transKey && trans !== jp) ? `${trans} (${jp})` : jp;
     } else {
       o.textContent = L('common.raw_val', { val: tId });
     }
@@ -212,11 +278,13 @@ function renderPcTitlesModal(body) {
   }
   eqWrap.append(eqLbl, eqCtrl);
 
-  // 右：點數餘額面板
+  // 右：模式徽章 ＋ 點數餘額面板
   const ptsBar = document.createElement('div');
   ptsBar.className = 'titles-pts-bar';
   const remCls = isOver ? 'is-over' : (pts.rem > 0 ? 'is-pos' : 'is-zero');
+  const modeLbl = isV14 ? L('modal.titles.mode_v14') : L('modal.titles.mode_legacy');
   ptsBar.innerHTML = `
+    <span class="mini-tag ${isV14 ? 'info' : 'warn'}" title="${levelsProp}">${modeLbl}</span>
     <span class="mini-tag">${L('modal.titles.pts_total', { total: pts.total, open: pts.openCount })}</span>
     <span class="mini-tag info">${L('modal.titles.pts_spent', { spent: pts.spent })}</span>
     <span class="mini-tag titles-rem-badge ${remCls}">${isOver ? L('modal.titles.pts_over', { rem: pts.rem }) : L('modal.titles.pts_rem', { rem: pts.rem })}</span>
@@ -233,7 +301,7 @@ function renderPcTitlesModal(body) {
   unlockAllBtn.className = 'small-btn info-btn';
   unlockAllBtn.textContent = L('modal.titles.btn_unlock_all');
   unlockAllBtn.onclick = () => {
-    TITLE_SKILL_CATALOG.forEach(t => { if (!t.isDefault) setTitleUnlocked(t.id, true); });
+    TITLE_GENERAL_CATALOG.forEach(t => { if (!t.isDefault) setTitleUnlocked(t.id, true); });
     TITLE_ESTATE_CATALOG.forEach(t => setTitleUnlocked(t.id, true));
     notifyDataChanged();
   };
@@ -243,9 +311,11 @@ function renderPcTitlesModal(body) {
   maxAllBtn.textContent = L('modal.titles.btn_max_all');
   maxAllBtn.title = L('modal.titles.max_all_tip');
   maxAllBtn.onclick = () => {
-    TITLE_SKILL_CATALOG.forEach(t => {
-      if (!t.isDefault) setTitleUnlocked(t.id, true);
-      saveData.title_levels[t.id] = t.levels.length;
+    KOKOROE_SKILL_CATALOG.forEach(sk => {
+      const key = isV14 ? sk.id : sk.legacyId;
+      if (!key) return;
+      if (!isV14 && key !== 'landlord') setTitleUnlocked(key, true);
+      levelsObj[key] = sk.levels.length;
     });
     notifyDataChanged();
   };
@@ -254,7 +324,7 @@ function renderPcTitlesModal(body) {
   resetLvBtn.className = 'small-btn secondary';
   resetLvBtn.textContent = L('modal.titles.btn_reset_lv');
   resetLvBtn.onclick = () => {
-    saveData.title_levels = {};
+    saveData[levelsProp] = {};
     notifyDataChanged();
   };
 
@@ -264,23 +334,22 @@ function renderPcTitlesModal(body) {
   revertBtn.onclick = () => {
     saveData.pc.title = initialSaveData?.pc?.title || 'landlord';
     saveData.titles_open = Array.isArray(initialSaveData?.titles_open) ? structuredClone(initialSaveData.titles_open) : [];
-    saveData.title_levels = initialSaveData?.title_levels ? structuredClone(initialSaveData.title_levels) : {};
+    saveData[levelsProp] = initialSaveData?.[levelsProp] ? structuredClone(initialSaveData[levelsProp]) : {};
     notifyDataChanged();
   };
 
   actRow.append(unlockAllBtn, maxAllBtn, resetLvBtn, revertBtn);
   topCard.appendChild(actRow);
 
-  // 非日文介面顯示「為何保留日文原文」對照提示（v0.13 體驗版尚未完整翻譯稱號與心得）
-  if ((window.CURRENT_LANG_CODE || 'zh_tw') !== 'ja') {
-    const jpNoteText = L('modal.titles.jp_orig_note');
-    if (jpNoteText && jpNoteText !== 'modal.titles.jp_orig_note') {
-      const jpNote = document.createElement('div');
-      jpNote.className = 'hint';
-      jpNote.style.cssText = 'margin:10px 0 0 0;';
-      jpNote.textContent = jpNoteText;
-      topCard.appendChild(jpNote);
-    }
+  // 模式說明條（v0.14 脫鉤說明 / v0.13 原文對照說明）
+  const modeNoteKey = isV14 ? 'modal.titles.v14_decoupled_note' : 'modal.titles.jp_orig_note';
+  const modeNoteText = L(modeNoteKey);
+  if (modeNoteText && modeNoteText !== modeNoteKey && (isV14 || (window.CURRENT_LANG_CODE || 'zh_tw') !== 'ja')) {
+    const modeNote = document.createElement('div');
+    modeNote.className = 'hint';
+    modeNote.style.cssText = 'margin:10px 0 0 0;';
+    modeNote.textContent = modeNoteText;
+    topCard.appendChild(modeNote);
   }
 
   if (isOver) {
@@ -292,19 +361,19 @@ function renderPcTitlesModal(body) {
   }
   body.appendChild(topCard);
 
-  // --- 2. 心得技能樹（左右兩欄：左＝生活＋人際交往；右＝潛行＋催眠參考＋裝修稱號） ---
+  // --- 2. 主網格（左欄：生活 3 ＋ 社交 6；右欄：潛行 3 ＋ 催眠 1 ＋ 稱號解鎖 14 項） ---
   const mainGrid = document.createElement('div');
   mainGrid.className = 'titles-grid';
 
-  const buildSkillRow = (item) => {
-    const isUnlocked = Boolean(item.isDefault) || openSet.has(item.id);
-    const curLv = Number(saveData.title_levels[item.id]) || 0;
-    const effText = L(`modal.titles.item.${item.id}.eff`);
-    const condText = L(`modal.titles.item.${item.id}.cond`);
-    const transTip = getTitleTransTip(item.id, item.jpTitle);
+  const buildSkillRow = (skill) => {
+    const skillKey = isV14 ? skill.id : skill.legacyId;
+    const isLegacyUnsupported = !isV14 && !skillKey;
+    const curLv = skillKey ? (Number(levelsObj[skillKey]) || 0) : 0;
+    const effText = L(skill.effKey);
+    const isLegacyTitleOpen = (!isV14 && skillKey) ? (skillKey === 'landlord' || openSet.has(skillKey)) : true;
 
     const row = document.createElement('div');
-    row.className = `title-skill-row ${isUnlocked ? 'is-open' : 'is-locked'}`;
+    row.className = `title-skill-row ${isLegacyUnsupported ? 'is-locked is-pending' : (curLv > 0 || isLegacyTitleOpen ? 'is-open' : 'is-locked')}`;
 
     const head = document.createElement('div');
     head.className = 'title-skill-head';
@@ -312,30 +381,33 @@ function renderPcTitlesModal(body) {
     const leftMeta = document.createElement('div');
     leftMeta.className = 'title-skill-meta';
 
-    const tBtn = document.createElement('button');
-    tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
-    tBtn.disabled = Boolean(item.isDefault);
-    tBtn.textContent = item.isDefault
-      ? `🏠 ${item.jpTitle} · ${L('modal.titles.tag_default')}`
-      : `${isUnlocked ? '✓' : '🔒'} ${item.jpTitle}`;
-    tBtn.title = `${transTip}｜${L('modal.titles.cond_prefix')}${condText}`;
-    if (!item.isDefault) {
-      tBtn.onclick = () => {
-        setTitleUnlocked(item.id, !isUnlocked);
-        notifyDataChanged();
-      };
-    }
-
     const descSpan = document.createElement('span');
     descSpan.className = 'title-skill-desc';
-    descSpan.textContent = `${effText} ｜ ${L('modal.titles.cond_prefix')}${condText}`;
+    descSpan.style.color = 'var(--text-main)';
+    descSpan.style.fontWeight = 'bold';
+    descSpan.textContent = effText;
+    descSpan.title = `${levelsProp}.${skillKey || skill.id}`;
+    leftMeta.appendChild(descSpan);
 
-    leftMeta.append(tBtn, descSpan);
+    if (isLegacyUnsupported) {
+      const v14Tag = document.createElement('span');
+      v14Tag.className = 'mini-tag warn';
+      v14Tag.textContent = L('modal.titles.legacy_only_v14_tag');
+      leftMeta.appendChild(v14Tag);
+    } else if (!isV14 && skill.legacyId) {
+      const bindTitle = getLocalizedTitleLabel(skill.legacyId, KNOWN_TITLE_JP_MAP.get(skill.legacyId));
+      const bindTag = document.createElement('span');
+      bindTag.className = `mini-tag ${isLegacyTitleOpen ? 'info' : ''}`;
+      bindTag.textContent = `${isLegacyTitleOpen ? '✓' : '🔒'} ${bindTitle}`;
+      bindTag.title = L('modal.titles.legacy_bind_tip', { title: bindTitle });
+      leftMeta.appendChild(bindTag);
+    }
+
     head.appendChild(leftMeta);
 
     const lvBadge = document.createElement('span');
     lvBadge.className = `mini-tag ${curLv > 0 ? 'info' : ''}`;
-    lvBadge.textContent = `Lv ${curLv}/${item.levels.length}`;
+    lvBadge.textContent = `Lv ${curLv}/${skill.levels.length}`;
     head.appendChild(lvBadge);
     row.appendChild(head);
 
@@ -343,25 +415,31 @@ function renderPcTitlesModal(body) {
     stepBar.className = 'title-steps-bar';
 
     const zeroBtn = document.createElement('span');
-    zeroBtn.className = `title-step-node is-zero ${curLv === 0 ? 'selected' : ''}`;
+    zeroBtn.className = `title-step-node is-zero ${curLv === 0 ? 'selected' : ''} ${isLegacyUnsupported ? 'is-disabled' : ''}`;
     zeroBtn.textContent = L('modal.titles.lv_zero');
-    zeroBtn.onclick = () => { setSkillLevel(item.id, 0); notifyDataChanged(); };
+    if (!isLegacyUnsupported) {
+      zeroBtn.onclick = () => { setSkillLevel(skillKey, 0); notifyDataChanged(); };
+    }
     stepBar.appendChild(zeroBtn);
 
-    item.levels.forEach(st => {
+    skill.levels.forEach(st => {
       const node = document.createElement('span');
       const isReached = curLv >= st.lv;
       const isExact = curLv === st.lv;
-      node.className = `title-step-node ${isReached ? 'reached' : ''} ${isExact ? 'selected' : ''}`;
-      node.innerHTML = `<strong>${st.jp}</strong> <span class="title-step-val">${st.val}</span>`;
-      const stTransKey = `modal.titles.lv.${item.id}.${st.lv}`;
-      const stTrans = L(stTransKey);
-      const stName = (stTrans && stTrans !== stTransKey && stTrans !== st.jp) ? `${st.jp}（${stTrans}）` : st.jp;
-      node.title = `Lv ${st.lv} ${stName}：${effText} ${st.val}`;
-      node.onclick = () => {
-        setSkillLevel(item.id, st.lv);
-        notifyDataChanged();
-      };
+      node.className = `title-step-node ${isReached ? 'reached' : ''} ${isExact ? 'selected' : ''} ${isLegacyUnsupported ? 'is-disabled' : ''}`;
+
+      const dispName = getSkillLevelDisplayName(skill, st);
+      node.innerHTML = `<strong>${dispName}</strong> <span class="title-step-val">${st.val}</span>`;
+
+      const tipName = (dispName !== st.jp) ? `${dispName}（${st.jp}）` : st.jp;
+      node.title = `Lv ${st.lv} ${tipName}：${effText} (${st.val})｜${levelsProp}.${skillKey || skill.id}`;
+
+      if (!isLegacyUnsupported) {
+        node.onclick = () => {
+          setSkillLevel(skillKey, st.lv);
+          notifyDataChanged();
+        };
+      }
       stepBar.appendChild(node);
     });
 
@@ -375,7 +453,7 @@ function renderPcTitlesModal(body) {
     card.innerHTML = `<h3>${L(titleKey)}</h3>`;
     const list = document.createElement('div');
     list.className = 'title-skill-list';
-    TITLE_SKILL_CATALOG.filter(t => t.cat === catId).forEach(t => list.appendChild(buildSkillRow(t)));
+    KOKOROE_SKILL_CATALOG.filter(s => s.cat === catId).forEach(s => list.appendChild(buildSkillRow(s)));
     card.appendChild(list);
     return card;
   };
@@ -388,33 +466,45 @@ function renderPcTitlesModal(body) {
   const rightCol = document.createElement('div');
   rightCol.className = 'titles-col';
   rightCol.appendChild(buildCatCard('stealth', 'modal.titles.cat.stealth'));
+  rightCol.appendChild(buildCatCard('hypno', 'modal.titles.cat.hypno'));
 
-  // 催眠參考列（底層 ID 未確認，唯讀灰階參考）
-  const hypnoCard = document.createElement('div');
-  hypnoCard.className = 'card';
-  hypnoCard.innerHTML = `<h3>${L('modal.titles.cat.hypno')}</h3>`;
-  const hRow = document.createElement('div');
-  hRow.className = 'title-skill-row is-locked is-pending';
-  hRow.innerHTML = `
-    <div class="title-skill-head">
-      <div class="title-skill-meta">
-        <span class="title-unlock-pill">🔒 ${TITLE_PENDING_REF.jpTitle}</span>
-        <span class="title-skill-desc">${L('modal.titles.hypno_eff')} ｜ ${L('modal.titles.cond_prefix')}${L('modal.titles.hypno_cond')}</span>
-      </div>
-      <span class="mini-tag warn">ID ?</span>
-    </div>
-    <div class="title-steps-bar">
-      ${TITLE_PENDING_REF.levels.map(st => `<span class="title-step-node is-disabled"><strong>${st.jp}</strong> <span class="title-step-val">${st.val}</span></span>`).join('')}
-    </div>
-    <div style="font-size:0.74em; color:#7f849c; margin-top:5px;">${L('modal.titles.hypno_pending_note')}</div>
-  `;
-  hypnoCard.appendChild(hRow);
-  rightCol.appendChild(hypnoCard);
+  // 右欄下方：獨立「🏅 稱號解鎖（14 項：一般稱號 11 ＋ 屋敷裝修稱號 3）」
+  const titlesCard = document.createElement('div');
+  titlesCard.className = 'card';
+  titlesCard.innerHTML = `<h3>${L('modal.titles.cat.titles_pool')}</h3>`;
 
-  // 屋敷裝修純加點稱號 (3 項)
-  const estCard = document.createElement('div');
-  estCard.className = 'card';
-  estCard.innerHTML = `<h3>${L('modal.titles.cat.estate')}</h3>`;
+  const genSub = document.createElement('div');
+  genSub.style.cssText = 'font-size:0.78em; color:var(--text-sub); margin-bottom:7px;';
+  genSub.textContent = L('modal.titles.sub_general_titles');
+  titlesCard.appendChild(genSub);
+
+  const genWrap = document.createElement('div');
+  genWrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;';
+  TITLE_GENERAL_CATALOG.forEach(item => {
+    const isUnlocked = Boolean(item.isDefault) || openSet.has(item.id);
+    const dispLabel = getLocalizedTitleLabel(item.id, item.jpTitle);
+    const tBtn = document.createElement('button');
+    tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
+    tBtn.disabled = Boolean(item.isDefault);
+    tBtn.textContent = item.isDefault
+      ? `🏠 ${dispLabel} · ${L('modal.titles.tag_default')}`
+      : `${isUnlocked ? '✓' : '🔒'} ${dispLabel}`;
+    tBtn.title = getTitleTransTip(item.id, item.jpTitle);
+    if (!item.isDefault) {
+      tBtn.onclick = () => {
+        setTitleUnlocked(item.id, !isUnlocked);
+        notifyDataChanged();
+      };
+    }
+    genWrap.appendChild(tBtn);
+  });
+  titlesCard.appendChild(genWrap);
+
+  const estSub = document.createElement('div');
+  estSub.style.cssText = 'font-size:0.78em; color:var(--text-sub); margin-bottom:7px; padding-top:10px; border-top:1px dashed #313244;';
+  estSub.textContent = L('modal.titles.sub_estate_titles');
+  titlesCard.appendChild(estSub);
+
   const ownedUpSet = new Set(saveData.estate?.upgrades || []);
   const estList = document.createElement('div');
   estList.className = 'title-estate-list';
@@ -423,12 +513,13 @@ function renderPcTitlesModal(body) {
     const isUnlocked = openSet.has(item.id);
     const hasUp = ownedUpSet.has(item.upgradeId);
     const upLabel = L(`const.upgrade.${item.upgradeId}`);
+    const dispLabel = getLocalizedTitleLabel(item.id, item.jpTitle);
     const row = document.createElement('div');
     row.className = `title-estate-row ${isUnlocked ? 'is-open' : ''}`;
 
     const tBtn = document.createElement('button');
     tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
-    tBtn.textContent = `${isUnlocked ? '✓' : '🔒'} ${item.jpTitle}`;
+    tBtn.textContent = `${isUnlocked ? '✓' : '🔒'} ${dispLabel}`;
     tBtn.title = getTitleTransTip(item.id, item.jpTitle);
     tBtn.onclick = () => {
       setTitleUnlocked(item.id, !isUnlocked);
@@ -446,44 +537,70 @@ function renderPcTitlesModal(body) {
     row.append(tBtn, meta);
     estList.appendChild(row);
   });
-  estCard.appendChild(estList);
-  rightCol.appendChild(estCard);
+  titlesCard.appendChild(estList);
+  rightCol.appendChild(titlesCard);
 
   mainGrid.append(leftCol, rightCol);
   body.appendChild(mainGrid);
 
-  // --- 3. 存檔偵測到的未知稱號／技能（動態相容未來版本與催眠術師） ---
-  const unknownIds = Array.from(new Set([
-    ...saveData.titles_open,
-    ...Object.keys(saveData.title_levels || {})
-  ])).filter(id => id && !KNOWN_TITLE_ID_SET.has(id));
+  // --- 3. 存檔偵測到的未知稱號與未知心得（動態相容未來版本） ---
+  const unknownTitleIds = saveData.titles_open.filter(id => id && !KNOWN_TITLE_ID_SET.has(id));
+  const knownSkillSet = isV14 ? KNOWN_KOKOROE_ID_SET : KNOWN_LEGACY_SKILL_ID_SET;
+  const unknownSkillIds = Object.keys(levelsObj || {}).filter(id => id && !knownSkillSet.has(id));
+  const totalUnknown = unknownTitleIds.length + unknownSkillIds.length;
 
-  if (unknownIds.length > 0) {
+  if (totalUnknown > 0) {
     const unkCard = document.createElement('div');
     unkCard.className = 'card';
     unkCard.style.marginTop = '12px';
-    unkCard.innerHTML = `<h3>${L('modal.titles.cat.unknown', { n: unknownIds.length })}</h3><div class="hint">${L('modal.titles.unknown_hint')}</div>`;
+    unkCard.innerHTML = `<h3>${L('modal.titles.cat.unknown', { n: totalUnknown })}</h3><div class="hint">${L('modal.titles.unknown_hint')}</div>`;
 
     const uList = document.createElement('div');
     uList.className = 'title-estate-list';
-    unknownIds.forEach(uId => {
-      const isOpen = openSet.has(uId);
-      const curLv = Number(saveData.title_levels[uId]) || 0;
-      const row = document.createElement('div');
-      row.className = `title-estate-row ${isOpen ? 'is-open' : ''}`;
 
+    unknownTitleIds.forEach(uId => {
+      const row = document.createElement('div');
+      row.className = 'title-estate-row is-open';
+
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+      const kindTag = document.createElement('span');
+      kindTag.className = 'mini-tag info';
+      kindTag.textContent = L('modal.titles.unknown_kind_title');
       const tBtn = document.createElement('button');
-      tBtn.className = `title-unlock-pill ${isOpen ? 'active' : ''}`;
-      tBtn.textContent = `${isOpen ? '✓' : '🔒'} ${uId}`;
-      tBtn.onclick = () => {
-        setTitleUnlocked(uId, !isOpen);
-        notifyDataChanged();
-      };
+      tBtn.className = 'title-unlock-pill active';
+      tBtn.textContent = `✓ ${uId}`;
+      tBtn.onclick = () => { setTitleUnlocked(uId, false); notifyDataChanged(); };
+      left.append(kindTag, tBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger-btn';
+      delBtn.textContent = L('modal.titles.unknown_del');
+      delBtn.onclick = () => { setTitleUnlocked(uId, false); notifyDataChanged(); };
+
+      row.append(left, delBtn);
+      uList.appendChild(row);
+    });
+
+    unknownSkillIds.forEach(uId => {
+      const curLv = Number(levelsObj[uId]) || 0;
+      const row = document.createElement('div');
+      row.className = 'title-estate-row is-open';
+
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+      const kindTag = document.createElement('span');
+      kindTag.className = 'mini-tag warn';
+      kindTag.textContent = L('modal.titles.unknown_kind_skill');
+      const idSpan = document.createElement('code');
+      idSpan.style.color = '#f9e2af';
+      idSpan.textContent = uId;
+      left.append(kindTag, idSpan);
 
       const ctrls = document.createElement('div');
       ctrls.style.cssText = 'display:flex; align-items:center; gap:6px;';
       const lvLbl = document.createElement('span');
-      lvLbl.style.cssText = 'font-size:0.78em; color:#a6adc8;';
+      lvLbl.style.cssText = 'font-size:0.78em; color:var(--text-sub);';
       lvLbl.textContent = L('modal.titles.unknown_lv');
 
       const lvInp = document.createElement('input');
@@ -501,14 +618,15 @@ function renderPcTitlesModal(body) {
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('modal.titles.unknown_del');
       delBtn.onclick = () => {
-        setTitleUnlocked(uId, false);
+        setSkillLevel(uId, 0);
         notifyDataChanged();
       };
 
       ctrls.append(lvLbl, lvInp, delBtn);
-      row.append(tBtn, ctrls);
+      row.append(left, ctrls);
       uList.appendChild(row);
     });
+
     unkCard.appendChild(uList);
     body.appendChild(unkCard);
   }

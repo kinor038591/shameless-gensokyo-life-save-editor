@@ -28,6 +28,40 @@ function attachCompareScrollControls(area, wrap) {
   }
 }
 
+// 動態軸膠囊：若存檔含有尚未收錄的新軸值，自動補掛虛線膠囊避免遺失或誤覆蓋
+function createAxisPillGroup(axesObj, prop, optionKey, initPath) {
+  const wrap = createPillGroup(axesObj, prop, optionKey, null, initPath);
+  const curVal = axesObj?.[prop];
+  const opts = PILL_OPTIONS[optionKey] || [];
+  if (curVal && !opts.some(o => o.val === curVal)) {
+    const groupEl = wrap.classList?.contains('pill-group') ? wrap : (wrap.querySelector('.pill-group') || wrap);
+    const extra = document.createElement('span');
+    extra.className = 'pill selected';
+    extra.style.borderStyle = 'dashed';
+    extra.textContent = L('common.raw_val', { val: curVal });
+    extra.title = L('tab2.man.unknown_axis_tip', { prop, val: curVal });
+    groupEl.appendChild(extra);
+  }
+  return wrap;
+}
+
+function getMenTalentsWithDetected(menObjects, v14Mode) {
+  const baseList = (typeof getActiveMenTalents === 'function')
+    ? [...getActiveMenTalents(v14Mode)]
+    : [...VERIFIED_MEN_TALENTS];
+  const seen = new Set(baseList.map(t => t.id));
+  const fullMap = new Map(VERIFIED_MEN_TALENTS.map(t => [t.id, t]));
+  (menObjects || []).forEach(m => {
+    (Array.isArray(m?.talents) ? m.talents : []).forEach(t => {
+      if (t?.id && !seen.has(t.id)) {
+        seen.add(t.id);
+        baseList.push(fullMap.get(t.id) || { id: t.id, label: L('tab1.hero.detected_talent', { id: t.id }), desc: '' });
+      }
+    });
+  });
+  return baseList;
+}
+
 function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
   if (!Array.isArray(holderObj.talents)) holderObj.talents = [];
   const isOn = holderObj.talents.some(x => x.id === talentSpec.id);
@@ -117,33 +151,49 @@ function renderSingleManDesignModal(body, mKey) {
   topBar.appendChild(jumpAllBtn);
   body.appendChild(topBar);
 
+  const v14 = (typeof isManV14 === 'function') ? isManV14(m) : false;
+  const patKey = v14 ? "pattern" : "pattern_v13";
   const grid = document.createElement('div');
   grid.className = 'grid';
 
   const baseRows = [
-    [L('tab2.man.pattern'), createPillGroup(m, "pattern", "pattern", null, ["men", mKey, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
+    [L('tab2.man.pattern'), createAxisPillGroup(m, "pattern", patKey, ["men", mKey, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
     [L('tab2.man.power'), createPillGroup(m, "power", "power", (newP) => {
       const v = POWER_STAT_MAP[newP];
       if (v !== undefined) { m.charm = v; m.skill = v; m.vitality = v; m.stealth = v; }
     }, ["men", mKey, "power"]), L('tab2.man.power_tip'), true, "power"],
     [L('tab2.man.size'), createPillGroup(m, "size", "size", null, ["men", mKey, "size"]), L('tab2.man.size_tip'), true, "size"],
-    [L('tab2.man.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
-    [L('tab2.man.favorite'), createPillGroup(m, "favorite", "favorite", null, ["men", mKey, "favorite"]), L('tab2.man.favorite_tip'), true, "favorite"],
+    [L('tab2.man.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"]
+  ];
+  if (!v14) {
+    baseRows.push([L('tab2.man.favorite'), createPillGroup(m, "favorite", "favorite", null, ["men", mKey, "favorite"]), L('tab2.man.favorite_tip'), true, "favorite"]);
+  }
+  baseRows.push(
     [L('stat.charm'), createInput(m, "charm", "number", null, null, false, ["men", mKey, "charm"]), null, false, "charm"],
     [L('stat.skill'), createInput(m, "skill", "number", null, null, false, ["men", mKey, "skill"]), null, false, "skill"],
     [L('stat.vitality'), createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), null, false, "vitality"],
     [L('stat.stealth'), createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]), null, false, "stealth"],
     [L('tab2.man.initiative'), createInput(m, "initiative", "number", null, null, false, ["men", mKey, "initiative"]), null, false, "initiative"]
-  ];
+  );
   grid.appendChild(buildCard(L('tab2.man_modal.card_base', { name: m.name || mKey }), baseRows));
 
-  const axesAndTalents = buildCard(L('tab2.man_modal.card_axes'), [
+  const talentPool = getMenTalentsWithDetected([m], v14);
+  const axesRows = v14 ? [
+    [L('tab2.man.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), true, "axes.taste_trait"],
+    [L('tab2.man.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), true, "axes.taste_scene"],
+    [L('tab2.man.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('tab2.man.approach_tip'), true, "axes.approach"],
+    [L('tab2.man.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('tab2.man.keep_tip'), true, "axes.keep"],
+    [L('tab2.man.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('tab2.man.stance_tip'), true, "axes.stance"],
+    [L('tab2.man.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"]
+  ] : [
     [L('tab2.man.eagerness'), createPillGroup(m.axes, "eagerness", "eagerness", null, ["men", mKey, "axes", "eagerness"]), L('tab2.man.eagerness_tip'), true, "axes.eagerness"],
     [L('tab2.man.pushiness'), createPillGroup(m.axes, "pushiness", "pushiness", null, ["men", mKey, "axes", "pushiness"]), L('tab2.man.pushiness_tip'), true, "axes.pushiness"],
     [L('tab2.man.roughness'), createPillGroup(m.axes, "roughness", "roughness", null, ["men", mKey, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"],
-    [L('tab2.man.levity'), createPillGroup(m.axes, "levity", "levity", null, ["men", mKey, "axes", "levity"]), L('tab2.man.levity_tip'), true, "axes.levity"],
-    [L('tab2.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", VERIFIED_MEN_TALENTS, ["men", mKey, "talents"], true), null, true, "talents"]
-  ]);
+    [L('tab2.man.levity'), createPillGroup(m.axes, "levity", "levity", null, ["men", mKey, "axes", "levity"]), L('tab2.man.levity_tip'), true, "axes.levity"]
+  ];
+  axesRows.push([L('tab2.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]);
+
+  const axesAndTalents = buildCard(L(v14 ? 'tab2.man_modal.card_axes_v14' : 'tab2.man_modal.card_axes'), axesRows);
   grid.appendChild(axesAndTalents);
 
   body.appendChild(grid);
@@ -217,8 +267,12 @@ function renderMenCompareMatrix(area) {
     tbody.appendChild(tr);
   };
 
+  const v14 = manKeys.some(k => typeof isManV14 === 'function' && isManV14(saveData.men[k]))
+    || (typeof isV14Save === 'function' && isV14Save());
+  const patKey = v14 ? "pattern" : "pattern_v13";
+
   addSectionRow(L('tab2.men_matrix.sec_base'));
-  addCompareRow(L('tab2.man.pattern'), (m, k) => createPillGroup(m, "pattern", "pattern", null, ["men", k, "pattern"]), L('tab2.man.pattern_tip'), "pattern");
+  addCompareRow(L('tab2.man.pattern'), (m, k) => createAxisPillGroup(m, "pattern", patKey, ["men", k, "pattern"]), L('tab2.man.pattern_tip'), "pattern");
   addCompareRow(L('tab2.man.power'), (m, k) => createPillGroup(m, "power", "power", (newP) => {
     const v = POWER_STAT_MAP[newP];
     if (v !== undefined) { m.charm = v; m.skill = v; m.vitality = v; m.stealth = v; }
@@ -251,16 +305,28 @@ function renderMenCompareMatrix(area) {
 
   addCompareRow(L('tab2.man.size'), (m, k) => createPillGroup(m, "size", "size", null, ["men", k, "size"]), L('tab2.man.size_tip'), "size");
   addCompareRow(L('tab2.man.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), L('tab2.man.cum_speed_tip'), "cum_speed");
-  addCompareRow(L('tab2.man.favorite'), (m, k) => createPillGroup(m, "favorite", "favorite", null, ["men", k, "favorite"]), L('tab2.man.favorite_tip'), "favorite");
+  if (!v14) {
+    addCompareRow(L('tab2.man.favorite'), (m, k) => createPillGroup(m, "favorite", "favorite", null, ["men", k, "favorite"]), L('tab2.man.favorite_tip'), "favorite");
+  }
 
-  addSectionRow(L('tab2.men_matrix.sec_axes'));
-  addCompareRow(L('tab2.man.eagerness'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "eagerness", "eagerness", null, ["men", k, "axes", "eagerness"]), L('tab2.man.eagerness_tip'), "axes.eagerness");
-  addCompareRow(L('tab2.man.pushiness'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "pushiness", "pushiness", null, ["men", k, "axes", "pushiness"]), L('tab2.man.pushiness_tip'), "axes.pushiness");
-  addCompareRow(L('tab2.man.roughness'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", null, ["men", k, "axes", "roughness"]), L('tab2.man.roughness_tip'), "axes.roughness");
-  addCompareRow(L('tab2.man.levity'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "levity", "levity", null, ["men", k, "axes", "levity"]), L('tab2.man.levity_tip'), "axes.levity");
+  addSectionRow(L(v14 ? 'tab2.men_matrix.sec_axes_v14' : 'tab2.men_matrix.sec_axes'));
+  if (v14) {
+    addCompareRow(L('tab2.man.taste_trait'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), "axes.taste_trait");
+    addCompareRow(L('tab2.man.taste_scene'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), "axes.taste_scene");
+    addCompareRow(L('tab2.man.approach'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "approach", "m_approach", ["men", k, "axes", "approach"]), L('tab2.man.approach_tip'), "axes.approach");
+    addCompareRow(L('tab2.man.keep'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "keep", "m_keep", ["men", k, "axes", "keep"]), L('tab2.man.keep_tip'), "axes.keep");
+    addCompareRow(L('tab2.man.stance'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "stance", "m_stance", ["men", k, "axes", "stance"]), L('tab2.man.stance_tip'), "axes.stance");
+    addCompareRow(L('tab2.man.roughness'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", ["men", k, "axes", "roughness"]), L('tab2.man.roughness_tip'), "axes.roughness");
+  } else {
+    addCompareRow(L('tab2.man.eagerness'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "eagerness", "eagerness", null, ["men", k, "axes", "eagerness"]), L('tab2.man.eagerness_tip'), "axes.eagerness");
+    addCompareRow(L('tab2.man.pushiness'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "pushiness", "pushiness", null, ["men", k, "axes", "pushiness"]), L('tab2.man.pushiness_tip'), "axes.pushiness");
+    addCompareRow(L('tab2.man.roughness'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", null, ["men", k, "axes", "roughness"]), L('tab2.man.roughness_tip'), "axes.roughness");
+    addCompareRow(L('tab2.man.levity'), (m, k) => createPillGroup(m.axes || (m.axes = {}), "levity", "levity", null, ["men", k, "axes", "levity"]), L('tab2.man.levity_tip'), "axes.levity");
+  }
 
   addSectionRow(L('tab2.men_matrix.sec_talents'));
-  VERIFIED_MEN_TALENTS.forEach(t => {
+  const matrixTalents = getMenTalentsWithDetected(manKeys.map(k => saveData.men[k]), v14);
+  matrixTalents.forEach(t => {
     addCompareRow(t.label, (m, k) => createMatrixTalentToggle(m, t, ["men", k, "talents"]), t.desc, t.id);
   });
 

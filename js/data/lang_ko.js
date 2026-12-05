@@ -1,6 +1,99 @@
 // === 한국어 (ko) 語系字典（由 i18n Studio 決定性編譯） ===
 
 const LANG_KO = {
+  // 一般詞條
+  "app.brand_sub": "비공식 도구 · 체험판 v0.14 빠른 대응 · 오류는 게임 원작자에게 제보하지 마세요",
+  "tab2.man.roughness": "플레이 성향",
+  "const.pill.roughness.gentle.desc": "전희가 길고 움직임이 느긋하다",
+  "const.pill.roughness.normal.desc": "적당히 애태우고 적당히 격렬하다",
+  "const.pill.roughness.rough.desc": "전희가 짧고 빠르게 몰아치며, 상대가 기절해도 계속한다",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와는 일절 관련이 없습니다. 본 도구 또는 수정된 세이브로 발생한 문제와 문의는 게임 원작자에게 제보하지 마세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 구조 관찰만을 바탕으로 제작되었으며, 게임 본체의 역컴파일·추출이나 이미지·음성·시나리오 소재의 수록·재배포는 일절 하지 않았습니다.</li><li>본 버전은 테스트 체험판 <strong>v0.14</strong>（세이브 버전 49, v0.13 하위 호환）의 <strong>빠른 대응 버전</strong>이며, 세부 변경 사항과 미확인 메커니즘은 앞으로도 지속 확인 예정입니다. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>",
+  "modal.adv.hero_talent_ask_tip": "후천 소질 쿨다운 및 ver 0.14 「음란/복종」 거절 기록을 저장합니다 (삭제 시 재확인 가능)",
+  "modal.titles.hypno_eff": "개별 최면 시 「이상 행동」 발생 확률 감소",
+  "modal.titles.mode_v14": "v0.14 비결 독립 모드",
+  "modal.titles.mode_legacy": "v0.13 구버전 호환 모드",
+  "modal.titles.v14_decoupled_note": "💡 ver 0.14부터 칭호와 비결이 완전히 분리되었습니다. 칭호를 1개 해금할 때마다 포인트 +1이 추가되며, 전체 13종 비결을 자유롭게 배분할 수 있습니다(마우스 오버 시 일본어 원문 및 키 표시).",
+  "modal.titles.cat.titles_pool": "🏅 칭호 해금 및 포인트 원천 (14종)", // [TEMP]
+  "modal.titles.sub_general_titles": "일반 칭호 (해금당 +1 pt · 기본 「집주인」 1 pt 포함 / 마우스 오버 시 조건 표시)",
+  "modal.titles.sub_estate_titles": "저택 인테리어 칭호 (해금당 +1 pt · 신용 A 인테리어 연동)",
+  "modal.titles.legacy_only_v14_tag": "v0.14+ 전용",
+  "modal.titles.legacy_bind_tip": "구버전 v0.13 연동 칭호: {title}",
+  "modal.titles.item.date_hint.eff": "데이트 선택지 힌트 표시 (Lv1 선호 ○ / Lv2 비선호 ×)", // [TEMP]
+  "modal.titles.lv.date_hint.1": "눈치 빠름", // [TEMP]
+  "modal.titles.lv.date_hint.2": "이심전심", // [TEMP]
+  "modal.titles.lv.hypno_odd.1": "암시 고수", // [TEMP]
+  "modal.titles.lv.hypno_odd.2": "최면술사", // [TEMP]
+  "modal.titles.unknown_kind_title": "칭호",
+  "modal.titles.unknown_kind_skill": "비결",
+  "const.pill.m_taste_trait.quiet": "얌전한 아이", // [TEMP]
+  "const.pill.m_taste_trait.quiet.desc": "대인 관계가 조심스러운 히로인을 선호합니다",
+  "const.pill.m_taste_trait.shy": "수줍은 아이", // [TEMP]
+  "const.pill.m_taste_trait.shy.desc": "부끄러움이 많은 히로인을 선호합니다",
+  "const.pill.m_taste_trait.bold": "당찬 아이", // [TEMP]
+  "const.pill.m_taste_trait.bold.desc": "적극적인 성격의 히로인을 선호합니다",
+  "const.pill.m_taste_scene.lonely": "외로운 아이", // [TEMP]
+  "const.pill.m_taste_scene.lonely.desc": "외로움이 쌓인 히로인을 노리기 쉽습니다",
+  "const.pill.m_taste_scene.taken": "연인이 있는 아이", // [TEMP]
+  "const.pill.m_taste_scene.taken.desc": "연인이 있는 히로인을 선호합니다 (주인공의 연인이라면 빌려달라고 요구할 수도 있음)",
+  "const.pill.m_approach.court": "진지한 구애", // [TEMP]
+  "const.pill.m_approach.court.desc": "호감도를 올려 연인으로 만든다. 데이트를 신청하고 선물을 준다",
+  "const.pill.m_approach.body": "몸부터 시작", // [TEMP]
+  "const.pill.m_approach.body.desc": "친해지기 전부터 권유해 섹프 관계로 만든다. 술을 권하거나 돈으로 산다. 엄격한 아이에게는 천천히 다가간다",
+  "const.pill.m_keep.devoted": "일편단심", // [TEMP]
+  "const.pill.m_keep.devoted.desc": "공략한 1명만 챙기고 다른 상대를 노리지 않는다. 임신이나 사랑의 도피로 발전한다",
+  "const.pill.m_keep.harem": "하렘", // [TEMP]
+  "const.pill.m_keep.harem.desc": "공략한 아이를 놓지 않고 다음 대상을 노린다. 바람이 들켜도 「둘 다 소중하다」고 말한다",
+  "const.pill.m_stance.normal": "보통", // [TEMP]
+  "const.pill.m_stance.normal.desc": "주인공 앞이든 뒤든 평소와 다름없이 손을 뻗는다",
+  "tab2.man.taste_trait": "성격 취향", // [TEMP]
+  "tab2.man.taste_trait_tip": "하숙인이 노리기 쉬운 히로인 성격 유형 (ver 0.14에서 기존 최애 대체)",
+  "tab2.man.taste_scene": "상황 취향", // [TEMP]
+  "tab2.man.taste_scene_tip": "하숙인이 노리기 쉬운 히로인 상황 조건 (ver 0.14 추가)",
+  "tab2.man.approach": "공략 방식", // [TEMP]
+  "tab2.man.approach_tip": "히로인을 공략하는 접근 방식 (진지한 구애 / 몸부터 시작)",
+  "tab2.man.keep": "관계 유지 방식", // [TEMP]
+  "tab2.man.keep_tip": "관계 성립 후 일편단심 유지 또는 하렘 확장 여부",
+  "tab2.man.stance": "주인공에 대한 태도", // [TEMP]
+  "tab2.man.stance_tip": "하숙인의 행동 스탠스 축 (현재 normal만 확인, 새 값은 자동 표시)",
+  "tab2.man.unknown_axis_tip": "미등록 축 값 감지됨: {prop} = {val}",
+  "tab2.men_matrix.sec_axes_v14": "🎭 취향 및 행동 6축 (ver 0.14)",
+  "tab2.man_modal.card_axes_v14": "🎭 취향, 행동 6축 및 소질",
+  "tab1.man.lbl_taste": "취향 (好み)",
+  "tab1.man.taste_tip": "ver 0.14에서 기존 최애를 대체한 성격·상황 취향 (클릭해 특성 설계 창에서 편집)",
+  "ov.rel.layer_tgt_only": "🎯 목표",
+  "ov.status.th_taste_target": "취향 / 목표",
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>테스트 체험판 ver 0.14 안내</strong>: 마을 직업소개소의 도중 모집 기능이 비활성화되었습니다(새 게임 시작 시 0~1명만 설정 가능). 이 탭은 구버전 세이브 확인, 조합 저장 및 정식판 대비용으로 유지됩니다.",
+  "modal.adv.hero_leave_grace": "퇴거 유예 마감일",
+  "modal.adv.hero_leave_grace_tip": "히로인이 저택을 떠나기 전 유예 마감일 (-1 = 비활성)",
+  "modal.adv.hero_leaving": "퇴거 예정 상태",
+  "modal.adv.hero_leaving_tip": "ver 0.14 저택 퇴거 임박 카운트다운 및 사유 (삭제 시 해제)",
+  "modal.adv.btn_clear_leaving": "퇴거 해제",
+  "modal.adv.btn_del_ask_tip": "삭제하면 다시 확인창이 뜨거나 쿨다운이 초기화됩니다",
+  "modal.adv.btn_clear_ask": "전체 삭제",
+  "modal.adv.side_unaware_sex": "무자각 횟수",
+  "modal.adv.side_unaware_sex_tip": "수면·기절·망각약 등으로 본인이 기억하지 못하는 횟수 (ver 0.14 망각약 사용 후에도 유지)",
+  "modal.adv.low_mood_tip_v14": "ver 0.14부터 기분이 40 미만이면 날짜 경과 시 호감도가 하락합니다",
+  "modal.adv.low_mood_tip_v13": "ver 0.13에서는 기분이 30 미만이면 날짜 경과 시 호감도가 하락합니다",
+  "modal.adv.man_won": "공략 완료 (won)",
+  "modal.adv.man_won_tip": "ver 0.14에서 하숙인이 공략에 성공한 히로인 기록",
+  "modal.adv.man_tossed": "포기 대상 (tossed)",
+  "modal.adv.man_tossed_tip": "ver 0.14에서 하숙인이 포기하거나 제외한 히로인 목록",
+  "ov.rel.tip_low_mood": "기분 저하 주의: {val} ({th} 미만 시 호감도 하락)",
+  "ov.status.alert_leaving": "퇴거 임박",
+  "ov.status.alert_leaving_days": "{d}일 후 퇴거",
+  "ov.status.alert_won": "공략 {n}",
+  "ov.status.alert_tossed": "포기 {n}",
+  "tab1.mood_drop_tip_v14": "ver 0.14 규칙: 기분이 40 미만이면 날짜가 넘어갈 때 호감도가 하락합니다",
+  "tab1.mood_drop_tip_v13": "ver 0.13 규칙: 기분이 30 미만이면 날짜가 넘어갈 때 호감도가 하락합니다",
+  "tab3.sex.th_unaware": "무자각",
+  "tab3.sex.th_unaware_tip": "본인이 기억하지 못하는 횟수 (unaware_sex_count · ver 0.14 망각약 후에도 유지)",
+  "tab3.sex.first_kiss_lbl": "💋 첫 키스",
+  "tab3.sex.first_sex_lbl": "❤️ 첫 경험",
+  "help.changelog.v4_6.title": "v4.6 — 테스트 체험판 ver 0.14 (Save v49) 빠른 대응 버전 (세부 변경 지속 확인 중)",
+  "help.changelog.v4_6_html": "<li><strong>빠른 대응 버전 안내</strong>: ver 0.14의 주요 구조 변경에 우선 대응하며 v0.13 하위 호환을 유지했습니다. 아직 관측되지 않은 축 값과 세부 사양은 앞으로도 지속 확인할 예정이며, 현 단계에서는 데이터 유실 방지 보존을 우선합니다.</li><li><strong>칭호와 비결 분리 대응</strong>: <code>kokoroe_levels</code> 지원（구버전 v0.13 <code>title_levels</code> 자동 호환）. 신규 <code>date_hint</code>（눈치 빠름/이심전심） 및 <code>hypno_odd</code>（암시 고수/최면술사） 포함 확인된 13종 비결 자유 배분과 5개국어 표기를 지원합니다.</li><li><strong>하숙인 6축 취향 및 소질 1차 재구성</strong>: 폐지된 <code>favorite</code>, <code>futanari</code> 및 구 행동 소질 5종을 정리하고 성격·상황 취향, 공략 방식, 관계 유지 방식, 주인공에 대한 태도, 플레이 성향 6축으로 개편（미등록 축 값 자동 보존）했으며 Blueprint 버전 간 변환을 지원합니다.</li><li><strong>개요·관계도·직업소개소 우선 적응</strong>: 동적 상태 개요를 「취향 / 목표」 및 <code>leaving / won / tossed</code> 알림으로 개편하고, 관계도의 무효 최애 레이어를 v0.14에서 자동 숨김 처리했으며, 직업소개소에 체험판 도중 모집 중단 안내와 신버전 가중치를 반영했습니다.</li><li><strong>기분 임계값·상세 파라미터·경력 항목 보강</strong>: v0.14 기분 <code>40 미만</code> 호감도 하락 경고를 반영하고, 상세 모달에 <code>leaving / leave_grace_until / won / tossed</code> 및 거절 기록 초기화를 추가했으며, 친밀 경력에 무자각 횟수와 첫 키스/첫 경험 장소 요약을 추가했습니다.</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — 화면 및 가독성 설정 (Aa) 및 레이아웃 탄력화",
+  "help.changelog.v4_5_1_html": "<li><strong>화면 및 가독성 설정 (Aa)</strong>: 툴바에 글자 크기 4단계（소/중 110% 기본/대/특대）, 화면 밀도 3단계（좁게/표준/넓게）, 흐린 글자 밝기 보정 팝오버를 추가했습니다（자동 저장 및 화면 경계 자동 회피）.</li><li><strong>다국어 깨짐 방지 및 지도 비율 개선</strong>: 상단 바 글자 크기 상한 분리, 시작 화면 3열 고정 그리드화, 비교표 입력란 축소 버그 수정, 지도 글자 비율 및 단일 구역 모달 폭을 최적화했습니다.</li>",
+
   // 通用
   "common.unknown": "알 수 없음",
   "common.unclear": "불명",
@@ -520,7 +613,6 @@ const LANG_KO = {
   "tab2.man.eagerness_tip": "먼저 말을 걸고 권유하는 적극성 정도",
   "tab2.man.pushiness": "강압 정도",
   "tab2.man.pushiness_tip": "거절당했을 때 억지로 밀어붙일지, 콘돔 착용 약속을 지킬지 여부",
-  "tab2.man.roughness": "공세 스타일",
   "tab2.man.roughness_tip": "전희 길이와 피스톤 격렬함 정도",
   "tab2.man.levity": "개방도",
   "tab2.man.levity_tip": "주인공의 부추김, 3P 및 연인 대여를 수용하는 개방도",
@@ -997,11 +1089,8 @@ const LANG_KO = {
   "const.pill.pushiness.forceful": "억지로 밀어붙임", // [TEMP]
   "const.pill.pushiness.forceful.desc": "거절당하면 곧바로 덮치며, 며칠씩 집요하게 달라붙고 콘돔도 전혀 사용하지 않음",
   "const.pill.roughness.gentle": "다정함", // [TEMP]
-  "const.pill.roughness.gentle.desc": "전희가 길고 부드럽고 천천히 움직임",
   "const.pill.roughness.normal": "보통", // [ORIG]
-  "const.pill.roughness.normal.desc": "적당히 유혹하면서 적당한 강도로 행위함",
   "const.pill.roughness.rough": "격렬함", // [TEMP]
-  "const.pill.roughness.rough.desc": "전희가 극히 짧고 빠르게 삽입 운동을 하며, 상대가 기절해도 계속함",
   "const.pill.levity.stiff": "보수적 (30%)", // [TEMP]
   "const.pill.levity.stiff.desc": "부추김이나 3P를 잘 받아들이지 않으며, 연인을 빌려주는 경우에도 구강성교까지만 허용함",
   "const.pill.levity.normal": "보통 (50%)", // [TEMP]
@@ -1836,7 +1925,6 @@ const LANG_KO = {
   "modal.adv.tc_public_orgasms": "공개 절정 횟수",
   "modal.adv.tc_forced": "강요당한 횟수",
   "modal.adv.hero_talent_ask": "소질 재판정 쿨타임",
-  "modal.adv.hero_talent_ask_tip": "talent_ask: 획득한 후천 소질을 제거한 뒤 기록되는 다음 재판정 기준치입니다. ✕를 클릭하면 쿨타임을 해제할 수 있습니다",
   "modal.adv.side_tiff_day": "최근 소소한 다툼일",
   "modal.adv.side_tiff_day_tip": "tiff_day: 일상적인 말다툼이 발생한 일수 (정식 싸우는 중 quarrel과 별개)",
   "modal.adv.side_hate_tier": "혐오 단계",
@@ -1870,7 +1958,6 @@ const LANG_KO = {
   "modal.titles.estate_bonus_tag": "+1 비결 포인트",
   "modal.titles.estate_owned": "인테리어 보유",
   "modal.titles.estate_not_owned": "인테리어 미보유",
-  "modal.titles.hypno_eff": "개별 최면 시 이상 감지율",
   "modal.titles.hypno_cond": "최면 장치 단계 6 달성",
   "modal.titles.hypno_pending_note": "※ 체험판에는 이 칭호의 내부 ID가 없습니다 (장치 상한 단계 2). 추후 새 버전 세이브에서 해금되면 아래 감지 영역에 자동 표시됩니다.",
   "modal.titles.unknown_hint": "아래는 세이브에서 감지되었으나 아직 등록되지 않은 칭호 또는 스킬 ID이며, 해금 상태와 레벨을 직접 조정할 수 있습니다.",
@@ -1982,18 +2069,11 @@ const LANG_KO = {
   "help.about.disclaimer": "⚠️ 면책 및 권리 안내: 본 도구는 게임 원작자(大アザラシ帝国)와 무관한 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 개인 검증 및 백업 목적으로만 이용해 주세요. 일반 플레이에서 생성되는 세이브 파일(JSON)의 관찰·검증만을 바탕으로 제작되었으며, 게임 본체의 분석·역컴파일 및 내부 데이터 추출, 이미지·음성·시나리오 등 게임 소재의 수록·재배포는 일절 하지 않았습니다. 본 도구 및 수정된 세이브와 관련된 오류나 문의를 원작자에게 보내지 말아 주세요. 또한 게임 원작자로부터 공개 중단이나 삭제 요청이 있을 경우 즉시 조치하겠습니다.",
 
   // modal_help.js ＋ index.html（首頁細節與遊戲原作者稱呼統一）
-  "app.brand_sub": "비공식 제3자 로컬 세이브 도구 · 체험판 v0.13 대응 · 도구 및 수정된 세이브 문제는 게임 원작자에게 제보하지 마세요",
   "help.btn_copy_path": "📋 바로가기 경로 복사 (%APPDATA%)",
   "help.welcome.path_label": "기본 세이브 바로가기 경로 (아래 버튼으로 복사해 파일 탐색기 주소창에 붙여넣고 Enter를 누르면 자동으로 열립니다):",
   "help.welcome.path_display": "실제 경로 참고: C:\\Users\\<사용자 이름>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.game_title": "🎮 게임 본편 소개: 《ふしだら幻想郷生活》",
   "help.about.creator_line": "게임 원작자: {creator} (체험판 다운로드 및 전작 구매는 아래 공식 페이지를 이용해 주세요)",
-  "help.welcome.notice_banner_html": `<div style="font-weight:bold; color:#fab387; margin-bottom:4px;">⚠️ 비공식 도구 안내 (중요)</div>
-<ul style="margin:0; padding-left:18px;">
-  <li>본 도구는 제3자가 개인적으로 제작한 <strong>비공식 세이브 에디터</strong>이며, 게임 원작자(<strong>大アザラシ帝国</strong>)와는 일절 관련이 없습니다. 본 도구 및 수정된 세이브로 인한 오류나 문의는 게임 원작자에게 제보하지 말아 주세요.</li>
-  <li>일반 플레이에서 생성되는 세이브 파일(JSON) 구조 관찰만을 바탕으로 제작되었으며, <strong>게임 본체의 역컴파일·리소스 추출</strong>이나 게임 소재(이미지·음성·시나리오 등)의 수록 및 재배포는 일절 하지 않았습니다.</li>
-  <li>지원 기준: 테스트 체험판 <strong>v0.13</strong> (세이브 <code>v45</code>). 검증 및 개발 중이므로 일부 기능이나 표기가 실제 게임과 다를 수 있습니다. 편집 전 반드시 원본 세이브를 백업해 주세요.</li>
-</ul>`,
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
   "help.link.twitter": "𝕏 게임 원작자 X 페이지 (@AzarashiEmpire)",
   "help.link.dlsite_region_note": "※ 일부 지역에서는 DLsite의 지역 제한으로 인해 메인 페이지로 리디렉션될 수 있습니다 (전작 작품 번호: RJ01730150).",

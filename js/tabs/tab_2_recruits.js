@@ -131,13 +131,24 @@ function renderRecruitsEditor(area) {
   if (!Array.isArray(saveData.flags.recruits.men)) saveData.flags.recruits.men = [];
   const recList = saveData.flags.recruits.men;
 
+  const v14 = typeof isV14Save === 'function' && isV14Save();
+  if (v14 && recruitGenMode === 'futanari') recruitGenMode = 'random_archetype';
+
   const topCard = document.createElement('div');
   topCard.className = 'card';
   topCard.style.marginBottom = '16px';
   topCard.innerHTML = `<h3>${L('tab2.recruits.title', { n: recList.length })}</h3>
     <div class="hint">${L('tab2.recruits.hint')}</div>`;
 
-  // 第一排：生成控制列（原型下拉選單 + 新增按鈕 + 高風險素質篩選開關）
+  if (v14) {
+    const v14Warn = document.createElement('div');
+    v14Warn.className = 'ver-warn-banner';
+    v14Warn.style.marginBottom = '10px';
+    v14Warn.innerHTML = `<div class="ver-warn-text">${L('tab2.recruits.v14_disabled_banner')}</div>`;
+    topCard.appendChild(v14Warn);
+  }
+
+  // 第一排：生成控制列（原型下拉選單 + 新增按鈕）
   const ctrlBar = document.createElement('div');
   ctrlBar.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px;';
 
@@ -145,10 +156,13 @@ function renderRecruitsEditor(area) {
   modeSel.style.cssText = 'width:auto; min-width:190px; padding:6px 10px;';
   modeSel.title = L('tab2.recruits.mode_tip');
 
+  const availArchKeys = typeof getAvailableRecruitArchetypeKeys === 'function'
+    ? getAvailableRecruitArchetypeKeys(v14)
+    : Object.keys(RECRUIT_ARCHETYPES);
   const modeOpts = [
     ['random_archetype', L('tab2.recruits.mode_random_arch')],
     ['chaos', L('tab2.recruits.mode_chaos')],
-    ...Object.keys(RECRUIT_ARCHETYPES).map(k => [k, L(`tab2.recruits.arch.${k}`)])
+    ...availArchKeys.map(k => [k, L(`tab2.recruits.arch.${k}`)])
   ];
   modeOpts.forEach(([val, lbl]) => {
     const opt = document.createElement('option');
@@ -314,7 +328,12 @@ function renderRecruitsEditor(area) {
   grid.className = 'grid';
 
   recList.forEach((cand, idx) => {
-    if (!cand.axes) cand.axes = { eagerness: "normal", levity: "light", pushiness: "yields", roughness: "gentle" };
+    const candV14 = (typeof isManV14 === 'function') ? isManV14(cand) : v14;
+    if (!cand.axes) {
+      cand.axes = candV14
+        ? { taste_trait: "quiet", taste_scene: "lonely", approach: "court", keep: "harem", stance: "normal", roughness: "normal" }
+        : { eagerness: "normal", levity: "light", pushiness: "yields", roughness: "gentle" };
+    }
 
     const rerollBtn = document.createElement('button');
     rerollBtn.className = 'small-btn secondary';
@@ -348,8 +367,11 @@ function renderRecruitsEditor(area) {
     });
 
     const baseP = ["flags", "recruits", "men", String(idx)];
+    const activeRecKeys = typeof getActiveRecruitTalentKeys === 'function'
+      ? getActiveRecruitTalentKeys(candV14)
+      : RECRUIT_TALENT_KEYS;
     const recruitTalentSpecs = VERIFIED_MEN_TALENTS
-      .filter(t => RECRUIT_TALENT_KEYS.includes(t.id))
+      .filter(t => activeRecKeys.includes(t.id) || Boolean(cand[t.id]))
       .map(t => ({ prop: t.id, label: t.label, tooltip: `${t.label}：${t.desc}` }));
 
     // 名字輸入列：輸入框 + 洗牌袋隨機鈕 + 撞名警告標註
@@ -383,16 +405,32 @@ function renderRecruitsEditor(area) {
       nameWrap.appendChild(dupBadge);
     }
 
-    const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name }), [
-      [L('stat.name'), nameWrap, null, false, "name"],
-      [L('tab2.man.pattern'), createPillGroup(cand, "pattern", "pattern", null, [...baseP, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
-      [L('tab2.man.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('tab2.man.power_tip_short'), true, "power"],
-      [L('tab2.man.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('tab2.man.size_tip'), true, "size"],
-      [L('tab2.man.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
+    const patOptKey = candV14 ? "pattern" : "pattern_v13";
+    const mkAxis = (obj, prop, optKey, path) => (typeof createAxisPillGroup === 'function')
+      ? createAxisPillGroup(obj, prop, optKey, path)
+      : createPillGroup(obj, prop, optKey, null, path);
+
+    const axesRows = candV14 ? [
+      [L('tab2.man.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", [...baseP, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), true, "axes.taste_trait"],
+      [L('tab2.man.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", [...baseP, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), true, "axes.taste_scene"],
+      [L('tab2.man.approach'), mkAxis(cand.axes, "approach", "m_approach", [...baseP, "axes", "approach"]), L('tab2.man.approach_tip'), true, "axes.approach"],
+      [L('tab2.man.keep'), mkAxis(cand.axes, "keep", "m_keep", [...baseP, "axes", "keep"]), L('tab2.man.keep_tip'), true, "axes.keep"],
+      [L('tab2.man.stance'), mkAxis(cand.axes, "stance", "m_stance", [...baseP, "axes", "stance"]), L('tab2.man.stance_tip'), true, "axes.stance"],
+      [L('tab2.man.roughness'), mkAxis(cand.axes, "roughness", "roughness", [...baseP, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"]
+    ] : [
       [L('tab2.man.eagerness'), createPillGroup(cand.axes, "eagerness", "eagerness", null, [...baseP, "axes", "eagerness"]), L('tab2.man.eagerness_tip'), true, "axes.eagerness"],
       [L('tab2.man.pushiness'), createPillGroup(cand.axes, "pushiness", "pushiness", null, [...baseP, "axes", "pushiness"]), L('tab2.man.pushiness_tip'), true, "axes.pushiness"],
       [L('tab2.man.roughness'), createPillGroup(cand.axes, "roughness", "roughness", null, [...baseP, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"],
-      [L('tab2.man.levity'), createPillGroup(cand.axes, "levity", "levity", null, [...baseP, "axes", "levity"]), L('tab2.man.levity_tip'), true, "axes.levity"],
+      [L('tab2.man.levity'), createPillGroup(cand.axes, "levity", "levity", null, [...baseP, "axes", "levity"]), L('tab2.man.levity_tip'), true, "axes.levity"]
+    ];
+
+    const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name }), [
+      [L('stat.name'), nameWrap, null, false, "name"],
+      [L('tab2.man.pattern'), mkAxis(cand, "pattern", patOptKey, [...baseP, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
+      [L('tab2.man.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('tab2.man.power_tip_short'), true, "power"],
+      [L('tab2.man.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('tab2.man.size_tip'), true, "size"],
+      [L('tab2.man.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
+      ...axesRows,
       [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP), null, true, "talents"]
     ]);
 

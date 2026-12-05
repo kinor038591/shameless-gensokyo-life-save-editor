@@ -1,6 +1,99 @@
 // === 简体中文 (zh_cn) 語系字典（由 i18n Studio 決定性編譯） ===
 
 const LANG_ZH_CN = {
+  // 一般詞條
+  "app.brand_sub": "非官方第三方工具 · 体验版 v0.14 快速对应 · 问题请勿反馈游戏原作者",
+  "tab2.man.roughness": "玩法",
+  "const.pill.roughness.gentle.desc": "前戏很长，动作缓慢",
+  "const.pill.roughness.normal.desc": "适度地吊胃口，适度地激烈",
+  "const.pill.roughness.rough.desc": "前戏很短，快速抽插，就算对方昏过去也会继续",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li>本工具为第三方个人制作的非官方存档编辑器，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。本工具或修改存档所引发的问题与疑问，请勿反馈给游戏原作者。</li><li>本工具仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体进行反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li>目前为测试体验版 <strong>v0.14</strong>（存档版 49，向下兼容 v0.13）的<strong>快速对应版本</strong>，详细变更与部分未观测机制仍需日后持续确认；部分功能或译名可能与实机略有差异，修改前请务必备份原始存档。</li></ul>",
+  "modal.adv.hero_talent_ask_tip": "记录后天素质冷却门槛与 ver 0.14 拒绝「淫乱／服从」不再询问的标记；删除即可重新触发询问",
+  "modal.titles.hypno_eff": "逐个施加催眠时「举止反常」的几率降低",
+  "modal.titles.mode_v14": "v0.14 心得独立模式",
+  "modal.titles.mode_legacy": "v0.13 旧版兼容模式",
+  "modal.titles.v14_decoupled_note": "💡 ver 0.14 起“称号”与“心得”已完全脱钩：每解锁 1 项称号提供 +1 点心得点数，全部 13 条心得皆可自由加点（悬停按钮可查看日文原名与存档键名）。",
+  "modal.titles.cat.titles_pool": "🏅 称号解锁与点数来源（14 项）", // [TEMP]
+  "modal.titles.sub_general_titles": "一般称号（解锁各 +1 点；默认「房东」自带 1 点，悬停查看解锁条件）",
+  "modal.titles.sub_estate_titles": "宅邸装修称号（解锁各 +1 点；与信用 A 级装修联动）",
+  "modal.titles.legacy_only_v14_tag": "v0.14+ 专用",
+  "modal.titles.legacy_bind_tip": "旧版 v0.13 绑定称号：{title}",
+  "modal.titles.item.date_hint.eff": "约会选项提示（Lv1 喜好选项标 ○ ／ Lv2 不合选项标 ×）", // [TEMP]
+  "modal.titles.lv.date_hint.1": "善解人意", // [TEMP]
+  "modal.titles.lv.date_hint.2": "心有灵犀", // [TEMP]
+  "modal.titles.lv.hypno_odd.1": "暗示高手", // [TEMP]
+  "modal.titles.lv.hypno_odd.2": "催眠师", // [TEMP]
+  "modal.titles.unknown_kind_title": "称号",
+  "modal.titles.unknown_kind_skill": "心得",
+  "const.pill.m_taste_trait.quiet": "文静的女孩", // [TEMP]
+  "const.pill.m_taste_trait.quiet.desc": "喜欢在人际交往上比较拘谨的女孩",
+  "const.pill.m_taste_trait.shy": "害羞的女孩", // [TEMP]
+  "const.pill.m_taste_trait.shy.desc": "喜欢比较害羞的女孩",
+  "const.pill.m_taste_trait.bold": "好强的女孩", // [TEMP]
+  "const.pill.m_taste_trait.bold.desc": "喜欢积极的女孩",
+  "const.pill.m_taste_scene.lonely": "怕寂寞的女孩", // [TEMP]
+  "const.pill.m_taste_scene.lonely.desc": "喜欢积攒了寂寞的女孩",
+  "const.pill.m_taste_scene.taken": "有恋人的女孩", // [TEMP]
+  "const.pill.m_taste_scene.taken.desc": "喜欢有恋人的女孩。如果是你的恋人，还可能逼你借给他",
+  "const.pill.m_approach.court": "认真追求", // [TEMP]
+  "const.pill.m_approach.court.desc": "提升好感度，让她成为恋人。约她约会，送她礼物",
+  "const.pill.m_approach.body": "从身体开始", // [TEMP]
+  "const.pill.m_approach.body.desc": "在关系变好之前就邀请，让她成为炮友。劝酒，用钱买。对死板的女孩会慢慢接近",
+  "const.pill.m_keep.devoted": "专一", // [TEMP]
+  "const.pill.m_keep.devoted.desc": "只照顾攻略到的 1 个人，不追求其他人。会发展到怀孕、私奔",
+  "const.pill.m_keep.harem": "后宫", // [TEMP]
+  "const.pill.m_keep.harem.desc": "攻略到的女孩不放手，接着攻略下一个。就算出轨败露也说「两个都很重要」",
+  "const.pill.m_stance.normal": "普通", // [TEMP]
+  "const.pill.m_stance.normal.desc": "无论在你面前还是背后都照常出手",
+  "tab2.man.taste_trait": "性格喜好", // [TEMP]
+  "tab2.man.taste_trait_tip": "房客较容易锁定的女孩性格类型（ver 0.14 新增，取代旧版固定最爱）",
+  "tab2.man.taste_scene": "状况喜好", // [TEMP]
+  "tab2.man.taste_scene_tip": "房客较容易锁定的女孩当前处境（ver 0.14 新增）",
+  "tab2.man.approach": "攻略方式", // [TEMP]
+  "tab2.man.approach_tip": "房客攻略女孩时偏好的切入路线（认真追求／从身体开始）",
+  "tab2.man.keep": "维系方式", // [TEMP]
+  "tab2.man.keep_tip": "确立关系后维持专一或继续扩张后宫",
+  "tab2.man.stance": "对你的态度", // [TEMP]
+  "tab2.man.stance_tip": "房客的行为立场轴（目前仅实测观测到 normal，存档若有新值将自动补列）",
+  "tab2.man.unknown_axis_tip": "存档检测到尚未收录的轴值：{prop} = {val}",
+  "tab2.men_matrix.sec_axes_v14": "🎭 喜好与行为六轴 (ver 0.14)",
+  "tab2.man_modal.card_axes_v14": "🎭 喜好、行为六轴与素质",
+  "tab1.man.lbl_taste": "喜好 (好み)",
+  "tab1.man.taste_tip": "ver 0.14 取代旧版“最爱”的性格与状况喜好；点击可打开特质设计弹窗修改",
+  "ov.rel.layer_tgt_only": "🎯 目标",
+  "ov.status.th_taste_target": "喜好 / 目标",
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>测试体验版 ver 0.14 说明</strong>：人里职业介绍所已关闭游玩中途招募（新开局固定 0～1 名房客）。此标签页仅供查看旧档、维护组合记录或留待正式版使用。",
+  "modal.adv.hero_leave_grace": "离开缓冲截止日",
+  "modal.adv.hero_leave_grace_tip": "女孩准备离开宅邸的宽限截止日（-1 表示未触发）",
+  "modal.adv.hero_leaving": "即将离开状态",
+  "modal.adv.hero_leaving_tip": "ver 0.14 显示女孩准备离开宅邸的倒数与原因记录；点击清除可取消离开状态",
+  "modal.adv.btn_clear_leaving": "清除离开",
+  "modal.adv.btn_del_ask_tip": "删除后可再次触发询问或重置冷却",
+  "modal.adv.btn_clear_ask": "清空全部",
+  "modal.adv.side_unaware_sex": "无意识亲密次数",
+  "modal.adv.side_unaware_sex_tip": "本人在睡眠／昏迷或忘却药后不记得的亲密次数（ver 0.14 忘却药会保留此计数而不恢复处女）",
+  "modal.adv.low_mood_tip_v14": "ver 0.14 起心情低于 40 即会在跨日时扣减好感并累计低心情天数",
+  "modal.adv.low_mood_tip_v13": "ver 0.13 心情低于 30 会在跨日时扣减好感并累计低心情天数",
+  "modal.adv.man_won": "已攻略对象 (won)",
+  "modal.adv.man_won_tip": "ver 0.14 记录该房客已攻略／收服的女孩名单",
+  "modal.adv.man_tossed": "已放弃对象 (tossed)",
+  "modal.adv.man_tossed_tip": "ver 0.14 记录该房客已放弃或淘汰的女孩名单",
+  "ov.rel.tip_low_mood": "低心情警示：{val}（<{th} 跨日扣好感）",
+  "ov.status.alert_leaving": "即将离开",
+  "ov.status.alert_leaving_days": "剩 {d} 天离开",
+  "ov.status.alert_won": "已攻略 {n}",
+  "ov.status.alert_tossed": "已放弃 {n}",
+  "tab1.mood_drop_tip_v14": "ver 0.14 规则：心情低于 40 时，跨日会扣减好感度",
+  "tab1.mood_drop_tip_v13": "ver 0.13 规则：心情低于 30 时，跨日会扣减好感度",
+  "tab3.sex.th_unaware": "无意识",
+  "tab3.sex.th_unaware_tip": "本人不记得的亲密次数（unaware_sex_count；ver 0.14 忘却药后仍会保留）",
+  "tab3.sex.first_kiss_lbl": "💋 初吻",
+  "tab3.sex.first_sex_lbl": "❤️ 初体验",
+  "help.changelog.v4_6.title": "v4.6 — 测试体验版 ver 0.14（Save v49）快速对应版本（细部变更持续确认中）",
+  "help.changelog.v4_6_html": "<li><strong>快速对应说明</strong>：针对 ver 0.14 主要结构异动优先适配并维持 v0.13 向下兼容；尚未观测到的轴值与细部机制仍需日后持续实玩确认，现阶段以防呆保留机制优先避免丢失。</li><li><strong>称号与心得脱钩对应</strong>：支持 <code>kokoroe_levels</code>（向下兼容 v0.13 <code>title_levels</code>），按实测收录 13 条心得（新增约会提示 <code>date_hint</code>、转正催眠 <code>hypno_odd</code>）与五语实机名称，解锁称号仅提供点数不再强绑技能。</li><li><strong>房客新六轴与素质初版重构</strong>：移除已退役的 <code>favorite</code>、<code>futanari</code> 与 5 项旧行为素质，导入性格／状况喜好、攻略方式、维系方式、对你的态度与玩法 6 轴（未观测新值自动以虚线胶囊保留），并调整 Blueprint 跨版本转换。</li><li><strong>总览、关系网与职业介绍所初步适配</strong>：动态总览改显示「喜好 / 目标」与 <code>leaving / won / tossed</code> 提醒，SVG 关系网隐藏 v0.14 失效的最爱图层，职业介绍所加上体验版关闭中途招募提醒与新版随机权重。</li><li><strong>规则门槛与进阶／经历字段预留</strong>：低心情跨日扣好感门槛按版本切换（v0.14 <code>&lt; 40</code> 红框警示），进阶弹窗纳入 <code>leaving / leave_grace_until / won / tossed</code> 与拒绝询问清除，亲密明细补入无意识次数栏与初吻／初体验地点摘要。</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — 显示与阅读设置 (Aa) 与全站排版弹性化",
+  "help.changelog.v4_5_1_html": "<li><strong>显示与阅读设置 (Aa)</strong>：工具栏新增实时设置浮层，支持「小／中（新默认 110%）／大／特大」字号、三档界面密度（紧凑／标准／宽松）与次要文字提亮开关（自动记忆并自动避让窗口边界）。</li><li><strong>多语防挤压与表单修正</strong>：顶部工具栏／导航栏字号独立封顶、首页改为固定三栏弹性网格、消除设计总表输入框嵌套缩小并改用通用弹性宽度，同时优化全分区地图字体占比与单区地图弹窗比例。</li>",
+
   // 通用
   "common.unknown": "未知",
   "common.unclear": "不明",
@@ -520,7 +613,6 @@ const LANG_ZH_CN = {
   "tab2.man.eagerness_tip": "主动搭话与邀约的积极程度",
   "tab2.man.pushiness": "强势程度",
   "tab2.man.pushiness_tip": "被拒绝时是否强硬推倒、是否遵守戴套约定",
-  "tab2.man.roughness": "攻势风格",
   "tab2.man.roughness_tip": "前戏长短与抽插激烈程度",
   "tab2.man.levity": "开放度",
   "tab2.man.levity_tip": "接受主角怂恿、3P与出借恋人的开放度",
@@ -997,11 +1089,8 @@ const LANG_ZH_CN = {
   "const.pill.pushiness.forceful": "霸王硬上弓", // [TEMP]
   "const.pill.pushiness.forceful.desc": "被拒就直接推倒，连日纠缠且完全不戴套",
   "const.pill.roughness.gentle": "温柔", // [TEMP]
-  "const.pill.roughness.gentle.desc": "前戏时间长，动作温柔缓慢",
   "const.pill.roughness.normal": "普通", // [ORIG]
-  "const.pill.roughness.normal.desc": "适度挑逗与适度激烈",
   "const.pill.roughness.rough": "激烈", // [TEMP]
-  "const.pill.roughness.rough.desc": "前戏极短并快速抽插，即使对方昏厥仍继续",
   "const.pill.levity.stiff": "保守 (30%)", // [TEMP]
   "const.pill.levity.stiff.desc": "不太接受怂恿或3P，出借恋人最多只限口交",
   "const.pill.levity.normal": "普通 (50%)", // [TEMP]
@@ -1836,7 +1925,6 @@ const LANG_ZH_CN = {
   "modal.adv.tc_public_orgasms": "公开高潮次数",
   "modal.adv.tc_forced": "被强迫次数",
   "modal.adv.hero_talent_ask": "素质再判定冷却",
-  "modal.adv.hero_talent_ask_tip": "talent_ask：移除已获后天素质后记录的下一次重新判定门槛，点击 ✕ 可解除冷却",
   "modal.adv.side_tiff_day": "最近小争执日",
   "modal.adv.side_tiff_day_tip": "tiff_day：日常小拌嘴发生天数（与正式吵架中 quarrel 不同）",
   "modal.adv.side_hate_tier": "厌恶分级",
@@ -1870,7 +1958,6 @@ const LANG_ZH_CN = {
   "modal.titles.estate_bonus_tag": "+1 心得点",
   "modal.titles.estate_owned": "已拥有装修",
   "modal.titles.estate_not_owned": "未拥有装修",
-  "modal.titles.hypno_eff": "逐一催眠时被察觉异样率",
   "modal.titles.hypno_cond": "催眠装置达阶段 6",
   "modal.titles.hypno_pending_note": "※ 试玩版暂无此称号底层 ID（装置上限阶段 2）；未来新版若于存档解锁，将自动显示于下方侦测区。",
   "modal.titles.unknown_hint": "以下为存档中侦测到、尚未建档的称号或技能 ID，可直接调整解锁状态与等级。",
@@ -1982,18 +2069,11 @@ const LANG_ZH_CN = {
   "help.about.disclaimer": "⚠️ 免责与权利声明：本工具由与游戏原作者“大アザラシ帝国”无关的第三方个人制作，为非官方存档编辑器，仅供个人验证与备份使用。本工具仅根据正常游玩产生的存档（JSON）观察制作，未对游戏本体进行解析或反编译，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。请勿将本工具或修改存档相关问题反馈给游戏原作者。若游戏原作者提出停止公开或删除要求，将立即配合处理。",
 
   // modal_help.js ＋ index.html（首頁細節與遊戲原作者稱呼統一）
-  "app.brand_sub": "非官方第三方存档工具 · 对应测试版 v0.13 · 工具与修改存档问题请勿反馈给游戏原作者",
   "help.btn_copy_path": "📋 复制快捷路径 (%APPDATA%)",
   "help.welcome.path_label": "游戏默认存档快捷路径（点击下方按钮复制后，粘贴至资源管理器地址栏按 Enter 即可自动打开）：",
   "help.welcome.path_display": "实际展开位置参考：C:\\Users\\<用户名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.game_title": "🎮 游戏本体介绍：《ふしだら幻想郷生活》",
   "help.about.creator_line": "游戏原作者：{creator}（支持游戏原作者请至下方官方页面下载试玩版或购买前作）",
-  "help.welcome.notice_banner_html": `<div style="font-weight:bold; color:#fab387; margin-bottom:4px;">⚠️ 非官方工具声明（请务必阅读）</div>
-<ul style="margin:0; padding-left:18px;">
-  <li>本工具为第三方个人制作的<strong>非官方存档编辑器</strong>，与游戏原作者“<strong>大アザラシ帝国</strong>”无任何关联。本工具或修改存档引发的问题与疑问，请勿反馈给游戏原作者。</li>
-  <li>本工具仅基于正常游玩产生的存档（JSON）结构观察制作，<strong>未对游戏本体进行反编译／拆包</strong>，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li>
-  <li>验证对应测试体验版 <strong>v0.13</strong>（存档版 <code>45</code>）；因仍在开发与验证中，部分功能或译名可能与实机略有差异，修改前请务必备份原始存档。</li>
-</ul>`,
   "help.link.cien": "📰 游戏原作者 Ci-en 专页（更新信息）",
   "help.link.twitter": "𝕏 游戏原作者 X 页面 (@AzarashiEmpire)",
   "help.link.dlsite_region_note": "※ 部分地区可能因 DLsite 地区限制而自动跳转至首页（前作作品编号：RJ01730150）。",

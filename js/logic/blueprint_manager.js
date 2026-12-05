@@ -5,7 +5,7 @@ const BP_HERO_STORAGE_KEY = 'sgl_editor_blueprints_hero';
 const BP_ROSTER_STORAGE_KEY = 'sgl_editor_recruit_rosters';
 const LEGACY_STARTER_IDS = new Set(['starter_tech_master', 'starter_stamina_tank', 'starter_stealth_pro']);
 
-// 內建 3 組「偏科男角」唯讀示範範本（動態隨目前語系翻譯，不寫入 localStorage）
+// 內建 3 組「偏科男角」唯讀示範範本（同時涵蓋 v0.14 六軸與 v0.13 舊軸，動態隨目前語系翻譯）
 function getStarterManBlueprints() {
   return [
     {
@@ -16,7 +16,10 @@ function getStarterManBlueprints() {
       data: {
         pattern: 'naive', power: 'mid', size: 'small', cum_speed: 'late', favorite: 'reimu',
         charm: 45, skill: 95, vitality: 20, stealth: 50, initiative: 40,
-        axes: { eagerness: 'normal', pushiness: 'yields', roughness: 'gentle', levity: 'normal' },
+        axes: {
+          taste_trait: 'quiet', taste_scene: 'lonely', approach: 'court', keep: 'devoted', stance: 'normal', roughness: 'gentle',
+          eagerness: 'normal', pushiness: 'yields', levity: 'normal'
+        },
         talents: ['grow_skill', 'leads', 'wants_led']
       }
     },
@@ -28,8 +31,11 @@ function getStarterManBlueprints() {
       data: {
         pattern: 'naive', power: 'mid', size: 'huge', cum_speed: 'late', favorite: 'marisa',
         charm: 5, skill: 40, vitality: 100, stealth: 30, initiative: 30,
-        axes: { eagerness: 'shy', pushiness: 'yields', roughness: 'normal', levity: 'stiff' },
-        talents: ['grow_vitality', 'potent', 'backs_off']
+        axes: {
+          taste_trait: 'shy', taste_scene: 'lonely', approach: 'court', keep: 'devoted', stance: 'normal', roughness: 'normal',
+          eagerness: 'shy', pushiness: 'yields', levity: 'stiff'
+        },
+        talents: ['grow_vitality', 'potent']
       }
     },
     {
@@ -40,8 +46,11 @@ function getStarterManBlueprints() {
       data: {
         pattern: 'chara', power: 'mid', size: 'large', cum_speed: 'normal', favorite: 'sanae',
         charm: 35, skill: 60, vitality: 50, stealth: 100, initiative: 60,
-        axes: { eagerness: 'eager', pushiness: 'persists', roughness: 'normal', levity: 'light' },
-        talents: ['grow_stealth', 'womanizer', 'ntr_hobby']
+        axes: {
+          taste_trait: 'bold', taste_scene: 'taken', approach: 'body', keep: 'harem', stance: 'normal', roughness: 'normal',
+          eagerness: 'eager', pushiness: 'persists', levity: 'light'
+        },
+        talents: ['grow_stealth', 'night_raid', 'ntr_hobby']
       }
     }
   ];
@@ -230,9 +239,44 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
 }
 
 // ==========================================
-// 1. 抽取與套用：男角純淨範本（同時相容同居男角與仲介所候選人）
+// 1. 抽取與套用：男角純淨範本（同時相容 v0.14 六軸與 v0.13 舊檔／仲介所候選人）
 // ==========================================
+function resolveManAxesForTarget(bpAxes, targetAxes, targetIsV14) {
+  const src = bpAxes || {};
+  const cur = targetAxes || {};
+  if (targetIsV14) {
+    return {
+      taste_trait: src.taste_trait || cur.taste_trait || 'quiet',
+      taste_scene: src.taste_scene || cur.taste_scene || 'lonely',
+      approach: src.approach || (src.pushiness === 'forceful' ? 'body' : (cur.approach || 'court')),
+      keep: src.keep || (src.levity === 'stiff' ? 'devoted' : (cur.keep || 'harem')),
+      stance: src.stance || cur.stance || 'normal',
+      roughness: src.roughness || cur.roughness || 'normal'
+    };
+  }
+  return {
+    eagerness: src.eagerness || cur.eagerness || 'normal',
+    pushiness: src.pushiness || (src.approach === 'body' ? 'forceful' : (cur.pushiness || 'yields')),
+    roughness: src.roughness || cur.roughness || 'normal',
+    levity: src.levity || (src.keep === 'devoted' ? 'stiff' : (cur.levity || 'normal'))
+  };
+}
+
+function normalizeManBpPattern(pat, targetIsV14) {
+  const p = pat || 'naive';
+  return (targetIsV14 && p === 'futanari') ? 'femboy' : p;
+}
+
+function filterManBpTalents(rawTalents, targetIsV14) {
+  const list = Array.isArray(rawTalents) ? rawTalents : [];
+  if (targetIsV14 && typeof LEGACY_REMOVED_MEN_TALENT_IDS !== 'undefined') {
+    return list.filter(id => id && !LEGACY_REMOVED_MEN_TALENT_IDS.has(id));
+  }
+  return list.filter(Boolean);
+}
+
 function extractManBlueprint(obj, isRecruit = false) {
+  const v14 = !isRecruit && typeof isManV14 === 'function' && isManV14(obj);
   const talentIds = [];
   if (isRecruit) {
     VERIFIED_MEN_TALENTS.forEach(t => { if (obj[t.id]) talentIds.push(t.id); });
@@ -241,55 +285,66 @@ function extractManBlueprint(obj, isRecruit = false) {
   }
 
   const baseStat = POWER_STAT_MAP[obj.power] ?? 50;
-  return {
-    charName: (obj.name || '').trim(),
-    data: {
-      pattern: obj.pattern || 'naive',
-      power: obj.power || 'mid',
-      size: obj.size || 'small',
-      cum_speed: obj.cum_speed || 'normal',
-      favorite: obj.favorite || 'reimu',
-      charm: isRecruit ? baseStat : (obj.charm ?? baseStat),
-      skill: isRecruit ? baseStat : (obj.skill ?? baseStat),
-      vitality: isRecruit ? baseStat : (obj.vitality ?? baseStat),
-      stealth: isRecruit ? baseStat : (obj.stealth ?? baseStat),
-      initiative: isRecruit ? 50 : (obj.initiative ?? 50),
-      axes: {
-        eagerness: obj.axes?.eagerness || 'normal',
-        pushiness: obj.axes?.pushiness || 'yields',
-        roughness: obj.axes?.roughness || 'normal',
-        levity: obj.axes?.levity || 'normal'
-      },
-      talents: talentIds
-    }
+  const axes = v14 ? {
+    taste_trait: obj.axes?.taste_trait || 'quiet',
+    taste_scene: obj.axes?.taste_scene || 'lonely',
+    approach: obj.axes?.approach || 'court',
+    keep: obj.axes?.keep || 'harem',
+    stance: obj.axes?.stance || 'normal',
+    roughness: obj.axes?.roughness || 'normal'
+  } : {
+    eagerness: obj.axes?.eagerness || 'normal',
+    pushiness: obj.axes?.pushiness || 'yields',
+    roughness: obj.axes?.roughness || 'normal',
+    levity: obj.axes?.levity || 'normal'
   };
+
+  const data = {
+    schema: v14 ? 'v14' : 'v13',
+    pattern: normalizeManBpPattern(obj.pattern, v14),
+    power: obj.power || 'mid',
+    size: obj.size || 'small',
+    cum_speed: obj.cum_speed || 'normal',
+    charm: isRecruit ? baseStat : (obj.charm ?? baseStat),
+    skill: isRecruit ? baseStat : (obj.skill ?? baseStat),
+    vitality: isRecruit ? baseStat : (obj.vitality ?? baseStat),
+    stealth: isRecruit ? baseStat : (obj.stealth ?? baseStat),
+    initiative: isRecruit ? 50 : (obj.initiative ?? 50),
+    axes,
+    talents: filterManBpTalents(talentIds, v14)
+  };
+  if (!v14) data.favorite = obj.favorite || 'reimu';
+
+  return { charName: (obj.name || '').trim(), data };
 }
 
 function applyManBlueprint(target, bp, options = {}) {
   const { isRecruit = false, applyName = false } = options;
   if (!target || !bp?.data) return;
   const d = bp.data;
+  const targetV14 = !isRecruit && typeof isManV14 === 'function' && isManV14(target);
 
   if (applyName && bp.charName) {
     target.name = bp.charName;
     if (!isRecruit && 'short' in target) target.short = bp.charName;
   }
 
-  target.pattern = d.pattern || 'naive';
+  target.pattern = normalizeManBpPattern(d.pattern, targetV14);
   target.power = d.power || 'mid';
   target.size = d.size || 'small';
   target.cum_speed = d.cum_speed || 'normal';
   if (!target.axes) target.axes = {};
-  target.axes.eagerness = d.axes?.eagerness || 'normal';
-  target.axes.pushiness = d.axes?.pushiness || 'yields';
-  target.axes.roughness = d.axes?.roughness || 'normal';
-  target.axes.levity = d.axes?.levity || 'normal';
 
-  const tSet = new Set(Array.isArray(d.talents) ? d.talents : []);
+  const resolvedAxes = resolveManAxesForTarget(d.axes, target.axes, targetV14);
+  Object.assign(target.axes, resolvedAxes);
+
+  const tSet = new Set(filterManBpTalents(d.talents, targetV14));
   if (isRecruit) {
     VERIFIED_MEN_TALENTS.forEach(t => { target[t.id] = tSet.has(t.id); });
   } else {
-    target.favorite = d.favorite || target.favorite || 'reimu';
+    if (!targetV14) {
+      target.favorite = d.favorite || target.favorite || 'reimu';
+    }
     if (d.charm !== undefined) target.charm = Number(d.charm);
     if (d.skill !== undefined) target.skill = Number(d.skill);
     if (d.vitality !== undefined) target.vitality = Number(d.vitality);
@@ -683,26 +738,42 @@ function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit 
   let talentPrefix = '';
 
   if (type === 'man') {
+    const targetV14 = !isRecruit && typeof isManV14 === 'function' && isManV14(targetObj);
+    const nextPat = normalizeManBpPattern(d.pattern, targetV14);
+    const nextAxes = resolveManAxesForTarget(d.axes, targetObj.axes, targetV14);
+    bpTalents = new Set(filterManBpTalents(d.talents, targetV14));
+
     talentPrefix = 'const.talent.men.';
     if (applyName && bp.charName) {
       pushRow(L('stat.name'), targetObj.name || '', bp.charName);
     }
-    pushRow(L('tab2.man.pattern'), targetObj.pattern, d.pattern, v => pillLbl('pattern', v));
+    pushRow(L('tab2.man.pattern'), targetObj.pattern, nextPat, v => pillLbl('pattern', v));
     pushRow(L('tab2.man.power'), targetObj.power, d.power, v => pillLbl('power', v));
     pushRow(L('tab2.man.size'), targetObj.size, d.size, v => pillLbl('size', v));
     pushRow(L('tab2.man.cum_speed'), targetObj.cum_speed, d.cum_speed, v => pillLbl('cum_speed', v));
     if (!isRecruit) {
-      pushRow(L('tab2.man.favorite'), targetObj.favorite, d.favorite, v => pillLbl('favorite', v));
+      if (!targetV14) {
+        pushRow(L('tab2.man.favorite'), targetObj.favorite, d.favorite, v => pillLbl('favorite', v));
+      }
       pushRow(L('stat.charm'), targetObj.charm ?? 0, d.charm ?? 0);
       pushRow(L('stat.skill'), targetObj.skill ?? 0, d.skill ?? 0);
       pushRow(L('stat.vitality'), targetObj.vitality ?? 0, d.vitality ?? 0);
       pushRow(L('stat.stealth'), targetObj.stealth ?? 0, d.stealth ?? 0);
       pushRow(L('tab2.man.initiative'), targetObj.initiative ?? 0, d.initiative ?? 0);
     }
-    pushRow(L('tab2.man.eagerness'), targetObj.axes?.eagerness, d.axes?.eagerness, v => pillLbl('eagerness', v));
-    pushRow(L('tab2.man.pushiness'), targetObj.axes?.pushiness, d.axes?.pushiness, v => pillLbl('pushiness', v));
-    pushRow(L('tab2.man.roughness'), targetObj.axes?.roughness, d.axes?.roughness, v => pillLbl('roughness', v));
-    pushRow(L('tab2.man.levity'), targetObj.axes?.levity, d.axes?.levity, v => pillLbl('levity', v));
+    if (targetV14) {
+      pushRow(L('tab2.man.taste_trait'), targetObj.axes?.taste_trait, nextAxes.taste_trait, v => pillLbl('m_taste_trait', v));
+      pushRow(L('tab2.man.taste_scene'), targetObj.axes?.taste_scene, nextAxes.taste_scene, v => pillLbl('m_taste_scene', v));
+      pushRow(L('tab2.man.approach'), targetObj.axes?.approach, nextAxes.approach, v => pillLbl('m_approach', v));
+      pushRow(L('tab2.man.keep'), targetObj.axes?.keep, nextAxes.keep, v => pillLbl('m_keep', v));
+      pushRow(L('tab2.man.stance'), targetObj.axes?.stance, nextAxes.stance, v => pillLbl('m_stance', v));
+      pushRow(L('tab2.man.roughness'), targetObj.axes?.roughness, nextAxes.roughness, v => pillLbl('roughness', v));
+    } else {
+      pushRow(L('tab2.man.eagerness'), targetObj.axes?.eagerness, nextAxes.eagerness, v => pillLbl('eagerness', v));
+      pushRow(L('tab2.man.pushiness'), targetObj.axes?.pushiness, nextAxes.pushiness, v => pillLbl('pushiness', v));
+      pushRow(L('tab2.man.roughness'), targetObj.axes?.roughness, nextAxes.roughness, v => pillLbl('roughness', v));
+      pushRow(L('tab2.man.levity'), targetObj.axes?.levity, nextAxes.levity, v => pillLbl('levity', v));
+    }
 
     if (isRecruit) {
       VERIFIED_MEN_TALENTS.forEach(t => { if (targetObj[t.id]) curTalents.add(t.id); });

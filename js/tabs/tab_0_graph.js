@@ -43,6 +43,11 @@ function svgEl(tag, attrs = {}) {
   return el;
 }
 
+function hasAnyLegacyManFavorite() {
+  if (typeof isV14Save === 'function' && !isV14Save()) return true;
+  return Object.values(saveData?.men || {}).some(m => m && !m.gone && Boolean(m.favorite));
+}
+
 function getGraphHeroColor(hKey, idx = 0) {
   return GRAPH_HERO_COLORS[hKey] || GRAPH_FALLBACK_PALETTE[idx % GRAPH_FALLBACK_PALETTE.length];
 }
@@ -355,8 +360,8 @@ function buildGraphEdges(nodeMap) {
           });
         }
 
-        // 獨立圖層 7：男角最愛（底層柔金點線，不搶主要關係焦點）
-        if (effLayers.favorite && aKey !== 'pc' && saveData.men?.[aKey]?.favorite === hKey) {
+        // 獨立圖層 7：男角最愛（僅 v0.13 舊檔或殘留 favorite 時顯示）
+        if (effLayers.favorite && hasAnyLegacyManFavorite() && aKey !== 'pc' && saveData.men?.[aKey]?.favorite === hKey) {
           edges.push({
             from: aKey, to: hKey, layer: 'favorite', kind: 'favorite',
             shape: 'line', dash: '2 4', color: '#f9e2af', width: 1.3, opacity: 0.5,
@@ -654,7 +659,7 @@ function buildDynamicGraphLegend() {
     if (graphLayers.target) {
       items.push({ color: '#89dceb', w: 1.6, dash: '4 3', arrow: true, label: L('ov.graph.leg_target') });
     }
-    if (graphLayers.favorite) {
+    if (graphLayers.favorite && hasAnyLegacyManFavorite()) {
       items.push({ color: '#f9e2af', w: 1.4, dash: '2 3', arrow: true, label: L('ov.graph.leg_fav') });
     }
   }
@@ -758,15 +763,18 @@ function renderRelGraphOverview(area) {
     } else {
       const pillWrap = document.createElement('div');
       pillWrap.className = 'pill-group';
-      [
+      const layerSpecs = [
         { id: 'romance',   label: L('ov.graph.layer_romance') },
         { id: 'social',    label: L('ov.graph.layer_social') },
         { id: 'past',      label: L('ov.graph.layer_past') },
         { id: 'hostility', label: L('ov.graph.layer_hostility') },
         { id: 'body_lean', label: L('ov.graph.layer_lean') },
-        { id: 'target',    label: L('ov.graph.layer_target') },
-        { id: 'favorite',  label: L('ov.graph.layer_fav') }
-      ].forEach(ly => {
+        { id: 'target',    label: L('ov.graph.layer_target') }
+      ];
+      if (hasAnyLegacyManFavorite()) {
+        layerSpecs.push({ id: 'favorite', label: L('ov.graph.layer_fav') });
+      }
+      layerSpecs.forEach(ly => {
         const p = document.createElement('span');
         p.className = `pill ${graphLayers[ly.id] ? 'selected' : ''}`;
         p.textContent = ly.label;

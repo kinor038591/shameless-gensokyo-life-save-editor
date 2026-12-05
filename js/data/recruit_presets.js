@@ -8,6 +8,31 @@ const RECRUIT_TALENT_KEYS = [
   "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
 ];
 
+// v0.14 現行招募有效素質（移除已由新軸接管的 5 項舊行為素質）
+const RECRUIT_TALENT_KEYS_V14 = [
+  "ntr_hobby", "leads", "wants_led",
+  "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
+];
+
+function getActiveRecruitTalentKeys(v14Mode = (typeof isV14Save === 'function' && isV14Save())) {
+  return v14Mode ? RECRUIT_TALENT_KEYS_V14 : RECRUIT_TALENT_KEYS;
+}
+
+function getAvailableRecruitArchetypeKeys(v14Mode = (typeof isV14Save === 'function' && isV14Save())) {
+  return Object.keys(RECRUIT_ARCHETYPES).filter(k => !(v14Mode && k === 'futanari'));
+}
+
+// v0.14 原型專屬 6 軸權重（未列出者自動以合理預設回退）
+const RECRUIT_V14_AXES = {
+  naive:          { taste_trait: { quiet: 50, shy: 35, bold: 15 }, taste_scene: { lonely: 75, taken: 25 }, approach: { court: 85, body: 15 }, keep: { devoted: 80, harem: 20 }, stance: { normal: 100 } },
+  chara:          { taste_trait: { quiet: 20, shy: 35, bold: 45 }, taste_scene: { lonely: 50, taken: 50 }, approach: { court: 50, body: 50 }, keep: { devoted: 15, harem: 85 }, stance: { normal: 100 } },
+  pushy:          { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { lonely: 35, taken: 65 }, approach: { court: 25, body: 75 }, keep: { devoted: 25, harem: 75 }, stance: { normal: 100 } },
+  femboy:         { taste_trait: { quiet: 55, shy: 30, bold: 15 }, taste_scene: { lonely: 70, taken: 30 }, approach: { court: 45, body: 55 }, keep: { devoted: 35, harem: 65 }, stance: { normal: 100 } },
+  ntr_specialist: { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { lonely: 15, taken: 85 }, approach: { court: 40, body: 60 }, keep: { devoted: 10, harem: 90 }, stance: { normal: 100 } },
+  grower:         { taste_trait: { quiet: 35, shy: 35, bold: 30 }, taste_scene: { lonely: 60, taken: 40 }, approach: { court: 65, body: 35 }, keep: { devoted: 50, harem: 50 }, stance: { normal: 100 } },
+  sugar_daddy:    { taste_trait: { quiet: 45, shy: 35, bold: 20 }, taste_scene: { lonely: 70, taken: 30 }, approach: { court: 20, body: 80 }, keep: { devoted: 30, harem: 70 }, stance: { normal: 100 } }
+};
+
 // 預設抽取素質數量權重（1～4 個，偏向 2～3 個）
 const RECRUIT_DEFAULT_TALENT_COUNT_WEIGHTS = { 1: 5, 2: 10, 3: 40, 4: 30, 5: 10, 6: 5 };
 
@@ -196,18 +221,19 @@ function pickWeightedMulti(weightMap, count) {
   return picked;
 }
 
-// 生成候選人物件（支援 random_archetype / chaos / 指定原型 key）
+// 生成候選人物件（支援 random_archetype / chaos / 指定原型 key，自動相容 v0.14 與 v0.13）
 function generateRecruitProfile(mode = 'random_archetype', options = {}) {
-  const { name = '' } = options;
+  const { name = '', isV14 = (typeof isV14Save === 'function' && isV14Save()) } = options;
 
   const isChaos = (mode === 'chaos');
+  const activeTalentKeys = getActiveRecruitTalentKeys(isV14);
   let spec = null;
   let rolledKey = 'chaos';
+  const uniform = (arr) => Object.fromEntries(arr.map(k => [k, 1]));
 
   if (isChaos) {
-    const uniform = (arr) => Object.fromEntries(arr.map(k => [k, 1]));
     spec = {
-      pattern: uniform(["naive", "chara", "pushy", "femboy", "futanari"]),
+      pattern: uniform(isV14 ? ["naive", "chara", "pushy", "femboy"] : ["naive", "chara", "pushy", "femboy", "futanari"]),
       power: uniform(["weak", "mid", "strong", "strongest"]),
       size: uniform(["tiny", "small", "large", "huge"]),
       cum_speed: uniform(["early", "normal", "late"]),
@@ -218,19 +244,19 @@ function generateRecruitProfile(mode = 'random_archetype', options = {}) {
         levity:    uniform(["stiff", "normal", "light"])
       },
       talentCountWeights: RECRUIT_DEFAULT_TALENT_COUNT_WEIGHTS,
-      talents: uniform(RECRUIT_TALENT_KEYS)
+      talents: uniform(activeTalentKeys)
     };
   } else {
-    const archKeys = Object.keys(RECRUIT_ARCHETYPES);
-    const chosenKey = RECRUIT_ARCHETYPES[mode]
+    const archKeys = getAvailableRecruitArchetypeKeys(isV14);
+    const chosenKey = (RECRUIT_ARCHETYPES[mode] && !(isV14 && mode === 'futanari'))
       ? mode
       : archKeys[Math.floor(Math.random() * archKeys.length)];
     spec = RECRUIT_ARCHETYPES[chosenKey];
     rolledKey = chosenKey;
   }
 
-  // 只保留有效的 13 項招募素質
-  const validKeySet = new Set(RECRUIT_TALENT_KEYS);
+  // 只保留當前版本有效的招募素質
+  const validKeySet = new Set(activeTalentKeys);
   const filteredTalents = {};
   Object.entries(spec.talents || {}).forEach(([tKey, w]) => {
     if (validKeySet.has(tKey) && Number(w) > 0) filteredTalents[tKey] = Number(w);
@@ -240,21 +266,49 @@ function generateRecruitProfile(mode = 'random_archetype', options = {}) {
   const talentCount = Number(countKey) || 2;
   const chosenTalents = new Set(pickWeightedMulti(filteredTalents, talentCount));
 
-  const profile = {
-    axes: {
+  // v0.14 移除 futanari 權重並順移至 femboy
+  const patternWeights = { ...(spec.pattern || {}) };
+  if (isV14 && patternWeights.futanari) {
+    patternWeights.femboy = (Number(patternWeights.femboy) || 0) + Number(patternWeights.futanari);
+    delete patternWeights.futanari;
+  }
+
+  let axesObj;
+  if (isV14) {
+    const v14AxesSpec = RECRUIT_V14_AXES[rolledKey] || {
+      taste_trait: uniform(["quiet", "shy", "bold"]),
+      taste_scene: uniform(["lonely", "taken"]),
+      approach: uniform(["court", "body"]),
+      keep: uniform(["devoted", "harem"]),
+      stance: { normal: 100 }
+    };
+    axesObj = {
+      approach:    pickWeighted(v14AxesSpec.approach)    || "court",
+      keep:        pickWeighted(v14AxesSpec.keep)        || "harem",
+      roughness:   pickWeighted(spec.axes.roughness)     || "normal",
+      stance:      pickWeighted(v14AxesSpec.stance)      || "normal",
+      taste_scene: pickWeighted(v14AxesSpec.taste_scene) || "lonely",
+      taste_trait: pickWeighted(v14AxesSpec.taste_trait) || "quiet"
+    };
+  } else {
+    axesObj = {
       eagerness: pickWeighted(spec.axes.eagerness) || "normal",
       levity:    pickWeighted(spec.axes.levity)    || "normal",
       pushiness: pickWeighted(spec.axes.pushiness) || "yields",
       roughness: pickWeighted(spec.axes.roughness) || "normal"
-    },
+    };
+  }
+
+  const profile = {
+    axes: axesObj,
     cum_speed: pickWeighted(spec.cum_speed) || "normal",
     name: name,
-    pattern: pickWeighted(spec.pattern) || "naive",
+    pattern: pickWeighted(patternWeights) || "naive",
     power: pickWeighted(spec.power) || "mid",
     size: pickWeighted(spec.size) || "small"
   };
 
-  RECRUIT_TALENT_KEYS.forEach(tKey => {
+  activeTalentKeys.forEach(tKey => {
     profile[tKey] = chosenTalents.has(tKey);
   });
 
