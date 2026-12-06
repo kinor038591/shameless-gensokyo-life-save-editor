@@ -2,29 +2,13 @@
 
 const LANG_JA = {
   // 一般詞條
-  "app.brand_sub": "非公式ツール・体験版 v0.14 クイック対応・不具合はゲーム原作者様へご遠慮ください",
+  "app.brand_sub": "非公式ツール・体験版 v0.14 クイック対応・不具合はゲーム原作者様へご遠慮ください", // [UI]
   "tab2.man.roughness": "プレイ傾向",
   "const.pill.roughness.gentle.desc": "前戯が長く、動きもゆっくり",
   "const.pill.roughness.normal.desc": "ほどよく焦らし、ほどよく激しい",
   "const.pill.roughness.rough.desc": "前戯が短く、激しく突き、相手が気を失っても続ける",
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・ご質問はゲーム原作者様へ送らないでください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて制作しており、ゲーム本体の逆コンパイル・解析や画像・音声・シナリオ等の素材収録は一切行っていません。</li><li>本版はテスト体験版 <strong>v0.14</strong>（セーブ版 49・v0.13 後方互換）向けの<strong>クイック対応版</strong>です。詳細な仕様変更や未確認項目は今後も継続確認予定のため、実機と一部表記が異なる場合があります。編集前に必ず元セーブをバックアップしてください。</li></ul>",
-  "modal.adv.hero_talent_ask_tip": "素質獲得のクールダウンや ver 0.14 で「淫乱／服従」を断った記録を保持（削除で再確認可能）",
-  "modal.titles.hypno_eff": "個別に催眠をかけた際の「様子がおかしい」発生率を軽減",
-  "modal.titles.mode_v14": "v0.14 心得独立モード",
-  "modal.titles.mode_legacy": "v0.13 旧版互換モード",
-  "modal.titles.v14_decoupled_note": "💡 ver 0.14 より称号と心得は切り離されました。称号を 1 つ開くごとに心得ポイントが +1 増え、全 13 系統の心得を最初から自由に取得できます。",
-  "modal.titles.cat.titles_pool": "🏅 称号解放・ポイント源（全 14 種）", // [TEMP]
-  "modal.titles.sub_general_titles": "一般称号（解放ごとに +1 pt・既定「大家」は初期 1 pt／ホバーで条件表示）",
-  "modal.titles.sub_estate_titles": "屋敷改装称号（解放ごとに +1 pt・信用 A 改装と連動）",
-  "modal.titles.legacy_only_v14_tag": "v0.14+ 専用",
-  "modal.titles.legacy_bind_tip": "旧版 v0.13 連動称号：{title}",
-  "modal.titles.item.date_hint.eff": "デート選択肢の相性表示（Lv1 好みに ○ ／ Lv2 不一致に ×）", // [TEMP]
-  "modal.titles.lv.date_hint.1": "察し上手", // [TEMP]
-  "modal.titles.lv.date_hint.2": "以心伝心", // [TEMP]
-  "modal.titles.lv.hypno_odd.1": "暗示上手", // [TEMP]
-  "modal.titles.lv.hypno_odd.2": "催眠術師", // [TEMP]
-  "modal.titles.unknown_kind_title": "称号",
-  "modal.titles.unknown_kind_skill": "心得",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・ご質問はゲーム原作者様へ送らないでください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて制作しており、ゲーム本体の逆コンパイル・解析や画像・音声・シナリオ等の素材収録は一切行っていません。</li><li>本版はテスト体験版 <strong>v0.14</strong>（セーブ版 49・v0.13 後方互換）向けの<strong>クイック対応版</strong>です。詳細な仕様変更や未確認項目は今後も継続確認予定のため、実機と一部表記が異なる場合があります。編集前に必ず元セーブをバックアップしてください。</li></ul>", // [UI]
+  "modal.adv.hero_talent_ask_tip": "後天素質を外した後に再度判定されるまでの累計回数しきい値（例：淫乱を外すと絶頂回数 +20 で再判定）。削除でクールダウン解除",
   "const.pill.m_taste_trait.quiet": "大人しい子", // [TEMP]
   "const.pill.m_taste_trait.quiet.desc": "人づきあいが控えめな女の子を好みやすい",
   "const.pill.m_taste_trait.shy": "恥ずかしがり屋", // [TEMP]
@@ -93,6 +77,48 @@ const LANG_JA = {
   "help.changelog.v4_6_html": "<li><strong>クイック対応版について</strong>：ver 0.14 の主な構造変更へ優先対応しつつ旧版 v0.13 互換を維持しました。未観測の軸値や細かい挙動は今後も継続検証予定であり、現段階ではデータ欠落を防ぐ保護表示を優先しています。</li><li><strong>称号と心得の切り離し対応</strong>：<code>kokoroe_levels</code> に対応（旧版 v0.13 の <code>title_levels</code> も自動互換）。新心得 <code>date_hint</code>（察し上手／以心伝心）および <code>hypno_odd</code>（暗示上手／催眠術師）を含む確認済み 13 系統を自由配分できるよう刷新しました。</li><li><strong>下宿人の好み・行動 6 軸と素質整理（初版）</strong>：廃止された <code>favorite</code>・<code>futanari</code> および旧 5 素質を除外し、性格の好み・状況の好み・口説き方・付き合い方・あなたへの態度・プレイ傾向の 6 軸へ再構成（未登録の軸値は破線ピルで自動保護）。Blueprint のバージョン間変換にも対応しました。</li><li><strong>一覧・関係図・口入れ屋の先行追従</strong>：動的状態一覧を「好み / 狙い」表示および <code>leaving / won / tossed</code> 通知へ更新し、関係図では v0.14 で無効な本命レイヤーを自動非表示化。口入れ屋タブへ体験版での途中募集停止案内を追加しました。</li><li><strong>機嫌しきい値と詳細・履歴項目の対応</strong>：機嫌低下による好感度減少ラインを ver 0.14 仕様の <code>40 未満</code> へ連動警告化。詳細モーダルへ <code>leaving / leave_grace_until / won / tossed</code> と再確認拒否の解除機能を追加し、性交履歴へ無自覚回数・初キス／初えっち場所要約を追加しました。</li>",
   "help.changelog.v4_5_1.title": "v4.5.1 — 表示・読みやすさ設定 (Aa) とレイアウト弾力化",
   "help.changelog.v4_5_1_html": "<li><strong>表示・読みやすさ設定 (Aa)</strong>：ツールバーに文字サイズ 4 段階（小／中 110% 既定／大／特大）・レイアウト密度 3 段階・補助文字の明度補正ポップオーバーを追加しました（自動保存・画面端自動調整対応）。</li><li><strong>多言語の崩れ防止とマップ視認性調整</strong>：上部バーの文字サイズ上限分離、トップ画面の 3 列固定グリッド化、比較表入力欄の縮小不具合修正、およびマップの文字比率と単一エリアモーダル幅を最適化しました。</li>",
+  "const.pill.m_taste_scene.single": "恋人のいない子", // [TEMP]
+  "const.pill.m_taste_scene.single.desc": "恋人のいない女の子を好み、相手が恋人持ちと知ると手を引く",
+  "tab2.man.power_tip_v14": "下宿人の強さ区分（ver 0.14 実測では初期能力が 50 固定のため、変更しても 4 能力を自動上書きしません）", // [TEMP]
+  "tab2.add_man.badge_count": "👥 現下宿人 {cur} / {max}",
+  "tab2.add_man.badge_house": "🏠 屋敷空き {n}",
+  "tab2.add_man.badge_nagaya": "🏘️ 長屋空き {n}",
+  "tab2.add_man.house_tip": "屋敷は room_1 から入居するヒロインを避けるため room_5 → room_1 の逆順で割り当てます",
+  "tab2.add_man.nagaya_tip": "長屋 1～5 号室（nagaya_room_1 → 5）。プレイヤーはヒロインを直接長屋へ入居させられないため下宿人用に活用できます",
+  "tab2.add_man.zone_tip": "追加する下宿人の割り当て先エリアを選択",
+  "tab2.add_man.zone_auto": "🏠 屋敷優先（満室時は長屋）",
+  "tab2.add_man.zone_house": "🏠 屋敷 room5→1（空 {n}）",
+  "tab2.add_man.zone_nagaya": "🏘️ 長屋 1→5 号室（空 {n}）",
+  "tab2.add_man.mode_tip": "新規下宿人の初期プリセット（標準初期値またはタイプ別ランダム生成）",
+  "tab2.add_man.mode_default": "📌 標準初期パネル",
+  "tab2.add_man.btn_add": "➕ 下宿人を追加 [実験]",
+  "tab2.add_man.btn_tip": "空き部屋へ下宿人を 1 人追加し、men_seq・全ヒロイン初期関係・敵対テーブルを自動同期します",
+  "tab2.add_man.err_max_men": "現下宿人が上限（{max} 人）に達しています。",
+  "tab2.add_man.err_no_room": "屋敷・長屋ともに空き部屋がありません。先にマップで部屋を空けてください。",
+  "tab2.add_man.err_no_house": "屋敷の 1～5 号室が満室です。「長屋」を選ぶか屋敷の部屋を空けてください。",
+  "tab2.add_man.err_no_nagaya": "長屋の 1～5 号室が満室です。「屋敷」を選ぶか長屋の部屋を空けてください。",
+  "tab2.add_man.housing_note": "💡 [実験] 屋敷は room_5 → room_1 の逆順で配室（room_1 から入るヒロインと競合回避）。長屋 1～5 号室への配室も可能です（長屋住みの下宿人がヒロインを招いた場合のみ入居可）。追加時に men_seq と全関係データを自動同期します。",
+  "tab2.add_man.added_msg": "✓ 下宿人「{name}」({key}) を {room} へ追加し、men_seq = {seq} と全ヒロイン初期関係を同期しました。",
+  "tab2.add_man.modal_title": "➕ 下宿人の追加・今回追加分の管理 [実験]",
+  "tab2.add_man.btn_open_modal_tip": "下宿人追加ウィンドウを開く（空き室指定・名前指定・今回追加分の削除が可能）",
+  "tab2.add_man.lbl_name": "名前（任意）",
+  "tab2.add_man.name_tip": "空欄の場合は現在言語の名前プールから重複なしで自動命名します",
+  "tab2.add_man.name_ph": "空欄でランダム命名",
+  "tab2.add_man.lbl_room": "入居部屋 / エリア",
+  "tab2.add_man.grp_auto": "空き部屋へ自動配室",
+  "tab2.add_man.grp_house_rooms": "屋敷の空き室を指定（room_5 → room_1）",
+  "tab2.add_man.grp_nagaya_rooms": "長屋の空き室を指定（1 → 5 号室）",
+  "tab2.add_man.lbl_mode": "初期パネル / タイプ",
+  "tab2.add_man.btn_confirm_add": "➕ 下宿人を追加する",
+  "tab2.add_man.session_title": "🆕 今回エディタで追加した下宿人（{n}）",
+  "tab2.add_man.session_hint": "今回の編集セッションで追加した下宿人のみ安全に削除できます（全関係・敵対・men_seq を同期戻し）。元セーブ既存の下宿人は破損防止のため削除不可です。",
+  "tab2.add_man.session_empty": "今回追加した下宿人はまだいません。",
+  "tab2.add_man.btn_del_short": "🗑️ 削除",
+  "tab2.add_man.btn_del_tip": "今回追加した下宿人を安全に削除（既存下宿人は削除不可）",
+  "tab2.add_man.confirm_del": "今回追加した下宿人「{name}」({key}｜{room}) を削除しますか？\n関連する全ヒロインとの関係・敵対データと men_seq も同時に元へ戻します。",
+  "tab2.add_man.removed_msg": "🗑️ 今回追加した下宿人「{name}」({key}) を削除し、men_seq を {seq} へ同期しました。",
+  "modal.adv.hero_ask_off": "再確認オフ (ask_off)",
+  "modal.adv.hero_ask_off_tip": "ver 0.14 で「淫乱／服従」への変化を断り、以後確認しなくなった項目一覧（削除すると再度確認が出ます）",
 
   // 通用
   "common.unknown": "不明",
@@ -272,7 +298,7 @@ const LANG_JA = {
   "modal.intel.th_about": "対象",
   "modal.intel.th_kind": "イベント種別",
   "modal.intel.th_source": "情報源",
-  "modal.intel.th_room": "場所",
+  "modal.intel.th_room": "場所", // [ORIG]
   "modal.intel.th_act": "操作",
 
   // modal_evidence.js（懷孕認知與證據鏈校準）
@@ -403,18 +429,18 @@ const LANG_JA = {
   "tab1.rel_matrix.owed_tag": "借金{val}",
   "tab1.rel.public_suffix": " (公認)",
   "tab1.rel.secret_suffix": " (秘密)",
-  "tab1.rel.hate_deep": "嫌悪",
-  "tab1.rel.hate_mild": "反感",
+  "tab1.rel.hate_deep": "嫌悪", // [ORIG]
+  "tab1.rel.hate_mild": "反感", // [ORIG]
   "tab1.rel.dir_m2f": "男→女:",
   "tab1.rel.dir_f2m": "女→男:",
   "tab1.rel.tag_avoid": "😨 怯え({days}日)",
-  "tab1.rel.tag_public": "公認",
+  "tab1.rel.tag_public": "公認", // [ORIG]
   "tab1.rel.tag_was_lover": "元恋人",
   "tab1.rel.tag_disdain": "軽蔑",
   "tab1.rel.tag_foul": "約束違反",
   "tab1.rel.tag_cheat_open": "浮気露見",
   "tab1.rel.tag_confessed": "告白済",
-  "tab1.rel.tag_dumped": "振られた",
+  "tab1.rel.tag_dumped": "振られた", // [ORIG]
   "tab1.samesex.hero_title": "👭 ヒロイン同士の親密度マトリクス（変更は双方向に自動同期）",
   "tab1.samesex.men_title": "⚔️ 同居人 ↔ 主人公の好感度・自身の機嫌・同居人間の敵対値",
   "tab1.samesex.th_man": "同居人 ＼ 関係項目",
@@ -468,7 +494,7 @@ const LANG_JA = {
   "tab1.hero.parts_breast": "胸の開発度 Lv",
   "tab1.hero.parts_pussy": "秘所の開発度 Lv",
   "tab1.hero.lbl_finance": "収支・借金",
-  "tab1.hero.lbl_fertility": "妊娠のしやすさ",
+  "tab1.hero.lbl_fertility": "妊娠のしやすさ", // [ORIG]
   "tab1.hero.lbl_danger_cal": "危険日調整 (基準設定済)",
   "tab1.hero.lbl_cycle_phase": "周期位相",
   "tab1.hero.lbl_preg": "妊娠状態",
@@ -492,7 +518,7 @@ const LANG_JA = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — 動的ステータス・目標",
   "tab1.man.design_modal_title": "🎛️ 【{name}】特性・能力・素質設定",
-  "tab1.man.lbl_fav": "本命",
+  "tab1.man.lbl_fav": "本命", // [ORIG]
   "tab1.man.lbl_target": "現在の目標",
   "tab1.man.tip_owed": "部屋を借りていて家賃が不足した際に累積する帳簿上の借金",
   "tab1.man.finance_tip": "クリックで所持金・借金設定を展開／折りたたむ",
@@ -608,7 +634,7 @@ const LANG_JA = {
   "tab2.man.favorite_tip": "優先的に狙うヒロイン",
   "tab2.man.initiative": "積極性",
   "tab2.man.initiative_short": "積極",
-  "tab2.man.money_short": "お金",
+  "tab2.man.money_short": "お金", // [ORIG]
   "tab2.man.eagerness": "積極性", // [ORIG]
   "tab2.man.eagerness_tip": "自分から話しかけたり誘ったりする積極度",
   "tab2.man.pushiness": "強引さ",
@@ -794,7 +820,7 @@ const LANG_JA = {
   "tab3.sex.flag_condom": "実際はゴム有",
   "tab3.sex.flag_bel_condom": "ゴム有と認識",
   "tab3.sex.flag_drunk": "泥酔",
-  "tab3.sex.flag_forced": "強要",
+  "tab3.sex.flag_forced": "強要", // [ORIG]
   "tab3.sex.flag_coerced": "脅迫",
   "tab3.sex.flag_sleeping": "睡眠姦",
   "tab3.sex.flag_hypno": "催眠",
@@ -946,7 +972,7 @@ const LANG_JA = {
   "tab5.photo.th_about": "被写体",
   "tab5.photo.th_kind": "種別",
   "tab5.photo.th_look": "服装 / 表情",
-  "tab5.photo.th_room": "場所",
+  "tab5.photo.th_room": "場所", // [ORIG]
   "tab5.photo.th_preg": "妊娠腹",
   "tab5.photo.th_spent": "使用済",
   "tab5.photo.th_act": "操作",
@@ -1048,11 +1074,11 @@ const LANG_JA = {
   "const.pill.size.large.desc": "大きめサイズ：快感と負担がともに高い",
   "const.pill.size.huge": "特大", // [ORIG]
   "const.pill.size.huge.desc": "特大サイズ：初体験は痛みやすいが、開発後の快感が非常に高い",
-  "const.pill.cum_speed.early": "早漏",
+  "const.pill.cum_speed.early": "早漏", // [ORIG]
   "const.pill.cum_speed.early.desc": "行為がすぐ終わる",
-  "const.pill.cum_speed.normal": "普通",
+  "const.pill.cum_speed.normal": "普通", // [ORIG]
   "const.pill.cum_speed.normal.desc": "標準的な持続力",
-  "const.pill.cum_speed.late": "遅漏",
+  "const.pill.cum_speed.late": "遅漏", // [ORIG]
   "const.pill.cum_speed.late.desc": "長く続き、相手が何度も絶頂しやすい",
   "const.pill.favorite.reimu": "霊夢", // [ORIG]
   "const.pill.favorite.reimu.desc": "博麗霊夢を優先的に狙う",
@@ -1070,7 +1096,7 @@ const LANG_JA = {
   "const.pill.fertility.off.desc": "妊娠しない",
   "const.pill.fertility.low": "しにくい", // [ORIG]
   "const.pill.fertility.low.desc": "妊娠確率が低め",
-  "const.pill.fertility.normal": "普通",
+  "const.pill.fertility.normal": "普通", // [ORIG]
   "const.pill.fertility.normal.desc": "標準的な妊娠確率",
   "const.pill.fertility.high": "しやすい", // [ORIG]
   "const.pill.fertility.high.desc": "妊娠確率が高め",
@@ -1286,12 +1312,12 @@ const LANG_JA = {
   "const.talent.acq.sensitive_breast.desc": "胸への愛撫での快感が大きく上昇",
   "const.talent.acq.sensitive_pussy": "秘部が敏感", // [ORIG]
   "const.talent.acq.sensitive_pussy.desc": "指・クンニ・挿入での快感が大きく上昇",
-  "const.talent.acq.lewd": "淫乱", // [TEMP]
-  "const.talent.acq.lewd.desc": "度重なる絶頂で覚醒し、性欲増大・貞操観念が緩む",
-  "const.talent.acq.creampie_lover": "中出し好き", // [TEMP]
-  "const.talent.acq.creampie_lover.desc": "中出しに慣れ、専用セリフが変化する",
-  "const.talent.acq.cheater": "浮気癖", // [TEMP]
-  "const.talent.acq.cheater.desc": "恋人がいても他人の誘いに応じやすくなる",
+  "const.talent.acq.lewd": "淫乱", // [ORIG]
+  "const.talent.acq.lewd.desc": "性欲が一段強く、貞操観念が一段緩い。\n恋人でない相手にも自分から誘いやすく、無理やり押し倒されてもそのまま受け入れる。\n下宿人と寝た次の日、自分から話しに来ることがある", // [ORIG]
+  "const.talent.acq.creampie_lover": "中出し好き", // [ORIG]
+  "const.talent.acq.creampie_lover.desc": "中に出されるのを覚えてしまった。\n台詞が変わる", // [ORIG]
+  "const.talent.acq.cheater": "浮気癖", // [ORIG]
+  "const.talent.acq.cheater.desc": "恋人がいるのに何度も別の相手と寝た。\n恋人がいても誘いに乗りやすい", // [ORIG]
   "const.talent.acq.motherly": "母性", // [TEMP]
   "const.talent.acq.motherly.desc": "出産後に覚醒し、専用セリフが変化する",
   "const.talent.acq.tells_all": "話し好き", // [TEMP]
@@ -1526,9 +1552,9 @@ const LANG_JA = {
   "ov.status.th_char": "キャラ",
   "ov.status.th_cycle": "周期 / 妊娠",
   "ov.status.th_room": "現在地",
-  "ov.status.th_lone": "寂しさ",
-  "ov.status.th_lust": "性欲",
-  "ov.status.th_mood": "機嫌",
+  "ov.status.th_lone": "寂しさ", // [ORIG]
+  "ov.status.th_lust": "性欲", // [ORIG]
+  "ov.status.th_mood": "機嫌", // [ORIG]
   "ov.status.th_drunk": "酔い",
   "ov.status.th_finance": "所持金 / 借金",
   "ov.status.th_flags": "状態タグ",
@@ -1557,13 +1583,13 @@ const LANG_JA = {
   "ov.samesex.modal_title": "✏️ 同性親密度・同居人敵対の一括編集",
   "ov.samesex.modal_hint": "💡 変更はリアルタイムでセーブと一覧に反映されます（ヒロイン親密度は双方向に自動同期）。",
   "ov.samesex.btn_hero_default": "↺ 初期設定値",
-  "ov.samesex.btn_revert_save": "↺ セーブ初期値",
+  "ov.samesex.btn_revert_save": "↺ セーブ初期値", // [UI]
   "ov.samesex.btn_hos_zero": "🧹 敵対を0に",
   "ov.samesex.btn_pc_max": "💚 主人公好感100",
   "ov.samesex.men_empty": "現在同居中の男性キャラはいません。",
   "ov.int.hostile": "険悪",
   "ov.int.distant": "よそよそしい",
-  "ov.int.friends": "友人",
+  "ov.int.friends": "友人", // [ORIG]
   "ov.int.friendly": "仲良し",
   "ov.int.best": "親友",
 
@@ -1593,7 +1619,7 @@ const LANG_JA = {
   "macro.lbl.heroine": "対象ヒロイン",
   "macro.lbl.target_actor": "対象キャラ",
   "macro.lbl.aff": "好感度",
-  "macro.lbl.mood": "機嫌",
+  "macro.lbl.mood": "機嫌", // [ORIG]
   "macro.lover.is_public": "公認の恋人にする",
   "macro.lover.is_public_tip": "ONで全員の把握情報に公認恋人ログを同期します",
   "macro.lover.clear_neg": "ネガティブ状態・記憶を消去",
@@ -1749,11 +1775,11 @@ const LANG_JA = {
   "ov.chart.m_creampie": "中出し",
   "ov.chart.m_orgasms": "絶頂",
   "ov.chart.m_faints": "気絶",
-  "ov.chart.m_dates": "デート",
+  "ov.chart.m_dates": "デート", // [ORIG]
   "ov.chart.tip_share": "{val} / 合計 {total}（{pct}%）",
-  "ov.chart.part_m": "口",
-  "ov.chart.part_b": "胸",
-  "ov.chart.part_p": "秘所",
+  "ov.chart.part_m": "口", // [ORIG]
+  "ov.chart.part_b": "胸", // [ORIG]
+  "ov.chart.part_p": "秘所", // [ORIG]
   "ov.chart.include_gone": "退去済含む",
   "ov.chart.swim_title": "📅 日別マイルストーン年表（単体セーブのイベント推移）",
   "ov.chart.swim_f_first": "💋 初キス/初体験",
@@ -1780,7 +1806,7 @@ const LANG_JA = {
   "ov.chart.nat_normal": "通常合意",
   "ov.chart.nat_cheat": "浮気",
   "ov.chart.nat_unaware": "無自覚 (睡眠/泥酔)",
-  "ov.chart.nat_forced": "強要",
+  "ov.chart.nat_forced": "強要", // [ORIG]
   "ov.chart.nat_paid": "金銭取引",
   "ov.chart.gap_th_sex": "性交 (実際 / 自覚)",
   "ov.chart.gap_th_creampie": "中出し (実際 / 自覚)",
@@ -1930,107 +1956,6 @@ const LANG_JA = {
   "modal.adv.side_hate_tier": "嫌悪段階",
   "modal.adv.side_hate_tier_tip": "hate_tier：重度の嫌悪段階（severe など）",
 
-  // 批次 3：🏅 稱號與心得（技能樹）編輯器
-  "btn.titles": "🏅 称号・心得 ({spent}/{total})",
-  "btn.titles_tip": "使用 {spent} / 合計 {total} 点（残り {rem} 点）",
-  "macro.eff.unlock_estate_titles": "信用 A 屋敷改装に対応する称号 {n} 件を自動解放（+1 点/件）",
-  "modal.titles.title": "🏅 主人公の称号・心得（スキルツリー）管理",
-  "modal.titles.equipped_lbl": "装備中の称号：",
-  "modal.titles.pts_total": "合計 {total} 点（初期 1 + 称号 {open}）",
-  "modal.titles.pts_spent": "使用 {spent} 点",
-  "modal.titles.pts_rem": "残り {rem} 点",
-  "modal.titles.pts_over": "超過 {rem} 点",
-  "modal.titles.over_warn": "⚠️ 使用ポイントが上限を超えています（そのまま適用可能ですが、ゲーム内で「振り直し」を押すと正規ポイントへ再計算されます）。",
-  "modal.titles.btn_unlock_all": "🔓 全称号を解放",
-  "modal.titles.btn_max_all": "⚡ 全心得を最大に",
-  "modal.titles.max_all_tip": "全スキル称号を解放し、検証済み11ラインをすべて最大Lvにします（ポイント上限を超過します）",
-  "modal.titles.btn_reset_lv": "🧹 心得配点をリセット",
-  "modal.titles.btn_revert": "↺ セーブ初期値",
-  "modal.titles.tag_default": "初期解放",
-  "modal.titles.lv_zero": "0",
-  "modal.titles.cond_prefix": "条件：",
-  "modal.titles.cat.life": "💼 暮らし", // [TEMP]
-  "modal.titles.cat.social": "💬 人づきあい", // [TEMP]
-  "modal.titles.cat.stealth": "👁️ こっそり", // [TEMP]
-  "modal.titles.cat.hypno": "🌀 催眠（参考）", // [TEMP]
-  "modal.titles.cat.estate": "🏠 屋敷改装称号（ポイント加算のみ）", // [TEMP]
-  "modal.titles.cat.unknown": "🔍 セーブから検出されたその他の称号・心得 ({n})", // [TEMP]
-  "modal.titles.estate_bonus_tag": "+1 点",
-  "modal.titles.estate_owned": "改装済み",
-  "modal.titles.estate_not_owned": "未改装",
-  "modal.titles.hypno_cond": "催眠装置が段階6に到達",
-  "modal.titles.hypno_pending_note": "※ 体験版では内部ID未確認（装置上限は段階2）。将来版で解放された場合は下の検出エリアへ自動表示されます。",
-  "modal.titles.unknown_hint": "セーブ内で検出された未登録の称号・心得IDです。解放状態やレベルを直接編集できます。",
-  "modal.titles.unknown_lv": "Lv：",
-  "modal.titles.unknown_del": "削除",
-  "modal.titles.jp_orig_note": "（日本語UIでは非表示）",
-
-  // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
-  "modal.titles.item.hard_worker.trans": "働き者", // [ORIG]
-  "modal.titles.item.hard_worker.eff": "働いた時の稼ぎ", // [TEMP]
-  "modal.titles.item.hard_worker.cond": "仕事 10 回", // [TEMP]
-  "modal.titles.item.village_face.trans": "人里の顔役", // [ORIG]
-  "modal.titles.item.village_face.eff": "信用の上がり方", // [TEMP]
-  "modal.titles.item.village_face.cond": "信用が A に到達", // [TEMP]
-  "modal.titles.item.workshop_regular.trans": "商店のお得意様", // [ORIG]
-  "modal.titles.item.workshop_regular.eff": "にとりの商店の値段", // [TEMP]
-  "modal.titles.item.workshop_regular.cond": "にとりの商店で10回購入（改装含む）", // [TEMP]
-  "modal.titles.item.landlord.trans": "大家", // [ORIG]
-  "modal.titles.item.landlord.eff": "好感度の上がり方", // [TEMP]
-  "modal.titles.item.landlord.cond": "最初から解放", // [TEMP]
-  "modal.titles.item.good_landlord.trans": "頼れる大家", // [ORIG]
-  "modal.titles.item.good_landlord.eff": "屋敷に誘った時の受けてもらいやすさ", // [TEMP]
-  "modal.titles.item.good_landlord.cond": "屋敷の空き部屋5室が満室", // [TEMP]
-  "modal.titles.item.traveler.trans": "幻想郷の旅人", // [ORIG]
-  "modal.titles.item.traveler.eff": "屋敷の外での会話の好感度", // [TEMP]
-  "modal.titles.item.traveler.cond": "全7エリアを訪問", // [TEMP]
-  "modal.titles.item.sweets_regular.trans": "甘味処の常連", // [ORIG]
-  "modal.titles.item.sweets_regular.eff": "デートの好感度の上がり", // [TEMP]
-  "modal.titles.item.sweets_regular.cond": "デートで5か所に行く（相手不問）", // [TEMP]
-  "modal.titles.item.doting.trans": "子煩悩", // [ORIG]
-  "modal.titles.item.doting.eff": "子供のいる子への会話の好感度", // [TEMP]
-  "modal.titles.item.doting.cond": "主人公の子が誕生", // [TEMP]
-  "modal.titles.item.sneak.trans": "忍び足の名人", // [ORIG]
-  "modal.titles.item.sneak.eff": "覗く・盗むで見つかる率", // [TEMP]
-  "modal.titles.item.sneak.cond": "初めて盗む・隠密 A", // [TEMP]
-  "modal.titles.item.photographer.trans": "写真家", // [ORIG]
-  "modal.titles.item.photographer.eff": "写真を撮る時に気づかれる率", // [TEMP]
-  "modal.titles.item.photographer.cond": "アルバムに写真10枚", // [TEMP]
-  "modal.titles.item.ladies_man.trans": "色男", // [ORIG]
-  "modal.titles.item.ladies_man.eff": "浮気の噂を聞いたほかの恋人に疑われる率", // [TEMP]
-  "modal.titles.item.ladies_man.cond": "同時に3人と恋人になる", // [TEMP]
-  "modal.titles.item.nouveau_landlord.trans": "成金大家", // [ORIG]
-  "modal.titles.item.famous_house.trans": "名の通った屋敷の主", // [ORIG]
-  "modal.titles.item.elegant_landlord.trans": "風流な大家", // [ORIG]
-
-  // 各階心得暫譯（懸停顯示）
-  "modal.titles.lv.hard_worker.1": "勤勉", // [ORIG]
-  "modal.titles.lv.hard_worker.2": "働き者", // [ORIG]
-  "modal.titles.lv.hard_worker.3": "超労働者", // [ORIG]
-  "modal.titles.lv.village_face.1": "顔なじみ", // [ORIG]
-  "modal.titles.lv.village_face.2": "顔役", // [ORIG]
-  "modal.titles.lv.workshop_regular.1": "常連客", // [ORIG]
-  "modal.titles.lv.workshop_regular.2": "値切り上手", // [ORIG]
-  "modal.titles.lv.landlord.1": "人当たり", // [ORIG]
-  "modal.titles.lv.landlord.2": "人好き", // [ORIG]
-  "modal.titles.lv.landlord.3": "人たらし", // [ORIG]
-  "modal.titles.lv.good_landlord.1": "口上手", // [ORIG]
-  "modal.titles.lv.good_landlord.2": "頼れる家主", // [ORIG]
-  "modal.titles.lv.traveler.1": "旅慣れ", // [ORIG]
-  "modal.titles.lv.traveler.2": "風来坊", // [ORIG]
-  "modal.titles.lv.sweets_regular.1": "連れ歩き", // [ORIG]
-  "modal.titles.lv.sweets_regular.2": "名所通", // [ORIG]
-  "modal.titles.lv.sweets_regular.3": "逢瀬の達人", // [ORIG]
-  "modal.titles.lv.doting.1": "子ども好き", // [ORIG]
-  "modal.titles.lv.doting.2": "子煩悩", // [ORIG]
-  "modal.titles.lv.sneak.1": "抜き足", // [ORIG]
-  "modal.titles.lv.sneak.2": "差し足", // [ORIG]
-  "modal.titles.lv.sneak.3": "忍び足", // [ORIG]
-  "modal.titles.lv.photographer.1": "盗み撮り", // [ORIG]
-  "modal.titles.lv.photographer.2": "早撮り", // [ORIG]
-  "modal.titles.lv.ladies_man.1": "言い逃れ", // [ORIG]
-  "modal.titles.lv.ladies_man.2": "色男", // [ORIG]
-
   // modal_help.js（更新日誌模組化）
   "help.changelog.current_badge": "現在バージョン",
   "help.changelog.older_toggle": "📜 過去の更新履歴を表示（全 {n} 件）",
@@ -2092,5 +2017,120 @@ const LANG_JA = {
   "ui.prefs.density.normal": "標準",
   "ui.prefs.density.cozy": "ゆったり",
   "ui.prefs.contrast_lbl": "薄い文字を明るくする（遠目向け）",
-  "ui.prefs.hint": "列数を崩さず文字サイズと余白だけを独立調整します。少し離れて見る時は「大・特大 ＋ 狭い」がおすすめです。"
+  "ui.prefs.hint": "列数を崩さず文字サイズと余白だけを独立調整します。少し離れて見る時は「大・特大 ＋ 狭い」がおすすめです。",
+
+  // 稱號與心得介面 (modal.titles.ui)
+  "btn.titles": "🏅 称号・心得 ({spent}/{total})", // [UI]
+  "btn.titles_tip": "使用 {spent} / 合計 {total} 点（残り {rem} 点）", // [UI]
+  "modal.titles.title": "🏅 主人公の称号・心得（スキルツリー）管理", // [UI]
+  "modal.titles.equipped_lbl": "装備中の称号：", // [UI]
+  "modal.titles.pts_total": "合計 {total} 点（初期 1 + 称号 {open}）", // [UI]
+  "modal.titles.pts_spent": "使用 {spent} 点", // [UI]
+  "modal.titles.pts_rem": "残り {rem} 点", // [UI]
+  "modal.titles.pts_over": "超過 {rem} 点", // [UI]
+  "modal.titles.over_warn": "⚠️ 使用ポイントが上限を超えています（そのまま適用可能ですが、ゲーム内で「振り直し」を押すと正規ポイントへ再計算されます）。", // [UI]
+  "modal.titles.btn_unlock_all": "🔓 全称号を解放", // [UI]
+  "modal.titles.btn_max_all": "⚡ 全心得を最大に", // [UI]
+  "modal.titles.max_all_tip": "検証済み 13 系統の心得をすべて最大 Lv にします（v0.13 旧セーブでは対応称号も解放／ポイント上限を超過します）",
+  "modal.titles.btn_reset_lv": "🧹 心得配点をリセット", // [UI]
+  "modal.titles.btn_revert": "↺ セーブ初期値", // [UI]
+  "modal.titles.tag_default": "初期解放", // [UI]
+  "modal.titles.lv_zero": "0", // [UI]
+  "modal.titles.cond_prefix": "条件：", // [UI]
+  "modal.titles.mode_v14": "v0.14 心得独立モード", // [UI]
+  "modal.titles.mode_legacy": "v0.13 旧版互換モード", // [UI]
+  "modal.titles.v14_decoupled_note": "💡 ver 0.14 より称号と心得は切り離されました。称号を 1 つ開くごとに心得ポイントが +1 増え、全 13 系統の心得を最初から自由に取得できます。", // [UI]
+  "modal.titles.jp_orig_note": "（日本語UIでは非表示）", // [UI]
+  "modal.titles.legacy_only_v14_tag": "v0.14+ 専用", // [UI]
+  "modal.titles.legacy_bind_tip": "旧版 v0.13 連動称号：{title}", // [UI]
+  "modal.titles.cat.titles_pool": "🏅 称号解放・ポイント源（全 14 種）", // [UI]
+  "modal.titles.sub_general_titles": "一般称号（解放ごとに +1 pt・既定「大家」は初期 1 pt／ホバーで条件表示）", // [UI]
+  "modal.titles.sub_estate_titles": "屋敷改装称号（解放ごとに +1 pt・信用 A 改装と連動）", // [UI]
+  "modal.titles.estate_bonus_tag": "+1 点", // [UI]
+  "modal.titles.estate_owned": "改装済み", // [UI]
+  "modal.titles.estate_not_owned": "未改装", // [UI]
+  "modal.titles.cat.unknown": "🔍 セーブから検出されたその他の称号・心得 ({n})", // [UI]
+  "modal.titles.unknown_hint": "セーブ内で検出された未登録の称号・心得IDです。解放状態やレベルを直接編集できます。", // [UI]
+  "modal.titles.unknown_kind_title": "称号", // [ORIG]
+  "modal.titles.unknown_kind_skill": "心得", // [ORIG]
+  "modal.titles.unknown_lv": "Lv：", // [UI]
+  "modal.titles.unknown_del": "削除", // [UI]
+  "macro.eff.unlock_estate_titles": "信用 A 屋敷改装に対応する称号 {n} 件を自動解放（+1 点/件）", // [UI]
+
+  // 稱號 (modal.titles)
+  "modal.titles.name.landlord": "大家", // [ORIG]
+  "modal.titles.cond.landlord": "初めから", // [ORIG]
+  "modal.titles.name.hard_worker": "働き者", // [ORIG]
+  "modal.titles.cond.hard_worker": "10 回働く", // [ORIG]
+  "modal.titles.name.village_face": "人里の顔役", // [ORIG]
+  "modal.titles.cond.village_face": "信用がAに届く", // [ORIG]
+  "modal.titles.name.workshop_regular": "商店のお得意様", // [ORIG]
+  "modal.titles.cond.workshop_regular": "にとりの商店で10回買う(手直しの注文も)", // [ORIG]
+  "modal.titles.name.good_landlord": "頼れる大家", // [ORIG]
+  "modal.titles.cond.good_landlord": "屋敷の個室が全部埋まる", // [ORIG]
+  "modal.titles.name.traveler": "幻想郷の旅人", // [ORIG]
+  "modal.titles.cond.traveler": "7つのエリアを全部訪ねる", // [ORIG]
+  "modal.titles.name.sweets_regular": "甘味処の常連", // [ORIG]
+  "modal.titles.cond.sweets_regular": "デートで5か所に行く(誰とでもよい)", // [ORIG]
+  "modal.titles.name.doting": "子煩悩", // [ORIG]
+  "modal.titles.cond.doting": "主人公の子が生まれる", // [ORIG]
+  "modal.titles.name.sneak": "忍び足の名人", // [ORIG]
+  "modal.titles.cond.sneak": "初めて盗む·隠密がA", // [ORIG]
+  "modal.titles.name.photographer": "写真家", // [ORIG]
+  "modal.titles.cond.photographer": "写真帳に10枚", // [ORIG]
+  "modal.titles.name.ladies_man": "色男", // [ORIG]
+  "modal.titles.cond.ladies_man": "同時に3人と恋人になる", // [ORIG]
+  "modal.titles.name.nouveau_landlord": "成金大家", // [ORIG]
+  "modal.titles.name.famous_house": "名の通った屋敷の主", // [ORIG]
+  "modal.titles.name.elegant_landlord": "風流な大家", // [ORIG]
+  "modal.titles.cond.hypno": "催眠装置が段階6に届く", // [ORIG]
+
+  // 心得 (modal.kokoroe)
+  "modal.kokoroe.cat.life": "💼 暮らし", // [ORIG]
+  "modal.kokoroe.cat.social": "💬 人づきあい", // [ORIG]
+  "modal.kokoroe.cat.stealth": "👁️ こっそり", // [ORIG]
+  "modal.kokoroe.cat.hypno": "🌀 催眠", // [ORIG]
+  "modal.kokoroe.wage.eff": "働いた時の稼ぎ", // [ORIG]
+  "modal.kokoroe.wage.lv.1": "勤勉", // [ORIG]
+  "modal.kokoroe.wage.lv.2": "働き者", // [ORIG]
+  "modal.kokoroe.wage.lv.3": "超労働者", // [ORIG]
+  "modal.kokoroe.trust.eff": "信用の上がり方", // [ORIG]
+  "modal.kokoroe.trust.lv.1": "顔なじみ", // [ORIG]
+  "modal.kokoroe.trust.lv.2": "顔役", // [ORIG]
+  "modal.kokoroe.nitori_price.eff": "にとりの商店の値段", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.1": "常連客", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.2": "値切り上手", // [ORIG]
+  "modal.kokoroe.affection.eff": "好感度の上がり方", // [ORIG]
+  "modal.kokoroe.affection.lv.1": "人当たり", // [ORIG]
+  "modal.kokoroe.affection.lv.2": "人好き", // [ORIG]
+  "modal.kokoroe.affection.lv.3": "人たらし", // [ORIG]
+  "modal.kokoroe.invite.eff": "屋敷に誘った時の受けてもらいやすさ", // [ORIG]
+  "modal.kokoroe.invite.lv.1": "口上手", // [ORIG]
+  "modal.kokoroe.invite.lv.2": "頼れる家主", // [ORIG]
+  "modal.kokoroe.away_talk.eff": "屋敷の外での会話の好感度", // [ORIG]
+  "modal.kokoroe.away_talk.lv.1": "旅慣れ", // [ORIG]
+  "modal.kokoroe.away_talk.lv.2": "風来坊", // [ORIG]
+  "modal.kokoroe.date_affection.eff": "デートの好感度の上がり", // [ORIG]
+  "modal.kokoroe.date_affection.lv.1": "連れ歩き", // [ORIG]
+  "modal.kokoroe.date_affection.lv.2": "名所通", // [ORIG]
+  "modal.kokoroe.date_affection.lv.3": "逢瀬の達人", // [ORIG]
+  "modal.kokoroe.date_hint.eff": "デート選択肢の相性表示（Lv1 好みに ○ ／ Lv2 不一致に ×）", // [UI]
+  "modal.kokoroe.date_hint.lv.1": "察し上手", // [ORIG]
+  "modal.kokoroe.date_hint.lv.2": "以心伝心", // [ORIG]
+  "modal.kokoroe.mother_talk.eff": "子供のいる子への会話の好感度", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.1": "子ども好き", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.2": "子煩悩", // [ORIG]
+  "modal.kokoroe.stealth.eff": "覗く·盗むで見つかる率", // [ORIG]
+  "modal.kokoroe.stealth.lv.1": "抜き足", // [ORIG]
+  "modal.kokoroe.stealth.lv.2": "差し足", // [ORIG]
+  "modal.kokoroe.stealth.lv.3": "忍び足", // [ORIG]
+  "modal.kokoroe.photo.eff": "写真を撮る時に気づかれる率", // [ORIG]
+  "modal.kokoroe.photo.lv.1": "盗み撮り", // [ORIG]
+  "modal.kokoroe.photo.lv.2": "早撮り", // [ORIG]
+  "modal.kokoroe.excuse.eff": "浮気の噂を聞いたほかの恋人に疑われる率", // [ORIG]
+  "modal.kokoroe.excuse.lv.1": "言い逃れ", // [ORIG]
+  "modal.kokoroe.excuse.lv.2": "色男", // [ORIG]
+  "modal.kokoroe.hypno_odd.eff": "1人ずつかける時の「様子がおかしい」の率", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.1": "暗示上手", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.2": "催眠術師" // [ORIG]
 };

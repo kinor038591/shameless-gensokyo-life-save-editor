@@ -168,6 +168,9 @@ input[type="file"] { display: none; }
 .modal-window:has(.map-modal-world) {
   width: min(1480px, 96vw);
 }
+.modal-window:has(.add-man-modal-body) {
+  width: min(680px, 95vw);
+}
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -358,7 +361,7 @@ table.compare-table .pill-group { gap: 3px; }
 table.compare-table .pill { padding: 3px 6px; font-size: max(11px, 0.7rem); }
 table.compare-table tr.section-divider td { background: #11111b; color: var(--accent-blue); font-weight: bold; text-align: left; padding: 6px 10px; cursor: pointer; }
 table.compare-table .talent-toggle { font-size: max(11.5px, 0.76rem); padding: 3px 9px; }
-.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 4px; }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: 310px; margin: 4px auto 0; }
 .mini-stat-box { display: flex; justify-content: space-between; align-items: center; background: #11111b; padding: 2px 5px; border-radius: 4px; font-size: max(12px, 0.76rem); gap: 4px; }
 
 .split-layout { display: grid; grid-template-columns: var(--split-left-w, 465px) 1fr; gap: var(--gap-main); align-items: start; }
@@ -488,6 +491,124 @@ table.compare-table thead th:first-child {
 table.compare-table tr.section-divider td:first-child {
   position: static;
   box-shadow: none;
+}
+
+/* 少數房客（1～3 位）時收斂總表欄寬，避免單一欄被拉滿整螢幕 */
+table.compare-table.is-few-cols {
+  width: auto;
+  max-width: 100%;
+}
+table.compare-table.is-few-cols th:first-child,
+table.compare-table.is-few-cols td:first-child {
+  width: clamp(160px, 14em, 220px);
+  min-width: 155px;
+}
+table.compare-table.is-few-cols th:not(:first-child),
+table.compare-table.is-few-cols td:not(:first-child) {
+  width: clamp(270px, 23em, 340px);
+  min-width: 260px;
+}
+
+/* Tab 2 房客設計表：現有房客右側精簡「+」按鈕與新增房客彈窗 */
+.men-matrix-empty-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.men-matrix-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: max-content;
+}
+.men-matrix-stage.is-few-cols {
+  width: auto;
+  min-width: 0;
+}
+.men-matrix-stage > table.compare-table:not(.is-few-cols) {
+  flex: 1 1 auto;
+  width: auto;
+}
+.add-man-plus-btn {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 62px;
+  padding: 0;
+  border-radius: 8px;
+  background: #a6e3a11a;
+  color: var(--accent-green);
+  border: 1.5px dashed #a6e3a188;
+  font-size: 1.45em;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.add-man-plus-btn.is-compact {
+  width: 38px;
+  height: 38px;
+  font-size: 1.25em;
+}
+.add-man-plus-btn:hover:not(.is-disabled) {
+  background: #a6e3a133;
+  border-style: solid;
+  border-color: var(--accent-green);
+  filter: none;
+}
+.add-man-plus-btn.is-disabled {
+  background: #1e1e2e;
+  color: var(--text-dim);
+  border-color: #45475a;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.add-man-plus-btn.is-disabled:hover {
+  filter: none;
+}
+.add-man-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.add-man-note {
+  margin-top: 10px;
+  font-size: 0.78em;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+.add-man-feedback {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #a6e3a118;
+  border: 1px solid #a6e3a166;
+  color: #a6e3a1;
+  font-size: 0.82em;
+}
+.add-man-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.add-man-session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: #181825;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  font-size: 0.84em;
 }
 
 /* 總表左右捲動浮動按鈕列（出現捲軸時才顯示） */

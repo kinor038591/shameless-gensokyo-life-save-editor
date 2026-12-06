@@ -24,13 +24,13 @@ function getAvailableRecruitArchetypeKeys(v14Mode = (typeof isV14Save === 'funct
 
 // v0.14 原型專屬 6 軸權重（未列出者自動以合理預設回退）
 const RECRUIT_V14_AXES = {
-  naive:          { taste_trait: { quiet: 50, shy: 35, bold: 15 }, taste_scene: { lonely: 75, taken: 25 }, approach: { court: 85, body: 15 }, keep: { devoted: 80, harem: 20 }, stance: { normal: 100 } },
-  chara:          { taste_trait: { quiet: 20, shy: 35, bold: 45 }, taste_scene: { lonely: 50, taken: 50 }, approach: { court: 50, body: 50 }, keep: { devoted: 15, harem: 85 }, stance: { normal: 100 } },
-  pushy:          { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { lonely: 35, taken: 65 }, approach: { court: 25, body: 75 }, keep: { devoted: 25, harem: 75 }, stance: { normal: 100 } },
-  femboy:         { taste_trait: { quiet: 55, shy: 30, bold: 15 }, taste_scene: { lonely: 70, taken: 30 }, approach: { court: 45, body: 55 }, keep: { devoted: 35, harem: 65 }, stance: { normal: 100 } },
-  ntr_specialist: { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { lonely: 15, taken: 85 }, approach: { court: 40, body: 60 }, keep: { devoted: 10, harem: 90 }, stance: { normal: 100 } },
-  grower:         { taste_trait: { quiet: 35, shy: 35, bold: 30 }, taste_scene: { lonely: 60, taken: 40 }, approach: { court: 65, body: 35 }, keep: { devoted: 50, harem: 50 }, stance: { normal: 100 } },
-  sugar_daddy:    { taste_trait: { quiet: 45, shy: 35, bold: 20 }, taste_scene: { lonely: 70, taken: 30 }, approach: { court: 20, body: 80 }, keep: { devoted: 30, harem: 70 }, stance: { normal: 100 } }
+  naive:          { taste_trait: { quiet: 50, shy: 35, bold: 15 }, taste_scene: { single: 55, lonely: 35, taken: 10 }, approach: { court: 85, body: 15 }, keep: { devoted: 80, harem: 20 }, stance: { normal: 100 } },
+  chara:          { taste_trait: { quiet: 20, shy: 35, bold: 45 }, taste_scene: { single: 20, lonely: 40, taken: 40 }, approach: { court: 50, body: 50 }, keep: { devoted: 15, harem: 85 }, stance: { normal: 100 } },
+  pushy:          { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { single: 10, lonely: 30, taken: 60 }, approach: { court: 25, body: 75 }, keep: { devoted: 25, harem: 75 }, stance: { normal: 100 } },
+  femboy:         { taste_trait: { quiet: 55, shy: 30, bold: 15 }, taste_scene: { single: 35, lonely: 45, taken: 20 }, approach: { court: 45, body: 55 }, keep: { devoted: 35, harem: 65 }, stance: { normal: 100 } },
+  ntr_specialist: { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { single: 0,  lonely: 15, taken: 85 }, approach: { court: 40, body: 60 }, keep: { devoted: 10, harem: 90 }, stance: { normal: 100 } },
+  grower:         { taste_trait: { quiet: 35, shy: 35, bold: 30 }, taste_scene: { single: 35, lonely: 40, taken: 25 }, approach: { court: 65, body: 35 }, keep: { devoted: 50, harem: 50 }, stance: { normal: 100 } },
+  sugar_daddy:    { taste_trait: { quiet: 45, shy: 35, bold: 20 }, taste_scene: { single: 25, lonely: 50, taken: 25 }, approach: { court: 20, body: 80 }, keep: { devoted: 30, harem: 70 }, stance: { normal: 100 } }
 };
 
 // 預設抽取素質數量權重（1～4 個，偏向 2～3 個）
@@ -277,7 +277,7 @@ function generateRecruitProfile(mode = 'random_archetype', options = {}) {
   if (isV14) {
     const v14AxesSpec = RECRUIT_V14_AXES[rolledKey] || {
       taste_trait: uniform(["quiet", "shy", "bold"]),
-      taste_scene: uniform(["lonely", "taken"]),
+      taste_scene: uniform(["single", "lonely", "taken"]),
       approach: uniform(["court", "body"]),
       keep: uniform(["devoted", "harem"]),
       stance: { normal: 100 }

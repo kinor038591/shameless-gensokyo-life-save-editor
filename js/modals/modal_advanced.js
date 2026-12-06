@@ -340,9 +340,6 @@ function renderHeroineAdvancedModal(body, hKey) {
   };
   believesWrap.appendChild(syncBelBtn);
 
-  // 素質詢問冷卻與 ver 0.14 拒絕轉化（淫亂／服從）紀錄清除（相容 talent_ask 與未來可能之拒絕鍵）
-  const askEl = document.createElement('div');
-  askEl.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
   const formatTalentKeyLabel = (tk) => {
     for (const p of ['const.talent.acq.', 'const.rel.', 'const.talent.hero.']) {
       const k = p + tk;
@@ -351,37 +348,18 @@ function renderHeroineAdvancedModal(body, hKey) {
     }
     return tk;
   };
-  const askEntries = Object.entries(h.talent_ask || {});
-  const extraRefusedSources = [
-    { holder: h, prop: 'talent_refused' },
-    { holder: h.self, prop: 'talent_refused' },
-    { holder: h, prop: 'ask_refused' },
-    { holder: h.self, prop: 'ask_refused' },
-    { holder: h, prop: 'refused_talents' }
-  ];
-  const extraRefusedItems = [];
-  extraRefusedSources.forEach(({ holder, prop }) => {
-    const val = holder?.[prop];
-    if (Array.isArray(val)) {
-      val.forEach((tk, idx) => {
-        if (tk) extraRefusedItems.push({ label: `${formatTalentKeyLabel(tk)} (${prop})`, onDel: () => { val.splice(idx, 1); notifyDataChanged(); } });
-      });
-    } else if (val && typeof val === 'object') {
-      Object.entries(val).forEach(([tk, tv]) => {
-        if (tv) extraRefusedItems.push({ label: `${formatTalentKeyLabel(tk)}: ${tv === true ? L('common.yes') : tv}`, onDel: () => { delete val[tk]; notifyDataChanged(); } });
-      });
-    }
-  });
 
-  if (askEntries.length === 0 && extraRefusedItems.length === 0) {
+  // 1) 後天素質詢問冷卻 (talent_ask)
+  const askEl = document.createElement('div');
+  askEl.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
+  const askEntries = Object.entries(h.talent_ask || {});
+  if (askEntries.length === 0) {
     askEl.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
   } else {
     askEntries.forEach(([tk, tv]) => {
-      const isRefusedLike = tv === false || tv === true || tv === 'refused' || tv === 'no' || Number(tv) >= 9999;
       const chip = document.createElement('span');
-      chip.className = `mini-tag ${isRefusedLike ? 'warn' : 'info'}`;
-      const valDisp = typeof tv === 'boolean' ? (tv ? L('common.yes') : L('common.no')) : String(tv);
-      chip.textContent = `${formatTalentKeyLabel(tk)}: ${valDisp} `;
+      chip.className = 'mini-tag info';
+      chip.textContent = `${formatTalentKeyLabel(tk)}: ${tv} `;
       const x = document.createElement('span');
       x.textContent = '✕';
       x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold;';
@@ -390,30 +368,41 @@ function renderHeroineAdvancedModal(body, hKey) {
       chip.appendChild(x);
       askEl.appendChild(chip);
     });
-    extraRefusedItems.forEach(item => {
+    if (askEntries.length > 1) {
+      const clrAskBtn = document.createElement('button');
+      clrAskBtn.className = 'small-btn danger-btn';
+      clrAskBtn.textContent = L('modal.adv.btn_clear_ask');
+      clrAskBtn.onclick = () => { h.talent_ask = {}; notifyDataChanged(); };
+      askEl.appendChild(clrAskBtn);
+    }
+  }
+
+  // 2) ver 0.14 拒絕轉化（淫亂／服從）不再詢問清單 (ask_off[])
+  const askOffEl = document.createElement('div');
+  askOffEl.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
+  const askOffArr = Array.isArray(h.ask_off) ? h.ask_off : [];
+  if (askOffArr.length === 0) {
+    askOffEl.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
+  } else {
+    askOffArr.forEach((tk, idx) => {
       const chip = document.createElement('span');
       chip.className = 'mini-tag warn';
-      chip.textContent = `${item.label} `;
+      chip.title = `ask_off[${idx}] = "${tk}"`;
+      chip.textContent = `${formatTalentKeyLabel(tk)} `;
       const x = document.createElement('span');
       x.textContent = '✕';
       x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold;';
-      x.onclick = item.onDel;
+      x.title = L('modal.adv.btn_del_ask_tip');
+      x.onclick = () => { h.ask_off.splice(idx, 1); notifyDataChanged(); };
       chip.appendChild(x);
-      askEl.appendChild(chip);
+      askOffEl.appendChild(chip);
     });
-    if (askEntries.length + extraRefusedItems.length > 1) {
-      const clrAllBtn = document.createElement('button');
-      clrAllBtn.className = 'small-btn danger-btn';
-      clrAllBtn.textContent = L('modal.adv.btn_clear_ask');
-      clrAllBtn.onclick = () => {
-        h.talent_ask = {};
-        extraRefusedSources.forEach(({ holder, prop }) => {
-          if (Array.isArray(holder?.[prop])) holder[prop] = [];
-          else if (holder?.[prop] && typeof holder[prop] === 'object') holder[prop] = {};
-        });
-        notifyDataChanged();
-      };
-      askEl.appendChild(clrAllBtn);
+    if (askOffArr.length > 1) {
+      const clrOffBtn = document.createElement('button');
+      clrOffBtn.className = 'small-btn danger-btn';
+      clrOffBtn.textContent = L('modal.adv.btn_clear_ask');
+      clrOffBtn.onclick = () => { h.ask_off = []; notifyDataChanged(); };
+      askOffEl.appendChild(clrOffBtn);
     }
   }
 
@@ -427,6 +416,7 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('modal.adv.tc_public_orgasms'), createInput(h.talent_counts, 'public_orgasms', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'public_orgasms']), L('modal.adv.tc_tip'), false, 'talent_counts.public_orgasms'],
     [L('modal.adv.tc_forced'), createInput(h.talent_counts, 'forced', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'forced']), L('modal.adv.tc_tip'), false, 'talent_counts.forced'],
     [L('modal.adv.hero_talent_ask'), askEl, L('modal.adv.hero_talent_ask_tip'), false, 'talent_ask'],
+    [L('modal.adv.hero_ask_off'), askOffEl, L('modal.adv.hero_ask_off_tip'), false, 'ask_off'],
     [L('tab1.hero.preg_by'), createAdvActorSelect(h.self.pregnancy, 'by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'by'] }), null, false, 'pregnancy.by'],
     [L('tab1.hero.preg_believes'), believesWrap, L('modal.adv.sync_believes_tip'), false, 'pregnancy.believes'],
     [L('tab1.hero.preg_raised_by'), createAdvActorSelect(h.self.pregnancy, 'raised_by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'raised_by'] }), null, false, 'pregnancy.raised_by'],

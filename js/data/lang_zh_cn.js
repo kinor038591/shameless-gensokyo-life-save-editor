@@ -2,29 +2,13 @@
 
 const LANG_ZH_CN = {
   // 一般詞條
-  "app.brand_sub": "非官方第三方工具 · 体验版 v0.14 快速对应 · 问题请勿反馈游戏原作者",
+  "app.brand_sub": "非官方第三方工具 · 体验版 v0.14 快速对应 · 问题请勿反馈游戏原作者", // [UI]
   "tab2.man.roughness": "玩法",
   "const.pill.roughness.gentle.desc": "前戏很长，动作缓慢",
   "const.pill.roughness.normal.desc": "适度地吊胃口，适度地激烈",
   "const.pill.roughness.rough.desc": "前戏很短，快速抽插，就算对方昏过去也会继续",
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li>本工具为第三方个人制作的非官方存档编辑器，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。本工具或修改存档所引发的问题与疑问，请勿反馈给游戏原作者。</li><li>本工具仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体进行反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li>目前为测试体验版 <strong>v0.14</strong>（存档版 49，向下兼容 v0.13）的<strong>快速对应版本</strong>，详细变更与部分未观测机制仍需日后持续确认；部分功能或译名可能与实机略有差异，修改前请务必备份原始存档。</li></ul>",
-  "modal.adv.hero_talent_ask_tip": "记录后天素质冷却门槛与 ver 0.14 拒绝「淫乱／服从」不再询问的标记；删除即可重新触发询问",
-  "modal.titles.hypno_eff": "逐个施加催眠时「举止反常」的几率降低",
-  "modal.titles.mode_v14": "v0.14 心得独立模式",
-  "modal.titles.mode_legacy": "v0.13 旧版兼容模式",
-  "modal.titles.v14_decoupled_note": "💡 ver 0.14 起“称号”与“心得”已完全脱钩：每解锁 1 项称号提供 +1 点心得点数，全部 13 条心得皆可自由加点（悬停按钮可查看日文原名与存档键名）。",
-  "modal.titles.cat.titles_pool": "🏅 称号解锁与点数来源（14 项）", // [TEMP]
-  "modal.titles.sub_general_titles": "一般称号（解锁各 +1 点；默认「房东」自带 1 点，悬停查看解锁条件）",
-  "modal.titles.sub_estate_titles": "宅邸装修称号（解锁各 +1 点；与信用 A 级装修联动）",
-  "modal.titles.legacy_only_v14_tag": "v0.14+ 专用",
-  "modal.titles.legacy_bind_tip": "旧版 v0.13 绑定称号：{title}",
-  "modal.titles.item.date_hint.eff": "约会选项提示（Lv1 喜好选项标 ○ ／ Lv2 不合选项标 ×）", // [TEMP]
-  "modal.titles.lv.date_hint.1": "善解人意", // [TEMP]
-  "modal.titles.lv.date_hint.2": "心有灵犀", // [TEMP]
-  "modal.titles.lv.hypno_odd.1": "暗示高手", // [TEMP]
-  "modal.titles.lv.hypno_odd.2": "催眠师", // [TEMP]
-  "modal.titles.unknown_kind_title": "称号",
-  "modal.titles.unknown_kind_skill": "心得",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li>本工具为第三方个人制作的非官方存档编辑器，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。本工具或修改存档所引发的问题与疑问，请勿反馈给游戏原作者。</li><li>本工具仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体进行反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li>目前为测试体验版 <strong>v0.14</strong>（存档版 49，向下兼容 v0.13）的<strong>快速对应版本</strong>，详细变更与部分未观测机制仍需日后持续确认；部分功能或译名可能与实机略有差异，修改前请务必备份原始存档。</li></ul>", // [UI]
+  "modal.adv.hero_talent_ask_tip": "移除已获得的后天素质后，需再达到的累计次数门槛（例如移除淫乱后高潮次数 +20 才再次询问）；删除可立即重置冷却",
   "const.pill.m_taste_trait.quiet": "文静的女孩", // [TEMP]
   "const.pill.m_taste_trait.quiet.desc": "喜欢在人际交往上比较拘谨的女孩",
   "const.pill.m_taste_trait.shy": "害羞的女孩", // [TEMP]
@@ -93,6 +77,48 @@ const LANG_ZH_CN = {
   "help.changelog.v4_6_html": "<li><strong>快速对应说明</strong>：针对 ver 0.14 主要结构异动优先适配并维持 v0.13 向下兼容；尚未观测到的轴值与细部机制仍需日后持续实玩确认，现阶段以防呆保留机制优先避免丢失。</li><li><strong>称号与心得脱钩对应</strong>：支持 <code>kokoroe_levels</code>（向下兼容 v0.13 <code>title_levels</code>），按实测收录 13 条心得（新增约会提示 <code>date_hint</code>、转正催眠 <code>hypno_odd</code>）与五语实机名称，解锁称号仅提供点数不再强绑技能。</li><li><strong>房客新六轴与素质初版重构</strong>：移除已退役的 <code>favorite</code>、<code>futanari</code> 与 5 项旧行为素质，导入性格／状况喜好、攻略方式、维系方式、对你的态度与玩法 6 轴（未观测新值自动以虚线胶囊保留），并调整 Blueprint 跨版本转换。</li><li><strong>总览、关系网与职业介绍所初步适配</strong>：动态总览改显示「喜好 / 目标」与 <code>leaving / won / tossed</code> 提醒，SVG 关系网隐藏 v0.14 失效的最爱图层，职业介绍所加上体验版关闭中途招募提醒与新版随机权重。</li><li><strong>规则门槛与进阶／经历字段预留</strong>：低心情跨日扣好感门槛按版本切换（v0.14 <code>&lt; 40</code> 红框警示），进阶弹窗纳入 <code>leaving / leave_grace_until / won / tossed</code> 与拒绝询问清除，亲密明细补入无意识次数栏与初吻／初体验地点摘要。</li>",
   "help.changelog.v4_5_1.title": "v4.5.1 — 显示与阅读设置 (Aa) 与全站排版弹性化",
   "help.changelog.v4_5_1_html": "<li><strong>显示与阅读设置 (Aa)</strong>：工具栏新增实时设置浮层，支持「小／中（新默认 110%）／大／特大」字号、三档界面密度（紧凑／标准／宽松）与次要文字提亮开关（自动记忆并自动避让窗口边界）。</li><li><strong>多语防挤压与表单修正</strong>：顶部工具栏／导航栏字号独立封顶、首页改为固定三栏弹性网格、消除设计总表输入框嵌套缩小并改用通用弹性宽度，同时优化全分区地图字体占比与单区地图弹窗比例。</li>",
+  "const.pill.m_taste_scene.single": "没有恋人的女孩", // [TEMP]
+  "const.pill.m_taste_scene.single.desc": "喜欢没有恋人的女孩，得知对方有恋人就会收手",
+  "tab2.man.power_tip_v14": "房客强度标签（ver 0.14 实测初始四维固定为 50，切换强度不再自动覆写四维，请在下方独立微调）", // [TEMP]
+  "tab2.add_man.badge_count": "👥 现存房客 {cur} / {max}",
+  "tab2.add_man.badge_house": "🏠 宅邸空房 {n}",
+  "tab2.add_man.badge_nagaya": "🏘️ 长屋空房 {n}",
+  "tab2.add_man.house_tip": "宅邸空房按 room_5 → room_1 倒序分配，避开从 room_1 依次入住的女孩",
+  "tab2.add_man.nagaya_tip": "长屋 1～5 号房（nagaya_room_1 → 5）；游戏中玩家无法直接指定女孩入住长屋，可安心安置多余房客",
+  "tab2.add_man.zone_tip": "选择新增房客要分配的房间区域",
+  "tab2.add_man.zone_auto": "🏠 优先宅邸（满转长屋）",
+  "tab2.add_man.zone_house": "🏠 宅邸 room5→1（空 {n}）",
+  "tab2.add_man.zone_nagaya": "🏘️ 长屋 1→5 号房（空 {n}）",
+  "tab2.add_man.mode_tip": "选择新房客的初始面板（标准开局面板或按原型随机生成）",
+  "tab2.add_man.mode_default": "📌 标准开局面板",
+  "tab2.add_man.btn_add": "➕ 新增房客 [实验]",
+  "tab2.add_man.btn_tip": "新增 1 名房客至空房，并自动同步 men_seq、全员关系 (stranger) 与房客敌对表",
+  "tab2.add_man.err_max_men": "现存房客已达上限（{max} 人）。",
+  "tab2.add_man.err_no_room": "宅邸与长屋皆已无空房，请先前往地图腾出房间。",
+  "tab2.add_man.err_no_house": "宅邸 1～5 号房已满，请改选“长屋”或先腾出宅邸空房。",
+  "tab2.add_man.err_no_nagaya": "长屋 1～5 号房已满，请改选“宅邸”或先腾出长屋空房。",
+  "tab2.add_man.housing_note": "💡 [实验] 宅邸按 room_5 → room_1 倒序配房（避开从 room_1 依次入住的女孩）；亦可配至长屋 1～5 号房（游戏中仅住长屋的房客可邀女孩同住）。新增时会自动递增 men_seq 并补齐全员初始关系。",
+  "tab2.add_man.added_msg": "✓ 已新增房客「{name}」({key}) 至 {room}，并同步更新 men_seq = {seq} 与全女孩初始关系。",
+  "tab2.add_man.modal_title": "➕ 新增房客与本次名单管理 [实验]",
+  "tab2.add_man.btn_open_modal_tip": "打开新增房客弹窗（可指定空房、自定义姓名并管理本次新增房客）",
+  "tab2.add_man.lbl_name": "自定义姓名（选填）",
+  "tab2.add_man.name_tip": "留空将按当前语言自动随机命名（自动避开重名）",
+  "tab2.add_man.name_ph": "留空则随机命名",
+  "tab2.add_man.lbl_room": "入住房间 / 区域",
+  "tab2.add_man.grp_auto": "自动分配空房",
+  "tab2.add_man.grp_house_rooms": "指定宅邸空房（room_5 → room_1）",
+  "tab2.add_man.grp_nagaya_rooms": "指定长屋空房（1 → 5 号房）",
+  "tab2.add_man.lbl_mode": "初始面板 / 原型",
+  "tab2.add_man.btn_confirm_add": "➕ 确认新增房客",
+  "tab2.add_man.session_title": "🆕 本次编辑器新增房客（{n}）",
+  "tab2.add_man.session_hint": "仅限本次在编辑器中新增的房客可安全删除（同步清理关系并回退 men_seq）；原存档既有的房客已锁定不予删除。",
+  "tab2.add_man.session_empty": "本次尚未新增任何房客。",
+  "tab2.add_man.btn_del_short": "🗑️ 删除",
+  "tab2.add_man.btn_del_tip": "安全删除本次新增的房客（原存档既有房客不可删除）",
+  "tab2.add_man.confirm_del": "确定要删除本次新增的房客「{name}」({key}｜{room}) 吗？\n将同步清除其全员关系、敌对表并回退 men_seq。",
+  "tab2.add_man.removed_msg": "🗑️ 已安全移除本次新增的房客「{name}」({key})，men_seq 已同步为 {seq}。",
+  "modal.adv.hero_ask_off": "拒绝不再询问 (ask_off)",
+  "modal.adv.hero_ask_off_tip": "ver 0.14 记录女孩事后拒绝转为「淫乱／服从」后不再询问的项目；删除即可重新触发询问",
 
   // 通用
   "common.unknown": "未知",
@@ -272,7 +298,7 @@ const LANG_ZH_CN = {
   "modal.intel.th_about": "对象",
   "modal.intel.th_kind": "事件类型",
   "modal.intel.th_source": "来源",
-  "modal.intel.th_room": "地点",
+  "modal.intel.th_room": "地点", // [ORIG]
   "modal.intel.th_act": "操作",
 
   // modal_evidence.js（懷孕認知與證據鏈校準）
@@ -400,21 +426,21 @@ const LANG_ZH_CN = {
   "tab1.rel_matrix.btn_cal": "🩸 定位危险日",
   "tab1.rel_matrix.uncal_banner": "⚠️ <strong>提醒</strong>：本存档尚未定位危险日基准，下方目前仅显示原始 <code>cycle_phase</code> 相位值（可点右上角「🩸 定位危险日」或各女角页定位）。",
   "tab1.rel_matrix.th_hero": "女主角 ＼ 对象",
-  "tab1.rel_matrix.owed_tag": "拖欠{val}",
+  "tab1.rel_matrix.owed_tag": "拖欠{val}", // [ORIG]
   "tab1.rel.public_suffix": " (公开)",
   "tab1.rel.secret_suffix": " (秘密)",
-  "tab1.rel.hate_deep": "讨厌",
-  "tab1.rel.hate_mild": "反感",
+  "tab1.rel.hate_deep": "讨厌", // [ORIG]
+  "tab1.rel.hate_mild": "反感", // [ORIG]
   "tab1.rel.dir_m2f": "男→女:",
   "tab1.rel.dir_f2m": "女→男:",
   "tab1.rel.tag_avoid": "😨 害怕({days}天)",
-  "tab1.rel.tag_public": "公开",
+  "tab1.rel.tag_public": "公开", // [ORIG]
   "tab1.rel.tag_was_lover": "曾为恋人",
   "tab1.rel.tag_disdain": "嫌恶",
   "tab1.rel.tag_foul": "违约",
   "tab1.rel.tag_cheat_open": "摊牌",
   "tab1.rel.tag_confessed": "坦白",
-  "tab1.rel.tag_dumped": "被甩了",
+  "tab1.rel.tag_dumped": "被甩了", // [ORIG]
   "tab1.samesex.hero_title": "👭 女主角彼此间亲密度矩阵（修改自动双向同步）",
   "tab1.samesex.men_title": "⚔️ 同居人 ↔ 主角好感、自身心情与同居人间敌对值",
   "tab1.samesex.th_man": "同居人 ＼ 关系项目",
@@ -468,7 +494,7 @@ const LANG_ZH_CN = {
   "tab1.hero.parts_breast": "胸部开发 Lv",
   "tab1.hero.parts_pussy": "私处开发 Lv",
   "tab1.hero.lbl_finance": "财务状况",
-  "tab1.hero.lbl_fertility": "受孕难易度",
+  "tab1.hero.lbl_fertility": "受孕难易度", // [ORIG]
   "tab1.hero.lbl_danger_cal": "危险日调整 (已定位)",
   "tab1.hero.lbl_cycle_phase": "生理周期相位",
   "tab1.hero.lbl_preg": "怀孕状态",
@@ -492,7 +518,7 @@ const LANG_ZH_CN = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — 动态状态与目标",
   "tab1.man.design_modal_title": "🎛️ 【{name}】特质、能力与素质设计",
-  "tab1.man.lbl_fav": "真命",
+  "tab1.man.lbl_fav": "真命", // [ORIG]
   "tab1.man.lbl_target": "当前目标",
   "tab1.man.tip_owed": "有住房需缴房租但资金不足时累积的账面欠款",
   "tab1.man.finance_tip": "点击展开／收起所持金与借款设定",
@@ -608,7 +634,7 @@ const LANG_ZH_CN = {
   "tab2.man.favorite_tip": "长期优先锁定追求的女主角",
   "tab2.man.initiative": "主动性",
   "tab2.man.initiative_short": "主动",
-  "tab2.man.money_short": "金钱",
+  "tab2.man.money_short": "金钱", // [ORIG]
   "tab2.man.eagerness": "积极性", // [ORIG]
   "tab2.man.eagerness_tip": "主动搭话与邀约的积极程度",
   "tab2.man.pushiness": "强势程度",
@@ -794,7 +820,7 @@ const LANG_ZH_CN = {
   "tab3.sex.flag_condom": "实际戴套",
   "tab3.sex.flag_bel_condom": "女方以为戴套",
   "tab3.sex.flag_drunk": "喝醉",
-  "tab3.sex.flag_forced": "强迫",
+  "tab3.sex.flag_forced": "强迫", // [ORIG]
   "tab3.sex.flag_coerced": "胁迫",
   "tab3.sex.flag_sleeping": "趁睡",
   "tab3.sex.flag_hypno": "催眠",
@@ -946,7 +972,7 @@ const LANG_ZH_CN = {
   "tab5.photo.th_about": "对象",
   "tab5.photo.th_kind": "种类",
   "tab5.photo.th_look": "服装 / 表情",
-  "tab5.photo.th_room": "地点",
+  "tab5.photo.th_room": "地点", // [ORIG]
   "tab5.photo.th_preg": "孕肚",
   "tab5.photo.th_spent": "已消耗",
   "tab5.photo.th_act": "操作",
@@ -1050,7 +1076,7 @@ const LANG_ZH_CN = {
   "const.pill.size.huge.desc": "特大尺寸：极具压迫感，初体验易疼痛但开发后快感极高",
   "const.pill.cum_speed.early": "早泄",
   "const.pill.cum_speed.early.desc": "行为很快就结束",
-  "const.pill.cum_speed.normal": "普通",
+  "const.pill.cum_speed.normal": "普通", // [ORIG]
   "const.pill.cum_speed.normal.desc": "标准的持久力",
   "const.pill.cum_speed.late": "持久",
   "const.pill.cum_speed.late.desc": "能够持续很久，对方更容易多次高潮",
@@ -1070,7 +1096,7 @@ const LANG_ZH_CN = {
   "const.pill.fertility.off.desc": "不会受孕",
   "const.pill.fertility.low": "难孕", // [ORIG]
   "const.pill.fertility.low.desc": "受孕概率较低",
-  "const.pill.fertility.normal": "普通",
+  "const.pill.fertility.normal": "普通", // [ORIG]
   "const.pill.fertility.normal.desc": "标准受孕概率",
   "const.pill.fertility.high": "容易", // [ORIG]
   "const.pill.fertility.high.desc": "受孕概率较高",
@@ -1287,11 +1313,11 @@ const LANG_ZH_CN = {
   "const.talent.acq.sensitive_pussy": "私处敏感", // [ORIG]
   "const.talent.acq.sensitive_pussy.desc": "手指、舔舐与插入快感大增",
   "const.talent.acq.lewd": "淫乱", // [ORIG]
-  "const.talent.acq.lewd.desc": "多次高潮后觉醒，性欲增强且贞操观念放宽",
+  "const.talent.acq.lewd.desc": "性欲强一级,贞操观念松一级。\n也容易主动约不是恋人的对象,被强行推倒也会就那样接受。\n和房客上床的第二天,有时会主动来讲给你听", // [ORIG]
   "const.talent.acq.creampie_lover": "喜欢内射", // [ORIG]
-  "const.talent.acq.creampie_lover.desc": "习惯被射在里面，专属台词变化",
+  "const.talent.acq.creampie_lover.desc": "记住了被内射的滋味。\n台词会改变", // [ORIG]
   "const.talent.acq.cheater": "出轨癖", // [ORIG]
-  "const.talent.acq.cheater.desc": "即使有恋人也容易接受他人邀约",
+  "const.talent.acq.cheater.desc": "明明有恋人,却多次和别的对象上床。\n即使有恋人也容易答应邀请", // [ORIG]
   "const.talent.acq.motherly": "母性", // [ORIG]
   "const.talent.acq.motherly.desc": "产子后觉醒母性，专属台词变化",
   "const.talent.acq.tells_all": "话匣子", // [ORIG]
@@ -1526,9 +1552,9 @@ const LANG_ZH_CN = {
   "ov.status.th_char": "角色",
   "ov.status.th_cycle": "周期 / 怀孕",
   "ov.status.th_room": "所在位置",
-  "ov.status.th_lone": "寂寞",
-  "ov.status.th_lust": "性欲",
-  "ov.status.th_mood": "心情",
+  "ov.status.th_lone": "寂寞", // [ORIG]
+  "ov.status.th_lust": "性欲", // [ORIG]
+  "ov.status.th_mood": "心情", // [ORIG]
   "ov.status.th_drunk": "醉意",
   "ov.status.th_finance": "财务",
   "ov.status.th_flags": "即时状态",
@@ -1557,13 +1583,13 @@ const LANG_ZH_CN = {
   "ov.samesex.modal_title": "✏️ 同性亲密度与男角敌对批量编辑",
   "ov.samesex.modal_hint": "💡 修改会即时同步至存档与背景总览热力表；女角亲密度修改自动双向同步。",
   "ov.samesex.btn_hero_default": "↺ 游戏开局默认",
-  "ov.samesex.btn_revert_save": "↺ 还原存档",
+  "ov.samesex.btn_revert_save": "↺ 还原存档", // [UI]
   "ov.samesex.btn_hos_zero": "🧹 敌对清 0",
   "ov.samesex.btn_pc_max": "💚 对主角满 100",
   "ov.samesex.men_empty": "目前存档中尚无现存同居男角。",
   "ov.int.hostile": "交恶",
   "ov.int.distant": "疏远",
-  "ov.int.friends": "朋友",
+  "ov.int.friends": "朋友", // [ORIG]
   "ov.int.friendly": "要好",
   "ov.int.best": "挚友",
 
@@ -1593,7 +1619,7 @@ const LANG_ZH_CN = {
   "macro.lbl.heroine": "目标女主角",
   "macro.lbl.target_actor": "对象角色",
   "macro.lbl.aff": "好感度",
-  "macro.lbl.mood": "心情",
+  "macro.lbl.mood": "心情", // [ORIG]
   "macro.lover.is_public": "设为公开恋人",
   "macro.lover.is_public_tip": "开启时自动同步写入全员的公开恋人情报",
   "macro.lover.clear_neg": "清除所有负面状态与记忆",
@@ -1749,11 +1775,11 @@ const LANG_ZH_CN = {
   "ov.chart.m_creampie": "内射",
   "ov.chart.m_orgasms": "高潮",
   "ov.chart.m_faints": "昏厥",
-  "ov.chart.m_dates": "约会",
+  "ov.chart.m_dates": "约会", // [ORIG]
   "ov.chart.tip_share": "数值：{val} / 总计 {total}（占 {pct}%）",
-  "ov.chart.part_m": "嘴",
-  "ov.chart.part_b": "胸部",
-  "ov.chart.part_p": "私处",
+  "ov.chart.part_m": "嘴", // [ORIG]
+  "ov.chart.part_b": "胸部", // [ORIG]
+  "ov.chart.part_p": "私处", // [ORIG]
   "ov.chart.include_gone": "含已离开",
   "ov.chart.swim_title": "📅 逐日竞争里程碑泳道图（单档事件时间轴）",
   "ov.chart.swim_f_first": "💋 初吻/初体验",
@@ -1780,7 +1806,7 @@ const LANG_ZH_CN = {
   "ov.chart.nat_normal": "一般合意",
   "ov.chart.nat_cheat": "偷情出轨",
   "ov.chart.nat_unaware": "无意识 (睡/醉)",
-  "ov.chart.nat_forced": "强迫",
+  "ov.chart.nat_forced": "强迫", // [ORIG]
   "ov.chart.nat_paid": "金钱卖身",
   "ov.chart.gap_th_sex": "亲密 (实际 / 自觉)",
   "ov.chart.gap_th_creampie": "内射 (实际 / 自觉)",
@@ -1930,107 +1956,6 @@ const LANG_ZH_CN = {
   "modal.adv.side_hate_tier": "厌恶分级",
   "modal.adv.side_hate_tier_tip": "hate_tier：重度厌恶状态分级（如 severe）",
 
-  // 批次 3：🏅 稱號與心得（技能樹）編輯器
-  "btn.titles": "🏅 称号与心得 ({spent}/{total})",
-  "btn.titles_tip": "已用 {spent} / 总计 {total} 点（剩余 {rem} 点）",
-  "macro.eff.unlock_estate_titles": "同步解锁 {n} 项信用 A 屋敷装修对应称号（+1 心得点／项）",
-  "modal.titles.title": "🏅 主角称号与心得（技能树）管理",
-  "modal.titles.equipped_lbl": "当前配戴称号：",
-  "modal.titles.pts_total": "总点数 {total}（默认 1 + 称号 {open}）",
-  "modal.titles.pts_spent": "已用 {spent} 点",
-  "modal.titles.pts_rem": "剩余 {rem} 点",
-  "modal.titles.pts_over": "超额 {rem} 点",
-  "modal.titles.over_warn": "⚠️ 目前已用点数超过合法上限（允许超点套用效果，但若于游戏内点击「重新分配」会自动重算回合法点数）。",
-  "modal.titles.btn_unlock_all": "🔓 解锁全部称号",
-  "modal.titles.btn_max_all": "⚡ 全技能点满",
-  "modal.titles.max_all_tip": "解锁全部技能称号并将 11 条已验证心得全部点至满级（将会超出合法点数上限）",
-  "modal.titles.btn_reset_lv": "🧹 清空技能配点",
-  "modal.titles.btn_revert": "↺ 还原存档",
-  "modal.titles.tag_default": "默认开放",
-  "modal.titles.lv_zero": "0",
-  "modal.titles.cond_prefix": "条件：",
-  "modal.titles.cat.life": "💼 生活 (暮らし)", // [TEMP]
-  "modal.titles.cat.social": "💬 人际交往 (人づきあい)", // [TEMP]
-  "modal.titles.cat.stealth": "👁️ 潜行暗中 (こっそり)", // [TEMP]
-  "modal.titles.cat.hypno": "🌀 催眠（参考）", // [TEMP]
-  "modal.titles.cat.estate": "🏠 屋敷装修称号（纯加点・无技能线）", // [TEMP]
-  "modal.titles.cat.unknown": "🔍 存档侦测到的其他称号／技能 ({n})", // [TEMP]
-  "modal.titles.estate_bonus_tag": "+1 心得点",
-  "modal.titles.estate_owned": "已拥有装修",
-  "modal.titles.estate_not_owned": "未拥有装修",
-  "modal.titles.hypno_cond": "催眠装置达阶段 6",
-  "modal.titles.hypno_pending_note": "※ 试玩版暂无此称号底层 ID（装置上限阶段 2）；未来新版若于存档解锁，将自动显示于下方侦测区。",
-  "modal.titles.unknown_hint": "以下为存档中侦测到、尚未建档的称号或技能 ID，可直接调整解锁状态与等级。",
-  "modal.titles.unknown_lv": "等级：",
-  "modal.titles.unknown_del": "移除",
-  "modal.titles.jp_orig_note": "💡 游戏体验版 v0.13 尚未完整翻译称号与心得名称，此处刻意保留日文原文方便与实机画面对照；鼠标悬停于各称号／技能上即可查看中文暂译。",
-
-  // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
-  "modal.titles.item.hard_worker.trans": "勤奋工作者", // [TEMP]
-  "modal.titles.item.hard_worker.eff": "工作收入倍率", // [TEMP]
-  "modal.titles.item.hard_worker.cond": "工作 10 次", // [TEMP]
-  "modal.titles.item.village_face.trans": "人里的名士", // [TEMP]
-  "modal.titles.item.village_face.eff": "信用上升幅度", // [TEMP]
-  "modal.titles.item.village_face.cond": "信用达到 A", // [TEMP]
-  "modal.titles.item.workshop_regular.trans": "商店常客", // [TEMP]
-  "modal.titles.item.workshop_regular.eff": "荷取商店售价折扣", // [TEMP]
-  "modal.titles.item.workshop_regular.cond": "荷取商店购买 10 次（含改装）", // [TEMP]
-  "modal.titles.item.landlord.trans": "房东", // [TEMP]
-  "modal.titles.item.landlord.eff": "好感度上升幅度", // [TEMP]
-  "modal.titles.item.landlord.cond": "开局默认开放", // [TEMP]
-  "modal.titles.item.good_landlord.trans": "可靠房东", // [TEMP]
-  "modal.titles.item.good_landlord.eff": "邀请入住成功率", // [TEMP]
-  "modal.titles.item.good_landlord.cond": "宅邸 5 间单人房全住满", // [TEMP]
-  "modal.titles.item.traveler.trans": "幻想乡旅人", // [TEMP]
-  "modal.titles.item.traveler.eff": "宅邸外对话好感度", // [TEMP]
-  "modal.titles.item.traveler.cond": "造访全部 7 个区域", // [TEMP]
-  "modal.titles.item.sweets_regular.trans": "甜品店常客", // [TEMP]
-  "modal.titles.item.sweets_regular.eff": "约会好感度上升", // [TEMP]
-  "modal.titles.item.sweets_regular.cond": "约会去过 5 个地方（不限对象）", // [TEMP]
-  "modal.titles.item.doting.trans": "溺爱孩子的父亲", // [TEMP]
-  "modal.titles.item.doting.eff": "与有孩子女角对话好感", // [TEMP]
-  "modal.titles.item.doting.cond": "主角的孩子出生", // [TEMP]
-  "modal.titles.item.sneak.trans": "蹑手蹑脚达人", // [TEMP]
-  "modal.titles.item.sneak.eff": "偷看／偷窃被发现率", // [TEMP]
-  "modal.titles.item.sneak.cond": "首次偷窃、隐匿 A", // [TEMP]
-  "modal.titles.item.photographer.trans": "摄影师", // [TEMP]
-  "modal.titles.item.photographer.eff": "拍照被察觉率", // [TEMP]
-  "modal.titles.item.photographer.cond": "相册存满 10 张照片", // [TEMP]
-  "modal.titles.item.ladies_man.trans": "花花公子", // [TEMP]
-  "modal.titles.item.ladies_man.eff": "其他恋人听闻出轨起疑率", // [TEMP]
-  "modal.titles.item.ladies_man.cond": "同时与 3 人成为恋人", // [TEMP]
-  "modal.titles.item.nouveau_landlord.trans": "暴发户房东", // [TEMP]
-  "modal.titles.item.famous_house.trans": "远近驰名的屋主", // [TEMP]
-  "modal.titles.item.elegant_landlord.trans": "风雅房东", // [TEMP]
-
-  // 各階心得暫譯（懸停顯示）
-  "modal.titles.lv.hard_worker.1": "勤勉", // [TEMP]
-  "modal.titles.lv.hard_worker.2": "工作者", // [TEMP]
-  "modal.titles.lv.hard_worker.3": "超级劳动者", // [TEMP]
-  "modal.titles.lv.village_face.1": "熟面孔", // [ORIG]
-  "modal.titles.lv.village_face.2": "人里名士", // [TEMP]
-  "modal.titles.lv.workshop_regular.1": "常客", // [TEMP]
-  "modal.titles.lv.workshop_regular.2": "杀价高手", // [TEMP]
-  "modal.titles.lv.landlord.1": "待人亲切", // [TEMP]
-  "modal.titles.lv.landlord.2": "讨人喜欢", // [TEMP]
-  "modal.titles.lv.landlord.3": "迷人魅力", // [TEMP]
-  "modal.titles.lv.good_landlord.1": "能言善道", // [TEMP]
-  "modal.titles.lv.good_landlord.2": "可靠屋主", // [TEMP]
-  "modal.titles.lv.traveler.1": "习惯远行", // [TEMP]
-  "modal.titles.lv.traveler.2": "云游四海", // [TEMP]
-  "modal.titles.lv.sweets_regular.1": "结伴同行", // [TEMP]
-  "modal.titles.lv.sweets_regular.2": "名胜通", // [TEMP]
-  "modal.titles.lv.sweets_regular.3": "约会达人", // [TEMP]
-  "modal.titles.lv.doting.1": "喜欢孩子", // [TEMP]
-  "modal.titles.lv.doting.2": "溺爱孩子", // [TEMP]
-  "modal.titles.lv.sneak.1": "蹑手蹑脚", // [TEMP]
-  "modal.titles.lv.sneak.2": "轻步潜行", // [TEMP]
-  "modal.titles.lv.sneak.3": "无声步伐", // [TEMP]
-  "modal.titles.lv.photographer.1": "偷拍技巧", // [TEMP]
-  "modal.titles.lv.photographer.2": "快速抓拍", // [TEMP]
-  "modal.titles.lv.ladies_man.1": "巧言辩解", // [TEMP]
-  "modal.titles.lv.ladies_man.2": "花花公子", // [TEMP]
-
   // modal_help.js（更新日誌模組化）
   "help.changelog.current_badge": "当前版本",
   "help.changelog.older_toggle": "📜 展开更早版本记录（共 {n} 项）",
@@ -2092,5 +2017,120 @@ const LANG_ZH_CN = {
   "ui.prefs.density.normal": "标准",
   "ui.prefs.density.cozy": "宽松",
   "ui.prefs.contrast_lbl": "次要文字提亮（远距离阅读）",
-  "ui.prefs.hint": "仅调整字号与间距，不会压缩页面栏数；远看推荐「大／特大 ＋ 紧凑」。"
+  "ui.prefs.hint": "仅调整字号与间距，不会压缩页面栏数；远看推荐「大／特大 ＋ 紧凑」。",
+
+  // 稱號與心得介面 (modal.titles.ui)
+  "btn.titles": "🏅 称号与心得 ({spent}/{total})", // [UI]
+  "btn.titles_tip": "已用 {spent} / 总计 {total} 点（剩余 {rem} 点）", // [UI]
+  "modal.titles.title": "🏅 主角称号与心得（技能树）管理", // [UI]
+  "modal.titles.equipped_lbl": "当前配戴称号：", // [UI]
+  "modal.titles.pts_total": "总点数 {total}（默认 1 + 称号 {open}）", // [UI]
+  "modal.titles.pts_spent": "已用 {spent} 点", // [UI]
+  "modal.titles.pts_rem": "剩余 {rem} 点", // [UI]
+  "modal.titles.pts_over": "超额 {rem} 点", // [UI]
+  "modal.titles.over_warn": "⚠️ 目前已用点数超过合法上限（允许超点套用效果，但若于游戏内点击「重新分配」会自动重算回合法点数）。", // [UI]
+  "modal.titles.btn_unlock_all": "🔓 解锁全部称号", // [UI]
+  "modal.titles.btn_max_all": "⚡ 全技能点满", // [UI]
+  "modal.titles.max_all_tip": "将所有已验证的 13 条心得线一口气设为最大等级（v0.13 旧档会同步解锁对应称号；点数会超过上限）",
+  "modal.titles.btn_reset_lv": "🧹 清空技能配点", // [UI]
+  "modal.titles.btn_revert": "↺ 还原存档", // [UI]
+  "modal.titles.tag_default": "默认开放", // [UI]
+  "modal.titles.lv_zero": "0", // [UI]
+  "modal.titles.cond_prefix": "条件：", // [UI]
+  "modal.titles.mode_v14": "v0.14 心得独立模式", // [UI]
+  "modal.titles.mode_legacy": "v0.13 旧版兼容模式", // [UI]
+  "modal.titles.v14_decoupled_note": "💡 ver 0.14 起“称号”与“心得”已完全脱钩：每解锁 1 项称号提供 +1 点心得点数，全部 13 条心得皆可自由加点（悬停按钮可查看日文原名与存档键名）。", // [UI]
+  "modal.titles.jp_orig_note": "💡 游戏体验版 v0.13 尚未完整翻译称号与心得名称，此处刻意保留日文原文方便与实机画面对照；鼠标悬停于各称号／技能上即可查看中文暂译。", // [UI]
+  "modal.titles.legacy_only_v14_tag": "v0.14+ 专用", // [UI]
+  "modal.titles.legacy_bind_tip": "旧版 v0.13 绑定称号：{title}", // [UI]
+  "modal.titles.cat.titles_pool": "🏅 称号解锁与点数来源（14 项）", // [UI]
+  "modal.titles.sub_general_titles": "一般称号（解锁各 +1 点；默认「房东」自带 1 点，悬停查看解锁条件）", // [UI]
+  "modal.titles.sub_estate_titles": "宅邸装修称号（解锁各 +1 点；与信用 A 级装修联动）", // [UI]
+  "modal.titles.estate_bonus_tag": "+1 心得点", // [UI]
+  "modal.titles.estate_owned": "已拥有装修", // [UI]
+  "modal.titles.estate_not_owned": "未拥有装修", // [UI]
+  "modal.titles.cat.unknown": "🔍 存档侦测到的其他称号／技能 ({n})", // [UI]
+  "modal.titles.unknown_hint": "以下为存档中侦测到、尚未建档的称号或技能 ID，可直接调整解锁状态与等级。", // [UI]
+  "modal.titles.unknown_kind_title": "称号", // [ORIG]
+  "modal.titles.unknown_kind_skill": "心得", // [ORIG]
+  "modal.titles.unknown_lv": "等级：", // [UI]
+  "modal.titles.unknown_del": "移除", // [UI]
+  "macro.eff.unlock_estate_titles": "同步解锁 {n} 项信用 A 屋敷装修对应称号（+1 心得点／项）", // [UI]
+
+  // 稱號 (modal.titles)
+  "modal.titles.name.landlord": "房东", // [ORIG]
+  "modal.titles.cond.landlord": "从一开始", // [ORIG]
+  "modal.titles.name.hard_worker": "勤劳者", // [ORIG]
+  "modal.titles.cond.hard_worker": "工作 10 次", // [ORIG]
+  "modal.titles.name.village_face": "人里的头面人物", // [ORIG]
+  "modal.titles.cond.village_face": "信用达到 A", // [ORIG]
+  "modal.titles.name.workshop_regular": "商店的老主顾", // [ORIG]
+  "modal.titles.cond.workshop_regular": "在荷取的商店购买10次(包括改装订单)", // [ORIG]
+  "modal.titles.name.good_landlord": "可靠的房东", // [ORIG]
+  "modal.titles.cond.good_landlord": "宅邸的单间全部住满", // [ORIG]
+  "modal.titles.name.traveler": "幻想乡的旅人", // [ORIG]
+  "modal.titles.cond.traveler": "造访全部7个区域", // [ORIG]
+  "modal.titles.name.sweets_regular": "甜品店的常客", // [ORIG]
+  "modal.titles.cond.sweets_regular": "约会时去5个地方(和谁都可以)", // [ORIG]
+  "modal.titles.name.doting": "慈父", // [ORIG]
+  "modal.titles.cond.doting": "主人公的孩子出生", // [ORIG]
+  "modal.titles.name.sneak": "蹑手蹑脚的高手", // [ORIG]
+  "modal.titles.cond.sneak": "第一次偷东西、隐秘A", // [ORIG]
+  "modal.titles.name.photographer": "摄影师", // [ORIG]
+  "modal.titles.cond.photographer": "相册里有10张", // [ORIG]
+  "modal.titles.name.ladies_man": "情圣", // [ORIG]
+  "modal.titles.cond.ladies_man": "同时与3人成为恋人", // [ORIG]
+  "modal.titles.name.nouveau_landlord": "暴发户房东", // [ORIG]
+  "modal.titles.name.famous_house": "远近闻名的宅邸之主", // [ORIG]
+  "modal.titles.name.elegant_landlord": "风雅的房东", // [ORIG]
+  "modal.titles.cond.hypno": "催眠装置达到阶段6", // [ORIG]
+
+  // 心得 (modal.kokoroe)
+  "modal.kokoroe.cat.life": "💼 生活", // [ORIG]
+  "modal.kokoroe.cat.social": "💬 社交", // [ORIG]
+  "modal.kokoroe.cat.stealth": "👁️ 暗中", // [ORIG]
+  "modal.kokoroe.cat.hypno": "🌀 催眠", // [ORIG]
+  "modal.kokoroe.wage.eff": "工作时的收入", // [ORIG]
+  "modal.kokoroe.wage.lv.1": "勤勉", // [ORIG]
+  "modal.kokoroe.wage.lv.2": "勤劳者", // [ORIG]
+  "modal.kokoroe.wage.lv.3": "超级劳动者", // [ORIG]
+  "modal.kokoroe.trust.eff": "信用的上升幅度", // [ORIG]
+  "modal.kokoroe.trust.lv.1": "熟面孔", // [ORIG]
+  "modal.kokoroe.trust.lv.2": "头面人物", // [ORIG]
+  "modal.kokoroe.nitori_price.eff": "荷取商店的价格", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.1": "常客", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.2": "砍价高手", // [ORIG]
+  "modal.kokoroe.affection.eff": "好感度的上升幅度", // [ORIG]
+  "modal.kokoroe.affection.lv.1": "待人和善", // [ORIG]
+  "modal.kokoroe.affection.lv.2": "喜欢与人相处", // [ORIG]
+  "modal.kokoroe.affection.lv.3": "万人迷", // [ORIG]
+  "modal.kokoroe.invite.eff": "邀请来宅邸时被接受的容易度", // [ORIG]
+  "modal.kokoroe.invite.lv.1": "能说会道", // [ORIG]
+  "modal.kokoroe.invite.lv.2": "可靠的屋主", // [ORIG]
+  "modal.kokoroe.away_talk.eff": "在宅邸外面交谈时的好感度", // [ORIG]
+  "modal.kokoroe.away_talk.lv.1": "惯于旅行", // [ORIG]
+  "modal.kokoroe.away_talk.lv.2": "漂泊客", // [ORIG]
+  "modal.kokoroe.date_affection.eff": "约会时好感度的提升", // [ORIG]
+  "modal.kokoroe.date_affection.lv.1": "结伴同游", // [ORIG]
+  "modal.kokoroe.date_affection.lv.2": "名胜通", // [ORIG]
+  "modal.kokoroe.date_affection.lv.3": "幽会达人", // [ORIG]
+  "modal.kokoroe.date_hint.eff": "约会选项提示（Lv1 喜好选项标 ○ ／ Lv2 不合选项标 ×）", // [UI]
+  "modal.kokoroe.date_hint.lv.1": "善解人意", // [ORIG]
+  "modal.kokoroe.date_hint.lv.2": "心有灵犀", // [ORIG]
+  "modal.kokoroe.mother_talk.eff": "与有孩子的女孩交谈时的好感度", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.1": "喜欢孩子", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.2": "慈父", // [ORIG]
+  "modal.kokoroe.stealth.eff": "偷看、偷窃时被发现的几率", // [ORIG]
+  "modal.kokoroe.stealth.lv.1": "轻抬脚", // [ORIG]
+  "modal.kokoroe.stealth.lv.2": "轻落步", // [ORIG]
+  "modal.kokoroe.stealth.lv.3": "蹑手蹑脚", // [ORIG]
+  "modal.kokoroe.photo.eff": "拍照时被察觉的几率", // [ORIG]
+  "modal.kokoroe.photo.lv.1": "偷拍", // [ORIG]
+  "modal.kokoroe.photo.lv.2": "快拍", // [ORIG]
+  "modal.kokoroe.excuse.eff": "听到出轨传闻的其他恋人起疑的几率", // [ORIG]
+  "modal.kokoroe.excuse.lv.1": "开脱", // [ORIG]
+  "modal.kokoroe.excuse.lv.2": "情圣", // [ORIG]
+  "modal.kokoroe.hypno_odd.eff": "逐个施加催眠时「举止反常」的几率", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.1": "暗示高手", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.2": "催眠师" // [ORIG]
 };

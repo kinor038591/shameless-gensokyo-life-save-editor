@@ -1,11 +1,11 @@
-// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.6：支援 v0.14 稱號／心得脫鉤與 kokoroe_levels，向下相容 v0.13） ===
+// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.6.1：稱號 modal.titles.* 與心得 modal.kokoroe.* 正式分家，向下相容 v0.13） ===
 
 // 13 條心得技能線（v0.14 存於 kokoroe_levels[id]；v0.13 舊檔自動對應 title_levels[legacyId]）
+// 字典鍵名全面對齊真實心得 ID：modal.kokoroe.<id>.eff ／ modal.kokoroe.<id>.lv.<lv>
 const KOKOROE_SKILL_CATALOG = [
   // 生活 (暮らし / Daily life)
   {
     id: 'wage', legacyId: 'hard_worker', cat: 'life',
-    effKey: 'modal.titles.item.hard_worker.eff', lvKeyPrefix: 'hard_worker',
     levels: [
       { lv: 1, jp: '勤勉', val: '×1.1' },
       { lv: 2, jp: '働き者', val: '×1.2' },
@@ -14,7 +14,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'trust', legacyId: 'village_face', cat: 'life',
-    effKey: 'modal.titles.item.village_face.eff', lvKeyPrefix: 'village_face',
     levels: [
       { lv: 1, jp: '顔なじみ', val: '×1.2' },
       { lv: 2, jp: '顔役', val: '×1.4' }
@@ -22,7 +21,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'nitori_price', legacyId: 'workshop_regular', cat: 'life',
-    effKey: 'modal.titles.item.workshop_regular.eff', lvKeyPrefix: 'workshop_regular',
     levels: [
       { lv: 1, jp: '常連客', val: '×0.95' },
       { lv: 2, jp: '値切り上手', val: '×0.9' }
@@ -31,7 +29,6 @@ const KOKOROE_SKILL_CATALOG = [
   // 社交 (人づきあい / Socializing)
   {
     id: 'affection', legacyId: 'landlord', cat: 'social',
-    effKey: 'modal.titles.item.landlord.eff', lvKeyPrefix: 'landlord',
     levels: [
       { lv: 1, jp: '人当たり', val: '×1.1' },
       { lv: 2, jp: '人好き', val: '×1.2' },
@@ -40,7 +37,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'invite', legacyId: 'good_landlord', cat: 'social',
-    effKey: 'modal.titles.item.good_landlord.eff', lvKeyPrefix: 'good_landlord',
     levels: [
       { lv: 1, jp: '口上手', val: '×1.1' },
       { lv: 2, jp: '頼れる家主', val: '×1.2' }
@@ -48,7 +44,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'away_talk', legacyId: 'traveler', cat: 'social',
-    effKey: 'modal.titles.item.traveler.eff', lvKeyPrefix: 'traveler',
     levels: [
       { lv: 1, jp: '旅慣れ', val: '×1.1' },
       { lv: 2, jp: '風来坊', val: '×1.2' }
@@ -56,7 +51,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'date_affection', legacyId: 'sweets_regular', cat: 'social',
-    effKey: 'modal.titles.item.sweets_regular.eff', lvKeyPrefix: 'sweets_regular',
     levels: [
       { lv: 1, jp: '連れ歩き', val: '×1.2' },
       { lv: 2, jp: '名所通', val: '×1.3' },
@@ -65,7 +59,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'date_hint', legacyId: null, cat: 'social',
-    effKey: 'modal.titles.item.date_hint.eff', lvKeyPrefix: 'date_hint',
     levels: [
       { lv: 1, jp: '察し上手', val: '○' },
       { lv: 2, jp: '以心伝心', val: '○×' }
@@ -73,7 +66,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'mother_talk', legacyId: 'doting', cat: 'social',
-    effKey: 'modal.titles.item.doting.eff', lvKeyPrefix: 'doting',
     levels: [
       { lv: 1, jp: '子ども好き', val: '×1.2' },
       { lv: 2, jp: '子煩悩', val: '×1.4' }
@@ -82,7 +74,6 @@ const KOKOROE_SKILL_CATALOG = [
   // 潛行 (こっそり / Sneaking)
   {
     id: 'stealth', legacyId: 'sneak', cat: 'stealth',
-    effKey: 'modal.titles.item.sneak.eff', lvKeyPrefix: 'sneak',
     levels: [
       { lv: 1, jp: '抜き足', val: '-10%' },
       { lv: 2, jp: '差し足', val: '-20%' },
@@ -91,7 +82,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'photo', legacyId: 'photographer', cat: 'stealth',
-    effKey: 'modal.titles.item.photographer.eff', lvKeyPrefix: 'photographer',
     levels: [
       { lv: 1, jp: '盗み撮り', val: '-10%' },
       { lv: 2, jp: '早撮り', val: '-20%' }
@@ -99,7 +89,6 @@ const KOKOROE_SKILL_CATALOG = [
   },
   {
     id: 'excuse', legacyId: 'ladies_man', cat: 'stealth',
-    effKey: 'modal.titles.item.ladies_man.eff', lvKeyPrefix: 'ladies_man',
     levels: [
       { lv: 1, jp: '言い逃れ', val: '-10%' },
       { lv: 2, jp: '色男', val: '-20%' }
@@ -108,7 +97,6 @@ const KOKOROE_SKILL_CATALOG = [
   // 催眠 (催眠 / Hypnosis)
   {
     id: 'hypno_odd', legacyId: null, cat: 'hypno',
-    effKey: 'modal.titles.hypno_eff', lvKeyPrefix: 'hypno_odd',
     levels: [
       { lv: 1, jp: '暗示上手', val: '-20%' },
       { lv: 2, jp: '催眠術師', val: '-40%' }
@@ -117,6 +105,7 @@ const KOKOROE_SKILL_CATALOG = [
 ];
 
 // 一般稱號 (11 項：預設 landlord 自帶 1 點，其餘解鎖各 +1 點)
+// 字典鍵名：modal.titles.name.<id> ／ modal.titles.cond.<id>
 const TITLE_GENERAL_CATALOG = [
   { id: 'landlord',         jpTitle: '大家', isDefault: true },
   { id: 'hard_worker',      jpTitle: '働き者' },
@@ -156,30 +145,36 @@ function openPcTitlesModal() {
   openModal(L('modal.titles.title'), renderPcTitlesModal);
 }
 
+// 統一由語系字典讀取稱號名稱（含日文介面，若缺鍵再退回內建 jpTitle）
 function getLocalizedTitleLabel(tId, jpTitle) {
-  if ((window.CURRENT_LANG_CODE || 'zh_tw') === 'ja') return jpTitle || tId;
-  const transKey = `modal.titles.item.${tId}.trans`;
-  const trans = L(transKey);
-  if (trans && trans !== transKey) return trans;
+  const nameKey = `modal.titles.name.${tId}`;
+  const loc = L(nameKey);
+  if (loc && loc !== nameKey) return loc;
   return jpTitle || tId;
 }
 
 function getTitleTransTip(tId, jpTitle) {
-  const transKey = `modal.titles.item.${tId}.trans`;
-  const trans = L(transKey);
-  const parts = [`${jpTitle} (${tId})`];
-  if (trans && trans !== transKey && trans !== jpTitle) parts.push(trans);
-  const condKey = `modal.titles.item.${tId}.cond`;
+  const nameKey = `modal.titles.name.${tId}`;
+  const locName = L(nameKey);
+  const hasLoc = Boolean(locName && locName !== nameKey);
+  const primary = hasLoc ? locName : (jpTitle || tId);
+  const parts = [`${primary} (${tId})`];
+  if (jpTitle && primary !== jpTitle) parts.push(jpTitle);
+  const condKey = `modal.titles.cond.${tId}`;
   const cond = L(condKey);
   if (cond && cond !== condKey) parts.push(`${L('modal.titles.cond_prefix')}${cond}`);
   return parts.join('｜');
 }
 
+function getSkillEffText(skill) {
+  return L(`modal.kokoroe.${skill.id}.eff`);
+}
+
+// 統一由語系字典讀取心得等級名稱（含日文介面，若缺鍵再退回內建 st.jp）
 function getSkillLevelDisplayName(skill, st) {
-  if ((window.CURRENT_LANG_CODE || 'zh_tw') === 'ja') return st.jp;
-  const k = `modal.titles.lv.${skill.lvKeyPrefix}.${st.lv}`;
-  const trans = L(k);
-  return (trans && trans !== k) ? trans : st.jp;
+  const lvKey = `modal.kokoroe.${skill.id}.lv.${st.lv}`;
+  const loc = L(lvKey);
+  return (loc && loc !== lvKey) ? loc : st.jp;
 }
 
 function renderPcTitlesModal(body) {
@@ -247,16 +242,22 @@ function renderPcTitlesModal(body) {
   if (saveData.pc.title && !availTitleIds.includes(saveData.pc.title)) {
     availTitleIds.push(saveData.pc.title);
   }
+  const isJaLang = (window.CURRENT_LANG_CODE || 'zh_tw') === 'ja';
   availTitleIds.forEach(tId => {
     const o = document.createElement('option');
     o.value = tId;
     const jp = KNOWN_TITLE_JP_MAP.get(tId);
-    const transKey = `modal.titles.item.${tId}.trans`;
-    const trans = L(transKey);
+    const nameKey = `modal.titles.name.${tId}`;
+    const locName = L(nameKey);
+    const hasLoc = Boolean(locName && locName !== nameKey);
     if (jp) {
-      o.textContent = (trans && trans !== transKey && trans !== jp) ? `${trans} (${jp})` : jp;
+      if (isJaLang) {
+        o.textContent = hasLoc ? locName : jp;
+      } else {
+        o.textContent = (hasLoc && locName !== jp) ? `${locName}` : (hasLoc ? locName : jp);
+      }
     } else {
-      o.textContent = L('common.raw_val', { val: tId });
+      o.textContent = hasLoc ? locName : L('common.raw_val', { val: tId });
     }
     if (saveData.pc.title === tId) o.selected = true;
     eqSel.appendChild(o);
@@ -344,7 +345,7 @@ function renderPcTitlesModal(body) {
   // 模式說明條（v0.14 脫鉤說明 / v0.13 原文對照說明）
   const modeNoteKey = isV14 ? 'modal.titles.v14_decoupled_note' : 'modal.titles.jp_orig_note';
   const modeNoteText = L(modeNoteKey);
-  if (modeNoteText && modeNoteText !== modeNoteKey && (isV14 || (window.CURRENT_LANG_CODE || 'zh_tw') !== 'ja')) {
+  if (modeNoteText && modeNoteText !== modeNoteKey && (isV14 || !isJaLang)) {
     const modeNote = document.createElement('div');
     modeNote.className = 'hint';
     modeNote.style.cssText = 'margin:10px 0 0 0;';
@@ -369,7 +370,7 @@ function renderPcTitlesModal(body) {
     const skillKey = isV14 ? skill.id : skill.legacyId;
     const isLegacyUnsupported = !isV14 && !skillKey;
     const curLv = skillKey ? (Number(levelsObj[skillKey]) || 0) : 0;
-    const effText = L(skill.effKey);
+    const effText = getSkillEffText(skill);
     const isLegacyTitleOpen = (!isV14 && skillKey) ? (skillKey === 'landlord' || openSet.has(skillKey)) : true;
 
     const row = document.createElement('div');
@@ -460,13 +461,13 @@ function renderPcTitlesModal(body) {
 
   const leftCol = document.createElement('div');
   leftCol.className = 'titles-col';
-  leftCol.appendChild(buildCatCard('life', 'modal.titles.cat.life'));
-  leftCol.appendChild(buildCatCard('social', 'modal.titles.cat.social'));
+  leftCol.appendChild(buildCatCard('life', 'modal.kokoroe.cat.life'));
+  leftCol.appendChild(buildCatCard('social', 'modal.kokoroe.cat.social'));
 
   const rightCol = document.createElement('div');
   rightCol.className = 'titles-col';
-  rightCol.appendChild(buildCatCard('stealth', 'modal.titles.cat.stealth'));
-  rightCol.appendChild(buildCatCard('hypno', 'modal.titles.cat.hypno'));
+  rightCol.appendChild(buildCatCard('stealth', 'modal.kokoroe.cat.stealth'));
+  rightCol.appendChild(buildCatCard('hypno', 'modal.kokoroe.cat.hypno'));
 
   // 右欄下方：獨立「🏅 稱號解鎖（14 項：一般稱號 11 ＋ 屋敷裝修稱號 3）」
   const titlesCard = document.createElement('div');

@@ -1,5 +1,10 @@
 // === 第二主分頁：🎛️ 角色人設與招募設計（含角色頁專屬彈窗編輯器，v4 多語抽離版） ===
 
+let addManRoomPref = 'auto';
+let addManModePref = 'default';
+let addManCustomName = '';
+let lastAddedManFeedback = '';
+
 function attachCompareScrollControls(area, wrap) {
   const bar = document.createElement('div');
   bar.className = 'compare-scroll-bar';
@@ -159,9 +164,11 @@ function renderSingleManDesignModal(body, mKey) {
   const baseRows = [
     [L('tab2.man.pattern'), createAxisPillGroup(m, "pattern", patKey, ["men", mKey, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
     [L('tab2.man.power'), createPillGroup(m, "power", "power", (newP) => {
-      const v = POWER_STAT_MAP[newP];
-      if (v !== undefined) { m.charm = v; m.skill = v; m.vitality = v; m.stealth = v; }
-    }, ["men", mKey, "power"]), L('tab2.man.power_tip'), true, "power"],
+      if (!v14) {
+        const v = POWER_STAT_MAP[newP];
+        if (v !== undefined) { m.charm = v; m.skill = v; m.vitality = v; m.stealth = v; }
+      }
+    }, ["men", mKey, "power"]), L(v14 ? 'tab2.man.power_tip_v14' : 'tab2.man.power_tip'), true, "power"],
     [L('tab2.man.size'), createPillGroup(m, "size", "size", null, ["men", mKey, "size"]), L('tab2.man.size_tip'), true, "size"],
     [L('tab2.man.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"]
   ];
@@ -200,21 +207,353 @@ function renderSingleManDesignModal(body, mKey) {
 }
 
 // ==========================================
+// 實驗性：新增房客彈窗 ＋ 單行精簡入口 ＋ 本次新增房客安全刪除
+// ==========================================
+function formatRoomLabelSimple(roomId) {
+  if (!roomId) return L('common.none');
+  const k = `map.room.${roomId}`;
+  const t = L(k);
+  return (t && t !== k) ? t : roomId;
+}
+
+function confirmAndRemoveSessionMan(mKey) {
+  if (typeof isSessionAddedMan !== 'function' || !isSessionAddedMan(mKey)) return;
+  const man = saveData?.men?.[mKey];
+  if (!man) return;
+  const roomLbl = formatRoomLabelSimple(man.own_room);
+  const ok = confirm(L('tab2.add_man.confirm_del', {
+    name: man.name || mKey,
+    key: mKey,
+    room: roomLbl
+  }));
+  if (!ok) return;
+  const res = removeSessionAddedResidentMan(mKey);
+  if (res.ok) {
+    lastAddedManFeedback = L('tab2.add_man.removed_msg', {
+      name: res.name,
+      key: res.manKey,
+      seq: res.menSeq
+    });
+    if (typeof renderSubNav === 'function') renderSubNav();
+    notifyDataChanged();
+  }
+}
+
+function openAddResidentModal() {
+  lastAddedManFeedback = '';
+  openModal(L('tab2.add_man.modal_title'), renderAddResidentModal);
+}
+
+function renderAddResidentModal(body) {
+  const wrap = document.createElement('div');
+  wrap.className = 'add-man-modal-body';
+
+  const manKeys = getActiveManKeys();
+  const v14Mode = manKeys.some(k => typeof isManV14 === 'function' && isManV14(saveData.men[k]))
+    || (typeof isV14Save === 'function' && isV14Save());
+  const housing = (typeof getResidentHousingStatus === 'function')
+    ? getResidentHousingStatus(saveData)
+    : { activeMenCount: manKeys.length, maxMen: 5, freeHouseRooms: [], freeNagayaRooms: [] };
+  const totalFree = housing.freeHouseRooms.length + housing.freeNagayaRooms.length;
+  const isAtCap = housing.activeMenCount >= housing.maxMen;
+
+  // 1. 狀態徽章列
+  const statusBar = document.createElement('div');
+  statusBar.className = 'add-man-meta';
+  statusBar.style.marginBottom = '12px';
+  statusBar.innerHTML = `
+    <span class="mini-tag ${isAtCap ? 'warn' : 'info'}">${L('tab2.add_man.badge_count', { cur: housing.activeMenCount, max: housing.maxMen })}</span>
+    <span class="mini-tag ${housing.freeHouseRooms.length === 0 ? 'warn' : ''}" title="${L('tab2.add_man.house_tip')}">${L('tab2.add_man.badge_house', { n: housing.freeHouseRooms.length })}</span>
+    <span class="mini-tag ${housing.freeNagayaRooms.length === 0 ? 'warn' : ''}" title="${L('tab2.add_man.nagaya_tip')}">${L('tab2.add_man.badge_nagaya', { n: housing.freeNagayaRooms.length })}</span>
+  `;
+  wrap.appendChild(statusBar);
+
+  // 2. 新增設定表單卡（新增完不自動關閉彈窗，方便連續新增多位房客）
+  const formCard = document.createElement('div');
+  formCard.className = 'card';
+  formCard.style.cssText = 'background:#11111b; margin-bottom:12px;';
+
+  // (a) 自訂姓名（選填）+ 骰子隨機名
+  const nameRow = document.createElement('div');
+  nameRow.className = 'field';
+  const nameLbl = document.createElement('label');
+  nameLbl.textContent = L('tab2.add_man.lbl_name');
+  nameLbl.title = L('tab2.add_man.name_tip');
+
+  const nameCtrl = document.createElement('div');
+  nameCtrl.className = 'ctrl-wrap';
+  const nameInp = document.createElement('input');
+  nameInp.type = 'text';
+  nameInp.className = 'w-sel-md';
+  nameInp.placeholder = L('tab2.add_man.name_ph');
+  nameInp.value = addManCustomName;
+  nameInp.oninput = (e) => { addManCustomName = e.target.value; };
+
+  const diceBtn = document.createElement('button');
+  diceBtn.type = 'button';
+  diceBtn.className = 'small-btn secondary';
+  diceBtn.textContent = '🎲';
+  diceBtn.title = L('tab2.recruits.btn_reroll_name_tip');
+  diceBtn.onclick = () => {
+    addManCustomName = (typeof pickRandomRecruitName === 'function') ? pickRandomRecruitName([]) : '';
+    nameInp.value = addManCustomName;
+  };
+  nameCtrl.append(nameInp, diceBtn);
+  nameRow.append(nameLbl, nameCtrl);
+  formCard.appendChild(nameRow);
+
+  // (b) 入住房間 / 區域（支援自動配房與直接指定任一空房）
+  const roomRow = document.createElement('div');
+  roomRow.className = 'field';
+  const roomLbl = document.createElement('label');
+  roomLbl.textContent = L('tab2.add_man.lbl_room');
+  roomLbl.title = L('tab2.add_man.zone_tip');
+
+  const roomSel = document.createElement('select');
+  roomSel.className = 'w-sel-lg';
+
+  const validChoices = new Set(['auto', 'house', 'nagaya']);
+  const autoGrp = document.createElement('optgroup');
+  autoGrp.label = L('tab2.add_man.grp_auto');
+  [
+    ['auto',   L('tab2.add_man.zone_auto'), totalFree === 0],
+    ['house',  L('tab2.add_man.zone_house', { n: housing.freeHouseRooms.length }), housing.freeHouseRooms.length === 0],
+    ['nagaya', L('tab2.add_man.zone_nagaya', { n: housing.freeNagayaRooms.length }), housing.freeNagayaRooms.length === 0]
+  ].forEach(([val, lbl, isDis]) => {
+    const o = document.createElement('option');
+    o.value = val;
+    o.textContent = lbl;
+    if (isDis && val !== 'auto') o.disabled = true;
+    autoGrp.appendChild(o);
+  });
+  roomSel.appendChild(autoGrp);
+
+  if (housing.freeHouseRooms.length > 0) {
+    const hGrp = document.createElement('optgroup');
+    hGrp.label = L('tab2.add_man.grp_house_rooms');
+    housing.freeHouseRooms.forEach(rId => {
+      validChoices.add(rId);
+      const o = document.createElement('option');
+      o.value = rId;
+      o.textContent = `🏠 ${formatRoomLabelSimple(rId)} (${rId})`;
+      hGrp.appendChild(o);
+    });
+    roomSel.appendChild(hGrp);
+  }
+  if (housing.freeNagayaRooms.length > 0) {
+    const nGrp = document.createElement('optgroup');
+    nGrp.label = L('tab2.add_man.grp_nagaya_rooms');
+    housing.freeNagayaRooms.forEach(rId => {
+      validChoices.add(rId);
+      const o = document.createElement('option');
+      o.value = rId;
+      o.textContent = `🏘️ ${formatRoomLabelSimple(rId)} (${rId})`;
+      nGrp.appendChild(o);
+    });
+    roomSel.appendChild(nGrp);
+  }
+
+  if (!validChoices.has(addManRoomPref)
+    || (addManRoomPref === 'house' && housing.freeHouseRooms.length === 0)
+    || (addManRoomPref === 'nagaya' && housing.freeNagayaRooms.length === 0)) {
+    addManRoomPref = 'auto';
+  }
+  roomSel.value = addManRoomPref;
+  roomSel.onchange = (e) => { addManRoomPref = e.target.value; };
+  roomRow.append(roomLbl, roomSel);
+  formCard.appendChild(roomRow);
+
+  // (c) 初始面板 / 隨機原型
+  const modeRow = document.createElement('div');
+  modeRow.className = 'field';
+  const modeLbl = document.createElement('label');
+  modeLbl.textContent = L('tab2.add_man.lbl_mode');
+  modeLbl.title = L('tab2.add_man.mode_tip');
+
+  const modeSel = document.createElement('select');
+  modeSel.className = 'w-sel-lg';
+  const availArch = (typeof getAvailableRecruitArchetypeKeys === 'function')
+    ? getAvailableRecruitArchetypeKeys(v14Mode)
+    : (typeof RECRUIT_ARCHETYPES !== 'undefined' ? Object.keys(RECRUIT_ARCHETYPES) : []);
+  if (v14Mode && addManModePref === 'futanari') addManModePref = 'default';
+  [
+    ['default',          L('tab2.add_man.mode_default')],
+    ['random_archetype', L('tab2.recruits.mode_random_arch')],
+    ['chaos',            L('tab2.recruits.mode_chaos')],
+    ...availArch.map(k => [k, L(`tab2.recruits.arch.${k}`)])
+  ].forEach(([val, lbl]) => {
+    const o = document.createElement('option');
+    o.value = val;
+    o.textContent = lbl;
+    modeSel.appendChild(o);
+  });
+  modeSel.value = addManModePref;
+  modeSel.onchange = (e) => { addManModePref = e.target.value; };
+  modeRow.append(modeLbl, modeSel);
+  formCard.appendChild(modeRow);
+
+  // (d) 執行按鈕列
+  const actRow = document.createElement('div');
+  actRow.style.cssText = 'display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #313244;';
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'green-btn';
+  addBtn.textContent = L('tab2.add_man.btn_confirm_add');
+  addBtn.disabled = isAtCap || totalFree === 0;
+  if (isAtCap) addBtn.title = L('tab2.add_man.err_max_men', { max: housing.maxMen });
+  else if (totalFree === 0) addBtn.title = L('tab2.add_man.err_no_room');
+  else addBtn.title = L('tab2.add_man.btn_tip');
+
+  addBtn.onclick = () => {
+    if (typeof addExperimentalResidentMan !== 'function') return;
+    const isZoneChoice = ['auto', 'house', 'nagaya'].includes(addManRoomPref);
+    const res = addExperimentalResidentMan({
+      zone: isZoneChoice ? addManRoomPref : 'auto',
+      roomId: isZoneChoice ? '' : addManRoomPref,
+      customName: addManCustomName,
+      profileMode: addManModePref
+    });
+    if (!res.ok) {
+      const msgKey = res.reason === 'max_men'
+        ? 'tab2.add_man.err_max_men'
+        : (res.reason === 'no_house_room'
+            ? 'tab2.add_man.err_no_house'
+            : (res.reason === 'no_nagaya_room' ? 'tab2.add_man.err_no_nagaya' : 'tab2.add_man.err_no_room'));
+      alert(L(msgKey, { max: housing.maxMen }));
+      return;
+    }
+    addManCustomName = '';
+    if (!isZoneChoice) addManRoomPref = 'auto';
+    lastAddedManFeedback = L('tab2.add_man.added_msg', {
+      name: res.name,
+      key: res.manKey,
+      room: formatRoomLabelSimple(res.roomId),
+      seq: res.menSeq
+    });
+    if (typeof renderSubNav === 'function') renderSubNav();
+    notifyDataChanged();
+  };
+
+  actRow.appendChild(addBtn);
+  formCard.appendChild(actRow);
+
+  const noteDiv = document.createElement('div');
+  noteDiv.className = 'add-man-note';
+  noteDiv.textContent = L('tab2.add_man.housing_note');
+  formCard.appendChild(noteDiv);
+
+  if (lastAddedManFeedback) {
+    const fb = document.createElement('div');
+    fb.className = 'add-man-feedback';
+    fb.textContent = lastAddedManFeedback;
+    formCard.appendChild(fb);
+  }
+  wrap.appendChild(formCard);
+
+  // 3. 本次新增房客清單（提供當場安全刪除）
+  const sessionAddedKeys = manKeys.filter(k => typeof isSessionAddedMan === 'function' && isSessionAddedMan(k));
+  const sessCard = document.createElement('div');
+  sessCard.className = 'card';
+  sessCard.style.background = '#11111b';
+  sessCard.innerHTML = `
+    <h3>${L('tab2.add_man.session_title', { n: sessionAddedKeys.length })}</h3>
+    <div class="hint" style="margin-bottom:8px;">${L('tab2.add_man.session_hint')}</div>
+  `;
+
+  if (sessionAddedKeys.length === 0) {
+    const emptyEl = document.createElement('div');
+    emptyEl.style.cssText = 'font-size:0.82em; color:var(--text-muted);';
+    emptyEl.textContent = L('tab2.add_man.session_empty');
+    sessCard.appendChild(emptyEl);
+  } else {
+    const listEl = document.createElement('div');
+    listEl.className = 'add-man-session-list';
+    sessionAddedKeys.forEach(mKey => {
+      const mObj = saveData.men[mKey];
+      const item = document.createElement('div');
+      item.className = 'add-man-session-item';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
+      info.innerHTML = `<strong>🧑 ${mObj.name || mKey}</strong><span class="mini-tag">${mKey}</span><span class="mini-tag info">📍 ${formatRoomLabelSimple(mObj.own_room)}</span>`;
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger-btn';
+      delBtn.textContent = L('tab2.add_man.btn_del_short');
+      delBtn.title = L('tab2.add_man.btn_del_tip');
+      delBtn.onclick = () => confirmAndRemoveSessionMan(mKey);
+
+      item.append(info, delBtn);
+      listEl.appendChild(item);
+    });
+    sessCard.appendChild(listEl);
+  }
+
+  wrap.appendChild(sessCard);
+  body.appendChild(wrap);
+}
+
+// 精簡「+」新增房客按鈕（滿 5 人自動隱藏；無空房時變灰並保留懸停提示說明原因）
+function createAddResidentPlusBtn() {
+  const housing = (typeof getResidentHousingStatus === 'function')
+    ? getResidentHousingStatus(saveData)
+    : { activeMenCount: getActiveManKeys().length, maxMen: 5, freeHouseRooms: [], freeNagayaRooms: [] };
+
+  if (housing.activeMenCount >= housing.maxMen) return null;
+
+  const totalFree = housing.freeHouseRooms.length + housing.freeNagayaRooms.length;
+  const noRoom = totalFree === 0;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `add-man-plus-btn${noRoom ? ' is-disabled' : ''}`;
+  btn.textContent = '+';
+  btn.setAttribute('aria-label', L('tab2.add_man.btn_add'));
+  if (noRoom) {
+    btn.setAttribute('aria-disabled', 'true');
+    btn.title = L('tab2.add_man.err_no_room');
+    btn.onclick = (e) => { e.preventDefault(); };
+  } else {
+    btn.title = L('tab2.add_man.btn_open_modal_tip');
+    btn.onclick = () => openAddResidentModal();
+  }
+  return btn;
+}
+
+// ==========================================
 // 全角色橫向對比總表（主分頁 2）
 // ==========================================
 function renderMenCompareMatrix(area) {
   const manKeys = getActiveManKeys();
+  const v14 = manKeys.some(k => typeof isManV14 === 'function' && isManV14(saveData.men[k]))
+    || (typeof isV14Save === 'function' && isV14Save());
+  const plusBtn = createAddResidentPlusBtn();
+
   if (manKeys.length === 0) {
-    area.innerHTML = `<div class="card">${L('tab2.men_matrix.empty')}</div>`;
+    const emptyCard = document.createElement('div');
+    emptyCard.className = 'card men-matrix-empty-row';
+    const msg = document.createElement('div');
+    msg.style.color = 'var(--text-sub)';
+    msg.textContent = L('tab2.men_matrix.empty');
+    emptyCard.appendChild(msg);
+    if (plusBtn) {
+      plusBtn.classList.add('is-compact');
+      emptyCard.appendChild(plusBtn);
+    }
+    area.appendChild(emptyCard);
     return;
   }
 
   const wrap = document.createElement('div');
   wrap.className = 'compare-wrap';
-  wrap.innerHTML = `<div class="hint">${L('tab2.men_matrix.hint')}</div>`;
+
+  const hintDiv = document.createElement('div');
+  hintDiv.className = 'hint';
+  hintDiv.innerHTML = L('tab2.men_matrix.hint');
+  wrap.appendChild(hintDiv);
 
   const tbl = document.createElement('table');
-  tbl.className = 'compare-table';
+  tbl.className = `compare-table${manKeys.length <= 3 ? ' is-few-cols' : ''}`;
 
   const thead = document.createElement('thead');
   const hRow = document.createElement('tr');
@@ -223,7 +562,7 @@ function renderMenCompareMatrix(area) {
     const man = saveData.men[mKey];
     const th = document.createElement('th');
     const linkDiv = document.createElement('div');
-    linkDiv.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:4px;';
+    linkDiv.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;';
     linkDiv.innerHTML = `<span class="char-link" title="${L('tab2.jump_char_tip')}" onclick="jumpToCharacter('man:${mKey}')">${mKey} ↗</span>`;
     const bpBtn = document.createElement('button');
     bpBtn.className = 'small-btn secondary';
@@ -238,6 +577,17 @@ function renderMenCompareMatrix(area) {
       isRecruit: false
     });
     linkDiv.appendChild(bpBtn);
+
+    if (typeof isSessionAddedMan === 'function' && isSessionAddedMan(mKey)) {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger-btn';
+      delBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
+      delBtn.textContent = '🗑️';
+      delBtn.title = L('tab2.add_man.btn_del_tip');
+      delBtn.onclick = () => confirmAndRemoveSessionMan(mKey);
+      linkDiv.appendChild(delBtn);
+    }
+
     th.appendChild(linkDiv);
     th.appendChild(createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", mKey, "name"]));
     hRow.appendChild(th);
@@ -267,16 +617,16 @@ function renderMenCompareMatrix(area) {
     tbody.appendChild(tr);
   };
 
-  const v14 = manKeys.some(k => typeof isManV14 === 'function' && isManV14(saveData.men[k]))
-    || (typeof isV14Save === 'function' && isV14Save());
   const patKey = v14 ? "pattern" : "pattern_v13";
 
   addSectionRow(L('tab2.men_matrix.sec_base'));
   addCompareRow(L('tab2.man.pattern'), (m, k) => createAxisPillGroup(m, "pattern", patKey, ["men", k, "pattern"]), L('tab2.man.pattern_tip'), "pattern");
   addCompareRow(L('tab2.man.power'), (m, k) => createPillGroup(m, "power", "power", (newP) => {
-    const v = POWER_STAT_MAP[newP];
-    if (v !== undefined) { m.charm = v; m.skill = v; m.vitality = v; m.stealth = v; }
-  }, ["men", k, "power"]), L('tab2.man.power_tip'), "power");
+    if (!v14) {
+      const v = POWER_STAT_MAP[newP];
+      if (v !== undefined) { m.charm = v; m.skill = v; m.vitality = v; m.stealth = v; }
+    }
+  }, ["men", k, "power"]), L(v14 ? 'tab2.man.power_tip_v14' : 'tab2.man.power_tip'), "power");
 
   addCompareRow(L('tab2.men_matrix.row_stats'), (m, k) => {
     const box = document.createElement('div');
@@ -331,7 +681,14 @@ function renderMenCompareMatrix(area) {
   });
 
   tbl.appendChild(tbody);
-  wrap.appendChild(tbl);
+  if (plusBtn) {
+    const stage = document.createElement('div');
+    stage.className = `men-matrix-stage${manKeys.length <= 3 ? ' is-few-cols' : ''}`;
+    stage.append(tbl, plusBtn);
+    wrap.appendChild(stage);
+  } else {
+    wrap.appendChild(tbl);
+  }
   area.appendChild(wrap);
   attachCompareScrollControls(area, wrap);
 }

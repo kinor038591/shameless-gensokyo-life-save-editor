@@ -125,6 +125,368 @@ function calcPhaseFromDangerRemDays(remDays) {
 
 // 1.5 宅邸滿房／屋敷裝修自動解鎖稱號（不寫入 title_unread，避免遊戲內跳紅點）與心得點數統計
 const MANSION_SINGLE_ROOMS = ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
+const MANSION_ROOMS_REV = ['room_5', 'room_4', 'room_3', 'room_2', 'room_1'];
+const NAGAYA_SINGLE_ROOMS = ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
+const MAX_ACTIVE_MEN_CAP = 5;
+
+const HEROINE_DEFAULT_NEW_MAN_SIDE = {
+  reimu:  { affection: 5,  mood: 50 },
+  marisa: { affection: 15, mood: 60 },
+  sanae:  { affection: 20, mood: 60 },
+  sakuya: { affection: 5,  mood: 50 },
+  alice:  { affection: 5,  mood: 50 },
+  nitori: { affection: 0,  mood: 50 }
+};
+
+function getResidentHousingStatus(root = saveData) {
+  const used = new Set();
+  if (root) {
+    Object.entries(root.own_rooms || {}).forEach(([hKey, rId]) => {
+      if (rId && root.heroines?.[hKey]) used.add(rId);
+    });
+    Object.values(root.men || {}).forEach(m => {
+      if (m && !m.gone && m.own_room) used.add(m.own_room);
+    });
+  }
+  const activeMenCount = Object.values(root?.men || {}).filter(m => m && !m.gone).length;
+  return {
+    activeMenCount,
+    maxMen: MAX_ACTIVE_MEN_CAP,
+    freeHouseRooms: MANSION_ROOMS_REV.filter(r => !used.has(r)),
+    freeNagayaRooms: NAGAYA_SINGLE_ROOMS.filter(r => !used.has(r)),
+    usedRooms: used
+  };
+}
+
+function createDefaultHeroineSideForNewMan(hKey, curDay = 1) {
+  const preset = HEROINE_DEFAULT_NEW_MAN_SIDE[hKey] || { affection: 5, mood: 50 };
+  return {
+    accept_how: {},
+    accepted: [],
+    acts: {},
+    affection: preset.affection,
+    affection_carry: 0,
+    atone_days: 0,
+    best_sex: {},
+    carried: false,
+    cheat_confronted: [],
+    cheat_count: 0,
+    cheat_open: false,
+    confess_failed_day: 0,
+    confront: '',
+    confronted: [],
+    consensual_count: 0,
+    creampie_count: 0,
+    date_at_lover: 0,
+    date_count: 0,
+    denied: [],
+    dev: 0,
+    disdain: false,
+    dodged: [],
+    ex_reason: '',
+    explain_days: 0,
+    explain_other: '',
+    foul: false,
+    friend_sex: 0,
+    great_day: -99,
+    hate_sex: 0,
+    is_public: false,
+    jealous_days: 0,
+    kissed: false,
+    last_cheat_day: 0,
+    last_dumped: false,
+    last_met_day: curDay,
+    last_satisfaction: 0,
+    lend_day: -99,
+    lend_level: 'all',
+    low_mood_days: 0,
+    man_ok: {},
+    man_sex_at_lover: 0,
+    max_satisfaction: 0,
+    met_slots_today: [],
+    mood: preset.mood,
+    mood_block_days: 0,
+    promise_broken_day: -99,
+    recent_sex: {},
+    rel_sex_base: 0,
+    relation: 'stranger',
+    remark: '',
+    remark_other: '',
+    remark_shared: false,
+    remembered_assaults: 0,
+    remembered_coercions: 0,
+    scene_carry: {},
+    self_confessed: false,
+    sex_count: 0,
+    since_day: curDay,
+    surpass_count: 0,
+    suspect: {},
+    talked: false,
+    tiff_day: 0,
+    together_count: 0,
+    told_seen: '',
+    trio_with: [],
+    unaware_sex_count: 0,
+    was_lover: false
+  };
+}
+
+function isSessionAddedMan(mKey, root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)) {
+  if (!mKey || !root?.men?.[mKey] || !initRoot) return false;
+  return !Boolean(initRoot?.men?.[mKey]);
+}
+
+// [實驗] 直接於存檔新增同居房客（支援指定空房或自動配房、自訂姓名、同步 men_seq 與全員關係）
+function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = '', customName = '', profileMode = 'default', root = saveData } = {}) {
+  if (!root) return { ok: false, reason: 'no_save' };
+  const housing = getResidentHousingStatus(root);
+  if (housing.activeMenCount >= housing.maxMen) {
+    return { ok: false, reason: 'max_men' };
+  }
+
+  let roomId = '';
+  const allValidRooms = [...MANSION_SINGLE_ROOMS, ...NAGAYA_SINGLE_ROOMS];
+  if (explicitRoomId) {
+    if (!allValidRooms.includes(explicitRoomId) || housing.usedRooms.has(explicitRoomId)) {
+      return { ok: false, reason: 'room_occupied' };
+    }
+    roomId = explicitRoomId;
+  } else if (zone === 'house') {
+    roomId = housing.freeHouseRooms[0] || '';
+    if (!roomId) return { ok: false, reason: 'no_house_room' };
+  } else if (zone === 'nagaya') {
+    roomId = housing.freeNagayaRooms[0] || '';
+    if (!roomId) return { ok: false, reason: 'no_nagaya_room' };
+  } else {
+    roomId = housing.freeHouseRooms[0] || housing.freeNagayaRooms[0] || '';
+    if (!roomId) return { ok: false, reason: 'no_room' };
+  }
+
+  if (!root.men || typeof root.men !== 'object') root.men = {};
+  let maxIdNum = 0;
+  Object.keys(root.men).forEach(k => {
+    const m = /^man(\d+)$/.exec(k);
+    if (m) maxIdNum = Math.max(maxIdNum, Number(m[1]) || 0);
+  });
+  const nextNum = Math.max(Number(root.men_seq) || 0, maxIdNum) + 1;
+  const manKey = `man${nextNum}`;
+  root.men_seq = nextNum;
+
+  const isV14 = (typeof isV14Save === 'function') ? isV14Save(root) : (Number(root.version) >= 49 || Boolean(root.kokoroe_levels));
+  const curDay = Number(root.day) || 1;
+  const trimmedName = String(customName || '').trim();
+  const name = trimmedName || ((typeof pickRandomRecruitName === 'function')
+    ? pickRandomRecruitName([])
+    : `Resident ${nextNum}`);
+
+  let pattern = 'chara';
+  let power = 'mid';
+  let size = 'large';
+  let cum_speed = 'normal';
+  let axes = isV14
+    ? { approach: 'court', keep: 'harem', roughness: 'normal', stance: 'normal', taste_scene: 'lonely', taste_trait: 'shy' }
+    : { eagerness: 'normal', levity: 'normal', pushiness: 'yields', roughness: 'normal' };
+  let talents = [];
+
+  if (profileMode && profileMode !== 'default' && typeof generateRecruitProfile === 'function') {
+    const rolled = generateRecruitProfile(profileMode, { name, isV14 });
+    pattern = rolled.pattern || pattern;
+    power = rolled.power || power;
+    size = rolled.size || size;
+    cum_speed = rolled.cum_speed || cum_speed;
+    if (rolled.axes && typeof rolled.axes === 'object') axes = rolled.axes;
+    const tKeys = (typeof getActiveRecruitTalentKeys === 'function')
+      ? getActiveRecruitTalentKeys(isV14)
+      : (typeof RECRUIT_TALENT_KEYS !== 'undefined' ? RECRUIT_TALENT_KEYS : []);
+    talents = tKeys.filter(k => Boolean(rolled[k])).map(id => ({ arg: '', day: 0, id }));
+  }
+
+  const baseStat = isV14 ? 50 : (typeof POWER_STAT_MAP !== 'undefined' ? (POWER_STAT_MAP[power] ?? 50) : 50);
+
+  // 與現存所有男角雙向初始化 hostility
+  const hostility = {};
+  Object.entries(root.men).forEach(([otherKey, otherMan]) => {
+    if (!otherMan || otherMan.gone) return;
+    hostility[otherKey] = 0;
+    if (!otherMan.hostility || typeof otherMan.hostility !== 'object') otherMan.hostility = {};
+    if (otherMan.hostility[manKey] === undefined) otherMan.hostility[manKey] = 0;
+  });
+
+  const newMan = {
+    affection: { pc: 0 },
+    apology_tried: false,
+    art: isV14 ? '' : 'man',
+    axes,
+    charm: baseStat,
+    cum_speed,
+    date_plans: [],
+    drunk: 0,
+    exp_past: { count: 1, partners: 1 },
+    gave_up: false,
+    gone: false,
+    hands_off: { days: 0, id: '' },
+    hostility,
+    idle_day: curDay,
+    idle_n: 1,
+    idle_slots: 1,
+    initiative: 5,
+    knowledge: [],
+    line_shown: {},
+    lust: 20,
+    money: 300,
+    mood: 50,
+    name,
+    natural_ntr: true,
+    night_visitor: '',
+    numbed_day: -1,
+    owed: 0,
+    own_room: roomId,
+    pack: {
+      noncon: {
+        gave_up: [],
+        held: {},
+        held_hands_off: '',
+        held_steer: '',
+        hypno: false,
+        sleep_drug: false,
+        suggestions: []
+      }
+    },
+    pattern,
+    plying: '',
+    power,
+    recent_log: [],
+    refused_steps: [],
+    reputation: { trust: 20 },
+    room: roomId,
+    sexlog: {
+      acts: {}, best: {}, first_kiss: {}, first_sex: {},
+      kisses: {}, n: {}, pairs: {}, partners: {}, recent: {}
+    },
+    short: name,
+    since_day: curDay,
+    size,
+    skill: baseStat,
+    stat_locks: {},
+    stay_room: '',
+    stealth: baseStat,
+    steer: { days: 0, id: '' },
+    steps: 0,
+    talents,
+    target: '',
+    today: '',
+    today_day: curDay,
+    train_at: '',
+    trained: false,
+    turns: 0,
+    vitality: baseStat,
+    work_at: '',
+    work_helped: {},
+    worked: false
+  };
+
+  if (isV14) {
+    newMan.tossed = [];
+    newMan.won = {};
+  } else {
+    const hList = getAllHeroineKeys(root);
+    newMan.favorite = hList[0] || 'reimu';
+    newMan.assaults = {};
+  }
+
+  root.men[manKey] = newMan;
+
+  // 為每位女主角補上初始 stranger 關係與 start_relations
+  getAllHeroineKeys(root).forEach(hKey => {
+    const hObj = root.heroines?.[hKey];
+    if (!hObj) return;
+    if (!hObj.sides || typeof hObj.sides !== 'object') hObj.sides = {};
+    hObj.sides[manKey] = createDefaultHeroineSideForNewMan(hKey, curDay);
+    if (root.flags?.start_relations?.[hKey] && typeof root.flags.start_relations[hKey] === 'object') {
+      root.flags.start_relations[hKey][manKey] = 'stranger';
+    }
+  });
+
+  syncFullHouseTitle(root);
+  return { ok: true, manKey, roomId, name, menSeq: nextNum };
+}
+
+// 僅允許安全刪除「本次編輯器新增」的房客（原存檔既有房客鎖定不予刪除）
+function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)) {
+  if (!isSessionAddedMan(mKey, root, initRoot)) {
+    return { ok: false, reason: 'not_session_added' };
+  }
+
+  const target = root.men[mKey];
+  const removedName = target?.name || mKey;
+  const removedRoom = target?.own_room || '';
+
+  delete root.men[mKey];
+
+  // 清除所有女角中指向該房客的關係、暫存事件與情報
+  getAllHeroineKeys(root).forEach(hKey => {
+    const hObj = root.heroines?.[hKey];
+    if (!hObj) return;
+    if (hObj.sides && mKey in hObj.sides) delete hObj.sides[mKey];
+    if (root.flags?.start_relations?.[hKey] && mKey in root.flags.start_relations[hKey]) {
+      delete root.flags.start_relations[hKey][mKey];
+    }
+    if (hObj.lodge_with === mKey) hObj.lodge_with = '';
+    if (hObj.self?.body_lean === mKey) hObj.self.body_lean = '';
+    if (hObj.self?.mark?.by === mKey) {
+      hObj.self.mark = {};
+      hObj.self.mark_seen = false;
+    }
+    if (hObj.self?.report_due?.man === mKey) delete hObj.self.report_due;
+    if (hObj.self?.pregnancy) {
+      if (hObj.self.pregnancy.by === mKey) hObj.self.pregnancy.by = '';
+      if (hObj.self.pregnancy.believes === mKey) hObj.self.pregnancy.believes = '';
+      if (hObj.self.pregnancy.raised_by === mKey) hObj.self.pregnancy.raised_by = '';
+    }
+    Object.values(hObj.sides || {}).forEach(s => {
+      if (s && s.waver_to === mKey) s.waver_to = '';
+    });
+    if (Array.isArray(hObj.knowledge)) {
+      hObj.knowledge = hObj.knowledge.filter(item => item?.actor !== mKey);
+    }
+  });
+
+  // 清除其他男角的敵對表與情報
+  Object.values(root.men || {}).forEach(other => {
+    if (!other) return;
+    if (other.hostility && mKey in other.hostility) delete other.hostility[mKey];
+    if (Array.isArray(other.knowledge)) {
+      other.knowledge = other.knowledge.filter(item => item?.actor !== mKey);
+    }
+  });
+
+  if (Array.isArray(root.pc?.knowledge)) {
+    root.pc.knowledge = root.pc.knowledge.filter(item => item?.actor !== mKey);
+  }
+
+  // 安全回退 men_seq（不低於原存檔值或剩餘最大編號）
+  let maxRem = 0;
+  Object.keys(root.men || {}).forEach(k => {
+    const m = /^man(\d+)$/.exec(k);
+    if (m) maxRem = Math.max(maxRem, Number(m[1]) || 0);
+  });
+  const origSeq = Number(initRoot?.men_seq) || 0;
+  root.men_seq = Math.max(origSeq, maxRem);
+
+  // 若本次新增恰好觸發滿房稱號且原存檔原本沒有，刪除後若已不滿房則同步撤回
+  const hadGoodLandlord = Array.isArray(initRoot?.titles_open) && initRoot.titles_open.includes('good_landlord');
+  if (!hadGoodLandlord && !isMansionFull(root)) {
+    if (Array.isArray(root.titles_open)) {
+      root.titles_open = root.titles_open.filter(t => t !== 'good_landlord');
+    }
+    if (root.pc?.title === 'good_landlord') root.pc.title = 'landlord';
+    if (!initRoot?.run_records?.house_full && root.run_records?.house_full) {
+      delete root.run_records.house_full;
+    }
+  }
+
+  return { ok: true, manKey: mKey, name: removedName, roomId: removedRoom, menSeq: root.men_seq };
+}
 
 const ESTATE_UPGRADE_TITLE_MAP = {
   gold_statue: 'nouveau_landlord',

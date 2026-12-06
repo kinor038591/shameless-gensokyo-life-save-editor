@@ -2,29 +2,13 @@
 
 const LANG_KO = {
   // 一般詞條
-  "app.brand_sub": "비공식 도구 · 체험판 v0.14 빠른 대응 · 오류는 게임 원작자에게 제보하지 마세요",
+  "app.brand_sub": "비공식 도구 · 체험판 v0.14 빠른 대응 · 오류는 게임 원작자에게 제보하지 마세요", // [UI]
   "tab2.man.roughness": "플레이 성향",
   "const.pill.roughness.gentle.desc": "전희가 길고 움직임이 느긋하다",
   "const.pill.roughness.normal.desc": "적당히 애태우고 적당히 격렬하다",
   "const.pill.roughness.rough.desc": "전희가 짧고 빠르게 몰아치며, 상대가 기절해도 계속한다",
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와는 일절 관련이 없습니다. 본 도구 또는 수정된 세이브로 발생한 문제와 문의는 게임 원작자에게 제보하지 마세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 구조 관찰만을 바탕으로 제작되었으며, 게임 본체의 역컴파일·추출이나 이미지·음성·시나리오 소재의 수록·재배포는 일절 하지 않았습니다.</li><li>본 버전은 테스트 체험판 <strong>v0.14</strong>（세이브 버전 49, v0.13 하위 호환）의 <strong>빠른 대응 버전</strong>이며, 세부 변경 사항과 미확인 메커니즘은 앞으로도 지속 확인 예정입니다. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>",
-  "modal.adv.hero_talent_ask_tip": "후천 소질 쿨다운 및 ver 0.14 「음란/복종」 거절 기록을 저장합니다 (삭제 시 재확인 가능)",
-  "modal.titles.hypno_eff": "개별 최면 시 「이상 행동」 발생 확률 감소",
-  "modal.titles.mode_v14": "v0.14 비결 독립 모드",
-  "modal.titles.mode_legacy": "v0.13 구버전 호환 모드",
-  "modal.titles.v14_decoupled_note": "💡 ver 0.14부터 칭호와 비결이 완전히 분리되었습니다. 칭호를 1개 해금할 때마다 포인트 +1이 추가되며, 전체 13종 비결을 자유롭게 배분할 수 있습니다(마우스 오버 시 일본어 원문 및 키 표시).",
-  "modal.titles.cat.titles_pool": "🏅 칭호 해금 및 포인트 원천 (14종)", // [TEMP]
-  "modal.titles.sub_general_titles": "일반 칭호 (해금당 +1 pt · 기본 「집주인」 1 pt 포함 / 마우스 오버 시 조건 표시)",
-  "modal.titles.sub_estate_titles": "저택 인테리어 칭호 (해금당 +1 pt · 신용 A 인테리어 연동)",
-  "modal.titles.legacy_only_v14_tag": "v0.14+ 전용",
-  "modal.titles.legacy_bind_tip": "구버전 v0.13 연동 칭호: {title}",
-  "modal.titles.item.date_hint.eff": "데이트 선택지 힌트 표시 (Lv1 선호 ○ / Lv2 비선호 ×)", // [TEMP]
-  "modal.titles.lv.date_hint.1": "눈치 빠름", // [TEMP]
-  "modal.titles.lv.date_hint.2": "이심전심", // [TEMP]
-  "modal.titles.lv.hypno_odd.1": "암시 고수", // [TEMP]
-  "modal.titles.lv.hypno_odd.2": "최면술사", // [TEMP]
-  "modal.titles.unknown_kind_title": "칭호",
-  "modal.titles.unknown_kind_skill": "비결",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와는 일절 관련이 없습니다. 본 도구 또는 수정된 세이브로 발생한 문제와 문의는 게임 원작자에게 제보하지 마세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 구조 관찰만을 바탕으로 제작되었으며, 게임 본체의 역컴파일·추출이나 이미지·음성·시나리오 소재의 수록·재배포는 일절 하지 않았습니다.</li><li>본 버전은 테스트 체험판 <strong>v0.14</strong>（세이브 버전 49, v0.13 하위 호환）의 <strong>빠른 대응 버전</strong>이며, 세부 변경 사항과 미확인 메커니즘은 앞으로도 지속 확인 예정입니다. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>", // [UI]
+  "modal.adv.hero_talent_ask_tip": "획득한 후천 소질을 제거한 뒤 다시 판정되기까지의 누적 횟수 임계값 (예: 음란 제거 시 절정 +20 후 재확인). 삭제 시 쿨다운 초기화",
   "const.pill.m_taste_trait.quiet": "얌전한 아이", // [TEMP]
   "const.pill.m_taste_trait.quiet.desc": "대인 관계가 조심스러운 히로인을 선호합니다",
   "const.pill.m_taste_trait.shy": "수줍은 아이", // [TEMP]
@@ -93,6 +77,48 @@ const LANG_KO = {
   "help.changelog.v4_6_html": "<li><strong>빠른 대응 버전 안내</strong>: ver 0.14의 주요 구조 변경에 우선 대응하며 v0.13 하위 호환을 유지했습니다. 아직 관측되지 않은 축 값과 세부 사양은 앞으로도 지속 확인할 예정이며, 현 단계에서는 데이터 유실 방지 보존을 우선합니다.</li><li><strong>칭호와 비결 분리 대응</strong>: <code>kokoroe_levels</code> 지원（구버전 v0.13 <code>title_levels</code> 자동 호환）. 신규 <code>date_hint</code>（눈치 빠름/이심전심） 및 <code>hypno_odd</code>（암시 고수/최면술사） 포함 확인된 13종 비결 자유 배분과 5개국어 표기를 지원합니다.</li><li><strong>하숙인 6축 취향 및 소질 1차 재구성</strong>: 폐지된 <code>favorite</code>, <code>futanari</code> 및 구 행동 소질 5종을 정리하고 성격·상황 취향, 공략 방식, 관계 유지 방식, 주인공에 대한 태도, 플레이 성향 6축으로 개편（미등록 축 값 자동 보존）했으며 Blueprint 버전 간 변환을 지원합니다.</li><li><strong>개요·관계도·직업소개소 우선 적응</strong>: 동적 상태 개요를 「취향 / 목표」 및 <code>leaving / won / tossed</code> 알림으로 개편하고, 관계도의 무효 최애 레이어를 v0.14에서 자동 숨김 처리했으며, 직업소개소에 체험판 도중 모집 중단 안내와 신버전 가중치를 반영했습니다.</li><li><strong>기분 임계값·상세 파라미터·경력 항목 보강</strong>: v0.14 기분 <code>40 미만</code> 호감도 하락 경고를 반영하고, 상세 모달에 <code>leaving / leave_grace_until / won / tossed</code> 및 거절 기록 초기화를 추가했으며, 친밀 경력에 무자각 횟수와 첫 키스/첫 경험 장소 요약을 추가했습니다.</li>",
   "help.changelog.v4_5_1.title": "v4.5.1 — 화면 및 가독성 설정 (Aa) 및 레이아웃 탄력화",
   "help.changelog.v4_5_1_html": "<li><strong>화면 및 가독성 설정 (Aa)</strong>: 툴바에 글자 크기 4단계（소/중 110% 기본/대/특대）, 화면 밀도 3단계（좁게/표준/넓게）, 흐린 글자 밝기 보정 팝오버를 추가했습니다（자동 저장 및 화면 경계 자동 회피）.</li><li><strong>다국어 깨짐 방지 및 지도 비율 개선</strong>: 상단 바 글자 크기 상한 분리, 시작 화면 3열 고정 그리드화, 비교표 입력란 축소 버그 수정, 지도 글자 비율 및 단일 구역 모달 폭을 최적화했습니다.</li>",
+  "const.pill.m_taste_scene.single": "연인이 없는 아이", // [TEMP]
+  "const.pill.m_taste_scene.single.desc": "연인이 없는 히로인을 선호하며, 상대에게 연인이 있다는 걸 알면 손을 뗍니다",
+  "tab2.man.power_tip_v14": "하숙인 강도 등급 (ver 0.14 실측 기준 초기 4대 능력치는 50 고정이므로 강도를 바꿔도 자동 덮어쓰기되지 않습니다)", // [TEMP]
+  "tab2.add_man.badge_count": "👥 현 하숙인 {cur} / {max}",
+  "tab2.add_man.badge_house": "🏠 저택 빈방 {n}",
+  "tab2.add_man.badge_nagaya": "🏘️ 나가야 빈방 {n}",
+  "tab2.add_man.house_tip": "저택은 room_1부터 입주하는 히로인과 겹치지 않도록 room_5 → room_1 역순으로 배정합니다",
+  "tab2.add_man.nagaya_tip": "나가야 1~5호실 (nagaya_room_1 → 5) — 플레이어가 히로인을 직접 입주시킬 수 없어 추가 하숙인 배정에 적합합니다",
+  "tab2.add_man.zone_tip": "신규 하숙인을 배정할 주거 구역 선택",
+  "tab2.add_man.zone_auto": "🏠 저택 우선 (만실 시 나가야)",
+  "tab2.add_man.zone_house": "🏠 저택 room5→1 (빈방 {n})",
+  "tab2.add_man.zone_nagaya": "🏘️ 나가야 1→5호실 (빈방 {n})",
+  "tab2.add_man.mode_tip": "신규 하숙인의 초기 프리셋 선택 (표준 초기 패널 또는 원형별 랜덤 생성)",
+  "tab2.add_man.mode_default": "📌 표준 초기 패널",
+  "tab2.add_man.btn_add": "➕ 하숙인 추가 [실험]",
+  "tab2.add_man.btn_tip": "빈방에 하숙인 1명을 추가하고 men_seq, 전 히로인 초기 관계 및 적대 표를 자동 동기화합니다",
+  "tab2.add_man.err_max_men": "현 하숙인이 최대 인원({max}명)에 도달했습니다.",
+  "tab2.add_man.err_no_room": "저택과 나가야 모두 빈방이 없습니다. 먼저 지도 탭에서 방을 비워 주세요.",
+  "tab2.add_man.err_no_house": "저택 1~5호실이 만실입니다. 「나가야」를 선택하거나 저택 방을 비워 주세요.",
+  "tab2.add_man.err_no_nagaya": "나가야 1~5호실이 만실입니다. 「저택」을 선택하거나 나가야 방을 비워 주세요.",
+  "tab2.add_man.housing_note": "💡 [실험] 저택은 room_5 → room_1 역순 배정(room_1부터 입주하는 히로인과 충돌 방지)이며 나가야 1~5호실도 지원합니다. 추가 시 men_seq와 전 히로인 초기 관계가 자동 동기화됩니다.",
+  "tab2.add_man.added_msg": "✓ 하숙인 「{name}」({key})을(를) {room}에 추가하고 men_seq = {seq} 및 초기 관계를 동기화했습니다.",
+  "tab2.add_man.modal_title": "➕ 하숙인 추가 및 이번 세션 목록 [실험]",
+  "tab2.add_man.btn_open_modal_tip": "하숙인 추가 창 열기 (빈방 지정, 이름 입력, 이번 세션 추가 인원 관리)",
+  "tab2.add_man.lbl_name": "직접 이름 입력 (선택)",
+  "tab2.add_man.name_tip": "비워 두면 현재 언어의 이름 풀에서 중복 없이 자동 작명됩니다",
+  "tab2.add_man.name_ph": "비워 두면 랜덤 작명",
+  "tab2.add_man.lbl_room": "입주 방 / 구역",
+  "tab2.add_man.grp_auto": "빈방 자동 배정",
+  "tab2.add_man.grp_house_rooms": "저택 빈방 지정 (room_5 → room_1)",
+  "tab2.add_man.grp_nagaya_rooms": "나가야 빈방 지정 (1 → 5호실)",
+  "tab2.add_man.lbl_mode": "초기 패널 / 원형",
+  "tab2.add_man.btn_confirm_add": "➕ 하숙인 추가하기",
+  "tab2.add_man.session_title": "🆕 이번 세션에서 추가한 하숙인 ({n})",
+  "tab2.add_man.session_hint": "이번 편집 세션에서 새로 추가한 하숙인만 안전하게 삭제할 수 있습니다(전 관계·적대·men_seq 동시 복원). 원본 세이브의 기존 하숙인은 오류 방지를 위해 잠겨 있습니다.",
+  "tab2.add_man.session_empty": "이번 세션에서 추가한 하숙인이 아직 없습니다.",
+  "tab2.add_man.btn_del_short": "🗑️ 삭제",
+  "tab2.add_man.btn_del_tip": "이번 세션에서 추가한 하숙인 안전 삭제 (기존 하숙인은 삭제 불가)",
+  "tab2.add_man.confirm_del": "이번 세션에서 추가한 하숙인 「{name}」({key} | {room})을(를) 삭제하시겠습니까?\n관련 히로인 관계, 적대 수치 및 men_seq가 함께 정리됩니다.",
+  "tab2.add_man.removed_msg": "🗑️ 이번 세션에 추가한 하숙인 「{name}」({key})을(를) 제거하고 men_seq를 {seq}(으)로 동기화했습니다.",
+  "modal.adv.hero_ask_off": "다시 묻지 않기 (ask_off)",
+  "modal.adv.hero_ask_off_tip": "ver 0.14에서 「음란/복종」 전환을 거절해 더 이상 묻지 않는 항목 목록 (삭제 시 다시 확인창 표시)",
 
   // 通用
   "common.unknown": "알 수 없음",
@@ -272,7 +298,7 @@ const LANG_KO = {
   "modal.intel.th_about": "대상",
   "modal.intel.th_kind": "사건 유형",
   "modal.intel.th_source": "출처",
-  "modal.intel.th_room": "장소",
+  "modal.intel.th_room": "장소", // [ORIG]
   "modal.intel.th_act": "작업",
 
   // modal_evidence.js（懷孕認知與證據鏈校準）
@@ -408,13 +434,13 @@ const LANG_KO = {
   "tab1.rel.dir_m2f": "남→여:",
   "tab1.rel.dir_f2m": "여→남:",
   "tab1.rel.tag_avoid": "😨 공포({days}일)",
-  "tab1.rel.tag_public": "공개",
+  "tab1.rel.tag_public": "공개", // [ORIG]
   "tab1.rel.tag_was_lover": "전 연인",
   "tab1.rel.tag_disdain": "경멸",
   "tab1.rel.tag_foul": "약속 위반",
   "tab1.rel.tag_cheat_open": "담판",
   "tab1.rel.tag_confessed": "실토",
-  "tab1.rel.tag_dumped": "차였다",
+  "tab1.rel.tag_dumped": "차였다", // [ORIG]
   "tab1.samesex.hero_title": "👭 히로인 간 친밀도 매트릭스 (수정 시 양방향 자동 동기화)",
   "tab1.samesex.men_title": "⚔️ 동거인 ↔ 주인공 호감, 자체 기분 및 동거인 간 적대치",
   "tab1.samesex.th_man": "동거인 ＼ 관계 항목",
@@ -468,7 +494,7 @@ const LANG_KO = {
   "tab1.hero.parts_breast": "가슴 개발 Lv",
   "tab1.hero.parts_pussy": "음부 개발 Lv",
   "tab1.hero.lbl_finance": "재정 상태",
-  "tab1.hero.lbl_fertility": "임신하기 쉬운 정도",
+  "tab1.hero.lbl_fertility": "임신하기 쉬운 정도", // [ORIG]
   "tab1.hero.lbl_danger_cal": "위험일 조정 (고정됨)",
   "tab1.hero.lbl_cycle_phase": "생리 주기 위상",
   "tab1.hero.lbl_preg": "임신 상태",
@@ -492,7 +518,7 @@ const LANG_KO = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — 동적 상태 및 목표",
   "tab1.man.design_modal_title": "🎛️ 【{name}】 특성, 능력 및 소질 설정",
-  "tab1.man.lbl_fav": "진심인 상대",
+  "tab1.man.lbl_fav": "진심인 상대", // [ORIG]
   "tab1.man.lbl_target": "현재 목표",
   "tab1.man.tip_owed": "방세가 필요하지만 자금이 부족할 때 누적되는 장부상 미납금",
   "tab1.man.finance_tip": "클릭하여 소지금 및 빌린 돈 설정 펼치기/접기",
@@ -608,7 +634,7 @@ const LANG_KO = {
   "tab2.man.favorite_tip": "장기적으로 우선 공략할 히로인",
   "tab2.man.initiative": "주도성",
   "tab2.man.initiative_short": "주도",
-  "tab2.man.money_short": "돈",
+  "tab2.man.money_short": "돈", // [ORIG]
   "tab2.man.eagerness": "적극성", // [ORIG]
   "tab2.man.eagerness_tip": "먼저 말을 걸고 권유하는 적극성 정도",
   "tab2.man.pushiness": "강압 정도",
@@ -794,7 +820,7 @@ const LANG_KO = {
   "tab3.sex.flag_condom": "실제 콘돔 착용",
   "tab3.sex.flag_bel_condom": "여성이 콘돔 착용으로 인식",
   "tab3.sex.flag_drunk": "만취",
-  "tab3.sex.flag_forced": "강요",
+  "tab3.sex.flag_forced": "강요", // [ORIG]
   "tab3.sex.flag_coerced": "협박",
   "tab3.sex.flag_sleeping": "수면 중",
   "tab3.sex.flag_hypno": "최면",
@@ -946,7 +972,7 @@ const LANG_KO = {
   "tab5.photo.th_about": "대상",
   "tab5.photo.th_kind": "종류",
   "tab5.photo.th_look": "복장 / 표정",
-  "tab5.photo.th_room": "장소",
+  "tab5.photo.th_room": "장소", // [ORIG]
   "tab5.photo.th_preg": "임신한 배",
   "tab5.photo.th_spent": "사용됨",
   "tab5.photo.th_act": "작업",
@@ -1050,7 +1076,7 @@ const LANG_KO = {
   "const.pill.size.huge.desc": "특대 크기: 압박감이 매우 큼. 처음에는 통증을 느끼기 쉽지만 익숙해진 후에는 쾌감이 매우 높음",
   "const.pill.cum_speed.early": "조루",
   "const.pill.cum_speed.early.desc": "행위가 금방 끝남",
-  "const.pill.cum_speed.normal": "보통",
+  "const.pill.cum_speed.normal": "보통", // [ORIG]
   "const.pill.cum_speed.normal.desc": "표준적인 지속력",
   "const.pill.cum_speed.late": "지루",
   "const.pill.cum_speed.late.desc": "오랫동안 지속할 수 있어 상대가 여러 번 절정에 이르기 쉬움",
@@ -1070,7 +1096,7 @@ const LANG_KO = {
   "const.pill.fertility.off.desc": "임신하지 않음",
   "const.pill.fertility.low": "되기 어려움", // [ORIG]
   "const.pill.fertility.low.desc": "임신 확률이 낮음",
-  "const.pill.fertility.normal": "보통",
+  "const.pill.fertility.normal": "보통", // [ORIG]
   "const.pill.fertility.normal.desc": "표준적인 임신 확률",
   "const.pill.fertility.high": "되기 쉬움", // [ORIG]
   "const.pill.fertility.high.desc": "임신 확률이 높음",
@@ -1286,10 +1312,10 @@ const LANG_KO = {
   "const.talent.acq.sensitive_breast.desc": "가슴을 애무받을 때 쾌감이 크게 증가함",
   "const.talent.acq.sensitive_pussy": "음부가 예민", // [ORIG]
   "const.talent.acq.sensitive_pussy.desc": "손가락, 애무, 삽입 시 쾌감이 크게 증가함",
-  "const.talent.acq.lewd": "음란", // [TEMP]
-  "const.talent.acq.lewd.desc": "여러 번 절정에 이른 후 각성하며, 성욕이 강해지고 정조 관념이 느슨해짐",
-  "const.talent.acq.creampie_lover": "질내사정 선호", // [TEMP]
-  "const.talent.acq.creampie_lover.desc": "질내사정에 익숙해지며 전용 대사가 바뀜",
+  "const.talent.acq.lewd": "음란", // [ORIG]
+  "const.talent.acq.lewd.desc": "성욕이 한 단계 강하고, 정조 관념이 한 단계 느슨하다.\n연인이 아닌 상대에게도 스스로 권하기 쉽고, 억지로 덮쳐져도 그대로 받아들인다.\n하숙인과 잔 다음 날, 스스로 이야기하러 올 때가 있다", // [ORIG]
+  "const.talent.acq.creampie_lover": "질내사정 좋아함", // [ORIG]
+  "const.talent.acq.creampie_lover.desc": "질내사정의 맛을 알아 버렸다.\n대사가 바뀐다", // [ORIG]
   "const.talent.acq.cheater": "바람기", // [TEMP]
   "const.talent.acq.cheater.desc": "연인이 있어도 다른 사람의 제안을 쉽게 받아들임",
   "const.talent.acq.motherly": "모성", // [TEMP]
@@ -1526,9 +1552,9 @@ const LANG_KO = {
   "ov.status.th_char": "캐릭터",
   "ov.status.th_cycle": "주기 / 임신",
   "ov.status.th_room": "현재 위치",
-  "ov.status.th_lone": "외로움",
-  "ov.status.th_lust": "성욕",
-  "ov.status.th_mood": "기분",
+  "ov.status.th_lone": "외로움", // [ORIG]
+  "ov.status.th_lust": "성욕", // [ORIG]
+  "ov.status.th_mood": "기분", // [ORIG]
   "ov.status.th_drunk": "취기",
   "ov.status.th_finance": "재정",
   "ov.status.th_flags": "실시간 상태",
@@ -1557,13 +1583,13 @@ const LANG_KO = {
   "ov.samesex.modal_title": "✏️ 동성 친밀도 및 남캐 적대치 일괄 편집",
   "ov.samesex.modal_hint": "💡 수정 사항은 세이브와 배경 총람 히트맵에 즉시 동기화되며, 히로인 친밀도는 양방향 자동 동기화됩니다.",
   "ov.samesex.btn_hero_default": "↺ 게임 초기 기본값",
-  "ov.samesex.btn_revert_save": "↺ 세이브로 복원",
+  "ov.samesex.btn_revert_save": "↺ 세이브로 복원", // [UI]
   "ov.samesex.btn_hos_zero": "🧹 적대치 0으로 초기화",
   "ov.samesex.btn_pc_max": "💚 주인공 호감 100",
   "ov.samesex.men_empty": "현재 세이브에 남아 있는 동거 남캐가 없습니다.",
   "ov.int.hostile": "적대",
   "ov.int.distant": "소원함",
-  "ov.int.friends": "친구",
+  "ov.int.friends": "친구", // [ORIG]
   "ov.int.friendly": "친함",
   "ov.int.best": "절친",
 
@@ -1593,7 +1619,7 @@ const LANG_KO = {
   "macro.lbl.heroine": "대상 히로인",
   "macro.lbl.target_actor": "상대 캐릭터",
   "macro.lbl.aff": "호감도",
-  "macro.lbl.mood": "기분",
+  "macro.lbl.mood": "기분", // [ORIG]
   "macro.lover.is_public": "공개 연인으로 설정",
   "macro.lover.is_public_tip": "활성화 시 전원에게 공개 연인 정보를 자동 동기화 기록",
   "macro.lover.clear_neg": "모든 부정적 상태 및 기억 제거",
@@ -1749,11 +1775,11 @@ const LANG_KO = {
   "ov.chart.m_creampie": "질내사정",
   "ov.chart.m_orgasms": "절정",
   "ov.chart.m_faints": "실신",
-  "ov.chart.m_dates": "데이트",
+  "ov.chart.m_dates": "데이트", // [ORIG]
   "ov.chart.tip_share": "수치: {val} / 합계 {total} ({pct}% 차지)",
-  "ov.chart.part_m": "입",
-  "ov.chart.part_b": "가슴",
-  "ov.chart.part_p": "음부",
+  "ov.chart.part_m": "입", // [ORIG]
+  "ov.chart.part_b": "가슴", // [ORIG]
+  "ov.chart.part_p": "음부", // [ORIG]
   "ov.chart.include_gone": "떠난 캐릭터 포함",
   "ov.chart.swim_title": "📅 일자별 경쟁 마일스톤 스윔레인 (단일 세이브 이벤트 타임라인)",
   "ov.chart.swim_f_first": "💋 첫 키스/첫 경험",
@@ -1780,7 +1806,7 @@ const LANG_KO = {
   "ov.chart.nat_normal": "일반 합의",
   "ov.chart.nat_cheat": "외도/바람",
   "ov.chart.nat_unaware": "무의식 (수면/만취)",
-  "ov.chart.nat_forced": "강요",
+  "ov.chart.nat_forced": "강요", // [ORIG]
   "ov.chart.nat_paid": "돈 거래/매춘",
   "ov.chart.gap_th_sex": "관계 (실제 / 자각)",
   "ov.chart.gap_th_creampie": "질내사정 (실제 / 자각)",
@@ -1930,107 +1956,6 @@ const LANG_KO = {
   "modal.adv.side_hate_tier": "혐오 단계",
   "modal.adv.side_hate_tier_tip": "hate_tier: 중증 혐오 상태 등급 (예: severe)",
 
-  // 批次 3：🏅 稱號與心得（技能樹）編輯器
-  "btn.titles": "🏅 칭호 및 비결 ({spent}/{total})",
-  "btn.titles_tip": "사용 {spent} / 총 {total}포인트 (잔여 {rem}포인트)",
-  "macro.eff.unlock_estate_titles": "신용 A 저택 인테리어 대응 칭호 {n}종 동시 해금 (항목당 +1 비결 포인트)",
-  "modal.titles.title": "🏅 주인공 칭호 및 비결 (스킬 트리) 관리",
-  "modal.titles.equipped_lbl": "현재 장착 칭호:",
-  "modal.titles.pts_total": "총 {total}포인트 (기본 1 + 칭호 {open})",
-  "modal.titles.pts_spent": "사용 {spent}포인트",
-  "modal.titles.pts_rem": "잔여 {rem}포인트",
-  "modal.titles.pts_over": "초과 {rem}포인트",
-  "modal.titles.over_warn": "⚠️ 현재 사용 포인트가 정상 상한을 초과했습니다 (초과 적용은 가능하지만, 게임 내에서 「재분배」를 클릭하면 정상 포인트로 자동 재계산됩니다).",
-  "modal.titles.btn_unlock_all": "🔓 모든 칭호 해금",
-  "modal.titles.btn_max_all": "⚡ 모든 스킬 최대 레벨",
-  "modal.titles.max_all_tip": "모든 스킬 칭호를 해금하고 검증된 11개 비결을 전부 최대 레벨까지 찍습니다 (정상 포인트 상한 초과)",
-  "modal.titles.btn_reset_lv": "🧹 스킬 배분 초기화",
-  "modal.titles.btn_revert": "↺ 세이브로 복원",
-  "modal.titles.tag_default": "기본 개방",
-  "modal.titles.lv_zero": "0",
-  "modal.titles.cond_prefix": "조건:",
-  "modal.titles.cat.life": "💼 생활 (暮らし)", // [TEMP]
-  "modal.titles.cat.social": "💬 인간관계 (人づきあい)", // [TEMP]
-  "modal.titles.cat.stealth": "👁️ 은밀 행동 (こっそり)", // [TEMP]
-  "modal.titles.cat.hypno": "🌀 최면 (참고)", // [TEMP]
-  "modal.titles.cat.estate": "🏠 저택 인테리어 칭호 (순수 포인트·스킬 라인 없음)", // [TEMP]
-  "modal.titles.cat.unknown": "🔍 세이브에서 감지된 기타 칭호/스킬 ({n})", // [TEMP]
-  "modal.titles.estate_bonus_tag": "+1 비결 포인트",
-  "modal.titles.estate_owned": "인테리어 보유",
-  "modal.titles.estate_not_owned": "인테리어 미보유",
-  "modal.titles.hypno_cond": "최면 장치 단계 6 달성",
-  "modal.titles.hypno_pending_note": "※ 체험판에는 이 칭호의 내부 ID가 없습니다 (장치 상한 단계 2). 추후 새 버전 세이브에서 해금되면 아래 감지 영역에 자동 표시됩니다.",
-  "modal.titles.unknown_hint": "아래는 세이브에서 감지되었으나 아직 등록되지 않은 칭호 또는 스킬 ID이며, 해금 상태와 레벨을 직접 조정할 수 있습니다.",
-  "modal.titles.unknown_lv": "레벨:",
-  "modal.titles.unknown_del": "제거",
-  "modal.titles.jp_orig_note": "💡 체험판 v0.13에서는 칭호와 비결 이름이 아직 완전히 번역되지 않아, 실제 게임 화면과 대조하기 쉽도록 일본어 원문을 유지했습니다. 각 칭호나 스킬에 마우스를 올리면 한국어 번역을 확인할 수 있습니다.",
-
-  // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
-  "modal.titles.item.hard_worker.trans": "성실한 일꾼", // [TEMP]
-  "modal.titles.item.hard_worker.eff": "일하기 수입 배율", // [TEMP]
-  "modal.titles.item.hard_worker.cond": "일하기 10회", // [TEMP]
-  "modal.titles.item.village_face.trans": "인간 마을의 유지", // [TEMP]
-  "modal.titles.item.village_face.eff": "신용 상승폭", // [TEMP]
-  "modal.titles.item.village_face.cond": "신용 A 달성", // [TEMP]
-  "modal.titles.item.workshop_regular.trans": "상점 단골", // [TEMP]
-  "modal.titles.item.workshop_regular.eff": "니토리 상점 가격 할인", // [TEMP]
-  "modal.titles.item.workshop_regular.cond": "니토리 상점에서 10회 구매 (개조 포함)", // [TEMP]
-  "modal.titles.item.landlord.trans": "집주인", // [TEMP]
-  "modal.titles.item.landlord.eff": "호감도 상승폭", // [TEMP]
-  "modal.titles.item.landlord.cond": "시작 시 기본 개방", // [TEMP]
-  "modal.titles.item.good_landlord.trans": "믿음직한 집주인", // [TEMP]
-  "modal.titles.item.good_landlord.eff": "입주 권유 성공률", // [TEMP]
-  "modal.titles.item.good_landlord.cond": "저택 1인실 5곳 모두 입주", // [TEMP]
-  "modal.titles.item.traveler.trans": "환상향의 여행자", // [TEMP]
-  "modal.titles.item.traveler.eff": "저택 밖 대화 호감도", // [TEMP]
-  "modal.titles.item.traveler.cond": "전체 7개 구역 방문", // [TEMP]
-  "modal.titles.item.sweets_regular.trans": "다과점 단골", // [TEMP]
-  "modal.titles.item.sweets_regular.eff": "데이트 호감도 상승", // [TEMP]
-  "modal.titles.item.sweets_regular.cond": "데이트로 5곳 방문 (대상 무관)", // [TEMP]
-  "modal.titles.item.doting.trans": "자식 바보", // [TEMP]
-  "modal.titles.item.doting.eff": "아이가 있는 히로인과 대화 시 호감도", // [TEMP]
-  "modal.titles.item.doting.cond": "주인공의 아이 출생", // [TEMP]
-  "modal.titles.item.sneak.trans": "잠행의 달인", // [TEMP]
-  "modal.titles.item.sneak.eff": "엿보기/절도 발각률", // [TEMP]
-  "modal.titles.item.sneak.cond": "첫 절도, 은신 A", // [TEMP]
-  "modal.titles.item.photographer.trans": "사진가", // [TEMP]
-  "modal.titles.item.photographer.eff": "촬영 발각률", // [TEMP]
-  "modal.titles.item.photographer.cond": "앨범에 사진 10장 저장", // [TEMP]
-  "modal.titles.item.ladies_man.trans": "바람둥이", // [TEMP]
-  "modal.titles.item.ladies_man.eff": "다른 연인이 바람 소문을 듣고 의심할 확률", // [TEMP]
-  "modal.titles.item.ladies_man.cond": "동시에 3명과 연인이 됨", // [TEMP]
-  "modal.titles.item.nouveau_landlord.trans": "졸부 집주인", // [TEMP]
-  "modal.titles.item.famous_house.trans": "이름난 저택의 주인", // [TEMP]
-  "modal.titles.item.elegant_landlord.trans": "풍류 있는 집주인", // [TEMP]
-
-  // 各階心得暫譯（懸停顯示）
-  "modal.titles.lv.hard_worker.1": "근면", // [TEMP]
-  "modal.titles.lv.hard_worker.2": "성실한 일꾼", // [TEMP]
-  "modal.titles.lv.hard_worker.3": "일벌레", // [TEMP]
-  "modal.titles.lv.village_face.1": "낯익은 얼굴", // [ORIG]
-  "modal.titles.lv.village_face.2": "유지", // [TEMP]
-  "modal.titles.lv.workshop_regular.1": "단골손님", // [TEMP]
-  "modal.titles.lv.workshop_regular.2": "흥정의 달인", // [TEMP]
-  "modal.titles.lv.landlord.1": "붙임성", // [TEMP]
-  "modal.titles.lv.landlord.2": "호감형", // [TEMP]
-  "modal.titles.lv.landlord.3": "마성의 매력", // [TEMP]
-  "modal.titles.lv.good_landlord.1": "말솜씨", // [TEMP]
-  "modal.titles.lv.good_landlord.2": "믿음직한 집주인", // [TEMP]
-  "modal.titles.lv.traveler.1": "노련한 여행자", // [TEMP]
-  "modal.titles.lv.traveler.2": "방랑객", // [TEMP]
-  "modal.titles.lv.sweets_regular.1": "함께 외출", // [TEMP]
-  "modal.titles.lv.sweets_regular.2": "명소 박사", // [TEMP]
-  "modal.titles.lv.sweets_regular.3": "밀회의 달인", // [TEMP]
-  "modal.titles.lv.doting.1": "아이 사랑", // [TEMP]
-  "modal.titles.lv.doting.2": "자식 바보", // [TEMP]
-  "modal.titles.lv.sneak.1": "까치발", // [TEMP]
-  "modal.titles.lv.sneak.2": "살금걸음", // [TEMP]
-  "modal.titles.lv.sneak.3": "은밀한 발걸음", // [TEMP]
-  "modal.titles.lv.photographer.1": "도촬", // [TEMP]
-  "modal.titles.lv.photographer.2": "빠른 촬영", // [TEMP]
-  "modal.titles.lv.ladies_man.1": "발뺌", // [TEMP]
-  "modal.titles.lv.ladies_man.2": "바람둥이", // [TEMP]
-
   // modal_help.js（更新日誌模組化）
   "help.changelog.current_badge": "현재 버전",
   "help.changelog.older_toggle": "📜 이전 버전 기록 펼치기 (총 {n}건)",
@@ -2092,5 +2017,120 @@ const LANG_KO = {
   "ui.prefs.density.normal": "표준",
   "ui.prefs.density.cozy": "넓게",
   "ui.prefs.contrast_lbl": "흐린 글자 밝게 표시 (원거리 읽기)",
-  "ui.prefs.hint": "레이아웃 열 수를 유지한 채 글자 크기와 여백만 조정합니다. 멀리서 볼 때는 「대/특대 + 좁게」 조합을 추천합니다."
+  "ui.prefs.hint": "레이아웃 열 수를 유지한 채 글자 크기와 여백만 조정합니다. 멀리서 볼 때는 「대/특대 + 좁게」 조합을 추천합니다.",
+
+  // 稱號與心得介面 (modal.titles.ui)
+  "btn.titles": "🏅 칭호 및 비결 ({spent}/{total})", // [UI]
+  "btn.titles_tip": "사용 {spent} / 총 {total}포인트 (잔여 {rem}포인트)", // [UI]
+  "modal.titles.title": "🏅 주인공 칭호 및 비결 (스킬 트리) 관리", // [UI]
+  "modal.titles.equipped_lbl": "현재 장착 칭호:", // [UI]
+  "modal.titles.pts_total": "총 {total}포인트 (기본 1 + 칭호 {open})", // [UI]
+  "modal.titles.pts_spent": "사용 {spent}포인트", // [UI]
+  "modal.titles.pts_rem": "잔여 {rem}포인트", // [UI]
+  "modal.titles.pts_over": "초과 {rem}포인트", // [UI]
+  "modal.titles.over_warn": "⚠️ 현재 사용 포인트가 정상 상한을 초과했습니다 (초과 적용은 가능하지만, 게임 내에서 「재분배」를 클릭하면 정상 포인트로 자동 재계산됩니다).", // [UI]
+  "modal.titles.btn_unlock_all": "🔓 모든 칭호 해금", // [UI]
+  "modal.titles.btn_max_all": "⚡ 모든 스킬 최대 레벨", // [UI]
+  "modal.titles.max_all_tip": "검증된 13개 마음가짐 계열을 모두 최대 Lv로 설정합니다 (v0.13 구버전 세이브는 연동 칭호도 해금 / 포인트 상한 초과)",
+  "modal.titles.btn_reset_lv": "🧹 스킬 배분 초기화", // [UI]
+  "modal.titles.btn_revert": "↺ 세이브로 복원", // [UI]
+  "modal.titles.tag_default": "기본 개방", // [UI]
+  "modal.titles.lv_zero": "0", // [UI]
+  "modal.titles.cond_prefix": "조건:", // [UI]
+  "modal.titles.mode_v14": "v0.14 비결 독립 모드", // [UI]
+  "modal.titles.mode_legacy": "v0.13 구버전 호환 모드", // [UI]
+  "modal.titles.v14_decoupled_note": "💡 ver 0.14부터 칭호와 비결이 완전히 분리되었습니다. 칭호를 1개 해금할 때마다 포인트 +1이 추가되며, 전체 13종 비결을 자유롭게 배분할 수 있습니다(마우스 오버 시 일본어 원문 및 키 표시).", // [UI]
+  "modal.titles.jp_orig_note": "💡 체험판 v0.13에서는 칭호와 비결 이름이 아직 완전히 번역되지 않아, 실제 게임 화면과 대조하기 쉽도록 일본어 원문을 유지했습니다. 각 칭호나 스킬에 마우스를 올리면 한국어 번역을 확인할 수 있습니다.", // [UI]
+  "modal.titles.legacy_only_v14_tag": "v0.14+ 전용", // [UI]
+  "modal.titles.legacy_bind_tip": "구버전 v0.13 연동 칭호: {title}", // [UI]
+  "modal.titles.cat.titles_pool": "🏅 칭호 해금 및 포인트 원천 (14종)", // [UI]
+  "modal.titles.sub_general_titles": "일반 칭호 (해금당 +1 pt · 기본 「집주인」 1 pt 포함 / 마우스 오버 시 조건 표시)", // [UI]
+  "modal.titles.sub_estate_titles": "저택 인테리어 칭호 (해금당 +1 pt · 신용 A 인테리어 연동)", // [UI]
+  "modal.titles.estate_bonus_tag": "+1 비결 포인트", // [UI]
+  "modal.titles.estate_owned": "인테리어 보유", // [UI]
+  "modal.titles.estate_not_owned": "인테리어 미보유", // [UI]
+  "modal.titles.cat.unknown": "🔍 세이브에서 감지된 기타 칭호/스킬 ({n})", // [UI]
+  "modal.titles.unknown_hint": "아래는 세이브에서 감지되었으나 아직 등록되지 않은 칭호 또는 스킬 ID이며, 해금 상태와 레벨을 직접 조정할 수 있습니다.", // [UI]
+  "modal.titles.unknown_kind_title": "칭호", // [ORIG]
+  "modal.titles.unknown_kind_skill": "마음가짐", // [ORIG]
+  "modal.titles.unknown_lv": "레벨:", // [UI]
+  "modal.titles.unknown_del": "제거", // [UI]
+  "macro.eff.unlock_estate_titles": "신용 A 저택 인테리어 대응 칭호 {n}종 동시 해금 (항목당 +1 비결 포인트)", // [UI]
+
+  // 稱號 (modal.titles)
+  "modal.titles.name.landlord": "집주인", // [ORIG]
+  "modal.titles.cond.landlord": "처음부터", // [ORIG]
+  "modal.titles.name.hard_worker": "부지런한 일꾼", // [ORIG]
+  "modal.titles.cond.hard_worker": "10번 일하기", // [ORIG]
+  "modal.titles.name.village_face": "인간 마을의 유지", // [ORIG]
+  "modal.titles.cond.village_face": "신용이 A에 도달하기", // [ORIG]
+  "modal.titles.name.workshop_regular": "상점의 단골손님", // [ORIG]
+  "modal.titles.cond.workshop_regular": "니토리의 상점에서 10번 사기 (개조 주문도 포함)", // [ORIG]
+  "modal.titles.name.good_landlord": "믿음직한 집주인", // [ORIG]
+  "modal.titles.cond.good_landlord": "저택의 개인실이 전부 차기", // [ORIG]
+  "modal.titles.name.traveler": "환상향의 나그네", // [ORIG]
+  "modal.titles.cond.traveler": "7개 지역을 모두 방문하기", // [ORIG]
+  "modal.titles.name.sweets_regular": "디저트 가게 단골", // [ORIG]
+  "modal.titles.cond.sweets_regular": "데이트로 5곳에 가기 (누구와든 좋다)", // [ORIG]
+  "modal.titles.name.doting": "자식 바보", // [ORIG]
+  "modal.titles.cond.doting": "주인공의 아이가 태어나기", // [ORIG]
+  "modal.titles.name.sneak": "발소리 죽이기의 명인", // [ORIG]
+  "modal.titles.cond.sneak": "처음으로 훔치기·은밀 A", // [ORIG]
+  "modal.titles.name.photographer": "사진가", // [ORIG]
+  "modal.titles.cond.photographer": "사진첩에 10장", // [ORIG]
+  "modal.titles.name.ladies_man": "바람둥이", // [ORIG]
+  "modal.titles.cond.ladies_man": "동시에 3명과 연인이 되기", // [ORIG]
+  "modal.titles.name.nouveau_landlord": "벼락부자 집주인", // [ORIG]
+  "modal.titles.name.famous_house": "이름난 저택의 주인", // [ORIG]
+  "modal.titles.name.elegant_landlord": "풍류를 아는 집주인", // [ORIG]
+  "modal.titles.cond.hypno": "최면 장치를 6단계까지 올리기", // [ORIG]
+
+  // 心得 (modal.kokoroe)
+  "modal.kokoroe.cat.life": "💼 생활", // [ORIG]
+  "modal.kokoroe.cat.social": "💬 대인 관계", // [ORIG]
+  "modal.kokoroe.cat.stealth": "👁️ 몰래", // [ORIG]
+  "modal.kokoroe.cat.hypno": "🌀 최면", // [ORIG]
+  "modal.kokoroe.wage.eff": "일했을 때의 벌이", // [ORIG]
+  "modal.kokoroe.wage.lv.1": "근면", // [ORIG]
+  "modal.kokoroe.wage.lv.2": "부지런한 일꾼", // [ORIG]
+  "modal.kokoroe.wage.lv.3": "철인 노동자", // [ORIG]
+  "modal.kokoroe.trust.eff": "신용이 오르는 정도", // [ORIG]
+  "modal.kokoroe.trust.lv.1": "낯익은 얼굴", // [ORIG]
+  "modal.kokoroe.trust.lv.2": "유지", // [ORIG]
+  "modal.kokoroe.nitori_price.eff": "니토리의 상점 가격", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.1": "단골손님", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.2": "흥정의 고수", // [ORIG]
+  "modal.kokoroe.affection.eff": "호감도가 오르는 정도", // [ORIG]
+  "modal.kokoroe.affection.lv.1": "붙임성", // [ORIG]
+  "modal.kokoroe.affection.lv.2": "호감형", // [ORIG]
+  "modal.kokoroe.affection.lv.3": "마성의 매력", // [ORIG]
+  "modal.kokoroe.invite.eff": "저택에 살자고 권했을 때 받아들여지기 쉬운 정도", // [ORIG]
+  "modal.kokoroe.invite.lv.1": "말솜씨", // [ORIG]
+  "modal.kokoroe.invite.lv.2": "듬직한 집주인", // [ORIG]
+  "modal.kokoroe.away_talk.eff": "저택 밖에서 나누는 대화의 호감도", // [ORIG]
+  "modal.kokoroe.away_talk.lv.1": "여행에 익숙함", // [ORIG]
+  "modal.kokoroe.away_talk.lv.2": "떠돌이", // [ORIG]
+  "modal.kokoroe.date_affection.eff": "데이트로 오르는 호감도", // [ORIG]
+  "modal.kokoroe.date_affection.lv.1": "함께 다니기", // [ORIG]
+  "modal.kokoroe.date_affection.lv.2": "명소통", // [ORIG]
+  "modal.kokoroe.date_affection.lv.3": "밀회의 달인", // [ORIG]
+  "modal.kokoroe.date_hint.eff": "데이트 선택지 힌트 표시 (Lv1 선호 ○ / Lv2 비선호 ×)", // [UI]
+  "modal.kokoroe.date_hint.lv.1": "눈치 빠름", // [ORIG]
+  "modal.kokoroe.date_hint.lv.2": "이심전심", // [ORIG]
+  "modal.kokoroe.mother_talk.eff": "아이가 있는 히로인과의 대화 호감도", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.1": "아이를 좋아함", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.2": "자식 바보", // [ORIG]
+  "modal.kokoroe.stealth.eff": "엿보기·훔치기에서 들킬 확률", // [ORIG]
+  "modal.kokoroe.stealth.lv.1": "발끝 걷기", // [ORIG]
+  "modal.kokoroe.stealth.lv.2": "살금걸음", // [ORIG]
+  "modal.kokoroe.stealth.lv.3": "발소리 죽이기", // [ORIG]
+  "modal.kokoroe.photo.eff": "사진을 찍을 때 들킬 확률", // [ORIG]
+  "modal.kokoroe.photo.lv.1": "몰래 찍기", // [ORIG]
+  "modal.kokoroe.photo.lv.2": "순간 포착", // [ORIG]
+  "modal.kokoroe.excuse.eff": "바람 소문을 들은 다른 연인에게 의심받을 확률", // [ORIG]
+  "modal.kokoroe.excuse.lv.1": "발뺌", // [ORIG]
+  "modal.kokoroe.excuse.lv.2": "바람둥이", // [ORIG]
+  "modal.kokoroe.hypno_odd.eff": "한 명씩 걸 때 「모습이 이상하다」 상태가 될 확률", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.1": "암시의 명수", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.2": "최면술사" // [ORIG]
 };

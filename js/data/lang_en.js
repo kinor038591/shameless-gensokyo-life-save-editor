@@ -2,29 +2,13 @@
 
 const LANG_EN = {
   // 一般詞條
-  "app.brand_sub": "Unofficial · Demo v0.14 Rapid Support · Do not report to game creator",
+  "app.brand_sub": "Unofficial · Demo v0.14 Rapid Support · Do not report to game creator", // [UI]
   "tab2.man.roughness": "Bed Style",
   "const.pill.roughness.gentle.desc": "Long foreplay with slow, gentle pacing",
   "const.pill.roughness.normal.desc": "Moderate teasing and balanced intensity",
   "const.pill.roughness.rough.desc": "Short foreplay, fast and rough thrusting; keeps going even if she faints",
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues caused by this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, unpacking, or redistribution of any game images, audio, or script assets.</li><li>This is a <strong>rapid compatibility release</strong> for Test Demo <strong>v0.14</strong> (Save v49, backward compatible with v0.13); finer details and unverified mechanics remain under ongoing investigation. Always back up your saves before editing.</li></ul>",
-  "modal.adv.hero_talent_ask_tip": "Tracks acquired talent cooldowns and v0.14 declined Lewd/Submit prompts; delete to re-enable prompts",
-  "modal.titles.hypno_eff": "Reduces \"acting strange\" chance during individual hypnosis",
-  "modal.titles.mode_v14": "v0.14 Decoupled Mode",
-  "modal.titles.mode_legacy": "v0.13 Legacy Mode",
-  "modal.titles.v14_decoupled_note": "💡 Starting in ver 0.14, Titles and Know-How are decoupled: each unlocked title grants +1 point, and all 13 Know-How lines can be leveled freely (hover for Japanese names & JSON keys).",
-  "modal.titles.cat.titles_pool": "🏅 Unlocked Titles & Point Sources (14)", // [TEMP]
-  "modal.titles.sub_general_titles": "General Titles (+1 pt each; default \"Landlord\" includes 1 pt; hover for unlock conditions)",
-  "modal.titles.sub_estate_titles": "Mansion Upgrade Titles (+1 pt each; linked to Rank-A upgrades)",
-  "modal.titles.legacy_only_v14_tag": "v0.14+ Only",
-  "modal.titles.legacy_bind_tip": "Linked v0.13 Title: {title}",
-  "modal.titles.item.date_hint.eff": "Date choice indicators (Lv1 ○ for preferred / Lv2 × for disliked)", // [TEMP]
-  "modal.titles.lv.date_hint.1": "Perceptive", // [TEMP]
-  "modal.titles.lv.date_hint.2": "Unspoken Bond", // [TEMP]
-  "modal.titles.lv.hypno_odd.1": "Suggestion Pro", // [TEMP]
-  "modal.titles.lv.hypno_odd.2": "Hypnotist", // [TEMP]
-  "modal.titles.unknown_kind_title": "Title",
-  "modal.titles.unknown_kind_skill": "Know-How",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues caused by this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, unpacking, or redistribution of any game images, audio, or script assets.</li><li>This is a <strong>rapid compatibility release</strong> for Test Demo <strong>v0.14</strong> (Save v49, backward compatible with v0.13); finer details and unverified mechanics remain under ongoing investigation. Always back up your saves before editing.</li></ul>", // [UI]
+  "modal.adv.hero_talent_ask_tip": "Count threshold before a removed acquired talent is prompted again (e.g. +20 orgasms after removing Lewd); delete to reset cooldown",
   "const.pill.m_taste_trait.quiet": "Quiet Girls", // [TEMP]
   "const.pill.m_taste_trait.quiet.desc": "Prefers heroines who are reserved socially",
   "const.pill.m_taste_trait.shy": "Shy Girls", // [TEMP]
@@ -93,6 +77,48 @@ const LANG_EN = {
   "help.changelog.v4_6_html": "<li><strong>Rapid Compatibility Release</strong>: Prioritizes major ver 0.14 structural changes while keeping v0.13 backward compatibility. Unobserved axis values and finer mechanics remain under ongoing verification, with safe fallback preservation enabled to prevent data loss.</li><li><strong>Decoupled Titles &amp; Know-How</strong>: Supports <code>kokoroe_levels</code> (with automatic v0.13 <code>title_levels</code> fallback), covering 13 verified Know-How lines including new <code>date_hint</code> (Perceptive / Unspoken Bond) and <code>hypno_odd</code> (Suggestion Pro / Hypnotist), decoupled from title unlocks.</li><li><strong>Initial Resident 6-Axis &amp; Talent Refactor</strong>: Retired <code>favorite</code>, <code>futanari</code>, and 5 legacy behavior talents; introduced Trait/Situation Preferences, Pursuit Style, Relationship Style, Attitude Toward You, and Bed Style (uncataloged values auto-preserved), plus cross-version Blueprint conversion.</li><li><strong>Overview, Graph &amp; Job Broker Adaptation</strong>: Updated Live Status Board to Preferences / Target with <code>leaving / won / tossed</code> badges, auto-hid obsolete Favorite graph layer on v0.14 saves, and added Demo v0.14 hiring-disabled notice &amp; updated archetype weights to Job Broker.</li><li><strong>Mood Threshold, Advanced &amp; History Fields</strong>: Synced low-mood affection-drop warnings to v0.14 <code>&lt; 40</code>, added <code>leaving / leave_grace_until / won / tossed</code> &amp; declined-prompt clearing to Advanced modals, and added unaware intimacy counts plus First Kiss/First Time location summaries to History.</li>",
   "help.changelog.v4_5_1.title": "v4.5.1 — Display & Readability Settings (Aa) & Fluid Layout Polish",
   "help.changelog.v4_5_1_html": "<li><strong>Display &amp; Readability (Aa)</strong>: Added a live toolbar popover for S/M (new 110% default)/L/XL font scaling, 3 UI densities (Compact/Normal/Cozy), and muted-text contrast boost with auto-save and viewport edge clamping.</li><li><strong>Multi-Language Layout &amp; Map Polish</strong>: Capped header chrome scaling to prevent wrapping in EN/JA/KO, locked Welcome Screen to a fluid 3-column grid, fixed nested-<code>em</code> input shrinking in comparison tables, and improved map typography proportions.</li>",
+  "const.pill.m_taste_scene.single": "Single Girls", // [TEMP]
+  "const.pill.m_taste_scene.single.desc": "Prefers heroines without a lover; backs off upon learning she is taken",
+  "tab2.man.power_tip_v14": "Resident power tier (in ver 0.14 initial 4 stats are fixed at 50; changing power no longer overwrites them)", // [TEMP]
+  "tab2.add_man.badge_count": "👥 Residents {cur} / {max}",
+  "tab2.add_man.badge_house": "🏠 Mansion Free: {n}",
+  "tab2.add_man.badge_nagaya": "🏘️ Nagaya Free: {n}",
+  "tab2.add_man.house_tip": "Mansion assigns rooms in reverse (room_5 → room_1) to avoid colliding with heroines invited from room_1 → room_5",
+  "tab2.add_man.nagaya_tip": "Nagaya Rooms 1–5 (nagaya_room_1 → 5); players cannot directly invite heroines here, making it ideal for extra residents",
+  "tab2.add_man.zone_tip": "Choose where to assign the new resident",
+  "tab2.add_man.zone_auto": "🏠 Mansion First (Fallback Nagaya)",
+  "tab2.add_man.zone_house": "🏠 Mansion room5→1 ({n} free)",
+  "tab2.add_man.zone_nagaya": "🏘️ Nagaya Rooms 1→5 ({n} free)",
+  "tab2.add_man.mode_tip": "Choose initial stats/axes preset (standard demo template or weighted random archetype)",
+  "tab2.add_man.mode_default": "📌 Standard Starter Preset",
+  "tab2.add_man.btn_add": "➕ Add Resident [Exp]",
+  "tab2.add_man.btn_tip": "Adds 1 resident to a free room and syncs men_seq, all heroine stranger relations, and hostility matrix",
+  "tab2.add_man.err_max_men": "Active residents reached the cap ({max}).",
+  "tab2.add_man.err_no_room": "No free rooms left in either Mansion or Nagaya. Free up a room on the Map tab first.",
+  "tab2.add_man.err_no_house": "Mansion rooms 1–5 are full. Switch to Nagaya or free up a Mansion room.",
+  "tab2.add_man.err_no_nagaya": "Nagaya rooms 1–5 are full. Switch to Mansion or free up a Nagaya room.",
+  "tab2.add_man.housing_note": "💡 [Exp] Mansion assigns rooms from room_5 → room_1 (avoiding heroines invited from room_1 → room_5); Nagaya Rooms 1–5 are also supported. Automatically increments men_seq and initializes all heroine sides.",
+  "tab2.add_man.added_msg": "✓ Added resident \"{name}\" ({key}) to {room}, synced men_seq = {seq} and initial heroine relations.",
+  "tab2.add_man.modal_title": "➕ Add Resident & Session List [Exp]",
+  "tab2.add_man.btn_open_modal_tip": "Open Add Resident modal (choose room, custom name, and manage session-added residents)",
+  "tab2.add_man.lbl_name": "Custom Name (Optional)",
+  "tab2.add_man.name_tip": "Leave blank to auto-pick a unique random name in the active language",
+  "tab2.add_man.name_ph": "Leave blank for random name",
+  "tab2.add_man.lbl_room": "Assigned Room / Area",
+  "tab2.add_man.grp_auto": "Auto-Assign Free Room",
+  "tab2.add_man.grp_house_rooms": "Specific Mansion Room (room_5 → room_1)",
+  "tab2.add_man.grp_nagaya_rooms": "Specific Nagaya Room (Rooms 1 → 5)",
+  "tab2.add_man.lbl_mode": "Starter Preset / Archetype",
+  "tab2.add_man.btn_confirm_add": "➕ Add Resident",
+  "tab2.add_man.session_title": "🆕 Added in This Session ({n})",
+  "tab2.add_man.session_hint": "Only residents added in this editor session can be safely deleted (cleans all relations & rolls back men_seq). Pre-existing save residents are locked.",
+  "tab2.add_man.session_empty": "No residents have been added in this session yet.",
+  "tab2.add_man.btn_del_short": "🗑️ Delete",
+  "tab2.add_man.btn_del_tip": "Safely delete this session-added resident (original save residents cannot be deleted)",
+  "tab2.add_man.confirm_del": "Delete session-added resident \"{name}\" ({key} | {room})?\nThis will also clean up all relations, hostility entries, and roll back men_seq.",
+  "tab2.add_man.removed_msg": "🗑️ Removed session-added resident \"{name}\" ({key}); men_seq synced to {seq}.",
+  "modal.adv.hero_ask_off": "Declined Prompts (ask_off)",
+  "modal.adv.hero_ask_off_tip": "v0.14 list of Lewd/Submit transitions declined by the player (\"don't ask again\"); delete to re-enable prompts",
 
   // 通用
   "common.unknown": "Unknown",
@@ -272,7 +298,7 @@ const LANG_EN = {
   "modal.intel.th_about": "Target",
   "modal.intel.th_kind": "Event Kind",
   "modal.intel.th_source": "Source",
-  "modal.intel.th_room": "Location",
+  "modal.intel.th_room": "Location", // [ORIG]
   "modal.intel.th_act": "Action",
 
   // modal_evidence.js（懷孕認知與證據鏈校準）
@@ -403,18 +429,18 @@ const LANG_EN = {
   "tab1.rel_matrix.owed_tag": "Owed {val}",
   "tab1.rel.public_suffix": " (Public)",
   "tab1.rel.secret_suffix": " (Secret)",
-  "tab1.rel.hate_deep": "Dislike",
-  "tab1.rel.hate_mild": "Wary",
+  "tab1.rel.hate_deep": "Dislike", // [ORIG]
+  "tab1.rel.hate_mild": "Wary", // [ORIG]
   "tab1.rel.dir_m2f": "M→F:",
   "tab1.rel.dir_f2m": "F→M:",
   "tab1.rel.tag_avoid": "😨 Avoid({days}d)",
-  "tab1.rel.tag_public": "Public",
+  "tab1.rel.tag_public": "Public", // [ORIG]
   "tab1.rel.tag_was_lover": "Ex-Lover",
   "tab1.rel.tag_disdain": "Disdain",
   "tab1.rel.tag_foul": "Foul",
   "tab1.rel.tag_cheat_open": "Exposed",
   "tab1.rel.tag_confessed": "Confessed",
-  "tab1.rel.tag_dumped": "Dumped",
+  "tab1.rel.tag_dumped": "Dumped", // [ORIG]
   "tab1.samesex.hero_title": "👭 Heroine Friendship Matrix (auto-synced both ways)",
   "tab1.samesex.men_title": "⚔️ Residents ↔ Protagonist Affection, Mood & Hostility",
   "tab1.samesex.th_man": "Resident \\ Item",
@@ -468,7 +494,7 @@ const LANG_EN = {
   "tab1.hero.parts_breast": "Breasts Dev Lv",
   "tab1.hero.parts_pussy": "Pussy Dev Lv",
   "tab1.hero.lbl_finance": "Finances",
-  "tab1.hero.lbl_fertility": "Pregnancy chance",
+  "tab1.hero.lbl_fertility": "Pregnancy chance", // [ORIG]
   "tab1.hero.lbl_danger_cal": "Danger Day (Calibrated)",
   "tab1.hero.lbl_cycle_phase": "Cycle Phase",
   "tab1.hero.lbl_preg": "Pregnancy",
@@ -492,7 +518,7 @@ const LANG_EN = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — Dynamic Status & Target",
   "tab1.man.design_modal_title": "🎛️ [{name}] Traits, Stats & Talents",
-  "tab1.man.lbl_fav": "Favorite",
+  "tab1.man.lbl_fav": "Favorite", // [ORIG]
   "tab1.man.lbl_target": "Current Target",
   "tab1.man.tip_owed": "Accumulated unpaid rent when lacking funds",
   "tab1.man.finance_tip": "Click to expand/collapse money and borrowed debt",
@@ -608,7 +634,7 @@ const LANG_EN = {
   "tab2.man.favorite_tip": "Heroine prioritized for pursuit",
   "tab2.man.initiative": "Initiative",
   "tab2.man.initiative_short": "Init.",
-  "tab2.man.money_short": "Money",
+  "tab2.man.money_short": "Money", // [ORIG]
   "tab2.man.eagerness": "Assertiveness", // [ORIG]
   "tab2.man.eagerness_tip": "How actively he approaches and invites heroines",
   "tab2.man.pushiness": "Pushiness",
@@ -794,7 +820,7 @@ const LANG_EN = {
   "tab3.sex.flag_condom": "Actual Condom",
   "tab3.sex.flag_bel_condom": "Believed Condom",
   "tab3.sex.flag_drunk": "Drunk",
-  "tab3.sex.flag_forced": "Forced",
+  "tab3.sex.flag_forced": "Forced", // [ORIG]
   "tab3.sex.flag_coerced": "Coerced",
   "tab3.sex.flag_sleeping": "Sleeping",
   "tab3.sex.flag_hypno": "Hypno",
@@ -946,7 +972,7 @@ const LANG_EN = {
   "tab5.photo.th_about": "Subject",
   "tab5.photo.th_kind": "Kind",
   "tab5.photo.th_look": "Outfit / Face",
-  "tab5.photo.th_room": "Location",
+  "tab5.photo.th_room": "Location", // [ORIG]
   "tab5.photo.th_preg": "Preg",
   "tab5.photo.th_spent": "Spent",
   "tab5.photo.th_act": "Action",
@@ -1050,7 +1076,7 @@ const LANG_EN = {
   "const.pill.size.huge.desc": "Extra large: painful at first, very high pleasure once developed",
   "const.pill.cum_speed.early": "Early",
   "const.pill.cum_speed.early.desc": "Finishes quickly",
-  "const.pill.cum_speed.normal": "Normal",
+  "const.pill.cum_speed.normal": "Normal", // [ORIG]
   "const.pill.cum_speed.normal.desc": "Standard stamina",
   "const.pill.cum_speed.late": "Late",
   "const.pill.cum_speed.late.desc": "Lasts long, easier to make partner climax repeatedly",
@@ -1070,7 +1096,7 @@ const LANG_EN = {
   "const.pill.fertility.off.desc": "Cannot get pregnant",
   "const.pill.fertility.low": "Low", // [ORIG]
   "const.pill.fertility.low.desc": "Lower pregnancy chance",
-  "const.pill.fertility.normal": "Normal",
+  "const.pill.fertility.normal": "Normal", // [ORIG]
   "const.pill.fertility.normal.desc": "Standard pregnancy chance",
   "const.pill.fertility.high": "High", // [ORIG]
   "const.pill.fertility.high.desc": "Higher pregnancy chance",
@@ -1286,10 +1312,10 @@ const LANG_EN = {
   "const.talent.acq.sensitive_breast.desc": "Greatly boosts pleasure from breast stimulation",
   "const.talent.acq.sensitive_pussy": "Sensitive pussy", // [ORIG]
   "const.talent.acq.sensitive_pussy.desc": "Greatly boosts pleasure from fingering, oral, and insertion",
-  "const.talent.acq.lewd": "Lewd", // [TEMP]
-  "const.talent.acq.lewd.desc": "Awakened after repeated orgasms; raises libido and loosens chastity",
-  "const.talent.acq.creampie_lover": "Creampie lover", // [TEMP]
-  "const.talent.acq.creampie_lover.desc": "Accustomed to creampies with unique dialogue",
+  "const.talent.acq.lewd": "Lewd", // [ORIG]
+  "const.talent.acq.lewd.desc": "Her Lust is one level stronger and her Chastity one level looser.\nMore likely to invite non-lovers herself, and goes along with it even when pushed down by force.\nThe day after sleeping with a lodger, she sometimes comes to tell you herself", // [ORIG]
+  "const.talent.acq.creampie_lover": "Loves creampies", // [ORIG]
+  "const.talent.acq.creampie_lover.desc": "Has learned to love being cum inside.\nHer lines change", // [ORIG]
   "const.talent.acq.cheater": "Cheater", // [TEMP]
   "const.talent.acq.cheater.desc": "Readily accepts others' invitations even with a lover",
   "const.talent.acq.motherly": "Motherly", // [TEMP]
@@ -1526,9 +1552,9 @@ const LANG_EN = {
   "ov.status.th_char": "Character",
   "ov.status.th_cycle": "Cycle / Preg",
   "ov.status.th_room": "Location",
-  "ov.status.th_lone": "Loneliness",
-  "ov.status.th_lust": "Lust",
-  "ov.status.th_mood": "Mood",
+  "ov.status.th_lone": "Loneliness", // [ORIG]
+  "ov.status.th_lust": "Lust", // [ORIG]
+  "ov.status.th_mood": "Mood", // [ORIG]
   "ov.status.th_drunk": "Drunk",
   "ov.status.th_finance": "Finances",
   "ov.status.th_flags": "Live Flags",
@@ -1557,13 +1583,13 @@ const LANG_EN = {
   "ov.samesex.modal_title": "✏️ Batch Edit Intimacy & Hostility",
   "ov.samesex.modal_hint": "💡 Changes sync live to the save and overview heatmaps (heroine intimacy syncs both ways).",
   "ov.samesex.btn_hero_default": "↺ Game Defaults",
-  "ov.samesex.btn_revert_save": "↺ Revert to Save",
+  "ov.samesex.btn_revert_save": "↺ Revert to Save", // [UI]
   "ov.samesex.btn_hos_zero": "🧹 Clear Hostility",
   "ov.samesex.btn_pc_max": "💚 PC Affection 100",
   "ov.samesex.men_empty": "No active male residents in this save.",
   "ov.int.hostile": "Hostile",
   "ov.int.distant": "Distant",
-  "ov.int.friends": "Friend",
+  "ov.int.friends": "Friend", // [ORIG]
   "ov.int.friendly": "Friendly",
   "ov.int.best": "Best friends",
 
@@ -1593,7 +1619,7 @@ const LANG_EN = {
   "macro.lbl.heroine": "Target Heroine",
   "macro.lbl.target_actor": "Partner",
   "macro.lbl.aff": "Affection",
-  "macro.lbl.mood": "Mood",
+  "macro.lbl.mood": "Mood", // [ORIG]
   "macro.lover.is_public": "Public Lover",
   "macro.lover.is_public_tip": "Syncs public lover intel to all characters' knowledge",
   "macro.lover.clear_neg": "Clear negative states & memories",
@@ -1749,11 +1775,11 @@ const LANG_EN = {
   "ov.chart.m_creampie": "Creampie",
   "ov.chart.m_orgasms": "Orgasms",
   "ov.chart.m_faints": "Faints",
-  "ov.chart.m_dates": "Date",
+  "ov.chart.m_dates": "Date", // [ORIG]
   "ov.chart.tip_share": "{val} / {total} total ({pct}%)",
-  "ov.chart.part_m": "Mouth",
-  "ov.chart.part_b": "Breasts",
-  "ov.chart.part_p": "Pussy",
+  "ov.chart.part_m": "Mouth", // [ORIG]
+  "ov.chart.part_b": "Breasts", // [ORIG]
+  "ov.chart.part_p": "Pussy", // [ORIG]
   "ov.chart.include_gone": "Include departed",
   "ov.chart.swim_title": "📅 Daily Competition Milestone Swimlanes (Single-Save Timeline)",
   "ov.chart.swim_f_first": "💋 First Kiss/Sex",
@@ -1780,7 +1806,7 @@ const LANG_EN = {
   "ov.chart.nat_normal": "Consensual",
   "ov.chart.nat_cheat": "Cheating",
   "ov.chart.nat_unaware": "Unaware (Sleep/Drunk)",
-  "ov.chart.nat_forced": "Forced",
+  "ov.chart.nat_forced": "Forced", // [ORIG]
   "ov.chart.nat_paid": "Paid Sex",
   "ov.chart.gap_th_sex": "Sex (All / Aware)",
   "ov.chart.gap_th_creampie": "Creampie (All / Aware)",
@@ -1930,107 +1956,6 @@ const LANG_EN = {
   "modal.adv.side_hate_tier": "Hate Tier",
   "modal.adv.side_hate_tier_tip": "hate_tier: Severity tier of intense dislike (e.g. severe)",
 
-  // 批次 3：🏅 稱號與心得（技能樹）編輯器
-  "btn.titles": "🏅 Titles & Skills ({spent}/{total})",
-  "btn.titles_tip": "Spent {spent} / Total {total} pts (Remaining: {rem})",
-  "macro.eff.unlock_estate_titles": "Auto-unlocks {n} Rank-A mansion upgrade title(s) (+1 pt each)",
-  "modal.titles.title": "🏅 Protagonist Titles & Know-How (Skill Tree)",
-  "modal.titles.equipped_lbl": "Equipped Title:",
-  "modal.titles.pts_total": "Total {total} pts (Base 1 + Titles {open})",
-  "modal.titles.pts_spent": "Spent {spent}",
-  "modal.titles.pts_rem": "{rem} left",
-  "modal.titles.pts_over": "Over by {rem}",
-  "modal.titles.over_warn": "⚠️ Spent points exceed the normal cap (effects still apply, but clicking Reallocate in-game will reset to the legal cap).",
-  "modal.titles.btn_unlock_all": "🔓 Unlock All Titles",
-  "modal.titles.btn_max_all": "⚡ Max All Skills",
-  "modal.titles.max_all_tip": "Unlocks all skill titles and maxes all 11 verified skill lines (will exceed point cap)",
-  "modal.titles.btn_reset_lv": "🧹 Reset Allocations",
-  "modal.titles.btn_revert": "↺ Revert to Save",
-  "modal.titles.tag_default": "Default",
-  "modal.titles.lv_zero": "0",
-  "modal.titles.cond_prefix": "Unlock: ",
-  "modal.titles.cat.life": "💼 Daily Life (暮らし)", // [TEMP]
-  "modal.titles.cat.social": "💬 Social (人づきあい)", // [TEMP]
-  "modal.titles.cat.stealth": "👁️ Stealth (こっそり)", // [TEMP]
-  "modal.titles.cat.hypno": "🌀 Hypnosis (Reference)", // [TEMP]
-  "modal.titles.cat.estate": "🏠 Mansion Upgrade Titles (+1 pt only)", // [TEMP]
-  "modal.titles.cat.unknown": "🔍 Other Detected Titles / Skills ({n})", // [TEMP]
-  "modal.titles.estate_bonus_tag": "+1 pt",
-  "modal.titles.estate_owned": "Owned",
-  "modal.titles.estate_not_owned": "Not owned",
-  "modal.titles.hypno_cond": "Hypnosis device reaches Stage 6",
-  "modal.titles.hypno_pending_note": "* Internal ID unverified in demo (device caps at Stage 2). If unlocked in a future build, it will appear in the Detected section below.",
-  "modal.titles.unknown_hint": "Unlisted title or skill IDs detected in this save. You can toggle unlock status and edit levels directly.",
-  "modal.titles.unknown_lv": "Lv:",
-  "modal.titles.unknown_del": "Remove",
-  "modal.titles.jp_orig_note": "💡 Demo v0.13 has not fully translated Titles & Skills yet, so the original Japanese names are kept here for in-game reference. Hover over any title or skill to view its translation.",
-
-  // 稱號暫譯、效果與解鎖條件（主顯示保留日文原名，懸停附暫譯）
-  "modal.titles.item.hard_worker.trans": "Hard Worker", // [TEMP]
-  "modal.titles.item.hard_worker.eff": "Work income multiplier", // [TEMP]
-  "modal.titles.item.hard_worker.cond": "Work 10 times", // [TEMP]
-  "modal.titles.item.village_face.trans": "Village Notable", // [TEMP]
-  "modal.titles.item.village_face.eff": "Trust gain multiplier", // [TEMP]
-  "modal.titles.item.village_face.cond": "Trust reaches A", // [TEMP]
-  "modal.titles.item.workshop_regular.trans": "Shop Regular", // [TEMP]
-  "modal.titles.item.workshop_regular.eff": "Nitori's Shop price discount", // [TEMP]
-  "modal.titles.item.workshop_regular.cond": "Buy 10 times at Nitori's Shop (incl. upgrades)", // [TEMP]
-  "modal.titles.item.landlord.trans": "Landlord", // [TEMP]
-  "modal.titles.item.landlord.eff": "Affection gain multiplier", // [TEMP]
-  "modal.titles.item.landlord.cond": "Unlocked by default", // [TEMP]
-  "modal.titles.item.good_landlord.trans": "Reliable Landlord", // [TEMP]
-  "modal.titles.item.good_landlord.eff": "Move-in invite success rate", // [TEMP]
-  "modal.titles.item.good_landlord.cond": "All 5 mansion rooms occupied", // [TEMP]
-  "modal.titles.item.traveler.trans": "Gensokyo Traveler", // [TEMP]
-  "modal.titles.item.traveler.eff": "Affection from outdoor conversations", // [TEMP]
-  "modal.titles.item.traveler.cond": "Visit all 7 zones", // [TEMP]
-  "modal.titles.item.sweets_regular.trans": "Sweets Shop Regular", // [TEMP]
-  "modal.titles.item.sweets_regular.eff": "Date affection gain", // [TEMP]
-  "modal.titles.item.sweets_regular.cond": "Date at 5 different places (any partner)", // [TEMP]
-  "modal.titles.item.doting.trans": "Doting Parent", // [TEMP]
-  "modal.titles.item.doting.eff": "Talk affection with mothers", // [TEMP]
-  "modal.titles.item.doting.cond": "Protagonist's child is born", // [TEMP]
-  "modal.titles.item.sneak.trans": "Master of Stealth", // [TEMP]
-  "modal.titles.item.sneak.eff": "Detection rate when peeking/stealing", // [TEMP]
-  "modal.titles.item.sneak.cond": "First theft & Stealth A", // [TEMP]
-  "modal.titles.item.photographer.trans": "Photographer", // [TEMP]
-  "modal.titles.item.photographer.eff": "Detection rate when taking photos", // [TEMP]
-  "modal.titles.item.photographer.cond": "10 photos in album", // [TEMP]
-  "modal.titles.item.ladies_man.trans": "Ladies' Man", // [TEMP]
-  "modal.titles.item.ladies_man.eff": "Suspicion rate from cheating rumors", // [TEMP]
-  "modal.titles.item.ladies_man.cond": "Have 3 lovers at the same time", // [TEMP]
-  "modal.titles.item.nouveau_landlord.trans": "Nouveau Riche Landlord", // [TEMP]
-  "modal.titles.item.famous_house.trans": "Master of a Famous Mansion", // [TEMP]
-  "modal.titles.item.elegant_landlord.trans": "Refined Landlord", // [TEMP]
-
-  // 各階心得暫譯（懸停顯示）
-  "modal.titles.lv.hard_worker.1": "Diligent", // [TEMP]
-  "modal.titles.lv.hard_worker.2": "Hard Worker", // [TEMP]
-  "modal.titles.lv.hard_worker.3": "Workaholic", // [TEMP]
-  "modal.titles.lv.village_face.1": "A Familiar Face", // [ORIG]
-  "modal.titles.lv.village_face.2": "Notable Figure", // [TEMP]
-  "modal.titles.lv.workshop_regular.1": "Regular", // [TEMP]
-  "modal.titles.lv.workshop_regular.2": "Haggler", // [TEMP]
-  "modal.titles.lv.landlord.1": "Approachable", // [TEMP]
-  "modal.titles.lv.landlord.2": "Likable", // [TEMP]
-  "modal.titles.lv.landlord.3": "Charmer", // [TEMP]
-  "modal.titles.lv.good_landlord.1": "Smooth Talker", // [TEMP]
-  "modal.titles.lv.good_landlord.2": "Reliable Host", // [TEMP]
-  "modal.titles.lv.traveler.1": "Seasoned Traveler", // [TEMP]
-  "modal.titles.lv.traveler.2": "Wanderer", // [TEMP]
-  "modal.titles.lv.sweets_regular.1": "Date Companion", // [TEMP]
-  "modal.titles.lv.sweets_regular.2": "Spot Connoisseur", // [TEMP]
-  "modal.titles.lv.sweets_regular.3": "Rendezvous Master", // [TEMP]
-  "modal.titles.lv.doting.1": "Fond of Kids", // [TEMP]
-  "modal.titles.lv.doting.2": "Doting Parent", // [TEMP]
-  "modal.titles.lv.sneak.1": "Tiptoe", // [TEMP]
-  "modal.titles.lv.sneak.2": "Silent Step", // [TEMP]
-  "modal.titles.lv.sneak.3": "Shadow Step", // [TEMP]
-  "modal.titles.lv.photographer.1": "Candid Shot", // [TEMP]
-  "modal.titles.lv.photographer.2": "Quick Snap", // [TEMP]
-  "modal.titles.lv.ladies_man.1": "Smooth Excuse", // [TEMP]
-  "modal.titles.lv.ladies_man.2": "Ladies' Man", // [TEMP]
-
   // modal_help.js（更新日誌模組化）
   "help.changelog.current_badge": "Current",
   "help.changelog.older_toggle": "📜 Show Earlier Releases ({n})",
@@ -2092,5 +2017,120 @@ const LANG_EN = {
   "ui.prefs.density.normal": "Normal",
   "ui.prefs.density.cozy": "Cozy",
   "ui.prefs.contrast_lbl": "Brighten muted text (distant viewing)",
-  "ui.prefs.hint": "Scales text and spacing independently without collapsing columns. Try \"L / XL + Compact\" when leaning back."
+  "ui.prefs.hint": "Scales text and spacing independently without collapsing columns. Try \"L / XL + Compact\" when leaning back.",
+
+  // 稱號與心得介面 (modal.titles.ui)
+  "btn.titles": "🏅 Titles & Skills ({spent}/{total})", // [UI]
+  "btn.titles_tip": "Spent {spent} / Total {total} pts (Remaining: {rem})", // [UI]
+  "modal.titles.title": "🏅 Protagonist Titles & Know-How (Skill Tree)", // [UI]
+  "modal.titles.equipped_lbl": "Equipped Title:", // [UI]
+  "modal.titles.pts_total": "Total {total} pts (Base 1 + Titles {open})", // [UI]
+  "modal.titles.pts_spent": "Spent {spent}", // [UI]
+  "modal.titles.pts_rem": "{rem} left", // [UI]
+  "modal.titles.pts_over": "Over by {rem}", // [UI]
+  "modal.titles.over_warn": "⚠️ Spent points exceed the normal cap (effects still apply, but clicking Reallocate in-game will reset to the legal cap).", // [UI]
+  "modal.titles.btn_unlock_all": "🔓 Unlock All Titles", // [UI]
+  "modal.titles.btn_max_all": "⚡ Max All Skills", // [UI]
+  "modal.titles.max_all_tip": "Set all 13 verified skill lines to max Lv (also unlocks linked titles on legacy v0.13 saves; exceeds point cap)",
+  "modal.titles.btn_reset_lv": "🧹 Reset Allocations", // [UI]
+  "modal.titles.btn_revert": "↺ Revert to Save", // [UI]
+  "modal.titles.tag_default": "Default", // [UI]
+  "modal.titles.lv_zero": "0", // [UI]
+  "modal.titles.cond_prefix": "Unlock: ", // [UI]
+  "modal.titles.mode_v14": "v0.14 Decoupled Mode", // [UI]
+  "modal.titles.mode_legacy": "v0.13 Legacy Mode", // [UI]
+  "modal.titles.v14_decoupled_note": "💡 Starting in ver 0.14, Titles and Know-How are decoupled: each unlocked title grants +1 point, and all 13 Know-How lines can be leveled freely (hover for Japanese names & JSON keys).", // [UI]
+  "modal.titles.jp_orig_note": "💡 Demo v0.13 has not fully translated Titles & Skills yet, so the original Japanese names are kept here for in-game reference. Hover over any title or skill to view its translation.", // [UI]
+  "modal.titles.legacy_only_v14_tag": "v0.14+ Only", // [UI]
+  "modal.titles.legacy_bind_tip": "Linked v0.13 Title: {title}", // [UI]
+  "modal.titles.cat.titles_pool": "🏅 Unlocked Titles & Point Sources (14)", // [UI]
+  "modal.titles.sub_general_titles": "General Titles (+1 pt each; default \"Landlord\" includes 1 pt; hover for unlock conditions)", // [UI]
+  "modal.titles.sub_estate_titles": "Mansion Upgrade Titles (+1 pt each; linked to Rank-A upgrades)", // [UI]
+  "modal.titles.estate_bonus_tag": "+1 pt", // [UI]
+  "modal.titles.estate_owned": "Owned", // [UI]
+  "modal.titles.estate_not_owned": "Not owned", // [UI]
+  "modal.titles.cat.unknown": "🔍 Other Detected Titles / Skills ({n})", // [UI]
+  "modal.titles.unknown_hint": "Unlisted title or skill IDs detected in this save. You can toggle unlock status and edit levels directly.", // [UI]
+  "modal.titles.unknown_kind_title": "Title", // [ORIG]
+  "modal.titles.unknown_kind_skill": "Know-how", // [ORIG]
+  "modal.titles.unknown_lv": "Lv:", // [UI]
+  "modal.titles.unknown_del": "Remove", // [UI]
+  "macro.eff.unlock_estate_titles": "Auto-unlocks {n} Rank-A mansion upgrade title(s) (+1 pt each)", // [UI]
+
+  // 稱號 (modal.titles)
+  "modal.titles.name.landlord": "Landlord", // [ORIG]
+  "modal.titles.cond.landlord": "Unlocked by default", // [TEMP]
+  "modal.titles.name.hard_worker": "Hard Worker", // [ORIG]
+  "modal.titles.cond.hard_worker": "Work 10 times", // [TEMP]
+  "modal.titles.name.village_face": "Village Bigwig", // [ORIG]
+  "modal.titles.cond.village_face": "Trust reaches A", // [TEMP]
+  "modal.titles.name.workshop_regular": "Valued Customer", // [ORIG]
+  "modal.titles.cond.workshop_regular": "Buy 10 times at Nitori's Shop (incl. upgrades)", // [TEMP]
+  "modal.titles.name.good_landlord": "Dependable Landlord", // [ORIG]
+  "modal.titles.cond.good_landlord": "All 5 mansion rooms occupied", // [TEMP]
+  "modal.titles.name.traveler": "Gensokyo Traveler", // [ORIG]
+  "modal.titles.cond.traveler": "Visit all 7 zones", // [TEMP]
+  "modal.titles.name.sweets_regular": "Sweet Shop Regular", // [ORIG]
+  "modal.titles.cond.sweets_regular": "Date at 5 different places (any partner)", // [TEMP]
+  "modal.titles.name.doting": "Doting Father", // [ORIG]
+  "modal.titles.cond.doting": "Protagonist's child is born", // [TEMP]
+  "modal.titles.name.sneak": "Master of the Silent Step", // [ORIG]
+  "modal.titles.cond.sneak": "First theft & Stealth A", // [TEMP]
+  "modal.titles.name.photographer": "Photographer", // [ORIG]
+  "modal.titles.cond.photographer": "10 photos in album", // [TEMP]
+  "modal.titles.name.ladies_man": "Ladies' Man", // [ORIG]
+  "modal.titles.cond.ladies_man": "Have 3 lovers at the same time", // [TEMP]
+  "modal.titles.name.nouveau_landlord": "Nouveau-Riche Landlord", // [ORIG]
+  "modal.titles.name.famous_house": "Master of a Famous Mansion", // [ORIG]
+  "modal.titles.name.elegant_landlord": "Refined Landlord", // [ORIG]
+  "modal.titles.cond.hypno": "Hypnosis device reaches Stage 6", // [TEMP]
+
+  // 心得 (modal.kokoroe)
+  "modal.kokoroe.cat.life": "💼 Daily Life", // [ORIG]
+  "modal.kokoroe.cat.social": "💬 Socializing", // [ORIG]
+  "modal.kokoroe.cat.stealth": "👁️ Sneaking", // [ORIG]
+  "modal.kokoroe.cat.hypno": "🌀 Hypnosis", // [ORIG]
+  "modal.kokoroe.wage.eff": "Earnings from work", // [ORIG]
+  "modal.kokoroe.wage.lv.1": "Dilidence", // [ORIG]
+  "modal.kokoroe.wage.lv.2": "Hard Worker", // [ORIG]
+  "modal.kokoroe.wage.lv.3": "Super Worker", // [ORIG]
+  "modal.kokoroe.trust.eff": "How Trust rises", // [ORIG]
+  "modal.kokoroe.trust.lv.1": "A Familiar Face", // [ORIG]
+  "modal.kokoroe.trust.lv.2": "Bigwig", // [ORIG]
+  "modal.kokoroe.nitori_price.eff": "Prices at Nitori's Shop", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.1": "Regular Customer", // [ORIG]
+  "modal.kokoroe.nitori_price.lv.2": "Skilled Haggler", // [ORIG]
+  "modal.kokoroe.affection.eff": "How Affection rises", // [ORIG]
+  "modal.kokoroe.affection.lv.1": "Amiable", // [ORIG]
+  "modal.kokoroe.affection.lv.2": "People Person", // [ORIG]
+  "modal.kokoroe.affection.lv.3": "Charmer", // [ORIG]
+  "modal.kokoroe.invite.eff": "Chance masion invitations are accepted", // [ORIG]
+  "modal.kokoroe.invite.lv.1": "Smooth Talker", // [ORIG]
+  "modal.kokoroe.invite.lv.2": "Dependable", // [ORIG]
+  "modal.kokoroe.away_talk.eff": "Affection from talks outside the masion", // [ORIG]
+  "modal.kokoroe.away_talk.lv.1": "Seasoned Traveler", // [ORIG]
+  "modal.kokoroe.away_talk.lv.2": "Wanderer", // [ORIG]
+  "modal.kokoroe.date_affection.eff": "Affection gained on dates", // [ORIG]
+  "modal.kokoroe.date_affection.lv.1": "Out and About", // [ORIG]
+  "modal.kokoroe.date_affection.lv.2": "Sightseeing Buff", // [ORIG]
+  "modal.kokoroe.date_affection.lv.3": "Master of Trysts", // [ORIG]
+  "modal.kokoroe.date_hint.eff": "Date choice indicators (Lv1 ○ for preferred / Lv2 × for disliked)", // [UI]
+  "modal.kokoroe.date_hint.lv.1": "Perceptive", // [ORIG]
+  "modal.kokoroe.date_hint.lv.2": "Unspoken Bond", // [ORIG]
+  "modal.kokoroe.mother_talk.eff": "Affection from talks mothers", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.1": "Loves Kids", // [ORIG]
+  "modal.kokoroe.mother_talk.lv.2": "Doting Father", // [ORIG]
+  "modal.kokoroe.stealth.eff": "Chance of being caught peeking or staling", // [ORIG]
+  "modal.kokoroe.stealth.lv.1": "Tiptoe", // [ORIG]
+  "modal.kokoroe.stealth.lv.2": "Soft Step", // [ORIG]
+  "modal.kokoroe.stealth.lv.3": "Silent Step", // [ORIG]
+  "modal.kokoroe.photo.eff": "Chance of beging noticed taking photos", // [ORIG]
+  "modal.kokoroe.photo.lv.1": "Sneak Shots", // [ORIG]
+  "modal.kokoroe.photo.lv.2": "Quick Shutter", // [ORIG]
+  "modal.kokoroe.excuse.eff": "Chance other lovers suspect you over cheating rumors", // [ORIG]
+  "modal.kokoroe.excuse.lv.1": "Smooth Excuses", // [ORIG]
+  "modal.kokoroe.excuse.lv.2": "Ladies' Man", // [ORIG]
+  "modal.kokoroe.hypno_odd.eff": "Chance of \"something's off\" when hypnotizing one at a time", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.1": "Suggestion Adept", // [ORIG]
+  "modal.kokoroe.hypno_odd.lv.2": "Hypnotist" // [ORIG]
 };

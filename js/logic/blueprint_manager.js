@@ -32,7 +32,7 @@ function getStarterManBlueprints() {
         pattern: 'naive', power: 'mid', size: 'huge', cum_speed: 'late', favorite: 'marisa',
         charm: 5, skill: 40, vitality: 100, stealth: 30, initiative: 30,
         axes: {
-          taste_trait: 'shy', taste_scene: 'lonely', approach: 'court', keep: 'devoted', stance: 'normal', roughness: 'normal',
+          taste_trait: 'shy', taste_scene: 'single', approach: 'court', keep: 'devoted', stance: 'normal', roughness: 'normal',
           eagerness: 'shy', pushiness: 'yields', levity: 'stiff'
         },
         talents: ['grow_vitality', 'potent']
@@ -241,15 +241,25 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
 // ==========================================
 // 1. 抽取與套用：男角純淨範本（同時相容 v0.14 六軸與 v0.13 舊檔／仲介所候選人）
 // ==========================================
-function resolveManAxesForTarget(bpAxes, targetAxes, targetIsV14) {
+function resolveManAxesForTarget(bpAxes, targetAxes, targetIsV14, bpTalents = null) {
   const src = bpAxes || {};
   const cur = targetAxes || {};
+  const tSet = new Set(Array.isArray(bpTalents) ? bpTalents : []);
   if (targetIsV14) {
+    const inferredScene = tSet.has('backs_off')
+      ? 'single'
+      : (tSet.has('lend_demand') ? 'taken' : (cur.taste_scene || 'lonely'));
+    const inferredApproach = tSet.has('buys_sex')
+      ? 'body'
+      : (src.pushiness === 'forceful' ? 'body' : (cur.approach || 'court'));
+    const inferredKeep = tSet.has('elope')
+      ? 'devoted'
+      : (tSet.has('womanizer') ? 'harem' : (src.levity === 'stiff' ? 'devoted' : (cur.keep || 'harem')));
     return {
       taste_trait: src.taste_trait || cur.taste_trait || 'quiet',
-      taste_scene: src.taste_scene || cur.taste_scene || 'lonely',
-      approach: src.approach || (src.pushiness === 'forceful' ? 'body' : (cur.approach || 'court')),
-      keep: src.keep || (src.levity === 'stiff' ? 'devoted' : (cur.keep || 'harem')),
+      taste_scene: src.taste_scene || inferredScene,
+      approach: src.approach || inferredApproach,
+      keep: src.keep || inferredKeep,
       stance: src.stance || cur.stance || 'normal',
       roughness: src.roughness || cur.roughness || 'normal'
     };
@@ -335,7 +345,7 @@ function applyManBlueprint(target, bp, options = {}) {
   target.cum_speed = d.cum_speed || 'normal';
   if (!target.axes) target.axes = {};
 
-  const resolvedAxes = resolveManAxesForTarget(d.axes, target.axes, targetV14);
+  const resolvedAxes = resolveManAxesForTarget(d.axes, target.axes, targetV14, d.talents);
   Object.assign(target.axes, resolvedAxes);
 
   const tSet = new Set(filterManBpTalents(d.talents, targetV14));
@@ -740,7 +750,7 @@ function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit 
   if (type === 'man') {
     const targetV14 = !isRecruit && typeof isManV14 === 'function' && isManV14(targetObj);
     const nextPat = normalizeManBpPattern(d.pattern, targetV14);
-    const nextAxes = resolveManAxesForTarget(d.axes, targetObj.axes, targetV14);
+    const nextAxes = resolveManAxesForTarget(d.axes, targetObj.axes, targetV14, d.talents);
     bpTalents = new Set(filterManBpTalents(d.talents, targetV14));
 
     talentPrefix = 'const.talent.men.';

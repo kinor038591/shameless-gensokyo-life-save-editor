@@ -64,7 +64,7 @@ const PILL_OPTIONS = {
   fertility: _buildPills("fertility", ["off", "low", "normal", "high", "certain"]),
   // v0.14 男角新 6 軸（roughness 沿用）
   m_taste_trait: _buildPills("m_taste_trait", ["quiet", "shy", "bold"]),
-  m_taste_scene: _buildPills("m_taste_scene", ["lonely", "taken"]),
+  m_taste_scene: _buildPills("m_taste_scene", ["single", "lonely", "taken"]),
   m_approach: _buildPills("m_approach", ["court", "body"]),
   m_keep: _buildPills("m_keep", ["devoted", "harem"]),
   m_stance: _buildPills("m_stance", ["normal"]),
