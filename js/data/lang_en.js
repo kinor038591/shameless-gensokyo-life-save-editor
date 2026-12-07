@@ -2,12 +2,12 @@
 
 const LANG_EN = {
   // 一般詞條
-  "app.brand_sub": "Unofficial · Demo v0.14 Rapid Support · Do not report to game creator", // [UI]
+  "app.brand_sub": "Unofficial · Demo v0.14+ · Do not report to game creator", // [UI]
   "tab2.man.roughness": "Bed Style",
   "const.pill.roughness.gentle.desc": "Long foreplay with slow, gentle pacing",
   "const.pill.roughness.normal.desc": "Moderate teasing and balanced intensity",
   "const.pill.roughness.rough.desc": "Short foreplay, fast and rough thrusting; keeps going even if she faints",
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues caused by this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, unpacking, or redistribution of any game images, audio, or script assets.</li><li>This is a <strong>rapid compatibility release</strong> for Test Demo <strong>v0.14</strong> (Save v49, backward compatible with v0.13); finer details and unverified mechanics remain under ongoing investigation. Always back up your saves before editing.</li></ul>", // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues regarding this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, reverse-engineering, or game assets included.</li><li>This release (<code>v4.7</code>) targets Test Demo <strong>v0.14+</strong> (<code>Save v49+</code>). To edit legacy v0.13 saves, download the offline archive from GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>. Always back up your save before editing.</li></ul>", // [UI]
   "modal.adv.hero_talent_ask_tip": "Count threshold before a removed acquired talent is prompted again (e.g. +20 orgasms after removing Lewd); delete to reset cooldown",
   "const.pill.m_taste_trait.quiet": "Quiet Girls", // [TEMP]
   "const.pill.m_taste_trait.quiet.desc": "Prefers heroines who are reserved socially",
@@ -40,13 +40,13 @@ const LANG_EN = {
   "tab2.man.stance": "Attitude Toward You", // [TEMP]
   "tab2.man.stance_tip": "Behavioral stance axis (only \"normal\" verified so far; extra save values display automatically)",
   "tab2.man.unknown_axis_tip": "Detected uncataloged axis value: {prop} = {val}",
-  "tab2.men_matrix.sec_axes_v14": "🎭 Preferences & 6 Behavior Axes (ver 0.14)",
+  "tab2.men_matrix.sec_axes_v14": "🎭 Preferences & 6 Behavior Axes", // [UI]
   "tab2.man_modal.card_axes_v14": "🎭 Preferences, 6 Axes & Talents",
   "tab1.man.lbl_taste": "Preferences",
   "tab1.man.taste_tip": "Trait & situation preferences replacing Favorite in v0.14 (click to edit in Design modal)",
   "ov.rel.layer_tgt_only": "🎯 Target",
   "ov.status.th_taste_target": "Preferences / Target",
-  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>Test Demo ver 0.14 Note</strong>: Mid-game hiring at the Job Broker is disabled in this demo (new games start with 0–1 resident). This tab remains available for older saves, saved rosters, and future full-version support.",
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>Demo ver 0.14 Note</strong>: Mid-game hiring at the Job Broker is currently disabled (new games start with 0–1 resident). This tab is retained for saved rosters and the full release.", // [UI]
   "modal.adv.hero_leave_grace": "Leave Grace Until Day",
   "modal.adv.hero_leave_grace_tip": "Day deadline before a heroine leaves the mansion (-1 = inactive)",
   "modal.adv.hero_leaving": "Leaving State",
@@ -57,7 +57,6 @@ const LANG_EN = {
   "modal.adv.side_unaware_sex": "Unaware Intimacy Count",
   "modal.adv.side_unaware_sex_tip": "Times not remembered by her (sleep/forgetting drug; retained in v0.14 after Forgetting Drug)",
   "modal.adv.low_mood_tip_v14": "In v0.14+, mood below 40 reduces affection overnight and increments low-mood days",
-  "modal.adv.low_mood_tip_v13": "In v0.13, mood below 30 reduces affection overnight and increments low-mood days",
   "modal.adv.man_won": "Conquered (won)",
   "modal.adv.man_won_tip": "v0.14 record of heroines won over by this resident",
   "modal.adv.man_tossed": "Dropped (tossed)",
@@ -68,7 +67,6 @@ const LANG_EN = {
   "ov.status.alert_won": "Won {n}",
   "ov.status.alert_tossed": "Dropped {n}",
   "tab1.mood_drop_tip_v14": "v0.14 rule: mood below 40 causes affection to drop overnight",
-  "tab1.mood_drop_tip_v13": "v0.13 rule: mood below 30 causes affection to drop overnight",
   "tab3.sex.th_unaware": "Unaware",
   "tab3.sex.th_unaware_tip": "Unremembered count (unaware_sex_count; retained after Forgetting Drug in v0.14)",
   "tab3.sex.first_kiss_lbl": "💋 First Kiss",
@@ -79,7 +77,7 @@ const LANG_EN = {
   "help.changelog.v4_5_1_html": "<li><strong>Display &amp; Readability (Aa)</strong>: Added a live toolbar popover for S/M (new 110% default)/L/XL font scaling, 3 UI densities (Compact/Normal/Cozy), and muted-text contrast boost with auto-save and viewport edge clamping.</li><li><strong>Multi-Language Layout &amp; Map Polish</strong>: Capped header chrome scaling to prevent wrapping in EN/JA/KO, locked Welcome Screen to a fluid 3-column grid, fixed nested-<code>em</code> input shrinking in comparison tables, and improved map typography proportions.</li>",
   "const.pill.m_taste_scene.single": "Single Girls", // [TEMP]
   "const.pill.m_taste_scene.single.desc": "Prefers heroines without a lover; backs off upon learning she is taken",
-  "tab2.man.power_tip_v14": "Resident power tier (in ver 0.14 initial 4 stats are fixed at 50; changing power no longer overwrites them)", // [TEMP]
+  "tab2.man.power_tip_v14": "Resident power tier (switching manually will not overwrite 4 stats; serves as the stat baseline when rerolling)", // [UI]
   "tab2.add_man.badge_count": "👥 Residents {cur} / {max}",
   "tab2.add_man.badge_house": "🏠 Mansion Free: {n}",
   "tab2.add_man.badge_nagaya": "🏘️ Nagaya Free: {n}",
@@ -211,7 +209,7 @@ const LANG_EN = {
   "app.revert_all": "↺ Revert All",
   "app.meta_empty": "No file loaded (click to load or drag & drop JSON onto this window)",
 
-  // 五大主分頁 (index.html)
+  // 六大主分頁 (index.html)
   "nav.overview": "📊 Status & Relations",
   "nav.dynamic": "👤 Character Editor",
   "nav.compare": "🎛️ Character & Recruits",
@@ -221,14 +219,13 @@ const LANG_EN = {
 
   // 子分頁導覽 (main.js)
   "sub.rel_matrix": "💞 Relation Matrix",
-  "sub.same_sex_matrix": "👭 Same-Sex & Hostility",
   "sub.status_board": "📋 Live Status Board",
   "sub.same_sex_overview": "👭 Same-Sex & Hostility",
   "sub.rel_graph": "🕸️ Relation Graph",
   "sub.stats_charts": "🏆 Rivalry & Trends",
-  "sub.men_matrix": "🧑 Residents Trait Table",
+  "sub.men_matrix": "🧑 Residents Trait Table", // [UI]
   "sub.hero_matrix": "🎀 Heroines Personality Table",
-  "sub.recruits": "📋 Job Broker Recruits",
+  "sub.recruits": "🏢 Job Broker", // [UI]
   "sub.macros": "🧪 Scenarios [Exp]",
   "sub.sex_detail": "📊 Intimacy Details",
   "sub.intel_lib": "🕵️ Intel & Rumors",
@@ -421,7 +418,6 @@ const LANG_EN = {
   "modal.adv.man_gone_ro_tip": "Read-only: Controlled by in-game departure logic to preserve the 5-resident cap and room integrity",
 
   // tab_1_dynamic.js — 關係矩陣與同性矩陣
-  "tab1.rel_matrix.title": "💞 Relation Matrix (click a character name to edit)",
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} Anchor",
   "tab1.rel_matrix.btn_cal": "🩸 Calibrate Danger Day",
   "tab1.rel_matrix.uncal_banner": "⚠️ <strong>Notice</strong>: Danger-day anchor is not set for this save. Showing raw <code>cycle_phase</code> values (click \"🩸 Calibrate Danger Day\" to sync).",
@@ -442,7 +438,6 @@ const LANG_EN = {
   "tab1.rel.tag_confessed": "Confessed",
   "tab1.rel.tag_dumped": "Dumped", // [ORIG]
   "tab1.samesex.hero_title": "👭 Heroine Friendship Matrix (auto-synced both ways)",
-  "tab1.samesex.men_title": "⚔️ Residents ↔ Protagonist Affection, Mood & Hostility",
   "tab1.samesex.th_man": "Resident \\ Item",
   "tab1.samesex.th_flags": "Status Flags",
   "tab1.samesex.th_mood": "Self Mood",
@@ -518,7 +513,6 @@ const LANG_EN = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — Dynamic Status & Target",
   "tab1.man.design_modal_title": "🎛️ [{name}] Traits, Stats & Talents",
-  "tab1.man.lbl_fav": "Favorite", // [ORIG]
   "tab1.man.lbl_target": "Current Target",
   "tab1.man.tip_owed": "Accumulated unpaid rent when lacking funds",
   "tab1.man.finance_tip": "Click to expand/collapse money and borrowed debt",
@@ -547,10 +541,10 @@ const LANG_EN = {
 
   // tab_4_rules.js — 系統規則、債務與殘留清理
   "tab4.rules.card_save_info": "🕒 Save Info, Version & RNG Seed",
-  "tab4.rules.save_info_hint": "⚠️ Warning: version must match the game build (45 for ver 0.13, 41 for ver 0.12). Do not change arbitrarily.",
+  "tab4.rules.save_info_hint": "⚠️ Warning: version must match the game build (49 for ver 0.14). Do not change arbitrarily.", // [UI]
   "tab4.rules.saved_at": "Saved At",
   "tab4.rules.version": "⚠️ Save Version",
-  "tab4.rules.version_tip": "Warning: 45 for ver 0.13; 41 for ver 0.12",
+  "tab4.rules.version_tip": "Warning: 49 for ver 0.14", // [UI]
   "tab4.rules.day": "Current Day",
   "tab4.rules.slot": "Current Time Slot",
   "tab4.rules.tick": "Slot Action Steps",
@@ -601,10 +595,9 @@ const LANG_EN = {
   "tab2.hero_modal.card_traits": "🧠 [{name}] 9 Personality Dimensions & Fertility",
   "tab2.hero_modal.card_talents": "✨ [{name}] Innate Talents",
   "tab2.hero_modal.lbl_talents": "Innate Talents (multi-select, hover for info)",
-  "tab2.man_modal.hint": "💡 Edit [{name}]'s pattern, 4 stats, 4 axes, and talents directly. Close to return to the status view.",
+  "tab2.man_modal.hint": "💡 Edit [{name}]'s pattern, 4 stats, 6 axes, and talents directly. Close to return to the character view.", // [UI]
   "tab2.man_modal.btn_all": "📊 Switch to All-Residents Comparison Table ↗",
   "tab2.man_modal.card_base": "📌 [{name}] Base Settings & 4 Stats",
-  "tab2.man_modal.card_axes": "🎭 4 Axes & Talents",
   "tab2.man_modal.lbl_talents": "Talents (multi-select, hover for info)",
 
   // 女角個性維度標籤
@@ -620,28 +613,18 @@ const LANG_EN = {
   "tab2.trait.libido": "Libido", // [ORIG]
   "tab2.trait.shyness": "Shyness", // [ORIG]
 
-  // 男角基礎與四軸標籤
+  // 房客基礎與六軸標籤
   "tab2.man.pattern": "Pattern",
   "tab2.man.pattern_tip": "Determines initial personality template and behavior",
   "tab2.man.power": "Power",
-  "tab2.man.power_tip": "Determines persuasion, strength & assertiveness (changing here also auto-sets 4 stats to 10/50/90/100)",
-  "tab2.man.power_tip_short": "Determines persuasion, strength & assertiveness",
   "tab2.man.size": "Size",
   "tab2.man.size_tip": "Affects size evaluation and development strain",
   "tab2.man.cum_speed": "Cum Speed",
   "tab2.man.cum_speed_tip": "Determines how long intimacy lasts",
-  "tab2.man.favorite": "Favorite", // [ORIG]
-  "tab2.man.favorite_tip": "Heroine prioritized for pursuit",
   "tab2.man.initiative": "Initiative",
   "tab2.man.initiative_short": "Init.",
   "tab2.man.money_short": "Money", // [ORIG]
-  "tab2.man.eagerness": "Assertiveness", // [ORIG]
-  "tab2.man.eagerness_tip": "How actively he approaches and invites heroines",
-  "tab2.man.pushiness": "Pushiness",
-  "tab2.man.pushiness_tip": "Whether he forces himself on rejection or ignores condom promises",
   "tab2.man.roughness_tip": "Foreplay length and intensity",
-  "tab2.man.levity": "Openness",
-  "tab2.man.levity_tip": "Openness to instigation, 3P, and lending lovers",
 
   // 全角色橫向對比總表
   "tab2.men_matrix.empty": "No male residents in this save.",
@@ -649,14 +632,13 @@ const LANG_EN = {
   "tab2.men_matrix.th_item": "Item \\ Character",
   "tab2.men_matrix.sec_base": "📌 Base Settings & 4 Stats",
   "tab2.men_matrix.row_stats": "Stats & Money",
-  "tab2.men_matrix.sec_axes": "🎭 Personality 4 Axes",
   "tab2.men_matrix.sec_talents": "✨ Resident Talents (click to toggle, hover for details)",
   "tab2.hero_matrix.th_item": "Personality & Traits \\ Heroine",
   "tab2.hero_matrix.sec_traits": "🧠 9 Personality Dimensions & Fertility (click to switch)",
   "tab2.hero_matrix.sec_talents": "✨ Heroine Innate Talents (click to toggle)",
 
-  // 仲介所候選人
-  "tab2.recruits.title": "📋 Job Broker Recruits ({n} candidates)",
+  // 職業介紹所候選人
+  "tab2.recruits.title": "🏢 Job Broker Recruits ({n} candidates)", // [UI]
   "tab2.recruits.hint": "💡 Hover over labels or pills to view effect descriptions.",
   "tab2.recruits.btn_add": "➕ Add Default Candidate",
   "tab2.recruits.default_name": "New Recruit",
@@ -665,18 +647,13 @@ const LANG_EN = {
   "tab2.recruits.lbl_talents": "Talents (multi-select, hover for info)",
   "tab2.recruits.name_pool": "Haru,Mako,Ren,Sora,Riku,Yuu,Kai,Souta,Haruto,Kanata,Shouta,Daisuke,Kenta,Takumi,Ryousuke,Kento,Yuuto,Itsuki,Tsubasa,Hayato,Ritsu,Eita,Minato,Asahi,Nagi,Saku,Rei,Tsukasa,Aoi,Kaede",
   "tab2.recruits.mode_tip": "Choose the weighted archetype rule used when adding or rerolling candidates",
-  "tab2.recruits.mode_random_arch": "🎲 Random Archetype (8 Balanced)",
+  "tab2.recruits.mode_random_arch": "🎲 Random Archetype (5 Balanced)", // [UI]
   "tab2.recruits.mode_chaos": "🌀 Full Random (Chaos)",
-  "tab2.recruits.arch.naive": "🌱 Earnest & Devoted",
-  "tab2.recruits.arch.chara": "🥂 Flirty Playboy",
-  "tab2.recruits.arch.pushy": "🔥 Pushy & Dominant",
-  "tab2.recruits.arch.femboy": "🎀 Gentle Femboy",
-  "tab2.recruits.arch.futanari": "⚡ Assertive Futanari",
-  "tab2.recruits.arch.ntr_specialist": "😈 NTR / Cuckold Enthusiast",
-  "tab2.recruits.arch.grower": "📈 High-Growth Potential",
-  "tab2.recruits.arch.sugar_daddy": "💰 Gentle Sugar Daddy",
-  "tab2.recruits.allow_high_risk": "Allow High-Risk Talents (Night Raid/Drink/Blackmail)",
-  "tab2.recruits.allow_high_risk_tip": "Includes night_raid, ply_drink, and blackmail in random pools. These may sharply drop affection and cause irreversible Dislike (≤-40)",
+  "tab2.recruits.arch.naive": "🌱 Pure & Devoted", // [UI]
+  "tab2.recruits.arch.chara": "🥂 Flirty Harem", // [UI]
+  "tab2.recruits.arch.pushy": "🔥 Physical & Pushy", // [UI]
+  "tab2.recruits.arch.femboy": "🎀 Gentle Femboy", // [UI]
+  "tab2.recruits.arch.grower": "📈 High-Growth Potential", // [UI]
   "tab2.recruits.btn_reroll": "🎲 Reroll",
   "tab2.recruits.btn_reroll_tip": "Keep current name and reroll stats & talents using the selected mode above",
   "tab2.recruits.btn_reroll_name_tip": "Keep all stats & talents and pick a new name (cycles without repeats)",
@@ -700,9 +677,6 @@ const LANG_EN = {
   "tab2.recruits.roster_dup_confirm": "Detected {n} duplicate name(s): {names}.\nAuto-rename colliding candidates?\n(Click Cancel to keep original names with a warning badge)",
 
   // blueprint_manager.js（角色純淨範本與整包備份）
-  "bp.starter.tech_master": "🔧 High Skill / Low Stamina (Technician)",
-  "bp.starter.stamina_tank": "💪 Zero Charm / Max Stamina (Slow-Burn)",
-  "bp.starter.stealth_pro": "🕶️ Max Stealth (Peeking / Night Raid)",
   "bp.starter.hero_pure": "🕊️ Pure & Devoted (High Guard / Hard)",
   "bp.starter.hero_active": "🔥 Bold & High-Libido (Active / Open)",
   "bp.starter.hero_needy": "🥺 Clingy & Possessive (Needy / Jealous)",
@@ -725,10 +699,10 @@ const LANG_EN = {
   "bp.btn_open_modal": "📋 Blueprint",
   "bp.hero_modal_title": "📋 [{name}] Heroine Blueprints",
   "bp.hero_modal_hint": "💡 Save [{name}]'s personality & innate talents as an exclusive or universal blueprint, or apply saved/default/save blueprints (acquired talents are preserved).",
-  "bp.man_modal_title": "📋 [{name}] Male Blueprints",
-  "bp.man_modal_hint": "💡 Save [{name}]'s base settings, 4 stats & talents as a blueprint, or apply any saved/save blueprint.",
-  "bp.recruit_modal_title": "📋 Candidate [{name}] Male Blueprints",
-  "bp.recruit_modal_hint": "💡 Save this candidate as a male blueprint, or apply any saved/save male blueprint (4 core stats are auto-adapted for recruits).",
+  "bp.man_modal_title": "⚙️ [{name}] Resident Presets & Reroll", // [UI]
+  "bp.man_modal_hint": "💡 Save or apply presets for [{name}] (stats, 6 axes & talents), or reroll by archetype with live diff preview before applying.", // [UI]
+  "bp.recruit_modal_title": "⚙️ Candidate [{name}] Presets & Reroll", // [UI]
+  "bp.recruit_modal_hint": "💡 Save/apply resident presets or preview archetype rerolls for this candidate (4 stats convert automatically for recruits).", // [UI]
   "bp.scope_universal": "Universal (All Heroines)",
   "bp.scope_universal_tip": "Unchecked: visible only for this heroine; Checked: available to all heroines",
   "bp.group_custom": "📌 Custom Blueprints",
@@ -749,6 +723,13 @@ const LANG_EN = {
   "bp.preview.talents": "Talents",
   "bp.preview.no_talents": "(None)",
   "bp.preview.empty": "No blueprint to preview",
+  "bp.btn_open_man_modal": "⚙️ Preset / Roll", // [UI]
+  "bp.reroll.title": "🎲 Archetype Reroll:", // [UI]
+  "bp.reroll.btn_roll": "🎲 Roll Preview", // [UI]
+  "bp.reroll.chk_stats": "Include 4 Stats", // [UI]
+  "bp.reroll.btn_apply": "✓ Apply Reroll", // [UI]
+  "bp.reroll.btn_cancel": "↺ Back to Preset", // [UI]
+  "bp.reroll.preview_badge": "🎲 Reroll Preview", // [UI]
 
   // tab_4_map.js — 視覺地圖與住房調度
   "tab4.map.no_chars_zone": "No one in this area",
@@ -1056,8 +1037,6 @@ const LANG_EN = {
   "const.pill.pattern.pushy.desc": "Aggressive style, tends to push forward forcefully",
   "const.pill.pattern.femboy": "Femboy", // [ORIG]
   "const.pill.pattern.femboy.desc": "Androgynous appearance",
-  "const.pill.pattern.futanari": "Futanari", // [ORIG]
-  "const.pill.pattern.futanari.desc": "Futanari constitution",
   "const.pill.power.weak": "Weak", // [ORIG]
   "const.pill.power.weak.desc": "Weak persuasion and strength compared to protagonist",
   "const.pill.power.mid": "Medium", // [ORIG]
@@ -1080,18 +1059,6 @@ const LANG_EN = {
   "const.pill.cum_speed.normal.desc": "Standard stamina",
   "const.pill.cum_speed.late": "Late",
   "const.pill.cum_speed.late.desc": "Lasts long, easier to make partner climax repeatedly",
-  "const.pill.favorite.reimu": "Reimu", // [ORIG]
-  "const.pill.favorite.reimu.desc": "Prioritizes pursuing Reimu Hakurei",
-  "const.pill.favorite.marisa": "Marisa", // [ORIG]
-  "const.pill.favorite.marisa.desc": "Prioritizes pursuing Marisa Kirisame",
-  "const.pill.favorite.sanae": "Sanae", // [ORIG]
-  "const.pill.favorite.sanae.desc": "Prioritizes pursuing Sanae Kochiya",
-  "const.pill.favorite.sakuya": "Sakuya", // [ORIG]
-  "const.pill.favorite.sakuya.desc": "Prioritizes pursuing Sakuya Izayoi",
-  "const.pill.favorite.alice": "Alice", // [ORIG]
-  "const.pill.favorite.alice.desc": "Prioritizes pursuing Alice Margatroid",
-  "const.pill.favorite.nitori": "Nitori", // [ORIG]
-  "const.pill.favorite.nitori.desc": "Prioritizes pursuing Nitori Kawashiro",
   "const.pill.fertility.off": "Off", // [ORIG]
   "const.pill.fertility.off.desc": "Cannot get pregnant",
   "const.pill.fertility.low": "Low", // [ORIG]
@@ -1102,27 +1069,9 @@ const LANG_EN = {
   "const.pill.fertility.high.desc": "Higher pregnancy chance",
   "const.pill.fertility.certain": "Certain", // [ORIG]
   "const.pill.fertility.certain.desc": "Guaranteed pregnancy on Danger Day unprotected creampie",
-  "const.pill.eagerness.shy": "Reduced", // [ORIG]
-  "const.pill.eagerness.shy.desc": "Rarely invites first, takes things slowly",
-  "const.pill.eagerness.normal": "Normal", // [ORIG]
-  "const.pill.eagerness.normal.desc": "Meets moderately and invites reasonably early",
-  "const.pill.eagerness.eager": "Eager", // [TEMP]
-  "const.pill.eagerness.eager.desc": "Meets frequently and invites immediately",
-  "const.pill.pushiness.yields": "Backs off", // [TEMP]
-  "const.pill.pushiness.yields.desc": "Backs off if refused; respects condom requests",
-  "const.pill.pushiness.persists": "Persists", // [TEMP]
-  "const.pill.pushiness.persists.desc": "May force if stamina is high; may slip off condom",
-  "const.pill.pushiness.forceful": "By force", // [TEMP]
-  "const.pill.pushiness.forceful.desc": "Forces on rejection and never wears a condom",
   "const.pill.roughness.gentle": "Gentle", // [TEMP]
   "const.pill.roughness.normal": "Normal", // [ORIG]
   "const.pill.roughness.rough": "Intense", // [TEMP]
-  "const.pill.levity.stiff": "Stiff (30%)", // [TEMP]
-  "const.pill.levity.stiff.desc": "Unlikely to accept instigation/3P; lending limited to oral",
-  "const.pill.levity.normal": "Normal (50%)", // [TEMP]
-  "const.pill.levity.normal.desc": "Sometimes accepts instigation/3P; lending requires condom",
-  "const.pill.levity.light": "Easy (80%)", // [TEMP]
-  "const.pill.levity.light.desc": "Easily accepts instigation/3P; no restrictions on lending",
 
   // PILL_OPTIONS — 女角九大個性維度
   "const.pill.h_sociability.aloof": "Not much...", // [ORIG]
@@ -1250,22 +1199,12 @@ const LANG_EN = {
   "const.talent.men.ply_drink.desc": "Gets target drunk in the living room at night and takes her to his room",
   "const.talent.men.blackmail": "Blackmail", // [TEMP]
   "const.talent.men.blackmail.desc": "Uses witnessed/heard leverage to blackmail heroines",
-  "const.talent.men.womanizer": "Womanizer", // [ORIG]
-  "const.talent.men.womanizer.desc": "Moves on to another unconquered heroine after succeeding",
-  "const.talent.men.buys_sex": "Buys with money", // [ORIG]
-  "const.talent.men.buys_sex.desc": "Offers money when about to be refused",
   "const.talent.men.ntr_hobby": "Partner-stealing kink", // [ORIG]
   "const.talent.men.ntr_hobby.desc": "Asks protagonist to lend him his lover",
-  "const.talent.men.lend_demand": "Cuckold kink", // [ORIG]
-  "const.talent.men.lend_demand.desc": "Likes letting protagonist sleep with his lover and hearing about it afterward",
   "const.talent.men.leads": "Likes to lead", // [ORIG]
   "const.talent.men.leads.desc": "Higher pleasure for both when he takes the lead",
   "const.talent.men.wants_led": "Likes to be led", // [ORIG]
   "const.talent.men.wants_led.desc": "Higher pleasure when led by the woman",
-  "const.talent.men.backs_off": "Backs off", // [ORIG]
-  "const.talent.men.backs_off.desc": "Backs off upon learning the target already has a lover",
-  "const.talent.men.elope": "Elopes", // [ORIG]
-  "const.talent.men.elope.desc": "Elopes from the mansion with a heroine who becomes his lover",
   "const.talent.men.grow_charm": "Charmer", // [ORIG]
   "const.talent.men.grow_charm.desc": "Greatly boosts Charm growth speed",
   "const.talent.men.grow_stealth": "Light-footed", // [ORIG]
@@ -1484,46 +1423,42 @@ const LANG_EN = {
   "help.welcome.start_desc": "Click \"<strong>Load Save</strong>\" above, or drag and drop <code>save_*.json</code>, <code>progress.json</code>, or <code>orbs/*.json</code> anywhere onto this window to start editing.",
   "help.welcome.safety_hint": "🔒 <strong>Privacy & Safety</strong>: This tool runs 100% locally in your browser and never uploads your files. Always back up your original save before editing.",
   "help.welcome.feat_title": "✨ Core Features",
-  "help.welcome.feat_list_html": `
-    <ul style="margin:0; padding-left:18px;">
-      <li><strong>📊 Status & Relations</strong>: Read-only dashboard with Live Status Board, SVG Relation Graph, Relation & Same-Sex Heatmaps, and Rivalry & Multi-Save Trend Charts.</li>
-      <li><strong>👤 Character Editor</strong>: Individual editors for PC, Heroines & Active Residents (items, upgrades, dates, intel, advanced params) plus <strong>🧪 Scenarios [Exp]</strong> on the right.</li>
-      <li><strong>🎛️ Character & Recruits</strong>: Personality & trait comparison tables, Character Blueprints with JSON backup, and Job Broker 8-archetype randomizer & rosters.</li>
-      <li><strong>📜 History, Intel & Logs</strong>: Intimacy snapshots & danger-day log, intel/rumors library, drug log, timeline, and seen dialogue index.</li>
-      <li><strong>🗺️ Map & System Rules</strong>: Visual 7-zone Gensokyo map & room/lodging manager, danger-day calibration, debt, and cleanup.</li>
-      <li><strong>🔮 Orbs & Photos</strong>: 3-tier Memory Orb editor (with batch dialogue name replace), camera photos, and spy shots.</li>
-    </ul>
-  `,
+  "help.welcome.feat_list_html": `<ul style="margin:0; padding-left:18px;">
+  <li><strong>📊 Status &amp; Relations</strong>: Read-only dashboard with Live Status Board, SVG Relation Graph, Relation &amp; Same-Sex Heatmaps, and Rivalry/Multi-Save Trend Charts.</li>
+  <li><strong>👤 Character Editor</strong>: Edit Protagonist, Heroines, and Active Residents (Titles &amp; Know-How, Items, Dates, Intel, Advanced) plus right-side <strong>🧪 Scenarios [Exp]</strong>.</li>
+  <li><strong>🎛️ Character &amp; Recruits</strong>: Heroine &amp; Resident 6-axis comparison tables, <strong>Presets &amp; Archetype Reroll Preview</strong>, Add Resident modal, and Job Broker 5-archetype randomizer &amp; rosters.</li>
+  <li><strong>📜 History, Intel &amp; Logs</strong>: Intimacy ledger &amp; danger_log, Intel/Rumors, Drug Log, Timeline, Seen Dialogues, and Two-Save Diff Inspector.</li>
+  <li><strong>🗺️ Map &amp; System Rules</strong>: Visual 7-zone Gensokyo map &amp; housing/lodging manager, Danger-Day calibration, and debt/residual cleanup.</li>
+  <li><strong>🔮 Orbs &amp; Photos</strong>: 3-tier Memory Orb editor (with batch dialogue name replace), hidden camera manager, and photo album.</li>
+</ul>`, // [UI]
   "help.welcome.btn_open_guide": "📖 View Full Guide & Changelog",
   "help.link.demo": "⬇️ Download Demo (Ci-en)",
   "help.link.prev_work": "🛒 Buy Previous Game (DLsite)",
-  "help.guide.content_html": `
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">💡 Useful Tips &amp; Shortcuts</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li><strong>Inspect Raw Params</strong>: Hover over any field label, talent, gift, or title to inspect its JSON key or effect details.</li>
-        <li><strong>Revert Changes</strong>: Modified fields display a <code>↺</code> button for per-field revert, or use "Revert All" in the toolbar.</li>
-        <li><strong>Quick Jump &amp; Focus</strong>: Click any character name in overview tables to jump to their editor. In the SVG Relation Graph, <strong>click a node to focus</strong> (<code>Esc</code> to clear) and <strong>double-click to edit</strong>.</li>
-        <li><strong>Keyboard Shortcuts</strong>: Press <code>1</code>–<code>6</code> to switch main tabs, <code>Q</code> / <code>E</code> to cycle sub-tabs, and <code>Esc</code> to close modals.</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🏅 Titles &amp; Know-How &amp; 🧪 Scenarios [Exp]</h3>
-      <p style="margin:0;">Open "<strong>🏅 Titles &amp; Skills</strong>" from the PC editor action bar to set your equipped title, unlock titles, and allocate know-how skill levels (tracks point balance while allowing over-allocation; filling all 5 rooms or unlocking Rank-A mansion upgrades auto-unlocks matching titles). On the right of "👤 Character Editor", 9 <strong>🧪 Scenarios [Exp]</strong> provide live diff previews and single-step undo.</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🔍 Two-Save Diff &amp; 📈 Multi-Save Trend Charts</h3>
-      <p style="margin:0;">Under "📜 History, Intel &amp; Logs ➔ <strong>🔍 Save Diff</strong>", your active save loads into Slot B automatically—drop an older save into Slot A to filter changes by category/character/noise, copy a clean summary, or unlock individual write-backs. At the bottom of "🏆 Rivalry &amp; Trends", drop multiple saves from different days to plot multi-day trend lines.</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📋 Character Blueprints &amp; Recruits</h3>
-      <p style="margin:0;">Click "📋 Blueprint" in comparison tables or design modals to save/apply pure character builds with diff previews and full JSON backup export/import. The Job Broker supports 8 weighted archetypes, localized name pools, duplicate checks, and saved rosters.</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🩸 Danger-Day Anchor &amp; 🔮 3-Tier Memory Orbs</h3>
-      <p style="margin:0;">Lock a Danger-Day anchor by matching any non-pregnant heroine's remaining days in-game (cached per filename; automatically resets when loading a different file or rolling back to an earlier time). Memory Orbs across <code>save_*.json</code>, <code>progress.json</code>, and <code>orbs/1_orb*.json</code> can all be dragged directly into this window.</p>
-    </div>
-  `,
+  "help.guide.content_html": `<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">💡 Useful Tips &amp; Shortcuts</h3>
+  <ul style="margin:0; padding-left:18px;">
+    <li><strong>Inspect JSON Keys</strong>: Hover over any field label, talent, gift, or title to see its internal save key and effect description.</li>
+    <li><strong>Revert Single or All</strong>: Modified inputs display a <code>↺</code> revert button; use "Revert All" in the top toolbar to reset everything.</li>
+    <li><strong>Jump &amp; Focus</strong>: Click character names in tables/charts to jump to editing. In the SVG Graph, <strong>single-click</strong> focuses connections (<code>Esc</code> clears) and <strong>double-click</strong> jumps to edit.</li>
+    <li><strong>Keyboard Shortcuts</strong>: Press <code>1</code>–<code>6</code> for main tabs, <code>Q</code> / <code>E</code> to cycle sub-tabs, and <code>Esc</code> to close modals.</li>
+  </ul>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">🏅 Titles &amp; Know-How &amp; 🧪 Scenarios [Exp]</h3>
+  <p style="margin:0;">Open <strong>🏅 Titles &amp; Know-How</strong> on the Protagonist tab to toggle 14 titles and allocate all 13 Know-How lines independently (live balance display, over-cap allowed; full-house and Rank-A estate titles auto-unlock). The right side of Character Editor provides 8 one-click <strong>🧪 Scenarios [Exp]</strong> with live diff preview and single-step undo.</p>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">🔍 Two-Save Diff &amp; 📈 Multi-Save Trend Charts</h3>
+  <p style="margin:0;">Go to <strong>History ➔ 🔍 Save Diff</strong> (active save auto-loads into Slot B) and drop an older save into Slot A to filter changes by category/character/noise, copy summaries, or safely write back fields. Drop multiple saves at the bottom of <strong>Rivalry &amp; Trends</strong> to plot multi-day trend lines.</p>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">⚙️ Character Presets (Blueprint), Reroll &amp; Job Broker</h3>
+  <p style="margin:0;">Click <strong>⚙️ Preset / Roll</strong> or <strong>📋 Blueprint</strong> in comparison tables or design modals for 2-column diff previews and full JSON backups. Resident modals include <strong>🎲 Archetype Reroll</strong> (archetype-offset 4-stat rolls with close-safe preview memory). Job Broker and Add Resident share 5 balanced archetypes, tiered talent rolling, and 5-language name pools.</p>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">🩸 Danger-Day Calibration &amp; 🔮 3-Tier Memory Orbs</h3>
+  <p style="margin:0;">Match any non-pregnant heroine's in-game remaining days and click <strong>📍 Lock Anchor</strong> (cached per filename, auto-cleared on SL rollback). Memory Orbs support field (<code>save_*.json</code>), brought-back (<code>progress.json</code>), and archived (<code>orbs/1_orb*.json</code>) files via drag-and-drop.</p>
+</div>`, // [UI]
   "help.about.sec_game": "🎮 Game Overview",
   "help.about.save_path_inline": "Default save path:",
 
@@ -1532,10 +1467,8 @@ const LANG_EN = {
   "ov.rel.base_f2m": "🎀 Heroine Rel Colors",
   "ov.rel.base_m2f": "🧑 Man Aff Colors",
   "ov.rel.layer_both": "⇄ Both Numbers",
-  "ov.rel.layer_fav_tgt": "★ Fav & Target",
   "ov.rel.layer_dev": "💗 Dev",
   "ov.rel.layer_full_flags": "🏷️ Full Flags",
-  "ov.rel.tag_fav": "★ Fav",
   "ov.rel.tag_target": "🎯 Target",
   "ov.rel.both_f": "F",
   "ov.rel.both_m": "M",
@@ -1559,7 +1492,6 @@ const LANG_EN = {
   "ov.status.th_finance": "Finances",
   "ov.status.th_flags": "Live Flags",
   "ov.status.th_alerts": "Alerts & Events",
-  "ov.status.th_fav_target": "Fav / Target",
   "ov.status.owed_tag": "Owed {val}",
   "ov.status.unpaid_tag": "Unpaid {val}",
   "ov.status.alert_spite": "Spite {n}d",
@@ -1685,7 +1617,6 @@ const LANG_EN = {
   "ov.graph.layer_hostility": "⚔️ Hostility (≥50)",
   "ov.graph.layer_lean": "🔥 Body Lean",
   "ov.graph.layer_target": "🎯 Man Target",
-  "ov.graph.layer_fav": "★ Man Favorite",
   "ov.graph.include_pc": "👤 Include PC",
   "ov.graph.btn_clear_focus": "✕ Clear Focus",
   "ov.graph.interact_hint": "Hover edge for details · Click node to focus · Double-click to edit",
@@ -1704,7 +1635,6 @@ const LANG_EN = {
   "ov.graph.leg_hos": "Hostility≥50 (Zigzag➔)",
   "ov.graph.leg_lean": "Body Lean (Pink Wave➔)",
   "ov.graph.leg_target": "Man Target (Cyan➔)",
-  "ov.graph.leg_fav": "Man Favorite (Gold Dot➔)",
   "ov.graph.focus_title": "🎯 [{name}] Visible Connections ({n})",
   "ov.graph.btn_edit_char": "👤 Edit Character ↗",
   "ov.graph.focus_empty": "No connections for this character under the currently active layers.",
@@ -1907,10 +1837,8 @@ const LANG_EN = {
   // v4.4 新增劇本與表單重置
   "macro.btn_reset_def": "↺ Reset Defaults",
   "macro.item.starter_boost": "💰 Starter Resources & Stats",
-  "macro.item.all_residents": "🏠 Move All Heroines In",
   "macro.item.caught_drama": "⚡ Caught Cheating Drama",
   "macro.desc.starter_boost": "Boost PC money, stats, max stamina, unlock all mansion upgrades, and stock tools/consumables in one click.",
-  "macro.desc.all_residents": "Assign selected heroines to mansion rooms automatically, with options to move them immediately and clear lodging.",
   "macro.desc.caught_drama": "Stage a cheating confrontation: inject witnessed cheat intel, toggle Exposed, switch relation to Fighting/Drifting, drop mood, and max rivalry hostility.",
   "macro.boost.money_on": "Set Money",
   "macro.boost.stats_on": "Set Stats, Trust & Max Stamina",
@@ -1923,12 +1851,6 @@ const LANG_EN = {
   "macro.eff.boost_upgrades": "Unlock {n} remaining mansion upgrade(s) ({total} total)",
   "macro.eff.boost_tools": "Ensure standard starting stock for essential tools",
   "macro.eff.boost_consumables": "Restock {n} drug/sake/incense item(s) to at least {qty}",
-  "macro.res.pick_heroines": "Heroines to Move In",
-  "macro.res.use_pc_room": "Assign 6th heroine to PC room (room_pc)",
-  "macro.res.use_pc_room_tip": "Only 5 vacant rooms exist; check to put the 6th heroine in your room, or uncheck to share Room 1",
-  "macro.res.move_now": "Move heroines to assigned rooms immediately",
-  "macro.res.clear_lodge": "Clear existing male lodging",
-  "macro.eff.res_assign": "Assign mansion rooms and resident days for {n} heroine(s)",
   "macro.drama.victim": "Witness / Victim Partner",
   "macro.drama.intruder": "Affair Partner",
   "macro.drama.next_rel": "Victim Relation Change",
@@ -1943,10 +1865,9 @@ const LANG_EN = {
   "macro.eff.drama_intel": "Add witnessed cheating intel [{intruder} × {hero}] to [{victim}]",
   "macro.eff.drama_mood": "Lower [{hero}]'s mood toward [{victim}] and add jealous/spite days",
   "macro.eff.drama_hos": "Set mutual hostility between [{victim}] and [{intruder}] to 100",
-  "macro.eff.unlock_good_landlord": "All 5 mansion rooms occupied; auto-unlocks title \"頼れる大家 (good_landlord)\"",
 
   // v4.4 跨版本提醒、懸停選單與進階新參數
-  "ver.high_warn_html": "⚠️ <strong>Newer Save Version</strong>: Loaded save is <code>Save v{ver}</code>, newer than the verified build (v0.13 / Save v{maxVer}). Editing still works, but please back up your original file first.",
+  "ver.high_warn_html": "⚠️ <strong>Newer Save Version</strong>: Loaded save is <code>Save v{ver}</code>, newer than the verified build (v0.14 / Save v{maxVer}). Editing still works, but please back up your original save first.", // [UI]
   "modal.adv.tc_body_paid": "Body-Paid Rent Count",
   "modal.adv.tc_public_orgasms": "Public Orgasms",
   "modal.adv.tc_forced": "Forced Count",
@@ -1955,6 +1876,7 @@ const LANG_EN = {
   "modal.adv.side_tiff_day_tip": "tiff_day: Day of minor daily argument (separate from Fighting / quarrel)",
   "modal.adv.side_hate_tier": "Hate Tier",
   "modal.adv.side_hate_tier_tip": "hate_tier: Severity tier of intense dislike (e.g. severe)",
+  "ver.legacy_warn_html": "⚠️ <strong>Legacy Save Detected</strong>: Loaded <code>Save v{ver}</code> (below supported <code>Save v{minVer}</code> / Demo v0.14+). Demo v0.13 support has been retired from the main branch—please use the offline archive at <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>.", // [UI]
 
   // modal_help.js（更新日誌模組化）
   "help.changelog.current_badge": "Current",
@@ -1985,6 +1907,8 @@ const LANG_EN = {
 <li><strong>v3</strong>: Interactive 7-zone Gensokyo World Map, <code>2/3/4-col</code> toggles, Residents Manager, danger-day calibration, and intimacy snapshot editing.</li>
 <li><strong>v2</strong>: 5-tab layout, visual zone room cards, pregnancy belief evidence sync, and targeted intimacy cleanup.</li>
 <li><strong>v1</strong>: Initial client-side editor with relation matrix, rules, and 3-tier Memory Orb editor.</li>`,
+  "help.changelog.v4_7.title": "v4.7 — Pure ver 0.14+ Refactor, Upgraded Resident Randomizer & 5-Language Terminology Unification", // [UI]
+  "help.changelog.v4_7_html": "<li><strong>Pure ver 0.14+ Focus &amp; Legacy Notice</strong>: Removed all dual-track <code>ver 0.13</code> code (<code>title_levels</code>, old 4 axes, Favorite, retired talents). Loading saves below <code>Save v49</code> shows a top banner linking to the <code>v4.5.1 Release</code> offline archive (one-way legacy Blueprint JSON import conversion is preserved).</li><li><strong>Upgraded Resident Randomizer &amp; Modal Refactor</strong>: Streamlined to 5 pure v0.14 archetypes (4 core + special High-Growth Potential) with tiered talent rolling and archetype-offset 4-stat variance. Extracted Add Resident into <code>modal_man_manage.js</code> and integrated <strong>🎲 Archetype Reroll</strong> into the preset modal (2-column diff preview, auto-roll on zero-diff open, close-safe preview cache).</li><li><strong>Heroine Sorting &amp; Scenario Polish</strong>: Aligned heroine innate talent ordering with in-game screens; retired the hardcoded 6-heroine \"Move All In\" macro (now 8 scenarios, deferring multi-heroine housing to the Map tab) and added cleanup for <code>leaving / ask_off / unaware_sex_count / won / tossed</code>.</li><li><strong>5-Language Terminology Unification</strong>: Unified labels across all 5 languages to <strong>Resident (房客 / 下宿人 / 하숙인)</strong> and <strong>Job Broker (職業介紹所 / 口入れ屋 / 직업소개소)</strong>, purging 77 retired keys.</li>", // [UI]
 
   // modal_help.js（首頁非官方聲明與關於分頁）
   "help.tab.about": "🔗 Game Creator & Links",
@@ -2031,18 +1955,13 @@ const LANG_EN = {
   "modal.titles.over_warn": "⚠️ Spent points exceed the normal cap (effects still apply, but clicking Reallocate in-game will reset to the legal cap).", // [UI]
   "modal.titles.btn_unlock_all": "🔓 Unlock All Titles", // [UI]
   "modal.titles.btn_max_all": "⚡ Max All Skills", // [UI]
-  "modal.titles.max_all_tip": "Set all 13 verified skill lines to max Lv (also unlocks linked titles on legacy v0.13 saves; exceeds point cap)",
+  "modal.titles.max_all_tip": "Set all 13 verified Know-How lines to max Lv (exceeds point cap)", // [UI]
   "modal.titles.btn_reset_lv": "🧹 Reset Allocations", // [UI]
   "modal.titles.btn_revert": "↺ Revert to Save", // [UI]
   "modal.titles.tag_default": "Default", // [UI]
   "modal.titles.lv_zero": "0", // [UI]
   "modal.titles.cond_prefix": "Unlock: ", // [UI]
-  "modal.titles.mode_v14": "v0.14 Decoupled Mode", // [UI]
-  "modal.titles.mode_legacy": "v0.13 Legacy Mode", // [UI]
   "modal.titles.v14_decoupled_note": "💡 Starting in ver 0.14, Titles and Know-How are decoupled: each unlocked title grants +1 point, and all 13 Know-How lines can be leveled freely (hover for Japanese names & JSON keys).", // [UI]
-  "modal.titles.jp_orig_note": "💡 Demo v0.13 has not fully translated Titles & Skills yet, so the original Japanese names are kept here for in-game reference. Hover over any title or skill to view its translation.", // [UI]
-  "modal.titles.legacy_only_v14_tag": "v0.14+ Only", // [UI]
-  "modal.titles.legacy_bind_tip": "Linked v0.13 Title: {title}", // [UI]
   "modal.titles.cat.titles_pool": "🏅 Unlocked Titles & Point Sources (14)", // [UI]
   "modal.titles.sub_general_titles": "General Titles (+1 pt each; default \"Landlord\" includes 1 pt; hover for unlock conditions)", // [UI]
   "modal.titles.sub_estate_titles": "Mansion Upgrade Titles (+1 pt each; linked to Rank-A upgrades)", // [UI]

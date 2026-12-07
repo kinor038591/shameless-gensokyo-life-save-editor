@@ -1,4 +1,4 @@
-// === 第一主分頁：關係與動態狀態（v4 模組化＋多語抽離版） ===
+// === 第二主分頁：角色動態編輯（v4.7：純 v0.14+ 結構，模組化＋多語抽離版） ===
 
 // 共用彈窗：主角／女角／男角「🕵️ 掌握情報 (knowledge)」
 function openKnowledgeModal(holderType, holderKey = null) {
@@ -96,12 +96,14 @@ function openKnowledgeModal(holderType, holderKey = null) {
   });
 }
 
+const MOOD_DROP_THRESHOLD = 40;
+
 function getMoodDropThreshold() {
-  return (typeof isV14Save === 'function' && isV14Save()) ? 40 : 30;
+  return MOOD_DROP_THRESHOLD;
 }
 
 function getMoodDropTooltip() {
-  return getMoodDropThreshold() >= 40 ? L('tab1.mood_drop_tip_v14') : L('tab1.mood_drop_tip_v13');
+  return L('tab1.mood_drop_tip_v14');
 }
 
 function createMoodInputWithWarn(targetObj, prop, initPath) {
@@ -625,34 +627,27 @@ function renderManEditor(area, manKey) {
     tooltip: L('tab1.man.flags_tip')
   });
 
-  const manIsV14 = (typeof isManV14 === 'function') ? isManV14(man) : false;
-
-  // v0.14：以「偏好 (好み)」摘要按鈕取代已移除的 favorite，點擊直開特質設計彈窗
-  let favOrTasteRow;
-  if (manIsV14) {
-    const fmtAxis = (grp, val) => {
-      if (!val) return L('common.none');
-      const k = `const.pill.${grp}.${val}`;
-      const t = L(k);
-      return (t && t !== k) ? t : val;
-    };
-    const traitTxt = fmtAxis('m_taste_trait', man.axes?.taste_trait);
-    const sceneTxt = fmtAxis('m_taste_scene', man.axes?.taste_scene);
-    const tasteBtn = document.createElement('button');
-    tasteBtn.type = 'button';
-    tasteBtn.className = 'small-btn secondary';
-    tasteBtn.style.cssText = 'border:1px solid #45475a; color:#f9e2af; font-weight:normal; white-space:normal; text-align:right; line-height:1.35;';
-    tasteBtn.textContent = `${traitTxt} · ${sceneTxt} ↗`;
-    tasteBtn.title = L('tab1.man.taste_tip');
-    tasteBtn.onclick = () => openModal(L('tab1.man.design_modal_title', { name: man.name || manKey }), (b) => renderSingleManDesignModal(b, manKey));
-    favOrTasteRow = [L('tab1.man.lbl_taste'), tasteBtn, L('tab1.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
-  } else {
-    favOrTasteRow = [L('tab1.man.lbl_fav'), createInput(man, "favorite", "text", "favorite", null, false, ["men", manKey, "favorite"]), null, false, "favorite"];
-  }
+  // 房客偏好摘要按鈕（點擊直開特質設計彈窗）
+  const fmtAxis = (grp, val) => {
+    if (!val) return L('common.none');
+    const k = `const.pill.${grp}.${val}`;
+    const t = L(k);
+    return (t && t !== k) ? t : val;
+  };
+  const traitTxt = fmtAxis('m_taste_trait', man.axes?.taste_trait);
+  const sceneTxt = fmtAxis('m_taste_scene', man.axes?.taste_scene);
+  const tasteBtn = document.createElement('button');
+  tasteBtn.type = 'button';
+  tasteBtn.className = 'small-btn secondary';
+  tasteBtn.style.cssText = 'border:1px solid #45475a; color:#f9e2af; font-weight:normal; white-space:normal; text-align:right; line-height:1.35;';
+  tasteBtn.textContent = `${traitTxt} · ${sceneTxt} ↗`;
+  tasteBtn.title = L('tab1.man.taste_tip');
+  tasteBtn.onclick = () => openModal(L('tab1.man.design_modal_title', { name: man.name || manKey }), (b) => renderSingleManDesignModal(b, manKey));
+  const tasteRow = [L('tab1.man.lbl_taste'), tasteBtn, L('tab1.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
 
   const statusCard = buildCard(L('tab1.man.card_title', { name: man.name || manKey }), [
     [L("stat.name"), createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", manKey, "name"]), null, false, "name & short"],
-    favOrTasteRow,
+    tasteRow,
     [L('tab1.man.lbl_target'), createInput(man, "target", "text", "target_heroine", null, false, ["men", manKey, "target"]), null, false, "target"],
     [L('tab1.man.stats4_lbl'), stats4Fold.btn, null, false, "charm / skill / vitality / stealth"],
     [L("stat.self_trust"), man.reputation ? createInput(man.reputation, "trust", "number", null, null, false, ["men", manKey, "reputation", "trust"]) : document.createTextNode("-"), null, false, "reputation.trust"],

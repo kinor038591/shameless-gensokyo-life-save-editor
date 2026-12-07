@@ -1,193 +1,162 @@
-// === 仲介所招募候選人：權重原型設定檔與隨機生成器 ===
+// === 職業介紹所與房客隨機引擎（v4.7：純 v0.14+ 5 原型、分層獨立素質抽樣、四維浮動與共用五語名稱池） ===
 // 調整說明：所有權重皆為「相對權重」，不需湊滿 100；將某項改為 0 或移除即可停用。
+// 排除高破壞性素質（night_raid / ply_drink / blackmail），僅保留手動勾選。
+
 const RECRUIT_ARCHETYPE_META = new WeakMap();
+const RECRUIT_ROLLED_STATS_META = new WeakMap();
+const RECRUIT_SEEN_NAMES = new WeakMap();
+
+// 分層素質池（純 v0.14 有效招募／隨機素質，共 8 項）
+const RECRUIT_TRAIT_TALENT_KEYS = ["ntr_hobby", "leads", "wants_led"];
+const RECRUIT_GROW_TALENT_KEYS = ["grow_charm", "grow_skill", "grow_vitality", "grow_stealth"];
+const RECRUIT_SPECIAL_TALENT_KEY = "potent";
 
 const RECRUIT_TALENT_KEYS = [
-  "womanizer", "buys_sex", "ntr_hobby",
-  "lend_demand", "leads", "wants_led", "backs_off", "elope",
-  "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
+  ...RECRUIT_TRAIT_TALENT_KEYS,
+  ...RECRUIT_GROW_TALENT_KEYS,
+  RECRUIT_SPECIAL_TALENT_KEY
 ];
+const RECRUIT_TALENT_KEYS_V14 = RECRUIT_TALENT_KEYS;
 
-// v0.14 現行招募有效素質（移除已由新軸接管的 5 項舊行為素質）
-const RECRUIT_TALENT_KEYS_V14 = [
-  "ntr_hobby", "leads", "wants_led",
-  "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
-];
-
-function getActiveRecruitTalentKeys(v14Mode = (typeof isV14Save === 'function' && isV14Save())) {
-  return v14Mode ? RECRUIT_TALENT_KEYS_V14 : RECRUIT_TALENT_KEYS;
+function getActiveRecruitTalentKeys() {
+  return RECRUIT_TALENT_KEYS;
 }
 
-function getAvailableRecruitArchetypeKeys(v14Mode = (typeof isV14Save === 'function' && isV14Save())) {
-  return Object.keys(RECRUIT_ARCHETYPES).filter(k => !(v14Mode && k === 'futanari'));
-}
+// 預設分層抽樣數量權重
+// 性質素質 (3項)：1 個最高、0 個偏低、2 與 3 個極低
+const RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS = { 0: 20, 1: 68, 2: 10, 3: 2 };
+// 成長素質 (4項)：一般原型 1 個最高、0 個次低、2 個偏低，3 與 4 個為 0
+const RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS = { 0: 25, 1: 58, 2: 17 };
 
-// v0.14 原型專屬 6 軸權重（未列出者自動以合理預設回退）
-const RECRUIT_V14_AXES = {
-  naive:          { taste_trait: { quiet: 50, shy: 35, bold: 15 }, taste_scene: { single: 55, lonely: 35, taken: 10 }, approach: { court: 85, body: 15 }, keep: { devoted: 80, harem: 20 }, stance: { normal: 100 } },
-  chara:          { taste_trait: { quiet: 20, shy: 35, bold: 45 }, taste_scene: { single: 20, lonely: 40, taken: 40 }, approach: { court: 50, body: 50 }, keep: { devoted: 15, harem: 85 }, stance: { normal: 100 } },
-  pushy:          { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { single: 10, lonely: 30, taken: 60 }, approach: { court: 25, body: 75 }, keep: { devoted: 25, harem: 75 }, stance: { normal: 100 } },
-  femboy:         { taste_trait: { quiet: 55, shy: 30, bold: 15 }, taste_scene: { single: 35, lonely: 45, taken: 20 }, approach: { court: 45, body: 55 }, keep: { devoted: 35, harem: 65 }, stance: { normal: 100 } },
-  ntr_specialist: { taste_trait: { quiet: 25, shy: 25, bold: 50 }, taste_scene: { single: 0,  lonely: 15, taken: 85 }, approach: { court: 40, body: 60 }, keep: { devoted: 10, harem: 90 }, stance: { normal: 100 } },
-  grower:         { taste_trait: { quiet: 35, shy: 35, bold: 30 }, taste_scene: { single: 35, lonely: 40, taken: 25 }, approach: { court: 65, body: 35 }, keep: { devoted: 50, harem: 50 }, stance: { normal: 100 } },
-  sugar_daddy:    { taste_trait: { quiet: 45, shy: 35, bold: 20 }, taste_scene: { single: 25, lonely: 50, taken: 25 }, approach: { court: 20, body: 80 }, keep: { devoted: 30, harem: 70 }, stance: { normal: 100 } }
+// 依強度 (power) 對應的四維中心基準值
+const POWER_STAT_CENTERS = {
+  weak: 24,
+  mid: 50,
+  strong: 74,
+  strongest: 90
 };
 
-// 預設抽取素質數量權重（1～4 個，偏向 2～3 個）
-const RECRUIT_DEFAULT_TALENT_COUNT_WEIGHTS = { 1: 5, 2: 10, 3: 40, 4: 30, 5: 10, 6: 5 };
-
-// 8 組內建原型權重表
+// 5 組純 v0.14+ 內建原型（4 基本套餐 ＋ 1 特殊項目「潛力成長股」）
 const RECRUIT_ARCHETYPES = {
-  // 🌱 純樸老實型：高機率退讓、溫柔、私奔；低機率深藏不露（特大/持久/精力旺盛）
+  // 🌱 純愛專一型：偏認真追求、專一、溫柔、偏向單身或文靜／害羞女角
   naive: {
     pattern: { naive: 100 },
-    power: { weak: 40, mid: 45, strong: 12, strongest: 3 },
+    power: { weak: 35, mid: 50, strong: 12, strongest: 3 },
     size: { tiny: 10, small: 45, large: 35, huge: 10 },
     cum_speed: { early: 25, normal: 55, late: 20 },
     axes: {
-      eagerness: { shy: 55, normal: 40, eager: 5 },
-      pushiness: { yields: 80, persists: 17, forceful: 3 },
-      roughness: { gentle: 70, normal: 25, rough: 5 },
-      levity:    { stiff: 55, normal: 35, light: 10 }
+      taste_trait: { quiet: 50, shy: 35, bold: 15 },
+      taste_scene: { single: 60, lonely: 32, taken: 8 },
+      approach:    { court: 88, body: 12 },
+      keep:        { devoted: 85, harem: 15 },
+      stance:      { normal: 100 },
+      roughness:   { gentle: 70, normal: 25, rough: 5 }
     },
-    talents: {
-      backs_off: 40, elope: 30, wants_led: 20,
-      grow_vitality: 22, grow_charm: 18, grow_skill: 15, grow_stealth: 10,
-      potent: 8, leads: 6, womanizer: 4, lend_demand: 4, buys_sex: 3
-    }
+    traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
+    traitTalents: { wants_led: 55, leads: 32, ntr_hobby: 13 },
+    growCountWeights: RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS,
+    growTalents: { grow_vitality: 30, grow_charm: 26, grow_skill: 24, grow_stealth: 20 },
+    potentChance: 0.05,
+    statOffsets: { charm: 0, skill: 0, vitality: 6, stealth: -4 }
   },
 
-  // 🥂 輕浮花心型：高機率花心、用錢買、開放度高；低機率反差早洩或想被主導
+  // 🥂 輕浮後宮型：偏後宮、魅力與性技突出，偏好怕寂寞或已有戀人的對象
   chara: {
     pattern: { chara: 100 },
     power: { weak: 10, mid: 45, strong: 35, strongest: 10 },
-    size: { tiny: 5, small: 30, large: 50, huge: 15 },
+    size: { tiny: 5, small: 28, large: 50, huge: 17 },
     cum_speed: { early: 20, normal: 50, late: 30 },
     axes: {
-      eagerness: { shy: 5, normal: 35, eager: 60 },
-      pushiness: { yields: 40, persists: 50, forceful: 10 },
-      roughness: { gentle: 35, normal: 50, rough: 15 },
-      levity:    { stiff: 5, normal: 40, light: 55 }
+      taste_trait: { quiet: 20, shy: 35, bold: 45 },
+      taste_scene: { single: 18, lonely: 42, taken: 40 },
+      approach:    { court: 45, body: 55 },
+      keep:        { devoted: 12, harem: 88 },
+      stance:      { normal: 100 },
+      roughness:   { gentle: 35, normal: 50, rough: 15 }
     },
-    talents: {
-      womanizer: 40, grow_charm: 30, buys_sex: 25, leads: 20, grow_skill: 20,
-      ntr_hobby: 15, potent: 12, wants_led: 10, lend_demand: 8, grow_stealth: 8
-    }
+    traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
+    traitTalents: { leads: 44, ntr_hobby: 38, wants_led: 18 },
+    growCountWeights: RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS,
+    growTalents: { grow_charm: 38, grow_skill: 32, grow_stealth: 18, grow_vitality: 12 },
+    potentChance: 0.08,
+    statOffsets: { charm: 14, skill: 8, vitality: -4, stealth: 4 }
   },
 
-  // 🔥 強勢霸道型：高機率強/最強、糾纏或硬上、激烈；低機率意外溫柔或偏小尺寸
+  // 🔥 肉體強勢型：高強度、大尺寸、從身體開始與激烈玩法，體力明顯偏高
   pushy: {
     pattern: { pushy: 100 },
     power: { weak: 3, mid: 17, strong: 50, strongest: 30 },
-    size: { tiny: 2, small: 13, large: 50, huge: 35 },
-    cum_speed: { early: 10, normal: 45, late: 45 },
+    size: { tiny: 2, small: 13, large: 48, huge: 37 },
+    cum_speed: { early: 10, normal: 42, late: 48 },
     axes: {
-      eagerness: { shy: 5, normal: 25, eager: 70 },
-      pushiness: { yields: 10, persists: 45, forceful: 45 },
-      roughness: { gentle: 12, normal: 33, rough: 55 },
-      levity:    { stiff: 45, normal: 40, light: 15 }
+      taste_trait: { quiet: 22, shy: 25, bold: 53 },
+      taste_scene: { single: 10, lonely: 30, taken: 60 },
+      approach:    { court: 20, body: 80 },
+      keep:        { devoted: 22, harem: 78 },
+      stance:      { normal: 100 },
+      roughness:   { gentle: 10, normal: 32, rough: 58 }
     },
-    talents: {
-      leads: 38, potent: 30, womanizer: 22, grow_vitality: 22, grow_stealth: 15,
-      ntr_hobby: 15, buys_sex: 10, elope: 8, grow_skill: 10
-    }
+    traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
+    traitTalents: { leads: 58, ntr_hobby: 34, wants_led: 8 },
+    growCountWeights: RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS,
+    growTalents: { grow_vitality: 38, grow_skill: 26, grow_stealth: 20, grow_charm: 16 },
+    potentChance: 0.14,
+    statOffsets: { charm: -4, skill: 6, vitality: 16, stealth: -4 }
   },
 
-  // 🎀 溫柔男娘型：高機率極小/偏小、溫柔、想被主導；低機率反差巨物或小惡魔 NTR
+  // 🎀 溫柔男娘型：偏小尺寸、溫柔、想被主導；體力偏低但魅力與隱密突出
   femboy: {
     pattern: { femboy: 100 },
     power: { weak: 30, mid: 45, strong: 20, strongest: 5 },
     size: { tiny: 40, small: 42, large: 14, huge: 4 },
     cum_speed: { early: 30, normal: 50, late: 20 },
     axes: {
-      eagerness: { shy: 40, normal: 45, eager: 15 },
-      pushiness: { yields: 75, persists: 22, forceful: 3 },
-      roughness: { gentle: 70, normal: 25, rough: 5 },
-      levity:    { stiff: 15, normal: 40, light: 45 }
+      taste_trait: { quiet: 52, shy: 33, bold: 15 },
+      taste_scene: { single: 35, lonely: 45, taken: 20 },
+      approach:    { court: 55, body: 45 },
+      keep:        { devoted: 40, harem: 60 },
+      stance:      { normal: 100 },
+      roughness:   { gentle: 72, normal: 23, rough: 5 }
     },
-    talents: {
-      wants_led: 40, grow_charm: 32, grow_stealth: 25, grow_skill: 22,
-      lend_demand: 18, backs_off: 15, ntr_hobby: 10, elope: 10, womanizer: 8
-    }
+    traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
+    traitTalents: { wants_led: 68, ntr_hobby: 22, leads: 10 },
+    growCountWeights: RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS,
+    growTalents: { grow_charm: 36, grow_stealth: 32, grow_skill: 24, grow_vitality: 8 },
+    potentChance: 0.04,
+    statOffsets: { charm: 12, skill: 4, vitality: -16, stealth: 12 }
   },
 
-  // ⚡ 扶他攻勢型：高機率大/特大、持久、精力旺盛、主導；低機率害羞被動反差
-  futanari: {
-    pattern: { futanari: 100 },
-    power: { weak: 5, mid: 30, strong: 45, strongest: 20 },
-    size: { tiny: 3, small: 12, large: 45, huge: 40 },
-    cum_speed: { early: 10, normal: 35, late: 55 },
-    axes: {
-      eagerness: { shy: 15, normal: 35, eager: 50 },
-      pushiness: { yields: 25, persists: 45, forceful: 30 },
-      roughness: { gentle: 20, normal: 40, rough: 40 },
-      levity:    { stiff: 10, normal: 40, light: 50 }
-    },
-    talents: {
-      potent: 38, leads: 32, womanizer: 22, grow_vitality: 20, grow_skill: 20,
-      ntr_hobby: 16, wants_led: 12, grow_charm: 12, elope: 8, 
-    }
-  },
-
-  // 😈 寢取／綠帽狂熱型：鎖定高開放度，高機率寢取癖／綠帽癖；低機率披著純樸外皮
-  ntr_specialist: {
-    pattern: { chara: 45, pushy: 30, naive: 15, femboy: 5, futanari: 5 },
-    power: { weak: 5, mid: 30, strong: 45, strongest: 20 },
-    size: { tiny: 5, small: 20, large: 45, huge: 30 },
-    cum_speed: { early: 10, normal: 45, late: 45 },
-    axes: {
-      eagerness: { shy: 5, normal: 35, eager: 60 },
-      pushiness: { yields: 20, persists: 50, forceful: 30 },
-      roughness: { gentle: 20, normal: 45, rough: 35 },
-      levity:    { stiff: 0, normal: 15, light: 85 }
-    },
-    talents: {
-      ntr_hobby: 48, lend_demand: 42, womanizer: 25, potent: 20,
-      buys_sex: 15, leads: 15, grow_charm: 15, grow_skill: 12,
-      
-    }
-  },
-
-  // 📈 潛力成長股：開局偏弱無害，高機率具備多項成長系素質
+  // 📈 潛力成長股（特殊項目）：偏向樸素／男娘、較差開場條件與偏低四維，但保底 3～4 項成長素質
   grower: {
-    pattern: { naive: 45, chara: 25, femboy: 15, pushy: 10, futanari: 5 },
-    power: { weak: 55, mid: 35, strong: 10, strongest: 0 },
-    size: { tiny: 15, small: 35, large: 35, huge: 15 },
-    cum_speed: { early: 20, normal: 50, late: 30 },
+    pattern: { naive: 48, femboy: 34, chara: 12, pushy: 6 },
+    power: { weak: 65, mid: 30, strong: 5, strongest: 0 },
+    size: { tiny: 38, small: 44, large: 14, huge: 4 },
+    cum_speed: { early: 58, normal: 34, late: 8 },
     axes: {
-      eagerness: { shy: 30, normal: 50, eager: 20 },
-      pushiness: { yields: 55, persists: 35, forceful: 10 },
-      roughness: { gentle: 40, normal: 45, rough: 15 },
-      levity:    { stiff: 25, normal: 50, light: 25 }
+      taste_trait: { quiet: 45, shy: 40, bold: 15 },
+      taste_scene: { single: 45, lonely: 40, taken: 15 },
+      approach:    { court: 68, body: 32 },
+      keep:        { devoted: 58, harem: 42 },
+      stance:      { normal: 100 },
+      roughness:   { gentle: 50, normal: 40, rough: 10 }
     },
-    talentCountWeights: { 1: 5, 2: 10, 3: 40, 4: 30, 5: 10, 6: 5 },
-    talents: {
-      grow_charm: 40, grow_skill: 40, grow_vitality: 40, grow_stealth: 35,
-      potent: 12, backs_off: 10, elope: 10, leads: 8, wants_led: 8
-    }
-  },
-
-  // 💰 溫和金主型：不靠硬上，極高機率用錢買，專攻見錢眼開女角
-  sugar_daddy: {
-    pattern: { naive: 40, chara: 45, pushy: 10, femboy: 5 },
-    power: { weak: 35, mid: 45, strong: 15, strongest: 5 },
-    size: { tiny: 15, small: 40, large: 35, huge: 10 },
-    cum_speed: { early: 30, normal: 50, late: 20 },
-    axes: {
-      eagerness: { shy: 15, normal: 55, eager: 30 },
-      pushiness: { yields: 75, persists: 22, forceful: 3 },
-      roughness: { gentle: 60, normal: 35, rough: 5 },
-      levity:    { stiff: 20, normal: 45, light: 35 }
-    },
-    talents: {
-      buys_sex: 65, womanizer: 20, wants_led: 18, grow_charm: 15,
-      backs_off: 15, lend_demand: 12, ntr_hobby: 10, grow_skill: 10,
-      
-    }
+    traitCountWeights: { 0: 35, 1: 55, 2: 8, 3: 2 },
+    traitTalents: { wants_led: 52, ntr_hobby: 26, leads: 22 },
+    growCountWeights: { 3: 75, 4: 25 },
+    growTalents: { grow_charm: 25, grow_skill: 25, grow_vitality: 25, grow_stealth: 25 },
+    potentChance: 0.03,
+    statOffsets: { charm: -12, skill: -12, vitality: -12, stealth: -8 },
+    openingPenalty: { money: 140, mood: 42, initiative: 3 }
   }
 };
 
-// 相對權重單抽
+function getAvailableRecruitArchetypeKeys() {
+  return Object.keys(RECRUIT_ARCHETYPES);
+}
+
+// ==========================================
+// 權重抽樣與四維常態擾動工具
+// ==========================================
 function pickWeighted(weightMap) {
   const entries = Object.entries(weightMap || {}).filter(([, w]) => Number(w) > 0);
   if (entries.length === 0) return null;
@@ -200,13 +169,12 @@ function pickWeighted(weightMap) {
   return entries[entries.length - 1][0];
 }
 
-// 相對權重不重複多抽
 function pickWeightedMulti(weightMap, count) {
   const pool = Object.entries(weightMap || {})
     .filter(([, w]) => Number(w) > 0)
     .map(([k, w]) => [k, Number(w)]);
   const picked = [];
-  const target = Math.min(count, pool.length);
+  const target = Math.min(Math.max(0, Number(count) || 0), pool.length);
   for (let i = 0; i < target; i++) {
     const total = pool.reduce((sum, [, w]) => sum + w, 0);
     let r = Math.random() * total;
@@ -221,97 +189,179 @@ function pickWeightedMulti(weightMap, count) {
   return picked;
 }
 
-// 生成候選人物件（支援 random_archetype / chaos / 指定原型 key，自動相容 v0.14 與 v0.13）
-function generateRecruitProfile(mode = 'random_archetype', options = {}) {
-  const { name = '', isV14 = (typeof isV14Save === 'function' && isV14Save()) } = options;
+// 依強度 (power) 與原型生成帶個性偏移與稀有機率反差的四維數值
+function rollManFourStats(power = 'mid', archKey = 'naive') {
+  const center = POWER_STAT_CENTERS[power] ?? 50;
+  const spec = RECRUIT_ARCHETYPES[archKey];
+  const offsets = spec?.statOffsets || { charm: 0, skill: 0, vitality: 0, stealth: 0 };
+  const isChaos = archKey === 'chaos';
 
+  const rollOne = (off) => {
+    if (isChaos) {
+      const spread = (Math.random() + Math.random() - 1) * 26;
+      return Math.max(5, Math.min(100, Math.round(center + spread)));
+    }
+    // 三重均勻相加近似常態分佈（範圍約 [-1.5, +1.5]，集中於中心）
+    const bell = (Math.random() + Math.random() + Math.random() - 1.5);
+    let val = center + (Number(off) || 0) + bell * 12;
+    // 極低機率（4%）觸發反差偏移，允許偶爾出現意外特化（例如體力極高的男娘）
+    if (Math.random() < 0.04) {
+      val += (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 14);
+    }
+    return Math.max(5, Math.min(100, Math.round(val)));
+  };
+
+  return {
+    charm: rollOne(offsets.charm),
+    skill: rollOne(offsets.skill),
+    vitality: rollOne(offsets.vitality),
+    stealth: rollOne(offsets.stealth)
+  };
+}
+
+// ==========================================
+// 生成純 v0.14+ 候選人／房客設定檔
+// ==========================================
+function generateRecruitProfile(mode = 'random_archetype', options = {}) {
+  const { name = '' } = options;
   const isChaos = (mode === 'chaos');
-  const activeTalentKeys = getActiveRecruitTalentKeys(isV14);
+  const uniform = (arr) => Object.fromEntries(arr.map(k => [k, 1]));
+
   let spec = null;
   let rolledKey = 'chaos';
-  const uniform = (arr) => Object.fromEntries(arr.map(k => [k, 1]));
 
   if (isChaos) {
     spec = {
-      pattern: uniform(isV14 ? ["naive", "chara", "pushy", "femboy"] : ["naive", "chara", "pushy", "femboy", "futanari"]),
+      pattern: uniform(["naive", "chara", "pushy", "femboy"]),
       power: uniform(["weak", "mid", "strong", "strongest"]),
       size: uniform(["tiny", "small", "large", "huge"]),
       cum_speed: uniform(["early", "normal", "late"]),
       axes: {
-        eagerness: uniform(["shy", "normal", "eager"]),
-        pushiness: uniform(["yields", "persists", "forceful"]),
-        roughness: uniform(["gentle", "normal", "rough"]),
-        levity:    uniform(["stiff", "normal", "light"])
+        taste_trait: uniform(["quiet", "shy", "bold"]),
+        taste_scene: uniform(["single", "lonely", "taken"]),
+        approach:    uniform(["court", "body"]),
+        keep:        uniform(["devoted", "harem"]),
+        stance:      { normal: 100 },
+        roughness:   uniform(["gentle", "normal", "rough"])
       },
-      talentCountWeights: RECRUIT_DEFAULT_TALENT_COUNT_WEIGHTS,
-      talents: uniform(activeTalentKeys)
+      traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
+      traitTalents: uniform(RECRUIT_TRAIT_TALENT_KEYS),
+      growCountWeights: RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS,
+      growTalents: uniform(RECRUIT_GROW_TALENT_KEYS),
+      potentChance: 0.08
     };
   } else {
-    const archKeys = getAvailableRecruitArchetypeKeys(isV14);
-    const chosenKey = (RECRUIT_ARCHETYPES[mode] && !(isV14 && mode === 'futanari'))
+    const archKeys = getAvailableRecruitArchetypeKeys();
+    const chosenKey = RECRUIT_ARCHETYPES[mode]
       ? mode
       : archKeys[Math.floor(Math.random() * archKeys.length)];
     spec = RECRUIT_ARCHETYPES[chosenKey];
     rolledKey = chosenKey;
   }
 
-  // 只保留當前版本有效的招募素質
-  const validKeySet = new Set(activeTalentKeys);
-  const filteredTalents = {};
-  Object.entries(spec.talents || {}).forEach(([tKey, w]) => {
-    if (validKeySet.has(tKey) && Number(w) > 0) filteredTalents[tKey] = Number(w);
-  });
+  // 分層獨立抽樣：性質素質 ＋ 成長素質 ＋ 精力強獨立檢定
+  const traitCount = Number(pickWeighted(spec.traitCountWeights || RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS)) || 0;
+  const growCount = Number(pickWeighted(spec.growCountWeights || RECRUIT_DEFAULT_GROW_COUNT_WEIGHTS)) || 0;
 
-  const countKey = pickWeighted(spec.talentCountWeights || RECRUIT_DEFAULT_TALENT_COUNT_WEIGHTS);
-  const talentCount = Number(countKey) || 2;
-  const chosenTalents = new Set(pickWeightedMulti(filteredTalents, talentCount));
-
-  // v0.14 移除 futanari 權重並順移至 femboy
-  const patternWeights = { ...(spec.pattern || {}) };
-  if (isV14 && patternWeights.futanari) {
-    patternWeights.femboy = (Number(patternWeights.femboy) || 0) + Number(patternWeights.futanari);
-    delete patternWeights.futanari;
+  const chosenTalents = new Set([
+    ...pickWeightedMulti(spec.traitTalents, traitCount),
+    ...pickWeightedMulti(spec.growTalents, growCount)
+  ]);
+  if (Math.random() < (Number(spec.potentChance) || 0)) {
+    chosenTalents.add(RECRUIT_SPECIAL_TALENT_KEY);
   }
 
-  let axesObj;
-  if (isV14) {
-    const v14AxesSpec = RECRUIT_V14_AXES[rolledKey] || {
-      taste_trait: uniform(["quiet", "shy", "bold"]),
-      taste_scene: uniform(["single", "lonely", "taken"]),
-      approach: uniform(["court", "body"]),
-      keep: uniform(["devoted", "harem"]),
-      stance: { normal: 100 }
-    };
-    axesObj = {
-      approach:    pickWeighted(v14AxesSpec.approach)    || "court",
-      keep:        pickWeighted(v14AxesSpec.keep)        || "harem",
-      roughness:   pickWeighted(spec.axes.roughness)     || "normal",
-      stance:      pickWeighted(v14AxesSpec.stance)      || "normal",
-      taste_scene: pickWeighted(v14AxesSpec.taste_scene) || "lonely",
-      taste_trait: pickWeighted(v14AxesSpec.taste_trait) || "quiet"
-    };
-  } else {
-    axesObj = {
-      eagerness: pickWeighted(spec.axes.eagerness) || "normal",
-      levity:    pickWeighted(spec.axes.levity)    || "normal",
-      pushiness: pickWeighted(spec.axes.pushiness) || "yields",
-      roughness: pickWeighted(spec.axes.roughness) || "normal"
-    };
-  }
+  const rolledPower = pickWeighted(spec.power) || "mid";
+  const axesObj = {
+    approach:    pickWeighted(spec.axes.approach)    || "court",
+    keep:        pickWeighted(spec.axes.keep)        || "harem",
+    roughness:   pickWeighted(spec.axes.roughness)   || "normal",
+    stance:      pickWeighted(spec.axes.stance)      || "normal",
+    taste_scene: pickWeighted(spec.axes.taste_scene) || "lonely",
+    taste_trait: pickWeighted(spec.axes.taste_trait) || "quiet"
+  };
 
   const profile = {
     axes: axesObj,
     cum_speed: pickWeighted(spec.cum_speed) || "normal",
     name: name,
-    pattern: pickWeighted(patternWeights) || "naive",
-    power: pickWeighted(spec.power) || "mid",
+    pattern: pickWeighted(spec.pattern) || "naive",
+    power: rolledPower,
     size: pickWeighted(spec.size) || "small"
   };
 
-  activeTalentKeys.forEach(tKey => {
+  RECRUIT_TALENT_KEYS.forEach(tKey => {
     profile[tKey] = chosenTalents.has(tKey);
   });
 
   RECRUIT_ARCHETYPE_META.set(profile, rolledKey);
+  // 附帶快取四維與開場條件（存於 WeakMap，不汙染職業介紹所存檔 JSON 結構）
+  RECRUIT_ROLLED_STATS_META.set(profile, {
+    ...rollManFourStats(rolledPower, rolledKey),
+    openingPenalty: spec.openingPenalty || null
+  });
   return profile;
+}
+
+// ==========================================
+// 共用五語系房客／招募隨機姓名池（供職業介紹所、新增房客、重骰彈窗共用）
+// ==========================================
+function pickRandomRecruitName(currentRecruits = []) {
+  const poolStr = L('tab2.recruits.name_pool');
+  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
+    ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+  const fallbackBase = L('tab2.recruits.default_name');
+
+  const used = new Set([
+    saveData?.pc?.name,
+    ...Object.values(saveData?.men || {}).map(m => m?.name),
+    ...(Array.isArray(currentRecruits) ? currentRecruits : []).map(r => r?.name)
+  ].filter(Boolean));
+
+  const available = pool.filter(n => !used.has(n));
+  if (available.length > 0) {
+    return available[Math.floor(Math.random() * available.length)];
+  }
+
+  const base = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallbackBase;
+  let idx = 2;
+  while (used.has(`${base} ${idx}`)) idx++;
+  return `${base} ${idx}`;
+}
+
+function pickNextShuffleName(cand, currentRecruits = []) {
+  const poolStr = L('tab2.recruits.name_pool');
+  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
+    ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+
+  const otherUsed = new Set([
+    saveData?.pc?.name,
+    ...Object.values(saveData?.men || {}).map(m => m?.name),
+    ...currentRecruits.filter(r => r !== cand).map(r => r?.name)
+  ].filter(Boolean));
+
+  let seen = RECRUIT_SEEN_NAMES.get(cand);
+  if (!seen) {
+    seen = new Set();
+    RECRUIT_SEEN_NAMES.set(cand, seen);
+  }
+  if (cand?.name) seen.add(cand.name);
+
+  let available = pool.filter(n => !otherUsed.has(n) && !seen.has(n));
+
+  // 洗牌袋看過一輪後清空重洗（僅排除目前名字避免立刻抽回）
+  if (available.length === 0) {
+    seen.clear();
+    if (cand?.name) seen.add(cand.name);
+    available = pool.filter(n => !otherUsed.has(n) && n !== cand?.name);
+  }
+
+  if (available.length > 0) {
+    const picked = available[Math.floor(Math.random() * available.length)];
+    seen.add(picked);
+    return picked;
+  }
+  return pickRandomRecruitName(currentRecruits);
 }

@@ -1,24 +1,28 @@
 // === 共用遊戲邏輯層（純資料運算與跨角色連動，不依賴特定分頁 UI） ===
 
-// 0. 跨版本相容檢查與動態女主角清單（支援未來新版自動納入新女角）
-const MAX_VERIFIED_SAVE_VERSION = 49; // 49 = 測試體驗版 v0.14（向下相容 45 = v0.13）
-
-function usesKokoroeLevels(root = saveData) {
-  if (!root) return false;
-  return Number(root.version) >= 49 || (Boolean(root.kokoroe_levels) && typeof root.kokoroe_levels === 'object');
-}
+// 0. 存檔版本檢查（v4.7 起專注 ver 0.14+ / Save v49+）與動態女主角清單
+const MIN_SUPPORTED_SAVE_VERSION = 49; // 49 = 測試體驗版 v0.14（舊版 v0.13 / Save v45 請使用 v4.5.1 Release）
+const MAX_VERIFIED_SAVE_VERSION = 49;
+const LEGACY_V013_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1';
 
 function getPcSkillLevelsObj(root = saveData, ensureObj = false) {
   if (!root) return {};
-  const prop = usesKokoroeLevels(root) ? 'kokoroe_levels' : 'title_levels';
-  if (ensureObj && (!root[prop] || typeof root[prop] !== 'object')) {
-    root[prop] = {};
+  if (ensureObj && (!root.kokoroe_levels || typeof root.kokoroe_levels !== 'object')) {
+    root.kokoroe_levels = {};
   }
-  return (root[prop] && typeof root[prop] === 'object') ? root[prop] : {};
+  return (root.kokoroe_levels && typeof root.kokoroe_levels === 'object') ? root.kokoroe_levels : {};
+}
+
+function isLegacySaveVersion(root = saveData) {
+  if (!root || root.version === undefined || root.version === null || root.version === '') return false;
+  const v = Number(root.version);
+  return Number.isFinite(v) && v > 0 && v < MIN_SUPPORTED_SAVE_VERSION;
 }
 
 function isHighSaveVersion(root = saveData) {
-  return Boolean(root && Number(root.version) > MAX_VERIFIED_SAVE_VERSION);
+  if (!root || root.version === undefined || root.version === null || root.version === '') return false;
+  const v = Number(root.version);
+  return Number.isFinite(v) && v > MAX_VERIFIED_SAVE_VERSION;
 }
 
 function getAllHeroineKeys(root = saveData) {
@@ -272,7 +276,6 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
   const manKey = `man${nextNum}`;
   root.men_seq = nextNum;
 
-  const isV14 = (typeof isV14Save === 'function') ? isV14Save(root) : (Number(root.version) >= 49 || Boolean(root.kokoroe_levels));
   const curDay = Number(root.day) || 1;
   const trimmedName = String(customName || '').trim();
   const name = trimmedName || ((typeof pickRandomRecruitName === 'function')
@@ -283,25 +286,50 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
   let power = 'mid';
   let size = 'large';
   let cum_speed = 'normal';
-  let axes = isV14
-    ? { approach: 'court', keep: 'harem', roughness: 'normal', stance: 'normal', taste_scene: 'lonely', taste_trait: 'shy' }
-    : { eagerness: 'normal', levity: 'normal', pushiness: 'yields', roughness: 'normal' };
+  let axes = {
+    approach: 'court',
+    keep: 'harem',
+    roughness: 'normal',
+    stance: 'normal',
+    taste_scene: 'lonely',
+    taste_trait: 'shy'
+  };
   let talents = [];
+  let rolledStats = { charm: 50, skill: 50, vitality: 50, stealth: 50 };
+  let startMoney = 300;
+  let startMood = 50;
+  let startInitiative = 5;
 
   if (profileMode && profileMode !== 'default' && typeof generateRecruitProfile === 'function') {
-    const rolled = generateRecruitProfile(profileMode, { name, isV14 });
+    const rolled = generateRecruitProfile(profileMode, { name });
     pattern = rolled.pattern || pattern;
     power = rolled.power || power;
     size = rolled.size || size;
     cum_speed = rolled.cum_speed || cum_speed;
     if (rolled.axes && typeof rolled.axes === 'object') axes = rolled.axes;
     const tKeys = (typeof getActiveRecruitTalentKeys === 'function')
-      ? getActiveRecruitTalentKeys(isV14)
+      ? getActiveRecruitTalentKeys()
       : (typeof RECRUIT_TALENT_KEYS !== 'undefined' ? RECRUIT_TALENT_KEYS : []);
     talents = tKeys.filter(k => Boolean(rolled[k])).map(id => ({ arg: '', day: 0, id }));
-  }
 
-  const baseStat = isV14 ? 50 : (typeof POWER_STAT_MAP !== 'undefined' ? (POWER_STAT_MAP[power] ?? 50) : 50);
+    const cachedStats = (typeof RECRUIT_ROLLED_STATS_META !== 'undefined') ? RECRUIT_ROLLED_STATS_META.get(rolled) : null;
+    if (cachedStats) {
+      rolledStats = {
+        charm: cachedStats.charm ?? 50,
+        skill: cachedStats.skill ?? 50,
+        vitality: cachedStats.vitality ?? 50,
+        stealth: cachedStats.stealth ?? 50
+      };
+      if (cachedStats.openingPenalty) {
+        if (cachedStats.openingPenalty.money !== undefined) startMoney = cachedStats.openingPenalty.money;
+        if (cachedStats.openingPenalty.mood !== undefined) startMood = cachedStats.openingPenalty.mood;
+        if (cachedStats.openingPenalty.initiative !== undefined) startInitiative = cachedStats.openingPenalty.initiative;
+      }
+    } else if (typeof rollManFourStats === 'function') {
+      const archKey = (typeof RECRUIT_ARCHETYPE_META !== 'undefined') ? RECRUIT_ARCHETYPE_META.get(rolled) : profileMode;
+      rolledStats = rollManFourStats(power, archKey);
+    }
+  }
 
   // 與現存所有男角雙向初始化 hostility
   const hostility = {};
@@ -315,9 +343,9 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
   const newMan = {
     affection: { pc: 0 },
     apology_tried: false,
-    art: isV14 ? '' : 'man',
+    art: '',
     axes,
-    charm: baseStat,
+    charm: rolledStats.charm,
     cum_speed,
     date_plans: [],
     drunk: 0,
@@ -329,12 +357,12 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
     idle_day: curDay,
     idle_n: 1,
     idle_slots: 1,
-    initiative: 5,
+    initiative: startInitiative,
     knowledge: [],
     line_shown: {},
     lust: 20,
-    money: 300,
-    mood: 50,
+    money: startMoney,
+    mood: startMood,
     name,
     natural_ntr: true,
     night_visitor: '',
@@ -366,10 +394,10 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
     short: name,
     since_day: curDay,
     size,
-    skill: baseStat,
+    skill: rolledStats.skill,
     stat_locks: {},
     stay_room: '',
-    stealth: baseStat,
+    stealth: rolledStats.stealth,
     steer: { days: 0, id: '' },
     steps: 0,
     talents,
@@ -379,22 +407,17 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
     train_at: '',
     trained: false,
     turns: 0,
-    vitality: baseStat,
+    vitality: rolledStats.vitality,
     work_at: '',
     work_helped: {},
     worked: false
   };
 
-  if (isV14) {
-    newMan.tossed = [];
-    newMan.won = {};
-  } else {
-    const hList = getAllHeroineKeys(root);
-    newMan.favorite = hList[0] || 'reimu';
-    newMan.assaults = {};
-  }
+  newMan.tossed = [];
+  newMan.won = {};
 
   root.men[manKey] = newMan;
+  if (typeof captureSessionManOrigin === 'function') captureSessionManOrigin(newMan, false);
 
   // 為每位女主角補上初始 stranger 關係與 start_relations
   getAllHeroineKeys(root).forEach(hKey => {

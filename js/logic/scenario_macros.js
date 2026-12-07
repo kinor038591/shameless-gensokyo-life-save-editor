@@ -1,4 +1,4 @@
-// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（9 組劇本 ＋ 偏好記憶 ＋ 差異模擬 ＋ 單步復原） ===
+// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（v4.7：8 組劇本 ＋ 純 v0.14+ 欄位連動 ＋ 偏好記憶 ＋ 單步復原） ===
 
 const MACRO_PREFS_STORAGE_KEY = 'sgl_editor_macro_prefs_v1';
 
@@ -37,11 +37,6 @@ const MACRO_DEFAULTS = {
     giveConsumables: true,
     consumableQty: 10
   },
-  all_residents: {
-    usePcRoom: false,
-    moveNow: true,
-    clearLodge: true
-  },
   caught_drama: {
     nextRelation: 'quarrel', // 'quarrel' | 'wavering' | 'keep'
     addIntel: true,
@@ -67,7 +62,6 @@ const MACRO_PERSIST_KEYS = {
   ntr_fall:      ['stage', 'affection', 'dev', 'surpass', 'lodgeWith', 'boostCounts'],
   harem:         ['affection', 'mood', 'isPublic'],
   starter_boost: ['boostMoney', 'money', 'boostStats', 'statVal', 'staminaMax', 'unlockUpgrades', 'giveTools', 'giveConsumables', 'consumableQty'],
-  all_residents: ['usePcRoom', 'moveNow', 'clearLodge'],
   caught_drama:  ['nextRelation', 'addIntel', 'setCheatOpen', 'dropMood', 'maxHostility'],
   pure_reset:    ['mode'],
   peace_reset:   ['menHostility', 'heroNegative', 'debts', 'residuals']
@@ -199,24 +193,6 @@ function fmtMacroRoom(rId) {
   const k = `map.room.${rId}`;
   const t = L(k);
   return (t && t !== k) ? t : rId;
-}
-
-// 計算「全員入住宅邸」的空房指派表（優先挑無男角佔用的房間）
-function computeResidentRoomPlan(pickedHeroines, usePcRoom = false) {
-  const baseRooms = ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
-  const manRooms = new Set(
-    getActiveManKeys().map(mk => saveData?.men?.[mk]?.own_room).filter(Boolean)
-  );
-  const freeFirst = [
-    ...baseRooms.filter(r => !manRooms.has(r)),
-    ...baseRooms.filter(r => manRooms.has(r))
-  ];
-  const pool = usePcRoom ? [...freeFirst, 'room_pc'] : freeFirst;
-  const assignments = [];
-  pickedHeroines.forEach((hKey, idx) => {
-    assignments.push({ hKey, room: pool[idx % pool.length] });
-  });
-  return assignments;
 }
 
 // 計算預覽差異清單（純唯讀模擬，不複製整個存檔）
@@ -412,37 +388,7 @@ function buildMacroPreviewPlan(macroId, p) {
     return { diffs, effects, valid: true };
   }
 
-  // 6) 全員入住宅邸
-  if (macroId === 'all_residents') {
-    const picked = (p.heroines || []).filter(k => saveData.heroines?.[k]);
-    if (picked.length === 0) return { diffs, effects, valid: false };
-    const plan = computeResidentRoomPlan(picked, Boolean(p.usePcRoom));
-
-    plan.forEach(({ hKey, room }) => {
-      const h = saveData.heroines[hKey];
-      const hName = getHeroineName(hKey, true);
-      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(saveData.own_rooms?.[hKey]), fmtMacroRoom(room));
-      if (p.moveNow) {
-        pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(room));
-      }
-      if (p.clearLodge && h.lodge_with) {
-        pushDiff(`${hName}｜${L('modal.adv.hero_lodge_with')}`, fmtMacroActor(h.lodge_with), L('common.none'));
-      }
-    });
-    effects.push(L('macro.eff.res_assign', { n: picked.length }));
-    if (!(saveData.titles_open || []).includes('good_landlord')) {
-      const simUsed = new Set();
-      Object.entries(saveData.own_rooms || {}).forEach(([hk, r]) => { if (r && saveData.heroines?.[hk]) simUsed.add(r); });
-      Object.values(saveData.men || {}).forEach(m => { if (m && !m.gone && m.own_room) simUsed.add(m.own_room); });
-      plan.forEach(({ room }) => simUsed.add(room));
-      if (['room_1', 'room_2', 'room_3', 'room_4', 'room_5'].every(r => simUsed.has(r))) {
-        effects.push(L('macro.eff.unlock_good_landlord'));
-      }
-    }
-    return { diffs, effects, valid: true };
-  }
-
-  // 7) 修羅場／抓姦觸發（實驗）
+  // 6) 修羅場／抓姦觸發（實驗）
   if (macroId === 'caught_drama') {
     const h = saveData.heroines?.[p.hKey];
     if (!h || !p.victim || !p.intruder || p.victim === p.intruder) {
@@ -481,7 +427,7 @@ function buildMacroPreviewPlan(macroId, p) {
     return { diffs, effects, valid: true };
   }
 
-  // 8) 指定女角純潔還原
+  // 7) 指定女角純潔還原
   if (macroId === 'pure_reset') {
     const h = saveData.heroines?.[p.hKey];
     if (!h) return { diffs, effects, valid: false };
@@ -495,11 +441,17 @@ function buildMacroPreviewPlan(macroId, p) {
       }
       if (h.lodge_with) pushDiff(`${hName}｜${L('modal.adv.hero_lodge_with')}`, fmtMacroActor(h.lodge_with), L('common.none'));
       if (h.self?.body_lean) pushDiff(`${hName}｜${L('modal.adv.hero_body_lean')}`, fmtMacroActor(h.self.body_lean), L('common.none'));
+      if (h.leaving && typeof h.leaving === 'object' && Object.keys(h.leaving).length > 0) {
+        pushDiff(`${hName}｜${L('modal.adv.hero_leaving')}`, Object.keys(h.leaving).join(', '), L('common.none'));
+      }
+      if (Array.isArray(h.ask_off) && h.ask_off.length > 0) {
+        pushDiff(`${hName}｜${L('modal.adv.hero_ask_off')}`, h.ask_off.join(', '), L('common.none'));
+      }
     }
     return { diffs, effects, valid: true };
   }
 
-  // 9) 全宅邸和平重置
+  // 8) 全宅邸和平重置
   if (macroId === 'peace_reset') {
     const anyOn = p.menHostility || p.heroNegative || p.debts || p.residuals;
     if (!anyOn) return { diffs, effects, valid: false };
@@ -542,6 +494,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
       s.avoid_until = 0; s.remembered_assaults = 0; s.remembered_coercions = 0;
       s.jealous_days = 0; s.atone_days = 0; s.low_mood_days = 0; s.mood_block_days = 0;
       if (h.self) { h.self.spite_days = 0; h.self.heartbroken_days = 0; }
+      if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
+      if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
     }
 
     if (p.syncHousing) {
@@ -705,21 +659,6 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         pc.items[id] = Math.max(Number(pc.items[id] || 0), qty);
       });
     }
-  } else if (macroId === 'all_residents') {
-    const picked = (p.heroines || []).filter(k => saveData.heroines?.[k]);
-    if (!saveData.own_rooms) saveData.own_rooms = {};
-    const assignments = computeResidentRoomPlan(picked, Boolean(p.usePcRoom));
-    assignments.forEach(({ hKey, room }) => {
-      const h = saveData.heroines[hKey];
-      saveData.own_rooms[hKey] = room;
-      if (h.resident_since === undefined || h.resident_since < 0) {
-        h.resident_since = curDay;
-        h.resident_reason = 'invited';
-      }
-      if (p.moveNow) h.room = room;
-      if (p.clearLodge) h.lodge_with = '';
-    });
-    if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
   } else if (macroId === 'caught_drama') {
     const h = saveData.heroines[p.hKey];
     const sVic = ensureMacroSide(h, p.victim);
@@ -787,6 +726,13 @@ function applyScenarioMacro(macroId, p, displayLabel) {
       if (Array.isArray(h.talents)) {
         h.talents = h.talents.filter(t => innateIds.has(t?.id));
       }
+      if (h.talent_counts && typeof h.talent_counts === 'object') {
+        Object.keys(h.talent_counts).forEach(tk => { h.talent_counts[tk] = 0; });
+      }
+      if (h.talent_ask && typeof h.talent_ask === 'object') h.talent_ask = {};
+      if (Array.isArray(h.ask_off)) h.ask_off = [];
+      if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
+      if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
       h.lodge_with = '';
       Object.entries(h.sides || {}).forEach(([aKey, s]) => {
         if (s.is_public) syncPublicLoverKnowledge(p.hKey, aKey, false);
@@ -797,9 +743,23 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         s.accepted = []; s.accept_how = {};
         s.jealous_days = 0; s.atone_days = 0; s.low_mood_days = 0; s.mood_block_days = 0;
         s.remembered_assaults = 0; s.remembered_coercions = 0;
+        s.unaware_sex_count = 0;
+        if (s.approach_days !== undefined) s.approach_days = 0;
+        if (s.keep_man !== undefined) s.keep_man = '';
       });
-      getActiveManKeys().forEach(mKey => {
-        if (saveData.men[mKey]?.affection) saveData.men[mKey].affection[p.hKey] = 0;
+      Object.values(saveData.men || {}).forEach(m => {
+        if (!m) return;
+        if (m.affection && Object.prototype.hasOwnProperty.call(m.affection, p.hKey)) {
+          m.affection[p.hKey] = 0;
+        }
+        if (Array.isArray(m.won)) {
+          m.won = m.won.filter(hk => hk !== p.hKey);
+        } else if (m.won && typeof m.won === 'object' && Object.prototype.hasOwnProperty.call(m.won, p.hKey)) {
+          delete m.won[p.hKey];
+        }
+        if (Array.isArray(m.tossed)) {
+          m.tossed = m.tossed.filter(hk => hk !== p.hKey);
+        }
       });
     }
   } else if (macroId === 'peace_reset') {
@@ -826,6 +786,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
           h.self.mark = {};
           h.self.mark_seen = false;
         }
+        if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
+        if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
         Object.values(h.sides || {}).forEach(s => {
           s.avoid_until = 0; s.jealous_days = 0; s.atone_days = 0;
           s.low_mood_days = 0; s.mood_block_days = 0;

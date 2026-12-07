@@ -169,7 +169,7 @@ input[type="file"] { display: none; }
   width: min(1480px, 96vw);
 }
 .modal-window:has(.add-man-modal-body) {
-  width: min(680px, 95vw);
+  width: min(740px, 95vw);
 }
 .modal-header {
   display: flex;
@@ -361,8 +361,9 @@ table.compare-table .pill-group { gap: 3px; }
 table.compare-table .pill { padding: 3px 6px; font-size: max(11px, 0.7rem); }
 table.compare-table tr.section-divider td { background: #11111b; color: var(--accent-blue); font-weight: bold; text-align: left; padding: 6px 10px; cursor: pointer; }
 table.compare-table .talent-toggle { font-size: max(11.5px, 0.76rem); padding: 3px 9px; }
-.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: 310px; margin: 4px auto 0; }
-.mini-stat-box { display: flex; justify-content: space-between; align-items: center; background: #11111b; padding: 2px 5px; border-radius: 4px; font-size: max(12px, 0.76rem); gap: 4px; }
+.mini-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: clamp(290px, 22em, 390px); margin: 4px auto 0; box-sizing: border-box; }
+.mini-stat-box { display: flex; justify-content: space-between; align-items: center; background: #11111b; padding: 2px 5px; border-radius: 4px; font-size: max(12px, 0.76rem); gap: 4px; min-width: 0; box-sizing: border-box; }
+.mini-stat-box > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 
 .split-layout { display: grid; grid-template-columns: var(--split-left-w, 465px) 1fr; gap: var(--gap-main); align-items: start; }
 @media (max-width: 1024px) { .split-layout { grid-template-columns: 1fr; } }
@@ -398,10 +399,10 @@ input[type="number"], input[type="text"], select {
 /* 設計總表內數值迷你盒：避免被上方 input[type="number"] 同權重覆蓋及巢狀 em 三重縮小 */
 .mini-stat-box input[type="number"],
 .mini-stat-box input[type="text"] {
-  width: clamp(72px, 5.2em, 96px);
-  min-width: 64px;
-  flex-shrink: 1;
-  padding: 2px 6px;
+  width: clamp(54px, 3.8em, 74px);
+  min-width: 48px;
+  flex: 0 0 auto;
+  padding: 2px 5px;
   font-size: 0.82rem;
   min-height: max(24px, 1.65em);
 }
@@ -500,13 +501,13 @@ table.compare-table.is-few-cols {
 }
 table.compare-table.is-few-cols th:first-child,
 table.compare-table.is-few-cols td:first-child {
-  width: clamp(160px, 14em, 220px);
+  width: clamp(160px, 14em, 240px);
   min-width: 155px;
 }
 table.compare-table.is-few-cols th:not(:first-child),
 table.compare-table.is-few-cols td:not(:first-child) {
-  width: clamp(270px, 23em, 340px);
-  min-width: 260px;
+  width: clamp(280px, 23em, 395px);
+  min-width: 270px;
 }
 
 /* Tab 2 房客設計表：現有房客右側精簡「+」按鈕與新增房客彈窗 */
@@ -672,19 +673,21 @@ table.compare-table.is-few-cols td:not(:first-child) {
 /* 範本預覽：固定 2 欄差異網格與素質膠囊 */
 .bp-diff-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(260px, 1fr));
-  max-width: 780px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: min(100%, 960px);
   gap: 6px 14px;
   font-size: 0.84em;
 }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .bp-diff-grid { grid-template-columns: 1fr; }
 }
 .bp-diff-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
   padding: 5px 10px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.02);

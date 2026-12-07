@@ -1,4 +1,4 @@
-// === 第一主分頁（Tab 0）：📊 狀態與關係總覽（純唯讀門面＋批次編輯彈窗） ===
+// === 第一主分頁（Tab 0）：📊 狀態與關係總覽（v4.7：純 v0.14+ 結構，純唯讀門面＋批次編輯彈窗） ===
 
 const OV_REL_PREFS_KEY = 'sgl_editor_ov_rel_prefs_v1';
 const ovRelPrefs = (() => {
@@ -158,7 +158,7 @@ function getF2MRelMeta(sideObj) {
 
   const tipParts = [`${label} (${aff})`];
   if (rel === 'hate') tipParts.push(L('tab1.hero.tip_hate'));
-  const moodThreshold = (typeof isV14Save === 'function' && isV14Save()) ? 40 : 30;
+  const moodThreshold = 40;
   if (sideObj.mood !== undefined && Number(sideObj.mood) < moodThreshold) {
     tipParts.push(L('ov.rel.tip_low_mood', { val: Number(sideObj.mood), th: moodThreshold }));
   }
@@ -234,14 +234,12 @@ function renderRelMatrixOverview(area) {
   });
   ctrlGroup.appendChild(baseSeg);
 
-  // (2) 多選疊加資訊膠囊（v0.14 已移除最愛，動態切換為純「目標」標籤）
-  const hasAnyFav = (typeof isV14Save === 'function' && !isV14Save())
-    || manKeys.some(k => Boolean(saveData.men?.[k]?.favorite));
+  // (2) 多選疊加資訊膠囊（純 v0.14+ 目標標籤）
   const layerGroup = document.createElement('div');
   layerGroup.className = 'pill-group';
   [
     { key: 'both',      label: L('ov.rel.layer_both') },
-    { key: 'favTarget', label: hasAnyFav ? L('ov.rel.layer_fav_tgt') : L('ov.rel.layer_tgt_only') },
+    { key: 'favTarget', label: L('ov.rel.layer_tgt_only') },
     { key: 'dev',       label: L('ov.rel.layer_dev') },
     { key: 'fullFlags', label: L('ov.rel.layer_full_flags') }
   ].forEach(ly => {
@@ -350,7 +348,6 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   const tipParts = [];
   if (meta.tip) tipParts.push(meta.tip);
   tipParts.push(`${L('ov.rel.both_m')}➔${L('ov.rel.both_f')} ${mAff}`);
-  if (manObj.favorite === hKey) tipParts.push(L('ov.rel.tag_fav'));
   if (manObj.target === hKey) tipParts.push(L('ov.rel.tag_target'));
   const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
 
@@ -365,9 +362,8 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   const devHtml = (showDev && meta.dev > 0) ? `<div class="ov-dev-mini">💗 ${meta.dev}</div>` : '';
 
   const extraTags = [];
-  if (showFavTgt) {
-    if (manObj.favorite === hKey) extraTags.push(`<span class="mini-tag info">${L('ov.rel.tag_fav')}</span>`);
-    if (manObj.target === hKey) extraTags.push(`<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`);
+  if (showFavTgt && manObj.target === hKey) {
+    extraTags.push(`<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`);
   }
   if (showFull && meta.tags.length > 0) {
     meta.tags.forEach(t => extraTags.push(`<span class="mini-tag ${t.cls}">${t.text}</span>`));
@@ -578,8 +574,6 @@ function renderStatusBoardOverview(area) {
     return;
   }
 
-  const v14Men = manKeys.some(k => typeof isManV14 === 'function' && isManV14(saveData.men[k]))
-    || (typeof isV14Save === 'function' && isV14Save());
   const fmtManAxis = (grp, val) => {
     if (!val) return '';
     const k = `const.pill.${grp}.${val}`;
@@ -592,7 +586,7 @@ function renderStatusBoardOverview(area) {
   mTbl.innerHTML = `<thead><tr>
     <th>${L('ov.status.th_char')}</th>
     <th>${L('ov.status.th_room')}</th>
-    <th>${v14Men ? L('ov.status.th_taste_target') : L('ov.status.th_fav_target')}</th>
+    <th>${L('ov.status.th_taste_target')}</th>
     <th>${L('ov.status.th_mood')}</th>
     <th>${L('ov.status.th_lust')}</th>
     <th>${L('ov.status.th_drunk')}</th>
@@ -604,7 +598,6 @@ function renderStatusBoardOverview(area) {
   const mTbody = document.createElement('tbody');
   manKeys.forEach(mKey => {
     const m = saveData.men[mKey];
-    const mIsV14 = typeof isManV14 === 'function' && isManV14(m);
     const tr = document.createElement('tr');
 
     // 1. 角色
@@ -617,35 +610,25 @@ function renderStatusBoardOverview(area) {
     tdRoom.appendChild(createRoomJumpBtn(m.room));
     tr.appendChild(tdRoom);
 
-    // 3. 偏好 / 目標（v0.14）或 本命 / 目標（v0.13）
-    const tdFav = document.createElement('td');
-    if (mIsV14) {
-      const tTrait = fmtManAxis('m_taste_trait', m.axes?.taste_trait);
-      const tScene = fmtManAxis('m_taste_scene', m.axes?.taste_scene);
-      const tasteList = [tTrait, tScene].filter(Boolean);
-      const tasteHtml = tasteList.length > 0
-        ? `<span style="color:#f9e2af; font-size:0.86em;">${tasteList.join(' · ')}</span>`
-        : `<span class="ov-val-muted">—</span>`;
-      const tgtHtml = m.target
-        ? `<div style="margin-top:2px;"><span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span></div>`
-        : '';
-      tdFav.innerHTML = `${tasteHtml}${tgtHtml}`;
-    } else {
-      const favHtml = m.favorite
-        ? `<span class="${getHeroColorClass(m.favorite)}">★ ${getHeroineName(m.favorite, true)}</span>`
-        : `<span class="ov-val-muted">—</span>`;
-      const tgtHtml = m.target
-        ? ` <span class="ov-sep">/</span> <span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span>`
-        : '';
-      tdFav.innerHTML = `${favHtml}${tgtHtml}`;
-    }
-    tr.appendChild(tdFav);
+    // 3. 偏好 / 目標
+    const tdTaste = document.createElement('td');
+    const tTrait = fmtManAxis('m_taste_trait', m.axes?.taste_trait);
+    const tScene = fmtManAxis('m_taste_scene', m.axes?.taste_scene);
+    const tasteList = [tTrait, tScene].filter(Boolean);
+    const tasteHtml = tasteList.length > 0
+      ? `<span style="color:#f9e2af; font-size:0.86em;">${tasteList.join(' · ')}</span>`
+      : `<span class="ov-val-muted">—</span>`;
+    const tgtHtml = m.target
+      ? `<div style="margin-top:2px;"><span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span></div>`
+      : '';
+    tdTaste.innerHTML = `${tasteHtml}${tgtHtml}`;
+    tr.appendChild(tdTaste);
 
-    // 4. 心情（v0.14 起低於 40 即扣好感；v0.13 為 30）
+    // 4. 心情（低於 40 即跨日扣好感）
     const moodVal = Number(m.mood ?? 50);
     const tdMood = document.createElement('td');
-    const isMoodDanger = v14Men ? (moodVal < 40) : (moodVal <= 30);
-    const isMoodWarn = v14Men ? (moodVal <= 45) : (moodVal <= 40);
+    const isMoodDanger = moodVal < 40;
+    const isMoodWarn = moodVal <= 45;
     tdMood.className = isMoodDanger ? 'ov-val-danger' : (isMoodWarn ? 'ov-val-warn' : '');
     tdMood.textContent = moodVal;
     tr.appendChild(tdMood);
@@ -810,14 +793,13 @@ function renderSameSexOverview(area) {
     });
     html += `</tr></thead><tbody>`;
 
-    const v14MoodRule = typeof isV14Save === 'function' && isV14Save();
     manKeys.forEach(rKey => {
       const man = saveData.men[rKey];
       const moodVal = Number(man.mood ?? 50);
       const pcAff = Number(man.affection?.pc ?? 0);
-      const moodCls = (v14MoodRule ? moodVal < 40 : moodVal <= 30)
+      const moodCls = moodVal < 40
         ? 'ov-val-danger'
-        : ((v14MoodRule ? moodVal <= 45 : moodVal <= 40) ? 'ov-val-warn' : '');
+        : (moodVal <= 45 ? 'ov-val-warn' : '');
       const pcHeat = getManAffHeatClass(pcAff);
 
       html += `<tr><td class="ov-row-head"><span class="char-link" onclick="jumpToCharacter('man:${rKey}')">🧑 ${man.name || rKey}</span></td>`;

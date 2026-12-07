@@ -1,10 +1,9 @@
-// === 第二主分頁（子模組）：📋 職業介紹所待招募候選人設計與組合紀錄 ===
+// === 第三主分頁（子模組）：🏢 職業介紹所待招募候選人設計與組合紀錄（v4.7：純 v0.14+ 結構） ===
 
 let recruitGenMode = 'random_archetype';
 let selectedRosterId = '';
 
 const RECRUIT_ROSTER_STORAGE_KEY = 'sgl_editor_recruit_rosters';
-const RECRUIT_SEEN_NAMES = new WeakMap();
 const RECRUIT_CUSTOMIZED_META = new WeakMap();
 
 function loadRecruitRosters() {
@@ -39,40 +38,23 @@ function getRecruitNameCollisions(cand, idx, recList) {
   return hits;
 }
 
-function pickNextShuffleName(cand, currentRecruits = []) {
-  const poolStr = L('tab2.recruits.name_pool');
-  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
-    ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
-    : [];
-
-  const otherUsed = new Set([
-    saveData?.pc?.name,
-    ...Object.values(saveData?.men || {}).map(m => m?.name),
-    ...currentRecruits.filter(r => r !== cand).map(r => r?.name)
-  ].filter(Boolean));
-
-  let seen = RECRUIT_SEEN_NAMES.get(cand);
-  if (!seen) {
-    seen = new Set();
-    RECRUIT_SEEN_NAMES.set(cand, seen);
+// 載入舊組合紀錄時單向轉譯至純 v0.14+ 結構（濾除 futanari 與 5 項舊素質、補齊 6 軸）
+function sanitizeRecruitCandidateV14(raw) {
+  const clone = JSON.parse(JSON.stringify(raw || {}));
+  const legacyTalents = [];
+  if (typeof LEGACY_REMOVED_MEN_TALENT_IDS !== 'undefined') {
+    LEGACY_REMOVED_MEN_TALENT_IDS.forEach(oldId => {
+      if (clone[oldId]) legacyTalents.push(oldId);
+      delete clone[oldId];
+    });
   }
-  if (cand?.name) seen.add(cand.name);
-
-  let available = pool.filter(n => !otherUsed.has(n) && !seen.has(n));
-
-  // 若洗牌袋已全數看過一輪，清空重洗（僅保留目前名字避免立刻抽回同一個）
-  if (available.length === 0) {
-    seen.clear();
-    if (cand?.name) seen.add(cand.name);
-    available = pool.filter(n => !otherUsed.has(n) && n !== cand?.name);
+  if (clone.pattern === 'futanari') clone.pattern = 'femboy';
+  if (typeof resolveManAxesV14 === 'function') {
+    clone.axes = resolveManAxesV14(clone.axes, null, legacyTalents);
+  } else if (!clone.axes) {
+    clone.axes = { taste_trait: 'quiet', taste_scene: 'lonely', approach: 'court', keep: 'harem', stance: 'normal', roughness: 'normal' };
   }
-
-  if (available.length > 0) {
-    const picked = available[Math.floor(Math.random() * available.length)];
-    seen.add(picked);
-    return picked;
-  }
-  return pickRandomRecruitName(currentRecruits);
+  return clone;
 }
 
 function applyRosterToRecruits(roster, mode, recList) {
@@ -108,15 +90,16 @@ function applyRosterToRecruits(roster, mode, recList) {
   if (mode === 'replace') recList.length = 0;
 
   const collidingSet = new Set(collidingIndices);
+  const availArchSet = new Set((typeof getAvailableRecruitArchetypeKeys === 'function') ? getAvailableRecruitArchetypeKeys() : []);
   roster.members.forEach((rawM, i) => {
-    const clone = JSON.parse(JSON.stringify(rawM));
+    const clone = sanitizeRecruitCandidateV14(rawM);
     const archKey = clone._arch || null;
     delete clone._arch;
 
     if (autoRename && collidingSet.has(i)) {
       clone.name = pickRandomRecruitName(recList);
     }
-    if (archKey && typeof RECRUIT_ARCHETYPE_META !== 'undefined') {
+    if (archKey && (archKey === 'chaos' || availArchSet.has(archKey)) && typeof RECRUIT_ARCHETYPE_META !== 'undefined') {
       RECRUIT_ARCHETYPE_META.set(clone, archKey);
     }
     recList.push(clone);
@@ -131,8 +114,11 @@ function renderRecruitsEditor(area) {
   if (!Array.isArray(saveData.flags.recruits.men)) saveData.flags.recruits.men = [];
   const recList = saveData.flags.recruits.men;
 
-  const v14 = typeof isV14Save === 'function' && isV14Save();
-  if (v14 && recruitGenMode === 'futanari') recruitGenMode = 'random_archetype';
+  const availArchKeys = (typeof getAvailableRecruitArchetypeKeys === 'function')
+    ? getAvailableRecruitArchetypeKeys()
+    : Object.keys(RECRUIT_ARCHETYPES || {});
+  const validModes = new Set(['random_archetype', 'chaos', ...availArchKeys]);
+  if (!validModes.has(recruitGenMode)) recruitGenMode = 'random_archetype';
 
   const topCard = document.createElement('div');
   topCard.className = 'card';
@@ -140,15 +126,14 @@ function renderRecruitsEditor(area) {
   topCard.innerHTML = `<h3>${L('tab2.recruits.title', { n: recList.length })}</h3>
     <div class="hint">${L('tab2.recruits.hint')}</div>`;
 
-  if (v14) {
-    const v14Warn = document.createElement('div');
-    v14Warn.className = 'ver-warn-banner';
-    v14Warn.style.marginBottom = '10px';
-    v14Warn.innerHTML = `<div class="ver-warn-text">${L('tab2.recruits.v14_disabled_banner')}</div>`;
-    topCard.appendChild(v14Warn);
-  }
+  // 體驗版 v0.14 關閉中途招募提示條（保留本分頁銜接正式版）
+  const v14Warn = document.createElement('div');
+  v14Warn.className = 'ver-warn-banner';
+  v14Warn.style.marginBottom = '10px';
+  v14Warn.innerHTML = `<div class="ver-warn-text">${L('tab2.recruits.v14_disabled_banner')}</div>`;
+  topCard.appendChild(v14Warn);
 
-  // 第一排：生成控制列（原型下拉選單 + 新增按鈕）
+  // 第一排：生成控制列（純 v0.14 5 原型下拉選單 + 新增按鈕）
   const ctrlBar = document.createElement('div');
   ctrlBar.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px;';
 
@@ -156,9 +141,6 @@ function renderRecruitsEditor(area) {
   modeSel.style.cssText = 'width:auto; min-width:190px; padding:6px 10px;';
   modeSel.title = L('tab2.recruits.mode_tip');
 
-  const availArchKeys = typeof getAvailableRecruitArchetypeKeys === 'function'
-    ? getAvailableRecruitArchetypeKeys(v14)
-    : Object.keys(RECRUIT_ARCHETYPES);
   const modeOpts = [
     ['random_archetype', L('tab2.recruits.mode_random_arch')],
     ['chaos', L('tab2.recruits.mode_chaos')],
@@ -321,18 +303,14 @@ function renderRecruitsEditor(area) {
   rosterBar.appendChild(impAllBtn);
 
   topCard.appendChild(rosterBar);
-
   area.appendChild(topCard);
 
   const grid = document.createElement('div');
   grid.className = 'grid';
 
   recList.forEach((cand, idx) => {
-    const candV14 = (typeof isManV14 === 'function') ? isManV14(cand) : v14;
     if (!cand.axes) {
-      cand.axes = candV14
-        ? { taste_trait: "quiet", taste_scene: "lonely", approach: "court", keep: "harem", stance: "normal", roughness: "normal" }
-        : { eagerness: "normal", levity: "light", pushiness: "yields", roughness: "gentle" };
+      cand.axes = { taste_trait: "quiet", taste_scene: "lonely", approach: "court", keep: "harem", stance: "normal", roughness: "normal" };
     }
 
     const rerollBtn = document.createElement('button');
@@ -340,9 +318,7 @@ function renderRecruitsEditor(area) {
     rerollBtn.textContent = L('tab2.recruits.btn_reroll');
     rerollBtn.title = L('tab2.recruits.btn_reroll_tip');
     rerollBtn.onclick = () => {
-      const nextCand = generateRecruitProfile(recruitGenMode, {
-        name: cand.name
-      });
+      const nextCand = generateRecruitProfile(recruitGenMode, { name: cand.name });
       const prevSeen = RECRUIT_SEEN_NAMES.get(cand);
       if (prevSeen) RECRUIT_SEEN_NAMES.set(nextCand, prevSeen);
       recList[idx] = nextCand;
@@ -367,9 +343,7 @@ function renderRecruitsEditor(area) {
     });
 
     const baseP = ["flags", "recruits", "men", String(idx)];
-    const activeRecKeys = typeof getActiveRecruitTalentKeys === 'function'
-      ? getActiveRecruitTalentKeys(candV14)
-      : RECRUIT_TALENT_KEYS;
+    const activeRecKeys = (typeof RECRUIT_TALENT_KEYS !== 'undefined') ? RECRUIT_TALENT_KEYS : [];
     const recruitTalentSpecs = VERIFIED_MEN_TALENTS
       .filter(t => activeRecKeys.includes(t.id) || Boolean(cand[t.id]))
       .map(t => ({ prop: t.id, label: t.label, tooltip: `${t.label}：${t.desc}` }));
@@ -405,36 +379,30 @@ function renderRecruitsEditor(area) {
       nameWrap.appendChild(dupBadge);
     }
 
-    const patOptKey = candV14 ? "pattern" : "pattern_v13";
     const mkAxis = (obj, prop, optKey, path) => (typeof createAxisPillGroup === 'function')
       ? createAxisPillGroup(obj, prop, optKey, path)
       : createPillGroup(obj, prop, optKey, null, path);
 
-    const axesRows = candV14 ? [
+    const axesRows = [
       [L('tab2.man.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", [...baseP, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), true, "axes.taste_trait"],
       [L('tab2.man.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", [...baseP, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), true, "axes.taste_scene"],
       [L('tab2.man.approach'), mkAxis(cand.axes, "approach", "m_approach", [...baseP, "axes", "approach"]), L('tab2.man.approach_tip'), true, "axes.approach"],
       [L('tab2.man.keep'), mkAxis(cand.axes, "keep", "m_keep", [...baseP, "axes", "keep"]), L('tab2.man.keep_tip'), true, "axes.keep"],
       [L('tab2.man.stance'), mkAxis(cand.axes, "stance", "m_stance", [...baseP, "axes", "stance"]), L('tab2.man.stance_tip'), true, "axes.stance"],
       [L('tab2.man.roughness'), mkAxis(cand.axes, "roughness", "roughness", [...baseP, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"]
-    ] : [
-      [L('tab2.man.eagerness'), createPillGroup(cand.axes, "eagerness", "eagerness", null, [...baseP, "axes", "eagerness"]), L('tab2.man.eagerness_tip'), true, "axes.eagerness"],
-      [L('tab2.man.pushiness'), createPillGroup(cand.axes, "pushiness", "pushiness", null, [...baseP, "axes", "pushiness"]), L('tab2.man.pushiness_tip'), true, "axes.pushiness"],
-      [L('tab2.man.roughness'), createPillGroup(cand.axes, "roughness", "roughness", null, [...baseP, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"],
-      [L('tab2.man.levity'), createPillGroup(cand.axes, "levity", "levity", null, [...baseP, "axes", "levity"]), L('tab2.man.levity_tip'), true, "axes.levity"]
     ];
 
     const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name }), [
       [L('stat.name'), nameWrap, null, false, "name"],
-      [L('tab2.man.pattern'), mkAxis(cand, "pattern", patOptKey, [...baseP, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
-      [L('tab2.man.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('tab2.man.power_tip_short'), true, "power"],
+      [L('tab2.man.pattern'), mkAxis(cand, "pattern", "pattern", [...baseP, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
+      [L('tab2.man.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('tab2.man.power_tip_v14'), true, "power"],
       [L('tab2.man.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('tab2.man.size_tip'), true, "size"],
       [L('tab2.man.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
       ...axesRows,
       [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP), null, true, "talents"]
     ]);
 
-    // 偵測手動修改任一膠囊（類型、強度、尺寸、射精快慢、四軸、素質）時標記為自訂
+    // 偵測手動修改任一膠囊時標記為自訂
     card.addEventListener('click', (e) => {
       if (e.target.closest('.pill')) {
         RECRUIT_CUSTOMIZED_META.set(cand, true);
@@ -464,7 +432,7 @@ function renderRecruitsEditor(area) {
       card.querySelector('h3').appendChild(badgeWrap);
     }
 
-    // 固定第二排操作列（重骰前後按鈕位置不跳動）
+    // 固定第二排操作列
     const actionBar = document.createElement('div');
     actionBar.className = 'action-bar recruit-action-bar';
     actionBar.appendChild(bpBtn);
@@ -475,28 +443,4 @@ function renderRecruitsEditor(area) {
     grid.appendChild(card);
   });
   area.appendChild(grid);
-}
-
-function pickRandomRecruitName(currentRecruits = []) {
-  const poolStr = L('tab2.recruits.name_pool');
-  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
-    ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
-    : [];
-  const fallbackBase = L('tab2.recruits.default_name');
-
-  const used = new Set([
-    saveData?.pc?.name,
-    ...Object.values(saveData?.men || {}).map(m => m?.name),
-    ...(Array.isArray(currentRecruits) ? currentRecruits : []).map(r => r?.name)
-  ].filter(Boolean));
-
-  const available = pool.filter(n => !used.has(n));
-  if (available.length > 0) {
-    return available[Math.floor(Math.random() * available.length)];
-  }
-
-  const base = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallbackBase;
-  let idx = 2;
-  while (used.has(`${base} ${idx}`)) idx++;
-  return `${base} ${idx}`;
 }

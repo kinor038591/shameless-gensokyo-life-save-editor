@@ -1,59 +1,22 @@
-// === 角色純淨範本管理器（男角／女角 Blueprint ＋ 唯讀示範與存檔 ＋ 整包 JSON 備份） ===
+// === 角色純淨範本管理器（v4.7：純 v0.14+ 結構 ＋ 整合房客依原型重骰預覽 ＋ 保留舊版 JSON 單向匯入轉換） ===
 
 const BP_MAN_STORAGE_KEY = 'sgl_editor_blueprints_man';
 const BP_HERO_STORAGE_KEY = 'sgl_editor_blueprints_hero';
 const BP_ROSTER_STORAGE_KEY = 'sgl_editor_recruit_rosters';
 const LEGACY_STARTER_IDS = new Set(['starter_tech_master', 'starter_stamina_tank', 'starter_stealth_pro']);
+const _bpSessionOrigByObj = new WeakMap(); // 本次新增房客／候選人的初始快照（防無存檔原值導致預覽空白或無法還原）
 
-// 內建 3 組「偏科男角」唯讀示範範本（同時涵蓋 v0.14 六軸與 v0.13 舊軸，動態隨目前語系翻譯）
-function getStarterManBlueprints() {
-  return [
-    {
-      id: 'starter_tech_master',
-      name: L('bp.starter.tech_master'),
-      charName: '',
-      readOnly: true,
-      data: {
-        pattern: 'naive', power: 'mid', size: 'small', cum_speed: 'late', favorite: 'reimu',
-        charm: 45, skill: 95, vitality: 20, stealth: 50, initiative: 40,
-        axes: {
-          taste_trait: 'quiet', taste_scene: 'lonely', approach: 'court', keep: 'devoted', stance: 'normal', roughness: 'gentle',
-          eagerness: 'normal', pushiness: 'yields', levity: 'normal'
-        },
-        talents: ['grow_skill', 'leads', 'wants_led']
-      }
-    },
-    {
-      id: 'starter_stamina_tank',
-      name: L('bp.starter.stamina_tank'),
-      charName: '',
-      readOnly: true,
-      data: {
-        pattern: 'naive', power: 'mid', size: 'huge', cum_speed: 'late', favorite: 'marisa',
-        charm: 5, skill: 40, vitality: 100, stealth: 30, initiative: 30,
-        axes: {
-          taste_trait: 'shy', taste_scene: 'single', approach: 'court', keep: 'devoted', stance: 'normal', roughness: 'normal',
-          eagerness: 'shy', pushiness: 'yields', levity: 'stiff'
-        },
-        talents: ['grow_vitality', 'potent']
-      }
-    },
-    {
-      id: 'starter_stealth_pro',
-      name: L('bp.starter.stealth_pro'),
-      charName: '',
-      readOnly: true,
-      data: {
-        pattern: 'chara', power: 'mid', size: 'large', cum_speed: 'normal', favorite: 'sanae',
-        charm: 35, skill: 60, vitality: 50, stealth: 100, initiative: 60,
-        axes: {
-          taste_trait: 'bold', taste_scene: 'taken', approach: 'body', keep: 'harem', stance: 'normal', roughness: 'normal',
-          eagerness: 'eager', pushiness: 'persists', levity: 'light'
-        },
-        talents: ['grow_stealth', 'night_raid', 'ntr_hobby']
-      }
-    }
-  ];
+function captureSessionManOrigin(obj, isRecruit = false) {
+  if (!obj || typeof obj !== 'object') return null;
+  if (!_bpSessionOrigByObj.has(obj)) {
+    _bpSessionOrigByObj.set(obj, extractManBlueprint(obj, isRecruit));
+  }
+  return _bpSessionOrigByObj.get(obj);
+}
+
+function _bpText(key, fallback, params = null) {
+  const txt = L(key, params || undefined);
+  return (txt && txt !== key) ? txt : fallback;
 }
 
 // 內建 3 組「全女角通用」唯讀示範範本（動態隨目前語系翻譯）
@@ -104,7 +67,7 @@ function getStarterHeroBlueprints() {
   ];
 }
 
-// 遊戲預設 6 女角原始人設（唯讀不可刪除，資料取自測試版 v0.13 初始存檔）
+// 遊戲預設 6 女角原始人設（唯讀不可刪除）
 const DEFAULT_HERO_PRESETS = {
   reimu: {
     fertility: 'normal',
@@ -144,7 +107,6 @@ function loadBlueprints(type) {
     const raw = localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
-    // 自動清理舊版寫入 localStorage 的 3 筆預設男角範本，避免與唯讀示範群組重複
     if (type === 'man') {
       const cleaned = parsed.filter(b => !LEGACY_STARTER_IDS.has(b?.id));
       if (cleaned.length !== parsed.length) {
@@ -165,8 +127,8 @@ function saveBlueprints(type, list) {
   } catch (_) {}
 }
 
-// 取得分群清單（女角：專屬 / 通用 / 示範 / 當前預設與存檔；男角：自訂 / 示範 / 當前存檔）
-function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
+// 取得分群清單（女角：專屬 / 通用 / 示範 / 當前預設與存檔；房客：自訂 / 當前存檔或本次新增初始值）
+function getGroupedBlueprints(type, targetKey = null, isRecruit = false, targetObj = null) {
   const custom = loadBlueprints(type).map(b => ({ ...b, readOnly: false }));
   const origRoot = (typeof initialSaveData !== 'undefined' && initialSaveData) ? initialSaveData : saveData;
 
@@ -208,8 +170,8 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
     };
   }
 
-  // 男角分群：自訂範本（全男角共用）＋ 唯讀示範範本 ＋ 僅當前男角／候選人的存檔原值
-  const starters = getStarterManBlueprints();
+  // 房客分群：自訂範本（全房客共用）＋ 僅當前房客／候選人的存檔原值（已移除示範範本，改由依原型重骰取代）
+  const starters = [];
   const saveOrig = [];
   if (targetKey !== null && targetKey !== undefined) {
     if (isRecruit) {
@@ -221,6 +183,16 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
           readOnly: true,
           ...extractManBlueprint(cand, true)
         });
+      } else if (targetObj) {
+        const snap = captureSessionManOrigin(targetObj, true);
+        if (snap) {
+          saveOrig.push({
+            id: `orig_rec_${targetKey}`,
+            name: `${snap.charName || targetObj.name || ('#' + (targetKey + 1))} (Recruit #${targetKey + 1})`,
+            readOnly: true,
+            ...snap
+          });
+        }
       }
     } else {
       const mObj = origRoot?.men?.[targetKey];
@@ -231,6 +203,16 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
           readOnly: true,
           ...extractManBlueprint(mObj, false)
         });
+      } else if (targetObj) {
+        const snap = captureSessionManOrigin(targetObj, false);
+        if (snap) {
+          saveOrig.push({
+            id: `orig_man_${targetKey}`,
+            name: `${snap.charName || targetObj.name || targetKey} (${targetKey})`,
+            readOnly: true,
+            ...snap
+          });
+        }
       }
     }
   }
@@ -239,54 +221,47 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false) {
 }
 
 // ==========================================
-// 1. 抽取與套用：男角純淨範本（同時相容 v0.14 六軸與 v0.13 舊檔／仲介所候選人）
+// 1. 抽取與套用：房客純淨範本（純 v0.14+，保留舊版 v0.13 Blueprint JSON 單向升級防呆）
 // ==========================================
-function resolveManAxesForTarget(bpAxes, targetAxes, targetIsV14, bpTalents = null) {
+function resolveManAxesV14(bpAxes, targetAxes, bpTalents = null) {
   const src = bpAxes || {};
   const cur = targetAxes || {};
   const tSet = new Set(Array.isArray(bpTalents) ? bpTalents : []);
-  if (targetIsV14) {
-    const inferredScene = tSet.has('backs_off')
-      ? 'single'
-      : (tSet.has('lend_demand') ? 'taken' : (cur.taste_scene || 'lonely'));
-    const inferredApproach = tSet.has('buys_sex')
-      ? 'body'
-      : (src.pushiness === 'forceful' ? 'body' : (cur.approach || 'court'));
-    const inferredKeep = tSet.has('elope')
-      ? 'devoted'
-      : (tSet.has('womanizer') ? 'harem' : (src.levity === 'stiff' ? 'devoted' : (cur.keep || 'harem')));
-    return {
-      taste_trait: src.taste_trait || cur.taste_trait || 'quiet',
-      taste_scene: src.taste_scene || inferredScene,
-      approach: src.approach || inferredApproach,
-      keep: src.keep || inferredKeep,
-      stance: src.stance || cur.stance || 'normal',
-      roughness: src.roughness || cur.roughness || 'normal'
-    };
-  }
+  // 單向升級防呆：若匯入舊版 v0.13 Blueprint JSON，自動由舊軸／舊素質推估 v0.14 六軸
+  const inferredScene = tSet.has('backs_off')
+    ? 'single'
+    : (tSet.has('lend_demand') ? 'taken' : (cur.taste_scene || 'lonely'));
+  const inferredApproach = tSet.has('buys_sex')
+    ? 'body'
+    : (src.pushiness === 'forceful' ? 'body' : (cur.approach || 'court'));
+  const inferredKeep = tSet.has('elope')
+    ? 'devoted'
+    : (tSet.has('womanizer') ? 'harem' : (src.levity === 'stiff' ? 'devoted' : (cur.keep || 'harem')));
+
   return {
-    eagerness: src.eagerness || cur.eagerness || 'normal',
-    pushiness: src.pushiness || (src.approach === 'body' ? 'forceful' : (cur.pushiness || 'yields')),
-    roughness: src.roughness || cur.roughness || 'normal',
-    levity: src.levity || (src.keep === 'devoted' ? 'stiff' : (cur.levity || 'normal'))
+    taste_trait: src.taste_trait || cur.taste_trait || 'quiet',
+    taste_scene: src.taste_scene || inferredScene,
+    approach: src.approach || inferredApproach,
+    keep: src.keep || inferredKeep,
+    stance: src.stance || cur.stance || 'normal',
+    roughness: src.roughness || cur.roughness || 'normal'
   };
 }
 
-function normalizeManBpPattern(pat, targetIsV14) {
+function normalizeManBpPattern(pat) {
   const p = pat || 'naive';
-  return (targetIsV14 && p === 'futanari') ? 'femboy' : p;
+  return p === 'futanari' ? 'femboy' : p;
 }
 
-function filterManBpTalents(rawTalents, targetIsV14) {
+function filterManBpTalents(rawTalents) {
   const list = Array.isArray(rawTalents) ? rawTalents : [];
-  if (targetIsV14 && typeof LEGACY_REMOVED_MEN_TALENT_IDS !== 'undefined') {
+  if (typeof LEGACY_REMOVED_MEN_TALENT_IDS !== 'undefined') {
     return list.filter(id => id && !LEGACY_REMOVED_MEN_TALENT_IDS.has(id));
   }
   return list.filter(Boolean);
 }
 
 function extractManBlueprint(obj, isRecruit = false) {
-  const v14 = !isRecruit && typeof isManV14 === 'function' && isManV14(obj);
   const talentIds = [];
   if (isRecruit) {
     VERIFIED_MEN_TALENTS.forEach(t => { if (obj[t.id]) talentIds.push(t.id); });
@@ -294,24 +269,12 @@ function extractManBlueprint(obj, isRecruit = false) {
     obj.talents.forEach(t => { if (t?.id) talentIds.push(t.id); });
   }
 
-  const baseStat = POWER_STAT_MAP[obj.power] ?? 50;
-  const axes = v14 ? {
-    taste_trait: obj.axes?.taste_trait || 'quiet',
-    taste_scene: obj.axes?.taste_scene || 'lonely',
-    approach: obj.axes?.approach || 'court',
-    keep: obj.axes?.keep || 'harem',
-    stance: obj.axes?.stance || 'normal',
-    roughness: obj.axes?.roughness || 'normal'
-  } : {
-    eagerness: obj.axes?.eagerness || 'normal',
-    pushiness: obj.axes?.pushiness || 'yields',
-    roughness: obj.axes?.roughness || 'normal',
-    levity: obj.axes?.levity || 'normal'
-  };
+  const baseStat = (typeof POWER_STAT_CENTERS !== 'undefined' ? POWER_STAT_CENTERS[obj.power] : POWER_STAT_MAP[obj.power]) ?? 50;
+  const axes = resolveManAxesV14(obj.axes, null, talentIds);
 
   const data = {
-    schema: v14 ? 'v14' : 'v13',
-    pattern: normalizeManBpPattern(obj.pattern, v14),
+    schema: 'v14',
+    pattern: normalizeManBpPattern(obj.pattern),
     power: obj.power || 'mid',
     size: obj.size || 'small',
     cum_speed: obj.cum_speed || 'normal',
@@ -319,49 +282,91 @@ function extractManBlueprint(obj, isRecruit = false) {
     skill: isRecruit ? baseStat : (obj.skill ?? baseStat),
     vitality: isRecruit ? baseStat : (obj.vitality ?? baseStat),
     stealth: isRecruit ? baseStat : (obj.stealth ?? baseStat),
-    initiative: isRecruit ? 50 : (obj.initiative ?? 50),
+    initiative: isRecruit ? 5 : (obj.initiative ?? 5),
     axes,
-    talents: filterManBpTalents(talentIds, v14)
+    talents: filterManBpTalents(talentIds)
   };
-  if (!v14) data.favorite = obj.favorite || 'reimu';
 
   return { charName: (obj.name || '').trim(), data };
 }
 
 function applyManBlueprint(target, bp, options = {}) {
-  const { isRecruit = false, applyName = false } = options;
+  const { isRecruit = false, applyName = false, applyStats = true } = options;
   if (!target || !bp?.data) return;
   const d = bp.data;
-  const targetV14 = !isRecruit && typeof isManV14 === 'function' && isManV14(target);
 
   if (applyName && bp.charName) {
     target.name = bp.charName;
     if (!isRecruit && 'short' in target) target.short = bp.charName;
   }
 
-  target.pattern = normalizeManBpPattern(d.pattern, targetV14);
+  target.pattern = normalizeManBpPattern(d.pattern);
   target.power = d.power || 'mid';
   target.size = d.size || 'small';
   target.cum_speed = d.cum_speed || 'normal';
   if (!target.axes) target.axes = {};
 
-  const resolvedAxes = resolveManAxesForTarget(d.axes, target.axes, targetV14, d.talents);
-  Object.assign(target.axes, resolvedAxes);
+  Object.assign(target.axes, resolveManAxesV14(d.axes, target.axes, d.talents));
 
-  const tSet = new Set(filterManBpTalents(d.talents, targetV14));
+  const tSet = new Set(filterManBpTalents(d.talents));
   if (isRecruit) {
-    VERIFIED_MEN_TALENTS.forEach(t => { target[t.id] = tSet.has(t.id); });
-  } else {
-    if (!targetV14) {
-      target.favorite = d.favorite || target.favorite || 'reimu';
+    const recKeys = (typeof RECRUIT_TALENT_KEYS !== 'undefined') ? RECRUIT_TALENT_KEYS : VERIFIED_MEN_TALENTS.map(t => t.id);
+    recKeys.forEach(id => { target[id] = tSet.has(id); });
+    // 清理可能殘留的舊招募布林鍵
+    if (typeof LEGACY_REMOVED_MEN_TALENT_IDS !== 'undefined') {
+      LEGACY_REMOVED_MEN_TALENT_IDS.forEach(oldId => { if (oldId in target) delete target[oldId]; });
     }
-    if (d.charm !== undefined) target.charm = Number(d.charm);
-    if (d.skill !== undefined) target.skill = Number(d.skill);
-    if (d.vitality !== undefined) target.vitality = Number(d.vitality);
-    if (d.stealth !== undefined) target.stealth = Number(d.stealth);
-    if (d.initiative !== undefined) target.initiative = Number(d.initiative);
+  } else {
+    if (applyStats) {
+      if (d.charm !== undefined) target.charm = Number(d.charm);
+      if (d.skill !== undefined) target.skill = Number(d.skill);
+      if (d.vitality !== undefined) target.vitality = Number(d.vitality);
+      if (d.stealth !== undefined) target.stealth = Number(d.stealth);
+      if (d.initiative !== undefined) target.initiative = Number(d.initiative);
+    }
     target.talents = Array.from(tSet).map(id => ({ arg: '', day: 0, id }));
   }
+}
+
+// 依原型產生一筆「重骰預覽 Blueprint」（不改動原物件，供差異預覽確認後再套用）
+function buildRerollManBlueprint(mode, targetObj, isRecruit = false) {
+  if (typeof generateRecruitProfile !== 'function') return null;
+  const nextName = (typeof pickRandomRecruitName === 'function')
+    ? pickRandomRecruitName([])
+    : (targetObj?.name || '');
+  const rolled = generateRecruitProfile(mode, { name: nextName });
+  const rolledArch = (typeof RECRUIT_ARCHETYPE_META !== 'undefined') ? RECRUIT_ARCHETYPE_META.get(rolled) : mode;
+  const cachedStats = (typeof RECRUIT_ROLLED_STATS_META !== 'undefined') ? RECRUIT_ROLLED_STATS_META.get(rolled) : null;
+  const stats = cachedStats || (typeof rollManFourStats === 'function' ? rollManFourStats(rolled.power, rolledArch) : { charm: 50, skill: 50, vitality: 50, stealth: 50 });
+
+  const tKeys = (typeof RECRUIT_TALENT_KEYS !== 'undefined') ? RECRUIT_TALENT_KEYS : [];
+  const talents = tKeys.filter(k => Boolean(rolled[k]));
+
+  const archLabel = rolledArch === 'chaos'
+    ? L('tab2.recruits.mode_chaos')
+    : L(`tab2.recruits.arch.${rolledArch}`);
+
+  return {
+    id: `reroll_preview_${Date.now()}`,
+    name: `${_bpText('bp.reroll.preview_badge', '🎲 隨機預覽')} (${archLabel})`,
+    charName: nextName,
+    rolledArch,
+    isRerollPreview: true,
+    data: {
+      schema: 'v14',
+      pattern: rolled.pattern,
+      power: rolled.power,
+      size: rolled.size,
+      cum_speed: rolled.cum_speed,
+      charm: stats.charm,
+      skill: stats.skill,
+      vitality: stats.vitality,
+      stealth: stats.stealth,
+      initiative: isRecruit ? 5 : (cachedStats?.openingPenalty?.initiative ?? targetObj?.initiative ?? 5),
+      axes: { ...rolled.axes },
+      talents
+    }
+  };
 }
 
 // ==========================================
@@ -400,7 +405,7 @@ function applyHeroBlueprint(hObj, bp) {
 }
 
 // ==========================================
-// 3. 整包 JSON 備份匯出與匯入（單角範本 ＋ 仲介所組合紀錄）
+// 3. 整包 JSON 備份匯出與匯入（單角範本 ＋ 職業介紹所組合紀錄）
 // ==========================================
 function exportAllBlueprintsJSON() {
   let rosters = [];
@@ -474,13 +479,99 @@ function triggerImportBlueprintsJSON(onImported) {
 }
 
 // ==========================================
-// 4. 共用範本工具列與輕量彈窗（供 Tab 2 設計總表與仲介所使用）
+// 4. 共用範本與依原型重骰彈窗（供 Tab 2 設計總表、單角彈窗與職業介紹所共用）
 // ==========================================
 const _bpSelectedId = {};
+const _bpPendingRerollByKey = {}; // { [selKey]: { bp, saveRef } } 跨彈窗開關記憶重骰結果防誤關遺失
 let _bpApplyName = false;
 let _bpHeroUniversal = false;
+let _bpRerollMode = 'random_archetype';
+let _bpRerollStats = true;
+let _bpRerollName = false;
+
+function getBpSelKey(type, effectiveKey, isRecruit = false) {
+  return (effectiveKey !== null && effectiveKey !== undefined)
+    ? `${type}_${isRecruit ? 'rec_' : ''}${effectiveKey}`
+    : type;
+}
+
+function getStoredPendingReroll(selKey, targetObj = null) {
+  const entry = _bpPendingRerollByKey[selKey];
+  if (!entry) return null;
+  if (entry.saveRef !== saveData || (targetObj && entry.objRef && entry.objRef !== targetObj)) {
+    delete _bpPendingRerollByKey[selKey];
+    return null;
+  }
+  return entry.bp || null;
+}
+
+function setStoredPendingReroll(selKey, bp, targetObj = null) {
+  if (!bp) delete _bpPendingRerollByKey[selKey];
+  else _bpPendingRerollByKey[selKey] = { bp, saveRef: saveData, objRef: targetObj };
+}
+
+// 快速計算房客與指定範本之間的差異數（供判斷開啟彈窗時是否為零差異原值）
+function countManBlueprintDiffs(targetObj, bp, { isRecruit = false, applyName = false, applyStats = true } = {}) {
+  if (!targetObj || !bp?.data) return 0;
+  const d = bp.data;
+  const nextPat = normalizeManBpPattern(d.pattern);
+  const nextAxes = resolveManAxesV14(d.axes, targetObj.axes, d.talents);
+  const bpTalents = new Set(filterManBpTalents(d.talents));
+  let diffs = 0;
+  const cmp = (a, b) => { if (String(a ?? '') !== String(b ?? '')) diffs++; };
+
+  if (applyName && bp.charName) cmp(targetObj.name || '', bp.charName);
+  cmp(targetObj.pattern, nextPat);
+  cmp(targetObj.power, d.power);
+  cmp(targetObj.size, d.size);
+  cmp(targetObj.cum_speed, d.cum_speed);
+  if (!isRecruit && applyStats) {
+    cmp(targetObj.charm ?? 0, d.charm ?? 0);
+    cmp(targetObj.skill ?? 0, d.skill ?? 0);
+    cmp(targetObj.vitality ?? 0, d.vitality ?? 0);
+    cmp(targetObj.stealth ?? 0, d.stealth ?? 0);
+    cmp(targetObj.initiative ?? 0, d.initiative ?? 0);
+  }
+  cmp(targetObj.axes?.taste_trait, nextAxes.taste_trait);
+  cmp(targetObj.axes?.taste_scene, nextAxes.taste_scene);
+  cmp(targetObj.axes?.approach, nextAxes.approach);
+  cmp(targetObj.axes?.keep, nextAxes.keep);
+  cmp(targetObj.axes?.stance, nextAxes.stance);
+  cmp(targetObj.axes?.roughness, nextAxes.roughness);
+
+  const curTalents = new Set();
+  if (isRecruit) {
+    VERIFIED_MEN_TALENTS.forEach(t => { if (targetObj[t.id]) curTalents.add(t.id); });
+  } else if (Array.isArray(targetObj.talents)) {
+    targetObj.talents.forEach(t => { if (t?.id) curTalents.add(t.id); });
+  }
+  bpTalents.forEach(id => { if (!curTalents.has(id)) diffs++; });
+  curTalents.forEach(id => { if (!bpTalents.has(id)) diffs++; });
+  return diffs;
+}
 
 function openBlueprintModal({ type, title, hint, targetObj, heroKey = null, targetKey = null, isRecruit = false }) {
+  const effectiveKey = targetKey ?? heroKey;
+  const selKey = getBpSelKey(type, effectiveKey, isRecruit);
+
+  // 房客彈窗開啟時：
+  // 1. 若先前已骰過尚未套用（防誤點外部關閉），自動還原上次的暫存重骰預覽
+  // 2. 若尚無暫存預覽、且目前預選的範本與角色完全一致（0 差異，例如無自訂範本且數值仍為存檔原值），自動預骰一次隨機原型展示變化呈現方式
+  if (type === 'man' && !getStoredPendingReroll(selKey, targetObj) && typeof generateRecruitProfile === 'function') {
+    const grouped = getGroupedBlueprints('man', effectiveKey, isRecruit, targetObj);
+    const chosenId = (_bpSelectedId[selKey] && grouped.all.some(b => b.id === _bpSelectedId[selKey]))
+      ? _bpSelectedId[selKey]
+      : (grouped.all[0]?.id || '');
+    const selectedBp = grouped.all.find(b => b.id === chosenId) || null;
+    const diffCount = selectedBp
+      ? countManBlueprintDiffs(targetObj, selectedBp, { isRecruit, applyName: _bpApplyName, applyStats: true })
+      : 0;
+    if (!selectedBp || diffCount === 0) {
+      const autoPreview = buildRerollManBlueprint(_bpRerollMode, targetObj, isRecruit);
+      if (autoPreview) setStoredPendingReroll(selKey, autoPreview, targetObj);
+    }
+  }
+
   openModal(title, (body) => {
     const renderBody = () => {
       body.innerHTML = '';
@@ -495,9 +586,15 @@ function openBlueprintModal({ type, title, hint, targetObj, heroKey = null, targ
         type,
         targetObj,
         heroKey,
-        targetKey: targetKey ?? heroKey,
+        targetKey: effectiveKey,
         isRecruit,
+        pendingRerollBp: getStoredPendingReroll(selKey, targetObj),
+        onSetPendingReroll: (nextBp) => {
+          setStoredPendingReroll(selKey, nextBp, targetObj);
+          renderBody();
+        },
         onRefresh: (dataChanged) => {
+          setStoredPendingReroll(selKey, null);
           renderBody();
           if (dataChanged) notifyDataChanged();
         }
@@ -507,7 +604,16 @@ function openBlueprintModal({ type, title, hint, targetObj, heroKey = null, targ
   });
 }
 
-function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = null, isRecruit = false, onRefresh }) {
+function buildBlueprintToolbar({
+  type,
+  targetObj,
+  heroKey = null,
+  targetKey = null,
+  isRecruit = false,
+  pendingRerollBp = null,
+  onSetPendingReroll = null,
+  onRefresh
+}) {
   const wrap = document.createElement('div');
   const previewBox = document.createElement('div');
   previewBox.style.cssText = 'margin-top:10px; padding-top:10px; border-top:1px solid #313244;';
@@ -518,10 +624,8 @@ function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = nu
   row.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:8px;';
 
   const effectiveKey = targetKey ?? heroKey;
-  const selKey = (effectiveKey !== null && effectiveKey !== undefined)
-    ? `${type}_${isRecruit ? 'rec_' : ''}${effectiveKey}`
-    : type;
-  const grouped = getGroupedBlueprints(type, effectiveKey, isRecruit);
+  const selKey = getBpSelKey(type, effectiveKey, isRecruit);
+  const grouped = getGroupedBlueprints(type, effectiveKey, isRecruit, targetObj);
   if (_bpSelectedId[selKey] && !grouped.all.some(b => b.id === _bpSelectedId[selKey])) {
     _bpSelectedId[selKey] = grouped.all[0]?.id || '';
   } else if (!_bpSelectedId[selKey] && grouped.all.length > 0) {
@@ -617,12 +721,11 @@ function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = nu
     sel.value = _bpSelectedId[selKey];
   } else {
     appendOptGroup(L('bp.group_custom'), grouped.custom, b => `📋 ${b.name}`);
-    appendOptGroup(L('bp.group_starters'), grouped.starters, b => b.name);
     appendOptGroup(L('bp.group_save_orig'), grouped.saveOrig, b => L('bp.opt_orig_fmt', { name: b.name }));
     sel.value = _bpSelectedId[selKey];
   }
 
-  const getSelected = () => getGroupedBlueprints(type, effectiveKey, isRecruit).all.find(b => b.id === _bpSelectedId[selKey]);
+  const getSelected = () => getGroupedBlueprints(type, effectiveKey, isRecruit, targetObj).all.find(b => b.id === _bpSelectedId[selKey]);
 
   const applyBtn = document.createElement('button');
   applyBtn.className = 'small-btn';
@@ -632,7 +735,7 @@ function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = nu
     const bp = getSelected();
     if (!bp) return;
     if (type === 'man') {
-      applyManBlueprint(targetObj, bp, { isRecruit, applyName: _bpApplyName });
+      applyManBlueprint(targetObj, bp, { isRecruit, applyName: _bpApplyName, applyStats: true });
     } else {
       applyHeroBlueprint(targetObj, bp);
     }
@@ -654,13 +757,28 @@ function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = nu
   syncDelBtnState();
 
   const updatePreview = () => {
+    const activeBp = pendingRerollBp || getSelected();
+    const isReroll = Boolean(pendingRerollBp);
     renderBlueprintDiffPreview(previewBox, {
-      type, targetObj, bp: getSelected(), isRecruit, applyName: _bpApplyName
+      type,
+      targetObj,
+      bp: activeBp,
+      isRecruit,
+      applyName: isReroll ? _bpRerollName : _bpApplyName,
+      applyStats: isReroll ? _bpRerollStats : true
     });
   };
   updatePreview();
 
-  sel.onchange = (e) => { _bpSelectedId[selKey] = e.target.value; syncDelBtnState(); updatePreview(); };
+  sel.onchange = (e) => {
+    _bpSelectedId[selKey] = e.target.value;
+    syncDelBtnState();
+    if (pendingRerollBp && typeof onSetPendingReroll === 'function') {
+      onSetPendingReroll(null);
+    } else {
+      updatePreview();
+    }
+  };
 
   delBtn.onclick = () => {
     const bp = getSelected();
@@ -668,7 +786,7 @@ function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = nu
     if (!confirm(L('bp.del_confirm', { name: bp.name }))) return;
     const next = loadBlueprints(type).filter(b => b.id !== bp.id);
     saveBlueprints(type, next);
-    _bpSelectedId[selKey] = getGroupedBlueprints(type, effectiveKey, isRecruit).all[0]?.id || '';
+    _bpSelectedId[selKey] = getGroupedBlueprints(type, effectiveKey, isRecruit, targetObj).all[0]?.id || '';
     if (typeof onRefresh === 'function') onRefresh(false);
   };
 
@@ -712,14 +830,107 @@ function buildBlueprintToolbar({ type, targetObj, heroKey = null, targetKey = nu
   row.appendChild(impBtn);
 
   wrap.appendChild(row);
+
+  // 房客專屬：🎲 依原型隨機重骰列（複用下方 2 欄差異預覽，確認無誤再套用）
+  if (type === 'man' && typeof generateRecruitProfile === 'function' && typeof onSetPendingReroll === 'function') {
+    const rerollBar = document.createElement('div');
+    rerollBar.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed #313244;';
+
+    const titleSpan = document.createElement('span');
+    titleSpan.style.cssText = 'font-size:0.84em; font-weight:bold; color:#cba6f7;';
+    titleSpan.textContent = _bpText('bp.reroll.title', '🎲 依原型重骰：');
+    rerollBar.appendChild(titleSpan);
+
+    const archSel = document.createElement('select');
+    archSel.style.cssText = 'width:auto; min-width:170px; padding:5px 8px;';
+    const availArch = (typeof getAvailableRecruitArchetypeKeys === 'function')
+      ? getAvailableRecruitArchetypeKeys()
+      : Object.keys(RECRUIT_ARCHETYPES || {});
+    const validReroll = new Set(['random_archetype', 'chaos', ...availArch]);
+    if (!validReroll.has(_bpRerollMode)) _bpRerollMode = 'random_archetype';
+
+    [
+      ['random_archetype', L('tab2.recruits.mode_random_arch')],
+      ['chaos', L('tab2.recruits.mode_chaos')],
+      ...availArch.map(k => [k, L(`tab2.recruits.arch.${k}`)])
+    ].forEach(([val, lbl]) => {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = lbl;
+      archSel.appendChild(o);
+    });
+    archSel.value = _bpRerollMode;
+    archSel.onchange = (e) => { _bpRerollMode = e.target.value; };
+    rerollBar.appendChild(archSel);
+
+    const rollBtn = document.createElement('button');
+    rollBtn.type = 'button';
+    rollBtn.className = 'small-btn purple-btn';
+    rollBtn.textContent = _bpText('bp.reroll.btn_roll', '🎲 預覽重骰');
+    rollBtn.onclick = () => {
+      const nextPreview = buildRerollManBlueprint(_bpRerollMode, targetObj, isRecruit);
+      if (nextPreview) onSetPendingReroll(nextPreview);
+    };
+    rerollBar.appendChild(rollBtn);
+
+    if (!isRecruit) {
+      const stLbl = document.createElement('label');
+      stLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.82em; color:#cdd6f4; cursor:pointer; user-select:none;';
+      const stChk = document.createElement('input');
+      stChk.type = 'checkbox';
+      stChk.checked = _bpRerollStats;
+      stChk.onchange = (e) => { _bpRerollStats = e.target.checked; updatePreview(); };
+      stLbl.append(stChk, document.createTextNode(_bpText('bp.reroll.chk_stats', '連同四維數值')));
+      rerollBar.appendChild(stLbl);
+    }
+
+    const nmLbl = document.createElement('label');
+    nmLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.82em; color:#cdd6f4; cursor:pointer; user-select:none;';
+    const nmChk = document.createElement('input');
+    nmChk.type = 'checkbox';
+    nmChk.checked = _bpRerollName;
+    nmChk.onchange = (e) => { _bpRerollName = e.target.checked; updatePreview(); };
+    nmLbl.append(nmChk, document.createTextNode(L('bp.apply_name')));
+    rerollBar.appendChild(nmLbl);
+
+    if (pendingRerollBp) {
+      const applyRollBtn = document.createElement('button');
+      applyRollBtn.type = 'button';
+      applyRollBtn.className = 'small-btn green-btn';
+      applyRollBtn.textContent = _bpText('bp.reroll.btn_apply', '✓ 套用重骰結果');
+      applyRollBtn.onclick = () => {
+        applyManBlueprint(targetObj, pendingRerollBp, {
+          isRecruit,
+          applyName: _bpRerollName,
+          applyStats: _bpRerollStats
+        });
+        if (isRecruit && typeof RECRUIT_ARCHETYPE_META !== 'undefined' && pendingRerollBp.rolledArch) {
+          RECRUIT_ARCHETYPE_META.set(targetObj, pendingRerollBp.rolledArch);
+        }
+        if (typeof renderSubNav === 'function' && _bpRerollName) renderSubNav();
+        if (typeof onRefresh === 'function') onRefresh(true);
+      };
+
+      const cancelRollBtn = document.createElement('button');
+      cancelRollBtn.type = 'button';
+      cancelRollBtn.className = 'small-btn secondary';
+      cancelRollBtn.textContent = _bpText('bp.reroll.btn_cancel', '↺ 切回範本預覽');
+      cancelRollBtn.onclick = () => onSetPendingReroll(null);
+
+      rerollBar.append(applyRollBtn, cancelRollBtn);
+    }
+
+    wrap.appendChild(rerollBar);
+  }
+
   wrap.appendChild(previewBox);
   return wrap;
 }
 
 // ==========================================
-// 5. 範本內容預覽與「當前 vs. 範本」差異比較元件
+// 5. 範本／重骰內容預覽與「當前 vs. 目標」差異比較元件
 // ==========================================
-function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit = false, applyName = false }) {
+function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit = false, applyName = false, applyStats = true }) {
   container.innerHTML = '';
   if (!bp || !bp.data || !targetObj) {
     container.innerHTML = `<div style="font-size:0.84em; color:#6c7086; padding:6px 0;">${L('bp.preview.empty')}</div>`;
@@ -748,10 +959,9 @@ function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit 
   let talentPrefix = '';
 
   if (type === 'man') {
-    const targetV14 = !isRecruit && typeof isManV14 === 'function' && isManV14(targetObj);
-    const nextPat = normalizeManBpPattern(d.pattern, targetV14);
-    const nextAxes = resolveManAxesForTarget(d.axes, targetObj.axes, targetV14, d.talents);
-    bpTalents = new Set(filterManBpTalents(d.talents, targetV14));
+    const nextPat = normalizeManBpPattern(d.pattern);
+    const nextAxes = resolveManAxesV14(d.axes, targetObj.axes, d.talents);
+    bpTalents = new Set(filterManBpTalents(d.talents));
 
     talentPrefix = 'const.talent.men.';
     if (applyName && bp.charName) {
@@ -761,29 +971,19 @@ function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit 
     pushRow(L('tab2.man.power'), targetObj.power, d.power, v => pillLbl('power', v));
     pushRow(L('tab2.man.size'), targetObj.size, d.size, v => pillLbl('size', v));
     pushRow(L('tab2.man.cum_speed'), targetObj.cum_speed, d.cum_speed, v => pillLbl('cum_speed', v));
-    if (!isRecruit) {
-      if (!targetV14) {
-        pushRow(L('tab2.man.favorite'), targetObj.favorite, d.favorite, v => pillLbl('favorite', v));
-      }
+    if (!isRecruit && applyStats) {
       pushRow(L('stat.charm'), targetObj.charm ?? 0, d.charm ?? 0);
       pushRow(L('stat.skill'), targetObj.skill ?? 0, d.skill ?? 0);
       pushRow(L('stat.vitality'), targetObj.vitality ?? 0, d.vitality ?? 0);
       pushRow(L('stat.stealth'), targetObj.stealth ?? 0, d.stealth ?? 0);
       pushRow(L('tab2.man.initiative'), targetObj.initiative ?? 0, d.initiative ?? 0);
     }
-    if (targetV14) {
-      pushRow(L('tab2.man.taste_trait'), targetObj.axes?.taste_trait, nextAxes.taste_trait, v => pillLbl('m_taste_trait', v));
-      pushRow(L('tab2.man.taste_scene'), targetObj.axes?.taste_scene, nextAxes.taste_scene, v => pillLbl('m_taste_scene', v));
-      pushRow(L('tab2.man.approach'), targetObj.axes?.approach, nextAxes.approach, v => pillLbl('m_approach', v));
-      pushRow(L('tab2.man.keep'), targetObj.axes?.keep, nextAxes.keep, v => pillLbl('m_keep', v));
-      pushRow(L('tab2.man.stance'), targetObj.axes?.stance, nextAxes.stance, v => pillLbl('m_stance', v));
-      pushRow(L('tab2.man.roughness'), targetObj.axes?.roughness, nextAxes.roughness, v => pillLbl('roughness', v));
-    } else {
-      pushRow(L('tab2.man.eagerness'), targetObj.axes?.eagerness, nextAxes.eagerness, v => pillLbl('eagerness', v));
-      pushRow(L('tab2.man.pushiness'), targetObj.axes?.pushiness, nextAxes.pushiness, v => pillLbl('pushiness', v));
-      pushRow(L('tab2.man.roughness'), targetObj.axes?.roughness, nextAxes.roughness, v => pillLbl('roughness', v));
-      pushRow(L('tab2.man.levity'), targetObj.axes?.levity, nextAxes.levity, v => pillLbl('levity', v));
-    }
+    pushRow(L('tab2.man.taste_trait'), targetObj.axes?.taste_trait, nextAxes.taste_trait, v => pillLbl('m_taste_trait', v));
+    pushRow(L('tab2.man.taste_scene'), targetObj.axes?.taste_scene, nextAxes.taste_scene, v => pillLbl('m_taste_scene', v));
+    pushRow(L('tab2.man.approach'), targetObj.axes?.approach, nextAxes.approach, v => pillLbl('m_approach', v));
+    pushRow(L('tab2.man.keep'), targetObj.axes?.keep, nextAxes.keep, v => pillLbl('m_keep', v));
+    pushRow(L('tab2.man.stance'), targetObj.axes?.stance, nextAxes.stance, v => pillLbl('m_stance', v));
+    pushRow(L('tab2.man.roughness'), targetObj.axes?.roughness, nextAxes.roughness, v => pillLbl('roughness', v));
 
     if (isRecruit) {
       VERIFIED_MEN_TALENTS.forEach(t => { if (targetObj[t.id]) curTalents.add(t.id); });
@@ -817,10 +1017,12 @@ function renderBlueprintDiffPreview(container, { type, targetObj, bp, isRecruit 
   // 標題列與差異統計
   const header = document.createElement('div');
   header.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;';
+  const titleColor = bp.isRerollPreview ? '#cba6f7' : '#89b4fa';
+  const titleText = bp.isRerollPreview ? bp.name : L('bp.preview.title');
   const badgeHtml = diffCount === 0
     ? `<span style="font-size:0.8em; padding:2px 8px; border-radius:999px; background:rgba(166,227,161,0.15); color:#a6e3a1; border:1px solid #a6e3a1;">${L('bp.preview.same')}</span>`
     : `<span style="font-size:0.8em; padding:2px 8px; border-radius:999px; background:rgba(249,226,175,0.15); color:#f9e2af; border:1px solid #f9e2af;">${L('bp.preview.diff_count', { n: diffCount })}</span>`;
-  header.innerHTML = `<strong style="font-size:0.88em; color:#89b4fa;">${L('bp.preview.title')}</strong>${badgeHtml}`;
+  header.innerHTML = `<strong style="font-size:0.88em; color:${titleColor};">${titleText}</strong>${badgeHtml}`;
   container.appendChild(header);
 
   // 固定 2 欄緊湊差異網格（項目名靠左，當前 ➔ 範本靠右緊鄰）

@@ -1,4 +1,4 @@
-// === 第一主分頁（子分頁 4）：🕸️ 視覺化關係網（純 SVG 動態幾何排版） ===
+// === 第一主分頁（子分頁 4）：🕸️ 視覺化關係網（v4.7：純 v0.14+ 結構，純 SVG 動態幾何排版） ===
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -11,8 +11,7 @@ const graphLayers = {
   past: false,
   hostility: false,
   body_lean: false,
-  target: false,
-  favorite: false
+  target: false
 };
 
 const GRAPH_HERO_COLORS = {
@@ -41,11 +40,6 @@ function svgEl(tag, attrs = {}) {
     if (v !== null && v !== undefined) el.setAttribute(k, String(v));
   });
   return el;
-}
-
-function hasAnyLegacyManFavorite() {
-  if (typeof isV14Save === 'function' && !isV14Save()) return true;
-  return Object.values(saveData?.men || {}).some(m => m && !m.gone && Boolean(m.favorite));
 }
 
 function getGraphHeroColor(hKey, idx = 0) {
@@ -218,9 +212,9 @@ function buildGraphEdges(nodeMap) {
   const isHeroPoly = graphLayoutMode === 'hero_poly';
   const isManPoly = graphLayoutMode === 'man_poly';
   const effLayers = isHeroPoly
-    ? { romance: false, social: true, past: false, hostility: false, body_lean: false, target: false, favorite: false }
+    ? { romance: false, social: true, past: false, hostility: false, body_lean: false, target: false }
     : isManPoly
-      ? { romance: false, social: false, past: false, hostility: true, body_lean: false, target: false, favorite: false }
+      ? { romance: false, social: false, past: false, hostility: true, body_lean: false, target: false }
       : graphLayers;
 
   // --- A. 女角 × 男方（主角／男角）連線 ---
@@ -360,16 +354,6 @@ function buildGraphEdges(nodeMap) {
           });
         }
 
-        // 獨立圖層 7：男角最愛（僅 v0.13 舊檔或殘留 favorite 時顯示）
-        if (effLayers.favorite && hasAnyLegacyManFavorite() && aKey !== 'pc' && saveData.men?.[aKey]?.favorite === hKey) {
-          edges.push({
-            from: aKey, to: hKey, layer: 'favorite', kind: 'favorite',
-            shape: 'line', dash: '2 4', color: '#f9e2af', width: 1.3, opacity: 0.5,
-            arrowEnd: 'gold', zOrder: 1,
-            title: `${aName} ➔ ${hName}`, badgeText: L('ov.graph.leg_fav'),
-            detail: `${L('tab1.man.lbl_fav')}｜${affStr}`
-          });
-        }
       });
     });
   }
@@ -659,9 +643,6 @@ function buildDynamicGraphLegend() {
     if (graphLayers.target) {
       items.push({ color: '#89dceb', w: 1.6, dash: '4 3', arrow: true, label: L('ov.graph.leg_target') });
     }
-    if (graphLayers.favorite && hasAnyLegacyManFavorite()) {
-      items.push({ color: '#f9e2af', w: 1.4, dash: '2 3', arrow: true, label: L('ov.graph.leg_fav') });
-    }
   }
 
   const legend = document.createElement('div');
@@ -748,7 +729,7 @@ function renderRelGraphOverview(area) {
     h3.appendChild(layoutSeg);
     card.appendChild(h3);
 
-    // 第二排：7 顆複選圖層開關 ＋ 輔助選項
+    // 第二排：6 顆複選圖層開關 ＋ 輔助選項
     const filterBar = document.createElement('div');
     filterBar.className = 'graph-filter-bar';
 
@@ -771,9 +752,6 @@ function renderRelGraphOverview(area) {
         { id: 'body_lean', label: L('ov.graph.layer_lean') },
         { id: 'target',    label: L('ov.graph.layer_target') }
       ];
-      if (hasAnyLegacyManFavorite()) {
-        layerSpecs.push({ id: 'favorite', label: L('ov.graph.layer_fav') });
-      }
       layerSpecs.forEach(ly => {
         const p = document.createElement('span');
         p.className = `pill ${graphLayers[ly.id] ? 'selected' : ''}`;
@@ -843,7 +821,6 @@ function renderRelGraphOverview(area) {
       { id: 'green-soft',   color: '#a6e3a1' },
       { id: 'green-bright', color: '#50fa7b' },
       { id: 'cyan',         color: '#89dceb' },
-      { id: 'gold',         color: '#f9e2af' },
       { id: 'orange',       color: '#fab387' },
       { id: 'red',          color: '#ff5c77' }
     ];

@@ -21,7 +21,8 @@
 
 ### ⚠️ 使用前須知與權利聲明
 
-- **對應版本**：目前為測試體驗版 **v0.14**（存檔版本 `49`，向下相容 **v0.13 / Save `45`**）之**快速對應版本**，針對主要結構異動優先適配，詳細變更與細部機制仍待日後持續確認（讀入更高版本時自動顯示相容提醒）。
+- **對應版本**：現行版本（**v4.7**）專注支援測試體驗版 **v0.14+**（存檔版本 `Save v49+`），並於讀入低於 `v49` 或高於已驗證上限之存檔時自動顯示相容提醒。
+  - 若需編輯舊版 **v0.13（Save `v45`）** 存檔，請至 GitHub **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)** 下載離線封存版使用。
 - **非反編譯與權利尊重**：本工具為第三方非官方作品，僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材**；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
 - **隱私與安全**：本工具 100% 於瀏覽器本機端運行，不會上傳任何存檔檔案。修改前請務必備份原始存檔。
 - **開發與更新狀態**：因遊戲仍在開發中且部分底層機制尚待釐清，部分功能可能尚不完整，譯名亦可能與實機略有差異（滑鼠懸停欄位可檢視英文參數）。本專案為個人興趣維護，**將視情況不定期更新**。
@@ -30,18 +31,19 @@
 
 - **🌐 五語系、顯示設定與快捷鍵**：支援繁體中文、简体中文、日本語、English、한국어（首次開啟自動偵測瀏覽器語系）；工具列提供 **`Aa` 顯示設定**（小／中／大／特大字級、三段介面密度與次要文字提亮）；支援 `1`～`6` 主分頁切換、`Q`/`E` 子分頁循環與 `Esc` 關閉彈窗。
 - **📊 狀態與關係總覽（純唯讀門面）**：
-  - **角色動態狀態總覽**：集中檢視全體女角與現存男角的即時狀態、財務欠款與異常事件提醒（點擊房間直開地圖）。
-  - **SVG 視覺化關係網**：動態幾何排版（上下雙排／環形／女角與男角專屬多邊形）、獨立複選圖層（含身體淪陷／男角目標，舊版存檔自動相容柔金最愛線）、點擊聚焦高亮。
+  - **角色動態狀態總覽**：集中檢視全體女角與現存房客的即時狀態、偏好／目標、財務欠款與異常事件提醒（含 `leaving` / `won` / `tossed` 與低心情 `< 40` 警示；點擊房間直開地圖）。
+  - **SVG 視覺化關係網**：動態幾何排版（上下雙排／環形／女角與男角專屬多邊形）、獨立複選圖層（含身體淪陷與房客目標）、點擊聚焦高亮。
   - **男女關係熱力矩陣 & 同性／敵對總覽**：支援 2 選 1 底色基準 ＋ 4 疊加資訊膠囊（雙向數值、目標、開發度、完整標記），內建同性親密度 5 階稱號與批次編輯彈窗。
   - **戰況排行與趨勢**：懷孕血統看板、女角爭奪擂台（附各女角最高滿足紀錄）、男方競技場、全生涯 3 視角親密深度分析、單檔逐日里程碑泳道圖（同日合併＋優先序收合），以及支援拖曳多份存檔比對的跨日演變折線圖。
 - **👤 角色動態編輯 & 情境劇本**：
-  - 主角、女角與現存男角個體精修（已離開男角收斂至獨立彈窗）、隨身道具與屋敷裝修、**🏅 稱號與心得（技能樹）編輯器**（對應 v0.14 稱號與心得脫鉤架構，支援 14 項稱號與已確認之 13 條心得自由配點，含約會提示 `date_hint` 與催眠 `hypno_odd`，並自動向下相容 v0.13 舊檔）、約會排程、掌握情報與進階參數。
-  - **🧪 情境劇本 [實驗]**：9 組一鍵劇本（確立戀人、懷孕、NTR 淪陷、後宮默許、開局強化、全員入住、修羅場抓姦、純潔還原、和平重置），提供偏好記憶、套用前差異預覽與單步復原。
+  - 主角、女角與現存房客個體精修（已離開男角收斂至獨立彈窗）、隨身道具與屋敷裝修、**🏅 稱號與心得（技能樹）編輯器**（對應 `v0.14+` 脫鉤架構，支援 14 項稱號與已確認之 13 條 `kokoroe_levels` 心得自由配點，含約會提示 `date_hint` 與催眠 `hypno_odd`）、約會排程、掌握情報與進階參數。
+  - **🧪 情境劇本 [實驗]**：8 組一鍵劇本（確立戀人、懷孕、NTR 淪陷、後宮默許、開局強化、修羅場抓姦、純潔還原、和平重置），提供偏好記憶、套用前差異預覽與單步復原。
 - **🎛️ 角色人設與招募設計**：
-  - 全女角九大個性與全男角 **v0.14 偏好與行為六軸／11 項素質** 對比表（向下相容 v0.13 四軸）、**角色純淨範本系統 (Blueprint)**（支援跨版本轉換、差異預覽與整包 JSON 備份匯出／匯入）。
-  - 仲介所待招募候選人：內建權重原型與混沌隨機生成、多語名稱池、撞名檢查與組合紀錄（註：體驗版 v0.14 已關閉遊戲內中途招募，本分頁保留供檢視舊檔與日後正式版使用）。
+  - **角色設計總表**：全女角九大個性與先天素質（對齊實機排序）以及全房客 **v0.14+ 偏好與行為六軸／11 項素質** 橫向對比表；右側提供 **`+` 新增房客 [實驗]** 與本次新增名單安全刪除管理彈窗。
+  - **角色純淨範本 (Blueprint) 與房客重骰**：支援 2 欄差異預覽與整包 JSON 備份匯出／匯入（保留舊版 v0.13 Blueprint JSON 單向匯入轉譯）；房客彈窗整合 **🎲 依原型重骰**（5 組平衡原型、分層獨立素質抽樣、原型偏移四維浮動、零差異自動預骰與防誤關預覽暫存）。
+  - **🏢 職業介紹所**：共用 5 組原型權重與混沌隨機生成、五語名稱池、撞名檢查與組合紀錄（註：體驗版 v0.14 暫時關閉中途招募，本分頁保留供維護組合紀錄與日後正式版銜接使用）。
 - **📜 經歷稽核、把柄與紀錄**：
-  - 親密經歷總帳與單場快照、輕量危險期紀錄 (`danger_log`)、把柄與流言庫、用藥歷史、關係年表、台詞圖鑑。
+  - 親密經歷總帳（含無意識次數與初吻／初體驗地點摘要）與單場快照、輕量危險期紀錄 (`danger_log`)、把柄與流言庫、用藥歷史、關係年表、台詞圖鑑。
   - **🔍 雙存檔差異比對器 (Save Diff)**：自動帶入主檔至槽位 B，支援拖曳舊檔比對（分類／角色／降噪篩選、一鍵複製摘要與安全解鎖局部回寫）。
 - **🗺️ 地圖調度與系統規則**：幻想鄉 7 區視覺化移動與住房調度（支援 `own_rooms` 與同居 `lodge_with`）、防 SL 回溯危險日基準定位、債務與現場殘留清理。
 - **🔮 記憶寶珠與照片庫**：三層記憶寶珠編輯（`save_*.json` / `progress.json` / `orbs/*.json`，含對話名批量替換）、偷拍相機架設管理與照片相簿。
@@ -73,7 +75,8 @@
 
 ### ⚠️ 使用前须知与权利声明
 
-- **对应版本**：目前为测试体验版 **v0.14**（存档版本 `49`，向下兼容 **v0.13 / Save `45`**）的**快速对应版本**，优先适配主要结构异动，详细变更与细部机制仍需日后持续确认（读入更高版本时自动显示兼容提醒）。
+- **对应版本**：现行版本（**v4.7**）专注支持测试体验版 **v0.14+**（存档版本 `Save v49+`），并在读入低于 `v49` 或高于已验证上限的存档时自动显示兼容提醒。
+  - 若需编辑旧版 **v0.13（Save `v45`）** 存档，请前往 GitHub **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)** 下载离线封存版使用。
 - **非反编译与权利尊重**：本工具为第三方非官方作品，仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材**；若游戏原作者提出停止公开或删除要求，将立即配合处理。
 - **隐私与安全**：本工具 100% 在浏览器本地运行，不会上传任何存档文件。修改前请务必备份原始存档。
 - **开发与更新状态**：因游戏仍在开发中且部分底层机制尚待厘清，部分功能可能尚不完整，译名亦可能与实机略有差异（鼠标悬停字段可查看英文参数）。本项目为个人兴趣维护，**将视情况不定期更新**。
@@ -82,18 +85,19 @@
 
 - **🌐 五语言、显示设置与快捷键**：支持繁體中文、简体中文、日本語、English、한국어（首次打开自动检测浏览器语言）；工具栏提供 **`Aa` 显示设置**（小／中／大／特大字号、三档界面密度与次要文字提亮）；支持 `1`～`6` 主标签页切换、`Q`/`E` 子标签页循环与 `Esc` 关闭弹窗。
 - **📊 状态与关系总览（纯只读面板）**：
-  - **角色动态状态总览**：集中查看全体女角与现存男角的实时状态、财务欠款与异常事件提醒（点击房间直达地图）。
-  - **SVG 可视化关系网**：动态几何排版（上下双排／环形／女角与男角专属多边形）、独立复选图层（含身体沦陷／房客目标，旧版存档自动兼容柔金最爱线）、点击聚焦高亮。
+  - **角色动态状态总览**：集中查看全体女角与现存房客的实时状态、喜好／目标、财务欠款与异常事件提醒（含 `leaving` / `won` / `tossed` 与低心情 `< 40` 警示；点击房间直达地图）。
+  - **SVG 可视化关系网**：动态几何排版（上下双排／环形／女角与男角专属多边形）、独立复选图层（含身体沦陷与房客目标）、点击聚焦高亮。
   - **男女关系热力矩阵 & 同性／敌对总览**：支持 2 选 1 底色基准 ＋ 4 种叠加信息胶囊（双向数值、目标、开发度、完整标记），内置同性亲密度 5 阶称号与批量编辑弹窗。
   - **战况排行与趋势**：怀孕血统看板、女角争夺擂台（附各女角最高满足记录）、男方竞技场、全生涯 3 视角亲密深度分析、单档逐日里程碑泳道图（同日合并＋优先级收起），以及支持拖拽多份存档对比的跨日演变折线图。
 - **👤 角色动态编辑 & 情境剧本**：
-  - 主角、女角与现存房客个体精修（已离开房客收敛至独立弹窗）、随身道具与宅邸装修、**🏅 称号与心得（技能树）编辑器**（对应 v0.14 称号与心得脱钩架构，支持 14 项称号与已确认的 13 条心得自由加点，含约会提示 `date_hint` 与催眠 `hypno_odd`，并自动向下兼容 v0.13 旧档）、约会排程、掌握情报与进阶参数。
-  - **🧪 情境剧本 [实验]**：9 组一键剧本（确立恋人、怀孕、NTR 沦陷、后宫默许、开局强化、全员入住、修罗场抓奸、纯洁还原、和平重置），提供偏好记忆、应用前差异预览与单步撤销。
+  - 主角、女角与现存房客个体精修（已离开男角收敛至独立弹窗）、随身道具与宅邸装修、**🏅 称号与心得（技能树）编辑器**（对应 `v0.14+` 脱钩架构，支持 14 项称号与已确认的 13 条 `kokoroe_levels` 心得自由加点，含约会提示 `date_hint` 与催眠 `hypno_odd`）、约会排程、掌握情报与进阶参数。
+  - **🧪 情境剧本 [实验]**：8 组一键剧本（确立恋人、怀孕、NTR 沦陷、后宫默许、开局强化、修罗场抓奸、纯洁还原、和平重置），提供偏好记忆、应用前差异预览与单步撤销。
 - **🎛️ 角色人设与招募设计**：
-  - 全女角九大个性与全房客 **v0.14 喜好与行为六轴／11 项素质** 对比表（向下兼容 v0.13 四轴）、**角色纯净模板系统 (Blueprint)**（支持跨版本转换、差异预览与整包 JSON 备份导出／导入）。
-  - 职业介绍所待招募候选人：内置权重原型与混沌随机生成、多语言名称池、重名检查与组合记录（注：体验版 v0.14 已关闭游戏内中途招募，本页保留供查看旧档与日后正式版使用）。
+  - **角色设计总表**：全女角九大个性与先天素质（对齐实机排序）以及全房客 **v0.14+ 喜好与行为六轴／11 项素质** 横向对比表；右侧提供 **`+` 新增房客 [实验]** 与本次新增名单安全删除管理弹窗。
+  - **角色纯净模板 (Blueprint) 与房客重骰**：支持 2 栏差异预览与整包 JSON 备份导出／导入（保留旧版 v0.13 Blueprint JSON 单向导入转译）；房客弹窗整合 **🎲 依原型重骰**（5 组平衡原型、分层独立素质抽样、原型偏移四维浮动、零差异自动预骰与防误关预览暂存）。
+  - **🏢 职业介绍所**：共用 5 组原型权重与混沌随机生成、五语名称池、重名检查与组合记录（注：体验版 v0.14 暂时关闭中途招募，本页保留供维护组合记录与日后正式版衔接使用）。
 - **📜 经历稽核、把柄与记录**：
-  - 亲密经历总账与单场快照、轻量危险期记录 (`danger_log`)、把柄与流言库、用药历史、关系年表、台词图鉴。
+  - 亲密经历总账（含无意识次数与初吻／初体验地点摘要）与单场快照、轻量危险期记录 (`danger_log`)、把柄与流言库、用药历史、关系年表、台词图鉴。
   - **🔍 双存档差异对比器 (Save Diff)**：自动带入主档至槽位 B，支持拖拽旧档对比（分类／角色／降噪筛选、一键复制摘要与安全解锁局部回写）。
 - **🗺️ 地图调度与系统规则**：幻想乡 7 区可视化移动与住房调度（支持 `own_rooms` 与同居 `lodge_with`）、防 SL 回溯危险日基准定位、债务与现场残留清理。
 - **🔮 记忆宝珠与照片库**：三层记忆宝珠编辑（`save_*.json` / `progress.json` / `orbs/*.json`，含对话名批量替换）、偷拍相机架设管理与照片相册。
@@ -125,8 +129,9 @@
 
 ### ⚠️ ご利用にあたって・権利表記
 
-- **対応バージョン**：テスト体験版 **v0.14**（セーブ版 `49`・旧版 **v0.13 / Save `45`** 後方互換）向けの**クイック対応版**です。主な構造変更へ優先対応しており、細かな仕様変更は今後も継続確認予定です（高バージョン読込時は互換通知を表示）。
-- **非公式・非逆コンパイルについて**：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が個人で制作したものであり、通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。** ゲーム原作者様より公開停止や削除のご要請があった場合は、速やかに対応いたします。
+- **対応バージョン**：現行版（**v4.7**）はテスト体験版 **v0.14+**（セーブ版 `Save v49+`）専用です。`v49` 未満または検証上限を超えるセーブを読み込むと自動で通知バナーを表示します。
+  - 旧版 **v0.13（Save `v45`）** セーブの編集には GitHub **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**（オフライン専用版）をご利用ください。
+- **非公式・非逆コンパイルについて**：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が個人で制作したものであり、通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。** ゲーム原作者様より公開停止や削除のご要請があった場合は速やかに対応いたします。
 - **プライバシーと安全**：本ツールはブラウザ上のローカル環境のみで動作し、セーブデータを外部へ送信することはありません。編集前に必ず元データのバックアップをお取りください。
 - **開発・更新について**：ゲーム仕様の検証途中およびエディタ開発中のため、一部機能が不完全であったり、表記が実機と異なる場合があります（項目ホバーで内部パラメータを確認可能）。個人制作のため、**更新は不定期**となります。
 
@@ -134,18 +139,19 @@
 
 - **🌐 5 言語対応・表示設定・ショートカット**：繁體中文・简体中文・日本語・English・한국어 に対応（初回起動時はブラウザ言語を自動判定）。ツールバーに **`Aa` 表示設定**（文字サイズ 4 段階・レイアウト密度 3 段階・薄い文字の明度補正）を搭載。数字キー `1`～`6`、`Q`/`E` サブタブ循環、`Esc` に対応。
 - **📊 状態・関係一覧（読み取り専用ダッシュボード）**：
-  - **キャラ動的状態一覧**：全ヒロイン・現下宿人のステータス、好み／狙い、借金、退去予定や各種通知を一括確認（現在地クリックでマップ起動）。
-  - **SVG 関係図**：動的レイアウト（上下2列／円形／多角形）、独立レイヤー切替（体傾倒・狙いを含み、旧セーブの本命線にも自動対応）、クリック注目モード。
+  - **キャラ動的状態一覧**：全ヒロイン・現下宿人のステータス、好み／狙い、借金、`leaving` / `won` / `tossed` 通知、機嫌 `< 40` 低下警告を一括確認（現在地クリックでマップ起動）。
+  - **SVG 関係図**：動的レイアウト（上下2列／円形／多角形）、独立レイヤー切替（体傾倒・下宿人目標を含む）、クリック注目モード。
   - **男女関係ヒートマップ & 同性・敵対一覧**：基準色切替＋4 種の重ね表示（双方向数値・狙い・開発度・詳細タグ）、同性親密度5段階と一括編集モーダルを搭載。
   - **戦況ランク・推移**：妊娠・血統リスク一覧、ヒロイン争奪戦（最高満足記録付き）、男性陣アリーナ、通算 3 視点の性交詳細分析、単体セーブ日別マイルストーン年表、複数セーブのドラッグ＆ドロップ対応日別推移折れ線グラフ。
 - **👤 キャラ個別編集 & シナリオマクロ**：
-  - 主人公・ヒロイン・下宿人の個別編集（退去済み下宿人は専用ウィンドウへ分離）、所持品・屋敷改装、**🏅 称号・心得（スキルツリー）エディタ**（ver 0.14 の称号・心得切り離しに対応、14 称号・確認済み 13 心得ライン自由取得、旧版 v0.13 互換）、デート予定、把握情報、詳細パラメータ。
-  - **🧪 シナリオ [実験]**：全 9 種の一括シナリオ（恋人確立・妊娠・NTR陥落・ハーレム黙認・序盤ブースト・全員入居・修羅場・純潔リセット・平和リセット）を設定記憶・差分プレビュー・1 ステップ復元付きで適用可能。
+  - 主人公・ヒロイン・下宿人の個別編集（退去済み男キャラは専用ウィンドウへ分離）、所持品・屋敷改装、**🏅 称号・心得（スキルツリー）エディタ**（`v0.14+` の称号・心得切り離し対応、14 称号＆13 心得 `kokoroe_levels` 自由取得）、デート予定、把握情報、詳細パラメータ。
+  - **🧪 シナリオ [実験]**：全 8 種の一括シナリオ（恋人確立・妊娠・NTR陥落・ハーレム黙認・序盤ブースト・修羅場・純潔リセット・平和リセット）を設定記憶・差分プレビュー・1 ステップ復元付きで適用可能。
 - **🎛️ キャラ設定・募集管理**：
-  - 全ヒロイン性格・下宿人 **ver 0.14 好み＆行動 6 軸／11 素質** 比較表（旧版 v0.13 の 4 軸にも対応）、**キャラテンプレート機能 (Blueprint)**（バージョン間変換・差分プレビュー＆一括 JSON バックアップ対応）。
-  - 口入れ屋の募集候補：傾向別ランダム生成、多言語名前プール、名前重複チェック、セット保存機能（※体験版 v0.14 では途中募集が停止中のため、旧セーブ確認および製品版向けに維持）。
+  - **キャラ比較デザイン表**：全ヒロイン性格＆先天素質（実機準拠順）・下宿人 **ver 0.14+ 好み＆行動 6 軸／11 素質** 比較表に加え、右端 **`+` 下宿人追加 [実験]**＆今回追加分の安全削除モーダルを搭載。
+  - **キャラテンプレート (Blueprint)＆下宿人再抽選**：2 列差分プレビュー・一括 JSON バックアップに対応（旧 v0.13 Blueprint JSON の一方向変換インポート保護を維持）。下宿人用窓には **🎲 タイプ別再抽選**（5 タイプ・階層別素質抽選・タイプ別 4 能力揺らぎ・自動初回プレビュー・誤閉鎖時の結果保持）を統合。
+  - **🏢 口入れ屋**：共通の 5 タイプ重み付け＆カオスランダム生成、5 言語名前プール、名前重複チェック、セット保存機能（※体験版 v0.14 では途中募集が停止中のため、セット保存・製品版向けに維持）。
 - **📜 経歴・弱み・ログ監査**：
-  - 性交履歴明細・個別スナップショット、危険日ログ (`danger_log`)、弱み・噂ライブラリ、薬の使用履歴、関係年表、既読セリフ図鑑。
+  - 性交履歴明細（無自覚回数・初キス／初えっち場所要約付き）・個別スナップショット、危険日ログ (`danger_log`)、弱み・噂ライブラリ、薬の使用履歴、関係年表、既読セリフ図鑑。
   - **🔍 2 つのセーブ差分比較 (Save Diff)**：編集中セーブを既定でスロット B へ配置し、旧セーブをドラッグするだけでカテゴリ／キャラ／ノイズ除外・要約コピー・安全解除書き戻しが可能。
 - **🗺️ マップ配置・システム設定**：幻想郷7エリアの視覚的移動・居住管理（`own_rooms` および同棲 `lodge_with` 対応）、巻き戻り対策付き危険日基準合わせ、借金・残留フラグ消去。
 - **🔮 記憶の宝珠・写真庫**：3層構造の記憶の宝珠編集（`save_*.json` / `progress.json` / `orbs/*.json`、キャラ名一括置換対応）、盗撮カメラ設置管理＆写真アルバム。
@@ -177,7 +183,8 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ Notice & Rights
 
-- **Supported Version**: Currently a **rapid compatibility release** for Test Demo **v0.14** (save version `49`, backward compatible with **v0.13 / Save `45`**), prioritizing major structural changes while finer details remain under ongoing verification (automatic notices appear for newer save versions).
+- **Supported Version**: This release (**v4.7**) focuses on Test Demo **v0.14+** (`Save v49+`). Automatic notices appear when loading saves below `v49` or newer than the verified build.
+  - To edit legacy **v0.13 (`Save v45`)** saves, please download the offline archive from GitHub **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**.
 - **No Decompiling & Creator Rights**: This is an independent, unofficial third-party tool built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or extraction of game files was performed, and no game assets (images, audio, or scripts) are included or redistributed.** Any request from the game creator to cease distribution or remove this tool will be complied with promptly.
 - **Privacy & Safety**: Runs 100% locally in your browser—no files are ever uploaded. Always back up your original save before editing.
 - **Development & Updates**: Because the game is still in development and not all mechanics are fully understood yet, some features may be incomplete and labels may differ slightly from in-game text (hover over fields to inspect raw JSON keys). Maintained as a hobby project with **irregular updates**.
@@ -186,18 +193,19 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 - **🌐 5 Languages, Display Prefs & Shortcuts**: Traditional Chinese, Simplified Chinese, Japanese, English, and Korean (auto-detects browser language on first visit). Includes an **`Aa` Display & Readability** popover (S/M/L/XL font size, 3 UI densities, muted-text contrast boost). Supports `1`–`6` main tab switching, `Q`/`E` sub-tab cycling, and `Esc` to close modals.
 - **📊 Status & Relations (Read-Only Overview)**:
-  - **Live Status Board**: View all heroines and active residents' live stats, debts, and event alerts at a glance (click locations to open the map).
-  - **SVG Relationship Graph**: Dynamic geometric layouts (Two Rows / Circle / Heroine & Men Polygons), independent layer toggles (including Body Lean & Resident Target, with automatic legacy Favorite support), and click-to-focus highlighting.
+  - **Live Status Board**: View all heroines and active residents' live stats, preferences/targets, debts, and event alerts (`leaving` / `won` / `tossed`, low mood `< 40`; click locations to open the map).
+  - **SVG Relationship Graph**: Dynamic geometric layouts (Two Rows / Circle / Heroine & Men Polygons), independent layer toggles (including Body Lean & Resident Target), and click-to-focus highlighting.
   - **Relation & Same-Sex Heatmaps**: 2-base color switcher + 4 overlay toggles (Both Numbers, Target, Dev, Full Flags), 5-tier friendship labels, and a Batch Edit modal.
   - **Rivalry & Trends**: Pregnancy & bloodline risk board, heroine rivalry arena (with top satisfaction strips), male arena, 3-view lifetime intimacy deep analysis, priority-grouped daily milestone swimlanes, and drag-and-drop multi-save trend line charts.
 - **👤 Character Editor & Scenarios**:
-  - Individual editors for Protagonist, Heroines, and Active Residents (departed men separated into a dedicated modal), items & mansion upgrades, **🏅 Titles & Know-How Editor** (adapted for v0.14 decoupled Titles & Know-How with 14 titles and 13 verified Know-How lines including `date_hint` & `hypno_odd`, plus v0.13 backward compatibility), date plans, intel viewer, and advanced parameters.
-  - **🧪 Scenarios [Exp]**: 9 one-click scenario macros (Establish Lovers, Pregnancy, NTR Fall, Accepted Harem, Starter Boost, Move All In, Caught Drama, Pure Reset, Mansion Peace Reset) with saved form prefs, live diff preview, and single-step undo.
+  - Individual editors for Protagonist, Heroines, and Active Residents (departed men separated into a dedicated modal), items & mansion upgrades, **🏅 Titles & Know-How Editor** (pure `v0.14+` decoupled architecture with 14 titles and 13 verified `kokoroe_levels` Know-How lines including `date_hint` & `hypno_odd`), date plans, intel viewer, and advanced parameters.
+  - **🧪 Scenarios [Exp]**: 8 one-click scenario macros (Establish Lovers, Pregnancy, NTR Fall, Accepted Harem, Starter Boost, Caught Drama, Pure Reset, Mansion Peace Reset) with saved form prefs, live diff preview, and single-step undo.
 - **🎛️ Character & Recruits**:
-  - Heroine 9-dimension & male **v0.14 6-axis preference/behavior & 11-talent** comparison tables (backward compatible with v0.13 4-axis saves), **Character Blueprints** (cross-version conversion, diff preview & full JSON backup export/import).
-  - Job Broker Recruits: weighted archetypes + chaos randomizer, localized name pools, duplicate name warnings, and saved rosters (Note: mid-game hiring is disabled in Demo v0.14; tab retained for older saves & full release).
+  - **Comparison Tables & Add Resident**: Heroine 9-dimension & innate talents (aligned with in-game ordering) and Resident **v0.14+ 6-axis & 11-talent** tables, plus **`+` Add Resident [Exp]** modal with safe deletion for session-added residents.
+  - **Character Presets (Blueprint) & Archetype Reroll**: 2-column diff previews & full JSON backup export/import (retains one-way import conversion for legacy v0.13 Blueprint JSON). Resident preset modal integrates **🎲 Archetype Reroll** (5 balanced archetypes, tiered talent rolling, archetype-offset 4-stat variance, auto-preview on zero-diff open, and close-safe preview cache).
+  - **🏢 Job Broker**: Shared 5-archetype weighted & chaos randomizer, 5-language name pools, duplicate name warnings, and saved rosters (Note: mid-game hiring is currently disabled in Demo v0.14; tab retained for saved rosters & full release).
 - **📜 History, Intel & Logs**:
-  - Intimacy ledger & snapshots, lightweight `danger_log` cleaner, intel/rumors library, drug log, relationship timeline, and dialogue index.
+  - Intimacy ledger (with unaware counts and First Kiss / First Time location summaries) & snapshots, lightweight `danger_log` cleaner, intel/rumors library, drug log, relationship timeline, and dialogue index.
   - **🔍 Two-Save Diff Inspector**: Auto-loads your active save into Slot B; drop an older save to inspect changes with category/character/noise filters, summary copy, and opt-in write-back.
 - **🗺️ Map & System Rules**: Visual 7-zone Gensokyo map & housing manager (supports both `own_rooms` and `lodge_with` lodging), SL-rollback-safe danger-day calibration, debt, and residual flag cleanup.
 - **🔮 Orbs & Photos**: 3-tier Memory Orb editor (`save_*.json` / `progress.json` / `orbs/*.json`, with batch dialogue name replace), hidden camera install/pickup manager, and photo album.
@@ -229,7 +237,8 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ 사용 전 안내 및 권리 표기
 
-- **지원 버전**: 테스트 체험판 **v0.14**（세이브 버전 `49`, **v0.13 / Save `45`** 하위 호환）의 주요 구조 변경에 우선 대응한 **빠른 대응 버전**이며, 세부 변경 사항은 앞으로도 지속 확인 예정입니다（상위 버전 세이브를 불러오면 자동으로 호환 안내가 표시됩니다）.
+- **지원 버전**: 현행 버전(**v4.7**)은 테스트 체험판 **v0.14+**(`Save v49+`) 전용입니다. `v49` 미만 또는 검증 상한을 초과하는 세이브를 불러오면 자동으로 안내 배너가 표시됩니다.
+  - 구버전 **v0.13(`Save v45`)** 세이브 편집은 GitHub **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)** 오프라인 보관판을 이용해 주세요.
 - **비역컴파일 및 권리 존중**: 본 도구는 게임 원작자(大アザラシ帝国)와 무관한 제3자가 제작한 비공식 도구이며, 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다.** 게임 원작자로부터 공개 중단이나 삭제 요청이 있을 경우 즉시 조치하겠습니다.
 - **개인정보 및 안전**: 본 도구는 100% 브라우저 로컬 환경에서만 동작하며 어떠한 세이브 파일도 외부로 전송하지 않습니다. 편집 전 반드시 원본 세이브를 백업해 주세요.
 - **개발 및 업데이트 상태**: 게임이 아직 개발 중이고 일부 내부 메커니즘이 완전히 파악되지 않아 일부 기능이 미완성이거나 표기가 실제 게임과 다소 다를 수 있습니다（항목에 마우스를 올리면 내부 영문 파라미터를 확인할 수 있습니다）. 개인 취미로 관리되며 **비정기적으로 업데이트**됩니다.
@@ -238,18 +247,19 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 - **🌐 5개 언어·화면 설정 및 단축키**: 번체 중국어, 간체 중국어, 일본어, 영어, 한국어 지원（최초 실행 시 브라우저 언어 자동 감지）. 툴바의 **`Aa` 화면 설정**（글자 크기 4단계, 화면 밀도 3단계, 보조 텍스트 대비 강화）과 `1`~`6` / `Q`/`E` / `Esc` 단축키 지원.
 - **📊 상태 및 관계 개요（읽기 전용 대시보드）**：
-  - **캐릭터 동적 상태 개요**: 전체 히로인과 현 하숙인의 실시간 상태, 취향/목표, 부채, 이상 및 이벤트 알림을 한눈에 확인（위치 클릭 시 지도 열기）.
-  - **SVG 관계도**: 동적 레이아웃（상하 2열 / 원형 / 다각형）, 독립 레이어 토글（몸의 기울어짐 / 목표 포함, 구버전 세이브 최애선 자동 호환）, 클릭 포커스 강조.
+  - **캐릭터 동적 상태 개요**: 전체 히로인과 현 하숙인의 실시간 상태, 취향/목표, 부채, 이상 및 이벤트 알림(`leaving` / `won` / `tossed`, 기분 `< 40` 경고)을 한눈에 확인（위치 클릭 시 지도 열기）.
+  - **SVG 관계도**: 동적 레이아웃（상하 2열 / 원형 / 다각형）, 독립 레이어 토글（몸의 기울어짐 / 목표 포함）, 클릭 포커스 강조.
   - **남녀 관계 히트맵 & 동성/적대 개요**: 2종 배경 기준 전환 + 4종 오버레이 캡슐（양방향 수치, 목표, 개발도, 전체 태그）, 동성 친밀도 5단계 표기 및 일괄 편집 모달 제공.
   - **전황 순위 및 추세**: 임신·혈통 리스크 보드, 히로인 쟁탈전（최고 만족 기록 포함）, 남성 아레나, 통산 3관점 친밀도 심층 분석, 단일 세이브 일별 마일스톤 타임라인, 여러 세이브를 드래그해 비교하는 일별 추세 꺾은선 그래프.
 - **👤 캐릭터 개별 편집 & 시나리오 매크로**：
-  - 주인공·히로인·현 하숙인 개별 편집（퇴거한 하숙인은 전용 모달로 분리）, 소지품 및 저택 인테리어, **🏅 칭호 및 비결（스킬 트리） 에디터**（ver 0.14 칭호/비결 분리 구조 대응, 14종 칭호 및 확인된 13종 비결 자유 배분, 구버전 v0.13 호환）, 데이트 일정, 파악 정보, 상세 파라미터.
-  - **🧪 시나리오 [실험]**: 9종 원클릭 매크로（연인 성립, 임신, NTR 타락, 하렘 묵인, 초반 부스트, 전원 입주, 수라장, 순결 복원, 평화 초기화）를 설정 기억, 적용 전 차이 미리보기, 1단계 실행 취소와 함께 제공.
+  - 주인공·히로인·현 하숙인 개별 편집（퇴거한 남캐는 전용 모달로 분리）, 소지품 및 저택 인테리어, **🏅 칭호 및 비결（스킬 트리） 에디터**（`v0.14+` 분리 구조 대응, 14종 칭호 및 확인된 13종 `kokoroe_levels` 비결 자유 배분）, 데이트 일정, 파악 정보, 상세 파라미터.
+  - **🧪 시나리오 [실험]**: 8종 원클릭 매크로（연인 성립, 임신, NTR 타락, 하렘 묵인, 초반 부스트, 수라장, 순결 복원, 평화 초기화）를 설정 기억, 적용 전 차이 미리보기, 1단계 실행 취소와 함께 제공.
 - **🎛️ 캐릭터 설정 및 모집 관리**：
-  - 히로인 9대 성향 및 하숙인 **ver 0.14 취향·행동 6축 / 11종 소질** 비교표（구버전 v0.13 4축 호환）, **캐릭터 프리셋 시스템 (Blueprint)**（버전 간 변환, 차이 미리보기 및 일괄 JSON 백업 내보내기/가져오기）.
-  - 직업소개소 모집 후보: 가중치 원형 및 혼돈 랜덤 생성, 다국어 이름 풀, 중복 이름 경고, 조합 저장 기능（참고: 체험판 v0.14에서는 도중 모집이 비활성화되어 구버전 확인 및 정식판 대비용으로 유지）.
+  - **캐릭터 비교표 및 하숙인 추가**: 히로인 9대 성향·선천 소질(실기 순서 정렬) 및 하숙인 **v0.14+ 취향·행동 6축 / 11종 소질** 비교표, 우측 **`+` 하숙인 추가 [실험]** 및 이번 세션 추가 인원 안전 삭제 모달 지원.
+  - **캐릭터 프리셋(Blueprint) 및 하숙인 리롤**: 2열 차이 미리보기 및 일괄 JSON 백업 내보내기/가져오기(구 v0.13 Blueprint JSON 단방향 변환 가져오기 유지). 하숙인 프리셋 창에 **🎲 원형별 리롤**(5종 균형 원형, 계층별 소질 추첨, 원형별 4대 능력치 편차, 0차이 자동 프리뷰, 오작동 닫기 방지 결과 기억) 통합.
+  - **🏢 직업소개소**: 공용 5종 원형 가중치 및 혼돈 랜덤 생성, 5개 국어 이름 풀, 중복 이름 경고, 조합 저장 기능（참고: 체험판 v0.14에서는 도중 모집이 비활성화되어 조합 저장 및 정식판 대비용으로 유지）.
 - **📜 경력·약점·기록 조회**：
-  - 친밀 경력 내역 및 스냅샷, 위험일 기록 (`danger_log`) 정리, 약점·소문 보관함, 약물 사용 이력, 관계 연표, 대사 도감.
+  - 친밀 경력 내역(무자각 횟수 및 첫 키스/첫 경험 장소 요약 포함) 및 스냅샷, 위험일 기록 (`danger_log`) 정리, 약점·소문 보관함, 약물 사용 이력, 관계 연표, 대사 도감.
   - **🔍 두 세이브 차이 비교 (Save Diff)**: 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 드래그해 카테고리/캐릭터/노이즈 필터, 요약 복사, 안전 잠금 해제 부분 되돌리기 가능.
 - **🗺️ 지도 배치 및 시스템 규칙**: 환상향 7개 구역 시각화 이동 및 거주 관리（`own_rooms` 및 동거 `lodge_with` 지원）, SL 되감기 방지 위험일 기준 보정, 부채 및 잔류 플래그 정리.
 - **🔮 기억의 보주 및 사진첩**: 3계층 기억의 보주 편집（`save_*.json` / `progress.json` / `orbs/*.json`, 대화 이름 일괄 치환 포함）, 몰래카메라 설치 관리 및 사진첩.

@@ -2,12 +2,12 @@
 
 const LANG_JA = {
   // 一般詞條
-  "app.brand_sub": "非公式ツール・体験版 v0.14 クイック対応・不具合はゲーム原作者様へご遠慮ください", // [UI]
+  "app.brand_sub": "非公式ツール・体験版 v0.14+ 専用・不具合はゲーム原作者様へご遠慮ください", // [UI]
   "tab2.man.roughness": "プレイ傾向",
   "const.pill.roughness.gentle.desc": "前戯が長く、動きもゆっくり",
   "const.pill.roughness.normal.desc": "ほどよく焦らし、ほどよく激しい",
   "const.pill.roughness.rough.desc": "前戯が短く、激しく突き、相手が気を失っても続ける",
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・ご質問はゲーム原作者様へ送らないでください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて制作しており、ゲーム本体の逆コンパイル・解析や画像・音声・シナリオ等の素材収録は一切行っていません。</li><li>本版はテスト体験版 <strong>v0.14</strong>（セーブ版 49・v0.13 後方互換）向けの<strong>クイック対応版</strong>です。詳細な仕様変更や未確認項目は今後も継続確認予定のため、実機と一部表記が異なる場合があります。編集前に必ず元セーブをバックアップしてください。</li></ul>", // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・お問い合わせをゲーム原作者様へ送ることはご遠慮ください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや素材の収録・再配布は一切行っていません。</li><li>現行版（<code>v4.7</code>）はテスト体験版 <strong>v0.14+</strong>（<code>Save v49+</code>）専用です。旧版 v0.13 セーブの編集には GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>（オフライン版）をご利用ください。編集前に必ず元データをバックアップしてください。</li></ul>", // [UI]
   "modal.adv.hero_talent_ask_tip": "後天素質を外した後に再度判定されるまでの累計回数しきい値（例：淫乱を外すと絶頂回数 +20 で再判定）。削除でクールダウン解除",
   "const.pill.m_taste_trait.quiet": "大人しい子", // [TEMP]
   "const.pill.m_taste_trait.quiet.desc": "人づきあいが控えめな女の子を好みやすい",
@@ -40,13 +40,13 @@ const LANG_JA = {
   "tab2.man.stance": "あなたへの態度", // [TEMP]
   "tab2.man.stance_tip": "下宿人の行動スタンス軸（現時点で normal のみ確認。新値は自動補完）",
   "tab2.man.unknown_axis_tip": "未登録の軸値を検出：{prop} = {val}",
-  "tab2.men_matrix.sec_axes_v14": "🎭 好み・行動 6 軸 (ver 0.14)",
+  "tab2.men_matrix.sec_axes_v14": "🎭 好み・行動 6 軸", // [UI]
   "tab2.man_modal.card_axes_v14": "🎭 好み・行動 6 軸と素質",
   "tab1.man.lbl_taste": "好み",
   "tab1.man.taste_tip": "ver 0.14 で導入された性格・状況の好み（クリックで特性デザイン画面を開く）",
   "ov.rel.layer_tgt_only": "🎯 狙い",
   "ov.status.th_taste_target": "好み / 狙い",
-  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>テスト体験版 ver 0.14 注意</strong>：人里の口入れ屋では途中からの下宿人募集が停止されました（新規開始時の 0～1 人のみ）。このタブは旧セーブの確認・セット保存や製品版向けに残しています。",
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>テスト体験版 ver 0.14 注意</strong>：人里の口入れ屋では途中からの下宿人募集が停止中です（新規開始時の 0～1 人のみ）。このタブはセット保存や製品版向けに残しています。", // [UI]
   "modal.adv.hero_leave_grace": "退去猶予の期限日",
   "modal.adv.hero_leave_grace_tip": "屋敷を出ていく猶予期間の終了日（-1 は未発生）",
   "modal.adv.hero_leaving": "退去予定状態",
@@ -57,7 +57,6 @@ const LANG_JA = {
   "modal.adv.side_unaware_sex": "本人が覚えていない回数",
   "modal.adv.side_unaware_sex_tip": "睡眠・泥酔・忘れ薬などで本人が覚えていない回数（ver 0.14 では忘れ薬後も残ります）",
   "modal.adv.low_mood_tip_v14": "ver 0.14 より機嫌が 40 未満の日に好感度が下がります",
-  "modal.adv.low_mood_tip_v13": "ver 0.13 では機嫌が 30 未満の日に好感度が下がります",
   "modal.adv.man_won": "攻略済み (won)",
   "modal.adv.man_won_tip": "ver 0.14 で下宿人が攻略・落とした女の子の記録",
   "modal.adv.man_tossed": "諦め・対象外 (tossed)",
@@ -68,7 +67,6 @@ const LANG_JA = {
   "ov.status.alert_won": "攻略済 {n}",
   "ov.status.alert_tossed": "対象外 {n}",
   "tab1.mood_drop_tip_v14": "ver 0.14 仕様：機嫌が 40 未満（「素っ気ない」より下）の日に好感度が下がります",
-  "tab1.mood_drop_tip_v13": "ver 0.13 仕様：機嫌が 30 未満の日に好感度が下がります",
   "tab3.sex.th_unaware": "無自覚",
   "tab3.sex.th_unaware_tip": "本人が覚えていない回数（unaware_sex_count／ver 0.14 忘れ薬後も残存）",
   "tab3.sex.first_kiss_lbl": "💋 初キス",
@@ -79,7 +77,7 @@ const LANG_JA = {
   "help.changelog.v4_5_1_html": "<li><strong>表示・読みやすさ設定 (Aa)</strong>：ツールバーに文字サイズ 4 段階（小／中 110% 既定／大／特大）・レイアウト密度 3 段階・補助文字の明度補正ポップオーバーを追加しました（自動保存・画面端自動調整対応）。</li><li><strong>多言語の崩れ防止とマップ視認性調整</strong>：上部バーの文字サイズ上限分離、トップ画面の 3 列固定グリッド化、比較表入力欄の縮小不具合修正、およびマップの文字比率と単一エリアモーダル幅を最適化しました。</li>",
   "const.pill.m_taste_scene.single": "恋人のいない子", // [TEMP]
   "const.pill.m_taste_scene.single.desc": "恋人のいない女の子を好み、相手が恋人持ちと知ると手を引く",
-  "tab2.man.power_tip_v14": "下宿人の強さ区分（ver 0.14 実測では初期能力が 50 固定のため、変更しても 4 能力を自動上書きしません）", // [TEMP]
+  "tab2.man.power_tip_v14": "下宿人の強さ区分（手動切替では 4 能力を自動上書きしません。再抽選時の能力基準になります）", // [UI]
   "tab2.add_man.badge_count": "👥 現下宿人 {cur} / {max}",
   "tab2.add_man.badge_house": "🏠 屋敷空き {n}",
   "tab2.add_man.badge_nagaya": "🏘️ 長屋空き {n}",
@@ -211,7 +209,7 @@ const LANG_JA = {
   "app.revert_all": "↺ すべて元に戻す",
   "app.meta_empty": "ファイル未読込（クリックまたは JSON をドラッグ＆ドロップ）",
 
-  // 五大主分頁 (index.html)
+  // 六大主分頁 (index.html)
   "nav.overview": "📊 状態・関係一覧",
   "nav.dynamic": "👤 キャラ個別編集",
   "nav.compare": "🎛️ キャラ設定・募集管理",
@@ -221,14 +219,13 @@ const LANG_JA = {
 
   // 子分頁導覽 (main.js)
   "sub.rel_matrix": "💞 男女関係一覧マトリクス",
-  "sub.same_sex_matrix": "👭 同性・敵対マトリクス",
   "sub.status_board": "📋 キャラ動的状態一覧",
   "sub.same_sex_overview": "👭 同性・敵対一覧",
   "sub.rel_graph": "🕸️ 関係図 (SVG)",
   "sub.stats_charts": "🏆 戦況ランク・推移",
-  "sub.men_matrix": "🧑 同居人特性デザイン表",
+  "sub.men_matrix": "🧑 下宿人特性デザイン表", // [UI]
   "sub.hero_matrix": "🎀 ヒロイン性格デザイン表",
-  "sub.recruits": "📋 紹介所の募集候補",
+  "sub.recruits": "🏢 口入れ屋", // [UI]
   "sub.macros": "🧪 シナリオ [実験]",
   "sub.sex_detail": "📊 性交履歴明細",
   "sub.intel_lib": "🕵️ 弱み・噂ライブラリ",
@@ -405,7 +402,7 @@ const LANG_JA = {
   "modal.adv.side_accepted_tip": "相手との同時交際を黙認した他ヒロイン一覧（ON時に accept_how: smooth を同期）",
 
   // 男角進階
-  "modal.adv.man_banner": "同居人の指示残り日数（手を引かせる／狙わせる）、麻痺・催眠フラグ、行動カウントを含みます。",
+  "modal.adv.man_banner": "下宿人の指示残り日数（手を引かせる／狙わせる）、麻痺・催眠フラグ、行動カウントを含みます。",
   "modal.adv.man_card_cmd": "🎯 指示・行動カウント",
   "modal.adv.man_hands_off_id": "手を引かせる対象",
   "modal.adv.man_hands_off_days": "手を引かせる残り日数",
@@ -421,7 +418,6 @@ const LANG_JA = {
   "modal.adv.man_gone_ro_tip": "読み取り専用：ゲーム内の退去処理で管理されるため、上限や部屋整合性維持のため手動変更は無効です",
 
   // tab_1_dynamic.js — 關係矩陣與同性矩陣
-  "tab1.rel_matrix.title": "💞 男女関係一覧マトリクス（キャラ名クリックで個別編集へ）",
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} 基準設定済",
   "tab1.rel_matrix.btn_cal": "🩸 危険日を設定",
   "tab1.rel_matrix.uncal_banner": "⚠️ <strong>注意</strong>：このセーブは危険日の基準が未設定のため、現在は生の <code>cycle_phase</code> 値のみ表示しています（右上の「🩸 危険日を設定」または各ヒロイン画面から設定可能）。",
@@ -442,8 +438,7 @@ const LANG_JA = {
   "tab1.rel.tag_confessed": "告白済",
   "tab1.rel.tag_dumped": "振られた", // [ORIG]
   "tab1.samesex.hero_title": "👭 ヒロイン同士の親密度マトリクス（変更は双方向に自動同期）",
-  "tab1.samesex.men_title": "⚔️ 同居人 ↔ 主人公の好感度・自身の機嫌・同居人間の敵対値",
-  "tab1.samesex.th_man": "同居人 ＼ 関係項目",
+  "tab1.samesex.th_man": "下宿人 ＼ 関係項目",
   "tab1.samesex.th_flags": "状態タグ",
   "tab1.samesex.th_mood": "自身の機嫌",
   "tab1.samesex.th_aff_pc": "【{name}】への好感",
@@ -518,13 +513,12 @@ const LANG_JA = {
   // tab_1_dynamic.js — 男角頁
   "tab1.man.card_title": "🧑 {name} — 動的ステータス・目標",
   "tab1.man.design_modal_title": "🎛️ 【{name}】特性・能力・素質設定",
-  "tab1.man.lbl_fav": "本命", // [ORIG]
   "tab1.man.lbl_target": "現在の目標",
   "tab1.man.tip_owed": "部屋を借りていて家賃が不足した際に累積する帳簿上の借金",
   "tab1.man.finance_tip": "クリックで所持金・借金設定を展開／折りたたむ",
   "tab1.man.tip_drunk": "酔っている時に他人が近くにいると秘密の関係を漏らしやすくなります",
   "tab1.man.lbl_flags": "状態タグ",
-  "tab1.man.flags_tip": "クリックで同居人の状態タグを展開／折りたたむ",
+  "tab1.man.flags_tip": "クリックで下宿人の状態タグを展開／折りたたむ",
   "tab1.man.stats4_btn": "魅力 {c} / 技巧 {s} / 体力 {v} / 隠密 {st} ▸",
   "tab1.man.stats4_lbl": "4大ステータス",
   "tab1.man.held_on": "⚠️ 脅迫中 ({about})",
@@ -547,10 +541,10 @@ const LANG_JA = {
 
   // tab_4_rules.js — 系統規則、債務與殘留清理
   "tab4.rules.card_save_info": "🕒 セーブ情報・バージョン・乱数シード",
-  "tab4.rules.save_info_hint": "⚠️ 警告：version はゲーム本体と一致させる必要があります（ver 0.13 は 45、ver 0.12 は 41）。不用意に変更しないでください。",
+  "tab4.rules.save_info_hint": "⚠️ 警告：version はゲーム本体と一致させる必要があります（ver 0.14 は 49）。不用意に変更しないでください。", // [UI]
   "tab4.rules.saved_at": "保存日時",
   "tab4.rules.version": "⚠️ セーブバージョン",
-  "tab4.rules.version_tip": "警告：ver 0.13 は 45、ver 0.12 は 41",
+  "tab4.rules.version_tip": "警告：ver 0.14 は 49", // [UI]
   "tab4.rules.day": "現在の日数",
   "tab4.rules.slot": "現在の時間帯",
   "tab4.rules.tick": "時間帯内の行動数",
@@ -588,7 +582,7 @@ const LANG_JA = {
   "tab4.rules.log": "メイン画面メッセージ履歴",
   "tab4.rules.log_tip": "メイン画面のスクロールログを消去",
   "tab4.rules.men_log": "NPC行動ログ",
-  "tab4.rules.men_log_tip": "同居人の行動ログを消去",
+  "tab4.rules.men_log_tip": "下宿人の行動ログを消去",
 
   // tab_2_design.js — 角色人設、對比總表與招募設計
   "tab2.talent.on": "✓ 所持",
@@ -601,10 +595,9 @@ const LANG_JA = {
   "tab2.hero_modal.card_traits": "🧠 【{name}】9大性格パラメータ・体質",
   "tab2.hero_modal.card_talents": "✨ 【{name}】先天素質スイッチ",
   "tab2.hero_modal.lbl_talents": "先天素質 (複数選択・ホバーで効果表示)",
-  "tab2.man_modal.hint": "💡 【{name}】のタイプ・4大能力・性格4軸・素質を直接調整できます。閉じると元の関係画面に戻ります。",
-  "tab2.man_modal.btn_all": "📊 全同居人横断比較表へ切替 ↗",
+  "tab2.man_modal.hint": "💡 【{name}】のタイプ・4大能力・好み＆行動6軸・素質を直接調整できます。閉じると元の画面に戻ります。", // [UI]
+  "tab2.man_modal.btn_all": "📊 全下宿人横断比較表へ切替 ↗",
   "tab2.man_modal.card_base": "📌 【{name}】基本設定・4大能力",
-  "tab2.man_modal.card_axes": "🎭 性格4軸・素質",
   "tab2.man_modal.lbl_talents": "所持素質 (複数選択・ホバーで効果表示)",
 
   // 女角個性維度標籤
@@ -620,43 +613,32 @@ const LANG_JA = {
   "tab2.trait.libido": "性欲の強さ", // [ORIG]
   "tab2.trait.shyness": "羞恥心", // [ORIG]
 
-  // 男角基礎與四軸標籤
+  // 房客基礎與六軸標籤
   "tab2.man.pattern": "タイプ",
   "tab2.man.pattern_tip": "初期の性格テンプレートと行動傾向を決定します",
   "tab2.man.power": "強さ",
-  "tab2.man.power_tip": "説得力・腕力・アプローチ傾向を決定（この表で変更すると4大能力も 10/50/90/100 に連動）",
-  "tab2.man.power_tip_short": "説得力・腕力・アプローチ傾向を決定",
   "tab2.man.size": "サイズ",
   "tab2.man.size_tip": "サイズ評価と開発時の負担に影響します",
   "tab2.man.cum_speed": "射精の早さ",
   "tab2.man.cum_speed_tip": "行為の持続時間の長さを決定します",
-  "tab2.man.favorite": "本命", // [ORIG]
-  "tab2.man.favorite_tip": "優先的に狙うヒロイン",
   "tab2.man.initiative": "積極性",
   "tab2.man.initiative_short": "積極",
   "tab2.man.money_short": "お金", // [ORIG]
-  "tab2.man.eagerness": "積極性", // [ORIG]
-  "tab2.man.eagerness_tip": "自分から話しかけたり誘ったりする積極度",
-  "tab2.man.pushiness": "強引さ",
-  "tab2.man.pushiness_tip": "断られた際の押し強さ・ゴム着用約束の遵守度",
   "tab2.man.roughness_tip": "前戯の長さやピストンの激しさ",
-  "tab2.man.levity": "ノリ",
-  "tab2.man.levity_tip": "けしかけ・3P・恋人貸し出しへの応じやすさ",
 
   // 全角色橫向對比總表
-  "tab2.men_matrix.empty": "現在のセーブには同居人がいません。",
+  "tab2.men_matrix.empty": "現在のセーブには下宿人がいません。",
   "tab2.men_matrix.hint": "💡 各ボタンや素質名にカーソルを合わせると説明が表示されます。見出しのID（例：<code>man1</code>）をクリックすると個別編集へ移動します。",
   "tab2.men_matrix.th_item": "項目 ＼ キャラ",
   "tab2.men_matrix.sec_base": "📌 基本設定・4大ステータス",
   "tab2.men_matrix.row_stats": "ステータス微調整 & 所持金",
-  "tab2.men_matrix.sec_axes": "🎭 性格4軸",
-  "tab2.men_matrix.sec_talents": "✨ 同居人素質 (クリックで切替・ホバーで効果表示)",
+  "tab2.men_matrix.sec_talents": "✨ 下宿人素質 (クリックで切替・ホバーで効果表示)",
   "tab2.hero_matrix.th_item": "性格・体質 ＼ ヒロイン",
   "tab2.hero_matrix.sec_traits": "🧠 9大性格パラメータ・妊娠しやすさ (クリックで切替)",
   "tab2.hero_matrix.sec_talents": "✨ ヒロイン先天素質スイッチ (クリックで切替)",
 
-  // 仲介所候選人
-  "tab2.recruits.title": "📋 職業紹介所の募集候補デザイン (現在 {n} 名)",
+  // 職業介紹所候選人
+  "tab2.recruits.title": "🏢 口入れ屋の募集候補 (現在 {n} 名)", // [UI]
   "tab2.recruits.hint": "💡 項目名やボタンにカーソルを合わせると効果説明が表示されます。",
   "tab2.recruits.btn_add": "➕ デフォルト候補を追加",
   "tab2.recruits.default_name": "新人候補",
@@ -665,18 +647,13 @@ const LANG_JA = {
   "tab2.recruits.lbl_talents": "候補素質 (複数選択・ホバーで説明表示)",
   "tab2.recruits.name_pool": "ハル,マコ,レン,ソラ,リク,ユウ,カイ,ソウタ,ハルト,カナタ,ショウタ,ダイスケ,ケンタ,タクミ,リョウスケ,ケント,ユウト,イツキ,ツバサ,ハヤト,リツ,エイタ,ミナト,アサヒ,ナギ,サク,レイ,ツカサ,アオイ,カエデ",
   "tab2.recruits.mode_tip": "追加・再抽選時に使用するタイプ別の確率ルールを選択",
-  "tab2.recruits.mode_random_arch": "🎲 ランダムタイプ（8種バランス）",
+  "tab2.recruits.mode_random_arch": "🎲 ランダムタイプ（5種バランス）", // [UI]
   "tab2.recruits.mode_chaos": "🌀 完全ランダム（カオス）",
-  "tab2.recruits.arch.naive": "🌱 純朴・誠実タイプ",
-  "tab2.recruits.arch.chara": "🥂 チャラ男・女たらしタイプ",
-  "tab2.recruits.arch.pushy": "🔥 強引・オラオラタイプ",
-  "tab2.recruits.arch.femboy": "🎀 穏やか男の娘タイプ",
-  "tab2.recruits.arch.futanari": "⚡ ふたなり積極タイプ",
-  "tab2.recruits.arch.ntr_specialist": "😈 寝取り・寝取らせ特化",
-  "tab2.recruits.arch.grower": "📈 成長ポテンシャル型",
-  "tab2.recruits.arch.sugar_daddy": "💰 穏健パトロン型（金で買う）",
-  "tab2.recruits.allow_high_risk": "高リスク素質を含む (夜這い/酒/脅迫)",
-  "tab2.recruits.allow_high_risk_tip": "有効にすると night_raid / ply_drink / blackmail が抽選対象になります。好感度が大きく低下し嫌い状態 (≤-40) になりやすいため注意",
+  "tab2.recruits.arch.naive": "🌱 純愛・一途タイプ", // [UI]
+  "tab2.recruits.arch.chara": "🥂 チャラ男・ハーレム型", // [UI]
+  "tab2.recruits.arch.pushy": "🔥 肉体派・強引タイプ", // [UI]
+  "tab2.recruits.arch.femboy": "🎀 穏やか男の娘タイプ", // [UI]
+  "tab2.recruits.arch.grower": "📈 成長ポテンシャル型", // [UI]
   "tab2.recruits.btn_reroll": "🎲 再抽選",
   "tab2.recruits.btn_reroll_tip": "名前を維持したまま、選択中のモードでパラメータと素質を再抽選します",
   "tab2.recruits.btn_reroll_name_tip": "パラメータと素質を維持したまま名前のみ再抽選（重複なし循環）",
@@ -684,7 +661,7 @@ const LANG_JA = {
   "tab2.recruits.dup_badge": "⚠️ 名前重複",
   "tab2.recruits.dup_tip": "重複対象：{who}",
   "tab2.recruits.dup_pc": "主人公と重複",
-  "tab2.recruits.dup_man": "同居人「{name}」と重複",
+  "tab2.recruits.dup_man": "下宿人「{name}」と重複",
   "tab2.recruits.dup_cand": "候補 #{idx} と重複",
   "tab2.recruits.roster_name_ph": "セット名を入力...",
   "tab2.recruits.roster_default_name": "セット #{idx} ({n}名)",
@@ -700,9 +677,6 @@ const LANG_JA = {
   "tab2.recruits.roster_dup_confirm": "{n} 名の名前が重複しています（{names}）。\n重複した候補の名前を自動でランダム変更しますか？\n（「キャンセル」で元の名前を維持し警告を表示します）",
 
   // blueprint_manager.js（角色純淨範本與整包備份）
-  "bp.starter.tech_master": "🔧 高技巧・低体力（テクニシャン）",
-  "bp.starter.stamina_tank": "💪 魅力ゼロ・高体力（スロースターター）",
-  "bp.starter.stealth_pro": "🕶️ 高隠密ステルス（覗き・夜這い特化）",
   "bp.starter.hero_pure": "🕊️ 純情一途型（高ガード／難攻略）",
   "bp.starter.hero_active": "🔥 積極・高性欲型（誘いやすい／開放的）",
   "bp.starter.hero_needy": "🥺 依存・束縛型（寂しがり／嫉妬深い）",
@@ -725,10 +699,10 @@ const LANG_JA = {
   "bp.btn_open_modal": "📋 テンプレ",
   "bp.hero_modal_title": "📋 【{name}】ヒロインテンプレート",
   "bp.hero_modal_hint": "💡 【{name}】の性格・先天素質を専用または汎用テンプレートとして保存・適用できます（後天素質は維持されます）。",
-  "bp.man_modal_title": "📋 【{name}】男キャラテンプレート",
-  "bp.man_modal_hint": "💡 【{name}】の基本設定・4大能力・素質をテンプレートとして保存・適用できます。",
-  "bp.recruit_modal_title": "📋 候補【{name}】男キャラテンプレート",
-  "bp.recruit_modal_hint": "💡 この候補を男キャラテンプレートとして保存、または保存済み／セーブのテンプレートを適用できます（募集候補には4大能力がないため自動変換されます）。",
+  "bp.man_modal_title": "⚙️ 【{name}】下宿人テンプレート・再抽選", // [UI]
+  "bp.man_modal_hint": "💡 【{name}】の基本設定・4大能力・6軸・素質をテンプレート保存／適用できるほか、タイプ別に再抽選して差分確認後に適用できます。", // [UI]
+  "bp.recruit_modal_title": "⚙️ 候補【{name}】下宿人テンプレート・再抽選", // [UI]
+  "bp.recruit_modal_hint": "💡 この候補を下宿人テンプレートとして保存・適用、またはタイプ別に再抽選プレビューできます（候補には独立4能力がないため自動変換されます）。", // [UI]
   "bp.scope_universal": "全ヒロイン共通にする",
   "bp.scope_universal_tip": "未チェック：このヒロイン専用／チェック：全ヒロインで選択可能",
   "bp.group_custom": "📌 カスタムテンプレート",
@@ -749,6 +723,13 @@ const LANG_JA = {
   "bp.preview.talents": "素質の変化",
   "bp.preview.no_talents": "（なし）",
   "bp.preview.empty": "プレビューできるテンプレートがありません",
+  "bp.btn_open_man_modal": "⚙️ 型 / 再抽選", // [UI]
+  "bp.reroll.title": "🎲 タイプ別再抽選：", // [UI]
+  "bp.reroll.btn_roll": "🎲 再抽選プレビュー", // [UI]
+  "bp.reroll.chk_stats": "4大能力も含む", // [UI]
+  "bp.reroll.btn_apply": "✓ 再抽選を適用", // [UI]
+  "bp.reroll.btn_cancel": "↺ テンプレ比較へ戻す", // [UI]
+  "bp.reroll.preview_badge": "🎲 再抽選プレビュー", // [UI]
 
   // tab_4_map.js — 視覺地圖與住房調度
   "tab4.map.no_chars_zone": "このエリアにキャラなし",
@@ -767,11 +748,11 @@ const LANG_JA = {
   "tab4.map.move_placeholder": "🚶 移動...",
   "tab4.map.grp_pc": "👤 主人公",
   "tab4.map.grp_hero": "🎀 ヒロイン",
-  "tab4.map.grp_man": "🧑 同居人",
+  "tab4.map.grp_man": "🧑 下宿人",
   "tab4.map.room_modal_hint": "【{title} ({id})】の住人割り当てや「退去」を行います。",
   "tab4.map.hero_res_since": "<strong>{name}</strong>（Day {day} から入居）",
   "tab4.map.btn_checkout": "🚪 退去させる",
-  "tab4.map.man_res_lbl": "<strong>{name}</strong>（同居人）",
+  "tab4.map.man_res_lbl": "<strong>{name}</strong>（下宿人）",
   "tab4.map.btn_unset_room": "🚪 自室を解除",
   "tab4.map.lodge_suffix": "{name}(同棲)",
   "tab4.map.hero_lodge_lbl": "<strong>{name}</strong>（【{man}】と同棲中）",
@@ -1056,8 +1037,6 @@ const LANG_JA = {
   "const.pill.pattern.pushy.desc": "強引な性格で、押し強く迫りやすい",
   "const.pill.pattern.femboy": "男の娘", // [ORIG]
   "const.pill.pattern.femboy.desc": "中性的な外見の男の娘",
-  "const.pill.pattern.futanari": "ふたなり", // [ORIG]
-  "const.pill.pattern.futanari.desc": "ふたなり体質",
   "const.pill.power.weak": "弱", // [ORIG]
   "const.pill.power.weak.desc": "説得も強要も苦手で、腕力は主人公より弱い",
   "const.pill.power.mid": "中", // [ORIG]
@@ -1080,18 +1059,6 @@ const LANG_JA = {
   "const.pill.cum_speed.normal.desc": "標準的な持続力",
   "const.pill.cum_speed.late": "遅漏", // [ORIG]
   "const.pill.cum_speed.late.desc": "長く続き、相手が何度も絶頂しやすい",
-  "const.pill.favorite.reimu": "霊夢", // [ORIG]
-  "const.pill.favorite.reimu.desc": "博麗霊夢を優先的に狙う",
-  "const.pill.favorite.marisa": "魔理沙", // [ORIG]
-  "const.pill.favorite.marisa.desc": "霧雨魔理沙を優先的に狙う",
-  "const.pill.favorite.sanae": "早苗", // [ORIG]
-  "const.pill.favorite.sanae.desc": "東風谷早苗を優先的に狙う",
-  "const.pill.favorite.sakuya": "咲夜", // [ORIG]
-  "const.pill.favorite.sakuya.desc": "十六夜咲夜を優先的に狙う",
-  "const.pill.favorite.alice": "アリス", // [ORIG]
-  "const.pill.favorite.alice.desc": "アリスを優先的に狙う",
-  "const.pill.favorite.nitori": "にとり", // [ORIG]
-  "const.pill.favorite.nitori.desc": "河城にとりを優先的に狙う",
   "const.pill.fertility.off": "オフ", // [ORIG]
   "const.pill.fertility.off.desc": "妊娠しない",
   "const.pill.fertility.low": "しにくい", // [ORIG]
@@ -1102,27 +1069,9 @@ const LANG_JA = {
   "const.pill.fertility.high.desc": "妊娠確率が高め",
   "const.pill.fertility.certain": "確実", // [ORIG]
   "const.pill.fertility.certain.desc": "危険日の生中出しで確実に妊娠する",
-  "const.pill.eagerness.shy": "控えめ", // [ORIG]
-  "const.pill.eagerness.shy.desc": "自分からはあまり誘わず、少しずつ距離を縮める",
-  "const.pill.eagerness.normal": "普通", // [ORIG]
-  "const.pill.eagerness.normal.desc": "適度に会い、早めに誘いをかける",
-  "const.pill.eagerness.eager": "がっつく", // [TEMP]
-  "const.pill.eagerness.eager.desc": "頻繁に会いに行き、すぐに誘う",
-  "const.pill.pushiness.yields": "引き下がる", // [TEMP]
-  "const.pill.pushiness.yields.desc": "断られると引く。ゴムの約束も守る",
-  "const.pill.pushiness.persists": "粘る", // [TEMP]
-  "const.pill.pushiness.persists.desc": "体力があれば押し倒すことがあり、ゴムをこっそり外すことも",
-  "const.pill.pushiness.forceful": "力ずく", // [TEMP]
-  "const.pill.pushiness.forceful.desc": "断られても無理やり押し倒し、ゴムも付けない",
   "const.pill.roughness.gentle": "優しい", // [TEMP]
   "const.pill.roughness.normal": "普通", // [ORIG]
   "const.pill.roughness.rough": "激しい", // [TEMP]
-  "const.pill.levity.stiff": "堅い (30%)", // [TEMP]
-  "const.pill.levity.stiff.desc": "けしかけや3Pに乗りにくく、貸し出しは口まで",
-  "const.pill.levity.normal": "普通 (50%)", // [TEMP]
-  "const.pill.levity.normal.desc": "時々けしかけや3Pに乗り、貸し出しはゴム必須",
-  "const.pill.levity.light": "軽い (80%)", // [TEMP]
-  "const.pill.levity.light.desc": "けしかけや3Pに乗りやすく、貸し出しも制限なし",
 
   // PILL_OPTIONS — 女角九大個性維度
   "const.pill.h_sociability.aloof": "あんまり…", // [ORIG]
@@ -1250,22 +1199,12 @@ const LANG_JA = {
   "const.talent.men.ply_drink.desc": "夜に居間で酒を飲ませて酔わせ、自室へ連れ込む",
   "const.talent.men.blackmail": "脅迫", // [TEMP]
   "const.talent.men.blackmail.desc": "握った弱みを使ってヒロインを脅す",
-  "const.talent.men.womanizer": "女たらし", // [ORIG]
-  "const.talent.men.womanizer.desc": "攻略後、別の未攻略ヒロインへ目標を移す",
-  "const.talent.men.buys_sex": "金で買う", // [ORIG]
-  "const.talent.men.buys_sex.desc": "断られそうな時に金銭で誘う",
   "const.talent.men.ntr_hobby": "寝取り趣味", // [ORIG]
   "const.talent.men.ntr_hobby.desc": "主人公の恋人を貸してほしいと頼んでくる",
-  "const.talent.men.lend_demand": "寝取らせ趣味", // [ORIG]
-  "const.talent.men.lend_demand.desc": "自分の恋人を主人公に抱かせたがり、事後に感想を聞きたがる",
   "const.talent.men.leads": "責めたがり", // [ORIG]
   "const.talent.men.leads.desc": "自分が主導すると双方の快感が高まる",
   "const.talent.men.wants_led": "責められたい", // [ORIG]
   "const.talent.men.wants_led.desc": "女性主導だと快感が高まる",
-  "const.talent.men.backs_off": "身を引く", // [ORIG]
-  "const.talent.men.backs_off.desc": "相手に恋人がいると知ると身を引く",
-  "const.talent.men.elope": "駆け落ち", // [ORIG]
-  "const.talent.men.elope.desc": "恋人になったヒロインと屋敷から駆け落ちする",
   "const.talent.men.grow_charm": "人たらし", // [ORIG]
   "const.talent.men.grow_charm.desc": "魅力の成長速度が大きく上昇する",
   "const.talent.men.grow_stealth": "忍び足", // [ORIG]
@@ -1484,46 +1423,42 @@ const LANG_JA = {
   "help.welcome.start_desc": "上部の「<strong>セーブ読込</strong>」ボタンをクリックするか、<code>save_*.json</code>・<code>progress.json</code>・<code>orbs/*.json</code> をウィンドウにドラッグ＆ドロップして編集を開始できます。",
   "help.welcome.safety_hint": "🔒 <strong>プライバシーと安全</strong>：本ツールはブラウザ上のローカル環境のみで動作し、セーブデータを外部へ送信することはありません。編集前に必ず元データのバックアップをお取りください。",
   "help.welcome.feat_title": "✨ 主な機能ガイド",
-  "help.welcome.feat_list_html": `
-    <ul style="margin:0; padding-left:18px;">
-      <li><strong>📊 状態・関係一覧</strong>：読み取り専用の状況ダッシュボード。動的状態一覧、SVG関係図、男女／同性ヒートマップ、戦況ランク・複数セーブ推移グラフを搭載。</li>
-      <li><strong>👤 キャラ個別編集</strong>：主人公・ヒロイン・同居人の詳細編集（所持品・屋敷改装・デート・把握情報・詳細パラメータ）と右上の「<strong>🧪 シナリオ [実験]</strong>」。</li>
-      <li><strong>🎛️ キャラ設定・募集管理</strong>：全キャラ横断比較表、キャラテンプレート (Blueprint) の保存・一括バックアップ、口入れ屋8タイプ別ランダム生成。</li>
-      <li><strong>📜 経歴・弱み・ログ監査</strong>：性交履歴明細・危険日ログ、弱み・噂ライブラリ、薬の使用履歴、関係年表、既読セリフ図鑑。</li>
-      <li><strong>🗺️ マップ配置・システム設定</strong>：幻想郷7エリアの視覚的移動・自室／同棲管理、危険日基準合わせ、借金・残留フラグ消去。</li>
-      <li><strong>🔮 記憶の宝珠・写真庫</strong>：3層構造の記憶の宝珠編集（キャラ名一括置換対応）、撮影・盗撮写真アルバム。</li>
-    </ul>
-  `,
+  "help.welcome.feat_list_html": `<ul style="margin:0; padding-left:18px;">
+  <li><strong>📊 状態・関係一覧</strong>：読み取り専用の状況ダッシュボード。動的状態一覧、SVG関係図、男女／同性ヒートマップ、戦況ランク・複数セーブ推移グラフを搭載。</li>
+  <li><strong>👤 キャラ個別編集</strong>：主人公・ヒロイン・現下宿人の個別調整（称号心得・所持品改装・デート情報・詳細パラメータ）と右側の「<strong>🧪 シナリオ [実験]</strong>」一括適用。</li>
+  <li><strong>🎛️ キャラ設定・募集管理</strong>：ヒロイン性格＆下宿人 6 軸比較表、<strong>テンプレート＆タイプ別再抽選プレビュー</strong>、下宿人追加管理、口入れ屋 5 タイプ生成・セット保存。</li>
+  <li><strong>📜 経歴・弱み・ログ監査</strong>：性交明細と危険日ログ、弱み噂庫、薬履歴、関係年表、セリフ図鑑、2 セーブ差分比較。</li>
+  <li><strong>🗺️ マップ配置・システム設定</strong>：幻想郷 7 エリアの視覚的移動・居住／同棲管理、危険日基準合わせ、借金・残留物消去。</li>
+  <li><strong>🔮 記憶の宝珠・写真庫</strong>：3 層記憶の宝珠編集（キャラ名一括置換対応）、盗撮カメラ管理＆写真アルバム。</li>
+</ul>`, // [UI]
   "help.welcome.btn_open_guide": "📖 詳細な機能ガイドと更新履歴を見る",
   "help.link.demo": "⬇️ 体験版ダウンロード (Ci-en)",
   "help.link.prev_work": "🛒 前作『ルームシェア』購入 (DLsite)",
-  "help.guide.content_html": `
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">💡 便利な操作ヒント・ショートカット</h3>
-      <ul style="margin:0; padding-left:18px;">
-        <li><strong>内部パラメータ確認</strong>：項目名・素質・プレゼント・称号にカーソルを合わせると、対応する内部キーや効果を確認できます。</li>
-        <li><strong>個別・一括リセット</strong>：変更項目の右側に <code>↺</code> ボタンが表示され個別復元が可能。上部には「すべて元に戻す」もあります。</li>
-        <li><strong>クイック移動・注目</strong>：各種一覧のキャラ名クリックで個別編集へ移動。SVG関係図では<strong>クリックで関連線を注目</strong>（<code>Esc</code>で解除）、<strong>ダブルクリックで編集画面</strong>へ移動します。</li>
-        <li><strong>キーボードショートカット</strong>：数字キー <code>1</code>～<code>6</code> でメインタブ切替、<code>Q</code> / <code>E</code> でサブタブ循環切替、<code>Esc</code> でモーダルを閉じます。</li>
-      </ul>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🏅 称号・心得（スキルツリー）＆ 🧪 シナリオ [実験]</h3>
-      <p style="margin:0;">主人公画面の操作バーから「<strong>🏅 称号・心得</strong>」を開き、装備称号・解放状態・心得レベルを編集できます（残ポイント表示＋超過配点対応。屋敷5室満室や信用A改装の購入時に該当称号を自動解放）。「👤 キャラ個別編集」右上の「<strong>🧪 シナリオ [実験]</strong>」は全9種に対応し、差分プレビューと1回復元を備えています。</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🔍 2つのセーブ差分比較 ＆ 📈 複数セーブ推移グラフ</h3>
-      <p style="margin:0;">「📜 経歴監査 ➔ <strong>🔍 セーブ差分比較</strong>」では編集中セーブがスロット B に入り、旧セーブをスロット A へドラッグするだけでカテゴリ複数選択・キャラ絞込・ノイズ除外・要約コピー・安全解除書き戻しが可能です。「🏆 戦況ランク・推移」下部では複数セーブの折れ線グラフを描画できます。</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">📋 テンプレート (Blueprint) と募集候補生成</h3>
-      <p style="margin:0;">比較表や個別設定の「📋 テンプレ」から性格・素質を保存／差分プレビュー付きで適用でき、JSON での一括バックアップにも対応。口入れ屋の募集候補は8種の傾向別ランダム生成、名前重複チェック、セット保存が可能です。</p>
-    </div>
-    <div class="card" style="background:#11111b;">
-      <h3 style="margin-bottom:6px;">🩸 危険日基準合わせ & 🔮 記憶の宝珠3層保存</h3>
-      <p style="margin:0;">危険日は未妊娠ヒロインのゲーム内表示に合わせて「📍 基準を確定」するとブラウザに一時保存されます（別ファイルや過去セーブ読込時は自動リセット）。宝珠は <code>save_*.json</code>・<code>progress.json</code>・<code>orbs/1_orb*.json</code> すべてを直接ドラッグ編集できます。</p>
-    </div>
-  `,
+  "help.guide.content_html": `<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">💡 便利な操作ヒント・ショートカット</h3>
+  <ul style="margin:0; padding-left:18px;">
+    <li><strong>内部パラメータ確認</strong>：項目名・素質・プレゼント・称号にカーソルを合わせると、対応する英語キーと効果説明が表示されます。</li>
+    <li><strong>個別・一括リセット</strong>：変更した値の右側に <code>↺</code> リセットボタンが出現します。上部バーから「すべて元に戻す」も可能です。</li>
+    <li><strong>ジャンプ・注目モード</strong>：一覧表や戦況ボードのキャラ名クリックで個別編集へ移動。SVG関係図は<strong>単クリック</strong>で注目表示（<code>Esc</code> 解除）、<strong>ダブルクリック</strong>で編集へ移動します。</li>
+    <li><strong>キーボード操作</strong>：数字キー <code>1</code>～<code>6</code> でメインタブ切替、<code>Q</code> / <code>E</code> でサブタブ循環、<code>Esc</code> でモーダルを閉じます。</li>
+  </ul>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">🏅 称号・心得（スキルツリー）＆ 🧪 シナリオ [実験]</h3>
+  <p style="margin:0;">主人公画面から「<strong>🏅 称号・心得</strong>」を開き、14 称号の解放と 13 心得ラインの Lv を独立して自由に配分できます（ポイント上限超過も許可。満室や信用 A 改装 3 種購入時の称号も自動連動）。「👤 キャラ個別編集」右側には全 8 種の「<strong>🧪 シナリオ [実験]</strong>」があり、差分プレビューと 1 ステップ復元に対応しています。</p>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">🔍 2 セーブ差分比較 ＆ 📈 複数セーブ推移グラフ</h3>
+  <p style="margin:0;">「📜 経歴監査 ➔ <strong>🔍 セーブ差分比較</strong>」では現在のセーブが自動でスロット B に入り、旧セーブをスロット A へドラッグするだけでカテゴリ・キャラ・ノイズ除外による差分確認、要約コピー、安全解除書き戻しが可能です。「🏆 戦況ランク・推移」下部では複数セーブから日別推移グラフを描画できます。</p>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">⚙️ キャラテンプレート (Blueprint)・下宿人再抽選・口入れ屋</h3>
+  <p style="margin:0;">比較表や個別設定から「⚙️ 型 / 再抽選」や「📋 テンプレ」を開くと、2 列差分プレビューと一括 JSON バックアップに対応。下宿人用ウィンドウでは <strong>🎲 タイプ別再抽選</strong>（4 能力オフセット揺らぎ＋誤閉鎖防止のプレビュー保持）も利用できます。口入れ屋と下宿人追加ウィンドウは共通の 5 タイプ・階層別素質抽選・5 言語名前プールを使用します。</p>
+</div>
+<div class="card" style="background:#11111b;">
+  <h3 style="margin-bottom:6px;">🩸 危険日基準合わせ &amp; 🔮 記憶の宝珠 3 層編集</h3>
+  <p style="margin:0;">危険日は未妊娠ヒロインのゲーム内表示に合わせて「📍 基準を確定」を押してください（ファイル名別に一時保存され、SL 巻き戻り時は自動リセット）。記憶の宝珠はマップ設置（<code>save_*.json</code>）・持ち帰り（<code>progress.json</code>）・長期保管（<code>orbs/1_orb*.json</code>）のすべてをドラッグ編集できます。</p>
+</div>`, // [UI]
   "help.about.sec_game": "🎮 ゲーム紹介",
   "help.about.save_path_inline": "デフォルトのセーブパス：",
 
@@ -1532,10 +1467,8 @@ const LANG_JA = {
   "ov.rel.base_f2m": "🎀 女性関係カラー",
   "ov.rel.base_m2f": "🧑 男性好感カラー",
   "ov.rel.layer_both": "⇄ 双方向数値",
-  "ov.rel.layer_fav_tgt": "★ 本命・目標",
   "ov.rel.layer_dev": "💗 開発度",
   "ov.rel.layer_full_flags": "🏷️ 詳細タグ",
-  "ov.rel.tag_fav": "★ 本命",
   "ov.rel.tag_target": "🎯 目標",
   "ov.rel.both_f": "女",
   "ov.rel.both_m": "男",
@@ -1548,7 +1481,7 @@ const LANG_JA = {
   "ov.rel.badge_lodge": "同棲",
   "ov.rel.badge_lodge_tip": "【{man}】の部屋で同棲中",
   "ov.status.hero_title": "🎀 ヒロイン動的ステータス一覧（6 名）",
-  "ov.status.man_title": "🧑 現在の同居人ステータス一覧",
+  "ov.status.man_title": "🧑 現在の下宿人ステータス一覧",
   "ov.status.th_char": "キャラ",
   "ov.status.th_cycle": "周期 / 妊娠",
   "ov.status.th_room": "現在地",
@@ -1559,7 +1492,6 @@ const LANG_JA = {
   "ov.status.th_finance": "所持金 / 借金",
   "ov.status.th_flags": "状態タグ",
   "ov.status.th_alerts": "異常・イベント通知",
-  "ov.status.th_fav_target": "本命 / 目標",
   "ov.status.owed_tag": "借{val}",
   "ov.status.unpaid_tag": "未払{val}",
   "ov.status.alert_spite": "冷戦 {n}日",
@@ -1576,11 +1508,11 @@ const LANG_JA = {
   "ov.status.alert_hoff": "✋ 手引き({who} {d}d)",
   "ov.status.alert_steer": "🎯 狙い({who} {d}d)",
   "ov.status.open_map_tip": "クリックで現在エリアのマップを開く",
-  "ov.samesex.title": "👭 ヒロイン親密度・同居人敵対ヒートマップ一覧",
+  "ov.samesex.title": "👭 ヒロイン親密度・下宿人敵対ヒートマップ一覧",
   "ov.samesex.btn_batch": "✏️ 一括編集",
   "ov.samesex.hero_card": "🎀 ヒロイン同士の親密度",
-  "ov.samesex.men_card": "⚔️ 同居人の機嫌・主人公好感・敵対値",
-  "ov.samesex.modal_title": "✏️ 同性親密度・同居人敵対の一括編集",
+  "ov.samesex.men_card": "⚔️ 下宿人の機嫌・主人公好感・敵対値",
+  "ov.samesex.modal_title": "✏️ 同性親密度・下宿人敵対の一括編集",
   "ov.samesex.modal_hint": "💡 変更はリアルタイムでセーブと一覧に反映されます（ヒロイン親密度は双方向に自動同期）。",
   "ov.samesex.btn_hero_default": "↺ 初期設定値",
   "ov.samesex.btn_revert_save": "↺ セーブ初期値", // [UI]
@@ -1615,7 +1547,7 @@ const LANG_JA = {
   "macro.desc.ntr_fall": "心変わり寸前または体陥落状態を素早く構築します。開発度や恋人超え回数を調整可能（性交ログは捏造しません）。",
   "macro.desc.harem": "複数ヒロインを同時に恋人化し、嫉妬を防ぐ黙認リスト (accepted) を相互に書き込みます。",
   "macro.desc.pure_reset": "指定ヒロインの性交履歴のみを消去、または妊娠・後天素質・関係まで初期状態にリセットします。",
-  "macro.desc.peace_reset": "同居人の敵対・脅迫、ヒロインの冷戦・失恋・痕跡、借金、部屋の残留物を一括クリアします。",
+  "macro.desc.peace_reset": "下宿人の敵対・脅迫、ヒロインの冷戦・失恋・痕跡、借金、部屋の残留物を一括クリアします。",
   "macro.lbl.heroine": "対象ヒロイン",
   "macro.lbl.target_actor": "対象キャラ",
   "macro.lbl.aff": "好感度",
@@ -1647,7 +1579,7 @@ const LANG_JA = {
   "macro.pure.mode_lbl": "リセット範囲",
   "macro.pure.mode_history": "体・性交履歴のみ消去（恋愛関係は維持）",
   "macro.pure.mode_factory": "完全初期化（妊娠・後天素質・関係もすべてリセット）",
-  "macro.peace.men_hos": "全同居人の敵対値を0にし脅迫・強制指示を解除",
+  "macro.peace.men_hos": "全下宿人の敵対値を0にし脅迫・強制指示を解除",
   "macro.peace.hero_neg": "全ヒロインの冷戦・失恋・怯え・嫉妬・痕跡を消去",
   "macro.peace.debts": "全住人の累積借金と本日未払いを0にする",
   "macro.peace.residuals": "部屋の残留お香と使用済みゴム痕跡を消去",
@@ -1668,9 +1600,9 @@ const LANG_JA = {
   "macro.eff.harem_public": "{n} 組の公認恋人情報を全員へ同期",
   "macro.eff.pure_history": "【{hero}】の全相手の性交履歴・初体験・部位開発・痕跡・カウントを消去",
   "macro.eff.pure_factory": "【{hero}】の妊娠・後天素質・同棲・全相手との好感／関係もすべて初期状態へリセット",
-  "macro.eff.peace_men": "全同居人の敵対値を0にし、脅迫・手引き・狙い指示を解除",
+  "macro.eff.peace_men": "全下宿人の敵対値を0にし、脅迫・手引き・狙い指示を解除",
   "macro.eff.peace_hero": "全ヒロインの冷戦・失恋・痕跡・怯え・嫉妬・軽蔑・約束違反を消去",
-  "macro.eff.peace_debts": "全ヒロイン・同居人の借金および本日の未払いを0にリセット",
+  "macro.eff.peace_debts": "全ヒロイン・下宿人の借金および本日の未払いを0にリセット",
   "macro.eff.peace_residuals": "部屋の残留お香 (incense) と使用済みゴム (used_condoms) を消去",
 
   // tab_0_graph.js（SVG 視覺化關係網）
@@ -1685,7 +1617,6 @@ const LANG_JA = {
   "ov.graph.layer_hostility": "⚔️ 敵対 (≥50)",
   "ov.graph.layer_lean": "🔥 体傾倒",
   "ov.graph.layer_target": "🎯 目標",
-  "ov.graph.layer_fav": "★ 本命",
   "ov.graph.include_pc": "👤 主人公を含む",
   "ov.graph.btn_clear_focus": "✕ 注目解除",
   "ov.graph.interact_hint": "線にホバーで詳細 · クリックで注目 · ダブルクリックで編集",
@@ -1704,7 +1635,6 @@ const LANG_JA = {
   "ov.graph.leg_hos": "敵対≥50 (稲妻➔)",
   "ov.graph.leg_lean": "体傾倒 (桃波線➔)",
   "ov.graph.leg_target": "目標 (青破線➔)",
-  "ov.graph.leg_fav": "男キャラ本命 (金点➔)",
   "ov.graph.focus_title": "🎯 【{name}】表示中レイヤーの関連一覧（計 {n} 本）",
   "ov.graph.btn_edit_char": "👤 このキャラを編集 ↗",
   "ov.graph.focus_empty": "現在有効なレイヤーにこのキャラの線はありません。",
@@ -1725,7 +1655,7 @@ const LANG_JA = {
 
   // tab_0_graph.js 補充
   "ov.graph.mode_badge_hero": "🎀 専用ビュー：ヒロイン同士の親密度（他モードのレイヤー設定に影響しません）",
-  "ov.graph.mode_badge_man": "🧑 専用ビュー：同居人同士の敵対値 ≥50（他モードのレイヤー設定に影響しません）",
+  "ov.graph.mode_badge_man": "🧑 専用ビュー：下宿人同士の敵対値 ≥50（他モードのレイヤー設定に影響しません）",
   "ov.graph.leg_hos_mid": "敵対 中 (50–79)",
   "ov.graph.leg_hos_high": "敵対 高 (≥80)",
   "ov.graph.leg_m2pc": "主人公への好感",
@@ -1753,7 +1683,7 @@ const LANG_JA = {
   "ov.chart.rivalry_empty": "現在目立った競争相手なし",
   "ov.chart.rivalry_surpass": "⚡ 恋人ベスト超え {n} 回",
   "ov.chart.rivalry_max_sat": "最高",
-  "ov.chart.arena_title": "💪 男性陣アリーナ（主人公 vs. 同居人 実力・戦績比較）",
+  "ov.chart.arena_title": "💪 男性陣アリーナ（主人公 vs. 下宿人 実力・戦績比較）",
   "ov.chart.arena_sort_sex": "性交数順",
   "ov.chart.arena_sort_org": "絶頂数順",
   "ov.chart.arena_sort_sat": "最高満足順",
@@ -1836,7 +1766,7 @@ const LANG_JA = {
   "ov.chart.trend_m_h_dev": "💗 ヒロイン別開発度",
   "ov.chart.trend_m_all_lust": "🔥 全ヒロイン性欲",
   "ov.chart.trend_m_all_parts": "📊 全ヒロイン部位開発合計",
-  "ov.chart.trend_m_men_hos": "⚔️ 同居人の平均敵対値",
+  "ov.chart.trend_m_men_hos": "⚔️ 下宿人の平均敵対値",
   "ov.chart.trend_parse_err": "有効なセーブ JSON ではないためスキップしました：{files}",
   "ov.chart.trend_gran_all": "全データ",
   "ov.chart.trend_gran_slot": "同時間帯まとめ",
@@ -1898,7 +1828,7 @@ const LANG_JA = {
   "diff.sum.danger_add": "危険日ログ追加",
   "diff.sum.talent_add": "素質を獲得",
   "diff.sum.talent_rem": "素質を喪失",
-  "diff.sum.man_joined": "新同居人が入居",
+  "diff.sum.man_joined": "新下宿人が入居",
   "diff.sum.intel_add": "把握情報が増加",
   "diff.sum.rumor_add": "人里の噂が発生",
   "diff.copy_header": "セーブ差分要約：{fileA} ➔ {fileB}",
@@ -1907,10 +1837,8 @@ const LANG_JA = {
   // v4.4 新增劇本與表單重置
   "macro.btn_reset_def": "↺ 既定値へ戻す",
   "macro.item.starter_boost": "💰 序盤資源・能力ブースト",
-  "macro.item.all_residents": "🏠 ヒロイン全員入居",
   "macro.item.caught_drama": "⚡ 修羅場・浮気発覚",
   "macro.desc.starter_boost": "主人公の所持金・能力・体力上限・屋敷改装全解放・道具や薬の補充を一括設定します。",
-  "macro.desc.all_residents": "選択したヒロインを屋敷の空き部屋へ順番に割り当てて入居扱いにします（即時移動・同棲解除にも対応）。",
   "macro.desc.caught_drama": "浮気目撃情報・露見フラグ・関係「喧嘩中／心変わり」・機嫌低下・男キャラ敵対100を一括構築します。",
   "macro.boost.money_on": "所持金を変更",
   "macro.boost.stats_on": "4能力・信用・体力上限を変更",
@@ -1923,12 +1851,6 @@ const LANG_JA = {
   "macro.eff.boost_upgrades": "未解放の屋敷改装 {n} 件を解放（全 {total} 件コンプリート）",
   "macro.eff.boost_tools": "基本道具の所持数を標準開始構成まで補充",
   "macro.eff.boost_consumables": "{n} 種類の薬・酒・お香の在庫を最低 {qty} 個まで補充",
-  "macro.res.pick_heroines": "入居させるヒロイン",
-  "macro.res.use_pc_room": "6人目を自室 (room_pc) に割り当てる",
-  "macro.res.use_pc_room_tip": "空き部屋は5室のみ。ONで6人目を自室へ、OFFで1号室と相部屋にします",
-  "macro.res.move_now": "割り当てた部屋へ今すぐ移動させる",
-  "macro.res.clear_lodge": "男キャラとの同棲を解除する",
-  "macro.eff.res_assign": "{n} 名のヒロインに屋敷の自室と入居日を設定",
   "macro.drama.victim": "発見者 / 被害側パートナー",
   "macro.drama.intruder": "浮気相手",
   "macro.drama.next_rel": "被害側との関係変化",
@@ -1943,10 +1865,9 @@ const LANG_JA = {
   "macro.eff.drama_intel": "【{victim}】の把握情報に【{intruder} × {hero}】の浮気目撃記録を追加",
   "macro.eff.drama_mood": "【{hero}】から【{victim}】への機嫌を下げ嫉妬・冷戦日数を付与",
   "macro.eff.drama_hos": "【{victim}】と【{intruder}】の相互敵対値を 100 に設定",
-  "macro.eff.unlock_good_landlord": "屋敷の空き部屋5室が満室になるため、称号「頼れる大家 (good_landlord)」を自動解放",
 
   // v4.4 跨版本提醒、懸停選單與進階新參數
-  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（v0.13 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。",
+  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（v0.14 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。", // [UI]
   "modal.adv.tc_body_paid": "体での生活費支払回数",
   "modal.adv.tc_public_orgasms": "露出・野外絶頂回数",
   "modal.adv.tc_forced": "強要された回数",
@@ -1955,6 +1876,7 @@ const LANG_JA = {
   "modal.adv.side_tiff_day_tip": "tiff_day：日常の小さな揉め事が発生した日（喧嘩中 quarrel とは別管理）",
   "modal.adv.side_hate_tier": "嫌悪段階",
   "modal.adv.side_hate_tier_tip": "hate_tier：重度の嫌悪段階（severe など）",
+  "ver.legacy_warn_html": "⚠️ <strong>旧バージョンセーブ通知</strong>：<code>Save v{ver}</code> を検出しました（対応下限 <code>Save v{minVer}</code> / 体験版 v0.14+ 未満）。現行版は v0.13 互換を終了しているため、v0.13 セーブの編集には <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>（オフライン専用版）をご利用ください。", // [UI]
 
   // modal_help.js（更新日誌模組化）
   "help.changelog.current_badge": "現在バージョン",
@@ -1985,6 +1907,8 @@ const LANG_JA = {
 <li><strong>v3</strong>：幻想郷7エリアの全体マップ、<code>2/3/4 列</code> 切替、住人管理、危険日基準合わせと個別性交ログ編集を実装。</li>
 <li><strong>v2</strong>：5大メインタブ構成、エリア別部屋カード、妊娠証拠チェーン調整・相手別履歴クリアを追加。</li>
 <li><strong>v1</strong>：初代ローカル版エディタ。関係マトリクス、システム規則、3層記憶の宝珠エディタを構築。</li>`,
+  "help.changelog.v4_7.title": "v4.7 — 純 ver 0.14+ アーキテクチャ刷新・下宿人抽選エンジン強化・5言語用語統一", // [UI]
+  "help.changelog.v4_7_html": "<li><strong>ver 0.14+ 専念と旧セーブ保護</strong>：<code>ver 0.13</code> 互換コード（<code>title_levels</code>・旧4軸・本命・廃止素質）を全面撤去。<code>Save &lt; v49</code> 読込時は上部に案内バナーと <code>v4.5.1 Release</code> へのリンクを表示します（旧 Blueprint JSON の一方向変換インポート保護は維持）。</li><li><strong>下宿人ランダム生成の刷新＆モーダル統合</strong>：純 v0.14 向け 5 タイプ（基本 4 種＋特殊「成長ポテンシャル型」）、階層別素質抽選、タイプ別 4 能力オフセット揺らぎを導入。「下宿人追加」を <code>modal_man_manage.js</code> へ分離し、テンプレート窓に <strong>🎲 タイプ別再抽選</strong>（2 列差分プレビュー・自動初回プレビュー・誤閉鎖時の結果保持）を統合。</li><li><strong>ヒロイン並び順＆シナリオ調整</strong>：ヒロイン先天素質の並びを実機準拠に整理。シナリオから 6 人固定の「全員入居」を廃止（全 8 種、将来の 12 ヒロイン版はマップ側で動的対応）し、<code>leaving / ask_off / unaware_sex_count / won / tossed</code> の初期化を補完。</li><li><strong>5 言語の主要用語を統一</strong>：全タブの表記を「<strong>下宿人（房客 / Resident / 하숙인）</strong>」と「<strong>口入れ屋（職業介紹所 / Job Broker / 직업소개소）</strong>」に統一し、不要な旧キー 77 件を削除。</li>", // [UI]
 
   // modal_help.js（首頁非官方聲明與關於分頁）
   "help.tab.about": "🔗 ゲーム原作者・関連リンク",
@@ -2031,18 +1955,13 @@ const LANG_JA = {
   "modal.titles.over_warn": "⚠️ 使用ポイントが上限を超えています（そのまま適用可能ですが、ゲーム内で「振り直し」を押すと正規ポイントへ再計算されます）。", // [UI]
   "modal.titles.btn_unlock_all": "🔓 全称号を解放", // [UI]
   "modal.titles.btn_max_all": "⚡ 全心得を最大に", // [UI]
-  "modal.titles.max_all_tip": "検証済み 13 系統の心得をすべて最大 Lv にします（v0.13 旧セーブでは対応称号も解放／ポイント上限を超過します）",
+  "modal.titles.max_all_tip": "検証済み 13 系統の心得をすべて最大 Lv にします（ポイント上限を超過します）", // [UI]
   "modal.titles.btn_reset_lv": "🧹 心得配点をリセット", // [UI]
   "modal.titles.btn_revert": "↺ セーブ初期値", // [UI]
   "modal.titles.tag_default": "初期解放", // [UI]
   "modal.titles.lv_zero": "0", // [UI]
   "modal.titles.cond_prefix": "条件：", // [UI]
-  "modal.titles.mode_v14": "v0.14 心得独立モード", // [UI]
-  "modal.titles.mode_legacy": "v0.13 旧版互換モード", // [UI]
   "modal.titles.v14_decoupled_note": "💡 ver 0.14 より称号と心得は切り離されました。称号を 1 つ開くごとに心得ポイントが +1 増え、全 13 系統の心得を最初から自由に取得できます。", // [UI]
-  "modal.titles.jp_orig_note": "（日本語UIでは非表示）", // [UI]
-  "modal.titles.legacy_only_v14_tag": "v0.14+ 専用", // [UI]
-  "modal.titles.legacy_bind_tip": "旧版 v0.13 連動称号：{title}", // [UI]
   "modal.titles.cat.titles_pool": "🏅 称号解放・ポイント源（全 14 種）", // [UI]
   "modal.titles.sub_general_titles": "一般称号（解放ごとに +1 pt・既定「大家」は初期 1 pt／ホバーで条件表示）", // [UI]
   "modal.titles.sub_estate_titles": "屋敷改装称号（解放ごとに +1 pt・信用 A 改装と連動）", // [UI]

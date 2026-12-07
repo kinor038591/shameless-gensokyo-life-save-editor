@@ -485,7 +485,7 @@ function renderHeroineAdvancedModal(body, hKey) {
       [L('modal.adv.side_together_count'), createInput(side, 'together_count', 'number', null, null, false, [...baseP, 'together_count']), null, false, 'together_count'],
       [L('modal.adv.side_jealous_days'), createInput(side, 'jealous_days', 'number', null, null, false, [...baseP, 'jealous_days']), null, false, 'jealous_days'],
       [L('modal.adv.side_atone_days'), createInput(side, 'atone_days', 'number', null, null, false, [...baseP, 'atone_days']), null, false, 'atone_days'],
-      [L('modal.adv.side_low_mood_days'), createInput(side, 'low_mood_days', 'number', null, null, false, [...baseP, 'low_mood_days']), (typeof isV14Save === 'function' && isV14Save()) ? L('modal.adv.low_mood_tip_v14') : L('modal.adv.low_mood_tip_v13'), false, 'low_mood_days'],
+      [L('modal.adv.side_low_mood_days'), createInput(side, 'low_mood_days', 'number', null, null, false, [...baseP, 'low_mood_days']), L('modal.adv.low_mood_tip_v14'), false, 'low_mood_days'],
       [L('modal.adv.side_mood_block_days'), createInput(side, 'mood_block_days', 'number', null, null, false, [...baseP, 'mood_block_days']), null, false, 'mood_block_days'],
       [L('modal.adv.side_assaults'), createInput(side, 'remembered_assaults', 'number', null, null, false, [...baseP, 'remembered_assaults']), L('modal.adv.side_clear_tip'), false, 'remembered_assaults'],
       [L('modal.adv.side_coercions'), createInput(side, 'remembered_coercions', 'number', null, null, false, [...baseP, 'remembered_coercions']), L('modal.adv.side_clear_tip'), false, 'remembered_coercions'],
@@ -555,61 +555,58 @@ function renderManAdvancedModal(body, manKey) {
     [L('modal.adv.sleep_drug'), createInput(noncon, 'sleep_drug', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
   ];
 
-  // v0.14 新增男角攻略結果欄位：won（已收服）與 tossed（已放棄）
-  const showV14ManRecords = (typeof isManV14 === 'function' && isManV14(man)) || ('won' in man) || ('tossed' in man);
-  if (showV14ManRecords) {
-    const wonWrap = document.createElement('div');
-    wonWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
-    const wonRaw = man.won;
-    const wonList = Array.isArray(wonRaw)
-      ? wonRaw.map((id, idx) => ({ key: idx, label: getShortActorLabel(id), onDel: () => { wonRaw.splice(idx, 1); notifyDataChanged(); } }))
-      : (wonRaw && typeof wonRaw === 'object'
-          ? Object.entries(wonRaw).map(([hk, val]) => ({
-              key: hk,
-              label: (val === true || val === '') ? getShortActorLabel(hk) : `${getShortActorLabel(hk)} (${typeof val === 'object' ? JSON.stringify(val) : val})`,
-              onDel: () => { delete wonRaw[hk]; notifyDataChanged(); }
-            }))
-          : []);
-    if (wonList.length === 0) {
-      wonWrap.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
-    } else {
-      wonList.forEach(item => {
-        const chip = document.createElement('span');
-        chip.className = 'mini-tag info';
-        chip.textContent = `${item.label} `;
-        const x = document.createElement('span');
-        x.textContent = '✕';
-        x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold;';
-        x.onclick = item.onDel;
-        chip.appendChild(x);
-        wonWrap.appendChild(chip);
-      });
-    }
-
-    const tossedWrap = document.createElement('div');
-    tossedWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
-    const tossedArr = Array.isArray(man.tossed) ? man.tossed : [];
-    if (tossedArr.length === 0) {
-      tossedWrap.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
-    } else {
-      tossedArr.forEach((hk, idx) => {
-        const chip = document.createElement('span');
-        chip.className = 'mini-tag warn';
-        chip.textContent = `${getShortActorLabel(hk)} `;
-        const x = document.createElement('span');
-        x.textContent = '✕';
-        x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold;';
-        x.onclick = () => { tossedArr.splice(idx, 1); notifyDataChanged(); };
-        chip.appendChild(x);
-        tossedWrap.appendChild(chip);
-      });
-    }
-
-    manStatusRows.push(
-      [L('modal.adv.man_won'), wonWrap, L('modal.adv.man_won_tip'), false, 'won'],
-      [L('modal.adv.man_tossed'), tossedWrap, L('modal.adv.man_tossed_tip'), false, 'tossed']
-    );
+  // 房客攻略結果欄位：won（已收服）與 tossed（已放棄）
+  const wonWrap = document.createElement('div');
+  wonWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
+  const wonRaw = man.won;
+  const wonList = Array.isArray(wonRaw)
+    ? wonRaw.map((id, idx) => ({ key: idx, label: getShortActorLabel(id), onDel: () => { wonRaw.splice(idx, 1); notifyDataChanged(); } }))
+    : (wonRaw && typeof wonRaw === 'object'
+        ? Object.entries(wonRaw).map(([hk, val]) => ({
+            key: hk,
+            label: (val === true || val === '') ? getShortActorLabel(hk) : `${getShortActorLabel(hk)} (${typeof val === 'object' ? JSON.stringify(val) : val})`,
+            onDel: () => { delete wonRaw[hk]; notifyDataChanged(); }
+          }))
+        : []);
+  if (wonList.length === 0) {
+    wonWrap.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
+  } else {
+    wonList.forEach(item => {
+      const chip = document.createElement('span');
+      chip.className = 'mini-tag info';
+      chip.textContent = `${item.label} `;
+      const x = document.createElement('span');
+      x.textContent = '✕';
+      x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold;';
+      x.onclick = item.onDel;
+      chip.appendChild(x);
+      wonWrap.appendChild(chip);
+    });
   }
+
+  const tossedWrap = document.createElement('div');
+  tossedWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;';
+  const tossedArr = Array.isArray(man.tossed) ? man.tossed : [];
+  if (tossedArr.length === 0) {
+    tossedWrap.innerHTML = `<span class="mini-tag">${L('common.none')}</span>`;
+  } else {
+    tossedArr.forEach((hk, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'mini-tag warn';
+      chip.textContent = `${getShortActorLabel(hk)} `;
+      const x = document.createElement('span');
+      x.textContent = '✕';
+      x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold;';
+      x.onclick = () => { tossedArr.splice(idx, 1); notifyDataChanged(); };
+      chip.appendChild(x);
+      tossedWrap.appendChild(chip);
+    });
+  }
+
+  manStatusRows.push(
+    [L('modal.adv.man_won'), wonWrap, L('modal.adv.man_won_tip'), false, 'won'],
+    [L('modal.adv.man_tossed'), tossedWrap, L('modal.adv.man_tossed_tip'), false, 'tossed']
+  );
 
   grid.appendChild(buildCard(L('modal.adv.man_card_status'), manStatusRows));
 
@@ -630,7 +627,7 @@ function renderManAdvancedModal(body, manKey) {
     forceHoldBtn.className = 'small-btn danger-btn';
     forceHoldBtn.textContent = L('tab1.man.btn_force_hold');
     forceHoldBtn.onclick = () => {
-      noncon.held = { about: man.target || man.favorite || 'sakuya', day: Number(saveData.day) || 1, kind: 'cheat' };
+      noncon.held = { about: man.target || 'sakuya', day: Number(saveData.day) || 1, kind: 'cheat' };
       notifyDataChanged();
     };
     heldStatusEl.appendChild(forceHoldBtn);

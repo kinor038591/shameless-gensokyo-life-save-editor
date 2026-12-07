@@ -1,4 +1,4 @@
-// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（9 組劇本 ＋ 偏好記憶） ===
+// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（v4.7：8 組劇本 ＋ 偏好記憶） ===
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
@@ -61,12 +61,6 @@ function buildDefaultMacroParams(macroId) {
   if (macroId === 'starter_boost') {
     return { ...MACRO_DEFAULTS.starter_boost };
   }
-  if (macroId === 'all_residents') {
-    return {
-      heroines: [...hKeys],
-      ...MACRO_DEFAULTS.all_residents
-    };
-  }
   if (macroId === 'caught_drama') {
     const defVictim = 'pc';
     const defIntruder = activeMen[0] || 'pc';
@@ -119,7 +113,6 @@ function getMacroParams(macroId) {
   if (p.victim && !validActors.has(p.victim)) p.victim = 'pc';
   if (Array.isArray(p.heroines)) {
     p.heroines = p.heroines.filter(k => saveData?.heroines?.[k]);
-    if (p.heroines.length === 0 && macroId === 'all_residents') p.heroines = [...hKeys];
   }
 
   return p;
@@ -138,7 +131,6 @@ function renderScenarioMacrosTab(area) {
     { id: 'harem',         label: L('macro.item.harem'),         desc: L('macro.desc.harem') },
     { id: 'caught_drama',  label: L('macro.item.caught_drama'),  desc: L('macro.desc.caught_drama') },
     { id: 'starter_boost', label: L('macro.item.starter_boost'), desc: L('macro.desc.starter_boost') },
-    { id: 'all_residents', label: L('macro.item.all_residents'), desc: L('macro.desc.all_residents') },
     { id: 'pure_reset',    label: L('macro.item.pure_reset'),    desc: L('macro.desc.pure_reset') },
     { id: 'peace_reset',   label: L('macro.item.peace_reset'),   desc: L('macro.desc.peace_reset') }
   ];
@@ -199,6 +191,7 @@ function renderScenarioMacrosTab(area) {
   navCard.appendChild(navList);
   leftCol.appendChild(navCard);
 
+  if (!macroDefs.some(d => d.id === activeMacroId)) activeMacroId = macroDefs[0].id;
   const curDef = macroDefs.find(d => d.id === activeMacroId) || macroDefs[0];
   const params = getMacroParams(activeMacroId);
   const onParamMutated = () => {
@@ -451,11 +444,6 @@ function renderScenarioMacrosTab(area) {
     if (params.giveConsumables) {
       addField(L('macro.boost.qty'), makeNumInput(params.consumableQty, v => { params.consumableQty = v; }, 1, 99));
     }
-  } else if (activeMacroId === 'all_residents') {
-    addField(L('macro.res.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), '', true);
-    addField(L('macro.res.use_pc_room'), makeCheck(params.usePcRoom, v => { params.usePcRoom = v; }), L('macro.res.use_pc_room_tip'));
-    addField(L('macro.res.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
-    addField(L('macro.res.clear_lodge'), makeCheck(params.clearLodge, v => { params.clearLodge = v; }));
   } else if (activeMacroId === 'caught_drama') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     addField(L('macro.drama.victim'), makeActorSelect(params.victim, v => { params.victim = v; }));
