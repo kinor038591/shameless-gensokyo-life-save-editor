@@ -2,7 +2,7 @@
 
 const MAP_ZONES_DEF = [
   {
-    id: 'forest', // 魔法森林
+    id: 'forest', icon: '🌲', // 魔法森林
     pos: { left: '30%', top: '20%' },
     compactRows: [
       [{ id: 'forest_path', span: 3 }], // 森林小徑
@@ -20,7 +20,7 @@ const MAP_ZONES_DEF = [
     ]
   },
   {
-    id: 'mountain', // 妖怪之山
+    id: 'mountain', icon: '⛰️', // 妖怪之山
     pos: { left: '60%', top: '20%' },
     compactRows: [
       [
@@ -45,7 +45,7 @@ const MAP_ZONES_DEF = [
     ]
   },
   {
-    id: 'house', // 宅邸
+    id: 'house', icon: '🏯', // 宅邸
     pos: { left: '40%', top: '50%' },
     compactRows: [
       [
@@ -77,7 +77,7 @@ const MAP_ZONES_DEF = [
     ]
   },
   {
-    id: 'scarlet', // 紅魔館
+    id: 'scarlet', icon: '🏰', // 紅魔館
     pos: { left: '70%', top: '50%' },
     compactRows: [
       [
@@ -100,7 +100,7 @@ const MAP_ZONES_DEF = [
     ]
   },
   {
-    id: 'nagaya', // 長屋
+    id: 'nagaya', icon: '🏘️', // 長屋
     pos: { left: '24%', top: '55%' },
     compactRows: [
       [
@@ -129,7 +129,7 @@ const MAP_ZONES_DEF = [
     ]
   },
   {
-    id: 'shrine', // 博麗神社
+    id: 'shrine', icon: '⛩️', // 博麗神社
     pos: { left: '75%', top: '80%' },
     compactRows: [
       [
@@ -150,7 +150,7 @@ const MAP_ZONES_DEF = [
     ]
   },
   {
-    id: 'village', // 人里
+    id: 'village', icon: '🏮', // 人里
     pos: { left: '35%', top: '85%' },
     compactRows: [
       [

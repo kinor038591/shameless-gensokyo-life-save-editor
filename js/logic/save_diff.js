@@ -39,7 +39,7 @@ function getDiffActorName(id, objA, objB) {
 
 function getDiffSlotLabel(slot) {
   if (!slot) return '';
-  const k = `const.opt.slot.${slot}`;
+  const k = `slot.${slot}`;
   const t = L(k);
   return (t && t !== k) ? t : slot;
 }
@@ -53,7 +53,7 @@ function getDiffRoomLabel(roomId) {
 
 function getDiffTalentLabel(tId) {
   if (!tId) return '';
-  for (const p of ['const.talent.acq.', 'const.talent.hero.', 'const.talent.men.']) {
+  for (const p of ['hero.talent.acq.', 'hero.talent.innate.', 'man.talent.']) {
     const k = p + tId;
     const t = L(k);
     if (t && t !== k) return t;
@@ -62,13 +62,13 @@ function getDiffTalentLabel(tId) {
 }
 
 function getDiffItemLabel(itemId) {
-  const k = `const.item.${itemId}`;
+  const k = `item.${itemId}`;
   const t = L(k);
   return (t && t !== k) ? t : itemId;
 }
 
 function getDiffUpgradeLabel(upId) {
-  const k = `const.upgrade.${upId}`;
+  const k = `upgrade.${upId}`;
   const t = L(k);
   return (t && t !== k) ? t : upId;
 }
@@ -248,7 +248,7 @@ function buildPlayerDiffSummary(objA, objB) {
         ['affection', L('macro.lbl.aff'), '💞', false, false],
         ['mood', L('macro.lbl.mood'), '🙂', false, true],
         ['dev', L('rel.dev'), '💗', false, false],
-        ['surpass_count', L('modal.adv.side_surpass_count'), '⚡', true, false]
+        ['surpass_count', L('side.field.surpass_count'), '⚡', true, false]
       ].forEach(([prop, lbl, icon, isMaj, isDaily]) => {
         const va = Number(sA?.[prop] ?? (prop === 'mood' ? 50 : 0));
         const vb = Number(sB?.[prop] ?? (prop === 'mood' ? 50 : 0));
@@ -288,7 +288,7 @@ function buildPlayerDiffSummary(objA, objB) {
           groups.relations.push({
             badge: '🏷️',
             tone: fb ? 'warn' : 'good',
-            title: `${pairTitle} · ${L(`const.flag.side.${fp}`)}`,
+            title: `${pairTitle} · ${L(`side.flag.${fp}`)}`,
             detail: `${fa ? L('common.yes') : L('common.no')} ➔ ${fb ? L('common.yes') : L('common.no')}`,
             jumpKey: `hero:${hKey}`,
             chars: pairChars, delta: null, isMajor: true, isDailyResource: false,
@@ -300,7 +300,7 @@ function buildPlayerDiffSummary(objA, objB) {
       if ((sA?.waver_to || '') !== (sB?.waver_to || '')) {
         groups.relations.push({
           badge: '💔', tone: 'warn',
-          title: `${pairTitle} · ${L('modal.adv.side_waver_to')}`,
+          title: `${pairTitle} · ${L('side.field.waver_to')}`,
           detail: `${getDiffActorName(sA?.waver_to, objA, objB)} ➔ ${getDiffActorName(sB?.waver_to, objA, objB)}`,
           jumpKey: `hero:${hKey}`,
           chars: uniqChars(hKey, aKey, sA?.waver_to, sB?.waver_to), delta: null, isMajor: true, isDailyResource: false,
@@ -311,7 +311,7 @@ function buildPlayerDiffSummary(objA, objB) {
         const fmtEx = (r) => (typeof formatExReason === 'function' ? formatExReason(r) : r) || L('common.none');
         groups.relations.push({
           badge: '💔', tone: 'warn',
-          title: `${pairTitle} · ${L('modal.adv.side_ex_reason')}`,
+          title: `${pairTitle} · ${L('side.field.ex_reason')}`,
           detail: `${fmtEx(sA?.ex_reason)} ➔ ${fmtEx(sB?.ex_reason)}`,
           jumpKey: `hero:${hKey}`,
           chars: pairChars, delta: null, isMajor: true, isDailyResource: false
@@ -446,8 +446,8 @@ function buildPlayerDiffSummary(objA, objB) {
     if (Number(pA.days || 0) !== Number(pB.days || 0)) pNotes.push(`${L('tab1.hero.preg_days')} ${pA.days || 0}➔${pB.days || 0}`);
     if ((pA.by || '') !== (pB.by || '')) pNotes.push(`${L('tab1.hero.preg_by')} ${getDiffActorName(pA.by, objA, objB)}➔${getDiffActorName(pB.by, objA, objB)}`);
     if ((pA.believes || '') !== (pB.believes || '')) pNotes.push(`${L('tab1.hero.preg_believes')} ${getDiffActorName(pA.believes, objA, objB)}➔${getDiffActorName(pB.believes, objA, objB)}`);
-    if (Boolean(pA.known) !== Boolean(pB.known)) pNotes.push(`${L('const.flag.hpreg.known')} ${pA.known ? L('common.yes') : L('common.no')}➔${pB.known ? L('common.yes') : L('common.no')}`);
-    if (Boolean(pA.told) !== Boolean(pB.told)) pNotes.push(`${L('const.flag.hpreg.told')} ${pA.told ? L('common.yes') : L('common.no')}➔${pB.told ? L('common.yes') : L('common.no')}`);
+    if (Boolean(pA.known) !== Boolean(pB.known)) pNotes.push(`${L('hero.preg.known')} ${pA.known ? L('common.yes') : L('common.no')}➔${pB.known ? L('common.yes') : L('common.no')}`);
+    if (Boolean(pA.told) !== Boolean(pB.told)) pNotes.push(`${L('hero.preg.told')} ${pA.told ? L('common.yes') : L('common.no')}➔${pB.told ? L('common.yes') : L('common.no')}`);
     if (pNotes.length > 0) {
       groups.body.push({
         badge: '🤰', tone: 'warn', risk: true,
@@ -501,7 +501,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if ((hA.lodge_with || '') !== (hB.lodge_with || '')) {
       groups.behind.push({
         badge: '🏠', tone: 'warn',
-        title: `${hName} · ${L('modal.adv.hero_lodge_with')}`,
+        title: `${hName} · ${L('hero.field.lodge_with')}`,
         detail: `${getDiffActorName(hA.lodge_with, objA, objB)} ➔ ${getDiffActorName(hB.lodge_with, objA, objB)}`,
         jumpKey: `hero:${hKey}`,
         chars: uniqChars(hKey, hA.lodge_with, hB.lodge_with), delta: null, isMajor: true, isDailyResource: false,
@@ -520,7 +520,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if ((hA.self?.body_lean || '') !== (hB.self?.body_lean || '')) {
       groups.behind.push({
         badge: '💕', tone: 'warn',
-        title: `${hName} · ${L('modal.adv.hero_body_lean')}`,
+        title: `${hName} · ${L('hero.field.body_lean')}`,
         detail: `${getDiffActorName(hA.self?.body_lean, objA, objB)} ➔ ${getDiffActorName(hB.self?.body_lean, objA, objB)}`,
         jumpKey: `hero:${hKey}`,
         chars: uniqChars(hKey, hA.self?.body_lean, hB.self?.body_lean), delta: null, isMajor: true, isDailyResource: false,
@@ -530,7 +530,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if ((hA.self?.mark?.by || '') !== (hB.self?.mark?.by || '')) {
       groups.behind.push({
         badge: '💋', tone: 'warn',
-        title: `${hName} · ${L('modal.adv.hero_mark')}`,
+        title: `${hName} · ${L('hero.field.mark')}`,
         detail: `${getDiffActorName(hA.self?.mark?.by, objA, objB)} ➔ ${getDiffActorName(hB.self?.mark?.by, objA, objB)}`,
         jumpKey: `hero:${hKey}`,
         chars: uniqChars(hKey, hA.self?.mark?.by, hB.self?.mark?.by), delta: null, isMajor: true, isDailyResource: false
@@ -539,7 +539,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if ((hA.self?.report_due?.man || '') !== (hB.self?.report_due?.man || '')) {
       groups.behind.push({
         badge: '💬', tone: 'info',
-        title: `${hName} · ${L('modal.adv.hero_report_due')}`,
+        title: `${hName} · ${L('hero.field.report_due')}`,
         detail: `${getDiffActorName(hA.self?.report_due?.man, objA, objB)} ➔ ${getDiffActorName(hB.self?.report_due?.man, objA, objB)}`,
         jumpKey: `hero:${hKey}`,
         chars: uniqChars(hKey, hA.self?.report_due?.man, hB.self?.report_due?.man), delta: null, isMajor: true, isDailyResource: false
@@ -603,7 +603,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (Boolean(mA.gone) !== Boolean(mB.gone)) {
       groups.behind.push({
         badge: '🚪', tone: 'warn', risk: true,
-        title: `${mName} · ${L('modal.adv.man_gone')}`,
+        title: `${mName} · ${L('man.field.gone')}`,
         detail: `${mA.gone ? L('common.yes') : L('common.no')} ➔ ${mB.gone ? L('common.yes') : L('common.no')}`,
         chars: [mKey], delta: null, isMajor: true, isDailyResource: false
       });

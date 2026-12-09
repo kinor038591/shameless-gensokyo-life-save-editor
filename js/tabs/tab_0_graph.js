@@ -9,9 +9,7 @@ const graphLayers = {
   romance: true,
   social: false,
   past: false,
-  hostility: false,
-  body_lean: false,
-  target: false
+  body_lean: false
 };
 
 const GRAPH_HERO_COLORS = {
@@ -133,16 +131,17 @@ function buildGraphNodes() {
     const placeRow = (list, baseY, staggerDir) => {
       const n = list.length;
       if (n === 0) return;
-      const padX = n <= 4 ? 170 : (n <= 8 ? 95 : 62);
+      const padX = n <= 4 ? 170 : (n <= 8 ? 95 : (n <= 10 ? 64 : 52));
+      const staggerY = n > 8 ? 28 : 24;
       list.forEach((nd, i) => {
         nd.x = n === 1 ? W / 2 : padX + (i / (n - 1)) * (W - padX * 2);
-        nd.y = (n > 8 && i % 2 === 1) ? baseY + staggerDir * 24 : baseY;
+        nd.y = (n > 8 && i % 2 === 1) ? baseY + staggerDir * staggerY : baseY;
         nodes.push(nd);
       });
     };
 
-    placeRow(topNodes, 145, -1);
-    placeRow(bottomNodes, 395, 1);
+    placeRow(topNodes, 138, -1);
+    placeRow(bottomNodes, 384, 1);
   } else if (graphLayoutMode === 'circle') {
     H = 560;
     const all = [];
@@ -152,12 +151,12 @@ function buildGraphNodes() {
 
     const n = all.length;
     const cx = W / 2;
-    const cy = H / 2 - 4;
+    const cy = H / 2 - 10;
     const rx = n > 12 ? 415 : 375;
-    const ry = n > 12 ? 220 : 205;
+    const ry = n > 12 ? 200 : 190;
 
     all.forEach((nd, i) => {
-      // 上半圓優先排女主角、下半圓排主角與男角
+      // 上半圓優先排女主角、下半圓排主角與男角（底部預留安全邊距避免標籤裁切）
       const ang = -Math.PI + ((i + 0.5) / Math.max(1, n)) * Math.PI * 2;
       nd.x = cx + rx * Math.cos(ang);
       nd.y = cy + ry * Math.sin(ang);
@@ -168,8 +167,8 @@ function buildGraphNodes() {
     const list = hKeys.map((k, i) => makeHeroNode(k, i));
     const n = list.length;
     const cx = W / 2;
-    const cy = H / 2 - 6;
-    const r = n > 8 ? 205 : 185;
+    const cy = H / 2 - 10;
+    const r = n > 8 ? 188 : 176;
     list.forEach((nd, i) => {
       const ang = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2;
       nd.x = cx + r * Math.cos(ang);
@@ -183,8 +182,8 @@ function buildGraphNodes() {
     manKeys.forEach(k => list.push(makeManNode(k)));
     const n = list.length;
     const cx = W / 2;
-    const cy = H / 2 - 6;
-    const r = n > 7 ? 200 : 180;
+    const cy = H / 2 - 10;
+    const r = n > 7 ? 186 : 174;
     list.forEach((nd, i) => {
       const ang = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2;
       nd.x = cx + r * Math.cos(ang);
@@ -212,10 +211,10 @@ function buildGraphEdges(nodeMap) {
   const isHeroPoly = graphLayoutMode === 'hero_poly';
   const isManPoly = graphLayoutMode === 'man_poly';
   const effLayers = isHeroPoly
-    ? { romance: false, social: true, past: false, hostility: false, body_lean: false, target: false }
+    ? { romance: false, social: true, past: false, hostility: false, body_lean: false }
     : isManPoly
-      ? { romance: false, social: false, past: false, hostility: true, body_lean: false, target: false }
-      : graphLayers;
+      ? { romance: false, social: false, past: false, hostility: true, body_lean: false }
+      : { ...graphLayers, hostility: false };
 
   // --- A. 女角 × 男方（主角／男角）連線 ---
   if (!isHeroPoly && !isManPoly) {
@@ -339,27 +338,22 @@ function buildGraphEdges(nodeMap) {
             shape: 'wave', color: '#ff4d94', width: 2.6, glow: true,
             arrowEnd: 'pink-hot', zOrder: 3,
             title: `${hName} ➔ ${aName}`, badgeText: L('ov.graph.leg_lean'),
-            detail: `${L('modal.adv.hero_body_lean')}｜${affStr}｜${devStr}`
+            detail: `${L('hero.field.body_lean')}｜${affStr}｜${devStr}`
           });
         }
 
-        // 獨立圖層 6：男角目標（底層輔助）
-        if (effLayers.target && aKey !== 'pc' && saveData.men?.[aKey]?.target === hKey) {
-          edges.push({
-            from: aKey, to: hKey, layer: 'target', kind: 'target',
-            shape: 'line', dash: '5 4', color: '#89dceb', width: 1.6, opacity: 0.7,
-            arrowEnd: 'cyan', zOrder: 1,
-            title: `${aName} ➔ ${hName}`, badgeText: L('ov.graph.leg_target'),
-            detail: `${L('tab1.man.lbl_target')}｜${affStr}`
-          });
-        }
+
 
       });
     });
   }
 
-  // --- B. 女角彼此同性親密度（交情圖層／女角多邊形） ---
-  if (effLayers.social && saveData?.intimacy) {
+  // --- B. 女角彼此同性親密度（女角多邊形全階顯示；主視圖僅於聚焦女角時自動揭露極端值 ≥80 摯友 / <20 交惡） ---
+  const focusedNode = graphFocusedNodeId ? nodeMap.get(graphFocusedNodeId) : null;
+  const showHeroSameSexInMain = !isHeroPoly && !isManPoly && focusedNode?.type === 'heroine';
+  const showManExtremeHosInMain = !isHeroPoly && !isManPoly && focusedNode?.type === 'man';
+
+  if (isHeroPoly) {
     for (let i = 0; i < hKeys.length; i++) {
       for (let j = i + 1; j < hKeys.length; j++) {
         const a = hKeys[i];
@@ -385,7 +379,7 @@ function buildGraphEdges(nodeMap) {
             badgeText: `${L('ov.int.hostile')} (${val})`,
             detail: `${L('ov.samesex.hero_card')}：${val}`
           });
-        } else if (isHeroPoly && val < 40) {
+        } else if (val < 40) {
           edges.push({
             from: a, to: b, layer: 'social', kind: 'int_distant',
             shape: 'line', dash: '4 4', color: '#7f849c', width: 1.5,
@@ -396,24 +390,53 @@ function buildGraphEdges(nodeMap) {
         }
       }
     }
+  } else if (showHeroSameSexInMain) {
+    const fId = focusedNode.id;
+    const fName = getHeroineName(fId, true);
+    hKeys.forEach(other => {
+      if (other === fId) return;
+      const val = Number(saveData.intimacy?.[fId]?.[other] ?? 50);
+      if (val < 80 && val >= 20) return;
+      const oName = getHeroineName(other, true);
+      if (val >= 80) {
+        edges.push({
+          from: fId, to: other, layer: 'focus_same_sex', kind: 'int_best',
+          shape: 'line', color: '#a6e3a1', width: 2.5, opacity: 0.95, zOrder: 3,
+          title: `${fName} ↔ ${oName}`,
+          badgeText: `${L('ov.int.best')} (${val})`,
+          detail: `${L('ov.samesex.hero_card')}：${val}`
+        });
+      } else {
+        edges.push({
+          from: fId, to: other, layer: 'focus_same_sex', kind: 'int_hostile',
+          shape: 'zigzag', dash: '6 3', color: '#ff6b8b', width: 2.0, opacity: 0.94, zOrder: 3,
+          title: `${fName} ↔ ${oName}`,
+          badgeText: `${L('ov.int.hostile')} (${val})`,
+          detail: `${L('ov.samesex.hero_card')}：${val}`
+        });
+      }
+    });
   }
 
-  // --- C. 男角彼此高敵對值（≥ 50，敵對圖層／男角多邊形） ---
-  if (effLayers.hostility) {
+  // --- C. 男角彼此敵對（男角多邊形全階詳情 1–49 淡化 / 50–79 中度 / ≥80 高度；主視圖僅於聚焦男角時自動揭露 ≥80 高度敵對） ---
+  if (isManPoly) {
     for (let i = 0; i < manKeys.length; i++) {
       for (let j = i + 1; j < manKeys.length; j++) {
         const a = manKeys[i];
         const b = manKeys[j];
         const hAB = Number(saveData.men?.[a]?.hostility?.[b] ?? 0);
         const hBA = Number(saveData.men?.[b]?.hostility?.[a] ?? 0);
-        if (hAB < 50 && hBA < 50) continue;
+        const maxH = Math.max(hAB, hBA);
+        if (maxH <= 0) continue;
 
         const nameA = saveData.men[a]?.name || a;
         const nameB = saveData.men[b]?.name || b;
-        const maxH = Math.max(hAB, hBA);
         const isHigh = maxH >= 80;
-        const color = isHigh ? '#ff5c77' : '#fab387';
-        const marker = isHigh ? 'red' : 'orange';
+        const isMid = !isHigh && maxH >= 50;
+        const isLow = maxH < 50;
+        const color = isHigh ? '#ff5c77' : (isMid ? '#fab387' : '#9399b2');
+        const marker = isHigh ? 'red' : (isMid ? 'orange' : 'muted');
+        const dirMin = isLow ? 1 : 50;
 
         let from = a;
         let to = b;
@@ -421,19 +444,24 @@ function buildGraphEdges(nodeMap) {
         let arrowEnd = marker;
         let title = `${nameA} ➔ ${nameB}`;
 
-        if (hAB >= 50 && hBA >= 50) {
+        if (hAB >= dirMin && hBA >= dirMin) {
           arrowStart = marker;
           arrowEnd = marker;
           title = `${nameA} ↔ ${nameB}`;
-        } else if (hBA >= 50) {
+        } else if (hBA >= dirMin && hAB < dirMin) {
           from = b;
           to = a;
           title = `${nameB} ➔ ${nameA}`;
         }
 
         edges.push({
-          from, to, layer: 'hostility', kind: isHigh ? 'hos_high' : 'hos_mid',
-          shape: 'zigzag', dash: '6 3', color, width: isHigh ? 1.9 : 1.5, opacity: 0.78,
+          from, to, layer: 'hostility', kind: isHigh ? 'hos_high' : (isMid ? 'hos_mid' : 'hos_low'),
+          shape: isLow ? 'line' : 'zigzag',
+          dash: isLow ? '4 4' : '6 3',
+          color,
+          width: isHigh ? 2.3 : (isMid ? 1.8 : 1.3),
+          opacity: isHigh ? 0.96 : (isMid ? 0.82 : (maxH >= 30 ? 0.48 : 0.30)),
+          zOrder: isHigh ? 3 : (isMid ? 2 : 1),
           arrowStart, arrowEnd,
           title,
           badgeText: L('ov.graph.hos_badge', { val: maxH }),
@@ -441,6 +469,41 @@ function buildGraphEdges(nodeMap) {
         });
       }
     }
+  } else if (showManExtremeHosInMain) {
+    const fId = focusedNode.id;
+    const fName = saveData.men[fId]?.name || fId;
+    manKeys.forEach(other => {
+      if (other === fId) return;
+      const hFO = Number(saveData.men?.[fId]?.hostility?.[other] ?? 0);
+      const hOF = Number(saveData.men?.[other]?.hostility?.[fId] ?? 0);
+      const maxH = Math.max(hFO, hOF);
+      if (maxH < 80) return;
+
+      const oName = saveData.men[other]?.name || other;
+      let from = fId;
+      let to = other;
+      let arrowStart = null;
+      const arrowEnd = 'red';
+      let title = `${fName} ➔ ${oName}`;
+
+      if (hFO >= 80 && hOF >= 80) {
+        arrowStart = 'red';
+        title = `${fName} ↔ ${oName}`;
+      } else if (hOF >= 80 && hFO < 80) {
+        from = other;
+        to = fId;
+        title = `${oName} ➔ ${fName}`;
+      }
+
+      edges.push({
+        from, to, layer: 'focus_same_sex', kind: 'hos_high',
+        shape: 'zigzag', dash: '6 3', color: '#ff5c77', width: 2.2, opacity: 0.96, zOrder: 3,
+        arrowStart, arrowEnd,
+        title,
+        badgeText: L('ov.graph.hos_badge', { val: maxH }),
+        detail: `${fName} ➔ ${oName}: ${hFO}｜${oName} ➔ ${fName}: ${hOF}`
+      });
+    });
   }
 
   // --- D. 男角多邊形納入主角時：顯示男角對主角好感 ---
@@ -574,7 +637,7 @@ function buildEdgeGeometry(edge, nFrom, nTo, pairIndex, pairTotal, nodeRadius, c
 // ==========================================
 // 4. 主渲染函式（工具列 ＋ SVG 畫布 ＋ 圖例 ＋ 聚焦明細）
 // ==========================================
-function buildDynamicGraphLegend() {
+function buildDynamicGraphLegend(edges = []) {
   const isHeroPoly = graphLayoutMode === 'hero_poly';
   const isManPoly = graphLayoutMode === 'man_poly';
 
@@ -606,8 +669,9 @@ function buildDynamicGraphLegend() {
     );
   } else if (isManPoly) {
     items.push(
-      { color: '#fab387', w: 1.6, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_mid') },
-      { color: '#ff5c77', w: 2.0, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_high') }
+      { color: '#9399b2', w: 1.4, dash: '4 3', arrow: true, label: L('ov.graph.leg_hos_low') },
+      { color: '#fab387', w: 1.8, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_mid') },
+      { color: '#ff5c77', w: 2.2, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_high') }
     );
     if (graphIncludePcInMen) {
       items.push({ color: '#89dceb', w: 2.0, arrow: true, label: L('ov.graph.leg_m2pc') });
@@ -626,22 +690,24 @@ function buildDynamicGraphLegend() {
       );
     }
     if (graphLayers.social) {
-      items.push(
-        { color: '#9399b2', w: 1.8, label: L('ov.graph.leg_friend') },
-        { color: '#a6e3a1', w: 2.4, label: L('ov.int.best') }
-      );
+      items.push({ color: '#9399b2', w: 1.8, label: L('ov.graph.leg_friend') });
     }
     if (graphLayers.past) {
       items.push({ color: '#9aa7d1', w: 2.0, dash: '8 4', label: L('ov.graph.leg_ex') });
     }
-    if (graphLayers.hostility) {
-      items.push({ color: '#ff5c77', w: 1.8, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos') });
-    }
     if (graphLayers.body_lean) {
       items.push({ color: '#ff4d94', w: 2.4, shape: 'wave', arrow: true, label: L('ov.graph.leg_lean') });
     }
-    if (graphLayers.target) {
-      items.push({ color: '#89dceb', w: 1.6, dash: '4 3', arrow: true, label: L('ov.graph.leg_target') });
+    // 聚焦時若有自動揭露極端同性強關聯，即時補充圖例
+    const focusKinds = new Set((edges || []).filter(e => e.layer === 'focus_same_sex').map(e => e.kind));
+    if (focusKinds.has('int_best')) {
+      items.push({ color: '#a6e3a1', w: 2.5, label: `${L('ov.int.best')} (≥80)` });
+    }
+    if (focusKinds.has('int_hostile')) {
+      items.push({ color: '#ff6b8b', w: 2.0, shape: 'zigzag', dash: '5 2', label: `${L('ov.int.hostile')} (<20)` });
+    }
+    if (focusKinds.has('hos_high')) {
+      items.push({ color: '#ff5c77', w: 2.2, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_high') });
     }
   }
 
@@ -748,9 +814,7 @@ function renderRelGraphOverview(area) {
         { id: 'romance',   label: L('ov.graph.layer_romance') },
         { id: 'social',    label: L('ov.graph.layer_social') },
         { id: 'past',      label: L('ov.graph.layer_past') },
-        { id: 'hostility', label: L('ov.graph.layer_hostility') },
-        { id: 'body_lean', label: L('ov.graph.layer_lean') },
-        { id: 'target',    label: L('ov.graph.layer_target') }
+        { id: 'body_lean', label: L('ov.graph.layer_lean') }
       ];
       layerSpecs.forEach(ly => {
         const p = document.createElement('span');
@@ -794,7 +858,7 @@ function renderRelGraphOverview(area) {
     card.appendChild(filterBar);
 
     // --- 畫布上方動態緊湊圖例（只顯示目前視圖／圖層的線條範例） ---
-    const topLegend = buildDynamicGraphLegend();
+    const topLegend = buildDynamicGraphLegend(edges);
     if (topLegend.children.length > 0) card.appendChild(topLegend);
 
     // --- SVG 畫布 ---
@@ -810,6 +874,7 @@ function renderRelGraphOverview(area) {
 
     const svg = svgEl('svg', {
       viewBox: `0 0 ${W} ${H}`,
+      preserveAspectRatio: 'xMidYMid meet',
       class: 'graph-svg'
     });
 
@@ -821,6 +886,7 @@ function renderRelGraphOverview(area) {
       { id: 'green-soft',   color: '#a6e3a1' },
       { id: 'green-bright', color: '#50fa7b' },
       { id: 'cyan',         color: '#89dceb' },
+      { id: 'muted',        color: '#9399b2' },
       { id: 'orange',       color: '#fab387' },
       { id: 'red',          color: '#ff5c77' }
     ];
@@ -866,10 +932,10 @@ function renderRelGraphOverview(area) {
       svg.appendChild(botLbl);
     } else if (graphLayoutMode === 'hero_poly' || graphLayoutMode === 'man_poly') {
       const guideR = graphLayoutMode === 'hero_poly'
-        ? (nodes.length > 8 ? 205 : 185)
-        : (nodes.length > 7 ? 200 : 180);
+        ? (nodes.length > 8 ? 188 : 176)
+        : (nodes.length > 7 ? 186 : 174);
       svg.appendChild(svgEl('circle', {
-        cx: W / 2, cy: H / 2 - 6, r: guideR,
+        cx: W / 2, cy: H / 2 - 10, r: guideR,
         fill: 'none', stroke: '#313244', 'stroke-width': 1, 'stroke-dasharray': '4 6',
         'pointer-events': 'none'
       }));

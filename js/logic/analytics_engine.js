@@ -1,0 +1,1860 @@
+// === 共用分析引擎層：AnalyticsEngine（100% 純唯讀・零 DOM） ===
+// 職責：跨角色／跨對象／跨存檔的統計聚合、表/裏（主觀非強迫 vs 全部實績）分離、
+//       身體關係升溫勢頭、懷孕 × danger_log 雙層推測、部位開發對比、泳道事件與多檔因果歸因。
+// 鐵律：所有函式皆接收 root（預設 saveData）或快照陣列並回傳純資料，絕不修改 saveData、絕不碰 DOM。
+
+const AnalyticsEngine = (() => {
+  const SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };
+  const SLOT_NAMES = ['early', 'morning', 'noon', 'evening', 'night', 'late'];
+
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
+
+  function resolveRoot(root) {
+    return root || (typeof saveData !== 'undefined' ? saveData : null);
+  }
+
+  function getHeroKeys(root) {
+    const r = resolveRoot(root);
+    if (!r?.heroines) return [];
+    const base = typeof getAllHeroineKeys === 'function' ? getAllHeroineKeys() : [];
+    const keys = base.filter(k => r.heroines[k]);
+    Object.keys(r.heroines).forEach(k => {
+      if (!keys.includes(k)) keys.push(k);
+    });
+    return keys;
+  }
+
+  function sortManKeysNumeric(keys) {
+    return [...keys].sort((a, b) => {
+      const na = parseInt(String(a).replace(/^man/, ''), 10);
+      const nb = parseInt(String(b).replace(/^man/, ''), 10);
+      if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+      return String(a).localeCompare(String(b));
+    });
+  }
+
+  function getActorKeys(root) {
+    const r = resolveRoot(root);
+    const allMenRaw = Object.keys(r?.men || {});
+    const sorted = sortManKeysNumeric(allMenRaw);
+    const activeMen = sorted.filter(k => !r.men[k]?.gone);
+    const goneMen = sorted.filter(k => Boolean(r.men[k]?.gone));
+    const allMen = [...activeMen, ...goneMen];
+    return {
+      activeMen,
+      goneMen,
+      allMen,
+      allActors: ['pc', ...allMen]
+    };
+  }
+
+  // ------------------------------------------
+  // 1. 單對（女角 × 男方）完整雙軌分析（表：主觀非強迫 / 裏：全部實績）
+  // ------------------------------------------
+  function getPairSummary(root, hKey, actorId) {
+    const r = resolveRoot(root);
+    const h = r?.heroines?.[hKey];
+    if (!h) return null;
+
+    const curDay = Number(r.day) || 1;
+    const side = h.sides?.[actorId] || {};
+    const logAll = h.self?.sexlog?.all || {};
+    const logAware = h.self?.sexlog?.aware || {};
+
+    const pAll = logAll.pairs?.[actorId] || {};
+    const pAware = logAware.pairs?.[actorId] || {};
+    const nAll = pAll.n || {};
+    const nAware = pAware.n || {};
+
+    const recentAll = Array.isArray(pAll.recent) ? pAll.recent : [];
+    const recentAware = Array.isArray(pAware.recent) ? pAware.recent : [];
+
+    // 裏紀錄（all：實際全部）
+    const sexAll = Math.max(Number(side.sex_count) || 0, Number(nAll.sex) || 0);
+    const orgasmsAll = Number(nAll.orgasms) || 0;
+    const creampieAll = Math.max(Number(side.creampie_count) || 0, Number(nAll.creampie) || 0);
+    const creampieWantedAll = Number(nAll.creampie_wanted) || 0;
+    const cheatAll = Math.max(Number(side.cheat_count) || 0, Number(nAll.cheat) || 0);
+    const faintsAll = Number(side.faint_count) || 0;
+    const togetherAll = Math.max(Number(side.together_count) || 0, Number(nAll.together) || 0);
+    const paidAll = Number(nAll.paid) || 0;
+    const forcedAll = Number(nAll.forced) || 0;
+    const unawareSleep = Number(nAll.unaware_sleep) || 0;
+    const unawareDrunk = Number(nAll.unaware_drunk) || 0;
+    const climaxFastAll = Number(nAll.climax_fast) || 0;
+    const climaxSlowAll = Number(nAll.climax_slow) || 0;
+    const outsidePromisedAll = Number(nAll.outside_promised) || 0;
+    const cumHoledRecent = recentAll.reduce((acc, it) => acc + (Number(it?.cum_holed) || 0), 0);
+
+    // 表紀錄（aware：女角主觀記憶）
+    const sexAware = Number(nAware.sex) || 0;
+    const orgasmsAware = Number(nAware.orgasms) || 0;
+    const creampieAware = Number(nAware.creampie) || 0;
+    const creampieWantedAware = Number(nAware.creampie_wanted) || 0;
+    const cheatAware = Number(nAware.cheat) || 0;
+    const forcedAware = Number(nAware.forced) || 0;
+    const togetherAware = Number(nAware.together) || 0;
+    const climaxFastAware = Number(nAware.climax_fast) || 0;
+    const climaxSlowAware = Number(nAware.climax_slow) || 0;
+
+    // 主觀且非強迫（voluntary：表視角效率基準）
+    const consensualSide = Number(side.consensual_count) || 0;
+    const sexVoluntary = sexAware > 0 ? Math.max(0, sexAware - forcedAware) : consensualSide;
+    const orgasmsVoluntary = sexVoluntary > 0 ? orgasmsAware : 0;
+
+    // 非主觀與非意願獨立統計（noncon）
+    const unawareSex = Math.max(
+      Number(side.unaware_sex_count) || 0,
+      unawareSleep + unawareDrunk,
+      Math.max(0, sexAll - sexAware)
+    );
+    const hateSex = Number(side.hate_sex) || 0;
+    const rel = side.relation || 'stranger';
+    const isCoerced = rel === 'coerced';
+    const isSubmit = rel === 'submit';
+    const totalNoncon = unawareSex + forcedAll;
+
+    // 初吻／初交／近期日期（雙軌比對）
+    const kissAllObj = logAll.kisses?.[actorId] || null;
+    const kissAwareObj = logAware.kisses?.[actorId] || null;
+    const firstKissDayAll = Number(kissAllObj?.day) || 0;
+    const firstKissDayAware = Number(kissAwareObj?.day) || 0;
+
+    const firstSexAllObj = pAll.first_sex || null;
+    const firstSexAwareObj = pAware.first_sex || null;
+    const firstSexDayAll = Number(firstSexAllObj?.day) || 0;
+    const firstSexDayAware = Number(firstSexAwareObj?.day) || 0;
+
+    const lastSexDayAll = Math.max(
+      Number(recentAll[0]?.day) || 0,
+      Number(side.recent_sex?.day) || 0,
+      firstSexDayAll
+    );
+    const lastSexDayAware = Math.max(
+      Number(recentAware[0]?.day) || 0,
+      firstSexDayAware
+    );
+
+    // 最佳滿足度（表：排除強迫最佳；裏：真實最佳）
+    const bestAllObj = (pAll.best && Object.keys(pAll.best).length > 0) ? pAll.best : (side.best_sex || {});
+    const bestAwareObj = (pAware.best && Object.keys(pAware.best).length > 0) ? pAware.best : {};
+    let bestVolObj = bestAwareObj;
+    if (bestVolObj?.forced) {
+      const nonForcedRec = recentAware.filter(s => !s?.forced);
+      bestVolObj = nonForcedRec.sort((a, b) => (Number(b.satisfaction) || 0) - (Number(a.satisfaction) || 0))[0] || {};
+    }
+
+    const bestSatAll = Math.max(Number(bestAllObj?.satisfaction) || 0, Number(side.max_satisfaction) || 0);
+    const bestPctAll = Number(bestAllObj?.pct) || 0;
+    const bestDayAll = Number(bestAllObj?.day) || 0;
+
+    const bestSatVol = sexVoluntary > 0 ? (Number(bestVolObj?.satisfaction) || 0) : 0;
+    const bestPctVol = sexVoluntary > 0 ? (Number(bestVolObj?.pct) || 0) : 0;
+    const bestDayVol = sexVoluntary > 0 ? (Number(bestVolObj?.day) || 0) : 0;
+
+    // 效率與節奏指標（單場可多次者統一以親密次數算場均，避免破百 % 失真）
+    const avgOrgasmsAll = sexAll > 0 ? round2(orgasmsAll / sexAll) : 0;
+    const avgOrgasmsVol = sexVoluntary > 0 ? round2(orgasmsVoluntary / sexVoluntary) : 0;
+    const avgCreampieAll = sexAll > 0 ? round2(creampieAll / sexAll) : 0;
+    const avgCreampieVol = sexVoluntary > 0 ? round2(creampieAware / sexVoluntary) : 0;
+    const avgCreampieWantedAll = sexAll > 0 ? round2(creampieWantedAll / sexAll) : 0;
+    const avgCreampieWantedVol = sexVoluntary > 0 ? round2(creampieWantedAware / sexVoluntary) : 0;
+    const avgTogetherAll = sexAll > 0 ? round2(togetherAll / sexAll) : 0;
+    const avgTogetherVol = sexVoluntary > 0 ? round2(togetherAware / sexVoluntary) : 0;
+    const avgFaintsAll = sexAll > 0 ? round2(faintsAll / sexAll) : 0;
+    const avgFaintsVol = sexVoluntary > 0 ? round2(faintsAll / sexVoluntary) : 0;
+    const creampieWantedRateAll = creampieAll > 0 ? round2(creampieWantedAll / creampieAll) : 0;
+    const creampieWantedRateVol = creampieAware > 0 ? round2(creampieWantedAware / creampieAware) : 0;
+    const cheatRateAll = sexAll > 0 ? round2(cheatAll / sexAll) : 0;
+    const cheatRateVol = sexVoluntary > 0 ? round2(cheatAware / sexVoluntary) : 0;
+
+    // 升溫勢頭推算（結合初交日、最近互動日與近 3 日 recent[] 密度）
+    const daysSinceLastSex = lastSexDayAll > 0 ? Math.max(0, curDay - lastSexDayAll) : null;
+    const recentSessions = recentAll
+      .filter(it => it && typeof it === 'object')
+      .map(it => ({
+        day: Number(it.day) || 0,
+        orgasms: Number(it.orgasms) || 0,
+        satisfaction: Number(it.satisfaction) || 0
+      }));
+    const rec3d = recentSessions.filter(item => item.day >= Math.max(1, curDay - 2));
+    const recent3dCount = rec3d.length;
+    const recent3dCapped = recentSessions.length >= 3 && rec3d.length === recentSessions.length && sexAll > recentSessions.length;
+    const recent3dOrgasms = rec3d.reduce((acc, it) => acc + it.orgasms, 0);
+    const recent3dMaxSat = rec3d.reduce((acc, it) => Math.max(acc, it.satisfaction), 0);
+    const spanDays = (firstSexDayAll > 0 && lastSexDayAll >= firstSexDayAll)
+      ? Math.max(1, lastSexDayAll - firstSexDayAll + 1)
+      : 0;
+
+    let momentumTag = 'none';
+    if (sexAll > 0) {
+      if (recent3dCount >= 2 || (recent3dCount >= 1 && recent3dOrgasms >= 4)) {
+        momentumTag = 'surging';
+      } else if (recent3dCount >= 1) {
+        momentumTag = 'warming';
+      } else if (daysSinceLastSex !== null && daysSinceLastSex >= 4 && (sexAll >= 2 || bestSatAll >= 150)) {
+        momentumTag = 'cooling';
+      } else {
+        momentumTag = 'steady';
+      }
+    }
+
+    const manObj = actorId !== 'pc' ? r.men?.[actorId] : null;
+
+    return {
+      hKey,
+      actorId,
+      all: {
+        sex: sexAll,
+        orgasms: orgasmsAll,
+        creampie: creampieAll,
+        creampieWanted: creampieWantedAll,
+        cheat: cheatAll,
+        faints: faintsAll,
+        together: togetherAll,
+        paid: paidAll,
+        forced: forcedAll,
+        climaxFast: climaxFastAll,
+        climaxSlow: climaxSlowAll,
+        outsidePromised: outsidePromisedAll,
+        cumHoledRecent,
+        bestSat: bestSatAll,
+        bestPct: bestPctAll,
+        bestDay: bestDayAll,
+        firstSexDay: firstSexDayAll,
+        lastSexDay: lastSexDayAll,
+        firstKissDay: firstKissDayAll,
+        avgOrgasms: avgOrgasmsAll,
+        avgCreampie: avgCreampieAll,
+        avgCreampieWanted: avgCreampieWantedAll,
+        avgTogether: avgTogetherAll,
+        avgFaints: avgFaintsAll,
+        creampieWantedRate: creampieWantedRateAll,
+        cheatRate: cheatRateAll,
+        recentCount: recentAll.length
+      },
+      aware: {
+        sex: sexAware,
+        orgasms: orgasmsAware,
+        creampie: creampieAware,
+        creampieWanted: creampieWantedAware,
+        cheat: cheatAware,
+        forced: forcedAware,
+        together: togetherAware,
+        climaxFast: climaxFastAware,
+        climaxSlow: climaxSlowAware,
+        firstSexDay: firstSexDayAware,
+        lastSexDay: lastSexDayAware,
+        firstKissDay: firstKissDayAware
+      },
+      voluntary: {
+        sex: sexVoluntary,
+        consensualCount: consensualSide,
+        orgasms: orgasmsVoluntary,
+        creampie: creampieAware,
+        creampieWanted: creampieWantedAware,
+        cheat: cheatAware,
+        together: togetherAware,
+        faints: faintsAll,
+        climaxFast: climaxFastAware,
+        climaxSlow: climaxSlowAware,
+        bestSat: bestSatVol,
+        bestPct: bestPctVol,
+        bestDay: bestDayVol,
+        avgOrgasms: avgOrgasmsVol,
+        avgCreampie: avgCreampieVol,
+        avgCreampieWanted: avgCreampieWantedVol,
+        avgTogether: avgTogetherVol,
+        avgFaints: avgFaintsVol,
+        creampieWantedRate: creampieWantedRateVol,
+        cheatRate: cheatRateVol
+      },
+      noncon: {
+        unawareSex,
+        unawareSleep,
+        unawareDrunk,
+        forced: forcedAll,
+        hateSex,
+        isCoerced,
+        isSubmit,
+        totalNoncon,
+        hasNoncon: totalNoncon > 0 || isCoerced || isSubmit
+      },
+      discrepancy: {
+        firstSexMismatch: Boolean(firstSexDayAll > 0 && firstSexDayAll !== firstSexDayAware),
+        firstKissMismatch: Boolean(firstKissDayAll > 0 && firstKissDayAll !== firstKissDayAware),
+        sexCountGap: Math.max(0, sexAll - sexAware),
+        creampieGap: Math.max(0, creampieAll - creampieAware),
+        orgasmsGap: Math.max(0, orgasmsAll - orgasmsAware),
+        togetherGap: Math.max(0, togetherAll - togetherAware)
+      },
+      momentum: {
+        tag: momentumTag,
+        firstSexDay: firstSexDayAll,
+        lastSexDay: lastSexDayAll,
+        daysSinceLastSex,
+        spanDays,
+        recent3dCount,
+        recent3dCapped,
+        recent3dOrgasms,
+        recent3dMaxSat,
+        recentSessions
+      },
+      relation: {
+        relation: rel,
+        isPublic: Boolean(side.is_public),
+        affection: Number(side.affection ?? 0),
+        manAffection: manObj ? Number(manObj.affection?.[hKey] ?? 0) : null,
+        dev: Number(side.dev ?? 0),
+        mood: Number(side.mood ?? 50),
+        dateCount: Number(side.date_count) || 0,
+        surpassCount: Number(side.surpass_count) || 0,
+        how: side.how || '',
+        howDay: Number(side.how_day) || 0,
+        waverTo: side.waver_to || '',
+        isBodyLean: h.self?.body_lean === actorId,
+        isTarget: Boolean(manObj && manObj.target === hKey)
+      }
+    };
+  }
+
+  // ------------------------------------------
+  // 2. 單女角爭奪擂台與效率對比分析（含表/裏初體驗差異）
+  // ------------------------------------------
+  function analyzeHeroineRivalry(root, hKey, opts = {}) {
+    const r = resolveRoot(root);
+    const h = r?.heroines?.[hKey];
+    if (!h) return null;
+
+    const mode = opts.mode === 'all' ? 'all' : 'voluntary';
+    const { allActors } = getActorKeys(r);
+    const logAll = h.self?.sexlog?.all || {};
+    const logAware = h.self?.sexlog?.aware || {};
+
+    const fkAll = logAll.first_kiss || {};
+    const fkAware = logAware.first_kiss || {};
+    const fsAll = logAll.first_sex || {};
+    const fsAware = logAware.first_sex || {};
+
+    const firstKiss = {
+      all: {
+        actor: fkAll.actor || '',
+        day: Number(fkAll.day) || 0,
+        room: fkAll.room || '',
+        unaware: Boolean(fkAll.sleeping || fkAll.drunk)
+      },
+      aware: {
+        actor: fkAware.actor || '',
+        day: Number(fkAware.day) || 0,
+        room: fkAware.room || ''
+      },
+      mismatch: Boolean(
+        (fkAll.actor || '') !== (fkAware.actor || '') ||
+        (Number(fkAll.day) || 0) !== (Number(fkAware.day) || 0)
+      )
+    };
+
+    const firstSex = {
+      all: {
+        actor: fsAll.actor || '',
+        day: Number(fsAll.day) || 0,
+        room: fsAll.room || '',
+        forced: Boolean(fsAll.forced),
+        sleeping: Boolean(fsAll.sleeping),
+        drunk: Boolean(fsAll.drunk)
+      },
+      aware: {
+        actor: fsAware.actor || '',
+        day: Number(fsAware.day) || 0,
+        room: fsAware.room || '',
+        forced: Boolean(fsAware.forced)
+      },
+      mismatch: Boolean(
+        (fsAll.actor || '') !== (fsAware.actor || '') ||
+        (Number(fsAll.day) || 0) !== (Number(fsAware.day) || 0)
+      )
+    };
+
+    const pairs = [];
+    allActors.forEach(aId => {
+      const ps = getPairSummary(r, hKey, aId);
+      if (!ps) return;
+      const activeInvolved = ps.all.sex > 0 || ps.relation.dateCount > 0 || ps.relation.affection > 0 ||
+        ps.relation.relation !== 'stranger' || ps.relation.isTarget || ps.relation.isBodyLean;
+      if (activeInvolved) pairs.push(ps);
+    });
+
+    // 標註高量低效 vs 低量碾壓反差（依所選視角 mode）
+    const sexOf = (p) => (mode === 'all' ? p.all.sex : p.voluntary.sex);
+    const avgOf = (p) => (mode === 'all' ? p.all.avgOrgasms : p.voluntary.avgOrgasms);
+    const satOf = (p) => (mode === 'all' ? p.all.bestSat : p.voluntary.bestSat);
+
+    const activeSexPairs = pairs.filter(p => sexOf(p) > 0);
+    let volLeader = null;
+    let effLeader = null;
+    if (activeSexPairs.length >= 2) {
+      volLeader = [...activeSexPairs].sort((a, b) => sexOf(b) - sexOf(a) || avgOf(b) - avgOf(a))[0];
+      const effPool = activeSexPairs.filter(p => sexOf(p) >= 2);
+      const usePool = effPool.length >= 2 ? effPool : activeSexPairs;
+      effLeader = [...usePool].sort((a, b) => avgOf(b) - avgOf(a) || satOf(b) - satOf(a))[0];
+    }
+
+    pairs.forEach(p => {
+      p.isVolumeLeader = Boolean(volLeader && p.actorId === volLeader.actorId);
+      p.isEfficiencyLeader = Boolean(effLeader && p.actorId === effLeader.actorId);
+      p.contrastTag = '';
+      if (volLeader && effLeader && volLeader.actorId !== effLeader.actorId) {
+        const volAvg = avgOf(volLeader);
+        const effAvg = avgOf(effLeader);
+        const bigGap = (effAvg - volAvg) >= 1.0 && (volAvg === 0 || effAvg >= volAvg * 1.4);
+        if (bigGap) {
+          if (p.actorId === volLeader.actorId) p.contrastTag = 'high_vol_low_eff';
+          else if (p.actorId === effLeader.actorId) p.contrastTag = 'low_vol_high_eff';
+        }
+      }
+      p.isFirstKiss = Boolean(firstKiss.all.actor === p.actorId);
+      p.isFirstSex = Boolean(firstSex.all.actor === p.actorId);
+      p.isAwareFirstSex = Boolean(firstSex.aware.actor === p.actorId);
+    });
+
+    const nAll = logAll.n || {};
+    const nAware = logAware.n || {};
+
+    return {
+      hKey,
+      mode,
+      bodyLean: h.self?.body_lean || '',
+      firstKiss,
+      firstSex,
+      bestRecord: {
+        all: logAll.best || {},
+        aware: logAware.best || {}
+      },
+      pairs,
+      totals: {
+        sexAll: Number(nAll.sex) || pairs.reduce((s, p) => s + p.all.sex, 0),
+        sexAware: Number(nAware.sex) || pairs.reduce((s, p) => s + p.aware.sex, 0),
+        orgasmsAll: Number(nAll.orgasms) || 0,
+        orgasmsAware: Number(nAware.orgasms) || 0,
+        creampieAll: Number(nAll.creampie) || 0,
+        creampieWanted: Number(nAll.creampie_wanted) || 0,
+        cheatAll: Number(nAll.cheat) || 0,
+        unawareTotal: (Number(nAll.unaware_sleep) || 0) + (Number(nAll.unaware_drunk) || 0),
+        forcedTotal: Number(nAll.forced) || 0,
+        dates: pairs.reduce((s, p) => s + p.relation.dateCount, 0)
+      }
+    };
+  }
+
+  // ------------------------------------------
+  // 3. 男方競技場 2.0（統一自女角反向彙整，含總量 vs 單次實力與流派定位）
+  // ------------------------------------------
+  function analyzeMenArena(root, opts = {}) {
+    const r = resolveRoot(root);
+    if (!r?.heroines) return [];
+    const includeGone = Boolean(opts.includeGone);
+    const mode = opts.mode === 'all' ? 'all' : 'voluntary';
+
+    const hKeys = getHeroKeys(r);
+    const { activeMen, allMen } = getActorKeys(r);
+    const actorIds = ['pc', ...(includeGone ? allMen : activeMen)];
+
+    const rows = actorIds.map(actorId => {
+      const isPc = actorId === 'pc';
+      const manObj = !isPc ? (r.men?.[actorId] || {}) : null;
+
+      let totalSexAll = 0;
+      let totalSexAware = 0;
+      let totalSexVoluntary = 0;
+      let totalOrgasmsAll = 0;
+      let totalOrgasmsVol = 0;
+      let totalCreampie = 0;
+      let totalCreampieWanted = 0;
+      let totalCheat = 0;
+      let totalFaints = 0;
+      let totalDates = 0;
+      let totalUnaware = 0;
+      let totalForced = 0;
+      let loverCount = 0;
+      let crushCount = 0;
+      let bodyLeanCount = 0;
+      let maxSatAll = 0;
+      let maxSatVol = 0;
+      let maxPctAll = 0;
+
+      const perHeroine = {};
+      const partnerEntries = [];
+
+      hKeys.forEach(hKey => {
+        const ps = getPairSummary(r, hKey, actorId);
+        if (!ps) return;
+        perHeroine[hKey] = ps;
+
+        totalSexAll += ps.all.sex;
+        totalSexAware += ps.aware.sex;
+        totalSexVoluntary += ps.voluntary.sex;
+        totalOrgasmsAll += ps.all.orgasms;
+        totalOrgasmsVol += ps.voluntary.orgasms;
+        totalCreampie += ps.all.creampie;
+        totalCreampieWanted += ps.all.creampieWanted;
+        totalCheat += ps.all.cheat;
+        totalFaints += ps.all.faints;
+        totalDates += ps.relation.dateCount;
+        totalUnaware += ps.noncon.unawareSex;
+        totalForced += ps.noncon.forced;
+
+        if (ps.relation.relation === 'lover' || ps.relation.relation === 'wavering') loverCount++;
+        if (ps.relation.relation === 'crush') crushCount++;
+        if (ps.relation.isBodyLean) bodyLeanCount++;
+        if (ps.all.bestSat > maxSatAll) maxSatAll = ps.all.bestSat;
+        if (ps.voluntary.bestSat > maxSatVol) maxSatVol = ps.voluntary.bestSat;
+        if (ps.all.bestPct > maxPctAll) maxPctAll = ps.all.bestPct;
+
+        const modeSex = mode === 'all' ? ps.all.sex : ps.voluntary.sex;
+        if (ps.all.sex > 0) {
+          partnerEntries.push({
+            hKey,
+            sexAll: ps.all.sex,
+            sexMode: modeSex,
+            avgOrgasms: mode === 'all' ? ps.all.avgOrgasms : ps.voluntary.avgOrgasms,
+            maxSat: mode === 'all' ? ps.all.bestSat : ps.voluntary.bestSat,
+            relation: ps.relation.relation,
+            affection: ps.relation.affection,
+            dev: ps.relation.dev
+          });
+        }
+      });
+
+      const partnerCount = partnerEntries.length;
+      const totalNoncon = totalUnaware + totalForced;
+      const avgOrgasmsAll = totalSexAll > 0 ? round2(totalOrgasmsAll / totalSexAll) : 0;
+      const avgOrgasmsVol = totalSexVoluntary > 0 ? round2(totalOrgasmsVol / totalSexVoluntary) : 0;
+      const effAvg = mode === 'all' ? avgOrgasmsAll : avgOrgasmsVol;
+      const effMaxSat = mode === 'all' ? maxSatAll : maxSatVol;
+
+      // 最佳狀態對象（先看場均高潮，平手看最高滿足與次數）
+      const bestPartner = partnerEntries.length > 0
+        ? [...partnerEntries].sort((a, b) =>
+            b.avgOrgasms - a.avgOrgasms || b.maxSat - a.maxSat || b.sexMode - a.sexMode
+          )[0]
+        : null;
+
+      // 集中度（最高對象次數佔總次數比例）
+      const maxSingleShare = totalSexAll > 0 && partnerEntries.length > 0
+        ? Math.max(...partnerEntries.map(p => p.sexAll)) / totalSexAll
+        : 0;
+
+      return {
+        actorId,
+        isPc,
+        gone: Boolean(manObj?.gone),
+        target: manObj?.target || '',
+        totalSexAll,
+        totalSexAware,
+        totalSexVoluntary,
+        totalOrgasmsAll,
+        totalOrgasmsVol,
+        totalCreampie,
+        totalCreampieWanted,
+        totalCheat,
+        totalFaints,
+        totalDates,
+        totalUnaware,
+        totalForced,
+        totalNoncon,
+        partnerCount,
+        loverCount,
+        crushCount,
+        bodyLeanCount,
+        avgOrgasmsAll,
+        avgOrgasmsVol,
+        effAvg,
+        maxSatAll,
+        maxSatVol,
+        effMaxSat,
+        maxPctAll,
+        maxSingleShare: round2(maxSingleShare),
+        bestPartner,
+        perHeroine,
+        acts: manObj?.sexlog?.acts ? { ...manObj.sexlog.acts } : {},
+        actsSessions: Number(manObj?.sexlog?.n?.sex) || totalSexAll,
+        archetype: 'none'
+      };
+    });
+
+    // 流派定位判定（須 totalSexAll >= 3 才貼標，避免開局 1 次誤判）
+    const activeSexRows = rows.filter(x => x.totalSexAll >= 3);
+    const topAvg = activeSexRows.reduce((m, x) => Math.max(m, x.effAvg), 0);
+
+    rows.forEach(row => {
+      if (row.totalSexAll < 3) {
+        row.archetype = 'none';
+        return;
+      }
+      if (row.totalNoncon / row.totalSexAll >= 0.4) {
+        row.archetype = 'stealth';
+      } else if (row.effAvg >= 2.5 || (topAvg >= 1.8 && row.effAvg >= topAvg * 0.92 && row.effMaxSat >= 160)) {
+        row.archetype = 'quality';
+      } else if (row.partnerCount >= 3 && row.totalSexAll >= 8) {
+        row.archetype = 'volume';
+      } else if ((row.maxSingleShare >= 0.65 || row.partnerCount <= 2) && (row.loverCount >= 1 || row.bodyLeanCount >= 1)) {
+        row.archetype = 'devoted';
+      } else {
+        row.archetype = 'balanced';
+      }
+    });
+
+    return rows;
+  }
+
+  // ------------------------------------------
+  // 4. 血統版圖與懷孕預測（pregnancy × danger_log 雙層 7 天窗口推測）
+  // ------------------------------------------
+  function analyzePregnancyAndBloodline(root) {
+    const r = resolveRoot(root);
+    if (!r?.heroines) return null;
+
+    const curDay = Number(r.day) || 1;
+    const hKeys = getHeroKeys(r);
+
+    const pregnantHeroines = [];
+    const atRiskHeroines = [];
+    const perHeroine = {};
+    const childrenByFather = {};
+    const dangerActivity7d = {};
+    const dangerActivityAll = {};
+    let totalChildren = 0;
+    let mismatchAlertCount = 0;
+
+    const touchAct = (map, actorId, hKey, isAware) => {
+      if (!actorId) return;
+      if (!map[actorId]) map[actorId] = { actorId, count: 0, awareCount: 0, unawareCount: 0, heroines: [] };
+      map[actorId].count++;
+      if (isAware) map[actorId].awareCount++;
+      else map[actorId].unawareCount++;
+      if (!map[actorId].heroines.includes(hKey)) map[actorId].heroines.push(hKey);
+    };
+
+    hKeys.forEach(hKey => {
+      const h = r.heroines[hKey];
+      const self = h.self || {};
+      const preg = self.pregnancy || {};
+      const nc = h.pack?.noncon || {};
+      const dlog = Array.isArray(self.danger_log) ? self.danger_log : [];
+
+      const days = Number(preg.days) || 0;
+      const conceivedDay = Number(preg.conceived_day) || 0;
+      const by = preg.by || '';
+      const believes = preg.believes || '';
+      const raisedBy = preg.raised_by || '';
+      const known = Boolean(preg.known);
+      const isPreg = days > 0 || Boolean(by);
+
+      // 全生涯危險日內射統計
+      dlog.forEach(dl => {
+        if (dl?.way === 'inside' && dl.actor) {
+          touchAct(dangerActivityAll, dl.actor, hKey, Boolean(dl.aware));
+        }
+      });
+
+      // 子嗣血統歸戶
+      const children = Array.isArray(self.children) ? self.children : [];
+      children.forEach(c => {
+        totalChildren++;
+        const f = c.father || 'unknown';
+        if (!childrenByFather[f]) childrenByFather[f] = [];
+        childrenByFather[f].push({
+          hKey,
+          day: Number(c.day) || 0,
+          raisedBy: c.raised_by || ''
+        });
+      });
+
+      let primaryWindowLogs = [];
+      let secondaryWindowLogs = [];
+      let unawareWindowLogs = [];
+      let predictedPrimary = [];
+      let predictedSecondary = [];
+      let predictionStatus = 'none'; // 'known_match' | 'known_mismatch' | 'likely_match' | 'likely_mismatch' | 'likely_ambiguous' | 'likely_unknown'
+      let recent7dInsideLogs = [];
+
+      if (isPreg) {
+        const winStart = conceivedDay > 0 ? Math.max(1, conceivedDay - 7) : Math.max(1, curDay - 7);
+        const winEnd = conceivedDay > 0 ? conceivedDay : curDay;
+
+        dlog.forEach(dl => {
+          if (dl?.way !== 'inside' || !dl.actor) return;
+          const d = Number(dl.day) || 0;
+          if (d < winStart || d > winEnd) return;
+          touchAct(dangerActivity7d, dl.actor, hKey, Boolean(dl.aware));
+
+          if (dl.aware && dl.believed === 'danger') {
+            if (conceivedDay > 0 && d === conceivedDay) {
+              primaryWindowLogs.push(dl);
+            } else {
+              secondaryWindowLogs.push(dl);
+            }
+          } else if (!dl.aware) {
+            unawareWindowLogs.push(dl);
+          }
+        });
+
+        predictedPrimary = [...new Set(primaryWindowLogs.map(x => x.actor))];
+        predictedSecondary = [...new Set(secondaryWindowLogs.map(x => x.actor))].filter(a => !predictedPrimary.includes(a));
+
+        if (known) {
+          predictionStatus = (believes && by && believes !== by) ? 'known_mismatch' : 'known_match';
+          if (predictionStatus === 'known_mismatch') mismatchAlertCount++;
+        } else {
+          if (predictedPrimary.length > 0) {
+            if (by && !predictedPrimary.includes(by)) {
+              predictionStatus = 'likely_mismatch';
+              mismatchAlertCount++;
+            } else if (predictedPrimary.length >= 2) {
+              predictionStatus = 'likely_ambiguous';
+            } else {
+              predictionStatus = 'likely_match';
+            }
+          } else if (predictedSecondary.length > 0) {
+            if (by && !predictedSecondary.includes(by)) {
+              predictionStatus = 'likely_mismatch';
+              mismatchAlertCount++;
+            } else {
+              predictionStatus = 'likely_ambiguous';
+            }
+          } else {
+            predictionStatus = 'likely_unknown';
+            if (by) mismatchAlertCount++;
+          }
+        }
+      } else {
+        const minDay = Math.max(1, curDay - 7);
+        recent7dInsideLogs = dlog.filter(dl => dl?.way === 'inside' && dl.actor && (Number(dl.day) || 0) >= minDay);
+        recent7dInsideLogs.forEach(dl => {
+          touchAct(dangerActivity7d, dl.actor, hKey, Boolean(dl.aware));
+        });
+      }
+
+      const info = {
+        hKey,
+        isPreg,
+        days,
+        conceivedDay,
+        conceivedHow: preg.conceived_how || '',
+        known,
+        by,
+        believes,
+        raisedBy,
+        candidates: Array.isArray(preg.candidates) ? [...preg.candidates] : [],
+        forced: Boolean(preg.forced),
+        awareForced: Boolean(preg.aware_forced),
+        pregEnded: Number(nc.preg_ended) || 0,
+        pregEndedDay: Number(nc.preg_ended_day) || 0,
+        childrenCount: children.length,
+        primaryWindowLogs,
+        secondaryWindowLogs,
+        unawareWindowLogs,
+        predictedPrimary,
+        predictedSecondary,
+        predictionStatus,
+        recent7dInsideLogs
+      };
+
+      perHeroine[hKey] = info;
+      if (isPreg) pregnantHeroines.push(info);
+      else if (recent7dInsideLogs.length > 0) atRiskHeroines.push(info);
+    });
+
+    pregnantHeroines.sort((a, b) => b.days - a.days);
+    atRiskHeroines.sort((a, b) => b.recent7dInsideLogs.length - a.recent7dInsideLogs.length);
+
+    return {
+      curDay,
+      perHeroine,
+      pregnantHeroines,
+      atRiskHeroines,
+      dangerActivity7d,
+      dangerActivityAll,
+      childrenByFather,
+      pregCount: pregnantHeroines.length,
+      totalChildren,
+      mismatchAlertCount
+    };
+  }
+
+
+  // ------------------------------------------
+  // 4.5 危險日避孕習慣與致孕風險剖析（完整拆解 inside / outside / condom / unaware / potent / 非戀人）
+  // ------------------------------------------
+  function analyzeDangerBehavior(root, opts = {}) {
+    const r = resolveRoot(root);
+    if (!r?.heroines) return { scope: '7d', actorProfiles: [], riskPairs: [] };
+
+    const scope = opts.scope === 'all' ? 'all' : '7d';
+    const curDay = Number(r.day) || 1;
+    const hKeys = getHeroKeys(r);
+
+    const fertWeight = { certain: 4, high: 3, normal: 2, low: 1, off: 0 };
+    const isPotentActor = (actorId) => {
+      if (actorId === 'pc') return false;
+      const t = r.men?.[actorId]?.talents || [];
+      return Array.isArray(t) && t.some(x => x?.id === 'potent');
+    };
+    const getHoledRecentForActor = (actorId) => {
+      const rl = actorId === 'pc' ? (r.pc?.recent_log || []) : (r.men?.[actorId]?.recent_log || []);
+      return Array.isArray(rl) ? rl.reduce((s, it) => s + (Number(it?.cum_holed) || 0), 0) : 0;
+    };
+
+    const actorMap = {};
+    const pairMap = {};
+
+    const ensureActor = (actorId) => {
+      if (!actorMap[actorId]) {
+        actorMap[actorId] = {
+          actorId,
+          potent: isPotentActor(actorId),
+          holedRecent: getHoledRecentForActor(actorId),
+          outsidePromisedTotal: 0,
+          total: 0,
+          inside: 0,
+          outside: 0,
+          condom: 0,
+          unawareInside: 0,
+          nonLoverInside: 0,
+          insideByHeroine: {},
+          outsideByHeroine: {},
+          condomByHeroine: {},
+          behaviorTag: 'mixed'
+        };
+      }
+      return actorMap[actorId];
+    };
+
+    const ensurePair = (hKey, actorId, fertility, rel, isPregByThis) => {
+      const pk = `${hKey}|${actorId}`;
+      if (!pairMap[pk]) {
+        const isNonLover = rel !== 'lover' && rel !== 'wavering';
+        pairMap[pk] = {
+          hKey,
+          actorId,
+          fertility,
+          fertRank: fertWeight[fertility] ?? 2,
+          potent: isPotentActor(actorId),
+          relation: rel,
+          isNonLover,
+          isPregByThis,
+          total: 0,
+          inside: 0,
+          outside: 0,
+          condom: 0,
+          unawareInside: 0,
+          outsidePromised: 0,
+          riskScore: 0,
+          riskTier: 'low'
+        };
+      }
+      return pairMap[pk];
+    };
+
+    hKeys.forEach(hKey => {
+      const h = r.heroines[hKey];
+      const self = h.self || {};
+      const preg = self.pregnancy || {};
+      const fert = self.fertility || 'normal';
+      const dlog = Array.isArray(self.danger_log) ? self.danger_log : [];
+
+      const pregDays = Number(preg.days) || 0;
+      const cDay = Number(preg.conceived_day) || 0;
+      const isPreg = pregDays > 0 || Boolean(preg.by);
+
+      const winStart = isPreg
+        ? (cDay > 0 ? Math.max(1, cDay - 7) : Math.max(1, curDay - 7))
+        : Math.max(1, curDay - 7);
+      const winEnd = isPreg && cDay > 0 ? cDay : curDay;
+
+      // 統計 outside_promised（全生涯對象統計）
+      const pairsAll = self.sexlog?.all?.pairs || {};
+      Object.entries(pairsAll).forEach(([aId, pObj]) => {
+        const op = Number(pObj?.n?.outside_promised) || 0;
+        if (op > 0) {
+          const ap = ensureActor(aId);
+          ap.outsidePromisedTotal += op;
+        }
+      });
+
+      dlog.forEach(dl => {
+        if (!dl || !dl.actor) return;
+        const d = Number(dl.day) || 0;
+        if (scope === '7d' && (d < winStart || d > winEnd)) return;
+
+        const aId = dl.actor;
+        const way = dl.way || '';
+        const aware = Boolean(dl.aware);
+        const rel = h.sides?.[aId]?.relation || 'stranger';
+        const isNonLover = rel !== 'lover' && rel !== 'wavering';
+        const isPregByThis = isPreg && preg.by === aId;
+
+        const ap = ensureActor(aId);
+        const pr = ensurePair(hKey, aId, fert, rel, isPregByThis);
+        pr.outsidePromised = Number(pairsAll[aId]?.n?.outside_promised) || 0;
+
+        ap.total++;
+        pr.total++;
+
+        if (way === 'inside') {
+          ap.inside++;
+          pr.inside++;
+          if (!aware) {
+            ap.unawareInside++;
+            pr.unawareInside++;
+          }
+          if (isNonLover) ap.nonLoverInside++;
+          if (!ap.insideByHeroine[hKey]) {
+            ap.insideByHeroine[hKey] = { hKey, count: 0, unaware: 0, rel, isNonLover, fertility: fert };
+          }
+          ap.insideByHeroine[hKey].count++;
+          if (!aware) ap.insideByHeroine[hKey].unaware++;
+        } else if (way === 'outside') {
+          ap.outside++;
+          pr.outside++;
+          ap.outsideByHeroine[hKey] = (ap.outsideByHeroine[hKey] || 0) + 1;
+        } else if (way === 'condom') {
+          ap.condom++;
+          pr.condom++;
+          ap.condomByHeroine[hKey] = (ap.condomByHeroine[hKey] || 0) + 1;
+        }
+      });
+    });
+
+    // 只保留有危險日紀錄的男方並貼行為判讀標籤
+    const actorProfiles = Object.values(actorMap)
+      .filter(ap => ap.total > 0)
+      .map(ap => {
+        const insideShare = ap.total > 0 ? ap.inside / ap.total : 0;
+        const safeShare = ap.total > 0 ? (ap.outside + ap.condom) / ap.total : 0;
+        if (ap.unawareInside > 0) ap.behaviorTag = 'unaware_risk';
+        else if (ap.nonLoverInside > 0) ap.behaviorTag = 'nonlover_risk';
+        else if (ap.inside >= 2 && insideShare >= 0.7) ap.behaviorTag = 'raw_inside';
+        else if (ap.inside === 0 && ap.condom >= ap.outside && ap.condom > 0) ap.behaviorTag = 'condom_pref';
+        else if (ap.inside === 0 && ap.outside > 0) ap.behaviorTag = 'pullout_pref';
+        else if (safeShare >= 0.5) ap.behaviorTag = 'cautious';
+        else ap.behaviorTag = 'mixed';
+        ap.insideRate = round2(insideShare);
+        ap.condomRate = round2(ap.total > 0 ? ap.condom / ap.total : 0);
+        return ap;
+      })
+      .sort((a, b) =>
+        b.inside - a.inside ||
+        b.unawareInside - a.unawareInside ||
+        b.total - a.total
+      );
+
+    // 計算各配對致孕風險等級（僅顯示有危險日紀錄的配對，依受孕難易度 × potent × 無套內射 × 無意識／非戀人排序）
+    const riskPairs = Object.values(pairMap)
+      .filter(pr => pr.total > 0)
+      .map(pr => {
+        if (pr.fertility === 'off') {
+          pr.riskScore = 0;
+          pr.riskTier = 'off';
+          return pr;
+        }
+        let sc = 0;
+        if (pr.inside > 0) {
+          sc += pr.fertRank * 18;
+          sc += Math.min(4, pr.inside) * 12;
+          if (pr.potent) sc += 22;
+          if (pr.unawareInside > 0) sc += 16;
+          if (pr.isNonLover) sc += 10;
+        } else if (pr.outside > 0) {
+          sc += pr.fertRank * 5 + pr.outside * 3;
+        } else {
+          sc += 2;
+        }
+        pr.riskScore = sc;
+        if (pr.inside > 0 && (sc >= 72 || pr.fertility === 'certain' || pr.unawareInside > 0)) {
+          pr.riskTier = 'high';
+        } else if (pr.inside > 0) {
+          pr.riskTier = 'mid';
+        } else {
+          pr.riskTier = 'low';
+        }
+        return pr;
+      })
+      .sort((a, b) =>
+        b.riskScore - a.riskScore ||
+        b.inside - a.inside ||
+        b.fertRank - a.fertRank
+      );
+
+    return {
+      scope,
+      actorProfiles,
+      riskPairs
+    };
+  }
+
+  // ------------------------------------------
+  // 4.6 暗面行為與知情落差歸因（只列有異常紀錄之女角，拆解單人 vs 多人對象與具體漏記明細）
+  // ------------------------------------------
+  function analyzeDarkSides(root) {
+    const r = resolveRoot(root);
+    if (!r?.heroines) return { rows: [], summary: { heroCount: 0, unaware: 0, forced: 0, cheat: 0, paid: 0 } };
+
+    const hKeys = getHeroKeys(r);
+    const { allActors } = getActorKeys(r);
+    const rows = [];
+    const summary = { heroCount: 0, unaware: 0, forced: 0, cheat: 0, paid: 0 };
+
+    hKeys.forEach(hKey => {
+      const unawareActors = [];
+      const forcedActors = [];
+      const cheatActors = [];
+      const paidDeceptActors = [];
+
+      let totalUnaware = 0;
+      let totalSexGap = 0;
+      let totalForced = 0;
+      let totalCheat = 0;
+      let totalPaid = 0;
+      let totalOutsidePromised = 0;
+      let totalHoledRecent = 0;
+
+      allActors.forEach(aId => {
+        const ps = getPairSummary(r, hKey, aId);
+        if (!ps) return;
+
+        // 1. 無意識侵犯與知情落差
+        const uTot = ps.noncon.unawareSex;
+        const sGap = ps.discrepancy.sexCountGap;
+        if (uTot > 0 || sGap > 0) {
+          totalUnaware += uTot;
+          totalSexGap += sGap;
+          unawareActors.push({
+            actorId: aId,
+            sleep: ps.noncon.unawareSleep,
+            drunk: ps.noncon.unawareDrunk,
+            unawareTotal: uTot,
+            sexGap: sGap,
+            creampieGap: ps.discrepancy.creampieGap,
+            orgasmsGap: ps.discrepancy.orgasmsGap,
+            togetherGap: ps.discrepancy.togetherGap
+          });
+        }
+
+        // 2. 強迫與脅迫壓制
+        if (ps.noncon.forced > 0 || ps.noncon.isCoerced || ps.noncon.isSubmit) {
+          totalForced += ps.noncon.forced;
+          forcedActors.push({
+            actorId: aId,
+            forced: ps.noncon.forced,
+            relation: ps.relation.relation,
+            isCoerced: ps.noncon.isCoerced,
+            isSubmit: ps.noncon.isSubmit
+          });
+        }
+
+        // 3. 偷情出軌對象拆解
+        if (ps.all.cheat > 0) {
+          totalCheat += ps.all.cheat;
+          cheatActors.push({
+            actorId: aId,
+            count: ps.all.cheat,
+            relation: ps.relation.relation,
+            pct: 0
+          });
+        }
+
+        // 4. 金錢交易與違約（約定外射／破洞套）
+        if (ps.all.paid > 0 || ps.all.outsidePromised > 0 || ps.all.cumHoledRecent > 0) {
+          totalPaid += ps.all.paid;
+          totalOutsidePromised += ps.all.outsidePromised;
+          totalHoledRecent += ps.all.cumHoledRecent;
+          paidDeceptActors.push({
+            actorId: aId,
+            paid: ps.all.paid,
+            outsidePromised: ps.all.outsidePromised,
+            holedRecent: ps.all.cumHoledRecent
+          });
+        }
+      });
+
+      const hasAny = unawareActors.length > 0 || forcedActors.length > 0 || cheatActors.length > 0 || paidDeceptActors.length > 0;
+      if (!hasAny) return;
+
+      unawareActors.sort((a, b) => b.unawareTotal - a.unawareTotal || b.creampieGap - a.creampieGap);
+      forcedActors.sort((a, b) => b.forced - a.forced);
+      cheatActors.sort((a, b) => b.count - a.count);
+      cheatActors.forEach(c => {
+        c.pct = totalCheat > 0 ? Math.round((c.count / totalCheat) * 100) : 0;
+      });
+      paidDeceptActors.sort((a, b) => (b.paid + b.holedRecent + b.outsidePromised) - (a.paid + a.holedRecent + a.outsidePromised));
+
+      summary.heroCount++;
+      summary.unaware += totalUnaware;
+      summary.forced += totalForced;
+      summary.cheat += totalCheat;
+      summary.paid += totalPaid;
+
+      rows.push({
+        hKey,
+        unawareAndGap: {
+          totalUnaware,
+          totalSexGap,
+          actorCount: unawareActors.length,
+          actors: unawareActors
+        },
+        forcedAndCoerced: {
+          totalForced,
+          actorCount: forcedActors.length,
+          actors: forcedActors
+        },
+        cheating: {
+          total: totalCheat,
+          actorCount: cheatActors.length,
+          actors: cheatActors
+        },
+        paidAndDeception: {
+          totalPaid,
+          totalOutsidePromised,
+          totalHoledRecent,
+          actorCount: paidDeceptActors.length,
+          actors: paidDeceptActors
+        }
+      });
+    });
+
+    return { rows, summary };
+  }
+
+  // ------------------------------------------
+  // 5. 部位開發橫向比較矩陣（含行為次數掛鉤，預留正式版新體位）
+  // ------------------------------------------
+  function analyzeBodyParts(root) {
+    const r = resolveRoot(root);
+    if (!r?.heroines) return { rows: [], leaders: {} };
+
+    const hKeys = getHeroKeys(r);
+    const rows = hKeys.map(hKey => {
+      const h = r.heroines[hKey];
+      const self = h.self || {};
+      const pts = self.parts || {};
+      const mouth = Number(pts.mouth) || 0;
+      const breast = Number(pts.breast) || 0;
+      const pussy = Number(pts.pussy) || 0;
+      const total = mouth + breast + pussy;
+
+      const tIds = new Set((h.talents || []).map(t => t?.id).filter(Boolean));
+      const sensMouth = tIds.has('sensitive_mouth');
+      const sensBreast = tIds.has('sensitive_breast');
+      const sensPussy = tIds.has('sensitive_pussy');
+      const sensCount = (sensMouth ? 1 : 0) + (sensBreast ? 1 : 0) + (sensPussy ? 1 : 0);
+
+      // 全生涯動作次數（未來正式版若新增騎乘/背後/口交/乳交等將自動帶出）
+      const acts = { ...(self.sexlog?.all?.acts || {}) };
+
+      return {
+        hKey,
+        mouth,
+        breast,
+        pussy,
+        total,
+        sensMouth,
+        sensBreast,
+        sensPussy,
+        sensCount,
+        sensitivityTrait: h.traits?.sensitivity || '',
+        bodyLean: self.body_lean || '',
+        acts
+      };
+    });
+
+    const pickLeader = (field) => {
+      let best = null;
+      rows.forEach(row => {
+        if (row[field] > 0 && (!best || row[field] > best[field])) best = row;
+      });
+      return best ? { hKey: best.hKey, val: best[field] } : null;
+    };
+
+    return {
+      rows,
+      leaders: {
+        mouth: pickLeader('mouth'),
+        breast: pickLeader('breast'),
+        pussy: pickLeader('pussy'),
+        total: pickLeader('total')
+      }
+    };
+  }
+
+  // ------------------------------------------
+  // 6. 頂部 Dashboard 總彙整（向下相容原 collectDashboardData）
+  // ------------------------------------------
+  function collectDashboardData(root) {
+    const r = resolveRoot(root);
+    const hKeys = getHeroKeys(r);
+    const { activeMen, goneMen, allActors } = getActorKeys(r);
+    const activeManIndexMap = new Map(activeMen.map((k, i) => [k, i]));
+
+    let totalSex = 0;
+    let totalDates = 0;
+    let ntrAlertCount = 0;
+    let topRecord = null;
+
+    hKeys.forEach(hKey => {
+      const h = r.heroines[hKey];
+      const logAll = h.self?.sexlog?.all || {};
+      const nObj = logAll.n || {};
+
+      let hSex = Number(nObj.sex) || 0;
+      if (hSex === 0) {
+        Object.values(h.sides || {}).forEach(s => { hSex += Number(s?.sex_count) || 0; });
+      }
+      totalSex += hSex;
+      Object.values(h.sides || {}).forEach(s => {
+        totalDates += Number(s?.date_count) || 0;
+        if (s?.relation === 'wavering' || (Number(s?.surpass_count) || 0) > 0) ntrAlertCount++;
+      });
+      if (h.self?.body_lean) ntrAlertCount++;
+
+      const best = logAll.best;
+      if (best && best.actor && (Number(best.satisfaction) || Number(best.pct))) {
+        const sat = Number(best.satisfaction) || 0;
+        const pct = Number(best.pct) || 0;
+        if (!topRecord || sat > topRecord.sat || (sat === topRecord.sat && pct > topRecord.pct)) {
+          topRecord = { hKey, actor: best.actor, sat, pct, day: best.day };
+        }
+      }
+    });
+
+    const blood = analyzePregnancyAndBloodline(r) || {
+      pregCount: 0, totalChildren: 0, mismatchAlertCount: 0,
+      childrenByFather: {}, dangerActivityAll: {}
+    };
+
+    // 向下相容舊版計數格式
+    const childrenByFatherCount = {};
+    Object.entries(blood.childrenByFather || {}).forEach(([f, list]) => {
+      childrenByFatherCount[f] = list.length;
+    });
+    const dangerInsideByActor = {};
+    Object.entries(blood.dangerActivityAll || {}).forEach(([a, obj]) => {
+      dangerInsideByActor[a] = obj.count;
+    });
+
+    return {
+      hKeys,
+      activeMen,
+      goneMen,
+      allActorIds: allActors,
+      activeManIndexMap,
+      childrenByFather: childrenByFatherCount,
+      dangerInsideByActor,
+      bloodline: blood,
+      kpi: {
+        totalSex,
+        totalDates,
+        pregCount: blood.pregCount,
+        childrenCount: blood.totalChildren,
+        ntrAlertCount,
+        mismatchAlertCount: blood.mismatchAlertCount,
+        topRecord
+      }
+    };
+  }
+
+  // ------------------------------------------
+  // 7. 單檔逐日里程碑泳道事件萃取
+  // ------------------------------------------
+  function collectSwimlaneEvents(root, hKeys, filters, resolvers = {}) {
+    const r = resolveRoot(root);
+    const f = filters || { first: true, rel: true, risk: true, preg: true, talent: true, end: true };
+    const getActorName = resolvers.getActorDisplay || ((id) => id || '');
+    const getHeroName = resolvers.getHeroName || ((k) => (typeof getHeroineName === 'function' ? getHeroineName(k, true) : k));
+    const getTalentName = resolvers.getTalentLabel || ((id) => id);
+    const fmtHow = resolvers.formatHow || ((how) => (typeof formatLoverHow === 'function' ? formatLoverHow(how) : how));
+
+    const events = [];
+    const curDay = Number(r?.day) || 1;
+    let maxDay = curDay;
+    const regDay = (d) => { const n = Number(d) || 0; if (n > maxDay) maxDay = n; return n; };
+
+    (hKeys || []).forEach(hKey => {
+      const h = r?.heroines?.[hKey];
+      if (!h) return;
+      const hName = getHeroName(hKey);
+      const logAll = h.self?.sexlog?.all || {};
+
+      // 1. 初吻 / 初體驗
+      if (f.first) {
+        if (logAll.first_kiss?.day > 0) {
+          const d = regDay(logAll.first_kiss.day);
+          events.push({
+            hKey, day: d, cat: 'first', evType: 'first_kiss', priority: 6, icon: '💋', color: '#f5c2e7',
+            shortLabel: L('ov.chart.swim_ev_kiss'),
+            title: `${hName}｜${L('ov.chart.swim_ev_kiss')}`,
+            badge: `Day ${d}`,
+            detail: `${L('tab3.sex.th_actor')}：${getActorName(logAll.first_kiss.actor)}`
+          });
+        }
+        if (logAll.first_sex?.day > 0) {
+          const d = regDay(logAll.first_sex.day);
+          events.push({
+            hKey, day: d, cat: 'first', evType: 'first_sex', priority: 5, icon: '❤️', color: '#ff5c93',
+            shortLabel: L('ov.chart.swim_ev_sex'),
+            title: `${hName}｜${L('ov.chart.swim_ev_sex')}`,
+            badge: `Day ${d}`,
+            detail: `${L('tab3.sex.th_actor')}：${getActorName(logAll.first_sex.actor)}`
+          });
+        }
+      }
+
+      // 2. 成為戀人 / 告白被拒
+      if (f.rel) {
+        Object.entries(h.sides || {}).forEach(([aKey, s]) => {
+          if (!s) return;
+          const aName = getActorName(aKey);
+          if (s.how && Number(s.how_day) > 0) {
+            const d = regDay(s.how_day);
+            const howLbl = fmtHow(s.how);
+            events.push({
+              hKey, day: d, cat: 'rel', evType: 'lover', priority: 4, icon: '💍', color: '#f9e2af',
+              shortLabel: L('ov.chart.swim_ev_lover'),
+              title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_lover')}`,
+              badge: `Day ${d}`,
+              detail: `${aName}（${howLbl}）`
+            });
+          }
+          if (Number(s.confess_failed_day) > 0) {
+            const d = regDay(s.confess_failed_day);
+            events.push({
+              hKey, day: d, cat: 'rel', evType: 'reject', priority: 11, icon: '✕', color: '#9399b2',
+              shortLabel: L('ov.chart.swim_ev_reject'),
+              title: `${aName} ➔ ${hName}｜${L('ov.chart.swim_ev_reject')}`,
+              badge: `Day ${d}`,
+              detail: `${aName}｜${L('rel.relation')}：${(typeof REL_LABELS !== 'undefined' && REL_LABELS[s.relation]) || s.relation}`
+            });
+          }
+        });
+      }
+
+      // 3. 危險日無套內射
+      if (f.risk) {
+        (h.self?.danger_log || []).forEach(dl => {
+          if (dl?.way === 'inside' && Number(dl.day) > 0) {
+            const d = regDay(dl.day);
+            const aName = getActorName(dl.actor);
+            events.push({
+              hKey, day: d, cat: 'risk', evType: 'danger', priority: 10, icon: '💧', color: '#fab387',
+              shortLabel: L('ov.chart.swim_ev_danger'),
+              title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_danger')}`,
+              badge: `Day ${d}`,
+              detail: `${aName}（aware: ${dl.aware ? L('common.yes') : L('common.no')}）`
+            });
+          }
+        });
+      }
+
+      // 3.5 懷孕進程
+      if (f.preg) {
+        const preg = h.self?.pregnancy || {};
+        const cDay = Number(preg.conceived_day) || 0;
+        if (cDay > 0) {
+          const d = regDay(cDay);
+          events.push({
+            hKey, day: d, cat: 'preg', evType: 'conceived', priority: 3, icon: '🤰', color: '#f5c2e7',
+            shortLabel: L('ov.chart.swim_ev_conceived'),
+            title: `${hName}｜${L('ov.chart.swim_ev_conceived')}`,
+            badge: `Day ${d}`,
+            detail: `${L('tab1.hero.preg_by')}：${getActorName(preg.by)}`
+          });
+          if (preg.known) {
+            const kd = regDay(cDay + 7);
+            const kParts = [
+              `${L('tab1.hero.preg_believes')}：${getActorName(preg.believes)}`,
+              `${L('tab1.hero.preg_by')}：${getActorName(preg.by)}`
+            ];
+            if (preg.raised_by) {
+              kParts.push(`${L('tab1.hero.preg_raised_by')}：${getActorName(preg.raised_by)}`);
+            }
+            events.push({
+              hKey, day: kd, cat: 'preg', evType: 'preg_known', priority: 8, icon: '🔔', color: '#cba6f7',
+              shortLabel: L('ov.chart.swim_ev_preg_known'),
+              title: `${hName}｜${L('ov.chart.swim_ev_preg_known')}`,
+              badge: `Day ${kd}`,
+              detail: kParts.join(' ｜ ')
+            });
+          }
+        }
+        const nc = h.pack?.noncon || {};
+        if (Number(nc.preg_ended_day) > 0) {
+          const ed = regDay(nc.preg_ended_day);
+          events.push({
+            hKey, day: ed, cat: 'preg', evType: 'preg_ended', priority: 2, icon: '🥀', color: '#f38ba8',
+            shortLabel: L('ov.chart.swim_ev_preg_ended'),
+            title: `${hName}｜${L('ov.chart.swim_ev_preg_ended')}`,
+            badge: `Day ${ed}`,
+            detail: L('ov.chart.swim_preg_ended_n', { n: Number(nc.preg_ended) || 1 })
+          });
+        }
+      }
+
+      // 4. 後天素質覺醒
+      if (f.talent) {
+        (h.talents || []).forEach(t => {
+          if (t?.id && Number(t.day) > 0) {
+            const d = regDay(t.day);
+            events.push({
+              hKey, day: d, cat: 'talent', evType: 'talent', priority: 9, icon: '✨', color: '#cba6f7',
+              shortLabel: L('ov.chart.swim_ev_talent'),
+              title: `${hName}｜${L('ov.chart.swim_ev_talent')}`,
+              badge: `Day ${d}`,
+              detail: `${getTalentName(t.id)} (${t.id})`
+            });
+          }
+        });
+      }
+
+      // 5. 產子與結局分支
+      if (f.end) {
+        (h.self?.children || []).forEach(c => {
+          if (Number(c.day) > 0) {
+            const d = regDay(c.day);
+            events.push({
+              hKey, day: d, cat: 'end', evType: 'child', priority: 7, icon: '👶', color: '#89dceb',
+              shortLabel: L('ov.chart.swim_ev_child'),
+              title: `${hName}｜${L('ov.chart.swim_ev_child')}`,
+              badge: `Day ${d}`,
+              detail: `${L('tab1.hero.preg_by')}：${getActorName(c.father)}`
+            });
+          }
+        });
+        Object.entries(r?.ends || {}).forEach(([endKey, info]) => {
+          if (endKey.startsWith(`${hKey}:`) && Number(info?.day) > 0) {
+            const d = regDay(info.day);
+            events.push({
+              hKey, day: d, cat: 'end', evType: 'end', priority: 1, icon: '🏆', color: '#a6e3a1',
+              shortLabel: L('ov.chart.swim_ev_end'),
+              title: `${hName}｜${L('ov.chart.swim_ev_end')}`,
+              badge: `Day ${d}`,
+              detail: endKey
+            });
+          }
+        });
+      }
+    });
+
+    return { events, maxDay: Math.max(2, maxDay) };
+  }
+
+  // ------------------------------------------
+  // 8. 擴充版多存檔快照抽取 ＋ 跨檔事件因果歸因分析
+  // ------------------------------------------
+  function extractTrendSnapshot(parsed, fileName, isCurrent = false) {
+    if (!parsed || !parsed.heroines) return null;
+    const day = Number(parsed.day) || 1;
+    const slot = String(parsed.slot || 'early');
+    const slotIdx = SLOT_ORDER[slot] ?? 0;
+    const tick = Number(parsed.tick) || 0;
+    const savedAt = String(parsed.saved_at || '');
+    const ownRooms = parsed.own_rooms || {};
+
+    const heroines = {};
+    Object.entries(parsed.heroines || {}).forEach(([hKey, h]) => {
+      const sides = {};
+      const logAllPairs = h.self?.sexlog?.all?.pairs || {};
+      Object.entries(h.sides || {}).forEach(([aKey, s]) => {
+        const pN = logAllPairs[aKey]?.n || {};
+        const unawCnt = Math.max(
+          Number(s?.unaware_sex_count) || 0,
+          (Number(pN.unaware_sleep) || 0) + (Number(pN.unaware_drunk) || 0)
+        );
+        sides[aKey] = {
+          aff: Number(s?.affection ?? 0),
+          dev: Number(s?.dev ?? 0),
+          rel: s?.relation || 'stranger',
+          mood: Number(s?.mood ?? 50),
+          sex: Math.max(Number(s?.sex_count) || 0, Number(pN.sex) || 0),
+          orgasms: Number(pN.orgasms) || 0,
+          creampie: Math.max(Number(s?.creampie_count) || 0, Number(pN.creampie) || 0),
+          cheat: Math.max(Number(s?.cheat_count) || 0, Number(pN.cheat) || 0),
+          forced: Number(pN.forced) || 0,
+          unaware: unawCnt,
+          dates: Number(s?.date_count) || 0
+        };
+      });
+      const pts = h.self?.parts || {};
+      const preg = h.self?.pregnancy || {};
+      heroines[hKey] = {
+        lust: Number(h.self?.lust ?? 0),
+        partsSum: (Number(pts.mouth) || 0) + (Number(pts.breast) || 0) + (Number(pts.pussy) || 0),
+        pregDays: Number(preg.days) || 0,
+        pregBy: preg.by || '',
+        pregBelieves: preg.believes || '',
+        pregKnown: Boolean(preg.known),
+        lodgeWith: h.lodge_with || '',
+        ownRoom: ownRooms[hKey] || '',
+        bodyLean: h.self?.body_lean || '',
+        talents: (h.talents || []).map(t => t?.id).filter(Boolean),
+        sides
+      };
+    });
+
+    const men = {};
+    Object.entries(parsed.men || {}).forEach(([mKey, m]) => {
+      const hosVals = Object.entries(m.hostility || {})
+        .filter(([ok]) => ok !== mKey && !parsed.men?.[ok]?.gone)
+        .map(([, v]) => Number(v) || 0);
+      const avgHos = hosVals.length > 0 ? Math.round(hosVals.reduce((a, b) => a + b, 0) / hosVals.length) : 0;
+      men[mKey] = {
+        name: m.name || mKey,
+        gone: Boolean(m.gone),
+        avgHos
+      };
+    });
+
+    const drugLog = Array.isArray(parsed.pc?.drug_log)
+      ? parsed.pc.drug_log.map(d => ({
+          day: Number(d?.day) || 0,
+          slot: typeof d?.slot === 'number' ? d.slot : (SLOT_ORDER[d?.slot] ?? 0),
+          drug: String(d?.drug || ''),
+          id: String(d?.id || ''),
+          via: String(d?.via || '')
+        }))
+      : [];
+
+    return {
+      key: `${fileName}|${day}|${slot}|${tick}`,
+      fileName,
+      day,
+      slot,
+      slotIdx,
+      tick,
+      savedAt,
+      timeVal: day * 10 + slotIdx,
+      isCurrent,
+      pcName: parsed.pc?.name || L('common.pc_default'),
+      heroines,
+      men,
+      drugLog
+    };
+  }
+
+  function analyzeTrendCausality(sortedSnaps) {
+    if (!Array.isArray(sortedSnaps) || sortedSnaps.length < 2) return [];
+    const intervals = [];
+
+    const sameDrugEntry = (a, b) => (
+      a && b && a.day === b.day && a.slot === b.slot &&
+      a.drug === b.drug && a.id === b.id && a.via === b.via
+    );
+
+    const priorityOf = (kind) => ({
+      preg_start: 1,
+      preg_known: 2,
+      body_lean: 3,
+      rel_shift: 4,
+      lodge: 5,
+      own_room: 6,
+      talent_gain: 7,
+      aff_jump: 8,
+      dev_jump: 9,
+      sex_burst: 10,
+      lust: 11,
+      hos_jump: 12
+    }[kind] ?? 50);
+
+    for (let i = 1; i < sortedSnaps.length; i++) {
+      const prev = sortedSnaps[i - 1];
+      const next = sortedSnaps[i];
+      const prevTime = prev.day * 10 + prev.slotIdx;
+      const nextTime = next.day * 10 + next.slotIdx;
+
+      // 區間內新增的用藥／薰香紀錄（優先偵測同線追加切片，支援同時段不同 tick 比對）
+      const prevDrugs = Array.isArray(prev.drugLog) ? prev.drugLog : [];
+      const nextDrugs = Array.isArray(next.drugLog) ? next.drugLog : [];
+      let drugsInSpan = [];
+      const isPrefixAppend = nextDrugs.length >= prevDrugs.length && (
+        prevDrugs.length === 0 || (
+          sameDrugEntry(prevDrugs[0], nextDrugs[0]) &&
+          sameDrugEntry(prevDrugs[prevDrugs.length - 1], nextDrugs[prevDrugs.length - 1])
+        )
+      );
+      if (isPrefixAppend) {
+        drugsInSpan = nextDrugs.slice(prevDrugs.length);
+      } else {
+        drugsInSpan = nextDrugs.filter(d => {
+          const dt = d.day * 10 + d.slot;
+          return dt > prevTime && dt <= nextTime;
+        });
+      }
+
+      const drugsByChar = {};
+      const drugSummaryMap = {};
+      drugsInSpan.forEach(d => {
+        if (!drugsByChar[d.id]) drugsByChar[d.id] = [];
+        drugsByChar[d.id].push(d);
+        const sk = `${d.drug}|${d.via === 'incense' ? 'incense' : 'direct'}`;
+        if (!drugSummaryMap[sk]) {
+          drugSummaryMap[sk] = { drug: d.drug, via: d.via === 'incense' ? 'incense' : 'direct', count: 0, targets: [] };
+        }
+        drugSummaryMap[sk].count++;
+        if (d.id && !drugSummaryMap[sk].targets.includes(d.id)) {
+          drugSummaryMap[sk].targets.push(d.id);
+        }
+      });
+
+      const pushDrugCauses = (causes, charIds) => {
+        const seen = {};
+        charIds.forEach(cid => {
+          (drugsByChar[cid] || []).forEach(d => {
+            const dk = `${d.drug}|${d.via === 'incense' ? 'incense' : 'direct'}`;
+            if (!seen[dk]) seen[dk] = { type: 'drug', drug: d.drug, via: d.via === 'incense' ? 'incense' : 'direct', count: 0 };
+            seen[dk].count++;
+          });
+        });
+        Object.values(seen).forEach(c => causes.push(c));
+      };
+
+      const buildPairCauses = (hKey, aKey, sp, sn) => {
+        const causes = [];
+        const sexDelta = Math.max(0, (sn.sex || 0) - (sp.sex || 0));
+        const crDelta = Math.max(0, (sn.creampie || 0) - (sp.creampie || 0));
+        const unawDelta = Math.max(0, (sn.unaware || 0) - (sp.unaware || 0));
+        const forcedDelta = Math.max(0, (sn.forced || 0) - (sp.forced || 0));
+        const cheatDelta = Math.max(0, (sn.cheat || 0) - (sp.cheat || 0));
+        const dateDelta = Math.max(0, (sn.dates || 0) - (sp.dates || 0));
+
+        if (unawDelta > 0) causes.push({ type: 'unaware_delta', count: unawDelta });
+        if (forcedDelta > 0) causes.push({ type: 'forced_delta', count: forcedDelta });
+        if (cheatDelta > 0) causes.push({ type: 'cheat_delta', count: cheatDelta });
+        if (sexDelta > 0) causes.push({ type: 'sex_delta', count: sexDelta });
+        if (crDelta > 0) causes.push({ type: 'creampie_delta', count: crDelta });
+        if (dateDelta > 0) causes.push({ type: 'date_delta', count: dateDelta });
+        pushDrugCauses(causes, [hKey, aKey]);
+        return causes;
+      };
+
+      const findings = [];
+      const hKeys = Object.keys(next.heroines || {});
+
+      hKeys.forEach(hKey => {
+        const hPrev = prev.heroines?.[hKey];
+        const hNext = next.heroines?.[hKey];
+        if (!hPrev || !hNext) return;
+
+        // 1. 懷孕起始／察覺
+        if (!hPrev.pregBy && hNext.pregBy) {
+          const sp = hPrev.sides?.[hNext.pregBy] || {};
+          const sn = hNext.sides?.[hNext.pregBy] || {};
+          const causes = buildPairCauses(hKey, hNext.pregBy, sp, sn);
+          findings.push({
+            kind: 'preg_start',
+            severity: 'major',
+            tone: 'warn',
+            hKey,
+            actorId: hNext.pregBy,
+            causes,
+            hasDrug: causes.some(c => c.type === 'drug')
+          });
+        } else if (!hPrev.pregKnown && hNext.pregKnown) {
+          const mismatch = Boolean(hNext.pregBy && hNext.pregBelieves && hNext.pregBy !== hNext.pregBelieves);
+          findings.push({
+            kind: 'preg_known',
+            severity: 'major',
+            tone: mismatch ? 'warn' : 'info',
+            hKey,
+            actorId: hNext.pregBy,
+            believes: hNext.pregBelieves || '',
+            mismatch,
+            causes: [],
+            hasDrug: false
+          });
+        }
+
+        // 2. 身體淪陷／搬入同居／入住變動
+        if (hPrev.bodyLean !== hNext.bodyLean && hNext.bodyLean) {
+          const sp = hPrev.sides?.[hNext.bodyLean] || {};
+          const sn = hNext.sides?.[hNext.bodyLean] || {};
+          const causes = buildPairCauses(hKey, hNext.bodyLean, sp, sn);
+          findings.push({
+            kind: 'body_lean',
+            severity: 'major',
+            tone: 'warn',
+            hKey,
+            actorId: hNext.bodyLean,
+            causes,
+            hasDrug: causes.some(c => c.type === 'drug')
+          });
+        }
+        if (hPrev.lodgeWith !== hNext.lodgeWith && hNext.lodgeWith) {
+          findings.push({
+            kind: 'lodge',
+            severity: 'major',
+            tone: 'info',
+            hKey,
+            actorId: hNext.lodgeWith,
+            causes: [],
+            hasDrug: false
+          });
+        }
+        if (hPrev.ownRoom !== hNext.ownRoom && hNext.ownRoom) {
+          findings.push({
+            kind: 'own_room',
+            severity: 'major',
+            tone: 'good',
+            hKey,
+            actorId: hNext.ownRoom === 'room_pc' ? 'pc' : '',
+            roomFrom: hPrev.ownRoom,
+            roomTo: hNext.ownRoom,
+            causes: [],
+            hasDrug: false
+          });
+        }
+
+        // 3. 新覺醒後天素質
+        const prevTSet = new Set(hPrev.talents || []);
+        const gainedTalents = (hNext.talents || []).filter(t => !prevTSet.has(t));
+        if (gainedTalents.length > 0) {
+          const causes = [];
+          pushDrugCauses(causes, [hKey]);
+          findings.push({
+            kind: 'talent_gain',
+            severity: 'major',
+            tone: 'info',
+            hKey,
+            actorId: '',
+            talents: gainedTalents,
+            causes,
+            hasDrug: causes.some(c => c.type === 'drug')
+          });
+        }
+
+        // 4. 配對好感／開發／關係階段跳變與密集親密
+        Object.entries(hNext.sides || {}).forEach(([aKey, sn]) => {
+          const sp = hPrev.sides?.[aKey];
+          if (!sp) return;
+          const affDelta = sn.aff - sp.aff;
+          const devDelta = sn.dev - sp.dev;
+          const sexDelta = (sn.sex || 0) - (sp.sex || 0);
+          const relChanged = sn.rel !== sp.rel;
+
+          if (relChanged || Math.abs(affDelta) >= 15 || devDelta >= 15 || sexDelta >= 2) {
+            const causes = buildPairCauses(hKey, aKey, sp, sn);
+            const kind = relChanged
+              ? 'rel_shift'
+              : (Math.abs(affDelta) >= 15 ? 'aff_jump' : (devDelta >= 15 ? 'dev_jump' : 'sex_burst'));
+            const isMajor = relChanged || Math.abs(affDelta) >= 30 || causes.some(c => c.type === 'unaware_delta' || c.type === 'forced_delta');
+            let tone = 'info';
+            if (sn.rel === 'hate' || sn.rel === 'quarrel' || sn.rel === 'wavering' || sn.rel === 'ex' || sn.rel === 'coerced' || affDelta <= -15) {
+              tone = 'warn';
+            } else if (sn.rel === 'lover' || sn.rel === 'crush' || affDelta >= 15) {
+              tone = 'good';
+            }
+            findings.push({
+              kind,
+              severity: isMajor ? 'major' : 'normal',
+              tone,
+              hKey,
+              actorId: aKey,
+              relFrom: sp.rel,
+              relTo: sn.rel,
+              affFrom: sp.aff,
+              affTo: sn.aff,
+              affDelta,
+              devFrom: sp.dev,
+              devTo: sn.dev,
+              devDelta,
+              sexDelta,
+              causes,
+              hasDrug: causes.some(c => c.type === 'drug')
+            });
+          }
+        });
+
+        // 5. 性慾劇變（結合用藥紀錄與親密次數歸因）
+        const lustDelta = hNext.lust - hPrev.lust;
+        if (Math.abs(lustDelta) >= 25) {
+          const causes = [];
+          pushDrugCauses(causes, [hKey]);
+          let sexDeltaTotal = 0;
+          Object.entries(hNext.sides || {}).forEach(([aKey, sn]) => {
+            const sp = hPrev.sides?.[aKey];
+            if (sp) sexDeltaTotal += Math.max(0, (sn.sex || 0) - (sp.sex || 0));
+          });
+          if (sexDeltaTotal > 0) causes.push({ type: 'sex_delta', count: sexDeltaTotal });
+          findings.push({
+            kind: 'lust',
+            severity: 'normal',
+            tone: lustDelta > 0 ? 'warn' : 'info',
+            hKey,
+            actorId: '',
+            from: hPrev.lust,
+            to: hNext.lust,
+            delta: lustDelta,
+            causes,
+            hasDrug: causes.some(c => c.type === 'drug')
+          });
+        }
+      });
+
+      // 6. 男角平均敵對劇變
+      Object.entries(next.men || {}).forEach(([mKey, mn]) => {
+        const mp = prev.men?.[mKey];
+        if (!mp || mn.gone) return;
+        const hosDelta = (mn.avgHos || 0) - (mp.avgHos || 0);
+        if (Math.abs(hosDelta) >= 20) {
+          const causes = [];
+          pushDrugCauses(causes, [mKey]);
+          findings.push({
+            kind: 'hos_jump',
+            severity: 'normal',
+            tone: hosDelta > 0 ? 'warn' : 'good',
+            hKey: '',
+            actorId: mKey,
+            from: mp.avgHos || 0,
+            to: mn.avgHos || 0,
+            delta: hosDelta,
+            causes,
+            hasDrug: causes.some(c => c.type === 'drug')
+          });
+        }
+      });
+
+      findings.sort((a, b) =>
+        priorityOf(a.kind) - priorityOf(b.kind) ||
+        Math.abs(b.affDelta ?? b.delta ?? 0) - Math.abs(a.affDelta ?? a.delta ?? 0)
+      );
+
+      intervals.push({
+        fromSnap: { day: prev.day, slot: prev.slot, tick: prev.tick, fileName: prev.fileName },
+        toSnap: { day: next.day, slot: next.slot, tick: next.tick, fileName: next.fileName },
+        drugCount: drugsInSpan.length,
+        drugSummary: Object.values(drugSummaryMap).sort((a, b) => b.count - a.count),
+        findings
+      });
+    }
+
+    return intervals;
+  }
+
+  return {
+    SLOT_ORDER,
+    SLOT_NAMES,
+    getHeroKeys,
+    getActorKeys,
+    getPairSummary,
+    analyzeHeroineRivalry,
+    analyzeMenArena,
+    analyzePregnancyAndBloodline,
+    analyzeDangerBehavior,
+    analyzeDarkSides,
+    analyzeBodyParts,
+    collectDashboardData,
+    collectSwimlaneEvents,
+    extractTrendSnapshot,
+    analyzeTrendCausality
+  };
+})();

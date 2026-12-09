@@ -1,6 +1,6 @@
-// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.7：純 v0.14+ 脫鉤架構，稱號 modal.titles.* 與心得 modal.kokoroe.*） ===
+// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.8：純 v0.14+ 脫鉤架構，遊戲資料域 titles.* 與 kokoroe.*） ===
 
-// 13 條心得技能線（存於 kokoroe_levels[id]；字典鍵名對齊 modal.kokoroe.<id>.eff ／ modal.kokoroe.<id>.lv.<lv>）
+// 13 條心得技能線（存於 kokoroe_levels[id]；字典鍵名對齊 kokoroe.<id>.eff ／ kokoroe.<id>.lv.<lv>）
 const KOKOROE_SKILL_CATALOG = [
   // 生活 (暮らし / Daily life)
   {
@@ -104,7 +104,7 @@ const KOKOROE_SKILL_CATALOG = [
 ];
 
 // 一般稱號 (11 項：預設 landlord 自帶 1 點，其餘解鎖各 +1 點)
-// 字典鍵名：modal.titles.name.<id> ／ modal.titles.cond.<id>
+// 字典鍵名：titles.<id> ／ titles.<id>.cond
 const TITLE_GENERAL_CATALOG = [
   { id: 'landlord',         jpTitle: '大家', isDefault: true },
   { id: 'hard_worker',      jpTitle: '働き者' },
@@ -145,7 +145,7 @@ function openPcTitlesModal() {
 
 // 統一由語系字典讀取稱號名稱（缺鍵時退回內建 jpTitle）
 function getLocalizedTitleLabel(tId, jpTitle) {
-  const nameKey = `modal.titles.name.${tId}`;
+  const nameKey = `titles.${tId}`;
   const loc = L(nameKey);
   if (loc && loc !== nameKey) return loc;
   return jpTitle || tId;
@@ -155,19 +155,19 @@ function getTitleTransTip(tId, jpTitle) {
   const disp = getLocalizedTitleLabel(tId, jpTitle);
   const parts = [`${disp} (${tId})`];
   if (jpTitle && disp !== jpTitle) parts.push(jpTitle);
-  const condKey = `modal.titles.cond.${tId}`;
+  const condKey = `titles.${tId}.cond`;
   const cond = L(condKey);
   if (cond && cond !== condKey) parts.push(`${L('modal.titles.cond_prefix')}${cond}`);
   return parts.join('｜');
 }
 
 function getSkillEffText(skill) {
-  return L(`modal.kokoroe.${skill.id}.eff`);
+  return L(`kokoroe.${skill.id}.eff`);
 }
 
 // 統一由語系字典讀取心得等級名稱（缺鍵時退回內建 st.jp）
 function getSkillLevelDisplayName(skill, st) {
-  const lvKey = `modal.kokoroe.${skill.id}.lv.${st.lv}`;
+  const lvKey = `kokoroe.${skill.id}.lv.${st.lv}`;
   const loc = L(lvKey);
   return (loc && loc !== lvKey) ? loc : st.jp;
 }
@@ -232,7 +232,7 @@ function renderPcTitlesModal(body) {
     const o = document.createElement('option');
     o.value = tId;
     const jp = KNOWN_TITLE_JP_MAP.get(tId);
-    const nameKey = `modal.titles.name.${tId}`;
+    const nameKey = `titles.${tId}`;
     const locName = L(nameKey);
     const hasLoc = Boolean(locName && locName !== nameKey);
     o.textContent = hasLoc ? locName : (jp || L('common.raw_val', { val: tId }));
@@ -410,13 +410,13 @@ function renderPcTitlesModal(body) {
 
   const leftCol = document.createElement('div');
   leftCol.className = 'titles-col';
-  leftCol.appendChild(buildCatCard('life', 'modal.kokoroe.cat.life'));
-  leftCol.appendChild(buildCatCard('social', 'modal.kokoroe.cat.social'));
+  leftCol.appendChild(buildCatCard('life', 'kokoroe.cat.life'));
+  leftCol.appendChild(buildCatCard('social', 'kokoroe.cat.social'));
 
   const rightCol = document.createElement('div');
   rightCol.className = 'titles-col';
-  rightCol.appendChild(buildCatCard('stealth', 'modal.kokoroe.cat.stealth'));
-  rightCol.appendChild(buildCatCard('hypno', 'modal.kokoroe.cat.hypno'));
+  rightCol.appendChild(buildCatCard('stealth', 'kokoroe.cat.stealth'));
+  rightCol.appendChild(buildCatCard('hypno', 'kokoroe.cat.hypno'));
 
   // 右欄下方：獨立「🏅 稱號解鎖（14 項：一般稱號 11 ＋ 屋敷裝修稱號 3）」
   const titlesCard = document.createElement('div');
@@ -462,7 +462,7 @@ function renderPcTitlesModal(body) {
   TITLE_ESTATE_CATALOG.forEach(item => {
     const isUnlocked = openSet.has(item.id);
     const hasUp = ownedUpSet.has(item.upgradeId);
-    const upLabel = L(`const.upgrade.${item.upgradeId}`);
+    const upLabel = L(`upgrade.${item.upgradeId}`);
     const dispLabel = getLocalizedTitleLabel(item.id, item.jpTitle);
     const row = document.createElement('div');
     row.className = `title-estate-row ${isUnlocked ? 'is-open' : ''}`;

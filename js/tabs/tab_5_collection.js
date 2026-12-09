@@ -552,7 +552,7 @@ let photoSourceFilter = 'all'; // 'all' | 'manual' | 'camera'
 function formatPhotoSlot(slot) {
   const idx = Number(slot);
   if (Number.isInteger(idx) && idx >= 0 && idx < PHOTO_SLOT_KEYS.length) {
-    return L(`const.opt.slot.${PHOTO_SLOT_KEYS[idx]}`);
+    return L(`slot.${PHOTO_SLOT_KEYS[idx]}`);
   }
   return slot ?? '?';
 }

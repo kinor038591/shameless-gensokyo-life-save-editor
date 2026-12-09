@@ -1,13 +1,27 @@
-// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（v4.7：8 組劇本 ＋ 偏好記憶） ===
+// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（v4.8+：9 組劇本含「入住與同居安排」 ＋ 頂部橫排選擇列 ＋ 偏好記憶） ===
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
 const macroFormState = {};
 
+function _macroText(key, fallback, vars = null) {
+  const txt = L(key, vars || undefined);
+  if (txt && txt !== key) return txt;
+  let out = fallback;
+  if (vars && typeof out === 'string') {
+    Object.entries(vars).forEach(([k, v]) => {
+      out = out.replaceAll(`{${k}}`, String(v));
+    });
+  }
+  return out;
+}
+
 function buildDefaultMacroParams(macroId) {
   const hKeys = getMacroHeroKeys();
   const activeMen = getActiveManKeys();
   const defH = hKeys[0] || 'reimu';
+  const defH2 = hKeys.find(k => k !== defH) || hKeys[1] || 'marisa';
+  const defMan = activeMen[0] || '';
   const defManOrPc = activeMen[0] || 'pc';
   const curDay = Number(saveData?.day) || 1;
 
@@ -21,6 +35,14 @@ function buildDefaultMacroParams(macroId) {
       clearNegative: MACRO_DEFAULTS.lover.clearNegative,
       syncHousing: MACRO_DEFAULTS.lover.syncHousing,
       pcRoom: MACRO_DEFAULTS.lover.pcRoom
+    };
+  }
+  if (macroId === 'housing') {
+    return {
+      hKey: defH,
+      partnerHeroine: defH2,
+      partnerMan: defMan,
+      ...MACRO_DEFAULTS.housing
     };
   }
   if (macroId === 'pregnancy') {
@@ -87,6 +109,8 @@ function getMacroParams(macroId) {
   const hKeys = getMacroHeroKeys();
   const activeMen = getActiveManKeys();
   const defH = hKeys[0] || 'reimu';
+  const defH2 = hKeys.find(k => k !== defH) || hKeys[1] || 'marisa';
+  const defMan = activeMen[0] || '';
   const defManOrPc = activeMen[0] || 'pc';
   const curDay = Number(saveData?.day) || 1;
 
@@ -106,6 +130,14 @@ function getMacroParams(macroId) {
   const p = macroFormState[macroId];
   const validActors = new Set(['pc', ...activeMen]);
   if (p.hKey && !saveData?.heroines?.[p.hKey]) p.hKey = defH;
+  if (macroId === 'housing') {
+    if (!p.partnerHeroine || !saveData?.heroines?.[p.partnerHeroine] || p.partnerHeroine === p.hKey) {
+      p.partnerHeroine = hKeys.find(k => k !== p.hKey) || defH2;
+    }
+    if (!p.partnerMan || !activeMen.includes(p.partnerMan)) {
+      p.partnerMan = defMan;
+    }
+  }
   if (p.actor && !validActors.has(p.actor)) p.actor = 'pc';
   if (p.byActor && !validActors.has(p.byActor)) p.byActor = defManOrPc;
   if (p.believesActor && p.believesActor !== 'unknown' && !validActors.has(p.believesActor)) p.believesActor = 'pc';
@@ -118,6 +150,21 @@ function getMacroParams(macroId) {
   return p;
 }
 
+function getMacroRoomOccupantsStr(roomId, excludeHeroKey = null) {
+  const names = [];
+  getMacroHeroKeys().forEach(k => {
+    if (k !== excludeHeroKey && saveData?.own_rooms?.[k] === roomId) {
+      names.push(getHeroineName(k, true));
+    }
+  });
+  getActiveManKeys().forEach(mKey => {
+    const m = saveData?.men?.[mKey];
+    if (m?.own_room === roomId) names.push(m.name || mKey);
+  });
+  const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+  return names.length > 0 ? ` [${names.join(sep)}]` : '';
+}
+
 function renderScenarioMacrosTab(area) {
   if (!saveData?.heroines) {
     area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
@@ -126,6 +173,7 @@ function renderScenarioMacrosTab(area) {
 
   const macroDefs = [
     { id: 'lover',         label: L('macro.item.lover'),         desc: L('macro.desc.lover') },
+    { id: 'housing',       label: _macroText('macro.item.housing', '🏠 入住與同居安排'), desc: _macroText('macro.desc.housing', '快速安排女角入住宅邸／主角房 (room_pc)、女角×女角同居、搬入房客房間同居 (lodge_with) 或辦理退房，自動連動入住天數、當下位置與關係／親密度。') },
     { id: 'pregnancy',     label: L('macro.item.pregnancy'),     desc: L('macro.desc.pregnancy') },
     { id: 'ntr_fall',      label: L('macro.item.ntr_fall'),      desc: L('macro.desc.ntr_fall') },
     { id: 'harem',         label: L('macro.item.harem'),         desc: L('macro.desc.harem') },
@@ -169,30 +217,37 @@ function renderScenarioMacrosTab(area) {
     area.appendChild(okBar);
   }
 
-  const layout = document.createElement('div');
-  layout.className = 'macro-layout';
+  // --- 頂部滿版劇本橫排選擇列（取代原本擠在左側的 2 欄卡片，徹底消除長字爆框與左重右空） ---
+  if (!macroDefs.some(d => d.id === activeMacroId)) activeMacroId = macroDefs[0].id;
+  const curDef = macroDefs.find(d => d.id === activeMacroId) || macroDefs[0];
 
-  // --- 左側：劇本清單 ＋ 參數表單 ---
-  const leftCol = document.createElement('div');
-  leftCol.className = 'split-left';
+  const pickerCard = document.createElement('div');
+  pickerCard.className = 'card macro-picker-card';
+  const pickerHead = document.createElement('div');
+  pickerHead.className = 'macro-picker-head';
+  pickerHead.textContent = L('macro.pick_title');
+  pickerCard.appendChild(pickerHead);
 
-  const navCard = document.createElement('div');
-  navCard.className = 'card';
-  navCard.innerHTML = `<h3>${L('macro.pick_title')}</h3>`;
   const navList = document.createElement('div');
-  navList.className = 'macro-nav-list';
+  navList.className = 'macro-picker-list';
   macroDefs.forEach(def => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = `macro-nav-btn ${activeMacroId === def.id ? 'active' : ''}`;
     btn.textContent = def.label;
     btn.onclick = () => { activeMacroId = def.id; lastAppliedBannerMsg = ''; renderEditor(); };
     navList.appendChild(btn);
   });
-  navCard.appendChild(navList);
-  leftCol.appendChild(navCard);
+  pickerCard.appendChild(navList);
+  area.appendChild(pickerCard);
 
-  if (!macroDefs.some(d => d.id === activeMacroId)) activeMacroId = macroDefs[0].id;
-  const curDef = macroDefs.find(d => d.id === activeMacroId) || macroDefs[0];
+  // --- 下方等高雙欄工作台：左＝參數表單，右＝變更差異預覽與套用 ---
+  const layout = document.createElement('div');
+  layout.className = 'macro-layout';
+
+  const leftCol = document.createElement('div');
+  leftCol.className = 'split-left';
+
   const params = getMacroParams(activeMacroId);
   const onParamMutated = () => {
     saveMacroPref(activeMacroId, params);
@@ -234,12 +289,19 @@ function renderScenarioMacrosTab(area) {
   const allH = getMacroHeroKeys();
   const activeMen = getActiveManKeys();
 
-  const makeHeroSelect = (val, onChange) => {
+  const makeHeroSelect = (val, onChange, { excludeKey = null, showRoomTag = false } = {}) => {
     const sel = document.createElement('select');
-    sel.style.width = '180px';
+    sel.className = 'macro-select';
     allH.forEach(k => {
+      if (excludeKey && k === excludeKey) return;
       const o = document.createElement('option');
-      o.value = k; o.textContent = `🎀 ${getHeroineName(k, true)}`;
+      o.value = k;
+      let label = `🎀 ${getHeroineName(k, true)}`;
+      if (showRoomTag) {
+        const rId = saveData.own_rooms?.[k];
+        if (rId) label += ` (${fmtMacroRoom(rId)})`;
+      }
+      o.textContent = label;
       if (k === val) o.selected = true;
       sel.appendChild(o);
     });
@@ -247,9 +309,9 @@ function renderScenarioMacrosTab(area) {
     return sel;
   };
 
-  const makeActorSelect = (val, onChange, { includeUnknown = false, includePc = true } = {}) => {
+  const makeActorSelect = (val, onChange, { includeUnknown = false, includePc = true, showManRoom = false } = {}) => {
     const sel = document.createElement('select');
-    sel.style.width = '180px';
+    sel.className = 'macro-select';
     if (includeUnknown) {
       const oU = document.createElement('option');
       oU.value = 'unknown'; oU.textContent = L('modal.ev.opt_unknown');
@@ -263,11 +325,43 @@ function renderScenarioMacrosTab(area) {
       sel.appendChild(oP);
     }
     activeMen.forEach(mKey => {
+      const m = saveData.men[mKey];
       const o = document.createElement('option');
-      o.value = mKey; o.textContent = `🧑 ${saveData.men[mKey].name || mKey} (${mKey})`;
+      o.value = mKey;
+      const roomSuffix = (showManRoom && m.own_room) ? ` [${fmtMacroRoom(m.own_room)}]` : '';
+      o.textContent = `🧑 ${m.name || mKey} (${mKey})${roomSuffix}`;
       if (val === mKey) o.selected = true;
       sel.appendChild(o);
     });
+    sel.onchange = (e) => { onChange(e.target.value); onParamMutated(); };
+    return sel;
+  };
+
+  const makeRoomSelect = (val, onChange, { includePcRoom = false, includeNagaya = false, excludeHeroKey = null } = {}) => {
+    const sel = document.createElement('select');
+    sel.className = 'macro-select';
+    const houseIds = includePcRoom
+      ? ['room_pc', 'room_1', 'room_2', 'room_3', 'room_4', 'room_5']
+      : ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
+    const addGroup = (grpLbl, ids) => {
+      const og = document.createElement('optgroup');
+      og.label = grpLbl;
+      ids.forEach(rId => {
+        const o = document.createElement('option');
+        o.value = rId;
+        o.textContent = `${L(`map.permanent_room.${rId}`)}${getMacroRoomOccupantsStr(rId, excludeHeroKey)}`;
+        if (val === rId) o.selected = true;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    };
+    addGroup(typeof getMapZoneLabel === 'function' ? getMapZoneLabel('house', true) : L('map.zone.house'), houseIds);
+    if (includeNagaya) {
+      addGroup(
+        typeof getMapZoneLabel === 'function' ? getMapZoneLabel('nagaya', true) : L('map.zone.nagaya'),
+        ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5']
+      );
+    }
     sel.onchange = (e) => { onChange(e.target.value); onParamMutated(); };
     return sel;
   };
@@ -323,17 +417,84 @@ function renderScenarioMacrosTab(area) {
     addField(L('macro.lover.clear_neg'), makeCheck(params.clearNegative, v => { params.clearNegative = v; }));
     addField(L('macro.lover.sync_housing'), makeCheck(params.syncHousing, v => { params.syncHousing = v; }));
     if (params.syncHousing && params.actor === 'pc') {
-      const rSel = document.createElement('select');
-      rSel.style.width = '180px';
-      ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'].forEach(rId => {
-        const o = document.createElement('option');
-        o.value = rId;
-        o.textContent = L(`const.opt.permanent_room.${rId}`);
-        if (params.pcRoom === rId) o.selected = true;
-        rSel.appendChild(o);
-      });
-      rSel.onchange = (e) => { params.pcRoom = e.target.value; onParamMutated(); };
-      addField(L('macro.lover.pc_room'), rSel);
+      addField(
+        L('macro.lover.pc_room'),
+        makeRoomSelect(params.pcRoom || 'room_1', v => { params.pcRoom = v; }, { includePcRoom: true, excludeHeroKey: params.hKey })
+      );
+    }
+  } else if (activeMacroId === 'housing') {
+    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => {
+      params.hKey = v;
+      if (params.partnerHeroine === v) {
+        params.partnerHeroine = allH.find(k => k !== v) || '';
+      }
+    }, { showRoomTag: true }));
+
+    const modeWrap = document.createElement('div');
+    modeWrap.className = 'pill-group';
+    [
+      { id: 'pc_room',    label: _macroText('macro.housing.mode_pc_room', '💕 與主角同居 (room_pc)') },
+      { id: 'mansion',    label: _macroText('macro.housing.mode_mansion', '🏠 入住獨立房間') },
+      { id: 'hero_cohab', label: _macroText('macro.housing.mode_hero_cohab', '👭 與女角同居') },
+      { id: 'man_lodge',  label: _macroText('macro.housing.mode_man_lodge', '🧑 與房客同居') },
+      { id: 'checkout',   label: _macroText('macro.housing.mode_checkout', '🚪 退房／解除同居') }
+    ].forEach(m => {
+      const p = document.createElement('span');
+      p.className = `pill ${params.mode === m.id ? 'selected' : ''}`;
+      p.textContent = m.label;
+      p.onclick = () => { params.mode = m.id; onParamMutated(); };
+      modeWrap.appendChild(p);
+    });
+    addField(_macroText('macro.housing.mode_lbl', '安排方式'), modeWrap, '', true);
+
+    if (params.mode === 'pc_room') {
+      addField(_macroText('macro.housing.sync_rel_pc', '若非戀人則同步設為主角色戀人（好感 ≥ 80）'), makeCheck(params.syncRelation, v => { params.syncRelation = v; }));
+      addField(_macroText('macro.housing.move_now', '同步將角色當下位置移至該房間'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+    } else if (params.mode === 'mansion') {
+      addField(
+        _macroText('macro.housing.target_room', '指定入住房間'),
+        makeRoomSelect(params.targetRoom || 'room_1', v => { params.targetRoom = v; }, { includePcRoom: false, includeNagaya: true, excludeHeroKey: params.hKey })
+      );
+      addField(_macroText('macro.housing.move_now', '同步將角色當下位置移至該房間'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+    } else if (params.mode === 'hero_cohab') {
+      addField(
+        _macroText('macro.housing.partner_hero', '同居對象女主角'),
+        makeHeroSelect(params.partnerHeroine, v => { params.partnerHeroine = v; }, { excludeKey: params.hKey, showRoomTag: true })
+      );
+      const partnerOwn = saveData.own_rooms?.[params.partnerHeroine] || '';
+      if (partnerOwn) {
+        const infoBox = document.createElement('div');
+        infoBox.className = 'hint';
+        infoBox.textContent = _macroText('macro.housing.partner_room_note', '💡 對方已住於【{room}】，將直接安排搬入同一房間。', { room: fmtMacroRoom(partnerOwn) });
+        formCard.appendChild(infoBox);
+      } else {
+        addField(
+          _macroText('macro.housing.shared_room', '共同入住房間（雙方一併搬入）'),
+          makeRoomSelect(params.targetRoom || 'room_1', v => { params.targetRoom = v; }, { includePcRoom: false, includeNagaya: false, excludeHeroKey: params.hKey })
+        );
+      }
+      addField(_macroText('macro.housing.boost_int', '將雙方同性親密度至少拉高至 80（摯友）'), makeCheck(params.boostIntimacy, v => { params.boostIntimacy = v; }));
+      addField(_macroText('macro.housing.move_now', '同步將角色當下位置移至該房間'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+    } else if (params.mode === 'man_lodge') {
+      if (activeMen.length === 0) {
+        const noMenHint = document.createElement('div');
+        noMenHint.className = 'hint';
+        noMenHint.style.cssText = 'border-left:3px solid #f38ba8; color:#f38ba8;';
+        noMenHint.textContent = L('macro.no_men_hint');
+        formCard.appendChild(noMenHint);
+      } else {
+        addField(
+          _macroText('macro.housing.partner_man', '同居對象房客'),
+          makeActorSelect(params.partnerMan, v => { params.partnerMan = v; }, { includePc: false, showManRoom: true })
+        );
+        addField(_macroText('macro.housing.clear_own', '清除原本的宅邸獨立房間（避免空佔空房）'), makeCheck(params.clearOwnRoom, v => { params.clearOwnRoom = v; }));
+        addField(_macroText('macro.housing.sync_rel_man', '若非戀人則同步設為與該房客的戀人（好感 ≥ 80）'), makeCheck(params.syncRelation, v => { params.syncRelation = v; }));
+        addField(_macroText('macro.housing.move_now', '同步將角色當下位置移至該房間'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+      }
+    } else if (params.mode === 'checkout') {
+      if (MACRO_HERO_HOME_ROOMS[params.hKey]) {
+        addField(_macroText('macro.housing.move_home', '同步將當下位置移回該女角自宅'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+      }
     }
   } else if (activeMacroId === 'pregnancy') {
     const curDay = Number(saveData.day) || 1;
@@ -359,7 +520,7 @@ function renderScenarioMacrosTab(area) {
       formCard.appendChild(dayWarn);
     }
 
-    addField(L('const.flag.hpreg.told'), makeCheck(params.told, v => { params.told = v; }));
+    addField(L('hero.preg.told'), makeCheck(params.told, v => { params.told = v; }));
     addField(L('macro.preg.add_milk'), makeCheck(params.addMilk, v => { params.addMilk = v; }), L('macro.preg.add_milk_tip'));
     if (params.believesActor && params.believesActor !== 'unknown') {
       addField(L('macro.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
@@ -408,7 +569,7 @@ function renderScenarioMacrosTab(area) {
     devWrap.appendChild(qPills);
     addField(L('rel.dev'), devWrap, L('macro.ntr.dev_tip'), true);
 
-    addField(L('modal.adv.side_surpass_count'), makeNumInput(params.surpass, v => { params.surpass = v; }, 0, 10));
+    addField(L('side.field.surpass_count'), makeNumInput(params.surpass, v => { params.surpass = v; }, 0, 10));
 
     if (params.stage === 'fallen') {
       if (params.intruder !== 'pc') {

@@ -1,4 +1,40 @@
-// === 第二主分頁：角色動態編輯（v4.7：純 v0.14+ 結構，模組化＋多語抽離版） ===
+// === 第二主分頁：角色動態編輯（v4.8+：純 v0.14+ 結構 ＋ 列表／卡片雙模式 ＋ 左側狀態欄收合） ===
+
+const TAB1_PREFS_KEY = 'sgl_editor_tab1_prefs_v1';
+const tab1Prefs = (() => {
+  const def = { viewMode: 'list', leftCollapsed: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(TAB1_PREFS_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      return {
+        viewMode: saved.viewMode === 'card' ? 'card' : 'list',
+        leftCollapsed: Boolean(saved.leftCollapsed)
+      };
+    }
+  } catch (_) {}
+  return def;
+})();
+
+function saveTab1Prefs() {
+  try { localStorage.setItem(TAB1_PREFS_KEY, JSON.stringify(tab1Prefs)); } catch (_) {}
+}
+
+function _t1Text(key, fallback, vars = null) {
+  const txt = L(key, vars || undefined);
+  if (txt && txt !== key) return txt;
+  let out = fallback;
+  if (vars && typeof out === 'string') {
+    Object.entries(vars).forEach(([k, v]) => {
+      out = out.replaceAll(`{${k}}`, String(v));
+    });
+  }
+  return out;
+}
+
+function refreshTab1View() {
+  renderEditor();
+  if (typeof activeModalRenderer === 'function' && activeModalRenderer) activeModalRenderer();
+}
 
 // 共用彈窗：主角／女角／男角「🕵️ 掌握情報 (knowledge)」
 function openKnowledgeModal(holderType, holderKey = null) {
@@ -20,6 +56,9 @@ function openKnowledgeModal(holderType, holderKey = null) {
     if (!Array.isArray(holderObj.knowledge)) holderObj.knowledge = [];
     const list = holderObj.knowledge;
 
+    const wrap = document.createElement('div');
+    wrap.className = 'intel-modal-body';
+
     const topBar = document.createElement('div');
     topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
     topBar.innerHTML = `<span class="hint" style="margin:0; flex:1;">${L('modal.intel.summary', { name: holderName, n: list.length })}</span>`;
@@ -35,10 +74,15 @@ function openKnowledgeModal(holderType, holderKey = null) {
       notifyDataChanged();
     };
     topBar.appendChild(clearBtn);
-    body.appendChild(topBar);
+    wrap.appendChild(topBar);
 
     if (list.length === 0) {
-      body.innerHTML += `<div class="card" style="color:#7f849c;">${L('modal.intel.empty')}</div>`;
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'card';
+      emptyEl.style.color = '#7f849c';
+      emptyEl.textContent = L('modal.intel.empty');
+      wrap.appendChild(emptyEl);
+      body.appendChild(wrap);
       return;
     }
 
@@ -51,6 +95,10 @@ function openKnowledgeModal(holderType, holderKey = null) {
 
     const indexed = list.map((item, idx) => ({ item, idx }))
       .sort((a, b) => (Number(b.item.day) || 0) - (Number(a.item.day) || 0));
+
+    const tblWrap = document.createElement('div');
+    tblWrap.className = 'compare-wrap';
+    tblWrap.style.padding = '8px';
 
     const tbl = document.createElement('table');
     tbl.className = 'rel-table';
@@ -92,7 +140,9 @@ function openKnowledgeModal(holderType, holderKey = null) {
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
-    body.appendChild(tbl);
+    tblWrap.appendChild(tbl);
+    wrap.appendChild(tblWrap);
+    body.appendChild(wrap);
   });
 }
 
@@ -112,13 +162,218 @@ function createMoodInputWithWarn(targetObj, prop, initPath) {
   const th = getMoodDropThreshold();
   if (val < th) {
     const rawInp = ctrl.tagName === 'INPUT' ? ctrl : ctrl.querySelector('input');
-    if (rawInp) {
-      rawInp.style.borderColor = '#f38ba8';
-      rawInp.style.color = '#f38ba8';
-      rawInp.title = getMoodDropTooltip();
-    }
+    if (rawInp) rawInp.title = getMoodDropTooltip();
   }
   return ctrl;
+}
+
+// 輔助：將輸入控制項套用表格專用緊湊寬度
+function makeCompactRelCtrl(ctrlEl, isSelect = false) {
+  const inp = ctrlEl.querySelector(isSelect ? 'select' : 'input');
+  if (inp) inp.classList.add(isSelect ? 'w-sel-sm' : 'w-num-sm');
+  return ctrlEl;
+}
+
+// 共用元件：Tab 1 右側控制列（收合／展開左側狀態欄 ＋ 列表／卡片雙模式切換）
+function buildTab1RightPane({ charName, relCount, buildCards, buildTable }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'split-right-wrap';
+
+  const bar = document.createElement('div');
+  bar.className = 'tab1-rel-toolbar';
+
+  const leftGrp = document.createElement('div');
+  leftGrp.className = 'tab1-rel-toolbar-left';
+
+  const toggleLeftBtn = document.createElement('button');
+  toggleLeftBtn.type = 'button';
+  toggleLeftBtn.className = `small-btn tab1-collapse-btn ${tab1Prefs.leftCollapsed ? 'info-btn' : 'secondary'}`;
+  toggleLeftBtn.textContent = tab1Prefs.leftCollapsed
+    ? _t1Text('tab1.rel_bar.expand_left', '▶ 展開【{name}】狀態', { name: charName })
+    : _t1Text('tab1.rel_bar.collapse_left', '◀ 收合狀態欄');
+  toggleLeftBtn.onclick = () => {
+    tab1Prefs.leftCollapsed = !tab1Prefs.leftCollapsed;
+    saveTab1Prefs();
+    refreshTab1View();
+  };
+  leftGrp.appendChild(toggleLeftBtn);
+
+  const titleEl = document.createElement('span');
+  titleEl.className = 'tab1-rel-toolbar-title';
+  titleEl.textContent = _t1Text('tab1.rel_bar.title', '💞 對象關係 ({n})', { n: relCount });
+  leftGrp.appendChild(titleEl);
+
+  const seg = document.createElement('div');
+  seg.className = 'ov-seg-group';
+  [
+    { id: 'list', label: _t1Text('tab1.rel_bar.view_list', '📋 列表') },
+    { id: 'card', label: _t1Text('tab1.rel_bar.view_card', '🃏 卡片') }
+  ].forEach(m => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `ov-seg-btn ${tab1Prefs.viewMode === m.id ? 'active' : ''}`;
+    b.textContent = m.label;
+    b.onclick = () => {
+      if (tab1Prefs.viewMode === m.id) return;
+      tab1Prefs.viewMode = m.id;
+      saveTab1Prefs();
+      refreshTab1View();
+    };
+    seg.appendChild(b);
+  });
+
+  bar.append(leftGrp, seg);
+  wrap.appendChild(bar);
+
+  if (tab1Prefs.viewMode === 'list') {
+    wrap.appendChild(buildTable());
+  } else {
+    const rightGrid = document.createElement('div');
+    rightGrid.className = 'split-right';
+    buildCards(rightGrid);
+    wrap.appendChild(rightGrid);
+  }
+
+  return wrap;
+}
+
+// 共用元件：常駐直編關係列表（取代重複標籤卡片，低頻標記點擊後在該列下方展開）
+function buildTab1RelListTable({ rowsSpec, includeM2F = true, isPcView = false }) {
+  const card = document.createElement('div');
+  card.className = 'card compare-wrap tab1-rel-table-wrap';
+
+  const tbl = document.createElement('table');
+  tbl.className = 'rel-table tab1-rel-table';
+
+  const colCount = includeM2F ? 7 : 6;
+  const affF2MHead = isPcView
+    ? _t1Text('tab1.rel_tbl.th_f2pc_aff', '女 ➔ 主角好感')
+    : _t1Text('tab1.rel_tbl.th_f2m_aff', '女 ➔ 男好感');
+  const moodF2MHead = isPcView
+    ? _t1Text('tab1.rel_tbl.th_f2pc_mood', '女 ➔ 主角心情')
+    : _t1Text('tab1.rel_tbl.th_f2m_mood', '女 ➔ 男心情');
+  const affM2FHead = _t1Text('tab1.rel_tbl.th_m2f_aff', '男 ➔ 女好感');
+
+  let theadHtml = `<thead><tr>
+    <th>${_t1Text('tab1.rel_tbl.th_target', '對象')}</th>
+    <th title="${L('tab1.hero.tip_hate')}">${L('rel.relation')}</th>
+    <th class="lbl-f2m">${affF2MHead}</th>
+    <th class="lbl-f2m" title="${getMoodDropTooltip()}">${moodF2MHead}</th>`;
+  if (includeM2F) {
+    theadHtml += `<th class="lbl-m2f">${affM2FHead}</th>`;
+  }
+  theadHtml += `
+    <th>${L('rel.dev')}</th>
+    <th title="${L('rel.flags_tip')}">${L('rel.flags')}</th>
+  </tr></thead>`;
+  tbl.innerHTML = theadHtml;
+
+  const tbody = document.createElement('tbody');
+  rowsSpec.forEach(spec => {
+    const tr = document.createElement('tr');
+
+    // 1. 對象名
+    const tdTarget = document.createElement('td');
+    tdTarget.className = 'tab1-rel-target-cell';
+    tdTarget.innerHTML = spec.targetHtml;
+    tr.appendChild(tdTarget);
+
+    // 2. 關係狀態
+    const tdRel = document.createElement('td');
+    if (spec.side) {
+      tdRel.appendChild(makeCompactRelCtrl(
+        createInput(spec.side, "relation", "text", "relation", null, false, [...spec.sideInitPath, "relation"]),
+        true
+      ));
+    } else {
+      tdRel.innerHTML = '<span class="ov-val-muted">—</span>';
+    }
+    tr.appendChild(tdRel);
+
+    // 3. 女 -> 對方好感
+    const tdAff = document.createElement('td');
+    if (spec.side) {
+      tdAff.appendChild(makeCompactRelCtrl(
+        createInput(spec.side, "affection", "number", null, null, false, [...spec.sideInitPath, "affection"])
+      ));
+    } else {
+      tdAff.innerHTML = '<span class="ov-val-muted">—</span>';
+    }
+    tr.appendChild(tdAff);
+
+    // 4. 女 -> 對方心情
+    const tdMood = document.createElement('td');
+    if (spec.side) {
+      tdMood.appendChild(makeCompactRelCtrl(
+        createMoodInputWithWarn(spec.side, "mood", [...spec.sideInitPath, "mood"])
+      ));
+    } else {
+      tdMood.innerHTML = '<span class="ov-val-muted">—</span>';
+    }
+    tr.appendChild(tdMood);
+
+    // 5. 男 -> 女好感（選配）
+    if (includeM2F) {
+      const tdM2F = document.createElement('td');
+      if (spec.manObj && spec.hKey) {
+        if (!spec.manObj.affection) spec.manObj.affection = {};
+        if (spec.manObj.affection[spec.hKey] === undefined) spec.manObj.affection[spec.hKey] = 0;
+        tdM2F.appendChild(makeCompactRelCtrl(
+          createInput(spec.manObj.affection, spec.hKey, "number", null, null, false, ["men", spec.mKey, "affection", spec.hKey])
+        ));
+      } else {
+        tdM2F.innerHTML = '<span class="ov-val-muted">—</span>';
+      }
+      tr.appendChild(tdM2F);
+    }
+
+    // 6. 開發度
+    const tdDev = document.createElement('td');
+    if (spec.side) {
+      tdDev.appendChild(makeCompactRelCtrl(
+        createInput(spec.side, "dev", "number", null, null, false, [...spec.sideInitPath, "dev"])
+      ));
+    } else {
+      tdDev.innerHTML = '<span class="ov-val-muted">—</span>';
+    }
+    tr.appendChild(tdDev);
+
+    // 7. 關係標記（點擊於下方展開獨立列）
+    const tdFlags = document.createElement('td');
+    let flagsFold = null;
+    if (spec.side) {
+      flagsFold = createFoldableFlagPills({
+        targetObj: spec.side,
+        flagSpecs: SIDE_FLAG_SPECS,
+        initPath: spec.sideInitPath,
+        stateKey: spec.flagStateKey,
+        tooltip: L("rel.flags_tip"),
+        onToggle: (prop, val) => {
+          if (prop === "is_public") syncPublicLoverKnowledge(spec.hKey, spec.actorKey, val);
+        }
+      });
+      tdFlags.appendChild(flagsFold.btn);
+    } else {
+      tdFlags.innerHTML = '<span class="ov-val-muted">—</span>';
+    }
+    tr.appendChild(tdFlags);
+    tbody.appendChild(tr);
+
+    if (flagsFold?.detailBox) {
+      const expTr = document.createElement('tr');
+      expTr.className = 'tab1-flag-expand-row';
+      const expTd = document.createElement('td');
+      expTd.colSpan = colCount;
+      flagsFold.detailBox.style.margin = '0';
+      expTd.appendChild(flagsFold.detailBox);
+      expTr.appendChild(expTd);
+      tbody.appendChild(expTr);
+    }
+  });
+
+  tbl.appendChild(tbody);
+  card.appendChild(tbl);
+  return card;
 }
 
 // 共用元件：男女角雙向關係卡（女角頁與男角頁完全統一 6 列結構）
@@ -180,8 +435,9 @@ function renderPcEditor(area) {
   if (!pc) return;
   if (pc.condoms === undefined) pc.condoms = 2;
 
+  const pcName = pc.name || L('common.pc_default');
   const layout = document.createElement('div');
-  layout.className = 'split-layout';
+  layout.className = `split-layout${tab1Prefs.leftCollapsed ? ' is-left-collapsed' : ''}`;
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
@@ -189,7 +445,7 @@ function renderPcEditor(area) {
   const pcDateCount = Array.isArray(pc.date_plans) ? pc.date_plans.length : 0;
   const pcIntelCount = Array.isArray(pc.knowledge) ? pc.knowledge.length : 0;
 
-  const pcCard = buildCard(L('tab1.pc.card_title', { name: pc.name || L('common.pc_default') }), [
+  const pcCard = buildCard(L('tab1.pc.card_title', { name: pcName }), [
     [L("stat.ap"), createInput(saveData, "ap", "number", null, null, false, ["ap"]), L('tab1.pc.ap_tip'), false, "ap"],
     [L("stat.name"), createInput(pc, "name", "text", null, () => renderSubNav(), false, ["pc", "name"]), null, false, "pc.name"],
     [L("stat.money"), createInput(pc, "money", "number", null, null, false, ["pc", "money"]), null, false, "pc.money"],
@@ -200,8 +456,8 @@ function renderPcEditor(area) {
     [L("stat.stamina"), createInput(pc, "stamina", "number", null, null, false, ["pc", "stamina"]), null, false, "pc.stamina"],
     [L("stat.stamina_max"), createInput(pc, "stamina_max", "number", null, null, false, ["pc", "stamina_max"]), L('tab1.pc.stamina_max_tip'), false, "pc.stamina_max"],
     [L("stat.trust"), pc.reputation ? createInput(pc.reputation, "trust", "number", null, null, false, ["pc", "reputation", "trust"]) : document.createTextNode("-"), L('tab1.pc.trust_tip'), false, "pc.reputation.trust"],
-    [L("stat.size"), createInput(pc, "size", "text", "size", null, false, ["pc", "size"]), null, false, "pc.size"],
-    [L("stat.cum_speed"), createInput(pc, "cum_speed", "text", "cum_speed", null, false, ["pc", "cum_speed"]), null, false, "pc.cum_speed"]
+    [L("man.field.size"), createInput(pc, "size", "text", "size", null, false, ["pc", "size"]), null, false, "pc.size"],
+    [L("man.field.cum_speed"), createInput(pc, "cum_speed", "text", "cum_speed", null, false, ["pc", "cum_speed"]), null, false, "pc.cum_speed"]
   ]);
 
   const titlePts = (typeof getPcTitlePointsInfo === 'function')
@@ -225,38 +481,52 @@ function renderPcEditor(area) {
   pcCard.querySelector('h3').insertAdjacentElement('afterend', actionBar);
   leftCol.appendChild(pcCard);
 
-  const rightCol = document.createElement('div');
-  rightCol.className = 'split-right';
+  const heroKeys = getAllHeroineKeys().filter(k => Boolean(saveData.heroines?.[k]?.sides?.pc));
 
-  getAllHeroineKeys().forEach(hKey => {
-    const hObj = saveData.heroines?.[hKey];
-    const side = hObj?.sides?.pc;
-    if (!side) return;
-
-    const hShort = getHeroineName(hKey, true);
-    const flagsFold = createFoldableFlagPills({
-      targetObj: side,
-      flagSpecs: SIDE_FLAG_SPECS,
-      initPath: ["heroines", hKey, "sides", "pc"],
-      stateKey: `pc_${hKey}_flags`,
-      tooltip: L("rel.flags_tip"),
-      onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
-    });
-    const relCard = buildCard(L('tab1.pc.rel_card_title', { name: hShort }), [
-      [L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
-      [L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false],
-      [L("rel.f2pc_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
-      [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
-      [L("rel.dev"), createInput(side, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
-    ]);
-    if (flagsFold.detailBox) {
-      flagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', flagsFold.detailBox);
+  const rightPane = buildTab1RightPane({
+    charName: pcName,
+    relCount: heroKeys.length,
+    buildTable: () => buildTab1RelListTable({
+      includeM2F: false,
+      isPcView: true,
+      rowsSpec: heroKeys.map(hKey => ({
+        targetHtml: `🎀 ${typeof getHeroNameLinkHtml === 'function' ? getHeroNameLinkHtml(hKey, false) : `<span class="char-link" onclick="jumpToCharacter('hero:${hKey}')">${getHeroineName(hKey, true)}</span>`}`,
+        side: saveData.heroines[hKey].sides.pc,
+        sideInitPath: ["heroines", hKey, "sides", "pc"],
+        flagStateKey: `pc_${hKey}_flags`,
+        hKey,
+        actorKey: "pc"
+      }))
+    }),
+    buildCards: (rightCol) => {
+      heroKeys.forEach(hKey => {
+        const side = saveData.heroines[hKey].sides.pc;
+        const hShort = getHeroineName(hKey, true);
+        const flagsFold = createFoldableFlagPills({
+          targetObj: side,
+          flagSpecs: SIDE_FLAG_SPECS,
+          initPath: ["heroines", hKey, "sides", "pc"],
+          stateKey: `pc_${hKey}_flags`,
+          tooltip: L("rel.flags_tip"),
+          onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
+        });
+        const relCard = buildCard(L('tab1.pc.rel_card_title', { name: hShort }), [
+          [L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
+          [L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false],
+          [L("rel.f2pc_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
+          [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
+          [L("rel.dev"), createInput(side, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
+        ]);
+        if (flagsFold.detailBox) {
+          flagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', flagsFold.detailBox);
+        }
+        rightCol.appendChild(relCard);
+      });
     }
-    rightCol.appendChild(relCard);
   });
 
   layout.appendChild(leftCol);
-  layout.appendChild(rightCol);
+  layout.appendChild(rightPane);
   area.appendChild(layout);
 }
 
@@ -275,7 +545,7 @@ function renderHeroineEditor(area, hKey) {
 
   const hShort = getHeroineName(hKey, true);
   const layout = document.createElement('div');
-  layout.className = 'split-layout';
+  layout.className = `split-layout${tab1Prefs.leftCollapsed ? ' is-left-collapsed' : ''}`;
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
@@ -363,6 +633,7 @@ function renderHeroineEditor(area, hKey) {
   dangerCtrlEl.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
   if (remDays !== null) {
     const dSel = document.createElement('select');
+    dSel.classList.add('cycle-select');
     [
       { v: 0, t: L('modal.cycle.opt_0_fire') },
       { v: 1, t: L('modal.cycle.opt_rem', { n: 1 }) },
@@ -518,7 +789,8 @@ function renderHeroineEditor(area, hKey) {
       className: 'small-btn secondary',
       onClick: () => openModal(L('tab1.hero.gone_rels_title', { name: hShort, n: goneManSideKeys.length }), (b) => {
         const g = document.createElement('div');
-        g.className = 'grid';
+        const colCls = goneManSideKeys.length === 1 ? 'modal-grid-1' : (goneManSideKeys.length === 2 ? 'modal-grid-2' : 'modal-grid-3');
+        g.className = `grid ${colCls}`;
         goneManSideKeys.forEach(aKey => g.appendChild(buildHeroManRelCard(hKey, aKey, 'hero')));
         b.appendChild(g);
       })
@@ -535,39 +807,76 @@ function renderHeroineEditor(area, hKey) {
 
   leftCol.appendChild(statusCard);
 
-  const rightCol = document.createElement('div');
-  rightCol.className = 'split-right';
-
+  const relRowsSpec = [];
   if (h.sides?.pc) {
-    const pcSide = h.sides.pc;
-    const pcActorName = `👤 ${saveData.pc?.name || L('common.pc_default')}`;
-    const pcFlagsFold = createFoldableFlagPills({
-      targetObj: pcSide,
-      flagSpecs: SIDE_FLAG_SPECS,
-      initPath: ["heroines", hKey, "sides", "pc"],
-      stateKey: `hero_${hKey}_pc_flags`,
-      tooltip: L("rel.flags_tip"),
-      onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
+    const pcName = saveData.pc?.name || L('common.pc_default');
+    relRowsSpec.push({
+      targetHtml: `<span class="char-link" onclick="jumpToCharacter('pc')">👤 ${pcName}</span>`,
+      side: h.sides.pc,
+      sideInitPath: ["heroines", hKey, "sides", "pc"],
+      flagStateKey: `hero_${hKey}_pc_flags`,
+      hKey,
+      actorKey: "pc",
+      manObj: null,
+      mKey: null
     });
-    const pcRelCard = buildCard(L('tab1.hero.rel_card_title', { actor: pcActorName }), [
-      [L("rel.relation"), createInput(pcSide, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
-      [L("rel.flags"), pcFlagsFold.btn, L("rel.flags_tip"), false],
-      [L("rel.f2pc_aff", { name: hShort }), createInput(pcSide, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
-      [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(pcSide, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
-      [L("rel.dev"), createInput(pcSide, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
-    ]);
-    if (pcFlagsFold.detailBox) {
-      pcFlagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', pcFlagsFold.detailBox);
-    }
-    rightCol.appendChild(pcRelCard);
   }
-
   activeManSideKeys.forEach(mKey => {
-    rightCol.appendChild(buildHeroManRelCard(hKey, mKey, 'hero'));
+    const man = saveData.men?.[mKey];
+    const manName = man?.name || mKey;
+    relRowsSpec.push({
+      targetHtml: `<span class="char-link" onclick="jumpToCharacter('man:${mKey}')">🧑 ${manName}</span>`,
+      side: h.sides?.[mKey] || null,
+      sideInitPath: ["heroines", hKey, "sides", mKey],
+      flagStateKey: `hero_${hKey}_${mKey}_flags`,
+      hKey,
+      actorKey: mKey,
+      manObj: man || null,
+      mKey
+    });
+  });
+
+  const rightPane = buildTab1RightPane({
+    charName: hShort,
+    relCount: relRowsSpec.length,
+    buildTable: () => buildTab1RelListTable({
+      includeM2F: activeManSideKeys.length > 0,
+      isPcView: activeManSideKeys.length === 0,
+      rowsSpec: relRowsSpec
+    }),
+    buildCards: (rightCol) => {
+      if (h.sides?.pc) {
+        const pcSide = h.sides.pc;
+        const pcActorName = `👤 ${saveData.pc?.name || L('common.pc_default')}`;
+        const pcFlagsFold = createFoldableFlagPills({
+          targetObj: pcSide,
+          flagSpecs: SIDE_FLAG_SPECS,
+          initPath: ["heroines", hKey, "sides", "pc"],
+          stateKey: `hero_${hKey}_pc_flags`,
+          tooltip: L("rel.flags_tip"),
+          onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
+        });
+        const pcRelCard = buildCard(L('tab1.hero.rel_card_title', { actor: pcActorName }), [
+          [L("rel.relation"), createInput(pcSide, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('tab1.hero.tip_hate'), false, "relation"],
+          [L("rel.flags"), pcFlagsFold.btn, L("rel.flags_tip"), false],
+          [L("rel.f2pc_aff", { name: hShort }), createInput(pcSide, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
+          [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(pcSide, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
+          [L("rel.dev"), createInput(pcSide, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
+        ]);
+        if (pcFlagsFold.detailBox) {
+          pcFlagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', pcFlagsFold.detailBox);
+        }
+        rightCol.appendChild(pcRelCard);
+      }
+
+      activeManSideKeys.forEach(mKey => {
+        rightCol.appendChild(buildHeroManRelCard(hKey, mKey, 'hero'));
+      });
+    }
   });
 
   layout.appendChild(leftCol);
-  layout.appendChild(rightCol);
+  layout.appendChild(rightPane);
   area.appendChild(layout);
 }
 
@@ -581,8 +890,9 @@ function renderManEditor(area, manKey) {
   if (man.owed === undefined) man.owed = 0;
   if (man.mood === undefined) man.mood = 50;
 
+  const manName = man.name || manKey;
   const layout = document.createElement('div');
-  layout.className = 'split-layout';
+  layout.className = `split-layout${tab1Prefs.leftCollapsed ? ' is-left-collapsed' : ''}`;
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
@@ -628,24 +938,24 @@ function renderManEditor(area, manKey) {
   });
 
   // 房客偏好摘要按鈕（點擊直開特質設計彈窗）
-  const fmtAxis = (grp, val) => {
+  const fmtAxis = (axis, val) => {
     if (!val) return L('common.none');
-    const k = `const.pill.${grp}.${val}`;
+    const k = `man.axes.${axis}.${val}`;
     const t = L(k);
     return (t && t !== k) ? t : val;
   };
-  const traitTxt = fmtAxis('m_taste_trait', man.axes?.taste_trait);
-  const sceneTxt = fmtAxis('m_taste_scene', man.axes?.taste_scene);
+  const traitTxt = fmtAxis('taste_trait', man.axes?.taste_trait);
+  const sceneTxt = fmtAxis('taste_scene', man.axes?.taste_scene);
   const tasteBtn = document.createElement('button');
   tasteBtn.type = 'button';
   tasteBtn.className = 'small-btn secondary';
   tasteBtn.style.cssText = 'border:1px solid #45475a; color:#f9e2af; font-weight:normal; white-space:normal; text-align:right; line-height:1.35;';
   tasteBtn.textContent = `${traitTxt} · ${sceneTxt} ↗`;
   tasteBtn.title = L('tab1.man.taste_tip');
-  tasteBtn.onclick = () => openModal(L('tab1.man.design_modal_title', { name: man.name || manKey }), (b) => renderSingleManDesignModal(b, manKey));
+  tasteBtn.onclick = () => openModal(L('tab1.man.design_modal_title', { name: manName }), (b) => renderSingleManDesignModal(b, manKey));
   const tasteRow = [L('tab1.man.lbl_taste'), tasteBtn, L('tab1.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
 
-  const statusCard = buildCard(L('tab1.man.card_title', { name: man.name || manKey }), [
+  const statusCard = buildCard(L('tab1.man.card_title', { name: manName }), [
     [L("stat.name"), createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", manKey, "name"]), null, false, "name & short"],
     tasteRow,
     [L('tab1.man.lbl_target'), createInput(man, "target", "text", "target_heroine", null, false, ["men", manKey, "target"]), null, false, "target"],
@@ -660,7 +970,7 @@ function renderManEditor(area, manKey) {
 
   const mActionBar = buildActionBar([
     { label: L("btn.map"), className: 'small-btn green-btn', onClick: () => openCharacterMapModal(man.room) },
-    { label: L("btn.man_design"), className: 'small-btn secondary', onClick: () => openModal(L('tab1.man.design_modal_title', { name: man.name || manKey }), (b) => renderSingleManDesignModal(b, manKey)) },
+    { label: L("btn.man_design"), className: 'small-btn secondary', onClick: () => openModal(L('tab1.man.design_modal_title', { name: manName }), (b) => renderSingleManDesignModal(b, manKey)) },
     { label: L("btn.dates", { n: manDateCount }), className: manDateCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openDatePlansModal('man', manKey) },
     { label: L("btn.intel", { n: manIntelCount }), className: manIntelCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openKnowledgeModal('man', manKey) },
     { label: L("btn.advanced"), className: 'small-btn secondary', onClick: () => openManAdvancedModal(manKey) }
@@ -702,16 +1012,34 @@ function renderManEditor(area, manKey) {
   }
   leftCol.appendChild(statusCard);
 
-  const rightCol = document.createElement('div');
-  rightCol.className = 'split-right';
+  const heroKeys = getAllHeroineKeys().filter(k => Boolean(saveData.heroines?.[k]));
 
-  getAllHeroineKeys().forEach(hKey => {
-    if (!saveData.heroines?.[hKey]) return;
-    rightCol.appendChild(buildHeroManRelCard(hKey, manKey, 'man'));
+  const rightPane = buildTab1RightPane({
+    charName: manName,
+    relCount: heroKeys.length,
+    buildTable: () => buildTab1RelListTable({
+      includeM2F: true,
+      isPcView: false,
+      rowsSpec: heroKeys.map(hKey => ({
+        targetHtml: `🎀 ${typeof getHeroNameLinkHtml === 'function' ? getHeroNameLinkHtml(hKey, false) : `<span class="char-link" onclick="jumpToCharacter('hero:${hKey}')">${getHeroineName(hKey, true)}</span>`}`,
+        side: saveData.heroines[hKey]?.sides?.[manKey] || null,
+        sideInitPath: ["heroines", hKey, "sides", manKey],
+        flagStateKey: `man_${hKey}_${manKey}_flags`,
+        hKey,
+        actorKey: manKey,
+        manObj: man,
+        mKey: manKey
+      }))
+    }),
+    buildCards: (rightCol) => {
+      heroKeys.forEach(hKey => {
+        rightCol.appendChild(buildHeroManRelCard(hKey, manKey, 'man'));
+      });
+    }
   });
 
   layout.appendChild(leftCol);
-  layout.appendChild(rightCol);
+  layout.appendChild(rightPane);
   area.appendChild(layout);
 }
 

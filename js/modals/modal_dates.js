@@ -16,6 +16,10 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
   const plans = targetObj.date_plans;
   const curDay = Number(saveData?.day) || 1;
   const curSlot = saveData?.slot || 'early';
+  const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'dates-modal-body';
 
   const topBar = document.createElement('div');
   topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
@@ -28,7 +32,7 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
     const newPlan = {
       day: curDay + 1,
       slot: 'evening',
-      with: 'reimu',
+      with: hKeys[0] || 'reimu',
       met: false
     };
     if (isPc) newPlan.made = `${curDay}:${curSlot}`;
@@ -36,29 +40,33 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
     notifyDataChanged();
   };
   topBar.appendChild(addBtn);
-  body.appendChild(topBar);
+  wrap.appendChild(topBar);
 
   if (plans.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'hint';
     empty.style.color = '#7f849c';
     empty.textContent = L('modal.dates.empty');
-    body.appendChild(empty);
+    wrap.appendChild(empty);
+    body.appendChild(wrap);
     return;
   }
+
+  const tblWrap = document.createElement('div');
+  tblWrap.className = 'compare-wrap';
+  tblWrap.style.padding = '8px';
 
   const tbl = document.createElement('table');
   tbl.className = 'rel-table';
   tbl.innerHTML = `<thead><tr>
-    <th title="存檔參數：day">${L('modal.dates.th_day')}</th>
-    <th title="存檔參數：slot">${L('modal.dates.th_slot')}</th>
-    <th title="存檔參數：with">${L('modal.dates.th_with')}</th>
-    <th title="存檔參數：met">${L('modal.dates.th_met')}</th>
+    <th title="${L('common.param_prefix', { param: 'day' })}">${L('modal.dates.th_day')}</th>
+    <th title="${L('common.param_prefix', { param: 'slot' })}">${L('modal.dates.th_slot')}</th>
+    <th title="${L('common.param_prefix', { param: 'with' })}">${L('modal.dates.th_with')}</th>
+    <th title="${L('common.param_prefix', { param: 'met' })}">${L('modal.dates.th_met')}</th>
     <th>${L('modal.dates.th_act')}</th>
   </tr></thead>`;
 
   const tbody = document.createElement('tbody');
-  const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
 
   plans.forEach((plan, idx) => {
     const tr = document.createElement('tr');
@@ -66,14 +74,15 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
     const tdDay = document.createElement('td');
     const dayInp = document.createElement('input');
     dayInp.type = 'number';
+    dayInp.className = 'w-num-sm';
     dayInp.value = plan.day ?? curDay;
-    dayInp.style.width = '78px';
     dayInp.onchange = (e) => { plan.day = Number(e.target.value); notifyDataChanged(); };
     tdDay.appendChild(dayInp);
     tr.appendChild(tdDay);
 
     const tdSlot = document.createElement('td');
     const slotSel = document.createElement('select');
+    slotSel.className = 'w-sel-auto';
     (VERIFIED_OPTIONS.slot || []).forEach(opt => {
       const o = document.createElement('option');
       o.value = opt.val; o.textContent = opt.label;
@@ -86,6 +95,7 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
 
     const tdWith = document.createElement('td');
     const withSel = document.createElement('select');
+    withSel.className = 'w-sel-auto';
     hKeys.forEach(hKey => {
       const o = document.createElement('option');
       o.value = hKey; o.textContent = getHeroineName(hKey, true);
@@ -116,5 +126,7 @@ function renderDatePlansModalContent(body, targetObj, isPc) {
   });
 
   tbl.appendChild(tbody);
-  body.appendChild(tbl);
+  tblWrap.appendChild(tbl);
+  wrap.appendChild(tblWrap);
+  body.appendChild(wrap);
 }

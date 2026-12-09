@@ -153,24 +153,24 @@ function renderPcAdvancedModal(body) {
   body.appendChild(buildExperimentalBanner(L('modal.adv.pc_banner')));
 
   const grid = document.createElement('div');
-  grid.className = 'grid';
+  grid.className = 'grid modal-grid-2';
 
   grid.appendChild(buildCard(L('modal.adv.pc_card_extra'), [
-    [L('modal.adv.pc_build'), createInput(pc, 'build', 'text', null, null, false, ['pc', 'build']), L('modal.adv.pc_build_tip'), false, 'pc.build'],
-    [L('modal.adv.pc_title'), createInput(pc, 'title', 'text', null, null, false, ['pc', 'title']), L('modal.adv.pc_title_tip'), false, 'pc.title'],
-    [L('modal.adv.pc_skip_days'), createInput(pc, 'skip_days', 'number', null, null, false, ['pc', 'skip_days']), null, false, 'pc.skip_days'],
-    [L('modal.adv.pc_companion'), createInput(pc, 'companion', 'text', null, null, false, ['pc', 'companion']), L('modal.adv.pc_companion_tip'), false, 'pc.companion'],
-    [L('modal.adv.pc_companion_mode'), createInput(pc, 'companion_mode', 'text', null, null, false, ['pc', 'companion_mode']), null, false, 'pc.companion_mode'],
-    [L('modal.adv.pc_exp_count'), createInput(pc.exp_past, 'count', 'number', null, null, false, ['pc', 'exp_past', 'count']), null, false, 'pc.exp_past.count'],
-    [L('modal.adv.pc_exp_partners'), createInput(pc.exp_past, 'partners', 'number', null, null, false, ['pc', 'exp_past', 'partners']), null, false, 'pc.exp_past.partners']
+    [L('pc.field.build'), createInput(pc, 'build', 'text', null, null, false, ['pc', 'build']), L('pc.field.build.tip'), false, 'pc.build'],
+    [L('pc.field.title'), createInput(pc, 'title', 'text', null, null, false, ['pc', 'title']), L('pc.field.title.tip'), false, 'pc.title'],
+    [L('pc.field.skip_days'), createInput(pc, 'skip_days', 'number', null, null, false, ['pc', 'skip_days']), null, false, 'pc.skip_days'],
+    [L('pc.field.companion'), createInput(pc, 'companion', 'text', null, null, false, ['pc', 'companion']), L('pc.field.companion.tip'), false, 'pc.companion'],
+    [L('pc.field.companion_mode'), createInput(pc, 'companion_mode', 'text', null, null, false, ['pc', 'companion_mode']), null, false, 'pc.companion_mode'],
+    [L('pc.field.exp_count'), createInput(pc.exp_past, 'count', 'number', null, null, false, ['pc', 'exp_past', 'count']), null, false, 'pc.exp_past.count'],
+    [L('pc.field.exp_partners'), createInput(pc.exp_past, 'partners', 'number', null, null, false, ['pc', 'exp_past', 'partners']), null, false, 'pc.exp_past.partners']
   ]));
 
   const dev = saveData.pack.noncon.device;
   grid.appendChild(buildCard(L('modal.adv.pc_card_noncon'), [
-    [L('modal.adv.pc_hypno_cast'), createInput(saveData.pack.noncon, 'hypno_cast', 'boolean', null, null, false, ['pack', 'noncon', 'hypno_cast']), null, false, 'pack.noncon.hypno_cast'],
-    [L('modal.adv.pc_dev_owned'), createInput(dev, 'owned', 'boolean', null, null, false, ['pack', 'noncon', 'device', 'owned']), null, false, 'pack.noncon.device.owned'],
-    [L('modal.adv.pc_dev_stage'), createInput(dev, 'stage', 'number', null, null, false, ['pack', 'noncon', 'device', 'stage']), null, false, 'pack.noncon.device.stage'],
-    [L('modal.adv.pc_dev_full'), createInput(dev, 'full', 'boolean', null, null, false, ['pack', 'noncon', 'device', 'full']), null, false, 'pack.noncon.device.full']
+    [L('pc.field.hypno_cast'), createInput(saveData.pack.noncon, 'hypno_cast', 'boolean', null, null, false, ['pack', 'noncon', 'hypno_cast']), null, false, 'pack.noncon.hypno_cast'],
+    [L('pc.field.dev_owned'), createInput(dev, 'owned', 'boolean', null, null, false, ['pack', 'noncon', 'device', 'owned']), null, false, 'pack.noncon.device.owned'],
+    [L('pc.field.dev_stage'), createInput(dev, 'stage', 'number', null, null, false, ['pack', 'noncon', 'device', 'stage']), null, false, 'pack.noncon.device.stage'],
+    [L('pc.field.dev_full'), createInput(dev, 'full', 'boolean', null, null, false, ['pack', 'noncon', 'device', 'full']), null, false, 'pack.noncon.device.full']
   ]));
 
   body.appendChild(grid);
@@ -208,7 +208,7 @@ function renderHeroineAdvancedModal(body, hKey) {
   body.appendChild(buildExperimentalBanner(L('modal.adv.hero_banner')));
 
   const grid = document.createElement('div');
-  grid.className = 'grid';
+  grid.className = 'grid modal-grid-3';
 
   // --- 卡片 1：自身進階狀態 ---
   const favIds = (typeof HEROINE_FAVORITE_GIFTS !== 'undefined' && HEROINE_FAVORITE_GIFTS[hKey]) || [];
@@ -222,9 +222,9 @@ function renderHeroineAdvancedModal(body, hKey) {
   clothingSelWrap.className = 'ctrl-wrap';
   const cSel = document.createElement('select');
   [
-    { v: 'normal', t: L('modal.adv.cloth_normal') },
-    { v: 'underwear', t: L('modal.adv.cloth_underwear') },
-    { v: 'nude', t: L('modal.adv.cloth_nude') }
+    { v: 'normal', t: L('hero.field.clothing.normal') },
+    { v: 'underwear', t: L('hero.field.clothing.underwear') },
+    { v: 'nude', t: L('hero.field.clothing.nude') }
   ].forEach(opt => {
     const o = document.createElement('option');
     o.value = opt.v; o.textContent = opt.t;
@@ -235,19 +235,19 @@ function renderHeroineAdvancedModal(body, hKey) {
   clothingSelWrap.appendChild(cSel);
 
   grid.appendChild(buildCard(L('modal.adv.hero_card_self', { name: getHeroineName(hKey, true) }), [
-    [L('modal.adv.hero_fav_known'), createArrayTogglePills(h, 'favorites_known', favSpecs, ['heroines', hKey, 'favorites_known'], false), L('modal.adv.hero_fav_known_tip'), true, 'favorites_known'],
-    [L('modal.adv.hero_clothing'), clothingSelWrap, null, false, 'self.clothing'],
-    [L('modal.adv.hero_drunk_asleep'), createInput(h.self, 'drunk_asleep', 'boolean', null, null, false, ['heroines', hKey, 'self', 'drunk_asleep']), null, false, 'self.drunk_asleep'],
-    [L('modal.adv.hero_met_today'), createInput(h.self, 'met_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'met_today']), null, false, 'self.met_today'],
-    [L('modal.adv.hero_company_today'), createInput(h.self, 'company_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'company_today']), null, false, 'self.company_today'],
-    [L('modal.adv.hero_solo_checked'), createInput(h.self, 'solo_checked', 'boolean', null, null, false, ['heroines', hKey, 'self', 'solo_checked']), L('modal.adv.hero_solo_checked_tip'), false, 'self.solo_checked'],
-    [L('modal.adv.hero_resident_since'), createInput(h, 'resident_since', 'number', null, null, false, ['heroines', hKey, 'resident_since']), L('modal.adv.hero_resident_since_tip'), false, 'resident_since'],
-    [L('modal.adv.hero_lodge_with'), createAdvActorSelect(h, 'lodge_with', { includePc: false, initPath: ['heroines', hKey, 'lodge_with'] }), L('modal.adv.hero_lodge_with_tip'), false, 'lodge_with'],
-    [L('modal.adv.hero_body_lean'), createAdvActorSelect(h.self, 'body_lean', { includePc: true, initPath: ['heroines', hKey, 'self', 'body_lean'] }), L('modal.adv.hero_body_lean_tip'), false, 'self.body_lean'],
+    [L('hero.field.fav_known'), createArrayTogglePills(h, 'favorites_known', favSpecs, ['heroines', hKey, 'favorites_known'], false), L('hero.field.fav_known.tip'), true, 'favorites_known'],
+    [L('hero.field.clothing'), clothingSelWrap, null, false, 'self.clothing'],
+    [L('hero.field.drunk_asleep'), createInput(h.self, 'drunk_asleep', 'boolean', null, null, false, ['heroines', hKey, 'self', 'drunk_asleep']), null, false, 'self.drunk_asleep'],
+    [L('hero.field.met_today'), createInput(h.self, 'met_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'met_today']), null, false, 'self.met_today'],
+    [L('hero.field.company_today'), createInput(h.self, 'company_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'company_today']), null, false, 'self.company_today'],
+    [L('hero.field.solo_checked'), createInput(h.self, 'solo_checked', 'boolean', null, null, false, ['heroines', hKey, 'self', 'solo_checked']), L('hero.field.solo_checked.tip'), false, 'self.solo_checked'],
+    [L('hero.field.resident_since'), createInput(h, 'resident_since', 'number', null, null, false, ['heroines', hKey, 'resident_since']), L('hero.field.resident_since.tip'), false, 'resident_since'],
+    [L('hero.field.lodge_with'), createAdvActorSelect(h, 'lodge_with', { includePc: false, initPath: ['heroines', hKey, 'lodge_with'] }), L('hero.field.lodge_with.tip'), false, 'lodge_with'],
+    [L('hero.field.body_lean'), createAdvActorSelect(h.self, 'body_lean', { includePc: true, initPath: ['heroines', hKey, 'self', 'body_lean'] }), L('hero.field.body_lean.tip'), false, 'self.body_lean'],
     [L('tab1.hero.lbl_spite'), createInput(h.self, 'spite_days', 'number', null, null, false, ['heroines', hKey, 'self', 'spite_days']), null, false, 'self.spite_days'],
     [L('tab1.hero.lbl_heartbroken'), createInput(h.self, 'heartbroken_days', 'number', null, null, false, ['heroines', hKey, 'self', 'heartbroken_days']), L('tab1.hero.tip_heartbroken'), false, 'self.heartbroken_days'],
-    [L('modal.adv.hero_leave_grace'), createInput(h, 'leave_grace_until', 'number', null, null, false, ['heroines', hKey, 'leave_grace_until']), L('modal.adv.hero_leave_grace_tip'), false, 'leave_grace_until'],
-    [L('modal.adv.hero_leaving'), (() => {
+    [L('hero.field.leave_grace'), createInput(h, 'leave_grace_until', 'number', null, null, false, ['heroines', hKey, 'leave_grace_until']), L('hero.field.leave_grace.tip'), false, 'leave_grace_until'],
+    [L('hero.field.leaving'), (() => {
       const lvWrap = document.createElement('div');
       lvWrap.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;';
       const lvEntries = (h.leaving && typeof h.leaving === 'object') ? Object.entries(h.leaving) : [];
@@ -266,10 +266,10 @@ function renderHeroineAdvancedModal(body, hKey) {
         lvWrap.appendChild(clrBtn);
       }
       return lvWrap;
-    })(), L('modal.adv.hero_leaving_tip'), false, 'leaving'],
-    [L('modal.adv.hypno'), createInput(h.pack.noncon, 'hypno', 'boolean', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
-    [L('modal.adv.hypno_depth'), createInput(h.pack.noncon, 'depth', 'number', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'depth']), null, false, 'pack.noncon.depth'],
-    [L('modal.adv.sleep_drug'), createInput(h.pack.noncon, 'sleep_drug', 'boolean', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
+    })(), L('hero.field.leaving.tip'), false, 'leaving'],
+    [L('stat.hypno'), createInput(h.pack.noncon, 'hypno', 'boolean', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
+    [L('hero.field.hypno_depth'), createInput(h.pack.noncon, 'depth', 'number', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'depth']), null, false, 'pack.noncon.depth'],
+    [L('stat.sleep_drug'), createInput(h.pack.noncon, 'sleep_drug', 'boolean', null, null, false, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
   ]));
 
   // --- 卡片 2：後天素質計數、吻痕痕跡與傾訴排程 ---
@@ -341,7 +341,7 @@ function renderHeroineAdvancedModal(body, hKey) {
   believesWrap.appendChild(syncBelBtn);
 
   const formatTalentKeyLabel = (tk) => {
-    for (const p of ['const.talent.acq.', 'const.rel.', 'const.talent.hero.']) {
+    for (const p of ['hero.talent.acq.', 'side.rel.', 'hero.talent.innate.']) {
       const k = p + tk;
       const t = L(k);
       if (t && t !== k) return t;
@@ -407,22 +407,22 @@ function renderHeroineAdvancedModal(body, hKey) {
   }
 
   grid.appendChild(buildCard(L('modal.adv.hero_card_counts'), [
-    [L('modal.adv.tc_orgasms'), createInput(h.talent_counts, 'orgasms', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'orgasms']), L('modal.adv.tc_tip'), false, 'talent_counts.orgasms'],
-    [L('modal.adv.tc_creampies'), createInput(h.talent_counts, 'creampies', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'creampies']), L('modal.adv.tc_creampies_tip'), false, 'talent_counts.creampies'],
-    [L('modal.adv.tc_cheats'), createInput(h.talent_counts, 'cheats', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'cheats']), L('modal.adv.tc_tip'), false, 'talent_counts.cheats'],
-    [L('modal.adv.tc_paid_sex'), createInput(h.talent_counts, 'paid_sex', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'paid_sex']), L('modal.adv.tc_tip'), false, 'talent_counts.paid_sex'],
-    [L('modal.adv.tc_reports_man'), createInput(h.talent_counts, 'reports_man', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'reports_man']), L('modal.adv.tc_tip'), false, 'talent_counts.reports_man'],
-    [L('modal.adv.tc_body_paid'), createInput(h.talent_counts, 'body_paid', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'body_paid']), L('modal.adv.tc_tip'), false, 'talent_counts.body_paid'],
-    [L('modal.adv.tc_public_orgasms'), createInput(h.talent_counts, 'public_orgasms', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'public_orgasms']), L('modal.adv.tc_tip'), false, 'talent_counts.public_orgasms'],
-    [L('modal.adv.tc_forced'), createInput(h.talent_counts, 'forced', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'forced']), L('modal.adv.tc_tip'), false, 'talent_counts.forced'],
-    [L('modal.adv.hero_talent_ask'), askEl, L('modal.adv.hero_talent_ask_tip'), false, 'talent_ask'],
-    [L('modal.adv.hero_ask_off'), askOffEl, L('modal.adv.hero_ask_off_tip'), false, 'ask_off'],
+    [L('hero.tc.orgasms'), createInput(h.talent_counts, 'orgasms', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'orgasms']), L('hero.tc.tip'), false, 'talent_counts.orgasms'],
+    [L('hero.tc.creampies'), createInput(h.talent_counts, 'creampies', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'creampies']), L('hero.tc.creampies.tip'), false, 'talent_counts.creampies'],
+    [L('hero.tc.cheats'), createInput(h.talent_counts, 'cheats', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'cheats']), L('hero.tc.tip'), false, 'talent_counts.cheats'],
+    [L('hero.tc.paid_sex'), createInput(h.talent_counts, 'paid_sex', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'paid_sex']), L('hero.tc.tip'), false, 'talent_counts.paid_sex'],
+    [L('hero.tc.reports_man'), createInput(h.talent_counts, 'reports_man', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'reports_man']), L('hero.tc.tip'), false, 'talent_counts.reports_man'],
+    [L('hero.tc.body_paid'), createInput(h.talent_counts, 'body_paid', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'body_paid']), L('hero.tc.tip'), false, 'talent_counts.body_paid'],
+    [L('hero.tc.public_orgasms'), createInput(h.talent_counts, 'public_orgasms', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'public_orgasms']), L('hero.tc.tip'), false, 'talent_counts.public_orgasms'],
+    [L('hero.tc.forced'), createInput(h.talent_counts, 'forced', 'number', null, null, false, ['heroines', hKey, 'talent_counts', 'forced']), L('hero.tc.tip'), false, 'talent_counts.forced'],
+    [L('hero.field.talent_ask'), askEl, L('hero.field.talent_ask.tip'), false, 'talent_ask'],
+    [L('hero.field.ask_off'), askOffEl, L('hero.field.ask_off.tip'), false, 'ask_off'],
     [L('tab1.hero.preg_by'), createAdvActorSelect(h.self.pregnancy, 'by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'by'] }), null, false, 'pregnancy.by'],
     [L('tab1.hero.preg_believes'), believesWrap, L('modal.adv.sync_believes_tip'), false, 'pregnancy.believes'],
     [L('tab1.hero.preg_raised_by'), createAdvActorSelect(h.self.pregnancy, 'raised_by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'raised_by'] }), null, false, 'pregnancy.raised_by'],
-    [L('modal.adv.hero_mark'), markEl, L('modal.adv.hero_mark_tip'), false, 'self.mark'],
-    [L('modal.adv.hero_mark_seen'), createInput(h.self, 'mark_seen', 'boolean', null, null, false, ['heroines', hKey, 'self', 'mark_seen']), null, false, 'self.mark_seen'],
-    [L('modal.adv.hero_report_due'), reportEl, L('modal.adv.hero_report_due_tip'), false, 'self.report_due']
+    [L('hero.field.mark'), markEl, L('hero.field.mark.tip'), false, 'self.mark'],
+    [L('hero.field.mark_seen'), createInput(h.self, 'mark_seen', 'boolean', null, null, false, ['heroines', hKey, 'self', 'mark_seen']), null, false, 'self.mark_seen'],
+    [L('hero.field.report_due'), reportEl, L('hero.field.report_due.tip'), false, 'self.report_due']
   ]));
 
   // --- 卡片 3：對象關係進階計數 ---
@@ -471,24 +471,24 @@ function renderHeroineAdvancedModal(body, hKey) {
     if (side.hate_tier === undefined) side.hate_tier = '';
 
     const sideRows = [
-      [L('modal.adv.side_was_lover'), createInput(side, 'was_lover', 'boolean', null, null, false, [...baseP, 'was_lover']), L('modal.adv.side_was_lover_tip'), false, 'was_lover'],
-      [L('modal.adv.side_surpass_count'), createInput(side, 'surpass_count', 'number', null, null, false, [...baseP, 'surpass_count']), L('modal.adv.side_surpass_tip'), false, 'surpass_count'],
-      [L('modal.adv.side_faint_count'), createInput(side, 'faint_count', 'number', null, null, false, [...baseP, 'faint_count']), null, false, 'faint_count'],
-      [L('modal.adv.side_unaware_sex'), createInput(side, 'unaware_sex_count', 'number', null, null, false, [...baseP, 'unaware_sex_count']), L('modal.adv.side_unaware_sex_tip'), false, 'unaware_sex_count'],
-      [L('modal.adv.side_waver_to'), createAdvActorSelect(side, 'waver_to', { includePc: true, initPath: [...baseP, 'waver_to'] }), L('modal.adv.side_waver_to_tip'), false, 'waver_to'],
-      [L('modal.adv.side_how'), createInput(side, 'how', 'text', null, null, false, [...baseP, 'how']), L('modal.adv.side_how_tip'), false, 'how'],
-      [L('modal.adv.side_ex_reason'), createInput(side, 'ex_reason', 'text', null, null, false, [...baseP, 'ex_reason']), L('modal.adv.side_ex_reason_tip'), false, 'ex_reason'],
-      [L('modal.adv.side_tiff_day'), createInput(side, 'tiff_day', 'number', null, null, false, [...baseP, 'tiff_day']), L('modal.adv.side_tiff_day_tip'), false, 'tiff_day'],
-      [L('modal.adv.side_hate_tier'), createInput(side, 'hate_tier', 'text', null, null, false, [...baseP, 'hate_tier']), L('modal.adv.side_hate_tier_tip'), false, 'hate_tier'],
-      [L('modal.adv.side_accepted'), createAcceptedHeroinesPills(side, hKey, baseP), L('modal.adv.side_accepted_tip'), true, 'accepted'],
-      [L('modal.adv.side_date_count'), createInput(side, 'date_count', 'number', null, null, false, [...baseP, 'date_count']), null, false, 'date_count'],
-      [L('modal.adv.side_together_count'), createInput(side, 'together_count', 'number', null, null, false, [...baseP, 'together_count']), null, false, 'together_count'],
-      [L('modal.adv.side_jealous_days'), createInput(side, 'jealous_days', 'number', null, null, false, [...baseP, 'jealous_days']), null, false, 'jealous_days'],
-      [L('modal.adv.side_atone_days'), createInput(side, 'atone_days', 'number', null, null, false, [...baseP, 'atone_days']), null, false, 'atone_days'],
-      [L('modal.adv.side_low_mood_days'), createInput(side, 'low_mood_days', 'number', null, null, false, [...baseP, 'low_mood_days']), L('modal.adv.low_mood_tip_v14'), false, 'low_mood_days'],
-      [L('modal.adv.side_mood_block_days'), createInput(side, 'mood_block_days', 'number', null, null, false, [...baseP, 'mood_block_days']), null, false, 'mood_block_days'],
-      [L('modal.adv.side_assaults'), createInput(side, 'remembered_assaults', 'number', null, null, false, [...baseP, 'remembered_assaults']), L('modal.adv.side_clear_tip'), false, 'remembered_assaults'],
-      [L('modal.adv.side_coercions'), createInput(side, 'remembered_coercions', 'number', null, null, false, [...baseP, 'remembered_coercions']), L('modal.adv.side_clear_tip'), false, 'remembered_coercions'],
+      [L('side.field.was_lover'), createInput(side, 'was_lover', 'boolean', null, null, false, [...baseP, 'was_lover']), L('side.field.was_lover.tip'), false, 'was_lover'],
+      [L('side.field.surpass_count'), createInput(side, 'surpass_count', 'number', null, null, false, [...baseP, 'surpass_count']), L('side.field.surpass_count.tip'), false, 'surpass_count'],
+      [L('side.field.faint_count'), createInput(side, 'faint_count', 'number', null, null, false, [...baseP, 'faint_count']), null, false, 'faint_count'],
+      [L('side.field.unaware_sex'), createInput(side, 'unaware_sex_count', 'number', null, null, false, [...baseP, 'unaware_sex_count']), L('side.field.unaware_sex.tip'), false, 'unaware_sex_count'],
+      [L('side.field.waver_to'), createAdvActorSelect(side, 'waver_to', { includePc: true, initPath: [...baseP, 'waver_to'] }), L('side.field.waver_to.tip'), false, 'waver_to'],
+      [L('side.field.how'), createInput(side, 'how', 'text', null, null, false, [...baseP, 'how']), L('side.field.how.tip'), false, 'how'],
+      [L('side.field.ex_reason'), createInput(side, 'ex_reason', 'text', null, null, false, [...baseP, 'ex_reason']), L('side.field.ex_reason.tip'), false, 'ex_reason'],
+      [L('side.field.tiff_day'), createInput(side, 'tiff_day', 'number', null, null, false, [...baseP, 'tiff_day']), L('side.field.tiff_day.tip'), false, 'tiff_day'],
+      [L('side.field.hate_tier'), createInput(side, 'hate_tier', 'text', null, null, false, [...baseP, 'hate_tier']), L('side.field.hate_tier.tip'), false, 'hate_tier'],
+      [L('side.field.accepted'), createAcceptedHeroinesPills(side, hKey, baseP), L('side.field.accepted.tip'), true, 'accepted'],
+      [L('side.field.date_count'), createInput(side, 'date_count', 'number', null, null, false, [...baseP, 'date_count']), null, false, 'date_count'],
+      [L('side.field.together_count'), createInput(side, 'together_count', 'number', null, null, false, [...baseP, 'together_count']), null, false, 'together_count'],
+      [L('side.field.jealous_days'), createInput(side, 'jealous_days', 'number', null, null, false, [...baseP, 'jealous_days']), null, false, 'jealous_days'],
+      [L('side.field.atone_days'), createInput(side, 'atone_days', 'number', null, null, false, [...baseP, 'atone_days']), null, false, 'atone_days'],
+      [L('side.field.low_mood_days'), createInput(side, 'low_mood_days', 'number', null, null, false, [...baseP, 'low_mood_days']), L('side.field.low_mood_days.tip'), false, 'low_mood_days'],
+      [L('side.field.mood_block_days'), createInput(side, 'mood_block_days', 'number', null, null, false, [...baseP, 'mood_block_days']), null, false, 'mood_block_days'],
+      [L('side.field.assaults'), createInput(side, 'remembered_assaults', 'number', null, null, false, [...baseP, 'remembered_assaults']), L('side.field.negative_clear.tip'), false, 'remembered_assaults'],
+      [L('side.field.coercions'), createInput(side, 'remembered_coercions', 'number', null, null, false, [...baseP, 'remembered_coercions']), L('side.field.negative_clear.tip'), false, 'remembered_coercions'],
       [L('rel.avoid_until'), createInput(side, 'avoid_until', 'number', null, null, false, [...baseP, 'avoid_until']), L('tab1.hero.tip_avoid'), false, 'avoid_until'],
       [L('rel.lend_level'), createInput(side, 'lend_level', 'text', 'lend_level', null, false, [...baseP, 'lend_level']), null, false, 'lend_level']
     ];
@@ -533,26 +533,27 @@ function renderManAdvancedModal(body, manKey) {
   const goneRo = document.createElement('span');
   goneRo.className = `mini-tag ${man.gone ? 'warn' : ''}`;
   goneRo.textContent = man.gone ? L('common.yes') : L('common.no');
-  goneRo.title = L('modal.adv.man_gone_ro_tip');
+  goneRo.title = L('man.field.gone.tip');
 
   const grid = document.createElement('div');
-  grid.className = 'grid';
+  grid.className = 'grid modal-grid-3';
 
   grid.appendChild(buildCard(L('modal.adv.man_card_cmd'), [
-    [L('modal.adv.man_hands_off_id'), createInput(man.hands_off, 'id', 'text', 'target_heroine', null, false, ['men', manKey, 'hands_off', 'id']), null, false, 'hands_off.id'],
-    [L('modal.adv.man_hands_off_days'), createInput(man.hands_off, 'days', 'number', null, null, false, ['men', manKey, 'hands_off', 'days']), null, false, 'hands_off.days'],
-    [L('modal.adv.man_steer_id'), createInput(man.steer, 'id', 'text', 'target_heroine', null, false, ['men', manKey, 'steer', 'id']), null, false, 'steer.id'],
-    [L('modal.adv.man_steer_days'), createInput(man.steer, 'days', 'number', null, null, false, ['men', manKey, 'steer', 'days']), null, false, 'steer.days'],
-    [L('modal.adv.man_today'), createInput(man, 'today', 'text', 'target_heroine', null, false, ['men', manKey, 'today']), null, false, 'today'],
-    [L('modal.adv.man_idle_slots'), createInput(man, 'idle_slots', 'number', null, null, false, ['men', manKey, 'idle_slots']), null, false, 'idle_slots'],
-    [L('modal.adv.man_since_day'), createInput(man, 'since_day', 'number', null, null, false, ['men', manKey, 'since_day']), null, false, 'since_day']
+    [L('man.field.hands_off_id'), createInput(man.hands_off, 'id', 'text', 'target_heroine', null, false, ['men', manKey, 'hands_off', 'id']), null, false, 'hands_off.id'],
+    [L('man.field.hands_off_days'), createInput(man.hands_off, 'days', 'number', null, null, false, ['men', manKey, 'hands_off', 'days']), null, false, 'hands_off.days'],
+    [L('man.field.steer_id'), createInput(man.steer, 'id', 'text', 'target_heroine', null, false, ['men', manKey, 'steer', 'id']), null, false, 'steer.id'],
+    [L('man.field.steer_days'), createInput(man.steer, 'days', 'number', null, null, false, ['men', manKey, 'steer', 'days']), null, false, 'steer.days'],
+    [L('man.field.today'), createInput(man, 'today', 'text', 'target_heroine', null, false, ['men', manKey, 'today']), null, false, 'today'],
+    [L('man.field.idle_slots'), createInput(man, 'idle_slots', 'number', null, null, false, ['men', manKey, 'idle_slots']), null, false, 'idle_slots'],
+    [L('man.field.since_day'), createInput(man, 'since_day', 'number', null, null, false, ['men', manKey, 'since_day']), null, false, 'since_day'],
+    [L('man.field.initiative'), createInput(man, 'initiative', 'number', null, null, false, ['men', manKey, 'initiative']), null, false, 'initiative']
   ]));
 
   const manStatusRows = [
-    [L('modal.adv.man_numbed_day'), createInput(man, 'numbed_day', 'number', null, null, false, ['men', manKey, 'numbed_day']), L('modal.adv.man_numbed_day_tip'), false, 'numbed_day'],
-    [L('modal.adv.man_gone'), goneRo, L('modal.adv.man_gone_ro_tip'), false, 'gone'],
-    [L('modal.adv.hypno'), createInput(noncon, 'hypno', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
-    [L('modal.adv.sleep_drug'), createInput(noncon, 'sleep_drug', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
+    [L('man.field.numbed_day'), createInput(man, 'numbed_day', 'number', null, null, false, ['men', manKey, 'numbed_day']), L('man.field.numbed_day.tip'), false, 'numbed_day'],
+    [L('man.field.gone'), goneRo, L('man.field.gone.tip'), false, 'gone'],
+    [L('stat.hypno'), createInput(noncon, 'hypno', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'hypno']), null, false, 'pack.noncon.hypno'],
+    [L('stat.sleep_drug'), createInput(noncon, 'sleep_drug', 'boolean', null, null, false, ['men', manKey, 'pack', 'noncon', 'sleep_drug']), null, false, 'pack.noncon.sleep_drug']
   ];
 
   // 房客攻略結果欄位：won（已收服）與 tossed（已放棄）
@@ -604,8 +605,8 @@ function renderManAdvancedModal(body, manKey) {
   }
 
   manStatusRows.push(
-    [L('modal.adv.man_won'), wonWrap, L('modal.adv.man_won_tip'), false, 'won'],
-    [L('modal.adv.man_tossed'), tossedWrap, L('modal.adv.man_tossed_tip'), false, 'tossed']
+    [L('man.field.won'), wonWrap, L('man.field.won.tip'), false, 'won'],
+    [L('man.field.tossed'), tossedWrap, L('man.field.tossed.tip'), false, 'tossed']
   );
 
   grid.appendChild(buildCard(L('modal.adv.man_card_status'), manStatusRows));

@@ -1,4 +1,4 @@
-// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（v4.7：8 組劇本 ＋ 純 v0.14+ 欄位連動 ＋ 偏好記憶 ＋ 單步復原） ===
+// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（v4.8+：9 組劇本含「入住與同居安排」 ＋ 純 v0.14+ 欄位連動 ＋ 偏好記憶 ＋ 單步復原） ===
 
 const MACRO_PREFS_STORAGE_KEY = 'sgl_editor_macro_prefs_v1';
 
@@ -47,12 +47,29 @@ const MACRO_DEFAULTS = {
   pure_reset: {
     mode: 'history_only'
   },
+  housing: {
+    mode: 'pc_room', // 'pc_room' | 'mansion' | 'hero_cohab' | 'man_lodge' | 'checkout'
+    targetRoom: 'room_1',
+    moveNow: true,
+    syncRelation: true,
+    boostIntimacy: true,
+    clearOwnRoom: true
+  },
   peace_reset: {
     menHostility: true,
     heroNegative: true,
     debts: true,
     residuals: true
   }
+};
+
+const MACRO_HERO_HOME_ROOMS = {
+  reimu: 'shrine_reimu',
+  marisa: 'forest_marisa',
+  sanae: 'mountain_sanae',
+  sakuya: 'scarlet_sakuya',
+  alice: 'forest_alice',
+  nitori: 'mountain_nitori'
 };
 
 // 只持久化通用數值／開關偏好，不儲存特定存檔的角色 ID
@@ -63,6 +80,7 @@ const MACRO_PERSIST_KEYS = {
   harem:         ['affection', 'mood', 'isPublic'],
   starter_boost: ['boostMoney', 'money', 'boostStats', 'statVal', 'staminaMax', 'unlockUpgrades', 'giveTools', 'giveConsumables', 'consumableQty'],
   caught_drama:  ['nextRelation', 'addIntel', 'setCheatOpen', 'dropMood', 'maxHostility'],
+  housing:       ['mode', 'targetRoom', 'moveNow', 'syncRelation', 'boostIntimacy', 'clearOwnRoom'],
   pure_reset:    ['mode'],
   peace_reset:   ['menHostility', 'heroNegative', 'debts', 'residuals']
 };
@@ -219,7 +237,7 @@ function buildMacroPreviewPlan(macroId, p) {
     pushDiff(`${hName} × ${aName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
     pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
     pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
-    pushDiff(`${hName} × ${aName}｜${L('const.flag.side.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
+    pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
 
     if (p.actor !== 'pc' && saveData.men?.[p.actor]) {
       const mAff = Number(saveData.men[p.actor].affection?.[p.hKey] ?? 0);
@@ -231,7 +249,10 @@ function buildMacroPreviewPlan(macroId, p) {
     if (p.syncHousing) {
       if (p.actor !== 'pc') {
         const mRoom = saveData.men?.[p.actor]?.own_room || '';
-        pushDiff(`${hName}｜${L('modal.adv.hero_lodge_with')}`, fmtMacroActor(h.lodge_with), aName);
+        pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), aName);
+        if (saveData.own_rooms?.[p.hKey]) {
+          pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(saveData.own_rooms[p.hKey]), L('common.none'));
+        }
         if (mRoom) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(mRoom));
       } else if (p.pcRoom) {
         pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(saveData.own_rooms?.[p.hKey]), fmtMacroRoom(p.pcRoom));
@@ -255,19 +276,19 @@ function buildMacroPreviewPlan(macroId, p) {
     pushDiff(`${hName}｜${L('macro.preg.conceived_day')}`, Number(preg.conceived_day || 0), cDay);
     pushDiff(`${hName}｜${L('tab1.hero.preg_by')}`, fmtMacroActor(preg.by), fmtMacroActor(p.byActor));
     pushDiff(`${hName}｜${L('tab1.hero.preg_believes')}`, fmtMacroActor(preg.believes), fmtMacroActor(p.believesActor));
-    pushDiff(`${hName}｜${L('const.flag.hpreg.known')}`, Boolean(preg.known), nextKnown);
-    pushDiff(`${hName}｜${L('const.flag.hpreg.told')}`, Boolean(preg.told), Boolean(p.told));
+    pushDiff(`${hName}｜${L('hero.preg.known')}`, Boolean(preg.known), nextKnown);
+    pushDiff(`${hName}｜${L('hero.preg.told')}`, Boolean(preg.told), Boolean(p.told));
 
     if (p.addMilk) {
       const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t?.id === 'milk');
-      if (!hasMilk) pushDiff(`${hName}｜${L('const.talent.acq.milk')}`, L('common.no'), L('common.yes'));
+      if (!hasMilk) pushDiff(`${hName}｜${L('hero.talent.acq.milk')}`, L('common.no'), L('common.yes'));
     }
     if (p.believesActor && p.believesActor !== 'unknown') {
       effects.push(L('macro.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
       if (p.alsoLover) {
         const s = h.sides?.[p.believesActor] || {};
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
-        pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('const.flag.side.is_public')}`, Boolean(s.is_public), true);
+        pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('side.flag.is_public')}`, Boolean(s.is_public), true);
         effects.push(L('macro.eff.sync_public', { hero: hName, actor: fmtMacroActor(p.believesActor) }));
       }
     }
@@ -284,12 +305,12 @@ function buildMacroPreviewPlan(macroId, p) {
     const isFallen = p.stage === 'fallen';
 
     if (isFallen) {
-      pushDiff(`${hName}｜${L('modal.adv.hero_body_lean')}`, fmtMacroActor(h.self?.body_lean), iName);
+      pushDiff(`${hName}｜${L('hero.field.body_lean')}`, fmtMacroActor(h.self?.body_lean), iName);
       pushDiff(`${hName} × ${iName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
     }
     pushDiff(`${hName} ➔ ${iName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
     pushDiff(`${hName} × ${iName}｜${L('rel.dev')}`, Number(s.dev ?? 0), Number(p.dev));
-    pushDiff(`${hName} × ${iName}｜${L('modal.adv.side_surpass_count')}`, Number(s.surpass_count ?? 0), Number(p.surpass));
+    pushDiff(`${hName} × ${iName}｜${L('side.field.surpass_count')}`, Number(s.surpass_count ?? 0), Number(p.surpass));
 
     if (isFallen && p.intruder !== 'pc' && saveData.men?.[p.intruder]) {
       const mAff = Number(saveData.men[p.intruder].affection?.[p.hKey] ?? 0);
@@ -301,17 +322,17 @@ function buildMacroPreviewPlan(macroId, p) {
       .map(([k]) => k);
     otherLovers.forEach(oldK => {
       pushDiff(`${hName} × ${fmtMacroActor(oldK)}｜${L('rel.relation')}`, fmtMacroRel('lover'), fmtMacroRel('wavering'));
-      pushDiff(`${hName} × ${fmtMacroActor(oldK)}｜${L('modal.adv.side_waver_to')}`, fmtMacroActor(h.sides[oldK]?.waver_to), iName);
+      pushDiff(`${hName} × ${fmtMacroActor(oldK)}｜${L('side.field.waver_to')}`, fmtMacroActor(h.sides[oldK]?.waver_to), iName);
     });
 
     if (isFallen && p.lodgeWith && p.intruder !== 'pc') {
-      pushDiff(`${hName}｜${L('modal.adv.hero_lodge_with')}`, fmtMacroActor(h.lodge_with), iName);
+      pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), iName);
     }
     if (isFallen && p.boostCounts) {
       const curCh = Number(h.talent_counts?.cheats || 0);
       const curCr = Number(h.talent_counts?.creampies || 0);
-      pushDiff(`${hName}｜${L('modal.adv.tc_cheats')}`, curCh, Math.max(curCh, 3));
-      pushDiff(`${hName}｜${L('modal.adv.tc_creampies')}`, curCr, Math.max(curCr, 5));
+      pushDiff(`${hName}｜${L('hero.tc.cheats')}`, curCh, Math.max(curCh, 3));
+      pushDiff(`${hName}｜${L('hero.tc.creampies')}`, curCr, Math.max(curCr, 5));
       effects.push(L('macro.eff.ntr_talents', { hero: hName }));
     }
     return { diffs, effects, valid: true };
@@ -330,7 +351,7 @@ function buildMacroPreviewPlan(macroId, p) {
       pushDiff(`${hName} × ${aName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
       pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
       pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
-      pushDiff(`${hName} × ${aName}｜${L('const.flag.side.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
+      pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
     });
 
     effects.push(L('macro.eff.harem_accept', {
@@ -402,15 +423,15 @@ function buildMacroPreviewPlan(macroId, p) {
     if (p.nextRelation === 'quarrel' || p.nextRelation === 'wavering') {
       pushDiff(`${hName} × ${vName}｜${L('rel.relation')}`, fmtMacroRel(sVic.relation || 'stranger'), fmtMacroRel(p.nextRelation));
       if (p.nextRelation === 'wavering') {
-        pushDiff(`${hName} × ${vName}｜${L('modal.adv.side_waver_to')}`, fmtMacroActor(sVic.waver_to), iName);
+        pushDiff(`${hName} × ${vName}｜${L('side.field.waver_to')}`, fmtMacroActor(sVic.waver_to), iName);
       }
     }
     if (p.setCheatOpen) {
-      pushDiff(`${hName} × ${vName}｜${L('const.flag.side.cheat_open')}`, Boolean(sVic.cheat_open), true);
+      pushDiff(`${hName} × ${vName}｜${L('side.flag.cheat_open')}`, Boolean(sVic.cheat_open), true);
     }
     if (p.dropMood) {
       pushDiff(`${hName} ➔ ${vName}｜${L('macro.lbl.mood')}`, Number(sVic.mood ?? 50), 15);
-      pushDiff(`${hName} × ${vName}｜${L('modal.adv.side_jealous_days')}`, Number(sVic.jealous_days ?? 0), Math.max(Number(sVic.jealous_days ?? 0), 3));
+      pushDiff(`${hName} × ${vName}｜${L('side.field.jealous_days')}`, Number(sVic.jealous_days ?? 0), Math.max(Number(sVic.jealous_days ?? 0), 3));
       pushDiff(`${hName}｜${L('tab1.hero.lbl_spite')}`, Number(h.self?.spite_days ?? 0), Math.max(Number(h.self?.spite_days ?? 0), 3));
       effects.push(L('macro.eff.drama_mood', { hero: hName, victim: vName }));
     }
@@ -439,19 +460,128 @@ function buildMacroPreviewPlan(macroId, p) {
       if ((Number(h.self?.pregnancy?.days) || 0) > 0 || h.self?.pregnancy?.by) {
         pushDiff(`${hName}｜${L('tab1.hero.lbl_preg')}`, `${h.self.pregnancy.days || 0}d`, L('common.none'));
       }
-      if (h.lodge_with) pushDiff(`${hName}｜${L('modal.adv.hero_lodge_with')}`, fmtMacroActor(h.lodge_with), L('common.none'));
-      if (h.self?.body_lean) pushDiff(`${hName}｜${L('modal.adv.hero_body_lean')}`, fmtMacroActor(h.self.body_lean), L('common.none'));
+      if (h.lodge_with) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), L('common.none'));
+      if (h.self?.body_lean) pushDiff(`${hName}｜${L('hero.field.body_lean')}`, fmtMacroActor(h.self.body_lean), L('common.none'));
       if (h.leaving && typeof h.leaving === 'object' && Object.keys(h.leaving).length > 0) {
-        pushDiff(`${hName}｜${L('modal.adv.hero_leaving')}`, Object.keys(h.leaving).join(', '), L('common.none'));
+        pushDiff(`${hName}｜${L('hero.field.leaving')}`, Object.keys(h.leaving).join(', '), L('common.none'));
       }
       if (Array.isArray(h.ask_off) && h.ask_off.length > 0) {
-        pushDiff(`${hName}｜${L('modal.adv.hero_ask_off')}`, h.ask_off.join(', '), L('common.none'));
+        pushDiff(`${hName}｜${L('hero.field.ask_off')}`, h.ask_off.join(', '), L('common.none'));
       }
     }
     return { diffs, effects, valid: true };
   }
 
-  // 8) 全宅邸和平重置
+  // 8) 入住與同居安排（含主角 room_pc／宅邸獨立房／女角×女角同居／房客 lodge_with／退房）
+  if (macroId === 'housing') {
+    const h = saveData.heroines?.[p.hKey];
+    if (!h) return { diffs, effects, valid: false };
+    const hName = getHeroineName(p.hKey, true);
+    const curOwn = saveData.own_rooms?.[p.hKey] || '';
+    const curLodge = h.lodge_with || '';
+    const mode = p.mode || 'pc_room';
+
+    if (mode === 'pc_room') {
+      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom('room_pc'));
+      if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
+      if (p.moveNow) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom('room_pc'));
+      if (p.syncRelation) {
+        const s = h.sides?.pc || {};
+        const pcName = fmtMacroActor('pc');
+        if ((s.relation || 'stranger') !== 'lover') {
+          pushDiff(`${hName} × ${pcName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
+        }
+        if (Number(s.affection ?? 0) < 80) {
+          pushDiff(`${hName} ➔ ${pcName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), 80);
+        }
+      }
+      return { diffs, effects, valid: true };
+    }
+
+    if (mode === 'mansion') {
+      const targetRoom = p.targetRoom || 'room_1';
+      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom(targetRoom));
+      if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
+      if (p.moveNow) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(targetRoom));
+      return { diffs, effects, valid: true };
+    }
+
+    if (mode === 'hero_cohab') {
+      const pKey = p.partnerHeroine;
+      const ph = saveData.heroines?.[pKey];
+      if (!ph || pKey === p.hKey) return { diffs, effects, valid: false };
+      const phName = getHeroineName(pKey, true);
+      const partnerOwn = saveData.own_rooms?.[pKey] || '';
+      const sharedRoom = partnerOwn || p.targetRoom || 'room_1';
+
+      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom(sharedRoom));
+      if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
+      if (!partnerOwn) {
+        pushDiff(`${phName}｜${L('tab4.map.th_own_room')}`, L('common.none'), fmtMacroRoom(sharedRoom));
+      }
+      if (ph.lodge_with) {
+        pushDiff(`${phName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(ph.lodge_with), L('common.none'));
+      }
+      if (p.moveNow) {
+        pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(sharedRoom));
+        if (!partnerOwn) pushDiff(`${phName}｜${L('ov.status.th_room')}`, fmtMacroRoom(ph.room), fmtMacroRoom(sharedRoom));
+      }
+      if (p.boostIntimacy) {
+        const curInt = Number(saveData.intimacy?.[p.hKey]?.[pKey] ?? 50);
+        if (curInt < 80) {
+          pushDiff(`${hName} × ${phName}｜${L('macro.housing.intimacy_lbl')}`, curInt, 80);
+        }
+      }
+      effects.push(L('macro.eff.housing_hero_cohab', { h1: hName, h2: phName, room: fmtMacroRoom(sharedRoom) }));
+      return { diffs, effects, valid: true };
+    }
+
+    if (mode === 'man_lodge') {
+      const mKey = p.partnerMan;
+      const man = saveData.men?.[mKey];
+      if (!man || man.gone) return { diffs, effects, valid: false };
+      const mName = fmtMacroActor(mKey);
+
+      pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), mName);
+      if (p.clearOwnRoom && curOwn) {
+        pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), L('common.none'));
+      }
+      if (p.moveNow && man.own_room) {
+        pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(man.own_room));
+      }
+      if (p.syncRelation) {
+        const s = h.sides?.[mKey] || {};
+        if ((s.relation || 'stranger') !== 'lover') {
+          pushDiff(`${hName} × ${mName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
+        }
+        if (Number(s.affection ?? 0) < 80) {
+          pushDiff(`${hName} ➔ ${mName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), 80);
+        }
+        const mAff = Number(man.affection?.[p.hKey] ?? 0);
+        if (mAff < 80) {
+          pushDiff(`${mName} ➔ ${hName}｜${L('macro.lbl.aff')}`, mAff, 80);
+        }
+      }
+      return { diffs, effects, valid: true };
+    }
+
+    if (mode === 'checkout') {
+      if (curOwn) pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), L('common.none'));
+      if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
+      if ((Number(h.resident_since) || -1) >= 0) {
+        pushDiff(`${hName}｜${L('hero.field.resident_since')}`, Number(h.resident_since), -1);
+      }
+      const homeRoom = MACRO_HERO_HOME_ROOMS[p.hKey];
+      if (p.moveNow && homeRoom) {
+        pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(homeRoom));
+      }
+      return { diffs, effects, valid: true };
+    }
+
+    return { diffs, effects, valid: false };
+  }
+
+  // 9) 全宅邸和平重置
   if (macroId === 'peace_reset') {
     const anyOn = p.menHostility || p.heroNegative || p.debts || p.residuals;
     if (!anyOn) return { diffs, effects, valid: false };
@@ -501,6 +631,7 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     if (p.syncHousing) {
       if (p.actor !== 'pc') {
         h.lodge_with = p.actor;
+        if (saveData.own_rooms?.[p.hKey]) delete saveData.own_rooms[p.hKey];
         const mRoom = saveData.men?.[p.actor]?.own_room;
         if (mRoom) h.room = mRoom;
       } else if (p.pcRoom) {
@@ -761,6 +892,93 @@ function applyScenarioMacro(macroId, p, displayLabel) {
           m.tossed = m.tossed.filter(hk => hk !== p.hKey);
         }
       });
+    }
+  } else if (macroId === 'housing') {
+    const h = saveData.heroines[p.hKey];
+    if (!saveData.own_rooms) saveData.own_rooms = {};
+    const mode = p.mode || 'pc_room';
+
+    if (mode === 'pc_room') {
+      saveData.own_rooms[p.hKey] = 'room_pc';
+      h.lodge_with = '';
+      if (h.resident_since === undefined || h.resident_since < 0) {
+        h.resident_since = curDay;
+        h.resident_reason = 'invited';
+      }
+      if (p.moveNow) h.room = 'room_pc';
+      if (p.syncRelation) {
+        const s = ensureMacroSide(h, 'pc');
+        s.relation = 'lover';
+        s.affection = Math.max(Number(s.affection ?? 0), 80);
+      }
+      if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
+    } else if (mode === 'mansion') {
+      const targetRoom = p.targetRoom || 'room_1';
+      saveData.own_rooms[p.hKey] = targetRoom;
+      h.lodge_with = '';
+      if (h.resident_since === undefined || h.resident_since < 0) {
+        h.resident_since = curDay;
+        h.resident_reason = 'invited';
+      }
+      if (p.moveNow) h.room = targetRoom;
+      if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
+    } else if (mode === 'hero_cohab') {
+      const pKey = p.partnerHeroine;
+      const ph = saveData.heroines?.[pKey];
+      if (ph && pKey !== p.hKey) {
+        const partnerOwn = saveData.own_rooms[pKey] || '';
+        const sharedRoom = partnerOwn || p.targetRoom || 'room_1';
+        saveData.own_rooms[p.hKey] = sharedRoom;
+        saveData.own_rooms[pKey] = sharedRoom;
+        h.lodge_with = '';
+        ph.lodge_with = '';
+        if (h.resident_since === undefined || h.resident_since < 0) {
+          h.resident_since = curDay;
+          h.resident_reason = 'invited';
+        }
+        if (ph.resident_since === undefined || ph.resident_since < 0) {
+          ph.resident_since = curDay;
+          ph.resident_reason = 'invited';
+        }
+        if (p.moveNow) {
+          h.room = sharedRoom;
+          if (!partnerOwn) ph.room = sharedRoom;
+        }
+        if (p.boostIntimacy) {
+          if (!saveData.intimacy) saveData.intimacy = {};
+          if (!saveData.intimacy[p.hKey]) saveData.intimacy[p.hKey] = {};
+          if (!saveData.intimacy[pKey]) saveData.intimacy[pKey] = {};
+          const curInt = Number(saveData.intimacy[p.hKey][pKey] ?? 50);
+          const nextInt = Math.max(curInt, 80);
+          saveData.intimacy[p.hKey][pKey] = nextInt;
+          saveData.intimacy[pKey][p.hKey] = nextInt;
+        }
+        if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
+      }
+    } else if (mode === 'man_lodge') {
+      const mKey = p.partnerMan;
+      const man = saveData.men?.[mKey];
+      if (man && !man.gone) {
+        h.lodge_with = mKey;
+        if (p.clearOwnRoom && saveData.own_rooms[p.hKey]) {
+          delete saveData.own_rooms[p.hKey];
+        }
+        if (p.moveNow && man.own_room) h.room = man.own_room;
+        if (p.syncRelation) {
+          const s = ensureMacroSide(h, mKey);
+          s.relation = 'lover';
+          s.affection = Math.max(Number(s.affection ?? 0), 80);
+          if (!man.affection) man.affection = {};
+          man.affection[p.hKey] = Math.max(Number(man.affection[p.hKey] ?? 0), 80);
+        }
+      }
+    } else if (mode === 'checkout') {
+      if (saveData.own_rooms[p.hKey]) delete saveData.own_rooms[p.hKey];
+      h.lodge_with = '';
+      h.resident_since = -1;
+      h.resident_reason = '';
+      const homeRoom = MACRO_HERO_HOME_ROOMS[p.hKey];
+      if (p.moveNow && homeRoom) h.room = homeRoom;
     }
   } else if (macroId === 'peace_reset') {
     const activeMen = getActiveManKeys();

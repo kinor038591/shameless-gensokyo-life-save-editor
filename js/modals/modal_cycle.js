@@ -14,7 +14,7 @@ function openCycleAnchorModal(defaultHKey = null) {
 
 function buildCycleCalibratorCard(isModal = false) {
   const cycleCard = document.createElement('div');
-  cycleCard.className = 'card';
+  cycleCard.className = isModal ? 'card cycle-modal-card' : 'card cycle-inline-card';
   const anchor = getSavedCycleAnchor();
   if (!isModal) {
     cycleCard.style.borderColor = anchor ? '#313244' : '#f38ba8';
@@ -34,7 +34,7 @@ function buildCycleCalibratorCard(isModal = false) {
   if (!hKeys.includes(anchorHeroineChoice) && hKeys.length > 0) anchorHeroineChoice = hKeys[0];
 
   const hSel = document.createElement('select');
-  hSel.classList.add('w-sel-sm');
+  hSel.classList.add('cycle-select', 'cycle-hero-select');
   hKeys.forEach(k => {
     const o = document.createElement('option');
     o.value = k; o.textContent = getHeroineName(k, true);
@@ -44,7 +44,7 @@ function buildCycleCalibratorCard(isModal = false) {
   hSel.onchange = (e) => { anchorHeroineChoice = e.target.value; };
 
   const remSel = document.createElement('select');
-  remSel.classList.add('w-sel-md');
+  remSel.classList.add('cycle-select');
   [
     { v: 0, t: L('modal.cycle.opt_0') },
     { v: 1, t: L('modal.cycle.opt_rem', { n: 1 }) },
@@ -98,12 +98,12 @@ function buildCycleCalibratorCard(isModal = false) {
     row.appendChild(lbl);
 
     const rightGrp = document.createElement('div');
-    rightGrp.style.cssText = 'display:flex; align-items:center; gap:6px;';
+    rightGrp.className = 'cycle-row-group';
 
     const rem = calcHeroineDangerRemDays(h);
     if (rem !== null) {
       const dSel = document.createElement('select');
-      dSel.classList.add('w-sel-md');
+      dSel.classList.add('cycle-select');
       [
         { v: 0, t: L('modal.cycle.opt_0_fire') },
         { v: 1, t: L('modal.cycle.opt_rem', { n: 1 }) },

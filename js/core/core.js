@@ -6,6 +6,7 @@ let originalFileName = "save.json";
 let currentSection = "dynamic";
 let currentSubTab = "rel_matrix";
 let activeModalRenderer = null;
+let activeModalEntry = null;
 let modalStack = [];
 
 const SAVE_VERSION_MAP = {
@@ -60,35 +61,52 @@ function applyModalRender(entry) {
   overlay.style.display = 'flex';
 }
 
-function openModal(title, renderFn) {
+function openModal(title, renderFn, opts = null) {
   const overlay = document.getElementById('globalModalOverlay');
   const bodyEl = document.getElementById('globalModalBody');
   if (!overlay || !bodyEl) return;
 
   if (activeModalRenderer && overlay.style.display !== 'none') {
-    modalStack.push(activeModalRenderer);
+    modalStack.push({ renderer: activeModalRenderer, entry: activeModalEntry });
   }
 
-  const entry = { title, renderFn };
+  const entry = {
+    title,
+    renderFn,
+    beforeClose: (opts && typeof opts.beforeClose === 'function') ? opts.beforeClose : null
+  };
+  activeModalEntry = entry;
   activeModalRenderer = () => applyModalRender(entry);
   applyModalRender(entry);
 }
 
-function closeModal() {
+function closeModal(force = false) {
+  if (!force && activeModalEntry && typeof activeModalEntry.beforeClose === 'function') {
+    if (activeModalEntry.beforeClose() === false) return false;
+  }
+
   const overlay = document.getElementById('globalModalOverlay');
   const bodyEl = document.getElementById('globalModalBody');
 
   if (modalStack.length > 0) {
-    const prevRenderer = modalStack.pop();
-    activeModalRenderer = prevRenderer;
+    const prev = modalStack.pop();
+    if (prev && typeof prev === 'object' && 'renderer' in prev) {
+      activeModalRenderer = prev.renderer;
+      activeModalEntry = prev.entry || null;
+    } else {
+      activeModalRenderer = prev;
+      activeModalEntry = null;
+    }
     if (activeModalRenderer) activeModalRenderer();
-    return;
+    return true;
   }
 
   if (overlay) overlay.style.display = 'none';
   if (bodyEl) bodyEl.innerHTML = '';
   activeModalRenderer = null;
+  activeModalEntry = null;
   modalStack = [];
+  return true;
 }
 
 function updateMetaBar(fileName) {
@@ -122,6 +140,80 @@ function buildActionBar(buttonsSpec = []) {
     bar.appendChild(btn);
   });
   return bar;
+}
+
+const NUM_TONE_CLASSES = [
+  'num-tone-orange',
+  'num-tone-pink',
+  'num-tone-blue',
+  'num-tone-red',
+  'num-tone-int-hostile',
+  'num-tone-int-distant',
+  'num-tone-int-friendly',
+  'num-tone-int-best'
+];
+
+function getNumericToneCategory(prop, initPath) {
+  const p = Array.isArray(initPath) ? initPath : [];
+  if (p[0] === 'intimacy') return 'intimacy';
+  if (p[0] === 'men' && p[2] === 'hostility') return 'hostility';
+  if (p[0] === 'men' && p[2] === 'affection') return 'affection';
+  if (prop === 'affection') return 'affection';
+  if (prop === 'mood') return 'mood';
+  if (prop === 'lust') return 'lust';
+  if (prop === 'loneliness') return 'loneliness';
+  if (prop === 'dev') return 'dev';
+  return null;
+}
+
+function resolveNumericInputTone(category, rawVal) {
+  if (!category) return '';
+  const n = Number(rawVal);
+  if (!Number.isFinite(n)) return '';
+  switch (category) {
+    case 'affection':
+      if (n <= -40) return 'num-tone-red';
+      if (n < 0) return 'num-tone-blue';
+      if (n >= 80) return 'num-tone-pink';
+      if (n >= 40) return 'num-tone-orange';
+      return '';
+    case 'mood':
+      if (n < 40) return 'num-tone-blue';
+      if (n >= 80) return 'num-tone-orange';
+      return '';
+    case 'lust':
+      if (n >= 80) return 'num-tone-pink';
+      if (n >= 60) return 'num-tone-orange';
+      return '';
+    case 'loneliness':
+      return n >= 60 ? 'num-tone-blue' : '';
+    case 'dev':
+      return n >= 60 ? 'num-tone-orange' : '';
+    case 'intimacy':
+      if (n < 20) return 'num-tone-int-hostile';
+      if (n < 40) return 'num-tone-int-distant';
+      if (n >= 80) return 'num-tone-int-best';
+      if (n >= 60) return 'num-tone-int-friendly';
+      return '';
+    case 'hostility':
+      if (n >= 70) return 'num-tone-red';
+      if (n >= 30) return 'num-tone-orange';
+      return '';
+    default:
+      return '';
+  }
+}
+
+function applyNumericInputTone(inputEl, prop, initPath) {
+  if (!inputEl) return;
+  const cat = getNumericToneCategory(prop, initPath);
+  if (!cat) return;
+  inputEl.classList.remove(...NUM_TONE_CLASSES);
+  // 清除外部舊式 inline 警戒色（如 mood 舊紅框），統一交由 CSS 階梯類接管
+  if (inputEl.style.borderColor) inputEl.style.borderColor = '';
+  if (inputEl.style.color) inputEl.style.color = '';
+  const toneCls = resolveNumericInputTone(cat, inputEl.value);
+  if (toneCls) inputEl.classList.add(toneCls);
 }
 
 function createInput(obj, prop, type = "text", optionKey = null, onChangeCallback = null, readOnly = false, initPath = null) {
@@ -174,6 +266,8 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
     } else if (type === "number") {
       input.type = "number";
       input.value = val ?? 0;
+      applyNumericInputTone(input, prop, initPath);
+      input.oninput = () => applyNumericInputTone(input, prop, initPath);
       input.onchange = (e) => {
         obj[prop] = Number(e.target.value);
         if (onChangeCallback) onChangeCallback(Number(e.target.value));
@@ -191,10 +285,9 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
     mainEl = input;
   }
 
-  wrap.appendChild(mainEl);
-
   if (!readOnly && initPath && initVal !== undefined && String(val) !== String(initVal)) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L("common.revert_to", { val: initVal });
     revBtn.textContent = '↺';
@@ -205,6 +298,8 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
     };
     wrap.appendChild(revBtn);
   }
+
+  wrap.appendChild(mainEl);
 
   return wrap;
 }

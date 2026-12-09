@@ -6,6 +6,13 @@ const HERO_INNATE_GENERAL_ORDER = [
   'temperamental', 'dependent', 'crybaby', 'shy_stranger', 'cool', 'serious'
 ];
 const HERO_INNATE_ECCHI_ORDER = ['strong_drinker', 'danger_heat'];
+const HERO_DESIGN_SENS_ORDER = ['sensitive_mouth', 'sensitive_breast', 'sensitive_pussy'];
+
+function getHeroDesignSensTalents() {
+  if (typeof ACQUIRED_HEROINE_TALENTS === 'undefined') return [];
+  const specMap = new Map(ACQUIRED_HEROINE_TALENTS.map(t => [t.id, t]));
+  return HERO_DESIGN_SENS_ORDER.map(id => specMap.get(id)).filter(Boolean);
+}
 
 function _designText(key, fallback) {
   const txt = L(key);
@@ -29,27 +36,33 @@ function getOrderedInnateHeroTalents() {
   return ordered;
 }
 
-function attachCompareScrollControls(area, wrap) {
+function attachCompareScrollControls(area, wrap, targetSlot = null) {
   const bar = document.createElement('div');
-  bar.className = 'compare-scroll-bar';
+  bar.className = targetSlot ? 'compare-scroll-inline' : 'compare-scroll-bar';
 
   const leftBtn = document.createElement('button');
+  leftBtn.type = 'button';
   leftBtn.className = 'small-btn secondary';
   leftBtn.textContent = '◀';
   leftBtn.onclick = () => { wrap.scrollLeft -= 320; };
 
   const rightBtn = document.createElement('button');
+  rightBtn.type = 'button';
   rightBtn.className = 'small-btn secondary';
   rightBtn.textContent = '▶';
   rightBtn.onclick = () => { wrap.scrollLeft += 320; };
 
   bar.appendChild(leftBtn);
   bar.appendChild(rightBtn);
-  area.insertBefore(bar, wrap);
+  if (targetSlot) {
+    targetSlot.appendChild(bar);
+  } else {
+    area.insertBefore(bar, wrap);
+  }
 
   const syncVisibility = () => {
     const hasOverflow = wrap.scrollWidth > wrap.clientWidth + 2;
-    bar.style.display = hasOverflow ? 'flex' : 'none';
+    bar.style.display = hasOverflow ? 'inline-flex' : 'none';
   };
   requestAnimationFrame(syncVisibility);
   if (typeof ResizeObserver !== 'undefined') {
@@ -148,25 +161,36 @@ function renderSingleHeroineDesignModal(body, hKey) {
   body.appendChild(topBar);
 
   const grid = document.createElement('div');
-  grid.className = 'grid';
+  grid.className = 'grid modal-grid-2';
 
   const traitRows = [
-    [L('tab2.trait.fertility'), createPillGroup(hObj.self, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('tab2.trait.fertility_tip'), true, "self.fertility"],
-    [L('tab2.trait.sociability'), createPillGroup(hObj.traits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, true, "traits.sociability"],
-    [L('tab2.trait.chastity'), createPillGroup(hObj.traits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, true, "traits.chastity"],
-    [L('tab2.trait.fickleness'), createPillGroup(hObj.traits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, true, "traits.fickleness"],
-    [L('tab2.trait.jealousy'), createPillGroup(hObj.traits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, true, "traits.jealousy"],
-    [L('tab2.trait.initiative'), createPillGroup(hObj.traits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, true, "traits.initiative"],
-    [L('tab2.trait.sensitivity'), createPillGroup(hObj.traits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, true, "traits.sensitivity"],
-    [L('tab2.trait.loneliness'), createPillGroup(hObj.traits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, true, "traits.loneliness"],
-    [L('tab2.trait.libido'), createPillGroup(hObj.traits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, true, "traits.libido"],
-    [L('tab2.trait.shyness'), createPillGroup(hObj.traits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, true, "traits.shyness"]
+    [L('hero.field.fertility'), createPillGroup(hObj.self, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), true, "self.fertility"],
+    [L('hero.traits.sociability'), createPillGroup(hObj.traits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, true, "traits.sociability"],
+    [L('hero.traits.chastity'), createPillGroup(hObj.traits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, true, "traits.chastity"],
+    [L('hero.traits.fickleness'), createPillGroup(hObj.traits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, true, "traits.fickleness"],
+    [L('hero.traits.jealousy'), createPillGroup(hObj.traits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, true, "traits.jealousy"],
+    [L('hero.traits.initiative'), createPillGroup(hObj.traits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, true, "traits.initiative"],
+    [L('hero.traits.sensitivity'), createPillGroup(hObj.traits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, true, "traits.sensitivity"],
+    [L('hero.traits.loneliness'), createPillGroup(hObj.traits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, true, "traits.loneliness"],
+    [L('hero.traits.libido'), createPillGroup(hObj.traits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, true, "traits.libido"],
+    [L('hero.traits.shyness'), createPillGroup(hObj.traits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, true, "traits.shyness"]
   ];
   grid.appendChild(buildCard(L('tab2.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
-  const talentCard = buildCard(L('tab2.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), [
+  const sensTalentSpecs = getHeroDesignSensTalents();
+  const talentCardRows = [
     [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", getOrderedInnateHeroTalents(), ["heroines", hKey, "talents"]), null, true, "talents"]
-  ]);
+  ];
+  if (sensTalentSpecs.length > 0) {
+    talentCardRows.push([
+      L('tab1.hero.parts_sens_lbl'),
+      createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"]),
+      L('tab1.hero.parts_tip'),
+      true,
+      "talents"
+    ]);
+  }
+  const talentCard = buildCard(L('tab2.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), talentCardRows);
   grid.appendChild(talentCard);
 
   body.appendChild(grid);
@@ -189,7 +213,7 @@ function renderSingleManDesignModal(body, mKey) {
 
   const bpBtn = document.createElement('button');
   bpBtn.className = 'small-btn purple-btn';
-  bpBtn.textContent = _designText('bp.btn_open_man_modal', '⚙️ 範本 / 重骰');
+  bpBtn.textContent = _designText('bp.btn_open_man_modal', '📋 範本 / 重骰');
   bpBtn.onclick = () => openBlueprintModal({
     type: 'man',
     title: L('bp.man_modal_title', { name: m.name || mKey }),
@@ -213,29 +237,28 @@ function renderSingleManDesignModal(body, mKey) {
   body.appendChild(topBar);
 
   const grid = document.createElement('div');
-  grid.className = 'grid';
+  grid.className = 'grid modal-grid-2';
 
   const baseRows = [
-    [L('tab2.man.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
-    [L('tab2.man.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('tab2.man.power_tip_v14'), true, "power"],
-    [L('tab2.man.size'), createPillGroup(m, "size", "size", null, ["men", mKey, "size"]), L('tab2.man.size_tip'), true, "size"],
-    [L('tab2.man.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
+    [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), true, "pattern"],
+    [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), true, "power"],
+    [L('man.field.size'), createPillGroup(m, "size", "size", null, ["men", mKey, "size"]), L('man.field.size.tip'), true, "size"],
+    [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), true, "cum_speed"],
     [L('stat.charm'), createInput(m, "charm", "number", null, null, false, ["men", mKey, "charm"]), null, false, "charm"],
     [L('stat.skill'), createInput(m, "skill", "number", null, null, false, ["men", mKey, "skill"]), null, false, "skill"],
     [L('stat.vitality'), createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), null, false, "vitality"],
-    [L('stat.stealth'), createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]), null, false, "stealth"],
-    [L('tab2.man.initiative'), createInput(m, "initiative", "number", null, null, false, ["men", mKey, "initiative"]), null, false, "initiative"]
+    [L('stat.stealth'), createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]), null, false, "stealth"]
   ];
   grid.appendChild(buildCard(L('tab2.man_modal.card_base', { name: m.name || mKey }), baseRows));
 
   const talentPool = getMenTalentsWithDetected([m]);
   const axesRows = [
-    [L('tab2.man.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), true, "axes.taste_trait"],
-    [L('tab2.man.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), true, "axes.taste_scene"],
-    [L('tab2.man.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('tab2.man.approach_tip'), true, "axes.approach"],
-    [L('tab2.man.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('tab2.man.keep_tip'), true, "axes.keep"],
-    [L('tab2.man.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('tab2.man.stance_tip'), true, "axes.stance"],
-    [L('tab2.man.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"],
+    [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
+    [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
+    [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
+    [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
+    [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],
+    [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), true, "axes.roughness"],
     [L('tab2.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
   ];
   grid.appendChild(buildCard(L('tab2.man_modal.card_axes_v14'), axesRows));
@@ -248,7 +271,9 @@ function renderSingleManDesignModal(body, mKey) {
 // ==========================================
 function renderMenCompareMatrix(area) {
   const manKeys = getActiveManKeys();
-  const plusBtn = (typeof createAddResidentPlusBtn === 'function') ? createAddResidentPlusBtn() : null;
+  const manageBtn = (typeof createManManageBarBtn === 'function')
+    ? createManManageBarBtn()
+    : ((typeof createManManageGearBtn === 'function') ? createManManageGearBtn() : null);
 
   if (manKeys.length === 0) {
     const emptyCard = document.createElement('div');
@@ -257,21 +282,28 @@ function renderMenCompareMatrix(area) {
     msg.style.color = 'var(--text-sub)';
     msg.textContent = L('tab2.men_matrix.empty');
     emptyCard.appendChild(msg);
-    if (plusBtn) {
-      plusBtn.classList.add('is-compact');
-      emptyCard.appendChild(plusBtn);
-    }
+    if (manageBtn) emptyCard.appendChild(manageBtn);
     area.appendChild(emptyCard);
     return;
   }
 
-  const wrap = document.createElement('div');
-  wrap.className = 'compare-wrap';
+  // 方案 1：緊貼房客表上方的固定控制列（不隨表格橫捲裁切，零水平佔寬）
+  const topBar = document.createElement('div');
+  topBar.className = 'men-matrix-topbar';
 
   const hintDiv = document.createElement('div');
-  hintDiv.className = 'hint';
+  hintDiv.className = 'men-matrix-topbar-hint';
   hintDiv.innerHTML = L('tab2.men_matrix.hint');
-  wrap.appendChild(hintDiv);
+
+  const topActions = document.createElement('div');
+  topActions.className = 'men-matrix-topbar-actions';
+  if (manageBtn) topActions.appendChild(manageBtn);
+
+  topBar.append(hintDiv, topActions);
+  area.appendChild(topBar);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'compare-wrap';
 
   const tbl = document.createElement('table');
   tbl.className = `compare-table${manKeys.length <= 3 ? ' is-few-cols' : ''}`;
@@ -289,7 +321,7 @@ function renderMenCompareMatrix(area) {
     const bpBtn = document.createElement('button');
     bpBtn.className = 'small-btn secondary';
     bpBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
-    bpBtn.textContent = _designText('bp.btn_open_man_modal', '⚙️ 範本 / 重骰');
+    bpBtn.textContent = _designText('bp.btn_open_man_modal', '📋 範本 / 重骰');
     bpBtn.onclick = () => openBlueprintModal({
       type: 'man',
       title: L('bp.man_modal_title', { name: man.name || mKey }),
@@ -300,15 +332,6 @@ function renderMenCompareMatrix(area) {
     });
     linkDiv.appendChild(bpBtn);
 
-    if (typeof isSessionAddedMan === 'function' && isSessionAddedMan(mKey) && typeof confirmAndRemoveSessionMan === 'function') {
-      const delBtn = document.createElement('button');
-      delBtn.className = 'danger-btn';
-      delBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
-      delBtn.textContent = '🗑️';
-      delBtn.title = L('tab2.add_man.btn_del_tip');
-      delBtn.onclick = () => confirmAndRemoveSessionMan(mKey);
-      linkDiv.appendChild(delBtn);
-    }
 
     th.appendChild(linkDiv);
     th.appendChild(createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", mKey, "name"]));
@@ -340,8 +363,8 @@ function renderMenCompareMatrix(area) {
   };
 
   addSectionRow(L('tab2.men_matrix.sec_base'));
-  addCompareRow(L('tab2.man.pattern'), (m, k) => createAxisPillGroup(m, "pattern", "pattern", ["men", k, "pattern"]), L('tab2.man.pattern_tip'), "pattern");
-  addCompareRow(L('tab2.man.power'), (m, k) => createPillGroup(m, "power", "power", null, ["men", k, "power"]), L('tab2.man.power_tip_v14'), "power");
+  addCompareRow(L('man.field.pattern'), (m, k) => createAxisPillGroup(m, "pattern", "pattern", ["men", k, "pattern"]), L('man.field.pattern.tip'), "pattern");
+  addCompareRow(L('man.field.power'), (m, k) => createPillGroup(m, "power", "power", null, ["men", k, "power"]), L('man.field.power.tip'), "power");
 
   addCompareRow(L('tab2.men_matrix.row_stats'), (m, k) => {
     const box = document.createElement('div');
@@ -350,9 +373,7 @@ function renderMenCompareMatrix(area) {
       [L('stat.charm'), 'charm'],
       [L('stat.skill'), 'skill'],
       [L('stat.vitality'), 'vitality'],
-      [L('stat.stealth'), 'stealth'],
-      [L('tab2.man.initiative_short'), 'initiative'],
-      [L('tab2.man.money_short'), 'money']
+      [L('stat.stealth'), 'stealth']
     ].forEach(([lbl, prop]) => {
       const item = document.createElement('div');
       item.className = 'mini-stat-box';
@@ -360,7 +381,8 @@ function renderMenCompareMatrix(area) {
       item.title = L('common.param_prefix', { param: prop });
       item.innerHTML = `<span>${lbl}</span>`;
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.value = m[prop] ?? 0;
+      inp.type = 'number';
+      inp.value = m[prop] ?? 0;
       inp.onchange = (e) => { m[prop] = Number(e.target.value); notifyDataChanged(); };
       item.appendChild(inp);
       box.appendChild(item);
@@ -368,16 +390,16 @@ function renderMenCompareMatrix(area) {
     return box;
   });
 
-  addCompareRow(L('tab2.man.size'), (m, k) => createPillGroup(m, "size", "size", null, ["men", k, "size"]), L('tab2.man.size_tip'), "size");
-  addCompareRow(L('tab2.man.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), L('tab2.man.cum_speed_tip'), "cum_speed");
+  addCompareRow(L('man.field.size'), (m, k) => createPillGroup(m, "size", "size", null, ["men", k, "size"]), L('man.field.size.tip'), "size");
+  addCompareRow(L('man.field.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), L('man.field.cum_speed.tip'), "cum_speed");
 
   addSectionRow(L('tab2.men_matrix.sec_axes_v14'));
-  addCompareRow(L('tab2.man.taste_trait'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), "axes.taste_trait");
-  addCompareRow(L('tab2.man.taste_scene'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), "axes.taste_scene");
-  addCompareRow(L('tab2.man.approach'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "approach", "m_approach", ["men", k, "axes", "approach"]), L('tab2.man.approach_tip'), "axes.approach");
-  addCompareRow(L('tab2.man.keep'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "keep", "m_keep", ["men", k, "axes", "keep"]), L('tab2.man.keep_tip'), "axes.keep");
-  addCompareRow(L('tab2.man.stance'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "stance", "m_stance", ["men", k, "axes", "stance"]), L('tab2.man.stance_tip'), "axes.stance");
-  addCompareRow(L('tab2.man.roughness'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", ["men", k, "axes", "roughness"]), L('tab2.man.roughness_tip'), "axes.roughness");
+  addCompareRow(L('man.axes.taste_trait'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), "axes.taste_trait");
+  addCompareRow(L('man.axes.taste_scene'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), "axes.taste_scene");
+  addCompareRow(L('man.axes.approach'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "approach", "m_approach", ["men", k, "axes", "approach"]), L('man.axes.approach.tip'), "axes.approach");
+  addCompareRow(L('man.axes.keep'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "keep", "m_keep", ["men", k, "axes", "keep"]), L('man.axes.keep.tip'), "axes.keep");
+  addCompareRow(L('man.axes.stance'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "stance", "m_stance", ["men", k, "axes", "stance"]), L('man.axes.stance.tip'), "axes.stance");
+  addCompareRow(L('man.axes.roughness'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", ["men", k, "axes", "roughness"]), L('man.axes.roughness.tip'), "axes.roughness");
 
   addSectionRow(L('tab2.men_matrix.sec_talents'));
   const matrixTalents = getMenTalentsWithDetected(manKeys.map(k => saveData.men[k]));
@@ -386,96 +408,510 @@ function renderMenCompareMatrix(area) {
   });
 
   tbl.appendChild(tbody);
-  if (plusBtn) {
-    const stage = document.createElement('div');
-    stage.className = `men-matrix-stage${manKeys.length <= 3 ? ' is-few-cols' : ''}`;
-    stage.append(tbl, plusBtn);
-    wrap.appendChild(stage);
-  } else {
-    wrap.appendChild(tbl);
-  }
+  wrap.appendChild(tbl);
   area.appendChild(wrap);
-  attachCompareScrollControls(area, wrap);
+  attachCompareScrollControls(area, wrap, topActions);
+}
+
+// 女角個性設計表：10 項固定維度定義（受孕難易度 ＋ 9 大個性維度）
+const HERO_TRAIT_SPECS = [
+  { id: 'fertility',   section: 'self',   prop: 'fertility',   optionKey: 'fertility',     labelKey: 'hero.field.fertility',    tipKey: 'hero.field.fertility.tip', paramKey: 'self.fertility' },
+  { id: 'sociability', section: 'traits', prop: 'sociability', optionKey: 'h_sociability', labelKey: 'hero.traits.sociability', tipKey: '',                         paramKey: 'traits.sociability' },
+  { id: 'chastity',    section: 'traits', prop: 'chastity',    optionKey: 'h_chastity',    labelKey: 'hero.traits.chastity',    tipKey: '',                         paramKey: 'traits.chastity' },
+  { id: 'fickleness',  section: 'traits', prop: 'fickleness',  optionKey: 'h_fickleness',  labelKey: 'hero.traits.fickleness',  tipKey: '',                         paramKey: 'traits.fickleness' },
+  { id: 'jealousy',    section: 'traits', prop: 'jealousy',    optionKey: 'h_jealousy',    labelKey: 'hero.traits.jealousy',    tipKey: '',                         paramKey: 'traits.jealousy' },
+  { id: 'initiative',  section: 'traits', prop: 'initiative',  optionKey: 'h_initiative',  labelKey: 'hero.traits.initiative',  tipKey: '',                         paramKey: 'traits.initiative' },
+  { id: 'sensitivity', section: 'traits', prop: 'sensitivity', optionKey: 'h_sensitivity', labelKey: 'hero.traits.sensitivity', tipKey: '',                         paramKey: 'traits.sensitivity' },
+  { id: 'loneliness',  section: 'traits', prop: 'loneliness',  optionKey: 'h_loneliness',  labelKey: 'hero.traits.loneliness',  tipKey: '',                         paramKey: 'traits.loneliness' },
+  { id: 'libido',      section: 'traits', prop: 'libido',      optionKey: 'h_libido',      labelKey: 'hero.traits.libido',      tipKey: '',                         paramKey: 'traits.libido' },
+  { id: 'shyness',     section: 'traits', prop: 'shyness',     optionKey: 'h_shyness',     labelKey: 'hero.traits.shyness',     tipKey: '',                         paramKey: 'traits.shyness' }
+];
+
+let heroMatrixSortState = { stack: [], saveRef: null };
+
+function toggleHeroMatrixSort(colId) {
+  if (heroMatrixSortState.saveRef !== saveData) {
+    heroMatrixSortState = { stack: [], saveRef: saveData };
+  }
+  const stack = heroMatrixSortState.stack;
+  if (stack.length > 0 && stack[0].col === colId) {
+    if (stack[0].dir === 'desc') {
+      stack[0].dir = 'asc';
+    } else {
+      stack.shift();
+    }
+  } else {
+    heroMatrixSortState.stack = [
+      { col: colId, dir: 'desc' },
+      ...stack.filter(item => item.col !== colId)
+    ];
+  }
+  renderEditor();
+}
+
+function removeHeroMatrixSortCol(colId) {
+  heroMatrixSortState.stack = heroMatrixSortState.stack.filter(item => item.col !== colId);
+  renderEditor();
+}
+
+function getHeroMatrixSortInfo(colId) {
+  const idx = heroMatrixSortState.stack.findIndex(item => item.col === colId);
+  if (idx < 0) return null;
+  return { rank: idx + 1, dir: heroMatrixSortState.stack[idx].dir };
+}
+
+function getHeroMatrixSortColLabel(colId, allDesignTalents) {
+  if (colId.startsWith('talent:')) {
+    const tId = colId.slice(7);
+    const tSpec = allDesignTalents.find(t => t.id === tId);
+    return tSpec ? tSpec.label : tId;
+  }
+  const spec = HERO_TRAIT_SPECS.find(s => s.id === colId);
+  return spec ? L(spec.labelKey) : colId;
+}
+
+function getHeroTraitRank(hObj, spec) {
+  const holder = spec.section === 'self' ? hObj?.self : hObj?.traits;
+  const val = holder?.[spec.prop];
+  const opts = PILL_OPTIONS[spec.optionKey] || [];
+  const idx = opts.findIndex(o => o.val === val);
+  return idx >= 0 ? idx : -1;
+}
+
+function getHeroMatrixSortVal(hObj, colId) {
+  if (colId.startsWith('talent:')) {
+    const tId = colId.slice(7);
+    return Array.isArray(hObj?.talents) && hObj.talents.some(x => x?.id === tId) ? 1 : 0;
+  }
+  const spec = HERO_TRAIT_SPECS.find(s => s.id === colId);
+  return spec ? getHeroTraitRank(hObj, spec) : -1;
+}
+
+function getHeroTraitToneIdx(idx, total) {
+  if (idx < 0 || total <= 1) return 2;
+  if (idx === 0) return 0;
+  if (idx === total - 1) return 4;
+  const ratio = idx / (total - 1);
+  if (ratio < 0.45) return 1;
+  if (ratio <= 0.55) return 2;
+  return 3;
+}
+
+function createHeroTraitScaleCell(hObj, hKey, spec) {
+  if (!hObj.traits) hObj.traits = {};
+  if (!hObj.self) hObj.self = {};
+  const holder = spec.section === 'self' ? hObj.self : hObj.traits;
+  const initPath = ['heroines', hKey, spec.section, spec.prop];
+  const opts = PILL_OPTIONS[spec.optionKey] || [];
+  const curVal = holder[spec.prop];
+  const initVal = getInitialByPath(initPath);
+  const curIdx = opts.findIndex(o => o.val === curVal);
+  const curOpt = curIdx >= 0 ? opts[curIdx] : null;
+  const total = opts.length;
+
+  const cell = document.createElement('div');
+  cell.className = 'trait-scale-cell';
+  cell.dataset.path = initPath.join('.');
+
+  // 上半部：單行等分有序刻度條（永不折行，點擊任一格即切換）
+  const bar = document.createElement('div');
+  bar.className = 'trait-scale-bar';
+  bar.style.gridTemplateColumns = `repeat(${Math.max(1, total)}, minmax(0, 1fr))`;
+
+  opts.forEach((opt, idx) => {
+    const seg = document.createElement('button');
+    seg.type = 'button';
+    const toneIdx = getHeroTraitToneIdx(idx, total);
+    const isActive = idx === curIdx;
+    seg.className = `trait-scale-seg tone-${toneIdx}${isActive ? ' is-active' : ''}`;
+    const descPart = opt.desc ? `：${opt.desc}` : '';
+    seg.title = `[${idx + 1}/${total}] ${opt.label}${descPart}`;
+    seg.setAttribute('aria-label', `${opt.label} (${idx + 1}/${total})`);
+    seg.onclick = () => {
+      if (holder[spec.prop] === opt.val) return;
+      holder[spec.prop] = opt.val;
+      notifyDataChanged();
+    };
+    bar.appendChild(seg);
+  });
+  cell.appendChild(bar);
+
+  // 下半部：精簡當前選中字樣（若有變動於左側附 ↺ 復原鈕）
+  const foot = document.createElement('div');
+  foot.className = 'trait-scale-foot';
+
+  if (initVal !== undefined && curVal !== initVal) {
+    const initOpt = opts.find(o => o.val === initVal);
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn trait-scale-rev';
+    revBtn.textContent = '↺';
+    revBtn.title = L('common.revert_to', { val: initOpt ? initOpt.label : initVal });
+    revBtn.onclick = (e) => {
+      e.stopPropagation();
+      holder[spec.prop] = structuredClone(initVal);
+      notifyDataChanged();
+    };
+    foot.appendChild(revBtn);
+  }
+
+  const valSpan = document.createElement('span');
+  if (curOpt) {
+    const curTone = getHeroTraitToneIdx(curIdx, total);
+    valSpan.className = `trait-scale-val tone-${curTone}`;
+    valSpan.textContent = curOpt.label;
+    valSpan.title = curOpt.desc ? `${curOpt.label}：${curOpt.desc}` : curOpt.label;
+  } else {
+    valSpan.className = 'trait-scale-val is-raw';
+    valSpan.textContent = curVal !== undefined && curVal !== '' ? L('common.raw_val', { val: curVal }) : L('common.none');
+  }
+  foot.appendChild(valSpan);
+  cell.appendChild(foot);
+
+  return cell;
+}
+
+function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
+  if (!Array.isArray(hObj.talents)) hObj.talents = [];
+  const isOn = hObj.talents.some(x => x?.id === talentSpec.id);
+  const initTalents = getInitialByPath(['heroines', hKey, 'talents']) || [];
+  const wasOn = Array.isArray(initTalents) && initTalents.some(x => x?.id === talentSpec.id);
+  const isChanged = isOn !== wasOn;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `talent-dot-btn${isOn ? ' active' : ''}${isSens ? ' is-sens' : ''}${isChanged ? ' is-changed' : ''}`;
+  btn.textContent = isOn ? '✓' : '·';
+  btn.dataset.path = `heroines.${hKey}.talents.${talentSpec.id}`;
+
+  const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
+  const chgPart = isChanged ? ` ${_designText('tab2.hero_matrix.talent_changed_tip', '（與存檔初始值不同）')}` : '';
+  btn.title = `${getHeroineName(hKey, true)}｜${talentSpec.label}${descPart}${chgPart}`;
+
+  btn.onclick = () => {
+    if (isOn) {
+      hObj.talents = hObj.talents.filter(x => x?.id !== talentSpec.id);
+    } else {
+      hObj.talents.push({ arg: '', day: 0, id: talentSpec.id });
+    }
+    notifyDataChanged();
+  };
+  return btn;
 }
 
 function renderHeroCompareMatrix(area) {
-  const hKeys = getAllHeroineKeys();
-  const wrap = document.createElement('div');
-  wrap.className = 'compare-wrap';
-  const tbl = document.createElement('table');
-  tbl.className = 'compare-table';
+  if (heroMatrixSortState.saveRef !== saveData) {
+    heroMatrixSortState = { stack: [], saveRef: saveData };
+  }
 
-  const thead = document.createElement('thead');
-  const hRow = document.createElement('tr');
-  hRow.innerHTML = `<th>${L('tab2.hero_matrix.th_item')}</th>`;
-  hKeys.forEach(k => {
+  const baseKeys = getAllHeroineKeys();
+  const baseIdxMap = new Map(baseKeys.map((k, idx) => [k, idx]));
+  const innateTalents = getOrderedInnateHeroTalents();
+  const sensTalents = getHeroDesignSensTalents();
+  const allDesignTalents = [...innateTalents, ...sensTalents];
+  const ecchiSet = new Set(HERO_INNATE_ECCHI_ORDER);
+  const sensSet = new Set(HERO_DESIGN_SENS_ORDER);
+  const firstEcchiId = innateTalents.find(t => ecchiSet.has(t.id))?.id || null;
+  const firstSensId = sensTalents[0]?.id || null;
+
+  // 多鍵穩定排序鏈：依最近點擊為主排序，先前點擊自動保留為次級平手排序依據
+  const sortStack = heroMatrixSortState.stack;
+  const hKeys = [...baseKeys];
+  if (sortStack.length > 0) {
+    hKeys.sort((a, b) => {
+      const ha = saveData.heroines?.[a];
+      const hb = saveData.heroines?.[b];
+      for (let i = 0; i < sortStack.length; i++) {
+        const { col, dir } = sortStack[i];
+        const va = getHeroMatrixSortVal(ha, col);
+        const vb = getHeroMatrixSortVal(hb, col);
+        if (va !== vb) {
+          return (va - vb) * (dir === 'desc' ? -1 : 1);
+        }
+      }
+      return (baseIdxMap.get(a) ?? 0) - (baseIdxMap.get(b) ?? 0);
+    });
+  }
+
+  const sortTip = _designText('tab2.hero_matrix.sort_tip', '點擊依此欄高低暫時排序（降冪 ➔ 升冪 ➔ 還原）');
+  const fullModalTip = _designText('tab2.hero_matrix.btn_full_modal_tip', '開啟單一女角完整展開設計視窗');
+
+  // --- 表 1 頂部控制列（標題提示 ＋ 多層排序鏈膠囊 ＋ 還原排序鈕 ＋ 捲動控制） ---
+  const topBar = document.createElement('div');
+  topBar.className = 'men-matrix-topbar';
+
+  const hintDiv = document.createElement('div');
+  hintDiv.className = 'men-matrix-topbar-hint';
+  hintDiv.innerHTML = `<strong style="color:var(--accent-peach); margin-right:8px;">${_designText('tab2.hero_matrix.title_traits', '🧠 九大個性維度與受孕體質')}</strong>${_designText('tab2.hero_matrix.hint_scale', '💡 刻度條由左至右對應各維度階級，點擊任一格直接切換、懸停檢視各階完整名稱；點擊欄標題可暫時依高低排序。')}`;
+
+  const topActions = document.createElement('div');
+  topActions.className = 'men-matrix-topbar-actions';
+
+  const appendSortControls = (slot) => {
+    if (sortStack.length === 0) return;
+    const chainWrap = document.createElement('div');
+    chainWrap.className = 'hero-sort-chain';
+    sortStack.forEach((item, idx) => {
+      const chip = document.createElement('span');
+      chip.className = `hero-sort-chip${idx === 0 ? ' is-primary' : ''}`;
+      const lbl = getHeroMatrixSortColLabel(item.col, allDesignTalents);
+      const arrow = item.dir === 'desc' ? '▼' : '▲';
+      const txt = document.createElement('span');
+      txt.textContent = `${idx + 1}. ${lbl}${arrow}`;
+      txt.style.cursor = 'pointer';
+      txt.onclick = () => toggleHeroMatrixSort(item.col);
+      chip.appendChild(txt);
+
+      const xBtn = document.createElement('button');
+      xBtn.type = 'button';
+      xBtn.className = 'hero-sort-chip-x';
+      xBtn.textContent = '×';
+      xBtn.onclick = (e) => {
+        e.stopPropagation();
+        removeHeroMatrixSortCol(item.col);
+      };
+      chip.appendChild(xBtn);
+      chainWrap.appendChild(chip);
+    });
+    slot.appendChild(chainWrap);
+
+    const resetSortBtn = document.createElement('button');
+    resetSortBtn.type = 'button';
+    resetSortBtn.className = 'small-btn info-btn';
+    resetSortBtn.textContent = _designText('tab2.hero_matrix.btn_reset_sort', '↺ 還原原序');
+    resetSortBtn.onclick = () => {
+      heroMatrixSortState = { stack: [], saveRef: saveData };
+      renderEditor();
+    };
+    slot.appendChild(resetSortBtn);
+  };
+
+  appendSortControls(topActions);
+
+  topBar.append(hintDiv, topActions);
+  area.appendChild(topBar);
+
+  // =========================================================
+  // 表 1：12 列女角 × 10 欄個性（行列轉置 ＋ 單行有序刻度條，無兩端提示）
+  // =========================================================
+  const wrapTraits = document.createElement('div');
+  wrapTraits.className = 'compare-wrap hero-scale-wrap';
+
+  const tblTraits = document.createElement('table');
+  tblTraits.className = 'compare-table hero-scale-table';
+
+  const thead1 = document.createElement('thead');
+  const trHead1 = document.createElement('tr');
+  const thCorner1 = document.createElement('th');
+  thCorner1.textContent = _designText('tab2.hero_matrix.th_hero_traits', '女主角 ＼ 個性維度');
+  trHead1.appendChild(thCorner1);
+
+  HERO_TRAIT_SPECS.forEach(spec => {
     const th = document.createElement('th');
-    const headWrap = document.createElement('div');
-    headWrap.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:8px;';
-    headWrap.innerHTML = `<span class="char-link" title="${L('tab2.jump_char_tip')}" onclick="jumpToCharacter('hero:${k}')">🎀 ${getHeroineName(k, true)} ↗</span>`;
+    const sortInfo = getHeroMatrixSortInfo(spec.id);
+    const sortCls = sortInfo ? (sortInfo.rank === 1 ? ' is-sorted is-sort-primary' : ' is-sorted is-sort-secondary') : '';
+    th.className = `is-sortable${sortCls}`;
+    const labelText = L(spec.labelKey);
+    const tipParts = [
+      spec.tipKey ? L(spec.tipKey) : '',
+      L('common.param_prefix', { param: spec.paramKey }),
+      sortTip
+    ].filter(Boolean);
+    th.title = tipParts.join('｜');
+
+    const lblSpan = document.createElement('span');
+    lblSpan.textContent = labelText;
+    th.appendChild(lblSpan);
+
+    if (sortInfo) {
+      const ind = document.createElement('span');
+      ind.className = `sort-ind${sortInfo.rank > 1 ? ' is-sub' : ''}`;
+      const arrow = sortInfo.dir === 'desc' ? '▼' : '▲';
+      ind.textContent = sortStack.length > 1 ? ` ${arrow}${sortInfo.rank}` : ` ${arrow}`;
+      th.appendChild(ind);
+    }
+
+    th.onclick = () => toggleHeroMatrixSort(spec.id);
+    trHead1.appendChild(th);
+  });
+  thead1.appendChild(trHead1);
+  tblTraits.appendChild(thead1);
+
+  const tbody1 = document.createElement('tbody');
+  hKeys.forEach(k => {
+    const hObj = saveData.heroines[k];
+    if (!hObj) return;
+    const tr = document.createElement('tr');
+
+    const tdHero = document.createElement('td');
+    tdHero.className = 'hero-row-cell';
+    const rowHead = document.createElement('div');
+    rowHead.className = 'hero-row-head';
+
+    const colorCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(k) : '';
+    const link = document.createElement('span');
+    link.className = `char-link ${colorCls}`.trim();
+    link.title = L('tab2.jump_char_tip');
+    link.textContent = `🎀 ${getHeroineName(k, true)}`;
+    link.onclick = () => jumpToCharacter(`hero:${k}`);
+    rowHead.appendChild(link);
+
+    const btns = document.createElement('span');
+    btns.className = 'hero-row-btns';
+
+    const modalBtn = document.createElement('button');
+    modalBtn.type = 'button';
+    modalBtn.className = 'small-btn secondary hero-mini-btn';
+    modalBtn.textContent = '🎛️';
+    modalBtn.title = fullModalTip;
+    modalBtn.onclick = () => openModal(
+      L('tab1.hero.design_modal_title', { name: getHeroineName(k) }),
+      (b) => renderSingleHeroineDesignModal(b, k)
+    );
+    btns.appendChild(modalBtn);
+
     const bpBtn = document.createElement('button');
-    bpBtn.className = 'small-btn secondary';
-    bpBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
-    bpBtn.textContent = L('bp.btn_open_modal');
+    bpBtn.type = 'button';
+    bpBtn.className = 'small-btn secondary hero-mini-btn';
+    bpBtn.textContent = '📋';
+    bpBtn.title = L('bp.hero_modal_title', { name: getHeroineName(k) });
     bpBtn.onclick = () => openBlueprintModal({
       type: 'hero',
       title: L('bp.hero_modal_title', { name: getHeroineName(k) }),
       hint: L('bp.hero_modal_hint', { name: getHeroineName(k, true) }),
-      targetObj: saveData.heroines[k],
+      targetObj: hObj,
       heroKey: k
     });
-    headWrap.appendChild(bpBtn);
-    th.appendChild(headWrap);
-    hRow.appendChild(th);
-  });
-  thead.appendChild(hRow);
-  tbl.appendChild(thead);
+    btns.appendChild(bpBtn);
 
-  const tbody = document.createElement('tbody');
-  const addSection = (title) => {
-    const tr = document.createElement('tr');
-    tr.className = 'section-divider';
-    tr.innerHTML = `<td colspan="${hKeys.length + 1}">${title}</td>`;
-    tbody.appendChild(tr);
-  };
-  const addRow = (label, builder, desc = "", paramKey = null) => {
-    const tr = document.createElement('tr');
-    const tdL = document.createElement('td');
-    tdL.textContent = label;
-    const tips = [desc, paramKey ? L('common.param_prefix', { param: paramKey }) : null].filter(Boolean);
-    if (tips.length > 0) { tdL.title = tips.join('｜'); tdL.style.cursor = "help"; }
-    tr.appendChild(tdL);
-    hKeys.forEach(k => {
+    rowHead.appendChild(btns);
+    tdHero.appendChild(rowHead);
+    tr.appendChild(tdHero);
+
+    HERO_TRAIT_SPECS.forEach(spec => {
       const td = document.createElement('td');
-      const hObj = saveData.heroines[k];
-      if (!hObj.traits) hObj.traits = {};
-      if (!hObj.self) hObj.self = {};
-      td.appendChild(builder(hObj, k));
+      const sortInfo = getHeroMatrixSortInfo(spec.id);
+      const colHi = sortInfo ? (sortInfo.rank === 1 ? ' is-col-sort-primary' : ' is-col-sort-secondary') : '';
+      td.className = `hero-scale-td${colHi}`;
+      td.appendChild(createHeroTraitScaleCell(hObj, k, spec));
       tr.appendChild(td);
     });
-    tbody.appendChild(tr);
-  };
 
-  addSection(L('tab2.hero_matrix.sec_traits'));
-  addRow(L('tab2.trait.fertility'), (h, k) => createPillGroup(h.self, "fertility", "fertility", null, ["heroines", k, "self", "fertility"]), L('tab2.trait.fertility_tip'), "self.fertility");
-  addRow(L('tab2.trait.sociability'), (h, k) => createPillGroup(h.traits, "sociability", "h_sociability", null, ["heroines", k, "traits", "sociability"]), "", "traits.sociability");
-  addRow(L('tab2.trait.chastity'), (h, k) => createPillGroup(h.traits, "chastity", "h_chastity", null, ["heroines", k, "traits", "chastity"]), "", "traits.chastity");
-  addRow(L('tab2.trait.fickleness'), (h, k) => createPillGroup(h.traits, "fickleness", "h_fickleness", null, ["heroines", k, "traits", "fickleness"]), "", "traits.fickleness");
-  addRow(L('tab2.trait.jealousy'), (h, k) => createPillGroup(h.traits, "jealousy", "h_jealousy", null, ["heroines", k, "traits", "jealousy"]), "", "traits.jealousy");
-  addRow(L('tab2.trait.initiative'), (h, k) => createPillGroup(h.traits, "initiative", "h_initiative", null, ["heroines", k, "traits", "initiative"]), "", "traits.initiative");
-  addRow(L('tab2.trait.sensitivity'), (h, k) => createPillGroup(h.traits, "sensitivity", "h_sensitivity", null, ["heroines", k, "traits", "sensitivity"]), "", "traits.sensitivity");
-  addRow(L('tab2.trait.loneliness'), (h, k) => createPillGroup(h.traits, "loneliness", "h_loneliness", null, ["heroines", k, "traits", "loneliness"]), "", "traits.loneliness");
-  addRow(L('tab2.trait.libido'), (h, k) => createPillGroup(h.traits, "libido", "h_libido", null, ["heroines", k, "traits", "libido"]), "", "traits.libido");
-  addRow(L('tab2.trait.shyness'), (h, k) => createPillGroup(h.traits, "shyness", "h_shyness", null, ["heroines", k, "traits", "shyness"]), "", "traits.shyness");
+    tbody1.appendChild(tr);
+  });
+  tblTraits.appendChild(tbody1);
+  wrapTraits.appendChild(tblTraits);
+  area.appendChild(wrapTraits);
+  attachCompareScrollControls(area, wrapTraits, topActions);
 
-  // 維持單一「先天素質」分區，依遊戲實機順序排列（11 項日常個性素質在前、2 項性愛先天素質集中排後）
-  addSection(L('tab2.hero_matrix.sec_talents'));
-  getOrderedInnateHeroTalents().forEach(t => {
-    addRow(t.label, (h, k) => createMatrixTalentToggle(h, t, ["heroines", k, "talents"]), t.desc, t.id);
+  // =========================================================
+  // 表 2：12 列女角 × 先天素質＋敏感部位精簡點選矩陣（✓ / ·）
+  // =========================================================
+  const talentBar = document.createElement('div');
+  talentBar.className = 'men-matrix-topbar hero-talent-topbar';
+
+  const talentTitle = document.createElement('div');
+  talentTitle.className = 'men-matrix-topbar-hint';
+  talentTitle.innerHTML = `<strong style="color:var(--accent-blue);">${L('tab2.hero_matrix.sec_talents')}</strong>`;
+
+  const talentActions = document.createElement('div');
+  talentActions.className = 'men-matrix-topbar-actions';
+  appendSortControls(talentActions);
+  talentBar.append(talentTitle, talentActions);
+  area.appendChild(talentBar);
+
+  const wrapTalents = document.createElement('div');
+  wrapTalents.className = 'compare-wrap hero-talent-wrap';
+
+  const tblTalents = document.createElement('table');
+  tblTalents.className = 'compare-table hero-talent-table';
+
+  const thead2 = document.createElement('thead');
+  const trHead2 = document.createElement('tr');
+  const thCorner2 = document.createElement('th');
+  thCorner2.textContent = _designText('tab2.hero_matrix.th_hero_talents', '女主角 ＼ 先天素質');
+  trHead2.appendChild(thCorner2);
+
+  allDesignTalents.forEach(t => {
+    const colKey = `talent:${t.id}`;
+    const sortInfo = getHeroMatrixSortInfo(colKey);
+    const sortCls = sortInfo ? (sortInfo.rank === 1 ? ' is-sorted is-sort-primary' : ' is-sorted is-sort-secondary') : '';
+    const isEcchiStart = firstEcchiId && t.id === firstEcchiId;
+    const isSens = sensSet.has(t.id);
+    const isSensStart = firstSensId && t.id === firstSensId;
+
+    const th = document.createElement('th');
+    th.className = `is-sortable${sortCls}${isEcchiStart ? ' is-ecchi-start' : ''}${isSens ? ' is-sens-col' : ''}${isSensStart ? ' is-sens-start' : ''}`;
+    th.title = [t.desc, L('common.param_prefix', { param: t.id }), sortTip].filter(Boolean).join('｜');
+
+    const lblSpan = document.createElement('span');
+    lblSpan.textContent = t.label;
+    th.appendChild(lblSpan);
+
+    if (sortInfo) {
+      const ind = document.createElement('span');
+      ind.className = `sort-ind${sortInfo.rank > 1 ? ' is-sub' : ''}`;
+      const arrow = sortInfo.dir === 'desc' ? '▼' : '▲';
+      ind.textContent = sortStack.length > 1 ? ` ${arrow}${sortInfo.rank}` : ` ${arrow}`;
+      th.appendChild(ind);
+    }
+
+    th.onclick = () => toggleHeroMatrixSort(colKey);
+    trHead2.appendChild(th);
+  });
+  thead2.appendChild(trHead2);
+  tblTalents.appendChild(thead2);
+
+  const designTalentIdSet = new Set(allDesignTalents.map(t => t.id));
+  const tbody2 = document.createElement('tbody');
+  hKeys.forEach(k => {
+    const hObj = saveData.heroines[k];
+    if (!hObj) return;
+    if (!Array.isArray(hObj.talents)) hObj.talents = [];
+    const ownedCount = hObj.talents.filter(x => x?.id && designTalentIdSet.has(x.id)).length;
+
+    const tr = document.createElement('tr');
+    const tdHero = document.createElement('td');
+    tdHero.className = 'hero-talent-name-cell';
+
+    const rowWrap = document.createElement('div');
+    rowWrap.className = 'hero-row-head';
+    const colorCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(k) : '';
+    const link = document.createElement('span');
+    link.className = `char-link ${colorCls}`.trim();
+    link.title = L('tab2.jump_char_tip');
+    link.textContent = `🎀 ${getHeroineName(k, true)}`;
+    link.onclick = () => jumpToCharacter(`hero:${k}`);
+    rowWrap.appendChild(link);
+
+    const cntBadge = document.createElement('span');
+    cntBadge.className = `mini-tag${ownedCount > 0 ? ' info' : ''}`;
+    cntBadge.style.cssText = 'padding:1px 5px; font-size:0.74em;';
+    cntBadge.textContent = String(ownedCount);
+    rowWrap.appendChild(cntBadge);
+
+    tdHero.appendChild(rowWrap);
+    tr.appendChild(tdHero);
+
+    allDesignTalents.forEach(t => {
+      const colKey = `talent:${t.id}`;
+      const sortInfo = getHeroMatrixSortInfo(colKey);
+      const colHi = sortInfo ? (sortInfo.rank === 1 ? ' is-col-sort-primary' : ' is-col-sort-secondary') : '';
+      const isSens = sensSet.has(t.id);
+      const td = document.createElement('td');
+      const clsList = [];
+      if (firstEcchiId && t.id === firstEcchiId) clsList.push('is-ecchi-start');
+      if (firstSensId && t.id === firstSensId) clsList.push('is-sens-start');
+      if (colHi) clsList.push(colHi.trim());
+      if (clsList.length > 0) td.className = clsList.join(' ');
+      td.appendChild(createCompactHeroTalentCell(hObj, k, t, isSens));
+      tr.appendChild(td);
+    });
+    tbody2.appendChild(tr);
   });
 
-  tbl.appendChild(tbody);
-  wrap.appendChild(tbl);
-  area.appendChild(wrap);
-  attachCompareScrollControls(area, wrap);
+  tblTalents.appendChild(tbody2);
+  wrapTalents.appendChild(tblTalents);
+  area.appendChild(wrapTalents);
+  attachCompareScrollControls(area, wrapTalents, talentActions);
 }

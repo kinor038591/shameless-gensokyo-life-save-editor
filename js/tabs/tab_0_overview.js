@@ -40,14 +40,14 @@ const DEFAULT_HEROINE_INTIMACY = {
 
 function formatExReason(reason) {
   if (!reason) return '';
-  const key = `const.ex_reason.${reason}`;
+  const key = `side.ex_reason.${reason}`;
   const txt = L(key);
   return (txt && txt !== key) ? txt : reason;
 }
 
 function formatLoverHow(how, howDay = 0) {
   if (!how) return '';
-  const key = `const.how.${how}`;
+  const key = `side.how.${how}`;
   const txt = L(key);
   const label = (txt && txt !== key) ? txt : how;
   return Number(howDay) > 0 ? `${label} (D${howDay})` : label;
@@ -85,8 +85,8 @@ function formatRoomLocationMeta(roomId) {
   if (typeof MAP_ZONES_DEF !== 'undefined') {
     const z = MAP_ZONES_DEF.find(item => item.rooms.some(r => r.id === roomId));
     if (z) {
-      zoneTitle = L(`map.zone.${z.id}`);
-      zoneShort = zoneTitle.replace(/^[^\s]+\s+/, '');
+      zoneShort = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(z.id, false) : L(`map.zone.${z.id}`);
+      zoneTitle = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(z.id, true) : `${z.icon ? z.icon + ' ' : ''}${zoneShort}`;
     }
   }
   return {
@@ -204,13 +204,113 @@ function getHostilityHeatClass(val) {
 // ==========================================
 // 1. 男女關係總覽矩陣（2 選 1 底色基準 ＋ 多選疊加膠囊）
 // ==========================================
+
+function calcOverviewStickyMaxHeight(wrapEl) {
+  if (!wrapEl || !wrapEl.isConnected) return;
+  const rect = wrapEl.getBoundingClientRect();
+  const cardEl = wrapEl.closest('.card');
+  const cardStyle = cardEl ? getComputedStyle(cardEl) : null;
+  const bodyStyle = getComputedStyle(document.body);
+  const cardPadB = cardStyle ? (parseFloat(cardStyle.paddingBottom) || 0) : 0;
+  const cardBdrB = cardStyle ? (parseFloat(cardStyle.borderBottomWidth) || 0) : 0;
+  const bodyPadB = parseFloat(bodyStyle.paddingBottom) || 0;
+  const reserve = Math.ceil(cardPadB + cardBdrB + bodyPadB + 10);
+  const avail = Math.floor(window.innerHeight - rect.top - reserve);
+  wrapEl.style.maxHeight = `${Math.max(260, avail)}px`;
+}
+
+function fitOverviewStickyWrap(wrapEl) {
+  if (!wrapEl) return;
+  const applyHeight = () => calcOverviewStickyMaxHeight(wrapEl);
+  requestAnimationFrame(() => {
+    applyHeight();
+    requestAnimationFrame(applyHeight);
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    const cardEl = wrapEl.closest('.card');
+    if (cardEl && !cardEl._ovFitObserved) {
+      cardEl._ovFitObserved = true;
+      const ro = new ResizeObserver(() => {
+        if (!wrapEl.isConnected) { ro.disconnect(); return; }
+        applyHeight();
+      });
+      ro.observe(cardEl);
+    }
+  }
+  if (!window._ovStickyResizeBound) {
+    window._ovStickyResizeBound = true;
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('.ov-sticky-wrap.is-viewport-fit').forEach(calcOverviewStickyMaxHeight);
+    });
+  }
+}
+
+function getVisualDisplayWidth(str) {
+  let w = 0;
+  for (const ch of String(str || '')) {
+    w += ch.codePointAt(0) > 0xFF ? 2 : 1;
+  }
+  return w;
+}
+
+function formatCompactActorLabel(actorId) {
+  if (!actorId || actorId === 'unknown') return L('common.unclear');
+  if (actorId === 'pc') {
+    const full = saveData?.pc?.name || L('common.pc_default');
+    if (getVisualDisplayWidth(full) <= 10) return full;
+    return window.CURRENT_LANG_CODE === 'en' ? 'PC' : L('common.pc_default');
+  }
+  const m = saveData?.men?.[actorId];
+  const full = m?.name || actorId;
+  if (getVisualDisplayWidth(full) <= 10) return full;
+  const firstWord = String(full).trim().split(/\s+/)[0];
+  if (firstWord && firstWord !== full && firstWord.length <= 6 && getVisualDisplayWidth(firstWord) <= 10) {
+    return `${firstWord}…`;
+  }
+  const chars = Array.from(String(full).trim());
+  let out = '';
+  let usedW = 0;
+  for (let i = 0; i < chars.length && i < 6; i++) {
+    const cw = chars[i].codePointAt(0) > 0xFF ? 2 : 1;
+    if (usedW + cw > 10) break;
+    out += chars[i];
+    usedW += cw;
+  }
+  return `${out || chars.slice(0, 4).join('')}…`;
+}
+
+function getOverviewHeroineStatusBadgeHtml(hObj) {
+  const preg = hObj?.self?.pregnancy;
+  const pDays = Number(preg?.days) || 0;
+  const isPreg = pDays > 0 || Boolean(preg?.by);
+  if (!isPreg) return getHeroineStatusBadgeHtml(hObj);
+
+  const byId = preg?.by || '';
+  const belId = preg?.believes || '';
+  const fullBy = byId ? (byId === 'unknown' ? L('common.unclear') : getShortActorLabel(byId)) : L('common.unclear');
+  const shortBy = formatCompactActorLabel(byId);
+
+  const tipParts = [
+    L('badge.preg', { days: pDays, father: fullBy }),
+    `${L('tab1.hero.preg_by')}：${fullBy}`
+  ];
+  if (belId) {
+    const fullBel = belId === 'unknown' ? L('common.unclear') : getShortActorLabel(belId);
+    tipParts.push(`${L('tab1.hero.preg_believes')}：${fullBel}`);
+  }
+  const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
+  const labelText = L('badge.preg', { days: pDays, father: shortBy });
+
+  return `<span class="mini-tag ov-preg-badge" title="${safeTip}">${labelText}</span>`;
+}
+
 function renderRelMatrixOverview(area) {
   if (!saveData?.heroines) return;
   const manKeys = getActiveManKeys();
   const hKeys = getAllHeroineKeys();
 
   const card = document.createElement('div');
-  card.className = 'card compare-wrap';
+  card.className = 'card';
 
   const anchor = getSavedCycleAnchor();
   const h3 = document.createElement('h3');
@@ -270,10 +370,11 @@ function renderRelMatrixOverview(area) {
   }
 
   const tbl = document.createElement('table');
-  tbl.className = 'rel-table ov-heat-table';
+  const partnerColCount = 1 + manKeys.length;
+  tbl.className = `rel-table ov-heat-table ov-rel-matrix-table${partnerColCount <= 3 ? ' is-few-cols' : ''}`;
 
   const showManHeaderBadges = ovRelPrefs.base === 'm2f' || ovRelPrefs.both;
-  let html = `<thead><tr><th style="min-width:145px;">${L('tab1.rel_matrix.th_hero')}</th>`;
+  let html = `<thead><tr><th>${L('tab1.rel_matrix.th_hero')}</th>`;
   html += `<th><span class="char-link" onclick="jumpToCharacter('pc')">👤 ${saveData.pc?.name || L('common.pc_default')}</span></th>`;
   manKeys.forEach(mKey => {
     const man = saveData.men[mKey];
@@ -290,7 +391,7 @@ function renderRelMatrixOverview(area) {
 
   hKeys.forEach(hKey => {
     const hObj = saveData.heroines[hKey];
-    const statusTag = getHeroineStatusBadgeHtml(hObj);
+    const statusTag = getOverviewHeroineStatusBadgeHtml(hObj);
     const owedVal = Number(hObj.owed) || 0;
     const owedHtml = owedVal > 0 ? ` <span class="mini-tag warn">${L('tab1.rel_matrix.owed_tag', { val: owedVal })}</span>` : '';
 
@@ -309,8 +410,12 @@ function renderRelMatrixOverview(area) {
 
   html += `</tbody>`;
   tbl.innerHTML = html;
-  card.appendChild(tbl);
+  const tblWrap = document.createElement('div');
+  tblWrap.className = 'ov-sticky-wrap is-viewport-fit';
+  tblWrap.appendChild(tbl);
+  card.appendChild(tblWrap);
   area.appendChild(card);
+  fitOverviewStickyWrap(tblWrap);
 }
 
 function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
@@ -429,12 +534,12 @@ function renderStatusBoardOverview(area) {
 
   // --- 上表：女主角動態狀態總覽 ---
   const heroCard = document.createElement('div');
-  heroCard.className = 'card compare-wrap';
+  heroCard.className = 'card';
   heroCard.style.marginBottom = '14px';
 
   const anchor = getSavedCycleAnchor();
   const hHead = document.createElement('h3');
-  hHead.innerHTML = `<span>${L('ov.status.hero_title')}</span>`;
+  hHead.innerHTML = `<span>${L('ov.status.hero_title', { n: hKeys.length })}</span>`;
   const cycleBtn = document.createElement('button');
   cycleBtn.className = anchor ? 'small-btn secondary' : 'small-btn info-btn';
   cycleBtn.textContent = anchor ? L('tab1.rel_matrix.btn_anchor', { day: anchor.baseDay }) : L('tab1.rel_matrix.btn_cal');
@@ -469,7 +574,7 @@ function renderStatusBoardOverview(area) {
 
     // 2. 週期 / 懷孕
     const tdCycle = document.createElement('td');
-    tdCycle.innerHTML = getHeroineStatusBadgeHtml(h);
+    tdCycle.innerHTML = getOverviewHeroineStatusBadgeHtml(h);
     tr.appendChild(tdCycle);
 
     // 3. 所在位置
@@ -560,12 +665,15 @@ function renderStatusBoardOverview(area) {
     hTbody.appendChild(tr);
   });
   hTbl.appendChild(hTbody);
-  heroCard.appendChild(hTbl);
+  const hWrap = document.createElement('div');
+  hWrap.className = 'ov-x-scroll-wrap';
+  hWrap.appendChild(hTbl);
+  heroCard.appendChild(hWrap);
   area.appendChild(heroCard);
 
   // --- 下表：現存同居男角動態狀態總覽 ---
   const manCard = document.createElement('div');
-  manCard.className = 'card compare-wrap';
+  manCard.className = 'card';
   manCard.innerHTML = `<h3>${L('ov.status.man_title')}</h3>`;
 
   if (manKeys.length === 0) {
@@ -574,9 +682,9 @@ function renderStatusBoardOverview(area) {
     return;
   }
 
-  const fmtManAxis = (grp, val) => {
+  const fmtManAxis = (axis, val) => {
     if (!val) return '';
-    const k = `const.pill.${grp}.${val}`;
+    const k = `man.axes.${axis}.${val}`;
     const t = L(k);
     return (t && t !== k) ? t : val;
   };
@@ -612,8 +720,8 @@ function renderStatusBoardOverview(area) {
 
     // 3. 偏好 / 目標
     const tdTaste = document.createElement('td');
-    const tTrait = fmtManAxis('m_taste_trait', m.axes?.taste_trait);
-    const tScene = fmtManAxis('m_taste_scene', m.axes?.taste_scene);
+    const tTrait = fmtManAxis('taste_trait', m.axes?.taste_trait);
+    const tScene = fmtManAxis('taste_scene', m.axes?.taste_scene);
     const tasteList = [tTrait, tScene].filter(Boolean);
     const tasteHtml = tasteList.length > 0
       ? `<span style="color:#f9e2af; font-size:0.86em;">${tasteList.join(' · ')}</span>`
@@ -709,7 +817,10 @@ function renderStatusBoardOverview(area) {
     mTbody.appendChild(tr);
   });
   mTbl.appendChild(mTbody);
-  manCard.appendChild(mTbl);
+  const mWrap = document.createElement('div');
+  mWrap.className = 'ov-x-scroll-wrap';
+  mWrap.appendChild(mTbl);
+  manCard.appendChild(mWrap);
   area.appendChild(manCard);
 }
 
@@ -738,12 +849,12 @@ function renderSameSexOverview(area) {
   area.appendChild(headerCard);
 
   const grid = document.createElement('div');
-  grid.className = 'ov-samesex-grid';
+  grid.className = `ov-samesex-grid${hKeys.length > 6 ? ' is-stacked' : ''}`;
 
-  // --- 左卡：女角 6×6 親密度熱力表 ---
-  if (saveData.intimacy) {
+  // --- 女角 N×N 親密度熱力表（缺鍵時仍以預設值 50 唯讀呈現） ---
+  if (hKeys.length > 0) {
     const hCard = document.createElement('div');
-    hCard.className = 'card compare-wrap';
+    hCard.className = 'card';
     hCard.innerHTML = `<h3>${L('ov.samesex.hero_card')}</h3>`;
 
     const tbl = document.createElement('table');
@@ -769,13 +880,16 @@ function renderSameSexOverview(area) {
     });
     html += `</tbody>`;
     tbl.innerHTML = html;
-    hCard.appendChild(tbl);
+    const hWrap = document.createElement('div');
+    hWrap.className = 'ov-x-scroll-wrap';
+    hWrap.appendChild(tbl);
+    hCard.appendChild(hWrap);
     grid.appendChild(hCard);
   }
 
-  // --- 右卡：同居男角心情、對主角好感與彼此敵對熱力表 ---
+  // --- 現存房客心情、對主角好感與彼此敵對熱力表 ---
   const mCard = document.createElement('div');
-  mCard.className = 'card compare-wrap';
+  mCard.className = 'card';
   mCard.innerHTML = `<h3>${L('ov.samesex.men_card')}</h3>`;
 
   if (manKeys.length === 0) {
@@ -819,7 +933,10 @@ function renderSameSexOverview(area) {
     });
     html += `</tbody>`;
     tbl.innerHTML = html;
-    mCard.appendChild(tbl);
+    const mWrap = document.createElement('div');
+    mWrap.className = 'ov-x-scroll-wrap';
+    mWrap.appendChild(tbl);
+    mCard.appendChild(mWrap);
   }
 
   grid.appendChild(mCard);

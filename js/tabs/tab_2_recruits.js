@@ -384,20 +384,20 @@ function renderRecruitsEditor(area) {
       : createPillGroup(obj, prop, optKey, null, path);
 
     const axesRows = [
-      [L('tab2.man.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", [...baseP, "axes", "taste_trait"]), L('tab2.man.taste_trait_tip'), true, "axes.taste_trait"],
-      [L('tab2.man.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", [...baseP, "axes", "taste_scene"]), L('tab2.man.taste_scene_tip'), true, "axes.taste_scene"],
-      [L('tab2.man.approach'), mkAxis(cand.axes, "approach", "m_approach", [...baseP, "axes", "approach"]), L('tab2.man.approach_tip'), true, "axes.approach"],
-      [L('tab2.man.keep'), mkAxis(cand.axes, "keep", "m_keep", [...baseP, "axes", "keep"]), L('tab2.man.keep_tip'), true, "axes.keep"],
-      [L('tab2.man.stance'), mkAxis(cand.axes, "stance", "m_stance", [...baseP, "axes", "stance"]), L('tab2.man.stance_tip'), true, "axes.stance"],
-      [L('tab2.man.roughness'), mkAxis(cand.axes, "roughness", "roughness", [...baseP, "axes", "roughness"]), L('tab2.man.roughness_tip'), true, "axes.roughness"]
+      [L('man.axes.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", [...baseP, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
+      [L('man.axes.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", [...baseP, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
+      [L('man.axes.approach'), mkAxis(cand.axes, "approach", "m_approach", [...baseP, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
+      [L('man.axes.keep'), mkAxis(cand.axes, "keep", "m_keep", [...baseP, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
+      [L('man.axes.stance'), mkAxis(cand.axes, "stance", "m_stance", [...baseP, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],
+      [L('man.axes.roughness'), mkAxis(cand.axes, "roughness", "roughness", [...baseP, "axes", "roughness"]), L('man.axes.roughness.tip'), true, "axes.roughness"]
     ];
 
     const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name }), [
       [L('stat.name'), nameWrap, null, false, "name"],
-      [L('tab2.man.pattern'), mkAxis(cand, "pattern", "pattern", [...baseP, "pattern"]), L('tab2.man.pattern_tip'), true, "pattern"],
-      [L('tab2.man.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('tab2.man.power_tip_v14'), true, "power"],
-      [L('tab2.man.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('tab2.man.size_tip'), true, "size"],
-      [L('tab2.man.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('tab2.man.cum_speed_tip'), true, "cum_speed"],
+      [L('man.field.pattern'), mkAxis(cand, "pattern", "pattern", [...baseP, "pattern"]), L('man.field.pattern.tip'), true, "pattern"],
+      [L('man.field.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('man.field.power.tip'), true, "power"],
+      [L('man.field.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('man.field.size.tip'), true, "size"],
+      [L('man.field.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('man.field.cum_speed.tip'), true, "cum_speed"],
       ...axesRows,
       [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP), null, true, "talents"]
     ]);

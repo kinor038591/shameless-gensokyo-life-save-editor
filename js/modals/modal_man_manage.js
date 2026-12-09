@@ -1,15 +1,92 @@
-// === 共用彈窗：➕ 實驗性新增房客與本次新增房客管理（v4.7：自 tab_2_design.js 抽離，純 v0.14+ 結構） ===
+// === 共用彈窗：⚙️ 房客管理（新增、編號排序草稿、補齊缺號、房間變更與安全刪除）[實驗] ===
 
-let addManRoomPref = 'auto';
-let addManModePref = 'default';
-let addManCustomName = '';
-let lastAddedManFeedback = '';
+let manManageShowLocked = false;
+let manManageDraft = null; // Array<{ origKey, targetKey }>，僅在有未套用順序變更時存在
+let lastManManageFeedback = '';
+
+function _mmText(key, fallback, vars = null) {
+  const txt = L(key, vars || undefined);
+  return (txt && txt !== key) ? txt : fallback;
+}
 
 function formatRoomLabelSimple(roomId) {
   if (!roomId) return L('common.none');
   const k = `map.room.${roomId}`;
   const t = L(k);
   return (t && t !== k) ? t : roomId;
+}
+
+function _getSessionAddedManKeysSorted() {
+  return getActiveManKeys()
+    .filter(k => typeof isSessionAddedMan === 'function' && isSessionAddedMan(k))
+    .sort((a, b) => parseManNum(a) - parseManNum(b));
+}
+
+function _getLockedManKeysSorted() {
+  const allKeys = Object.keys(saveData?.men || {});
+  return allKeys
+    .filter(k => !(typeof isSessionAddedMan === 'function' && isSessionAddedMan(k)))
+    .sort((a, b) => parseManNum(a) - parseManNum(b));
+}
+
+function _getEffectiveDraftEntries() {
+  const liveSessionKeys = _getSessionAddedManKeysSorted();
+  if (!manManageDraft) {
+    return liveSessionKeys.map(k => ({ origKey: k, targetKey: k }));
+  }
+  const liveSet = new Set(liveSessionKeys);
+  const validDraft = manManageDraft.filter(item => liveSet.has(item.origKey));
+  if (validDraft.length !== liveSessionKeys.length) {
+    manManageDraft = null;
+    return liveSessionKeys.map(k => ({ origKey: k, targetKey: k }));
+  }
+  return [...validDraft].sort((a, b) => parseManNum(a.targetKey) - parseManNum(b.targetKey));
+}
+
+function _getPendingOrderChangePairs() {
+  if (!manManageDraft) return [];
+  return _getEffectiveDraftEntries().filter(x => x.origKey !== x.targetKey);
+}
+
+function _hasPendingOrderChanges() {
+  return _getPendingOrderChangePairs().length > 0;
+}
+
+function _normalizeOrClearDraft(entries) {
+  const sorted = [...entries].sort((a, b) => parseManNum(a.targetKey) - parseManNum(b.targetKey));
+  if (sorted.every(x => x.origKey === x.targetKey)) {
+    manManageDraft = null;
+  } else {
+    manManageDraft = sorted;
+  }
+}
+
+function _swapDraftEntry(origKey, delta) {
+  const entries = _getEffectiveDraftEntries().map(x => ({ ...x }));
+  const idx = entries.findIndex(x => x.origKey === origKey);
+  const swapIdx = idx + delta;
+  if (idx < 0 || swapIdx < 0 || swapIdx >= entries.length) return;
+
+  const tmpTarget = entries[idx].targetKey;
+  entries[idx].targetKey = entries[swapIdx].targetKey;
+  entries[swapIdx].targetKey = tmpTarget;
+  _normalizeOrClearDraft(entries);
+}
+
+function _fillDraftGaps() {
+  const entries = _getEffectiveDraftEntries();
+  if (entries.length === 0) return;
+  const orderedOrigKeys = entries.map(x => x.origKey);
+  const res = computeCompactSessionManMap(orderedOrigKeys, saveData, initialSaveData);
+  _normalizeOrClearDraft(res.pairs);
+}
+
+function _canFillGapsNow() {
+  const entries = _getEffectiveDraftEntries();
+  if (entries.length === 0) return false;
+  const orderedOrigKeys = entries.map(x => x.origKey);
+  const res = computeCompactSessionManMap(orderedOrigKeys, saveData, initialSaveData);
+  return res.pairs.some((p, i) => p.targetKey !== entries[i].targetKey);
 }
 
 function confirmAndRemoveSessionMan(mKey) {
@@ -25,7 +102,8 @@ function confirmAndRemoveSessionMan(mKey) {
   if (!ok) return;
   const res = removeSessionAddedResidentMan(mKey);
   if (res.ok) {
-    lastAddedManFeedback = L('tab2.add_man.removed_msg', {
+    manManageDraft = null;
+    lastManManageFeedback = L('tab2.add_man.removed_msg', {
       name: res.name,
       key: res.manKey,
       seq: res.menSeq
@@ -35,12 +113,77 @@ function confirmAndRemoveSessionMan(mKey) {
   }
 }
 
-function openAddResidentModal() {
-  lastAddedManFeedback = '';
-  openModal(L('tab2.add_man.modal_title'), renderAddResidentModal);
+function openManManageModal() {
+  manManageDraft = null;
+  lastManManageFeedback = '';
+  openModal(L('tab2.add_man.modal_title'), renderManManageModal, {
+    beforeClose: () => {
+      const pending = _getPendingOrderChangePairs();
+      if (pending.length === 0) return true;
+      const discard = confirm(_mmText(
+        'tab2.add_man.confirm_discard_order',
+        '尚有 {n} 筆未套用的房客編號變更，確定要放棄變更並關閉視窗嗎？',
+        { n: pending.length }
+      ));
+      if (!discard) return false;
+      manManageDraft = null;
+      return true;
+    }
+  });
 }
 
-function renderAddResidentModal(body) {
+// 向後相容別名
+function openAddResidentModal() {
+  openManManageModal();
+}
+
+function _buildSessionRoomSelect(mKey, currentRoomId, disabled, disabledTip, onRoomChanged) {
+  const sel = document.createElement('select');
+  sel.className = 'man-room-select';
+  sel.disabled = disabled;
+  sel.title = disabled ? disabledTip : _mmText('tab2.add_man.room_sel_tip', '變更此新房客的入住房間（已佔用房間將停用並顯示住戶名）');
+
+  const addGroup = (label, roomIds, icon) => {
+    const og = document.createElement('optgroup');
+    og.label = label;
+    roomIds.forEach(rId => {
+      const o = document.createElement('option');
+      o.value = rId;
+      const occ = (typeof getRoomOccupantInfo === 'function') ? getRoomOccupantInfo(rId, mKey, saveData) : null;
+      const roomLbl = formatRoomLabelSimple(rId);
+      if (occ) {
+        o.textContent = `${icon} ${roomLbl}（${occ.name}）`;
+        o.disabled = true;
+      } else {
+        o.textContent = `${icon} ${roomLbl}`;
+      }
+      if (rId === currentRoomId) o.selected = true;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  };
+
+  addGroup(L('tab2.add_man.grp_house_rooms'), MANSION_ROOMS_REV, '🏠');
+  addGroup(L('tab2.add_man.grp_nagaya_rooms'), NAGAYA_SINGLE_ROOMS, '🏘️');
+
+  if (currentRoomId && sel.value !== currentRoomId) {
+    const rawOpt = document.createElement('option');
+    rawOpt.value = currentRoomId;
+    rawOpt.textContent = formatRoomLabelSimple(currentRoomId);
+    rawOpt.selected = true;
+    sel.insertBefore(rawOpt, sel.firstChild);
+  }
+
+  sel.onchange = (e) => {
+    if (disabled) return;
+    const nextRoom = e.target.value;
+    if (typeof onRoomChanged === 'function') onRoomChanged(nextRoom);
+  };
+  return sel;
+}
+
+function renderManManageModal(body) {
+  body.innerHTML = '';
   const wrap = document.createElement('div');
   wrap.className = 'add-man-modal-body';
 
@@ -51,176 +194,50 @@ function renderAddResidentModal(body) {
   const totalFree = housing.freeHouseRooms.length + housing.freeNagayaRooms.length;
   const isAtCap = housing.activeMenCount >= housing.maxMen;
 
-  // 1. 狀態徽章列
+  const draftEntries = _getEffectiveDraftEntries();
+  const pendingPairs = _getPendingOrderChangePairs();
+  const hasPending = pendingPairs.length > 0;
+  const lockedKeys = _getLockedManKeysSorted();
+  const pendingLockTip = _mmText('tab2.add_man.pending_lock_tip', '請先套用或還原待確認的編號順序變更');
+
+  // 1. 頂部操作卡：狀態徽章 ＋ 一鍵新增 ＋ 補齊缺號 ＋ 鎖定編號顯示開關
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.style.cssText = 'background:#11111b; margin-bottom:12px;';
+
   const statusBar = document.createElement('div');
   statusBar.className = 'add-man-meta';
-  statusBar.style.marginBottom = '12px';
+  statusBar.style.marginBottom = '10px';
   statusBar.innerHTML = `
     <span class="mini-tag ${isAtCap ? 'warn' : 'info'}">${L('tab2.add_man.badge_count', { cur: housing.activeMenCount, max: housing.maxMen })}</span>
     <span class="mini-tag ${housing.freeHouseRooms.length === 0 ? 'warn' : ''}" title="${L('tab2.add_man.house_tip')}">${L('tab2.add_man.badge_house', { n: housing.freeHouseRooms.length })}</span>
     <span class="mini-tag ${housing.freeNagayaRooms.length === 0 ? 'warn' : ''}" title="${L('tab2.add_man.nagaya_tip')}">${L('tab2.add_man.badge_nagaya', { n: housing.freeNagayaRooms.length })}</span>
   `;
-  wrap.appendChild(statusBar);
+  topCard.appendChild(statusBar);
 
-  // 2. 新增設定表單卡（新增完不自動關閉彈窗，方便連續新增多位房客）
-  const formCard = document.createElement('div');
-  formCard.className = 'card';
-  formCard.style.cssText = 'background:#11111b; margin-bottom:12px;';
+  const actionRow = document.createElement('div');
+  actionRow.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:8px;';
 
-  // (a) 自訂姓名（選填）+ 骰子隨機名
-  const nameRow = document.createElement('div');
-  nameRow.className = 'field';
-  const nameLbl = document.createElement('label');
-  nameLbl.textContent = L('tab2.add_man.lbl_name');
-  nameLbl.title = L('tab2.add_man.name_tip');
-
-  const nameCtrl = document.createElement('div');
-  nameCtrl.className = 'ctrl-wrap';
-  const nameInp = document.createElement('input');
-  nameInp.type = 'text';
-  nameInp.className = 'w-sel-md';
-  nameInp.placeholder = L('tab2.add_man.name_ph');
-  nameInp.value = addManCustomName;
-  nameInp.oninput = (e) => { addManCustomName = e.target.value; };
-
-  const diceBtn = document.createElement('button');
-  diceBtn.type = 'button';
-  diceBtn.className = 'small-btn secondary';
-  diceBtn.textContent = '🎲';
-  diceBtn.title = L('tab2.recruits.btn_reroll_name_tip');
-  diceBtn.onclick = () => {
-    addManCustomName = (typeof pickRandomRecruitName === 'function') ? pickRandomRecruitName([]) : '';
-    nameInp.value = addManCustomName;
-  };
-  nameCtrl.append(nameInp, diceBtn);
-  nameRow.append(nameLbl, nameCtrl);
-  formCard.appendChild(nameRow);
-
-  // (b) 入住房間 / 區域（支援自動配房與直接指定任一空房）
-  const roomRow = document.createElement('div');
-  roomRow.className = 'field';
-  const roomLbl = document.createElement('label');
-  roomLbl.textContent = L('tab2.add_man.lbl_room');
-  roomLbl.title = L('tab2.add_man.zone_tip');
-
-  const roomSel = document.createElement('select');
-  roomSel.className = 'w-sel-lg';
-
-  const validChoices = new Set(['auto', 'house', 'nagaya']);
-  const autoGrp = document.createElement('optgroup');
-  autoGrp.label = L('tab2.add_man.grp_auto');
-  [
-    ['auto',   L('tab2.add_man.zone_auto'), totalFree === 0],
-    ['house',  L('tab2.add_man.zone_house', { n: housing.freeHouseRooms.length }), housing.freeHouseRooms.length === 0],
-    ['nagaya', L('tab2.add_man.zone_nagaya', { n: housing.freeNagayaRooms.length }), housing.freeNagayaRooms.length === 0]
-  ].forEach(([val, lbl, isDis]) => {
-    const o = document.createElement('option');
-    o.value = val;
-    o.textContent = lbl;
-    if (isDis && val !== 'auto') o.disabled = true;
-    autoGrp.appendChild(o);
-  });
-  roomSel.appendChild(autoGrp);
-
-  if (housing.freeHouseRooms.length > 0) {
-    const hGrp = document.createElement('optgroup');
-    hGrp.label = L('tab2.add_man.grp_house_rooms');
-    housing.freeHouseRooms.forEach(rId => {
-      validChoices.add(rId);
-      const o = document.createElement('option');
-      o.value = rId;
-      o.textContent = `🏠 ${formatRoomLabelSimple(rId)} (${rId})`;
-      hGrp.appendChild(o);
-    });
-    roomSel.appendChild(hGrp);
-  }
-  if (housing.freeNagayaRooms.length > 0) {
-    const nGrp = document.createElement('optgroup');
-    nGrp.label = L('tab2.add_man.grp_nagaya_rooms');
-    housing.freeNagayaRooms.forEach(rId => {
-      validChoices.add(rId);
-      const o = document.createElement('option');
-      o.value = rId;
-      o.textContent = `🏘️ ${formatRoomLabelSimple(rId)} (${rId})`;
-      nGrp.appendChild(o);
-    });
-    roomSel.appendChild(nGrp);
-  }
-
-  if (!validChoices.has(addManRoomPref)
-    || (addManRoomPref === 'house' && housing.freeHouseRooms.length === 0)
-    || (addManRoomPref === 'nagaya' && housing.freeNagayaRooms.length === 0)) {
-    addManRoomPref = 'auto';
-  }
-  roomSel.value = addManRoomPref;
-  roomSel.onchange = (e) => { addManRoomPref = e.target.value; };
-  roomRow.append(roomLbl, roomSel);
-  formCard.appendChild(roomRow);
-
-  // (c) 初始面板 / 隨機原型（純 v0.14 5 原型）
-  const modeRow = document.createElement('div');
-  modeRow.className = 'field';
-  const modeLbl = document.createElement('label');
-  modeLbl.textContent = L('tab2.add_man.lbl_mode');
-  modeLbl.title = L('tab2.add_man.mode_tip');
-
-  const modeSel = document.createElement('select');
-  modeSel.className = 'w-sel-lg';
-  const availArch = (typeof getAvailableRecruitArchetypeKeys === 'function')
-    ? getAvailableRecruitArchetypeKeys()
-    : (typeof RECRUIT_ARCHETYPES !== 'undefined' ? Object.keys(RECRUIT_ARCHETYPES) : []);
-  const validModes = new Set(['default', 'random_archetype', 'chaos', ...availArch]);
-  if (!validModes.has(addManModePref)) addManModePref = 'default';
-
-  [
-    ['default',          L('tab2.add_man.mode_default')],
-    ['random_archetype', L('tab2.recruits.mode_random_arch')],
-    ['chaos',            L('tab2.recruits.mode_chaos')],
-    ...availArch.map(k => [k, L(`tab2.recruits.arch.${k}`)])
-  ].forEach(([val, lbl]) => {
-    const o = document.createElement('option');
-    o.value = val;
-    o.textContent = lbl;
-    modeSel.appendChild(o);
-  });
-  modeSel.value = addManModePref;
-  modeSel.onchange = (e) => { addManModePref = e.target.value; };
-  modeRow.append(modeLbl, modeSel);
-  formCard.appendChild(modeRow);
-
-  // (d) 執行按鈕列
-  const actRow = document.createElement('div');
-  actRow.style.cssText = 'display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #313244;';
-
+  // (a) 一鍵新增房客（最小空號、標準開局面板、自動配房 room_5→1 滿轉長屋 1→5）
   const addBtn = document.createElement('button');
-  addBtn.className = 'green-btn';
-  addBtn.textContent = L('tab2.add_man.btn_confirm_add');
-  addBtn.disabled = isAtCap || totalFree === 0;
-  if (isAtCap) addBtn.title = L('tab2.add_man.err_max_men', { max: housing.maxMen });
+  addBtn.type = 'button';
+  addBtn.className = 'small-btn green-btn';
+  addBtn.textContent = L('tab2.add_man.btn_add');
+  addBtn.disabled = isAtCap || totalFree === 0 || hasPending;
+  if (hasPending) addBtn.title = pendingLockTip;
+  else if (isAtCap) addBtn.title = L('tab2.add_man.err_max_men', { max: housing.maxMen });
   else if (totalFree === 0) addBtn.title = L('tab2.add_man.err_no_room');
   else addBtn.title = L('tab2.add_man.btn_tip');
 
   addBtn.onclick = () => {
-    if (typeof addExperimentalResidentMan !== 'function') return;
-    const isZoneChoice = ['auto', 'house', 'nagaya'].includes(addManRoomPref);
-    const res = addExperimentalResidentMan({
-      zone: isZoneChoice ? addManRoomPref : 'auto',
-      roomId: isZoneChoice ? '' : addManRoomPref,
-      customName: addManCustomName,
-      profileMode: addManModePref
-    });
+    if (hasPending || typeof addExperimentalResidentMan !== 'function') return;
+    const res = addExperimentalResidentMan({ zone: 'auto', profileMode: 'default' });
     if (!res.ok) {
-      const msgKey = res.reason === 'max_men'
-        ? 'tab2.add_man.err_max_men'
-        : (res.reason === 'no_house_room'
-            ? 'tab2.add_man.err_no_house'
-            : (res.reason === 'no_nagaya_room' ? 'tab2.add_man.err_no_nagaya' : 'tab2.add_man.err_no_room'));
+      const msgKey = res.reason === 'max_men' ? 'tab2.add_man.err_max_men' : 'tab2.add_man.err_no_room';
       alert(L(msgKey, { max: housing.maxMen }));
       return;
     }
-    addManCustomName = '';
-    if (!isZoneChoice) addManRoomPref = 'auto';
-    lastAddedManFeedback = L('tab2.add_man.added_msg', {
+    lastManManageFeedback = L('tab2.add_man.added_msg', {
       name: res.name,
       key: res.manKey,
       room: formatRoomLabelSimple(res.roomId),
@@ -229,89 +246,287 @@ function renderAddResidentModal(body) {
     if (typeof renderSubNav === 'function') renderSubNav();
     notifyDataChanged();
   };
+  actionRow.appendChild(addBtn);
 
-  actRow.appendChild(addBtn);
-  formCard.appendChild(actRow);
+  // (b) 補齊缺號（寫入草稿，確認後才實際重映射）
+  const canFill = _canFillGapsNow();
+  const fillBtn = document.createElement('button');
+  fillBtn.type = 'button';
+  fillBtn.className = 'small-btn secondary';
+  fillBtn.textContent = _mmText('tab2.add_man.btn_fill_gaps', '🔢 補齊缺號');
+  fillBtn.disabled = !canFill;
+  fillBtn.title = canFill
+    ? _mmText('tab2.add_man.btn_fill_gaps_tip', '將本次新增的房客依目前順序緊縮補入最小可用空號（自動跳過既有與已離開編號）')
+    : _mmText('tab2.add_man.no_gaps_tip', '目前編號已無可補齊的空缺');
+  fillBtn.onclick = () => {
+    _fillDraftGaps();
+    renderManManageModal(body);
+  };
+  actionRow.appendChild(fillBtn);
+
+  // (c) 顯示既有／已離開鎖定編號開關
+  const lockedLbl = document.createElement('label');
+  lockedLbl.style.cssText = 'display:inline-flex; align-items:center; gap:5px; font-size:0.82em; color:var(--text-sub); cursor:pointer; user-select:none; margin-left:auto;';
+  lockedLbl.title = _mmText('tab2.add_man.show_locked_tip', '勾選後穿插顯示原存檔既有與已離開房客，方便檢視鎖定佔用的編號');
+  const lockedChk = document.createElement('input');
+  lockedChk.type = 'checkbox';
+  lockedChk.checked = manManageShowLocked;
+  lockedChk.onchange = (e) => {
+    manManageShowLocked = e.target.checked;
+    renderManManageModal(body);
+  };
+  lockedLbl.append(
+    lockedChk,
+    document.createTextNode(_mmText('tab2.add_man.show_locked', '顯示既有／已離開編號 ({n})', { n: lockedKeys.length }))
+  );
+  actionRow.appendChild(lockedLbl);
+
+  topCard.appendChild(actionRow);
 
   const noteDiv = document.createElement('div');
   noteDiv.className = 'add-man-note';
+  noteDiv.style.marginTop = '10px';
   noteDiv.textContent = L('tab2.add_man.housing_note');
-  formCard.appendChild(noteDiv);
+  topCard.appendChild(noteDiv);
 
-  if (lastAddedManFeedback) {
+  if (lastManManageFeedback) {
     const fb = document.createElement('div');
     fb.className = 'add-man-feedback';
-    fb.textContent = lastAddedManFeedback;
-    formCard.appendChild(fb);
+    fb.textContent = lastManManageFeedback;
+    topCard.appendChild(fb);
   }
-  wrap.appendChild(formCard);
+  wrap.appendChild(topCard);
 
-  // 3. 本次新增房客清單（提供當場安全刪除）
-  const sessionAddedKeys = manKeys.filter(k => typeof isSessionAddedMan === 'function' && isSessionAddedMan(k));
-  const sessCard = document.createElement('div');
-  sessCard.className = 'card';
-  sessCard.style.background = '#11111b';
-  sessCard.innerHTML = `
-    <h3>${L('tab2.add_man.session_title', { n: sessionAddedKeys.length })}</h3>
+  // 2. 房客清單卡（本次新增房客，視開關穿插顯示鎖定之既有／已離開房客）
+  const listCard = document.createElement('div');
+  listCard.className = 'card';
+  listCard.style.background = '#11111b';
+  listCard.innerHTML = `
+    <h3>${L('tab2.add_man.session_title', { n: draftEntries.length })}</h3>
     <div class="hint" style="margin-bottom:8px;">${L('tab2.add_man.session_hint')}</div>
   `;
 
-  if (sessionAddedKeys.length === 0) {
+  // 組合顯示列（若開啟顯示鎖定編號，依目標編號數字順序混合穿插顯示）
+  const displayRows = draftEntries.map((entry, idx) => ({
+    kind: 'session',
+    origKey: entry.origKey,
+    targetKey: entry.targetKey,
+    sessionIdx: idx,
+    sortNum: parseManNum(entry.targetKey)
+  }));
+  if (manManageShowLocked) {
+    lockedKeys.forEach(k => {
+      displayRows.push({
+        kind: 'locked',
+        origKey: k,
+        targetKey: k,
+        sortNum: parseManNum(k)
+      });
+    });
+  }
+  displayRows.sort((a, b) => a.sortNum - b.sortNum);
+
+  if (displayRows.length === 0) {
     const emptyEl = document.createElement('div');
     emptyEl.style.cssText = 'font-size:0.82em; color:var(--text-muted);';
     emptyEl.textContent = L('tab2.add_man.session_empty');
-    sessCard.appendChild(emptyEl);
+    listCard.appendChild(emptyEl);
   } else {
     const listEl = document.createElement('div');
     listEl.className = 'add-man-session-list';
-    sessionAddedKeys.forEach(mKey => {
-      const mObj = saveData.men[mKey];
+
+    displayRows.forEach(row => {
+      const mObj = saveData.men?.[row.origKey];
+      if (!mObj) return;
       const item = document.createElement('div');
       item.className = 'add-man-session-item';
 
+      if (row.kind === 'locked') {
+        item.style.cssText = 'opacity:0.68; border-style:dashed; background:#181825;';
+        const isGone = Boolean(mObj.gone);
+        const lockTag = isGone
+          ? _mmText('tab2.add_man.tag_gone', '🔒 已離開')
+          : _mmText('tab2.add_man.tag_existing', '🔒 既有');
+        const info = document.createElement('div');
+        info.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
+        const roomHtml = (!isGone && mObj.own_room)
+          ? `<span class="mini-tag">📍 ${formatRoomLabelSimple(mObj.own_room)}</span>`
+          : '';
+        info.innerHTML = `<span class="mini-tag">${row.origKey}</span><strong>🧑 ${mObj.name || row.origKey}</strong><span class="mini-tag ${isGone ? 'warn' : ''}">${lockTag}</span>${roomHtml}`;
+
+        const lockNote = document.createElement('span');
+        lockNote.style.cssText = 'font-size:0.78em; color:var(--text-muted);';
+        lockNote.textContent = lockTag;
+        item.title = _mmText('tab2.add_man.locked_row_tip', '原存檔既有或已離開的房客編號已鎖定，不可調整順序、換房或刪除');
+        item.append(info, lockNote);
+        listEl.appendChild(item);
+        return;
+      }
+
+      // 本次新增房客列
+      const isChanged = row.origKey !== row.targetKey;
+      if (isChanged) {
+        item.style.borderColor = '#fab387';
+        item.style.background = 'rgba(250, 179, 135, 0.07)';
+      }
+
       const info = document.createElement('div');
       info.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
-      info.innerHTML = `<strong>🧑 ${mObj.name || mKey}</strong><span class="mini-tag">${mKey}</span><span class="mini-tag info">📍 ${formatRoomLabelSimple(mObj.own_room)}</span>`;
+      const keyBadge = isChanged
+        ? `<span class="mini-tag warn" style="font-weight:bold;">${row.origKey} ➔ ${row.targetKey}</span>`
+        : `<span class="mini-tag info">🆕 ${row.origKey}</span>`;
+      info.innerHTML = `${keyBadge}<strong>🧑 ${mObj.name || row.origKey}</strong>`;
 
+      const controls = document.createElement('div');
+      controls.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+      // 房間下拉選單（有未套用順序變更時暫時鎖定）
+      const roomSel = _buildSessionRoomSelect(row.origKey, mObj.own_room, hasPending, pendingLockTip, (nextRoom) => {
+        const res = changeSessionManRoom(row.origKey, nextRoom);
+        if (res.ok && !res.unchanged) {
+          lastManManageFeedback = _mmText(
+            'tab2.add_man.room_changed_msg',
+            '✓ 已將房客「{name}」({key}) 的房間變更為 {room}。',
+            { name: res.name, key: res.manKey, room: formatRoomLabelSimple(res.roomId) }
+          );
+          notifyDataChanged();
+        }
+      });
+      controls.appendChild(roomSel);
+
+      // ▲ / ▼ 調整編號順序（僅修改草稿）
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'small-btn secondary';
+      upBtn.style.padding = '3px 7px';
+      upBtn.textContent = '▲';
+      upBtn.disabled = row.sessionIdx <= 0;
+      upBtn.title = _mmText('tab2.add_man.move_up_tip', '與上一位新房客互換編號');
+      upBtn.onclick = () => {
+        _swapDraftEntry(row.origKey, -1);
+        renderManManageModal(body);
+      };
+
+      const downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'small-btn secondary';
+      downBtn.style.padding = '3px 7px';
+      downBtn.textContent = '▼';
+      downBtn.disabled = row.sessionIdx >= draftEntries.length - 1;
+      downBtn.title = _mmText('tab2.add_man.move_down_tip', '與下一位新房客互換編號');
+      downBtn.onclick = () => {
+        _swapDraftEntry(row.origKey, 1);
+        renderManManageModal(body);
+      };
+
+      // 🗑️ 刪除按鈕（有未套用順序變更時暫時鎖定）
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('tab2.add_man.btn_del_short');
-      delBtn.title = L('tab2.add_man.btn_del_tip');
-      delBtn.onclick = () => confirmAndRemoveSessionMan(mKey);
+      delBtn.disabled = hasPending;
+      delBtn.title = hasPending ? pendingLockTip : L('tab2.add_man.btn_del_tip');
+      delBtn.onclick = () => {
+        if (hasPending) return;
+        confirmAndRemoveSessionMan(row.origKey);
+      };
 
-      item.append(info, delBtn);
+      controls.append(upBtn, downBtn, delBtn);
+      item.append(info, controls);
       listEl.appendChild(item);
     });
-    sessCard.appendChild(listEl);
+
+    listCard.appendChild(listEl);
   }
 
-  wrap.appendChild(sessCard);
+  // 3. 待套用順序變更提示列（二次確認 ＋ 對比預覽 ＋ 一鍵還原）
+  if (hasPending) {
+    const pendingBar = document.createElement('div');
+    pendingBar.style.cssText = 'margin-top:12px; padding:10px 12px; border-radius:6px; background:rgba(250,179,135,0.12); border:1px solid #fab387; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;';
+
+    const leftMsg = document.createElement('div');
+    leftMsg.style.cssText = 'font-size:0.84em; color:#fab387; font-weight:bold;';
+    leftMsg.textContent = _mmText('tab2.add_man.pending_bar', '⚠️ 尚有 {n} 筆未套用的編號順序變更', { n: pendingPairs.length });
+
+    const btnWrap = document.createElement('div');
+    btnWrap.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'small-btn secondary';
+    resetBtn.textContent = _mmText('tab2.add_man.btn_reset_order', '↺ 還原順序');
+    resetBtn.onclick = () => {
+      manManageDraft = null;
+      renderManManageModal(body);
+    };
+
+    const applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.className = 'small-btn green-btn';
+    applyBtn.textContent = _mmText('tab2.add_man.btn_apply_order', '✓ 確認套用變更');
+    applyBtn.onclick = () => {
+      const pairs = _getPendingOrderChangePairs();
+      if (pairs.length === 0) return;
+      const diffLines = pairs.map(p => {
+        const name = saveData.men?.[p.origKey]?.name || p.origKey;
+        return `• ${name}：${p.origKey} ➔ ${p.targetKey}`;
+      }).join('\n');
+      const ok = confirm(_mmText(
+        'tab2.add_man.confirm_apply_order',
+        '確定要套用以下 {n} 筆房客編號變更嗎？\n\n{list}\n\n將同步更新全員關係、敵對表、住房、情報與進階紀錄。',
+        { n: pairs.length, list: diffLines }
+      ));
+      if (!ok) return;
+
+      const idMap = {};
+      pairs.forEach(p => { idMap[p.origKey] = p.targetKey; });
+      const res = remapSessionManKeys(idMap);
+      if (!res.ok) {
+        alert(`Error: ${res.reason}`);
+        return;
+      }
+      manManageDraft = null;
+      lastManManageFeedback = _mmText(
+        'tab2.add_man.order_applied_msg',
+        '✓ 已完成 {n} 筆房客編號調整並同步全員關聯（men_seq = {seq}）。',
+        { n: res.count, seq: res.menSeq }
+      );
+      if (typeof renderSubNav === 'function') renderSubNav();
+      notifyDataChanged();
+    };
+
+    btnWrap.append(resetBtn, applyBtn);
+    pendingBar.append(leftMsg, btnWrap);
+    listCard.appendChild(pendingBar);
+  }
+
+  wrap.appendChild(listCard);
   body.appendChild(wrap);
 }
 
-// 精簡「+」新增房客按鈕（滿 5 人自動隱藏；無空房時變灰並保留懸停提示說明原因）
-function createAddResidentPlusBtn() {
+// 方案 1：置於房客設計表正上方控制列右側的醒目按鈕（顯示目前房客數／上限，不佔用表格水平寬度）
+function createManManageBarBtn() {
+  const manKeys = (typeof getActiveManKeys === 'function') ? getActiveManKeys() : [];
   const housing = (typeof getResidentHousingStatus === 'function')
     ? getResidentHousingStatus(saveData)
-    : { activeMenCount: getActiveManKeys().length, maxMen: 5, freeHouseRooms: [], freeNagayaRooms: [] };
-
-  if (housing.activeMenCount >= housing.maxMen) return null;
-
-  const totalFree = housing.freeHouseRooms.length + housing.freeNagayaRooms.length;
-  const noRoom = totalFree === 0;
-
+    : { activeMenCount: manKeys.length, maxMen: 5 };
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = `add-man-plus-btn${noRoom ? ' is-disabled' : ''}`;
-  btn.textContent = '+';
-  btn.setAttribute('aria-label', L('tab2.add_man.btn_add'));
-  if (noRoom) {
-    btn.setAttribute('aria-disabled', 'true');
-    btn.title = L('tab2.add_man.err_no_room');
-    btn.onclick = (e) => { e.preventDefault(); };
-  } else {
-    btn.title = L('tab2.add_man.btn_open_modal_tip');
-    btn.onclick = () => openAddResidentModal();
-  }
+  btn.className = 'small-btn man-manage-bar-btn';
+  btn.textContent = _mmText('tab2.add_man.btn_manage_bar', '⚙️ 房客管理 ({cur}/{max})', {
+    cur: housing.activeMenCount,
+    max: housing.maxMen
+  });
+  btn.setAttribute('aria-label', L('tab2.add_man.modal_title'));
+  btn.title = L('tab2.add_man.btn_open_modal_tip');
+  btn.onclick = () => openManManageModal();
   return btn;
+}
+
+// 向後相容別名
+function createManManageGearBtn() {
+  return createManManageBarBtn();
+}
+function createAddResidentPlusBtn() {
+  return createManManageBarBtn();
 }
