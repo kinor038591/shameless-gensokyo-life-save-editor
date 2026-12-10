@@ -12,7 +12,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"

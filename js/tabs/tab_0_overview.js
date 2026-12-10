@@ -628,16 +628,34 @@ function renderStatusBoardOverview(area) {
     const tdAlerts = document.createElement('td');
     const alertList = document.createElement('div');
     alertList.className = 'mini-tag-list';
-    const addBadge = (text, cls = '', onClick = null) => {
+    const addBadge = (text, cls = '', onClick = null, tip = '') => {
       const sp = document.createElement('span');
       sp.className = `mini-tag ${cls}`;
       sp.textContent = text;
+      if (tip) sp.title = tip;
       if (onClick) {
         sp.style.cursor = 'pointer';
         sp.onclick = onClick;
       }
       alertList.appendChild(sp);
     };
+
+    // 懷孕待見面攤牌／生父不明待詢問提醒
+    const preg = self.pregnancy || {};
+    const belId = preg.believes || '';
+    if (preg.reveal) {
+      if (belId && belId !== 'unknown') {
+        const shortBel = formatCompactActorLabel(belId);
+        const fullBel = getShortActorLabel(belId);
+        const tipBits = [L('ov.status.alert_preg_reveal', { who: fullBel })];
+        if (preg.thought) tipBits.push(L('hero.preg.thought'));
+        addBadge(L('ov.status.alert_preg_reveal', { who: shortBel }), 'warn', null, tipBits.join('｜'));
+      } else {
+        addBadge(L('ov.status.alert_preg_unknown_talk'), 'warn', null, L('hero.preg.puzzled.tip'));
+      }
+    } else if (preg.known && !preg.told && !preg.puzzled && (!belId || belId === 'unknown')) {
+      addBadge(L('ov.status.alert_preg_unknown_talk'), 'warn', null, L('hero.preg.puzzled.tip'));
+    }
 
     if (h.leaving && typeof h.leaving === 'object' && Object.keys(h.leaving).length > 0) {
       const lvDays = h.leaving.days ?? h.leaving.rem_days ?? h.leaving.left ?? '';
@@ -677,7 +695,10 @@ function renderStatusBoardOverview(area) {
   manCard.innerHTML = `<h3>${L('ov.status.man_title')}</h3>`;
 
   if (manKeys.length === 0) {
-    manCard.innerHTML += `<div style="color:#7f849c;">${L('tab2.men_matrix.empty')}</div>`;
+    const emptyEl = document.createElement('div');
+    emptyEl.style.color = '#7f849c';
+    emptyEl.textContent = L('tab2.men_matrix.empty');
+    manCard.appendChild(emptyEl);
     area.appendChild(manCard);
     return;
   }
@@ -893,7 +914,10 @@ function renderSameSexOverview(area) {
   mCard.innerHTML = `<h3>${L('ov.samesex.men_card')}</h3>`;
 
   if (manKeys.length === 0) {
-    mCard.innerHTML += `<div style="color:#7f849c;">${L('ov.samesex.men_empty')}</div>`;
+    const emptyEl = document.createElement('div');
+    emptyEl.style.color = '#7f849c';
+    emptyEl.textContent = L('ov.samesex.men_empty');
+    mCard.appendChild(emptyEl);
   } else {
     const tbl = document.createElement('table');
     tbl.className = 'rel-table ov-heat-table';

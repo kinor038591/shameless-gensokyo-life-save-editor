@@ -192,6 +192,9 @@ function renderHeroineAdvancedModal(body, hKey) {
   if (h.self.pregnancy.by === undefined) h.self.pregnancy.by = '';
   if (h.self.pregnancy.believes === undefined) h.self.pregnancy.believes = '';
   if (h.self.pregnancy.raised_by === undefined) h.self.pregnancy.raised_by = '';
+  if (h.self.pregnancy.conceived_how === undefined) h.self.pregnancy.conceived_how = '';
+  if (h.self.pregnancy.thought === undefined) h.self.pregnancy.thought = false;
+  if (h.self.pregnancy.denied === undefined) h.self.pregnancy.denied = false;
   if (h.self.spite_days === undefined) h.self.spite_days = 0;
   if (h.self.heartbroken_days === undefined) h.self.heartbroken_days = 0;
   if (h.self.body_lean === undefined) h.self.body_lean = '';
@@ -420,6 +423,10 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('tab1.hero.preg_by'), createAdvActorSelect(h.self.pregnancy, 'by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'by'] }), null, false, 'pregnancy.by'],
     [L('tab1.hero.preg_believes'), believesWrap, L('modal.adv.sync_believes_tip'), false, 'pregnancy.believes'],
     [L('tab1.hero.preg_raised_by'), createAdvActorSelect(h.self.pregnancy, 'raised_by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'raised_by'] }), null, false, 'pregnancy.raised_by'],
+    [L('hero.preg.conceived_how'), createInput(h.self.pregnancy, 'conceived_how', 'text', null, null, false, ['heroines', hKey, 'self', 'pregnancy', 'conceived_how']), L('hero.preg.conceived_how.tip'), false, 'pregnancy.conceived_how'],
+    [L('hero.preg.thought'), createInput(h.self.pregnancy, 'thought', 'boolean', null, null, false, ['heroines', hKey, 'self', 'pregnancy', 'thought']), L('hero.preg.thought.tip'), false, 'pregnancy.thought'],
+    [L('hero.preg.denied'), createInput(h.self.pregnancy, 'denied', 'boolean', null, null, false, ['heroines', hKey, 'self', 'pregnancy', 'denied']), L('hero.preg.denied.tip'), false, 'pregnancy.denied'],
+    [L('hero.preg.puzzled'), createInput(h.self.pregnancy, 'puzzled', 'boolean', null, null, false, ['heroines', hKey, 'self', 'pregnancy', 'puzzled']), L('hero.preg.puzzled.tip'), false, 'pregnancy.puzzled'],
     [L('hero.field.mark'), markEl, L('hero.field.mark.tip'), false, 'self.mark'],
     [L('hero.field.mark_seen'), createInput(h.self, 'mark_seen', 'boolean', null, null, false, ['heroines', hKey, 'self', 'mark_seen']), null, false, 'self.mark_seen'],
     [L('hero.field.report_due'), reportEl, L('hero.field.report_due.tip'), false, 'self.report_due']
@@ -439,7 +446,10 @@ function renderHeroineAdvancedModal(body, hKey) {
   sideCard.appendChild(sHead);
 
   if (actorKeys.length === 0) {
-    sideCard.innerHTML += `<div style="color:#7f849c;">${L('modal.adv.hero_sides_empty')}</div>`;
+    const emptyEl = document.createElement('div');
+    emptyEl.style.color = '#7f849c';
+    emptyEl.textContent = L('modal.adv.hero_sides_empty');
+    sideCard.appendChild(emptyEl);
   } else {
     const pillBar = document.createElement('div');
     pillBar.className = 'pill-group';

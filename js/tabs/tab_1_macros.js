@@ -2,6 +2,7 @@
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
+let lastAppliedSaveRef = null;
 const macroFormState = {};
 
 function _macroText(key, fallback, vars = null) {
@@ -34,7 +35,10 @@ function buildDefaultMacroParams(macroId) {
       isPublic: MACRO_DEFAULTS.lover.isPublic,
       clearNegative: MACRO_DEFAULTS.lover.clearNegative,
       syncHousing: MACRO_DEFAULTS.lover.syncHousing,
-      pcRoom: MACRO_DEFAULTS.lover.pcRoom
+      pcRoom: MACRO_DEFAULTS.lover.pcRoom,
+      addFirstKiss: MACRO_DEFAULTS.lover.addFirstKiss,
+      addFirstSex: MACRO_DEFAULTS.lover.addFirstSex,
+      firstSexIntensity: MACRO_DEFAULTS.lover.firstSexIntensity
     };
   }
   if (macroId === 'housing') {
@@ -53,9 +57,10 @@ function buildDefaultMacroParams(macroId) {
       believesActor: 'pc',
       days: d,
       conceivedDay: Math.max(1, curDay - d),
-      told: MACRO_DEFAULTS.pregnancy.told,
-      addMilk: d >= 7,
-      alsoLover: MACRO_DEFAULTS.pregnancy.alsoLover
+      notifyState: MACRO_DEFAULTS.pregnancy.notifyState,
+      alsoLover: MACRO_DEFAULTS.pregnancy.alsoLover,
+      conceiveMode: MACRO_DEFAULTS.pregnancy.conceiveMode,
+      unawareMethod: MACRO_DEFAULTS.pregnancy.unawareMethod
     };
   }
   if (macroId === 'ntr_fall') {
@@ -146,6 +151,14 @@ function getMacroParams(macroId) {
   if (Array.isArray(p.heroines)) {
     p.heroines = p.heroines.filter(k => saveData?.heroines?.[k]);
   }
+  if (macroId === 'lover') {
+    if (p.firstSexIntensity !== 'passionate') p.firstSexIntensity = 'gentle';
+  }
+  if (macroId === 'pregnancy') {
+    if (p.conceiveMode !== 'ovul') p.conceiveMode = 'danger';
+    if (p.unawareMethod !== 'drunk') p.unawareMethod = 'sleep';
+    if (p.notifyState !== 'told') p.notifyState = 'reveal';
+  }
 
   return p;
 }
@@ -198,11 +211,19 @@ function renderScenarioMacrosTab(area) {
     if (!hasMacroUndo()) return;
     if (confirm(L('macro.confirm_undo', { name: getLastMacroUndoLabel() }))) {
       lastAppliedBannerMsg = '';
+      lastAppliedSaveRef = null;
       undoLastMacro();
     }
   };
   warnBar.appendChild(undoBtn);
   area.appendChild(warnBar);
+
+  // 防呆：讀入新存檔或已清空復原快照時，同步清除殘留的套用成功提示條
+  const curInitRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
+  if (!hasMacroUndo() || (lastAppliedSaveRef && curInitRef !== lastAppliedSaveRef)) {
+    lastAppliedBannerMsg = '';
+    lastAppliedSaveRef = null;
+  }
 
   // 套用成功快捷確認條
   if (lastAppliedBannerMsg) {
@@ -235,7 +256,7 @@ function renderScenarioMacrosTab(area) {
     btn.type = 'button';
     btn.className = `macro-nav-btn ${activeMacroId === def.id ? 'active' : ''}`;
     btn.textContent = def.label;
-    btn.onclick = () => { activeMacroId = def.id; lastAppliedBannerMsg = ''; renderEditor(); };
+    btn.onclick = () => { activeMacroId = def.id; lastAppliedBannerMsg = ''; lastAppliedSaveRef = null; renderEditor(); };
     navList.appendChild(btn);
   });
   pickerCard.appendChild(navList);
@@ -422,6 +443,44 @@ function renderScenarioMacrosTab(area) {
         makeRoomSelect(params.pcRoom || 'room_1', v => { params.pcRoom = v; }, { includePcRoom: true, excludeHeroKey: params.hKey })
       );
     }
+
+    const hObj = saveData.heroines?.[params.hKey];
+    const canFirstKiss = !hasHeroineFirstKiss(hObj);
+    const canFirstSex = !hasHeroineFirstSex(hObj);
+
+    if (canFirstKiss) {
+      addField(
+        L('macro.lover.add_first_kiss'),
+        makeCheck(params.addFirstKiss, v => { params.addFirstKiss = v; }),
+        L('macro.lover.add_first_kiss_tip')
+      );
+    }
+    if (canFirstSex) {
+      addField(
+        L('macro.lover.add_first_sex'),
+        makeCheck(params.addFirstSex, v => {
+          params.addFirstSex = v;
+          if (v && canFirstKiss) params.addFirstKiss = true;
+        }),
+        L('macro.lover.add_first_sex_tip')
+      );
+      if (params.addFirstSex) {
+        const styleWrap = document.createElement('div');
+        styleWrap.className = 'pill-group';
+        [
+          { id: 'gentle',     label: L('macro.lover.sex_gentle'),     tip: L('macro.lover.sex_gentle_tip') },
+          { id: 'passionate', label: L('macro.lover.sex_passionate'), tip: L('macro.lover.sex_passionate_tip') }
+        ].forEach(opt => {
+          const pEl = document.createElement('span');
+          pEl.className = `pill ${params.firstSexIntensity === opt.id ? 'selected' : ''}`;
+          pEl.textContent = opt.label;
+          pEl.title = opt.tip;
+          pEl.onclick = () => { params.firstSexIntensity = opt.id; onParamMutated(); };
+          styleWrap.appendChild(pEl);
+        });
+        addField(L('macro.lover.sex_style'), styleWrap, L('macro.lover.sex_style_tip'), true);
+      }
+    }
   } else if (activeMacroId === 'housing') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => {
       params.hKey = v;
@@ -503,12 +562,8 @@ function renderScenarioMacrosTab(area) {
     addField(L('tab1.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }));
     addField(L('tab1.hero.preg_days'), makeNumInput(params.days, v => {
       const clamped = Math.max(1, Math.min(14, Number(v) || 1));
-      const isAware = clamped >= 7;
       params.days = clamped;
       params.conceivedDay = Math.max(1, curDay - clamped);
-      params.addMilk = isAware;
-      params.told = isAware;
-      params.alsoLover = isAware;
     }, 1, 14), L('tab1.hero.preg_stage_tip'));
     addField(L('macro.preg.conceived_day'), makeNumInput(params.conceivedDay, v => { params.conceivedDay = v; }), L('macro.preg.conceived_tip'));
 
@@ -520,10 +575,54 @@ function renderScenarioMacrosTab(area) {
       formCard.appendChild(dayWarn);
     }
 
-    addField(L('hero.preg.told'), makeCheck(params.told, v => { params.told = v; }));
-    addField(L('macro.preg.add_milk'), makeCheck(params.addMilk, v => { params.addMilk = v; }), L('macro.preg.add_milk_tip'));
-    if (params.believesActor && params.believesActor !== 'unknown') {
-      addField(L('macro.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
+    const cModeWrap = document.createElement('div');
+    cModeWrap.className = 'pill-group';
+    [
+      { id: 'danger', label: L('macro.preg.mode_danger') },
+      { id: 'ovul',   label: L('macro.preg.mode_ovul') }
+    ].forEach(opt => {
+      const pEl = document.createElement('span');
+      pEl.className = `pill ${params.conceiveMode === opt.id ? 'selected' : ''}`;
+      pEl.textContent = opt.label;
+      pEl.onclick = () => { params.conceiveMode = opt.id; onParamMutated(); };
+      cModeWrap.appendChild(pEl);
+    });
+    addField(L('macro.preg.conceive_mode'), cModeWrap, L('macro.preg.conceive_mode_tip'), true);
+
+    if (params.byActor && params.byActor !== params.believesActor) {
+      const unawWrap = document.createElement('div');
+      unawWrap.className = 'pill-group';
+      [
+        { id: 'sleep', label: L('macro.preg.unaw_sleep') },
+        { id: 'drunk', label: L('macro.preg.unaw_drunk') }
+      ].forEach(uOpt => {
+        const pEl = document.createElement('span');
+        pEl.className = `pill ${params.unawareMethod === uOpt.id ? 'selected' : ''}`;
+        pEl.textContent = uOpt.label;
+        pEl.onclick = () => { params.unawareMethod = uOpt.id; onParamMutated(); };
+        unawWrap.appendChild(pEl);
+      });
+      addField(L('macro.preg.unaware_method'), unawWrap, L('macro.preg.unaware_method_tip'), true);
+    }
+
+    if (Number(params.days) >= 7 && params.believesActor && params.believesActor !== 'unknown') {
+      const notifyWrap = document.createElement('div');
+      notifyWrap.className = 'pill-group';
+      [
+        { id: 'reveal', label: L('macro.preg.state_reveal') },
+        { id: 'told',   label: L('macro.preg.state_told') }
+      ].forEach(nOpt => {
+        const pEl = document.createElement('span');
+        pEl.className = `pill ${params.notifyState === nOpt.id ? 'selected' : ''}`;
+        pEl.textContent = nOpt.label;
+        pEl.onclick = () => { params.notifyState = nOpt.id; onParamMutated(); };
+        notifyWrap.appendChild(pEl);
+      });
+      addField(L('macro.preg.notify_state'), notifyWrap, L('macro.preg.notify_state_tip'), true);
+
+      if (params.notifyState === 'told' && params.believesActor && params.believesActor !== 'unknown') {
+        addField(L('macro.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
+      }
     }
   } else if (activeMacroId === 'ntr_fall') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
@@ -682,9 +781,16 @@ function renderScenarioMacrosTab(area) {
   previewCard.appendChild(pHead);
 
   if (!plan.valid) {
-    previewCard.innerHTML += `<div class="hint" style="color:#f38ba8;">${L('macro.preview.invalid')}</div>`;
+    const invEl = document.createElement('div');
+    invEl.className = 'hint';
+    invEl.style.color = '#f38ba8';
+    invEl.textContent = L('macro.preview.invalid');
+    previewCard.appendChild(invEl);
   } else if (totalChanges === 0) {
-    previewCard.innerHTML += `<div class="hint">${L('macro.preview.already_match')}</div>`;
+    const matchEl = document.createElement('div');
+    matchEl.className = 'hint';
+    matchEl.textContent = L('macro.preview.already_match');
+    previewCard.appendChild(matchEl);
   } else {
     if (plan.diffs.length > 0) {
       const diffGrid = document.createElement('div');
@@ -726,6 +832,7 @@ function renderScenarioMacrosTab(area) {
     if (!confirm(L('macro.confirm_apply', { name: curDef.label }))) return;
     if (applyScenarioMacro(activeMacroId, params, curDef.label)) {
       lastAppliedBannerMsg = L('macro.applied_msg', { name: curDef.label });
+      lastAppliedSaveRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
       renderEditor();
     }
   };

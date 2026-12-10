@@ -193,7 +193,7 @@ const HEROINE_SELF_FLAG_SPECS = _buildFlags("hero.flag", [
 ]);
 
 const HEROINE_PREG_FLAG_SPECS = _buildFlags("hero.preg", [
-  "known", "told", "forced", "man_accepts_child"
+  "known", "reveal", "told", "forced", "man_accepts_child"
 ]);
 
 const MAN_FLAG_SPECS = _buildFlags("man.flag", [

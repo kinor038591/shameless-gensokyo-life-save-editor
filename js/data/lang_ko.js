@@ -524,8 +524,8 @@ const LANG_KO = {
   "hero.flag.sleepless.tip": "sleepless: 그날 밤 불면으로 잠들지 못함",
   "hero.preg.known": "임신 인지", // [TEMP]
   "hero.preg.known.tip": "known: 여성이 자신의 임신을 인지함 (7일 차에 임신 징후가 나타나면 자동 활성화)",
-  "hero.preg.told": "친부에게 알림", // [TEMP]
-  "hero.preg.told.tip": "told: 친부에게 임신 사실을 알렸는지 여부",
+  "hero.preg.told": "임신 고지 완료", // [TEMP]
+  "hero.preg.told.tip": "told: 임신 보고/상담 이벤트가 완료되었는지 여부 (인식 생부에게 알린 경우 및 생부 불명 시 「기억이 안 난다」 대화 포함)",
   "hero.preg.forced": "강요 임신", // [TEMP]
   "hero.preg.forced.tip": "forced: 강요 행위로 인해 임신함",
   "hero.preg.man_accepts_child": "남성 측 책임 인정", // [TEMP]
@@ -542,6 +542,16 @@ const LANG_KO = {
   "man.flag.worked.tip": "worked: 오늘 외출해 아르바이트를 했는지 여부",
   "man.flag.apology_tried": "사과 시도함", // [TEMP]
   "man.flag.apology_tried.tip": "apology_tried: 상대를 화나게 한 뒤 사과를 시도함",
+  "hero.preg.reveal": "대면 보고 대기",
+  "hero.preg.reveal.tip": "reveal: 7일차에 특정 생부를 인식할 때 켜지며, 다음 대면 시 임신 보고 이벤트 발동 (생부 불명 시 자동으로 false)",
+  "hero.preg.conceived_how": "수태 경위",
+  "hero.preg.conceived_how.tip": "conceived_how: 무자각 수태 시 경위 기록 (drunk, sleep 등). 일반 수태는 빈 문자열",
+  "hero.preg.thought": "답변 보류 이력",
+  "hero.preg.thought.tip": "thought: 보고 시 「생각할 시간을 달라」 선택 시 true로 전환 (다음 대면은 인정/모른 척만 남으며 이후에도 true 유지)",
+  "hero.preg.denied": "생부 부인(모른 척)",
+  "hero.preg.denied.tip": "denied: 보고 시 「모른 척」 선택 시 true로 전환되며 전용 대사 분기 발생",
+  "hero.preg.puzzled": "당혹 (생부 불명)",
+  "hero.preg.puzzled.tip": "puzzled: 생부 불명 상태로 7일차 이후 대면해 「기억이 안 난다」 대화(걱정/모른 척)를 마친 뒤 true로 추가",
 
   // game_items
   "item.vigor": "회복약", // [ORIG]
@@ -647,8 +657,8 @@ const LANG_KO = {
   "map.room.village_agency": "중개소", // [ORIG]
   "map.room.village_bamboo": "대나무 숲", // [ORIG]
   "map.room.village_inn": "밀회 여관", // [ORIG]
-  "map.note.room_4": "게임 v0.13의 평면도에서는 5번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_4).",
-  "map.note.room_5": "게임 v0.13의 평면도에서는 4번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_5).",
+  "map.note.room_4": "게임 ver 0.13의 평면도에서는 5번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_4).",
+  "map.note.room_5": "게임 ver 0.13의 평면도에서는 4번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_5).",
   "map.permanent_room.empty": "전용 거처 없음 (외부의 집에서 거주)",
   "map.permanent_room.room_1": "저택：빈방 1", // [ORIG]
   "map.permanent_room.room_2": "저택：빈방 2", // [ORIG]
@@ -734,7 +744,7 @@ const LANG_KO = {
   // ui_shell
   "app.page_title": "ふしだら幻想郷生活 — 세이브 에디터 v4",
   "app.brand_title": "ふしだら幻想郷生活 테스트 체험판 — 세이브 에디터 v4",
-  "app.brand_sub": "비공식 도구 · 체험판 v0.14+ 전용 · 오류는 게임 원작자에게 제보하지 마세요", // [UI]
+  "app.brand_sub": "비공식 도구 · 체험판 ver 0.14 전용 · 오류는 게임 원작자에게 제보하지 마세요", // [UI]
   "app.brand_sub_tip": "항목 이름에 마우스를 올리면 세이브 파일의 영어 파라미터를 확인할 수 있습니다",
   "app.load_save": "📂 세이브 불러오기 (save_*.json)",
   "app.export_save": "💾 세이브 내보내기",
@@ -771,7 +781,7 @@ const LANG_KO = {
   "msg.confirm_lang_reload": "언어를 변경하려면 페이지를 새로고침해야 하며, 내보내지 않은 수정 사항은 사라집니다. 전환하시겠습니까?",
   "nav.help": "📖 사용 설명 / 정보",
   "sub.save_diff": "🔍 세이브 차이 비교",
-  "ver.high_warn_html": "⚠️ <strong>상위 버전 세이브 알림</strong>: 현재 불러온 세이브 버전은 <code>Save v{ver}</code>로, 이 도구의 검증 상한(v0.14 / Save v{maxVer})보다 높습니다. 계속 편집할 수 있으나 수정 전 반드시 원본 파일을 백업하세요.", // [UI]
+  "ver.high_warn_html": "⚠️ <strong>상위 버전 세이브 알림</strong>: 현재 불러온 세이브 버전은 <code>Save v{ver}</code>로, 이 도구의 검증 상한(ver 0.14 / Save v{maxVer})보다 높습니다. 계속 편집할 수 있으나 수정 전 반드시 원본 파일을 백업하세요.", // [UI]
   "ui.prefs.btn_tip": "글자 크기, 화면 밀도 및 보조 텍스트 대비 조정 (자동 저장)",
   "ui.prefs.title": "⚙️ 화면 및 가독성 설정",
   "ui.prefs.reset": "↺ 기본값",
@@ -786,7 +796,7 @@ const LANG_KO = {
   "ui.prefs.density.cozy": "넓게",
   "ui.prefs.contrast_lbl": "흐린 글자 밝게 표시 (원거리 읽기)",
   "ui.prefs.hint": "레이아웃 열 수를 유지한 채 글자 크기와 여백만 조정합니다. 멀리서 볼 때는 「대/특대 + 좁게」 조합을 추천합니다.",
-  "ver.legacy_warn_html": "⚠️ <strong>구버전 세이브 안내</strong>: <code>Save v{ver}</code>가 감지되었습니다(지원 하한 <code>Save v{minVer}</code> / 체험판 v0.14+ 미만). 현행 버전은 v0.13 호환이 종료되었으므로 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>에서 v0.13 전용 오프라인 버전을 이용해 주세요.", // [UI]
+  "ver.legacy_warn_html": "⚠️ <strong>구버전 세이브 안내</strong>: <code>Save v{ver}</code>가 감지되었습니다(지원 하한 <code>Save v{minVer}</code> / 체험판 ver 0.14 미만). 현행 버전은 ver 0.13 호환이 종료되었으므로 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>에서 ver 0.13 전용 오프라인 버전을 이용해 주세요.", // [UI]
 
   // ui_tab0_overview
   "ov.rel.title": "💞 남녀 관계 히트맵 총람 (캐릭터 이름 클릭 시 편집으로 이동)",
@@ -857,6 +867,8 @@ const LANG_KO = {
   "ov.status.alert_leaving_days": "{d}일 후 퇴거",
   "ov.status.alert_won": "공략 {n}",
   "ov.status.alert_tossed": "포기 {n}",
+  "ov.status.alert_preg_reveal": "💬 {who}에게 임신 보고 대기",
+  "ov.status.alert_preg_unknown_talk": "💬 임신 상담 대기 (불명)",
 
   // ui_tab0_graph
   "ov.graph.title": "🕸️ 시각화 관계망 (노드 클릭 시 포커스·더블클릭 시 편집으로 이동)",
@@ -896,15 +908,9 @@ const LANG_KO = {
   "ov.graph.leg_hos_low": "경미한 적대 (1–49, 흐림)", // [UI]
 
   // ui_tab0_charts
-  "ov.chart.kpi_sex": "전체 세이브 관계 총수",
-  "ov.chart.kpi_dates_sub": "누적 데이트 {n}회",
-  "ov.chart.kpi_preg": "현재 임신 중",
   "ov.chart.kpi_children_sub": "역대 출산 자녀 {n}명",
-  "ov.chart.kpi_ntr": "NTR / 흔들림 경보",
-  "ov.chart.kpi_ntr_sub": "변심, 최고 기록 경신 및 신체 함락 포함",
-  "ov.chart.kpi_best": "최고 만족도 기록",
   "ov.chart.no_record": "기록 없음",
-  "ov.chart.preg_title": "🤰 혈통 판도 및 임신 예측 리포트 (조기 생부 추정 · 위험일 리스크)", // [UI]
+  "ov.chart.preg_title": "🤰 혈통 판도 및 임신 현황 요약 (조기 생부 후보 · 위험일 리스크)", // [UI]
   "ov.chart.preg_days_prog": "임신 {d} / 14일",
   "ov.chart.preg_mismatch": "⚠️ 아버지 오인 / 은폐",
   "ov.chart.preg_children_n": "출산 {n}",
@@ -992,11 +998,11 @@ const LANG_KO = {
   "ov.chart.view_body": "🤰 혈통·리스크·암면", // [UI]
   "ov.chart.view_timeline": "📈 타임라인 및 추이", // [UI]
   "ov.chart.rec_mode_lbl": "집계 시점:", // [UI]
-  "ov.chart.rec_mode_vol": "자각·비강요", // [UI]
-  "ov.chart.rec_mode_vol_tip": "히로인이 자각하고 강요가 아닌 경험만 집계하며, 기억 불일치 및 무자각·비자발 기록을 명확히 구분 표기", // [UI]
+  "ov.chart.rec_mode_vol": "주관·합의", // [UI]
+  "ov.chart.rec_mode_vol_tip": "히로인이 자각하고 합의한 기억만으로 집계 (무자각·강요 및 이면 정보 숨김)", // [UI]
   "ov.chart.rec_mode_all": "전체 실적", // [UI]
   "ov.chart.rec_mode_all_tip": "수면·만취 무자각 및 강요를 포함한 모든 실제 기록으로 집계", // [UI]
-  "ov.chart.rec_badge_vol": "자각·비강요", // [UI]
+  "ov.chart.rec_badge_vol": "주관·합의", // [UI]
   "ov.chart.rec_badge_all": "전체 실적 (무자각·강요 포함)", // [UI]
   "ov.chart.first_mismatch_badge": "기억·실제 불일치", // [UI]
   "ov.chart.first_tip_aware": "주관 기억", // [UI]
@@ -1005,7 +1011,7 @@ const LANG_KO = {
   "ov.chart.mom_warming": "⚡ 최근 활발", // [UI]
   "ov.chart.mom_cooling": "❄️ 며칠간 미접촉", // [UI]
   "ov.chart.pair_avg_fmt": "{n}회 · 평균 {avg}절정", // [UI]
-  "ov.chart.tt_vol_line": "자각·비강요: {s}회 · {o}절정(평균 {avg}) · 최고 {sat}", // [UI]
+  "ov.chart.tt_vol_line": "주관·합의: {s}회 · {o}절정 (평균 {avg}) · 최고 {sat}", // [UI]
   "ov.chart.tt_all_line": "전체 실적: {s}회 · {o}절정(평균 {avg}) · 최고 {sat}", // [UI]
   "ov.chart.tt_mom_line": "기간: D{fd}~D{ld} (최근: D{ld})", // [UI]
   "ov.chart.tt_noncon_line": "무자각·비자발: 수면 {s} · 만취 {d} · 강요 {f}", // [UI]
@@ -1025,7 +1031,6 @@ const LANG_KO = {
   "ov.chart.eff_th_best": "최고 만족", // [UI]
   "ov.chart.eff_th_wanted_cheat": "갈망 / 바람", // [UI]
   "ov.chart.eff_th_insight": "상승세 및 격차", // [UI]
-  "ov.chart.eff_all_sub": "전체 {n}회", // [UI]
   "ov.chart.eff_org_total": "누적 {o}절정", // [UI]
   "ov.chart.eff_cw_short": "갈망", // [UI]
   "ov.chart.eff_ch_short": "바람", // [UI]
@@ -1129,9 +1134,8 @@ const LANG_KO = {
   "ov.chart.tip_cw_note": "사정 전 히로인이 질내사정을 요청한 횟수 (상대가 외사정하거나 콘돔을 유지할 수도 있습니다).", // [UI]
   "ov.chart.tip_climax_pace": "빠름/느림은 절정 순간 남성의 피스톤 템포를 뜻합니다(빠를수록 남성도 빨리 사정에 가까워짐). 키스나 애무로도 절정할 수 있어 합계는 총 절정 수와 다를 수 있습니다.", // [UI]
   "ov.chart.arena_acts_badge": "누적 행위 성향", // [UI]
-  "ov.chart.danger_title": "🩸 위험일 피임 성향 및 임신 리스크 분석 (질내/외사정/콘돔 비교)", // [UI]
+  "ov.chart.danger_title": "🩸 위험일 피임 성향 및 임신 리스크 집계 (질내/외사정/콘돔 비교)", // [UI]
   "ov.chart.danger_v_actors": "남성별 피임 성향", // [UI]
-  "ov.chart.danger_v_pairs": "고위험 조합 순위", // [UI]
   "ov.chart.danger_th_total": "위험일 합계", // [UI]
   "ov.chart.danger_th_inside": "노콘 질내사정 (대상별)", // [UI]
   "ov.chart.danger_th_outside": "외사정", // [UI]
@@ -1163,7 +1167,7 @@ const LANG_KO = {
   "ov.chart.danger_tag_cautious_tip": "위험일의 절반 이상은 외사정이나 콘돔을 쓰지만 가끔 질내사정도 합니다.", // [UI]
   "ov.chart.danger_tag_mixed": "혼합형", // [UI]
   "ov.chart.danger_tag_mixed_tip": "위험일에 노콘 질내사정과 피임 행위가 혼재되어 있습니다.", // [UI]
-  "ov.chart.dark_title": "🕵️ 암면 행위 및 기억 격차 원인 분석 (대상별 상세)", // [UI]
+  "ov.chart.dark_title": "🕵️ 암면 행위 및 기억 격차 상세 내역 (대상별 비교)", // [UI]
   "ov.chart.dark_empty": "현재 무자각 침해, 강요, 바람, 금전 거래 또는 기억 격차 기록이 없습니다.", // [UI]
   "ov.chart.dark_sum_unaware": "무자각 {n}회", // [UI]
   "ov.chart.dark_sum_forced": "강요 {n}회", // [UI]
@@ -1187,7 +1191,7 @@ const LANG_KO = {
   "ov.chart.dark_outside_prom": "외사정 약속 기록", // [UI]
   "ov.chart.dark_outside_prom_n": "외사정 약속 {n}", // [UI]
   "ov.chart.dark_outside_prom_tip": "외사정을 약속한 기록 횟수 (pairs.*.n.outside_promised).", // [UI]
-  "ov.chart.causal_title": "⚡ 세이브 간 주요 변동 및 추정 원인 리포트", // [UI]
+  "ov.chart.causal_title": "⚡ 세이브 간 주요 변동 및 관련 기록", // [UI]
   "ov.chart.causal_hint": "💡 인접 세이브 간의 관계 변화, 호감/개발/성욕 급변, 임신/소질 마일스톤을 자동 추출하여 해당 구간의 약물/향, 행위 횟수, 무자각/강요 기록과 교차 대조합니다.", // [UI]
   "ov.chart.causal_f_all": "전체 변동", // [UI]
   "ov.chart.causal_f_major": "중요·관계 변화", // [UI]
@@ -1197,7 +1201,7 @@ const LANG_KO = {
   "ov.chart.causal_empty": "현재 필터 조건에서 인접 세이브 간 유의미한 변동이 감지되지 않았습니다.", // [UI]
   "ov.chart.causal_drug_badge": "💊 구간 약물 {n}회", // [UI]
   "ov.chart.causal_ev_count": "{n}건 변동", // [UI]
-  "ov.chart.causal_likely": "추정 원인", // [UI]
+  "ov.chart.causal_likely": "동기간 기록", // [UI]
   "ov.chart.causal_ev_preg_start": "임신 성립 (실제 생부: {who})", // [UI]
   "ov.chart.causal_ev_preg_known": "임신 자각 (실제: {by} · 인식: {bel})", // [UI]
   "ov.chart.causal_ev_body_lean": "신체 함락 대상이 {who}(으)로 전환", // [UI]
@@ -1212,6 +1216,54 @@ const LANG_KO = {
   "ov.chart.causal_c_sex": "행위 +{n}", // [UI]
   "ov.chart.causal_c_cr": "질내 +{n}", // [UI]
   "ov.chart.causal_c_date": "데이트 +{n}", // [UI]
+  "ov.chart.tt_exp_line": "경험: {s}회 · {o}절정 (평균 {avg}) · 최고 {sat}",
+  "ov.chart.tt_mem_fallback": "기억에 남는 기록: {item}",
+  "ov.chart.tab_body_alert_tip": "현재 임신 {p}명 · 생부 오인 경고 {a}건 (클릭하여 상세 확인)",
+  "ov.chart.preg_ovul_tag": "💊 배란유발제",
+  "ov.chart.preg_ovul_tip": "수태일 부근에 배란유발제 또는 비위험일 자각 질내사정 기록이 있습니다. 7일차 인지 시에도 당시 자각 질내사정 상대가 생부 후보가 됩니다.",
+  "ov.chart.preg_drugged_lbl": "💊 미임신이지만 현재 약효 중:",
+  "ov.chart.danger_pm_logged": "🩸 위험일 기록 기준",
+  "ov.chart.danger_pm_potential": "🔮 잠재 고위험 예측",
+  "ov.chart.danger_potential_hint": "💡 미임신 히로인의 임신 체질, 현재 약효(배란유발제/미약), 개발도 및 현 하숙인의 플레이 성향을 종합한 정성적 요약입니다 (위험 등급에 마우스를 올리면 요인 상세 표시).",
+  "ov.chart.danger_potential_empty": "현재 잠재 위험 기준에 해당하는 미임신 조합이 없습니다.",
+  "ov.chart.danger_pair_th_state": "현재 상태 및 기록",
+  "ov.chart.danger_no_log_prewarn": "위험일 기록 없음 (사전 경고)",
+  "ov.chart.danger_tier_extreme": "🔥 초고위험",
+  "ov.chart.danger_tip_pos": "위험 상승 요인",
+  "ov.chart.danger_tip_neg": "위험 완화 요인",
+  "ov.chart.danger_tip_basis": "※ 현재 세이브 수치, 약효 상태, 캐릭터 성향 및 기록을 바탕으로 한 참고 요약입니다.",
+  "ov.chart.rf_fert_certain": "확정 임신 체질",
+  "ov.chart.rf_fert_high": "높은 임신율",
+  "ov.chart.rf_potent": "정력 강함",
+  "ov.chart.rf_ovul": "💊 배란유발제 적용",
+  "ov.chart.rf_aphro": "💖 미약 적용 중",
+  "ov.chart.rf_sleep_drug": "💤 수면제 적용 중",
+  "ov.chart.rf_dev_full": "고개발 (높은 허용)",
+  "ov.chart.rf_dev_mid": "중고개발 (방어 완화)",
+  "ov.chart.rf_aff_high": "높은 호감도 (≥60)",
+  "ov.chart.rf_lust_high": "높은 성욕 (≥70)",
+  "ov.chart.rf_drunk": "만취 상태",
+  "ov.chart.rf_creampie_lover": "질내사정 선호 소질",
+  "ov.chart.rf_danger_heat": "위험일 흥분",
+  "ov.chart.rf_chastity_easy": "개방적 정조",
+  "ov.chart.rf_chastity_guard": "정조 방어선 (연인만)",
+  "ov.chart.rf_rough": "격렬한 성향 (경계 돌파)",
+  "ov.chart.rf_gentle": "다정함 완화 (피임 성향)",
+  "ov.chart.rf_body_approach": "신체 우선 공략",
+  "ov.chart.rf_night_raid": "야습 소질",
+  "ov.chart.rf_ply_drink": "술 권유 소질",
+  "ov.chart.rf_holed": "최근 구멍난 콘돔 기록",
+  "ov.chart.rf_nonlover": "비연인 리스크",
+  "ov.chart.rf_raw_in": "위험일 노콘 질내사정 {n}회",
+  "ov.chart.rf_unaware_in": "무자각 질내사정 {u}회",
+  "ov.chart.rf_outside_only": "현재까지 외사정만 기록",
+  "ov.chart.rf_condom_only": "현재까지 콘돔 착용만 기록",
+  "ov.chart.danger_scope_live": "⏱️ 현재 세이브 상태",
+  "ov.chart.danger_wl_toggle": "친밀 해금 히로인만 (화이트리스트)",
+  "ov.chart.danger_wl_tip": "체험판 기본 화이트리스트는 친밀 행위가 해금된 히로인({names})만 포함해 미해금 캐릭터의 오경보를 방지합니다(세이브에 실제 기록이 있으면 자동 포함). 체크 해제 시 전체 표시.",
+  "ov.chart.danger_wl_excluded": "🔒 체험판 화이트리스트로 미해금 {n}명 제외됨: {names} (우측 상단 체크 해제 시 전체 표시)",
+  "ov.chart.danger_wl_non_badge": "🔒 화이트리스트 외",
+  "ov.chart.danger_wl_non_tip": "이 히로인은 현재 체험판 친밀 해금 화이트리스트 외(실제 기록 없음)로, 체험판에서 친밀 행위가 미구현일 수 있습니다.",
 
   // ui_tab1_dynamic
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} 기준점 고정",
@@ -1366,8 +1418,6 @@ const LANG_KO = {
   "macro.preg.conceived_day": "수태일 (conceived_day)",
   "macro.preg.conceived_tip": "기본적으로 현재 일수에서 역산하여 Day 1 하한으로 고정됩니다. 음수 일수 테스트가 필요하면 수동 수정하세요",
   "macro.preg.day1_warn": "⚠️ 현재 Day {curDay}(임신 {days}일 미만)이므로 음수 일수 오류를 방지하기 위해 수태일과 내부 기록이 기본 Day 1로 제한되었습니다. 테스트가 필요하면 수동으로 수정하세요.",
-  "macro.preg.add_milk": "「모유 (milk)」 소질 함께 부여",
-  "macro.preg.add_milk_tip": "임신 ≥ 7일이면 기본 자동 체크됨 (현재 실측상 주로 대사에 영향, 해제 조건은 확인 필요)",
   "macro.preg.also_lover": "「인식하는 아버지」와 공개 연인 동시 성립",
   "macro.ntr.intruder": "개입 대상",
   "macro.ntr.stage": "함락 단계",
@@ -1400,7 +1450,7 @@ const LANG_KO = {
   "macro.applied_msg": "✅ 시나리오 「{name}」을(를) 적용했습니다! 바로 총람에서 확인하거나 상단 버튼으로 되돌릴 수 있습니다.",
   "macro.eff.sync_public": "전원에게 【{hero} × {actor}】의 공개 연인 정보 (knowledge) 동기화 기록",
   "macro.eff.clear_neg": "【{hero}】의 해당 대상에 대한 부정적 플래그, 부정적 기억 및 토라짐/침울 일수 제거",
-  "macro.eff.preg_sync": "Day {day}에 【{hero} × {actor}】의 노콘 질내사정 위험기 및 기억 기록 작성 (날짜 경과 시 불명 전환 방지)",
+  "macro.eff.preg_sync": "Day {day}에 【{hero} × {actor}】 자각 노콘 질내사정 기록 1건 보완 (danger_log 및 표/이 기록 동기화)",
   "macro.eff.ntr_talents": "【{hero}】에게 「바람기」 및 「질내사정 선호」 후천 소질 보완",
   "macro.eff.harem_accept": "{n}명의 히로인({names})에게 【{actor}】에 대한 묵인 명단 (accepted / smooth) 상호 등록",
   "macro.eff.harem_public": "이 {n}건의 공개 연인 관계를 전원 정보에 동기화 기록",
@@ -1462,6 +1512,37 @@ const LANG_KO = {
   "macro.housing.move_now": "현재 위치도 해당 방으로 즉시 이동", // [UI]
   "macro.housing.move_home": "현재 위치도 원래 자택으로 이동", // [UI]
   "macro.eff.housing_hero_cohab": "【{h1}】과(와) 【{h2}】이(가) 【{room}】에서 동거하도록 설정하고 입주 일수 동기화", // [UI]
+  "macro.preg.conceive_mode": "수태 상황",
+  "macro.preg.conceive_mode_tip": "「배란유발제 수태」는 수태 당일 기록을 비위험일(believed: normal)로 기록하고 투약 이력도 함께 보완합니다",
+  "macro.preg.mode_danger": "🩸 일반 위험일 질내사정",
+  "macro.preg.mode_ovul": "💊 배란유발제 수태 (ovul)",
+  "macro.eff.preg_ovul_log": "Day {day}에 【{hero}】 배란유발제 투약 기록 추가 (pc.drug_log)",
+  "macro.eff.preg_sync_ovul": "Day {day}에 【{hero} × {actor}】 배란유발제 상태의 자각 질내사정 기록 1건 보완 (believed: normal 및 표/이 기록 동기화)",
+  "macro.preg.unaware_method": "실제 생부 무자각 방식",
+  "macro.preg.unaware_method_tip": "실제 생부와 인식하는 아버지가 다를 때(또는 불명일 때) 수태일에 실제 생부의 무자각 질내사정 기록 1건만 이면 기록(all)에 보완합니다 (자각 기록 aware 및 호감도 미변경)",
+  "macro.preg.unaw_sleep": "💤 수면 중 습격 (1회)",
+  "macro.preg.unaw_drunk": "🍶 만취 상태 (1회)",
+  "macro.eff.preg_ovul_today": "수태일이 오늘이므로 【{hero}】의 현재 약효(self.drugs)에도 배란유발제 적용",
+  "macro.eff.preg_clear_aware_win": "Day {day} 이전 7일 구간 내 【{hero}】의 자각 질내사정 기록을 정리해 인지 시 「아버지 불명」 유지",
+  "macro.eff.preg_unaware_by": "Day {day}에 실제 생부 【{hero} × {actor}】 무자각 질내사정 기록 1건 보완 ({method}, danger_log aware:false 및 이면 기록 all에만 반영)",
+  "macro.preg.notify_state": "7일 이상 고지 상태",
+  "macro.preg.notify_state_tip": "7일 이상 시 「모유 (milk)」 소질이 자동 부여됩니다. 「대면 보고 대기」는 reveal을 켜서 다음 대면 시 확인 이벤트를 발동하며(인정 후 공개/비밀·모른 척·보류 선택 가능), 「임신 고지 완료」는 이벤트를 건너뜁니다.",
+  "macro.preg.state_reveal": "💬 대면 보고 대기 (reveal)",
+  "macro.preg.state_told": "✅ 임신 고지 완료 (told)",
+  "macro.eff.preg_reveal_ready": "reveal 활성화: 다음 대면 시 【{hero}】 임신 보고 이벤트가 발동합니다 (인정 후 공개/비밀·모른 척·보류 선택 가능)",
+  "macro.eff.preg_unknown_talk": "생부 불명 시 reveal은 꺼짐으로 유지되며, 다음 대면 시 【{hero}】의 「기억이 안 난다」 대화가 발동합니다 (종료 후 told·puzzled 기록)",
+  "macro.lover.add_first_kiss": "💋 첫 키스 동시 기록",
+  "macro.lover.add_first_kiss_tip": "히로인의 키스 기록이 없을 때만 표시됩니다. 현재 세이브 날짜/시간대로 양쪽 첫 키스 기록을 작성합니다 (목격 소문 미생성)",
+  "macro.lover.add_first_sex": "❤️ 첫 경험 동시 기록 (콘돔 착용)",
+  "macro.lover.add_first_sex_tip": "히로인의 성경험이 없을 때만 표시됩니다. 항상 콘돔 착용(질내사정 없음)으로 현재 날짜/시간대에 표/이 기록과 부위 개발을 동기화합니다",
+  "macro.lover.sex_style": "첫 경험 강도 프리셋",
+  "macro.lover.sex_style_tip": "첫 경험의 기본 절정·만족도·개발도 프리셋 선택 (추후 게임 내 자연스러운 성장 여지를 남김)",
+  "macro.lover.sex_gentle": "🌸 부드러운 첫 경험",
+  "macro.lover.sex_gentle_tip": "절정 1 · 동시절정 1 · 만족도 80 · 개발도 10 · 음부 Lv 1 · 정상위 (콘돔)",
+  "macro.lover.sex_passionate": "🔥 격렬한 첫날밤",
+  "macro.lover.sex_passionate_tip": "절정 3 · 동시절정 2 · 만족도 160 · 개발도 20 · 음부 Lv 3 · 정상위 (콘돔)",
+  "macro.eff.lover_first_kiss": "Day {day} ({slot})에 【{hero} × {actor}】 양방향 첫 키스 기록 작성 (표/이 sexlog 및 kissed 플래그)",
+  "macro.eff.lover_first_sex": "Day {day} ({slot})에 【{hero} × {actor}】 콘돔 첫 경험 기록 작성 ({style}: 절정 {org}, 동시 {tog}, 만족 {sat}; 표/이 기록 및 부위 개발 동기화)",
 
   // ui_tab2_design
   "tab2.talent.on": "✓ 보유함",
@@ -2107,18 +2188,18 @@ const LANG_KO = {
   "help.welcome.safety_hint": "🔒 <strong>개인정보 및 안전</strong>: 이 도구는 브라우저 로컬 환경에서만 실행되며 세이브 데이터를 업로드하지 않습니다. 수정 전 원본 세이브를 백업해 두시기 바랍니다.",
   "help.welcome.path_display": "실제 경로 참고: C:\\Users\\<사용자 이름>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.feat_title": "✨ 핵심 기능 안내",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 상태 및 관계 개요</strong>: 읽기 전용 전황 대시보드로 동적 상태표, SVG 관계도, 남녀/동성 히트맵 및 전황 순위·추이 2.0(피임 리스크, 암면 원인 분석, 다중 세이브 변동 리포트)을 제공합니다.</li><li><strong>👤 캐릭터 개별 편집</strong>: 주인공·히로인·현 하숙인 정밀 편집(칭호·비결, 소지품, 데이트, 상세 파라미터) 및 우측 「<strong>🧪 시나리오 [실험]</strong>」 9종 원클릭 적용.</li><li><strong>🎛️ 캐릭터 설정 및 모집 관리</strong>: 히로인 성격 전치표와 하숙인 6축 비교표, <strong>프리셋 및 원형별 리롤 미리보기</strong>, 초안식 하숙인 관리, 직업소개소 5원형 생성 및 조합 저장.</li><li><strong>📜 경력·약점·기록 조회</strong>: 친밀 경력 내역 및 위험일 기록, 약점·소문 보관함, 약물 사용 이력, 관계 연표, 대사 도감 및 두 세이브 차이 비교.</li><li><strong>🗺️ 지도 배치 및 시스템 규칙</strong>: 환상향 7개 구역 시각화 이동 및 3종 동거·거주 관리, 위험일 기준 보정, 부채 및 잔류 플래그 정리.</li><li><strong>🔮 기억의 보주 및 사진첩</strong>: 3계층 기억의 보주 편집(대화 이름 일괄 치환 포함), 몰래카메라 관리 및 사진첩.</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 상태 및 관계 개요</strong>: 동적 상태표, SVG 관계도, 히트맵 및 전황 2.0(잠재 위험 예보·암면 내역·다중 세이브 추이).</li><li><strong>👤 캐릭터 개별 편집</strong>: 주인공·히로인·하숙인 편집(칭호·비결·소지품·상세) 및 9종 「<strong>🧪 시나리오 [실험]</strong>」.</li><li><strong>🎛️ 캐릭터 설정 및 모집 관리</strong>: 히로인 성격표·하숙인 6축표, <strong>프리셋·리롤</strong>, 하숙인 관리 및 직업소개소.</li><li><strong>📜 경력·약점·기록 조회</strong>: 친밀·위험일 기록, 약점·소문, 약물 이력, 연표, 대사 도감 및 두 세이브 비교.</li><li><strong>🗺️ 지도 배치 및 시스템 규칙</strong>: 환상향 7구역 이동, 3종 동거·거주 관리, 위험일 보정 및 부채·잔류 정리.</li><li><strong>🔮 기억의 보주 및 사진첩</strong>: 3계층 기억의 보주 편집(이름 일괄 치환), 몰래카메라 및 사진첩.</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 전체 기능 상세 안내 및 업데이트 로그 보기",
   "help.welcome.game_title": "🎮 게임 본편 소개: 《ふしだら幻想郷生活》",
   "help.about.creator_line": "게임 원작자: {creator} (체험판 다운로드 및 전작 구매는 아래 공식 페이지를 이용해 주세요)",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">전작 『ふしだら幻想郷ルームシェア』의 후속작으로 개발 중인 『ふしだら幻想郷生活』(테스트 체험판)입니다.</p>
 <p style="margin:0;">저택을 거점으로 환상향 곳곳을 돌아다니며 만난 캐릭터들과 함께 일하고 데이트하며 친밀도를 쌓고, 가까워지면 저택에 초대해 한 지붕 아래에서 동거 생활을 즐길 수 있는 생활 시뮬레이션 게임입니다.</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 본 도구 및 수정 세이브로 인한 문제나 문의는 게임 원작자에게 제보하지 말아 주세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 역컴파일이나 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li>현행 버전(<code>v4.8</code>)은 테스트 체험판 <strong>v0.14+</strong>(<code>Save v49+</code>) 전용입니다. 구버전 v0.13 세이브는 GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a> 오프라인 버전을 이용해 주세요. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>", // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 본 도구 및 수정 세이브로 인한 문제나 문의는 게임 원작자에게 제보하지 말아 주세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 역컴파일이나 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li>현행 버전(<code>v4.8.1</code>)은 테스트 체험판 <strong>ver 0.14</strong>(<code>Save v49</code>) 전용입니다. 구버전 ver 0.13 세이브는 GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a> 오프라인 버전을 이용해 주세요. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>", // [UI]
   "help.link.demo": "⬇️ 본작 체험판 다운로드 (Ci-en)",
   "help.link.prev_work": "🛒 전작 《ルームシェア》 구매 (DLsite)",
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
   "help.link.twitter": "𝕏 게임 원작자 X 페이지 (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 주요 조작 팁 및 단축키</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>내부 파라미터 확인</strong>: 항목 이름, 소질, 선물 또는 칭호에 마우스를 올리면 해당 세이브 영문 파라미터와 효과 설명을 확인할 수 있습니다.</li><li><strong>개별 및 전체 복원</strong>: 수정된 수치 왼쪽에 <code>↺</code> 복원 버튼(연속 클릭 오작동 방지 배치)이 표시되며, 상단 툴바에서 전체 복원도 가능합니다.</li><li><strong>빠른 이동 및 포커스</strong>: 개요 표와 전황 대시보드에서 캐릭터 이름을 클릭하면 편집 화면으로 바로 이동합니다. SVG 관계도에서는 <strong>클릭</strong>으로 포커스(<code>Esc</code> 해제), <strong>더블클릭</strong>으로 바로 편집 이동이 가능합니다.</li><li><strong>키보드 단축키</strong>: 숫자 키 <code>1</code>~<code>6</code>으로 메인 탭 전환, <code>Q</code> / <code>E</code>로 서브 탭 순환, <code>Esc</code>로 창 닫기.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 칭호 및 비결(스킬 트리) &amp; 🧪 시나리오 [실험]</h3><p style=\"margin:0;\">주인공 화면 상단 버튼에서 「<strong>🏅 칭호 및 비결</strong>」을 열어 14종 칭호 해금과 13종 비결 레벨을 독립 배분할 수 있습니다(포인트 잔액 표시 및 초과 배분 허용, 방 5개 달성 또는 신용 A 개조 3종 구매 시에도 자동 해금). 「👤 캐릭터 개별 편집」 우측에는 「🏠 입주 및 동거 배치」를 포함한 9종의 「<strong>🧪 시나리오 [실험]</strong>」이 제공되며 차이 미리보기와 1단계 실행 취소(<code>↺ 이전 시나리오 되돌리기</code>)를 지원합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 두 세이브 차이 비교 &amp; 🏆 전황 순위 및 추이 2.0</h3><p style=\"margin:0;\">「📜 경력 조회 ➔ <strong>🔍 세이브 차이 비교</strong>」는 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 슬롯 A에 드래그하면 분류/캐릭터/노이즈 필터, 요약 복사 및 안전 잠금 해제 부분 되돌리기를 사용할 수 있습니다. 「🏆 전황 순위 및 추이」는 <strong>경쟁 및 페이스</strong>, <strong>혈통·리스크·암면</strong>, <strong>타임라인 및 추이</strong>의 3가지 뷰를 제공하며 여러 날짜의 세이브를 드래그하면 추이 그래프와 「⚡ 세이브 간 주요 변동 및 추정 원인 리포트」가 자동 생성됩니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 캐릭터 프리셋(Blueprint), 하숙인 리롤 및 직업소개소</h3><p style=\"margin:0;\">설계표 또는 개별 창의 「📋 프리셋 / 리롤」이나 「📋 프리셋」을 눌러 4구역 고정 차이 미리보기 및 일괄 JSON 백업으로 프리셋을 저장/적용할 수 있습니다. 하숙인 창에는 <strong>🎲 원형별 리롤</strong>(개별 유지 잠금, 원형별 4대 능력치 편차, 오작동 닫기 보호 포함)이 통합되어 있으며 「⚙️ 하숙인 관리」 및 직업소개소와 5종 균형 원형 엔진을 공유합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 위험일 기준 보정 &amp; 🔮 기억의 보주 3계층 저장</h3><p style=\"margin:0;\">위험일은 게임 내 임신하지 않은 히로인의 오늘 남은 일수에 맞춰 「📍 기준점 고정」을 누르세요(파일명별 브라우저에 임시 저장되며 SL 되감기 시 자동 초기화됩니다). 기억의 보주는 현장(<code>save_*.json</code>), 회수 완료(<code>progress.json</code>), 장기 보관(<code>orbs/1_orb*.json</code>) 파일을 모두 직접 드래그해 편집할 수 있습니다.</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 주요 조작 팁 및 단축키</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>내부 파라미터 확인</strong>: 항목 이름, 소질, 선물 또는 칭호에 마우스를 올리면 해당 세이브 영문 파라미터와 효과 설명을 확인할 수 있습니다.</li><li><strong>개별 및 전체 복원</strong>: 수정된 수치 왼쪽에 <code>↺</code> 복원 버튼(연속 클릭 오작동 방지 배치)이 표시되며, 상단 툴바에서 전체 복원도 가능합니다.</li><li><strong>빠른 이동 및 포커스</strong>: 개요 표와 전황 대시보드에서 캐릭터 이름을 클릭하면 편집 화면으로 바로 이동합니다. SVG 관계도에서는 <strong>클릭</strong>으로 포커스(<code>Esc</code> 해제), <strong>더블클릭</strong>으로 바로 편집 이동이 가능합니다.</li><li><strong>키보드 단축키</strong>: 숫자 키 <code>1</code>~<code>6</code>으로 메인 탭 전환, <code>Q</code> / <code>E</code>로 서브 탭 순환, <code>Esc</code>로 창 닫기.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 칭호 및 비결(스킬 트리) &amp; 🧪 시나리오 [실험]</h3><p style=\"margin:0;\">주인공 화면 상단 버튼에서 「<strong>🏅 칭호 및 비결</strong>」을 열어 14종 칭호 해금과 13종 비결 레벨을 독립 배분할 수 있습니다(포인트 잔액 표시 및 초과 배분 허용, 방 5개 달성 또는 신용 A 개조 3종 구매 시에도 자동 해금). 「👤 캐릭터 개별 편집」 우측에는 「🏠 입주 및 동거 배치」를 포함한 9종의 「<strong>🧪 시나리오 [실험]</strong>」이 제공되며 차이 미리보기와 1단계 실행 취소(<code>↺ 이전 시나리오 되돌리기</code>)를 지원합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 두 세이브 차이 비교 &amp; 🏆 전황 순위 및 추이 2.0</h3><p style=\"margin:0;\">「📜 경력 조회 ➔ <strong>🔍 세이브 차이 비교</strong>」는 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 슬롯 A에 드래그하면 분류/캐릭터/노이즈 필터, 요약 복사 및 안전 잠금 해제 부분 되돌리기를 사용할 수 있습니다. 「🏆 전황 순위 및 추이」는 <strong>경쟁 및 페이스</strong>, <strong>혈통·리스크·암면</strong>, <strong>타임라인 및 추이</strong>의 3가지 뷰를 제공하며 여러 날짜의 세이브를 드래그하면 추이 그래프와 「⚡ 세이브 간 주요 변동 및 관련 기록」 요약이 자동 생성됩니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 캐릭터 프리셋(Blueprint), 하숙인 리롤 및 직업소개소</h3><p style=\"margin:0;\">설계표 또는 개별 창의 「📋 프리셋 / 리롤」이나 「📋 프리셋」을 눌러 4구역 고정 차이 미리보기 및 일괄 JSON 백업으로 프리셋을 저장/적용할 수 있습니다. 하숙인 창에는 <strong>🎲 원형별 리롤</strong>(개별 유지 잠금, 원형별 4대 능력치 편차, 오작동 닫기 보호 포함)이 통합되어 있으며 「⚙️ 하숙인 관리」 및 직업소개소와 5종 균형 원형 생성기를 공유합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 위험일 기준 보정 &amp; 🔮 기억의 보주 3계층 저장</h3><p style=\"margin:0;\">위험일은 게임 내 임신하지 않은 히로인의 오늘 남은 일수에 맞춰 「📍 기준점 고정」을 누르세요(파일명별 브라우저에 임시 저장되며 SL 되감기 시 자동 초기화됩니다). 기억의 보주는 현장(<code>save_*.json</code>), 회수 완료(<code>progress.json</code>), 장기 보관(<code>orbs/1_orb*.json</code>) 파일을 모두 직접 드래그해 편집할 수 있습니다.</p></div>", // [UI]
   "help.about.sec_game": "🎮 게임 소개",
   "help.about.sec_links": "🔗 게임 원작자 「{creator}」 공식 페이지·후원 링크",
   "help.about.save_path_inline": "기본 세이브 경로:",
@@ -2127,7 +2208,7 @@ const LANG_KO = {
   "help.changelog.older_toggle": "📜 이전 버전 기록 펼치기 (총 {n}건)",
   "help.changelog.v4_5.title": "🌐 v4.5 — 5개 언어 지원, 칭호 원문 안내 및 업데이트 기록 모듈화",
   "help.changelog.v4_5_html": `<li><strong>간체 중국어 및 한국어 UI</strong> 추가: 에디터를 5개 언어(번체 중국어／간체 중국어／일본어／영어／한국어)로 확장했으며, 최초 실행 시 브라우저 언어 자동 감지와 모집 후보 이름 풀도 5개 언어를 지원합니다.</li>
-<li><strong>🏅 칭호 및 비결 모달</strong> 개선: 비일본어 UI에서 체험판 v0.13의 미번역 사양에 맞춰 실제 게임 화면과 대조하기 쉽도록 일본어 원문을 유지했다는 안내 문구를 추가했습니다(마우스 오버 시 번역 표시).</li>
+<li><strong>🏅 칭호 및 비결 모달</strong> 개선: 비일본어 UI에서 체험판 ver 0.13의 미번역 사양에 맞춰 실제 게임 화면과 대조하기 쉽도록 일본어 원문을 유지했다는 안내 문구를 추가했습니다(마우스 오버 시 번역 표시).</li>
 <li><strong>업데이트 기록 모듈화</strong>: 각 버전을 개별 항목으로 분리하고 현재 버전 배지 자동 표시 및 이전 버전 접기 기능을 적용했습니다.</li>`,
   "help.changelog.v4_4.title": "🚀 v4.4 — 칭호·비결, 두 세이브 비교 및 총람 전면 업그레이드",
   "help.changelog.v4_4_html": `<li><strong>🏅 칭호 및 비결(스킬 트리) 에디터</strong> 추가: 장착 칭호(<code>pc.title</code>), 검증된 칭호 14종 및 비결 스킬 라인 11종 배분(잔여 포인트 실시간 계산 및 초과 배분 허용), 5개 방 만실/신용 A 인테리어 칭호 자동 해금 및 미등록 칭호 동적 감지 지원.</li>
@@ -2153,11 +2234,13 @@ const LANG_KO = {
 <li><strong>v1</strong>: 초대 순수 프론트엔드 세이브 에디터로 남녀 관계 매트릭스, 시스템 규칙 및 3단계 기억 보주 편집 구현.</li>`,
   "help.link.dlsite_region_note": "※ 일부 지역에서는 DLsite의 지역 제한으로 인해 메인 페이지로 리디렉션될 수 있습니다 (전작 작품 번호: RJ01730150).",
   "help.changelog.v4_6.title": "v4.6 — 테스트 체험판 ver 0.14 (Save v49) 빠른 대응 버전 (세부 변경 지속 확인 중)",
-  "help.changelog.v4_6_html": "<li><strong>빠른 대응 버전 안내</strong>: ver 0.14의 주요 구조 변경에 우선 대응하며 v0.13 하위 호환을 유지했습니다. 아직 관측되지 않은 축 값과 세부 사양은 앞으로도 지속 확인할 예정이며, 현 단계에서는 데이터 유실 방지 보존을 우선합니다.</li><li><strong>칭호와 비결 분리 대응</strong>: <code>kokoroe_levels</code> 지원（구버전 v0.13 <code>title_levels</code> 자동 호환）. 신규 <code>date_hint</code>（눈치 빠름/이심전심） 및 <code>hypno_odd</code>（암시 고수/최면술사） 포함 확인된 13종 비결 자유 배분과 5개국어 표기를 지원합니다.</li><li><strong>하숙인 6축 취향 및 소질 1차 재구성</strong>: 폐지된 <code>favorite</code>, <code>futanari</code> 및 구 행동 소질 5종을 정리하고 성격·상황 취향, 공략 방식, 관계 유지 방식, 주인공에 대한 태도, 플레이 성향 6축으로 개편（미등록 축 값 자동 보존）했으며 Blueprint 버전 간 변환을 지원합니다.</li><li><strong>개요·관계도·직업소개소 우선 적응</strong>: 동적 상태 개요를 「취향 / 목표」 및 <code>leaving / won / tossed</code> 알림으로 개편하고, 관계도의 무효 최애 레이어를 v0.14에서 자동 숨김 처리했으며, 직업소개소에 체험판 도중 모집 중단 안내와 신버전 가중치를 반영했습니다.</li><li><strong>기분 임계값·상세 파라미터·경력 항목 보강</strong>: v0.14 기분 <code>40 미만</code> 호감도 하락 경고를 반영하고, 상세 모달에 <code>leaving / leave_grace_until / won / tossed</code> 및 거절 기록 초기화를 추가했으며, 친밀 경력에 무자각 횟수와 첫 키스/첫 경험 장소 요약을 추가했습니다.</li>",
-  "help.changelog.v4_5_1.title": "v4.5.1 — 화면 및 가독성 설정 (Aa) 및 레이아웃 탄력화",
+  "help.changelog.v4_6_html": "<li><strong>빠른 대응 버전 안내</strong>: ver 0.14의 주요 구조 변경에 우선 대응하며 ver 0.13 하위 호환을 유지했습니다. 아직 관측되지 않은 축 값과 세부 사양은 앞으로도 지속 확인할 예정이며, 현 단계에서는 데이터 유실 방지 보존을 우선합니다.</li><li><strong>칭호와 비결 분리 대응</strong>: <code>kokoroe_levels</code> 지원（구버전 ver 0.13 <code>title_levels</code> 자동 호환）. 신규 <code>date_hint</code>（눈치 빠름/이심전심） 및 <code>hypno_odd</code>（암시 고수/최면술사） 포함 확인된 13종 비결 자유 배분과 5개국어 표기를 지원합니다.</li><li><strong>하숙인 6축 취향 및 소질 1차 재구성</strong>: 폐지된 <code>favorite</code>, <code>futanari</code> 및 구 행동 소질 5종을 정리하고 성격·상황 취향, 공략 방식, 관계 유지 방식, 주인공에 대한 태도, 플레이 성향 6축으로 개편（미등록 축 값 자동 보존）했으며 Blueprint 버전 간 변환을 지원합니다.</li><li><strong>개요·관계도·직업소개소 우선 적응</strong>: 동적 상태 개요를 「취향 / 목표」 및 <code>leaving / won / tossed</code> 알림으로 개편하고, 관계도의 무효 최애 레이어를 ver 0.14에서 자동 숨김 처리했으며, 직업소개소에 체험판 도중 모집 중단 안내와 신버전 가중치를 반영했습니다.</li><li><strong>기분 임계값·상세 파라미터·경력 항목 보강</strong>: ver 0.14 기분 <code>40 미만</code> 호감도 하락 경고를 반영하고, 상세 모달에 <code>leaving / leave_grace_until / won / tossed</code> 및 거절 기록 초기화를 추가했으며, 친밀 경력에 무자각 횟수와 첫 키스/첫 경험 장소 요약을 추가했습니다.</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — ver 0.13 최종 안정판: 화면 및 가독성 설정 (Aa) 및 레이아웃 탄력화", // [UI]
   "help.changelog.v4_5_1_html": "<li><strong>화면 및 가독성 설정 (Aa)</strong>: 툴바에 글자 크기 4단계（소/중 110% 기본/대/특대）, 화면 밀도 3단계（좁게/표준/넓게）, 흐린 글자 밝기 보정 팝오버를 추가했습니다（자동 저장 및 화면 경계 자동 회피）.</li><li><strong>다국어 깨짐 방지 및 지도 비율 개선</strong>: 상단 바 글자 크기 상한 분리, 시작 화면 3열 고정 그리드화, 비교표 입력란 축소 버그 수정, 지도 글자 비율 및 단일 구역 모달 폭을 최적화했습니다.</li>",
   "help.changelog.v4_7.title": "v4.7 — 순수 ver 0.14+ 아키텍처 리팩터링, 하숙인 랜덤 엔진 개편 및 5개 국어 용어 통일", // [UI]
-  "help.changelog.v4_7_html": "<li><strong>순수 ver 0.14+ 집중 및 구버전 안내</strong>: <code>ver 0.13</code> 이중 호환 코드(<code>title_levels</code>, 구 4축, 최애, 폐지 소질)를 전면 제거했습니다. <code>Save &lt; v49</code> 로드 시 상단에 경고 배너와 <code>v4.5.1 Release</code> 오프라인 보관판 링크를 표시합니다(구 Blueprint JSON 단방향 변환 가져오기는 유지).</li><li><strong>하숙인 랜덤 엔진 개편 및 모달 통합</strong>: 순수 v0.14 5종 원형(기본 4종 + 특수 「잠재 성장주형」), 계층별 소질 추첨 및 원형별 4대 능력치 편차 변동을 도입했습니다. 하숙인 추가를 <code>modal_man_manage.js</code>로 분리하고, 프리셋 창에 <strong>🎲 원형별 리롤</strong>(2열 차이 미리보기, 0차이 자동 프리뷰, 오작동 닫기 방지 결과 기억)을 통합했습니다.</li><li><strong>히로인 정렬 및 시나리오 조정</strong>: 히로인 선천 소질 순서를 게임 화면에 맞추어 정리하고, 6명 고정 「전원 입주」 매크로를 제거(총 8종, 추후 12히로인 버전은 지도 탭에서 동적 처리)했으며 <code>leaving / ask_off / unaware_sex_count / won / tossed</code> 정리를 보완했습니다.</li><li><strong>5개 국어 핵심 명칭 통일</strong>: 전체 탭의 표기를 「<strong>하숙인 (房客 / 下宿人 / Resident)</strong>」과 「<strong>직업소개소 (職業介紹所 / 口入れ屋 / Job Broker)</strong>」로 통일하고 77개의 폐기 키를 정리했습니다.</li>", // [UI]
-  "help.changelog.v4_8.title": "🚀 v4.8 — 공용 분석 엔진, 전황 2.0, 12히로인 대응 UI 및 다국어 전면 개편", // [UI]
-  "help.changelog.v4_8_html": "<li><strong>공용 분석 엔진 및 전황 2.0 (<code>analytics_engine.js</code>)</strong>: 100% 읽기 전용 분석 엔진을 분리하고 전황 탭을 「<strong>⚔️ 경쟁 및 페이스</strong>(표/이 시점, 첫 경험, 상승세, 페이스·한계, 남성 성향)」, 「<strong>🤰 혈통·리스크·암면</strong>(<code>pregnancy × danger_log</code> 생부 추정, 위험일 피임 분석, 정렬 가능한 부위 개발 매트릭스, 암면 원인 분석)」, 「<strong>📈 타임라인 및 추이</strong>(통합 캡슐 타임라인 2.0 및 다중 세이브 변동 원인 리포트)」의 3가지 뷰로 개편했습니다.</li><li><strong>12히로인 대응 레이아웃 및 조작감 개선</strong>: 동적 상태 개요의 인원 자동 대응 및 임신 배지 스마트 축약, 남녀 관계 매트릭스의 단일 스크롤 고정 헤더, SVG 관계도의 4개 남녀 레이어 단순화(포커스 시 극단적 동성 관계 자동 표시), 개별 편집의 상시 리스트 모드 및 좌측 상태란 접기, 히로인 성격표 행 전치 및 다중 키 기억 정렬을 적용했습니다.</li><li><strong>초안식 하숙인 관리·프리셋 이중 잠금·9번째 시나리오 추가</strong>: 초안식 「⚙️ 하숙인 관리」(순서 변경, 빈 번호 채우기, 미저장 닫기 방지), 4구역 고정 미리보기 및 모드별 독립 잠금, 9번째 시나리오 「<strong>🏠 입주 및 동거 배치</strong>」 및 거주 관리 창 개편, 전체 입력칸 <code>↺</code> 복원 버튼 좌측 배치 및 7종 수치 실시간 색상 변화를 구현했습니다.</li><li><strong>다국어 이중 영역 직교 리팩토링</strong>: 세이브 데이터 대응 키(<code>titles.*</code>, <code>kokoroe.*</code>, <code>man.*</code>, <code>hero.*</code>, <code>side.*</code>, <code>item.*</code>, <code>map.*</code> 등)를 내부 구조에 맞춰 통일하고 지도 아이콘을 코드로 분리해 33개 섹션·고아 키 0개를 달성했습니다.</li>" // [UI]
+  "help.changelog.v4_7_html": "<li><strong>순수 ver 0.14+ 집중 및 구버전 안내</strong>: <code>ver 0.13</code> 이중 호환 코드(<code>title_levels</code>, 구 4축, 최애, 폐지 소질)를 전면 제거했습니다. <code>Save &lt; v49</code> 로드 시 상단에 경고 배너와 <code>v4.5.1 Release</code> 오프라인 보관판 링크를 표시합니다(구 Blueprint JSON 단방향 변환 가져오기는 유지).</li><li><strong>하숙인 랜덤 엔진 개편 및 모달 통합</strong>: 순수 ver 0.14 5종 원형(기본 4종 + 특수 「잠재 성장주형」), 계층별 소질 추첨 및 원형별 4대 능력치 편차 변동을 도입했습니다. 하숙인 추가를 <code>modal_man_manage.js</code>로 분리하고, 프리셋 창에 <strong>🎲 원형별 리롤</strong>(2열 차이 미리보기, 0차이 자동 프리뷰, 오작동 닫기 방지 결과 기억)을 통합했습니다.</li><li><strong>히로인 정렬 및 시나리오 조정</strong>: 히로인 선천 소질 순서를 게임 화면에 맞추어 정리하고, 6명 고정 「전원 입주」 매크로를 제거(총 8종, 추후 12히로인 버전은 지도 탭에서 동적 처리)했으며 <code>leaving / ask_off / unaware_sex_count / won / tossed</code> 정리를 보완했습니다.</li><li><strong>5개 국어 핵심 명칭 통일</strong>: 전체 탭의 표기를 「<strong>하숙인 (房客 / 下宿人 / Resident)</strong>」과 「<strong>직업소개소 (職業介紹所 / 口入れ屋 / Job Broker)</strong>」로 통일하고 77개의 폐기 키를 정리했습니다.</li>", // [UI]
+  "help.changelog.v4_8.title": "🚀 v4.8 — 세이브 통계 집계 모듈, 전황 2.0, 12히로인 대응 UI 및 다국어 전면 개편", // [UI]
+  "help.changelog.v4_8_html": "<li><strong>세이브 통계 집계 모듈 및 전황 2.0</strong>: 100% 읽기 전용 세이브 집계 모듈을 분리하고 전황 탭을 「<strong>⚔️ 경쟁 및 페이스</strong>(표/이 시점, 첫 경험, 상승세, 페이스·한계, 남성 성향)」, 「<strong>🤰 혈통·리스크·암면</strong>(<code>pregnancy × danger_log</code> 생부 대조, 위험일 피임 집계, 정렬 가능한 부위 개발 매트릭스, 암면 상세 내역)」, 「<strong>📈 타임라인 및 추이</strong>(통합 캡슐 타임라인 2.0 및 다중 세이브 변동·관련 기록 요약)」의 3가지 뷰로 개편했습니다.</li><li><strong>12히로인 대응 레이아웃 및 조작감 개선</strong>: 동적 상태 개요의 인원 자동 대응 및 임신 배지 스마트 축약, 남녀 관계 매트릭스의 단일 스크롤 고정 헤더, SVG 관계도의 4개 남녀 레이어 단순화(포커스 시 극단적 동성 관계 자동 표시), 개별 편집의 상시 리스트 모드 및 좌측 상태란 접기, 히로인 성격표 행 전치 및 다중 키 기억 정렬을 적용했습니다.</li><li><strong>초안식 하숙인 관리·프리셋 이중 잠금·9번째 시나리오 추가</strong>: 초안식 「⚙️ 하숙인 관리」(순서 변경, 빈 번호 채우기, 미저장 닫기 방지), 4구역 고정 미리보기 및 모드별 독립 잠금, 9번째 시나리오 「<strong>🏠 입주 및 동거 배치</strong>」 및 거주 관리 창 개편, 전체 입력칸 <code>↺</code> 복원 버튼 좌측 배치 및 7종 수치 실시간 색상 변화를 구현했습니다.</li><li><strong>다국어 이중 영역 직교 리팩토링</strong>: 세이브 데이터 대응 키(<code>titles.*</code>, <code>kokoroe.*</code>, <code>man.*</code>, <code>hero.*</code>, <code>side.*</code>, <code>item.*</code>, <code>map.*</code> 등)를 내부 구조에 맞춰 통일하고 지도 아이콘을 코드로 분리해 33개 섹션·고아 키 0개를 달성했습니다.</li>", // [UI]
+  "help.changelog.v4_8_1.title": "✨ v4.8.1 — ver 0.14 최종 안정판: 잠재 위험 예보·임신/연인 시나리오 강화 및 UI 안정화", // [UI]
+  "help.changelog.v4_8_1_html": "<li><strong>전황 2.0 스포일러 방지 및 고정 컨트롤 바</strong>: 상단 중복 KPI 카드를 제거하고 뷰 2 탭의 이상 알림 배지로 통합했습니다. 뷰 1 「자각·임의」에서 이면 기록과 기억 차이를 완전히 숨기고, 효율 비교·위험일 분석의 전환 바를 제목 하단 고정 배치로 개편했으며 빈 목록 시 버튼이 멈추던 버그를 수정했습니다.</li><li><strong>배란유발제 대응·전체 잠재 고위험 예보 및 체험판 화이트리스트</strong>: 임신 생부 대조에 배란유발제(<code>ovul</code>) <code>believed: normal</code> 기록과 약효 표시를 지원하고, 위험일 통계에 「🔮 전체 잠재 고위험 예보」 및 체험판 친밀 해금 화이트리스트(레이무·마리사·사나에·사쿠야, 실제 기록 시 자동 포함)를 추가했습니다.</li><li><strong>임신 상태 머신 및 연인 성립 시나리오 강화</strong>: 임신 시나리오에 배란유발제 수태, 실제 생부 무자각 1회 이면 기록(수면/만취), 7일 이상 모유 자동 부여 및 <code>reveal</code>/<code>told</code> 전환(불명 시 자동 숨김)을 적용하고, 연인 성립에 미경험 히로인 전용 첫 키스·콘돔 첫 경험(부드러움/격렬함)을 추가했으며 세이브 전환 시 잔류 배너 버그를 수정했습니다.</li><li><strong>임신 플래그 및 상태 알림 보완</strong>: Tab 1 임신 태그에 <code>reveal</code>을 추가(<code>told</code>를 「임신 고지 완료」로 개칭)하고, 히로인 고급 창에 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>를, Tab 0 상태 현황판에 임신 보고 대기 알림을 추가했습니다.</li>" // [UI]
 };

@@ -524,8 +524,8 @@ const LANG_JA = {
   "hero.flag.sleepless.tip": "sleepless：今夜は眠れずにいる",
   "hero.preg.known": "妊娠自覚済", // [TEMP]
   "hero.preg.known.tip": "known：本人が妊娠を自覚している（7日目に自動ON）",
-  "hero.preg.told": "父親へ報告済", // [TEMP]
-  "hero.preg.told.tip": "told：父親へ妊娠を伝えたかどうか",
+  "hero.preg.told": "妊娠報告済み", // [TEMP]
+  "hero.preg.told.tip": "told：妊娠の報告・相談イベントが完了したか（父親への認知確認、および父親不明時の「心当たりがない」会話を含む）",
   "hero.preg.forced": "強要による妊娠", // [TEMP]
   "hero.preg.forced.tip": "forced：強要行為によって妊娠した",
   "hero.preg.man_accepts_child": "認知済", // [TEMP]
@@ -542,6 +542,16 @@ const LANG_JA = {
   "man.flag.worked.tip": "worked：本日すでに仕事へ出かけた",
   "man.flag.apology_tried": "謝罪試行済", // [TEMP]
   "man.flag.apology_tried.tip": "apology_tried：相手を怒らせた後に謝罪を試みた",
+  "hero.preg.reveal": "対面時の報告待ち",
+  "hero.preg.reveal.tip": "reveal：7日経過で特定の父親を認識した際にONになり、次回対面時に妊娠報告イベントが発生（父親不明時は自動でfalse）",
+  "hero.preg.conceived_how": "受胎経緯",
+  "hero.preg.conceived_how.tip": "conceived_how：無自覚受胎時の経緯（drunk／sleep 等）。通常受胎は空文字",
+  "hero.preg.thought": "返答保留済み",
+  "hero.preg.thought.tip": "thought：報告時に「少し考えさせて」を選ぶと true（次回は認知／とぼけるの二択になり、その後も true を維持）",
+  "hero.preg.denied": "認知拒否・とぼけ",
+  "hero.preg.denied.tip": "denied：報告時に「とぼける」を選ぶと true になり、専用の会話分岐が発生します",
+  "hero.preg.puzzled": "困惑（父親不明）",
+  "hero.preg.puzzled.tip": "puzzled：父親不明で7日以降に対面し「心当たりがない」会話（気遣う／知らないふり）を終えると true が追加",
 
   // game_items
   "item.vigor": "回復薬", // [ORIG]
@@ -647,8 +657,8 @@ const LANG_JA = {
   "map.room.village_agency": "口入れ屋", // [ORIG]
   "map.room.village_bamboo": "竹林", // [ORIG]
   "map.room.village_inn": "連れ込み宿", // [ORIG]
-  "map.note.room_4": "ゲーム v0.13 の見取り図では「空き部屋5」と表示される場合があります（内部IDは room_4）",
-  "map.note.room_5": "ゲーム v0.13 の見取り図では「空き部屋4」と表示される場合があります（内部IDは room_5）",
+  "map.note.room_4": "ゲーム ver 0.13 の見取り図では「空き部屋5」と表示される場合があります（内部IDは room_4）",
+  "map.note.room_5": "ゲーム ver 0.13 の見取り図では「空き部屋4」と表示される場合があります（内部IDは room_5）",
   "map.permanent_room.empty": "自室なし（外の自宅に住む）",
   "map.permanent_room.room_1": "屋敷：空き部屋 1", // [ORIG]
   "map.permanent_room.room_2": "屋敷：空き部屋 2", // [ORIG]
@@ -732,9 +742,9 @@ const LANG_JA = {
   "btn.titles_tip": "使用 {spent} / 合計 {total} 点（残り {rem} 点）", // [UI]
 
   // ui_shell
-  "app.page_title": "ふしだら幻想郷生活 — セーブエディタ v4",
-  "app.brand_title": "ふしだら幻想郷生活 テスト体験版 — セーブエディタ v4",
-  "app.brand_sub": "非公式ツール・体験版 v0.14+ 専用・不具合はゲーム原作者様へご遠慮ください", // [UI]
+  "app.page_title": "ふしだら幻想郷生活 — セーブエディタ v4", // [UI]
+  "app.brand_title": "ふしだら幻想郷生活 テスト体験版 — セーブエディタ v4", // [UI]
+  "app.brand_sub": "非公式ツール・体験版 ver 0.14 専用・不具合はゲーム原作者様へご遠慮ください", // [UI]
   "app.brand_sub_tip": "項目名にカーソルを合わせるとセーブデータの英語パラメータを確認できます",
   "app.load_save": "📂 セーブ読込 (save_*.json)",
   "app.export_save": "💾 セーブ出力",
@@ -771,7 +781,7 @@ const LANG_JA = {
   "msg.confirm_lang_reload": "言語を切り替えるためページを再読み込みします。\n未出力の編集内容は失われますがよろしいですか？",
   "nav.help": "📖 使い方 / について",
   "sub.save_diff": "🔍 セーブ差分比較",
-  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（v0.14 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。", // [UI]
+  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（ver 0.14 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。", // [UI]
   "ui.prefs.btn_tip": "文字サイズ・表示密度・補助文字の明るさを調整（自動保存）",
   "ui.prefs.title": "⚙️ 表示・読みやすさ設定",
   "ui.prefs.reset": "↺ 既定に戻す",
@@ -786,7 +796,7 @@ const LANG_JA = {
   "ui.prefs.density.cozy": "ゆったり",
   "ui.prefs.contrast_lbl": "薄い文字を明るくする（遠目向け）",
   "ui.prefs.hint": "列数を崩さず文字サイズと余白だけを独立調整します。少し離れて見る時は「大・特大 ＋ 狭い」がおすすめです。",
-  "ver.legacy_warn_html": "⚠️ <strong>旧バージョンセーブ通知</strong>：<code>Save v{ver}</code> を検出しました（対応下限 <code>Save v{minVer}</code> / 体験版 v0.14+ 未満）。現行版は v0.13 互換を終了しているため、v0.13 セーブの編集には <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>（オフライン専用版）をご利用ください。", // [UI]
+  "ver.legacy_warn_html": "⚠️ <strong>旧バージョンセーブ通知</strong>：<code>Save v{ver}</code> を検出しました（対応下限 <code>Save v{minVer}</code> / 体験版 ver 0.14 未満）。現行版は ver 0.13 互換を終了しているため、ver 0.13 セーブの編集には <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>（オフライン専用版）をご利用ください。", // [UI]
 
   // ui_tab0_overview
   "ov.rel.title": "💞 男女関係ヒートマップ一覧（キャラ名クリックで個別編集へ）",
@@ -857,6 +867,8 @@ const LANG_JA = {
   "ov.status.alert_leaving_days": "あと {d} 日で退去",
   "ov.status.alert_won": "攻略済 {n}",
   "ov.status.alert_tossed": "対象外 {n}",
+  "ov.status.alert_preg_reveal": "💬 {who}へ妊娠報告待ち",
+  "ov.status.alert_preg_unknown_talk": "💬 妊娠相談待ち（不明）",
 
   // ui_tab0_graph
   "ov.graph.title": "🕸️ 関係図（クリックで注目・ダブルクリックで編集）",
@@ -896,15 +908,9 @@ const LANG_JA = {
   "ov.graph.leg_hos_low": "軽度敵対 (1–49・淡色)", // [UI]
 
   // ui_tab0_charts
-  "ov.chart.kpi_sex": "総性交回数",
-  "ov.chart.kpi_dates_sub": "累計デート {n} 回",
-  "ov.chart.kpi_preg": "現在妊娠中",
   "ov.chart.kpi_children_sub": "累計出産 {n} 名",
-  "ov.chart.kpi_ntr": "NTR / 心変わり警戒",
-  "ov.chart.kpi_ntr_sub": "心変わり・恋人超え・体傾倒",
-  "ov.chart.kpi_best": "最高満足度記録",
   "ov.chart.no_record": "記録なし",
-  "ov.chart.preg_title": "🤰 血統勢力図・妊娠予測レポート（早期父親推定・危険日リスク）", // [UI]
+  "ov.chart.preg_title": "🤰 血統勢力図・妊娠状況まとめ（早期父親候補・危険日リスク）", // [UI]
   "ov.chart.preg_days_prog": "妊娠 {d} / 14 日",
   "ov.chart.preg_mismatch": "⚠️ 父親の誤認 / 隠蔽",
   "ov.chart.preg_children_n": "出産 {n}",
@@ -992,11 +998,11 @@ const LANG_JA = {
   "ov.chart.view_body": "🤰 血統・リスク・裏動向", // [UI]
   "ov.chart.view_timeline": "📈 タイムライン・推移", // [UI]
   "ov.chart.rec_mode_lbl": "集計視点：", // [UI]
-  "ov.chart.rec_mode_vol": "自覚・非強要", // [UI]
-  "ov.chart.rec_mode_vol_tip": "ヒロインが自覚し強要でない体験のみ集計。記憶と実態に相違がある場合は明示バッジを表示", // [UI]
+  "ov.chart.rec_mode_vol": "主観・合意", // [UI]
+  "ov.chart.rec_mode_vol_tip": "ヒロインが自覚し合意した記憶のみで集計（無自覚・強要や裏情報は非表示）", // [UI]
   "ov.chart.rec_mode_all": "全実態", // [UI]
   "ov.chart.rec_mode_all_tip": "睡眠・泥酔の無自覚や強要を含めた全実態で集計", // [UI]
-  "ov.chart.rec_badge_vol": "自覚・非強要", // [UI]
+  "ov.chart.rec_badge_vol": "主観・合意", // [UI]
   "ov.chart.rec_badge_all": "全実態（無自覚・強要含む）", // [UI]
   "ov.chart.first_mismatch_badge": "記憶と実態が相違", // [UI]
   "ov.chart.first_tip_aware": "主観の記憶", // [UI]
@@ -1005,7 +1011,7 @@ const LANG_JA = {
   "ov.chart.mom_warming": "⚡ 直近活発", // [UI]
   "ov.chart.mom_cooling": "❄️ 数日未接触", // [UI]
   "ov.chart.pair_avg_fmt": "{n}回 · 平均{avg}絶頂", // [UI]
-  "ov.chart.tt_vol_line": "自覚・非強要：{s}回 · {o}絶頂（平均{avg}）· 最高{sat}", // [UI]
+  "ov.chart.tt_vol_line": "主観・合意：{s}回 · {o}絶頂（平均{avg}）· 最高{sat}", // [UI]
   "ov.chart.tt_all_line": "全実態：{s}回 · {o}絶頂（平均{avg}）· 最高{sat}", // [UI]
   "ov.chart.tt_mom_line": "期間：D{fd}～D{ld}（最終接触：D{ld}）", // [UI]
   "ov.chart.tt_noncon_line": "無自覚・非合意：睡眠 {s} · 泥酔 {d} · 強要 {f}", // [UI]
@@ -1025,7 +1031,6 @@ const LANG_JA = {
   "ov.chart.eff_th_best": "最高満足", // [UI]
   "ov.chart.eff_th_wanted_cheat": "中出し懇願 / 浮気", // [UI]
   "ov.chart.eff_th_insight": "勢い・格差インサイト", // [UI]
-  "ov.chart.eff_all_sub": "全 {n} 回", // [UI]
   "ov.chart.eff_org_total": "計 {o} 絶頂", // [UI]
   "ov.chart.eff_cw_short": "懇願", // [UI]
   "ov.chart.eff_ch_short": "浮気", // [UI]
@@ -1129,9 +1134,8 @@ const LANG_JA = {
   "ov.chart.tip_cw_note": "射精前にヒロインが中出しをおねだりした回数（相手が外出しやゴム着用で応じない場合もあります）。", // [UI]
   "ov.chart.tip_climax_pace": "速／遅は絶頂直前に男側が行ったピストンのテンポ（速いほど男側も射精に近づきます）。キスや愛撫でも絶頂するため、合計は総絶頂数と一致しない場合があります。", // [UI]
   "ov.chart.arena_acts_badge": "累計プレイ傾向", // [UI]
-  "ov.chart.danger_title": "🩸 危険日の避妊傾向・妊娠リスク分析（中出し／外出し／ゴム比較）", // [UI]
+  "ov.chart.danger_title": "🩸 危険日の避妊傾向・妊娠リスク集計（中出し／外出し／ゴム比較）", // [UI]
   "ov.chart.danger_v_actors": "男別・避妊傾向", // [UI]
-  "ov.chart.danger_v_pairs": "高リスク組ランク", // [UI]
   "ov.chart.danger_th_total": "危険日計", // [UI]
   "ov.chart.danger_th_inside": "生中出し（相手別）", // [UI]
   "ov.chart.danger_th_outside": "外出し", // [UI]
@@ -1163,7 +1167,7 @@ const LANG_JA = {
   "ov.chart.danger_tag_cautious_tip": "危険日の半数以上は外出し・ゴムですが、生中出しも混在しています。", // [UI]
   "ov.chart.danger_tag_mixed": "生・避妊混在", // [UI]
   "ov.chart.danger_tag_mixed_tip": "危険日に生中出しと避妊行為の両方が見られます。", // [UI]
-  "ov.chart.dark_title": "🕵️ 裏動向・記憶落差の原因分析（相手別内訳・未自覚差分）", // [UI]
+  "ov.chart.dark_title": "🕵️ 裏動向・記憶落差の内訳まとめ（相手別・未自覚差分）", // [UI]
   "ov.chart.dark_empty": "現在、無自覚・強要・浮気・金銭取引・記憶落差の記録はありません。", // [UI]
   "ov.chart.dark_sum_unaware": "無自覚 {n} 回", // [UI]
   "ov.chart.dark_sum_forced": "強要 {n} 回", // [UI]
@@ -1187,7 +1191,7 @@ const LANG_JA = {
   "ov.chart.dark_outside_prom": "外出し約束記録", // [UI]
   "ov.chart.dark_outside_prom_n": "外出し約束 {n}", // [UI]
   "ov.chart.dark_outside_prom_tip": "外出しを約束した記録カウント（pairs.*.n.outside_promised）。", // [UI]
-  "ov.chart.causal_title": "⚡ セーブ間の大きな変動と推定原因レポート", // [UI]
+  "ov.chart.causal_title": "⚡ セーブ間の大きな変動と関連ログ", // [UI]
   "ov.chart.causal_hint": "💡 隣接セーブ間の関係変化・好感／開発／性欲の急変・妊娠／素質獲得を自動抽出し、同期間内の薬・お香・行為回数・無自覚／強要と照合します。", // [UI]
   "ov.chart.causal_f_all": "すべて", // [UI]
   "ov.chart.causal_f_major": "重要・関係変化", // [UI]
@@ -1197,7 +1201,7 @@ const LANG_JA = {
   "ov.chart.causal_empty": "現在の絞り込み条件では、セーブ間の大きな変動は検出されませんでした。", // [UI]
   "ov.chart.causal_drug_badge": "💊 期間内投薬 {n}回", // [UI]
   "ov.chart.causal_ev_count": "{n}件の変動", // [UI]
-  "ov.chart.causal_likely": "推定要因", // [UI]
+  "ov.chart.causal_likely": "同期間の記録", // [UI]
   "ov.chart.causal_ev_preg_start": "妊娠成立（実の父親：{who}）", // [UI]
   "ov.chart.causal_ev_preg_known": "妊娠自覚（実父：{by}・認識：{bel}）", // [UI]
   "ov.chart.causal_ev_body_lean": "体が {who} へ傾倒", // [UI]
@@ -1212,6 +1216,54 @@ const LANG_JA = {
   "ov.chart.causal_c_sex": "行為 +{n}", // [UI]
   "ov.chart.causal_c_cr": "中出し +{n}", // [UI]
   "ov.chart.causal_c_date": "デート +{n}", // [UI]
+  "ov.chart.tt_exp_line": "体験：{s}回 · {o}絶頂（平均{avg}）· 最高{sat}",
+  "ov.chart.tt_mem_fallback": "印象的な記録：{item}",
+  "ov.chart.tab_body_alert_tip": "現在妊娠中 {p} 名 · 父親誤認の警戒 {a} 件（クリックして詳細を確認）",
+  "ov.chart.preg_ovul_tag": "💊 排卵誘発",
+  "ov.chart.preg_ovul_tip": "受胎日付近に排卵誘発剤または安全日の自覚中出し記録があります。7日目の自覚時にも当時の自覚中出し相手が父親候補となります。",
+  "ov.chart.preg_drugged_lbl": "💊 未妊娠だが現在薬効中：",
+  "ov.chart.danger_pm_logged": "🩸 危険日記録あり",
+  "ov.chart.danger_pm_potential": "🔮 潜在リスク予測",
+  "ov.chart.danger_potential_hint": "💡 未妊娠ヒロインの妊娠しやすさ・現在の薬効（排卵剤／媚薬）・開発度・下宿人の傾向をまとめた目安一覧です（評価バッジにホバーで要因内訳を表示）。",
+  "ov.chart.danger_potential_empty": "現在、潜在リスク基準に達する未妊娠ペアはありません。",
+  "ov.chart.danger_pair_th_state": "現在の状態・記録",
+  "ov.chart.danger_no_log_prewarn": "記録なし（事前警戒）",
+  "ov.chart.danger_tier_extreme": "🔥 極めて高リスク",
+  "ov.chart.danger_tip_pos": "リスク上昇要因",
+  "ov.chart.danger_tip_neg": "リスク緩和要因",
+  "ov.chart.danger_tip_basis": "※ セーブ内の現在値・薬効・キャラ傾向・記録に基づく目安表示です。",
+  "ov.chart.rf_fert_certain": "必ず妊娠体質",
+  "ov.chart.rf_fert_high": "妊娠しやすい体質",
+  "ov.chart.rf_potent": "精が強い",
+  "ov.chart.rf_ovul": "💊 排卵誘発中",
+  "ov.chart.rf_aphro": "💖 媚薬効果中",
+  "ov.chart.rf_sleep_drug": "💤 睡眠薬効果中",
+  "ov.chart.rf_dev_full": "高開発（許容Lv高）",
+  "ov.chart.rf_dev_mid": "中〜高開発（緩みやすい）",
+  "ov.chart.rf_aff_high": "高好感度（≥60）",
+  "ov.chart.rf_lust_high": "高性欲（≥70）",
+  "ov.chart.rf_drunk": "深酔い・泥酔状態",
+  "ov.chart.rf_creampie_lover": "中出し好き素質",
+  "ov.chart.rf_danger_heat": "危険日に昂る",
+  "ov.chart.rf_chastity_easy": "貞操が緩い",
+  "ov.chart.rf_chastity_guard": "貞操ガード（恋人だけ）",
+  "ov.chart.rf_rough": "激しい傾向（押しが強い）",
+  "ov.chart.rf_gentle": "優しい緩和（避妊寄り）",
+  "ov.chart.rf_body_approach": "体から入る方針",
+  "ov.chart.rf_night_raid": "夜這い素質",
+  "ov.chart.rf_ply_drink": "酒を飲ませる素質",
+  "ov.chart.rf_holed": "直近の穴あきゴム記録",
+  "ov.chart.rf_nonlover": "非恋人リスク",
+  "ov.chart.rf_raw_in": "危険日生中出し {n} 回",
+  "ov.chart.rf_unaware_in": "無自覚中出し {u} 回",
+  "ov.chart.rf_outside_only": "これまでの記録は外出しのみ",
+  "ov.chart.rf_condom_only": "これまでの記録はゴム着用のみ",
+  "ov.chart.danger_scope_live": "⏱️ 現在のセーブ状態",
+  "ov.chart.danger_wl_toggle": "H解禁ヒロインのみ（ホワイトリスト）",
+  "ov.chart.danger_wl_tip": "体験版では親密行為が解放済みのヒロイン（{names}）のみを対象とし、未解放キャラの誤警報を防ぎます（セーブ内に実記録がある場合は自動表示）。チェックを外すと全員を表示します。",
+  "ov.chart.danger_wl_excluded": "🔒 体験版ホワイトリストにより未解放 {n} 名を除外中：{names}（右上のチェックを外すと全員表示）",
+  "ov.chart.danger_wl_non_badge": "🔒 対象外",
+  "ov.chart.danger_wl_non_tip": "このヒロインは体験版の親密解禁ホワイトリスト外（かつ実績記録なし）のため、体験版では親密行為が未実装の可能性があります。",
 
   // ui_tab1_dynamic
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} 基準設定済",
@@ -1366,8 +1418,6 @@ const LANG_JA = {
   "macro.preg.conceived_day": "受精日 (conceived_day)",
   "macro.preg.conceived_tip": "既定では現在日数から逆算し Day 1 下限に丸めます（検証用に手動変更可）",
   "macro.preg.day1_warn": "⚠️ 現在 Day {curDay}（妊娠 {days} 日以下）のため、受精日と同期ログは安全のため Day 1 に丸めています（検証時は手動変更可）。",
-  "macro.preg.add_milk": "「母乳 (milk)」素質も同時に付与",
-  "macro.preg.add_milk_tip": "妊娠7日以上で自動ON（実測では主にセリフに影響、解除条件は未検証）",
   "macro.preg.also_lover": "「認識している父親」と公認恋人にする",
   "macro.ntr.intruder": "間男・介入相手",
   "macro.ntr.stage": "陥落段階",
@@ -1400,7 +1450,7 @@ const LANG_JA = {
   "macro.applied_msg": "✅ シナリオ「{name}」を適用しました！一覧で確認するか、上部ボタンで元に戻せます。",
   "macro.eff.sync_public": "全員の把握情報に【{hero} × {actor}】の公認恋人記録を同期",
   "macro.eff.clear_neg": "【{hero}】の対象へのネガティブフラグ・記憶・冷戦／失恋日数を消去",
-  "macro.eff.preg_sync": "Day {day} に【{hero} × {actor}】の危険日生中出しログと記憶を同期",
+  "macro.eff.preg_sync": "Day {day} に【{hero} × {actor}】の自覚あり生中出し記録を1件補完（danger_log ＋ 表裏履歴同期）",
   "macro.eff.ntr_talents": "【{hero}】に「浮気癖」「中出し好き」後天素質を付与",
   "macro.eff.harem_accept": "{n} 名（{names}）に【{actor}】の相互黙認リスト (accepted / smooth) を設定",
   "macro.eff.harem_public": "{n} 組の公認恋人情報を全員へ同期",
@@ -1462,6 +1512,37 @@ const LANG_JA = {
   "macro.housing.move_now": "現在地もその部屋へ移動する", // [UI]
   "macro.housing.move_home": "現在地も元の自宅へ戻す", // [UI]
   "macro.eff.housing_hero_cohab": "【{h1}】と【{h2}】を【{room}】で相部屋同棲に設定し、入居日数を同期", // [UI]
+  "macro.preg.conceive_mode": "受胎シチュエーション",
+  "macro.preg.conceive_mode_tip": "「排卵誘発剤」を選ぶと当日の記録を安全日扱い (believed: normal) にし、使用履歴も補完します",
+  "macro.preg.mode_danger": "🩸 通常の危険日中出し",
+  "macro.preg.mode_ovul": "💊 排卵誘発剤 (ovul)",
+  "macro.eff.preg_ovul_log": "Day {day} に【{hero}】への排卵誘発剤使用履歴を追記（pc.drug_log）",
+  "macro.eff.preg_sync_ovul": "Day {day} に【{hero} × {actor}】の排卵剤下での自覚中出し記録を1件補完（believed: normal ＋ 表裏履歴同期）",
+  "macro.preg.unaware_method": "実父の無自覚手段",
+  "macro.preg.unaware_method_tip": "実父と認識上の父親が異なる（または不明の）場合、受胎日に実父の無自覚中出し記録を1件だけ裏履歴(all)へ補完します（自覚履歴 aware や好感度には影響しません）",
+  "macro.preg.unaw_sleep": "💤 睡眠姦・夜這い (1回)",
+  "macro.preg.unaw_drunk": "🍶 泥酔姦 (1回)",
+  "macro.eff.preg_ovul_today": "受胎日が本日のため、【{hero}】の現在薬効（self.drugs）に排卵誘発剤を付与",
+  "macro.eff.preg_clear_aware_win": "Day {day} 以前7日間の【{hero}】の自覚あり中出し記録を整理し、自覚時に「父親不明」を維持",
+  "macro.eff.preg_unaware_by": "Day {day} に実父【{hero} × {actor}】の無自覚中出し記録を1件補完（{method}・danger_log aware:false と裏履歴 all のみ）",
+  "macro.preg.notify_state": "7日以降の報告状態",
+  "macro.preg.notify_state_tip": "7日以上で「母乳 (milk)」を自動付与。「対面時の報告待ち」は reveal を ON にし、次回対面時に確認イベントを発生させます（認知して公開／秘密・とぼける・保留を選択可能）。「妊娠報告済み」はイベントをスキップします。",
+  "macro.preg.state_reveal": "💬 対面時の報告待ち (reveal)",
+  "macro.preg.state_told": "✅ 妊娠報告済み (told)",
+  "macro.eff.preg_reveal_ready": "reveal を有効化：次回対面時に【{hero}】の妊娠報告イベントが発生します（公開／秘密で認知・とぼける・保留を選択可能）",
+  "macro.eff.preg_unknown_talk": "父親不明のため reveal は自動で OFF のまま維持され、次回対面時に【{hero}】の「心当たりがない」会話が発生します（終了後に told・puzzled が ON）",
+  "macro.lover.add_first_kiss": "💋 初キスを同時記録",
+  "macro.lover.add_first_kiss_tip": "ヒロインにキス記録がない場合のみ表示。現在のセーブ日・時間帯で双方の初キス記録を書き込みます（目撃噂は生成しません）",
+  "macro.lover.add_first_sex": "❤️ 初体験を同時記録（ゴムあり）",
+  "macro.lover.add_first_sex_tip": "ヒロインに性経験がない場合のみ表示。常にコンドーム着用（危険日中出しなし）で現在の日時に表裏履歴と部位開発を同期します",
+  "macro.lover.sex_style": "初体験の経過プリセット",
+  "macro.lover.sex_style_tip": "初体験の絶頂・満足度・開発度の基本プリセットを選択（今後の成長余地を残した控えめな設定）",
+  "macro.lover.sex_gentle": "🌸 穏やかな初体験",
+  "macro.lover.sex_gentle_tip": "絶頂 1・同時絶頂 1・満足度 80・開発度 10・秘所 Lv 1・体位：正常位（ゴムあり）",
+  "macro.lover.sex_passionate": "🔥 情熱的な初夜",
+  "macro.lover.sex_passionate_tip": "絶頂 3・同時絶頂 2・満足度 160・開発度 20・秘所 Lv 3・体位：正常位（ゴムあり）",
+  "macro.eff.lover_first_kiss": "Day {day} ({slot}) に【{hero} × {actor}】の初キス記録を書き込み（表裏 sexlog・kissed）",
+  "macro.eff.lover_first_sex": "Day {day} ({slot}) に【{hero} × {actor}】のゴムあり初体験を記録（{style}：絶頂 {org}・同時 {tog}・満足 {sat}、表裏履歴と部位開発を同期）",
 
   // ui_tab2_design
   "tab2.talent.on": "✓ 所持",
@@ -1773,7 +1854,7 @@ const LANG_JA = {
   "diff.slot_empty": "save_*.json をドラッグ＆ドロップ、または右上で選択",
   "diff.warn_order": "⚠️ 旧セーブ A（Day {dayA}）が新セーブ B（Day {dayB}）より進んでいます。入れ替えをおすすめします。",
   "diff.edit_banner": "⚠️ <strong>差分書き戻し有効中</strong>：「↶」を押すとスロット {cur}（編集中セーブ）の該当項目をスロット {other} の値へ変更します。⚠️ 付きの連動項目（妊娠・性交ログ・自室など）は個別画面やシナリオ機能での調整を推奨します。",
-  "diff.need_two_files": "📂 1～2 件の save_*.json をここまたは上のスロットへドラッグして、「旧セーブ A」と「新セーブ B」を読み込むと差分を解析します",
+  "diff.need_two_files": "📂 1～2 件の save_*.json をここまたは上のスロットへドラッグして、「旧セーブ A」と「新セーブ B」を読み込むと差分を比較します",
   "diff.err_too_many_files": "セーブ差分比較は一度に 1～2 件のファイルのみ対応しています。\n複数セーブの推移を見る場合は「🏆 戦況ランク・推移」下部の折れ線グラフをご利用ください。",
   "diff.sum_title": "📰 動的ステータス変化の要約（計 {n} 件）",
   "diff.sum_shown_of": "📰 動的ステータス変化の要約（表示 {shown} / 計 {total} 件）",
@@ -2107,18 +2188,18 @@ const LANG_JA = {
   "help.welcome.safety_hint": "🔒 <strong>プライバシーと安全</strong>：本ツールはブラウザ上のローカル環境のみで動作し、セーブデータを外部へ送信することはありません。編集前に必ず元データのバックアップをお取りください。",
   "help.welcome.path_display": "実際の展開先（参考）：C:\\Users\\<ユーザー名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.feat_title": "✨ 主な機能ガイド",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 状態・関係一覧</strong>：読み取り専用の戦況ダッシュボード。動的状態表、SVG関係図、男女・同性ヒートマップ、戦況ランク・推移2.0（避妊リスク・裏動向分析・複数セーブ原因レポート）を搭載。</li><li><strong>👤 キャラ個別編集</strong>：主人公・ヒロイン・現下宿人の個別編集（称号・心得・所持品・デート・詳細パラメータ）と右側の「<strong>🧪 シナリオ [実験]</strong>」全9種一括適用。</li><li><strong>🎛️ キャラ設定・募集管理</strong>：ヒロイン性格転置表と下宿人6軸比較表、<strong>テンプレ＆タイプ別再抽選プレビュー</strong>、下書き制の下宿人管理、口入れ屋の5タイプ生成・セット保存。</li><li><strong>📜 経歴・弱み・ログ監査</strong>：性交履歴明細と危険日ログ、弱み・噂ライブラリ、薬の使用履歴、関係年表、既読セリフ図鑑、2セーブ差分比較。</li><li><strong>🗺️ マップ配置・システム設定</strong>：幻想郷7エリアの視覚的移動と3種の同棲・居住管理、危険日基準合わせ、借金・残留フラグ消去。</li><li><strong>🔮 記憶の宝珠・写真庫</strong>：3層構造の記憶の宝珠編集（キャラ名一括置換対応）、盗撮カメラ管理＆写真アルバム。</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 状態・関係一覧</strong>：動的状態表、SVG関係図、ヒートマップ、戦況2.0（潜在リスク警告・裏動向・複数セーブ推移）。</li><li><strong>👤 キャラ個別編集</strong>：主人公・ヒロイン・下宿人の編集（称号・心得・所持品・詳細）と全9種「<strong>🧪 シナリオ [実験]</strong>」。</li><li><strong>🎛️ キャラ設定・募集管理</strong>：ヒロイン性格表＆下宿人6軸表、<strong>テンプレ＆再抽選</strong>、下宿人管理、口入れ屋。</li><li><strong>📜 経歴・弱み・ログ監査</strong>：性交・危険日ログ、弱み・噂、薬履歴、年表、既読セリフ図鑑、2セーブ差分比較。</li><li><strong>🗺️ マップ配置・システム設定</strong>：幻想郷7エリア移動、3種の同棲・居住管理、危険日基準合わせ、借金・残留消去。</li><li><strong>🔮 記憶の宝珠・写真庫</strong>：3層記憶の宝珠編集（キャラ名一括置換対応）、盗撮カメラ＆写真アルバム。</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 詳細な機能ガイドと更新履歴を見る",
-  "help.welcome.game_title": "🎮 ゲーム本編について：『ふしだら幻想郷生活』",
+  "help.welcome.game_title": "🎮 ゲーム本編について：『ふしだら幻想郷生活』", // [UI]
   "help.about.creator_line": "ゲーム原作者：{creator} 様（体験版のダウンロードや前作のご購入は下記公式ページよりお願いいたします）",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">『ふしだら幻想郷ルームシェア』の続編として開発中の作品『ふしだら幻想郷生活』（テスト体験版）です。</p>
 <p style="margin:0;">屋敷を拠点に幻想郷を巡り、出会ったキャラクターと働いたりデートしたりして交流を深め、仲良くなれば屋敷に招いて一緒に暮らせる生活シミュレーションゲームです。</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・お問い合わせをゲーム原作者様へ送ることはご遠慮ください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや素材の収録・再配布は一切行っていません。</li><li>現行版（<code>v4.8</code>）はテスト体験版 <strong>v0.14+</strong>（<code>Save v49+</code>）専用です。旧版 v0.13 セーブの編集には GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>（オフライン版）をご利用ください。編集前に必ず元データをバックアップしてください。</li></ul>", // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li>本ツールは第三者が個人で制作した非公式セーブエディタであり、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールや改変セーブに関する不具合・お問い合わせをゲーム原作者様へ送ることはご遠慮ください。</li><li>通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや素材の収録・再配布は一切行っていません。</li><li>現行版（<code>v4.8.1</code>）はテスト体験版 <strong>ver 0.14</strong>（<code>Save v49</code>）専用です。旧版 ver 0.13 セーブの編集には GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>（オフライン版）をご利用ください。編集前に必ず元データをバックアップしてください。</li></ul>", // [UI]
   "help.link.demo": "⬇️ 体験版ダウンロード (Ci-en)",
   "help.link.prev_work": "🛒 前作『ルームシェア』購入 (DLsite)",
   "help.link.cien": "📰 ゲーム原作者 Ci-en ページ（更新情報）",
   "help.link.twitter": "𝕏 ゲーム原作者 X (Twitter) (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 便利な操作・ショートカット</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>内部パラメータ確認</strong>：項目名・素質・プレゼント・称号にカーソルを合わせると、対応するセーブ変数名と効果説明が表示されます。</li><li><strong>個別復元＆一括復元</strong>：変更した数値の左側に <code>↺</code> 復元ボタン（誤クリック防止配置）が表示されるほか、上部バーで一括復元できます。</li><li><strong>ジャンプ＆フォーカス</strong>：一覧表や戦況タブでキャラ名をクリックすると編集画面へ直接移動します。SVG関係図は<strong>シングルクリック</strong>で注目（<code>Esc</code>で解除）、<strong>ダブルクリック</strong>で編集へ移動します。</li><li><strong>ショートカットキー</strong>：数字キー <code>1</code>～<code>6</code> でメインタブ切替、<code>Q</code> / <code>E</code> でサブタブ循環、<code>Esc</code> でウィンドウを閉じます。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 称号・心得（スキルツリー）＆ 🧪 シナリオ [実験]</h3><p style=\"margin:0;\">主人公画面から「<strong>🏅 称号・心得</strong>」を開き、14称号の解放と13心得のレベルを個別に配分できます（ポイント残高表示・超過配分対応。屋敷5部屋達成や信用A改装3種購入でも自動解放されます）。「👤 キャラ個別編集」右側には全9種の「<strong>🧪 シナリオ [実験]</strong>」（「🏠 入居・同棲設定」を含む）を備え、差分プレビューと1ステップ復元（<code>↺ 前回のシナリオを戻す</code>）に対応しています。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 2セーブ差分比較 ＆ 🏆 戦況ランク・推移 2.0</h3><p style=\"margin:0;\">「📜 経歴監査 ➔ <strong>🔍 セーブ差分比較</strong>」では編集中セーブがスロットBへ自動セットされ、旧セーブをスロットAへドラッグするだけでカテゴリ／キャラ／ノイズ除外・要約コピー・安全解除書き戻しが可能です。「🏆 戦況ランク・推移」は<strong>競争・ペース</strong>、<strong>血統・リスク・裏動向</strong>、<strong>年表・推移</strong>の3視点を備え、複数セーブのドラッグ読込で日別折れ線グラフと「⚡ セーブ間の大きな変動と推定原因レポート」を自動生成します。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ キャラテンプレート (Blueprint)・再抽選・口入れ屋</h3><p style=\"margin:0;\">比較表や個別窓の「📋 テンプレ / 再抽選」「📋 テンプレ」からカスタム保存・適用・4区分固定差分プレビュー・一括JSONバックアップが行えます。下宿人窓には <strong>🎲 タイプ別再抽選</strong>（個別キープ固定・4能力タイプ揺らぎ・誤閉鎖保護付き）を統合し、「⚙️ 下宿人管理」や口入れ屋と共通の5タイプ抽選エンジンを使用します。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危険日基準合わせ &amp; 🔮 記憶の宝珠3層保存</h3><p style=\"margin:0;\">危険日はゲーム内の未妊娠ヒロインの残り日数に合わせて「📍 基準を確定」を押してください（ファイル名別にブラウザへ一時保存され、ロード巻き戻り時は自動リセットされます）。記憶の宝珠は現場（<code>save_*.json</code>）・持ち帰り（<code>progress.json</code>）・長期保存（<code>orbs/1_orb*.json</code>）すべてに対応しています。</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 便利な操作・ショートカット</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>内部パラメータ確認</strong>：項目名・素質・プレゼント・称号にカーソルを合わせると、対応するセーブ変数名と効果説明が表示されます。</li><li><strong>個別復元＆一括復元</strong>：変更した数値の左側に <code>↺</code> 復元ボタン（誤クリック防止配置）が表示されるほか、上部バーで一括復元できます。</li><li><strong>ジャンプ＆フォーカス</strong>：一覧表や戦況タブでキャラ名をクリックすると編集画面へ直接移動します。SVG関係図は<strong>シングルクリック</strong>で注目（<code>Esc</code>で解除）、<strong>ダブルクリック</strong>で編集へ移動します。</li><li><strong>ショートカットキー</strong>：数字キー <code>1</code>～<code>6</code> でメインタブ切替、<code>Q</code> / <code>E</code> でサブタブ循環、<code>Esc</code> でウィンドウを閉じます。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 称号・心得（スキルツリー）＆ 🧪 シナリオ [実験]</h3><p style=\"margin:0;\">主人公画面から「<strong>🏅 称号・心得</strong>」を開き、14称号の解放と13心得のレベルを個別に配分できます（ポイント残高表示・超過配分対応。屋敷5部屋達成や信用A改装3種購入でも自動解放されます）。「👤 キャラ個別編集」右側には全9種の「<strong>🧪 シナリオ [実験]</strong>」（「🏠 入居・同棲設定」を含む）を備え、差分プレビューと1ステップ復元（<code>↺ 前回のシナリオを戻す</code>）に対応しています。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 2セーブ差分比較 ＆ 🏆 戦況ランク・推移 2.0</h3><p style=\"margin:0;\">「📜 経歴監査 ➔ <strong>🔍 セーブ差分比較</strong>」では編集中セーブがスロットBへ自動セットされ、旧セーブをスロットAへドラッグするだけでカテゴリ／キャラ／ノイズ除外・要約コピー・安全解除書き戻しが可能です。「🏆 戦況ランク・推移」は<strong>競争・ペース</strong>、<strong>血統・リスク・裏動向</strong>、<strong>年表・推移</strong>の3視点を備え、複数セーブのドラッグ読込で日別折れ線グラフと「⚡ セーブ間の大きな変動と関連ログ」を自動生成します。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ キャラテンプレート (Blueprint)・再抽選・口入れ屋</h3><p style=\"margin:0;\">比較表や個別窓の「📋 テンプレ / 再抽選」「📋 テンプレ」からカスタム保存・適用・4区分固定差分プレビュー・一括JSONバックアップが行えます。下宿人窓には <strong>🎲 タイプ別再抽選</strong>（個別キープ固定・4能力タイプ揺らぎ・誤閉鎖保護付き）を統合し、「⚙️ 下宿人管理」や口入れ屋と共通の5タイプ抽選機能を使用します。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危険日基準合わせ &amp; 🔮 記憶の宝珠3層保存</h3><p style=\"margin:0;\">危険日はゲーム内の未妊娠ヒロインの残り日数に合わせて「📍 基準を確定」を押してください（ファイル名別にブラウザへ一時保存され、ロード巻き戻り時は自動リセットされます）。記憶の宝珠は現場（<code>save_*.json</code>）・持ち帰り（<code>progress.json</code>）・長期保存（<code>orbs/1_orb*.json</code>）すべてに対応しています。</p></div>", // [UI]
   "help.about.sec_game": "🎮 ゲーム紹介",
   "help.about.sec_links": "🔗 ゲーム原作者「{creator}」様 公式ページ・応援リンク",
   "help.about.save_path_inline": "デフォルトのセーブパス：",
@@ -2127,7 +2208,7 @@ const LANG_JA = {
   "help.changelog.older_toggle": "📜 過去の更新履歴を表示（全 {n} 件）",
   "help.changelog.v4_5.title": "🌐 v4.5 — 5言語対応・称号モーダル改善・更新履歴モジュール化",
   "help.changelog.v4_5_html": `<li><strong>簡体字中国語・韓国語 UI</strong> を追加：全画面を5言語対応（繁體中文／简体中文／日本語／English／한국어）へ拡張し、初回起動時のブラウザ言語自動判定および募集候補の名前プールも5言語に対応しました。</li>
-<li><strong>🏅 称号・心得モーダル</strong>を改善：非日本語 UI 向けに、体験版 v0.13 の未翻訳仕様に合わせて実機照合用の日本語原名を維持している旨の案内を追加しました。</li>
+<li><strong>🏅 称号・心得モーダル</strong>を改善：非日本語 UI 向けに、体験版 ver 0.13 の未翻訳仕様に合わせて実機照合用の日本語原名を維持している旨の案内を追加しました。</li>
 <li><strong>更新履歴をバージョン別へモジュール化</strong>：各バージョンを独立管理し、現在バージョンバッジの自動付与および過去履歴の折りたたみ表示に対応しました。</li>`,
   "help.changelog.v4_4.title": "🚀 v4.4 — 称号・心得、差分比較、総覧全面強化",
   "help.changelog.v4_4_html": `<li><strong>🏅 称号・心得（スキルツリー）エディタ</strong>を追加：装備称号 (<code>pc.title</code>)・検証済み14称号と11心得ラインの配点（残ポイント試算・超過配点対応）・満室／信用A改装の称号自動解放・未知称号の自動検出を実装。</li>
@@ -2153,11 +2234,13 @@ const LANG_JA = {
 <li><strong>v1</strong>：初代ローカル版エディタ。関係マトリクス、システム規則、3層記憶の宝珠エディタを構築。</li>`,
   "help.link.dlsite_region_note": "※ 一部地域からは DLsite の地域制限によりトップページへリダイレクトされる場合があります（前作の作品ID：RJ01730150）。",
   "help.changelog.v4_6.title": "v4.6 — テスト体験版 ver 0.14（Save v49）クイック対応版（詳細は継続確認中）",
-  "help.changelog.v4_6_html": "<li><strong>クイック対応版について</strong>：ver 0.14 の主な構造変更へ優先対応しつつ旧版 v0.13 互換を維持しました。未観測の軸値や細かい挙動は今後も継続検証予定であり、現段階ではデータ欠落を防ぐ保護表示を優先しています。</li><li><strong>称号と心得の切り離し対応</strong>：<code>kokoroe_levels</code> に対応（旧版 v0.13 の <code>title_levels</code> も自動互換）。新心得 <code>date_hint</code>（察し上手／以心伝心）および <code>hypno_odd</code>（暗示上手／催眠術師）を含む確認済み 13 系統を自由配分できるよう刷新しました。</li><li><strong>下宿人の好み・行動 6 軸と素質整理（初版）</strong>：廃止された <code>favorite</code>・<code>futanari</code> および旧 5 素質を除外し、性格の好み・状況の好み・口説き方・付き合い方・あなたへの態度・プレイ傾向の 6 軸へ再構成（未登録の軸値は破線ピルで自動保護）。Blueprint のバージョン間変換にも対応しました。</li><li><strong>一覧・関係図・口入れ屋の先行追従</strong>：動的状態一覧を「好み / 狙い」表示および <code>leaving / won / tossed</code> 通知へ更新し、関係図では v0.14 で無効な本命レイヤーを自動非表示化。口入れ屋タブへ体験版での途中募集停止案内を追加しました。</li><li><strong>機嫌しきい値と詳細・履歴項目の対応</strong>：機嫌低下による好感度減少ラインを ver 0.14 仕様の <code>40 未満</code> へ連動警告化。詳細モーダルへ <code>leaving / leave_grace_until / won / tossed</code> と再確認拒否の解除機能を追加し、性交履歴へ無自覚回数・初キス／初えっち場所要約を追加しました。</li>",
-  "help.changelog.v4_5_1.title": "v4.5.1 — 表示・読みやすさ設定 (Aa) とレイアウト弾力化",
+  "help.changelog.v4_6_html": "<li><strong>クイック対応版について</strong>：ver 0.14 の主な構造変更へ優先対応しつつ旧版 ver 0.13 互換を維持しました。未観測の軸値や細かい挙動は今後も継続検証予定であり、現段階ではデータ欠落を防ぐ保護表示を優先しています。</li><li><strong>称号と心得の切り離し対応</strong>：<code>kokoroe_levels</code> に対応（旧版 ver 0.13 の <code>title_levels</code> も自動互換）。新心得 <code>date_hint</code>（察し上手／以心伝心）および <code>hypno_odd</code>（暗示上手／催眠術師）を含む確認済み 13 系統を自由配分できるよう刷新しました。</li><li><strong>下宿人の好み・行動 6 軸と素質整理（初版）</strong>：廃止された <code>favorite</code>・<code>futanari</code> および旧 5 素質を除外し、性格の好み・状況の好み・口説き方・付き合い方・あなたへの態度・プレイ傾向の 6 軸へ再構成（未登録の軸値は破線ピルで自動保護）。Blueprint のバージョン間変換にも対応しました。</li><li><strong>一覧・関係図・口入れ屋の先行追従</strong>：動的状態一覧を「好み / 狙い」表示および <code>leaving / won / tossed</code> 通知へ更新し、関係図では ver 0.14 で無効な本命レイヤーを自動非表示化。口入れ屋タブへ体験版での途中募集停止案内を追加しました。</li><li><strong>機嫌しきい値と詳細・履歴項目の対応</strong>：機嫌低下による好感度減少ラインを ver 0.14 仕様の <code>40 未満</code> へ連動警告化。詳細モーダルへ <code>leaving / leave_grace_until / won / tossed</code> と再確認拒否の解除機能を追加し、性交履歴へ無自覚回数・初キス／初えっち場所要約を追加しました。</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — ver 0.13 最終安定版：表示・読みやすさ設定 (Aa) とレイアウト弾力化", // [UI]
   "help.changelog.v4_5_1_html": "<li><strong>表示・読みやすさ設定 (Aa)</strong>：ツールバーに文字サイズ 4 段階（小／中 110% 既定／大／特大）・レイアウト密度 3 段階・補助文字の明度補正ポップオーバーを追加しました（自動保存・画面端自動調整対応）。</li><li><strong>多言語の崩れ防止とマップ視認性調整</strong>：上部バーの文字サイズ上限分離、トップ画面の 3 列固定グリッド化、比較表入力欄の縮小不具合修正、およびマップの文字比率と単一エリアモーダル幅を最適化しました。</li>",
   "help.changelog.v4_7.title": "v4.7 — 純 ver 0.14+ アーキテクチャ刷新・下宿人抽選エンジン強化・5言語用語統一", // [UI]
-  "help.changelog.v4_7_html": "<li><strong>ver 0.14+ 専念と旧セーブ保護</strong>：<code>ver 0.13</code> 互換コード（<code>title_levels</code>・旧4軸・本命・廃止素質）を全面撤去。<code>Save &lt; v49</code> 読込時は上部に案内バナーと <code>v4.5.1 Release</code> へのリンクを表示します（旧 Blueprint JSON の一方向変換インポート保護は維持）。</li><li><strong>下宿人ランダム生成の刷新＆モーダル統合</strong>：純 v0.14 向け 5 タイプ（基本 4 種＋特殊「成長ポテンシャル型」）、階層別素質抽選、タイプ別 4 能力オフセット揺らぎを導入。「下宿人追加」を <code>modal_man_manage.js</code> へ分離し、テンプレート窓に <strong>🎲 タイプ別再抽選</strong>（2 列差分プレビュー・自動初回プレビュー・誤閉鎖時の結果保持）を統合。</li><li><strong>ヒロイン並び順＆シナリオ調整</strong>：ヒロイン先天素質の並びを実機準拠に整理。シナリオから 6 人固定の「全員入居」を廃止（全 8 種、将来の 12 ヒロイン版はマップ側で動的対応）し、<code>leaving / ask_off / unaware_sex_count / won / tossed</code> の初期化を補完。</li><li><strong>5 言語の主要用語を統一</strong>：全タブの表記を「<strong>下宿人（房客 / Resident / 하숙인）</strong>」と「<strong>口入れ屋（職業介紹所 / Job Broker / 직업소개소）</strong>」に統一し、不要な旧キー 77 件を削除。</li>", // [UI]
-  "help.changelog.v4_8.title": "🚀 v4.8 — 共通分析エンジン・戦況2.0・12ヒロイン対応UI＆多言語全面刷新", // [UI]
-  "help.changelog.v4_8_html": "<li><strong>共通分析エンジン＆戦況2.0（<code>analytics_engine.js</code>）</strong>：100%読み取り専用の分析エンジンを分離し、戦況タブを「<strong>⚔️ 競争・ペース</strong>（表／裏切替・初体験・勢い判定・男別傾向）」「<strong>🤰 血統・リスク・裏動向</strong>（<code>pregnancy × danger_log</code> 父親推定・危険日避妊分析・部位開発比較表・裏動向の原因分析）」「<strong>📈 年表・推移</strong>（統一カプセル年表2.0＆複数セーブ変動原因レポート）」の3視点へ刷新しました。</li><li><strong>12ヒロイン対応レイアウト＆操作性強化</strong>：動的状態一覧の人数自動追従と妊娠バッジ省略表示、男女関係マトリクスの単一スクロール固定見出し、SVG関係図の男女4レイヤー集約（フォーカス時に極端な同性関係を自動表示）、個別編集の常駐リスト化＆左欄折りたたみ、ヒロイン性格表の行転置＆複数キー記憶ソートを実装しました。</li><li><strong>下宿人管理の下書き制・テンプレ個別ロック・第9シナリオ追加</strong>：下書き制の「⚙️ 下宿人管理」（並べ替え・欠番詰め・未保存警告）、4区分固定プレビュー＆モード別ロック、第9シナリオ「<strong>🏠 入居・同棲設定</strong>」と居住管理モーダル刷新を追加。全入力欄の <code>↺</code> ボタンを左配置へ統一し、7種類の数値リアルタイム色分けを導入しました。</li><li><strong>多言語キー構造の全面整理</strong>：セーブデータ対応キー（<code>titles.*</code>、<code>kokoroe.*</code>、<code>man.*</code>、<code>hero.*</code>、<code>side.*</code>、<code>item.*</code>、<code>map.*</code> 等）を内部構造へ統一し、マップアイコンをコード側へ分離して33セクション・孤児キー0を達成しました。</li>" // [UI]
+  "help.changelog.v4_7_html": "<li><strong>ver 0.14+ 専念と旧セーブ保護</strong>：<code>ver 0.13</code> 互換コード（<code>title_levels</code>・旧4軸・本命・廃止素質）を全面撤去。<code>Save &lt; v49</code> 読込時は上部に案内バナーと <code>v4.5.1 Release</code> へのリンクを表示します（旧 Blueprint JSON の一方向変換インポート保護は維持）。</li><li><strong>下宿人ランダム生成の刷新＆モーダル統合</strong>：純 ver 0.14 向け 5 タイプ（基本 4 種＋特殊「成長ポテンシャル型」）、階層別素質抽選、タイプ別 4 能力オフセット揺らぎを導入。「下宿人追加」を <code>modal_man_manage.js</code> へ分離し、テンプレート窓に <strong>🎲 タイプ別再抽選</strong>（2 列差分プレビュー・自動初回プレビュー・誤閉鎖時の結果保持）を統合。</li><li><strong>ヒロイン並び順＆シナリオ調整</strong>：ヒロイン先天素質の並びを実機準拠に整理。シナリオから 6 人固定の「全員入居」を廃止（全 8 種、将来の 12 ヒロイン版はマップ側で動的対応）し、<code>leaving / ask_off / unaware_sex_count / won / tossed</code> の初期化を補完。</li><li><strong>5 言語の主要用語を統一</strong>：全タブの表記を「<strong>下宿人（房客 / Resident / 하숙인）</strong>」と「<strong>口入れ屋（職業介紹所 / Job Broker / 직업소개소）</strong>」に統一し、不要な旧キー 77 件を削除。</li>", // [UI]
+  "help.changelog.v4_8.title": "🚀 v4.8 — セーブ集計モジュール・戦況2.0・12ヒロイン対応UI＆多言語全面刷新", // [UI]
+  "help.changelog.v4_8_html": "<li><strong>セーブ集計モジュール＆戦況2.0</strong>：読み取り専用のセーブデータ集計モジュールを分離し、戦況タブを「<strong>⚔️ 競争・ペース</strong>（表／裏切替・初体験・勢い判定・男別傾向）」「<strong>🤰 血統・リスク・裏動向</strong>（<code>pregnancy × danger_log</code> 父親候補照合・危険日避妊集計・部位開発比較表・裏動向の内訳まとめ）」「<strong>📈 年表・推移</strong>（統一カプセル年表2.0＆複数セーブ変動・関連ログ一覧）」の3視点へ刷新しました。</li><li><strong>12ヒロイン対応レイアウト＆操作性強化</strong>：動的状態一覧の人数自動追従と妊娠バッジ省略表示、男女関係マトリクスの単一スクロール固定見出し、SVG関係図の男女4レイヤー集約（フォーカス時に極端な同性関係を自動表示）、個別編集の常駐リスト化＆左欄折りたたみ、ヒロイン性格表の行転置＆複数キー記憶ソートを実装しました。</li><li><strong>下宿人管理の下書き制・テンプレ個別ロック・第9シナリオ追加</strong>：下書き制の「⚙️ 下宿人管理」（並べ替え・欠番詰め・未保存警告）、4区分固定プレビュー＆モード別ロック、第9シナリオ「<strong>🏠 入居・同棲設定</strong>」と居住管理モーダル刷新を追加。全入力欄の <code>↺</code> ボタンを左配置へ統一し、7種類の数値リアルタイム色分けを導入しました。</li><li><strong>多言語キー構造の全面整理</strong>：セーブデータ対応キー（<code>titles.*</code>、<code>kokoroe.*</code>、<code>man.*</code>、<code>hero.*</code>、<code>side.*</code>、<code>item.*</code>、<code>map.*</code> 等）を内部構造へ統一し、マップアイコンをコード側へ分離して33セクション・孤児キー0を達成しました。</li>", // [UI]
+  "help.changelog.v4_8_1.title": "✨ v4.8.1 — ver 0.14 最終安定版：戦況リスク警告強化・妊娠／恋人シナリオ拡充・UI 安定化", // [UI]
+  "help.changelog.v4_8_1_html": "<li><strong>戦況 2.0 のネタバレ防止＆固定コントロール列</strong>：上部の重複 KPI カードを廃止し、視点 2 タブに異常件数バッジを集約。視点 1「自覚・任意」では裏履歴や記憶差分を完全に非表示とし、効率比較・危険日分析の切替バーをタイトル下固定配置へ刷新（空リスト時の操作不能バグも修正）。</li><li><strong>排卵誘発剤対応・全体潜在リスク警告＆体験版ホワイトリスト</strong>：妊娠判定で排卵剤（<code>ovul</code>）下の <code>believed: normal</code> 記録と薬効表示に対応。危険日分析に「🔮 全体潜在リスク警告」（体質・薬効・開発度・下宿人傾向を総合評価）と体験版 H 解禁ヒロインのホワイトリスト（霊夢・魔理沙・早苗・咲夜、実績ありは自動解放）を追加しました。</li><li><strong>妊娠状態マシン＆恋人確立シナリオ拡充</strong>：妊娠シナリオに排卵剤受胎・実父の無自覚1回裏補完（睡眠／泥酔）・7日以上での母乳自動付与と <code>reveal</code>／<code>told</code> 切替（父親不明時は自動非表示）を実装。恋人確立に未経験ヒロイン限定の初キス＆ゴムあり初体験（穏やか／情熱）を追加し、セーブ切替時の緑バナー残留も修正しました。</li><li><strong>妊娠フラグ＆通知の補完</strong>：個別編集の妊娠タグに <code>reveal</code> を追加（<code>told</code> は「妊娠報告済み」へ改称）、詳細パラメータへ <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>、動的状態一覧へ妊娠報告待ち通知を追加しました。</li>" // [UI]
 };

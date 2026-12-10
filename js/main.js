@@ -1,4 +1,4 @@
-// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.7) ===
+// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.8.1) ===
 
 const fileInput = document.getElementById('fileInput');
 const exportGroup = document.getElementById('exportGroup');
@@ -202,20 +202,7 @@ function buildLegacyVersionWarnHtml(ver, minVer, url) {
   if (loc && loc !== key) return loc;
 
   const linkTag = `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.5.1 Release</a>`;
-  const lang = window.CURRENT_LANG_CODE || 'zh_tw';
-  if (lang === 'zh_cn') {
-    return `⚠️ 检测到旧版存档（Save <code>v${ver}</code>，低于本工具支持的 <code>v${minVer}</code> / Demo v0.14+）。本工具主线已停止兼容 Demo v0.13，继续编辑可能导致男角轴与心得结构异常；请改至 ${linkTag} 下载 Demo v0.13 专用离线封存版。`;
-  }
-  if (lang === 'ja') {
-    return `⚠️ 旧バージョンのセーブデータ（Save <code>v${ver}</code>、対応下限 <code>v${minVer}</code> / 体験版 v0.14+ 未満）を検出しました。現行版は v0.13 互換を終了しているため、v0.13 セーブの編集には ${linkTag}（オフライン専用版）をご利用ください。`;
-  }
-  if (lang === 'en') {
-    return `⚠️ Legacy save detected (Save <code>v${ver}</code>, below supported <code>v${minVer}</code> / Demo v0.14+). Demo v0.13 compatibility has been retired from the main branch—please download the dedicated offline archive at ${linkTag}.`;
-  }
-  if (lang === 'ko') {
-    return `⚠️ 구버전 세이브(Save <code>v${ver}</code>, 지원 하한 <code>v${minVer}</code> / 체험판 v0.14+ 미만)가 감지되었습니다. 현행 버전은 v0.13 호환이 종료되었으므로 ${linkTag}에서 v0.13 전용 오프라인 버전을 이용해 주세요.`;
-  }
-  return `⚠️ 偵測到舊版存檔（Save <code>v${ver}</code>，低於本工具支援之 <code>v${minVer}</code> / Demo v0.14+）。主線已停止相容 Demo v0.13，繼續編輯可能造成房客軸與心得結構異常；請改至 ${linkTag} 下載 Demo v0.13 專用離線封存版。`;
+  return `⚠️ 偵測到舊版存檔（Save <code>v${ver}</code>，低於本工具支援下限 <code>Save v${minVer}</code> / 體驗版 ver 0.14）。主線已停止相容體驗版 ver 0.13，請改至 ${linkTag} 下載專用離線封存版。`;
 }
 
 function updateVersionWarnBanner() {
@@ -310,7 +297,11 @@ function handleFile(file) {
   reader.readAsText(file);
 }
 
-fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+fileInput.addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
+  if (f) handleFile(f);
+  e.target.value = '';
+});
 document.body.addEventListener('dragover', (e) => e.preventDefault());
 document.body.addEventListener('drop', (e) => {
   e.preventDefault();
@@ -380,7 +371,7 @@ function getSubNavItems(sec) {
     items.push({ id: 'same_sex_overview', label: L("sub.same_sex_overview"), extraClass: 'man-sub' });
     items.push({ id: 'stats_charts', label: L("sub.stats_charts") });
   } else if (sec === 'dynamic') {
-    items.push({ id: 'pc', label: `👤 ${saveData.pc?.name || 'PC'}`, extraClass: 'pc-sub' });
+    items.push({ id: 'pc', label: `👤 ${saveData.pc?.name || L('common.pc_default')}`, extraClass: 'pc-sub' });
     getAllHeroineKeys().forEach(k => {
       items.push({ id: `hero:${k}`, label: `🎀 ${getHeroineName(k, true)}` });
     });

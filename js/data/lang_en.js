@@ -254,7 +254,7 @@ const LANG_EN = {
   "hero.field.leaving": "Leaving State",
   "hero.field.leaving.tip": "ver 0.14 pending departure countdown/reason (click Clear to cancel)",
   "hero.field.ask_off": "Declined Prompts (ask_off)",
-  "hero.field.ask_off.tip": "v0.14 list of Lewd/Submit transitions declined by the player (\"don't ask again\"); delete to re-enable prompts",
+  "hero.field.ask_off.tip": "ver 0.14 list of Lewd/Submit transitions declined by the player (\"don't ask again\"); delete to re-enable prompts",
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "Weak to money", // [ORIG]
@@ -338,9 +338,9 @@ const LANG_EN = {
   "man.axes.stance.normal": "Normal", // [TEMP]
   "man.axes.stance.normal.desc": "Makes moves normally whether in front of you or behind your back",
   "man.axes.taste_trait": "Trait Preference", // [TEMP]
-  "man.axes.taste_trait.tip": "Heroine personality type this resident prefers to target (replaces Favorite in v0.14)",
+  "man.axes.taste_trait.tip": "Heroine personality type this resident prefers to target (replaces Favorite in ver 0.14)",
   "man.axes.taste_scene": "Situation Preference", // [TEMP]
-  "man.axes.taste_scene.tip": "Heroine situation this resident prefers to target (added in v0.14)",
+  "man.axes.taste_scene.tip": "Heroine situation this resident prefers to target (added in ver 0.14)",
   "man.axes.approach": "Pursuit Style", // [TEMP]
   "man.axes.approach.tip": "How the resident pursues heroines (Earnest Courtship / Physical First)",
   "man.axes.keep": "Relationship Style", // [TEMP]
@@ -402,9 +402,9 @@ const LANG_EN = {
   "man.field.cum_speed.late.desc": "Lasts long, easier to make partner climax repeatedly",
   "man.field.target.empty": "No Target", // [TEMP]
   "man.field.won": "Conquered (won)",
-  "man.field.won.tip": "v0.14 record of heroines won over by this resident",
+  "man.field.won.tip": "ver 0.14 record of heroines won over by this resident",
   "man.field.tossed": "Dropped (tossed)",
-  "man.field.tossed.tip": "v0.14 list of heroines dropped/skipped by this resident",
+  "man.field.tossed.tip": "ver 0.14 list of heroines dropped/skipped by this resident",
   "man.field.power.tip": "Resident power tier (switching manually will not overwrite 4 stats; serves as the stat baseline when rerolling)", // [UI]
 
   // game_man_talents
@@ -496,8 +496,8 @@ const LANG_EN = {
   "side.field.hate_tier": "Hate Tier",
   "side.field.hate_tier.tip": "hate_tier: Severity tier of intense dislike (e.g. severe)",
   "side.field.unaware_sex": "Unaware Intimacy Count",
-  "side.field.unaware_sex.tip": "Times not remembered by her (sleep/forgetting drug; retained in v0.14 after Forgetting Drug)",
-  "side.field.low_mood_days.tip": "In v0.14+, mood below 40 reduces affection overnight and increments low-mood days",
+  "side.field.unaware_sex.tip": "Times not remembered by her (sleep/forgetting drug; retained in ver 0.14 after Forgetting Drug)",
+  "side.field.low_mood_days.tip": "In ver 0.14+, mood below 40 reduces affection overnight and increments low-mood days",
 
   // game_flags
   "side.flag.is_public": "Public", // [ORIG]
@@ -524,8 +524,8 @@ const LANG_EN = {
   "hero.flag.sleepless.tip": "sleepless: Unable to sleep tonight",
   "hero.preg.known": "Noticed", // [TEMP]
   "hero.preg.known.tip": "known: Aware of her pregnancy (auto-enabled on Day 7)",
-  "hero.preg.told": "Told Father", // [TEMP]
-  "hero.preg.told.tip": "told: Has informed the father about the pregnancy",
+  "hero.preg.told": "Pregnancy Told", // [TEMP]
+  "hero.preg.told.tip": "told: Whether the pregnancy disclosure/talk event has occurred (covers revealing to the believed father or the \"no memory\" talk when unknown)",
   "hero.preg.forced": "Forced", // [TEMP]
   "hero.preg.forced.tip": "forced: Impregnated through force",
   "hero.preg.man_accepts_child": "Accepted", // [TEMP]
@@ -542,6 +542,16 @@ const LANG_EN = {
   "man.flag.worked.tip": "worked: Already went out to work today",
   "man.flag.apology_tried": "Apologized", // [TEMP]
   "man.flag.apology_tried.tip": "apology_tried: Already attempted to apologize",
+  "hero.preg.reveal": "Pending Reveal Event",
+  "hero.preg.reveal.tip": "reveal: Set on Day 7 when a specific father is believed; triggers the pregnancy disclosure event on next meeting (always false if father is unknown)",
+  "hero.preg.conceived_how": "Conception Method",
+  "hero.preg.conceived_how.tip": "conceived_how: Records unaware conception cause (e.g. drunk, sleep); empty for normal conception",
+  "hero.preg.thought": "Stalled / Considered",
+  "hero.preg.thought.tip": "thought: Turns true after choosing \"Let me think\" during disclosure (next meeting leaves only Admit/Play dumb, and remains true)",
+  "hero.preg.denied": "Father Denied",
+  "hero.preg.denied.tip": "denied: Turns true after choosing \"Play dumb\" during disclosure, unlocking dedicated dialogue",
+  "hero.preg.puzzled": "Puzzled (Unknown Father)",
+  "hero.preg.puzzled.tip": "puzzled: Added as true after triggering the \"no memory of it\" conversation (Comfort / Play dumb) for an unknown-father pregnancy on Day 7+",
 
   // game_items
   "item.vigor": "Recovery potion", // [ORIG]
@@ -647,8 +657,8 @@ const LANG_EN = {
   "map.room.village_agency": "Job Broker", // [ORIG]
   "map.room.village_bamboo": "Bamboo Forest", // [ORIG]
   "map.room.village_inn": "Love Inn", // [ORIG]
-  "map.note.room_4": "Game v0.13 floor plan may label this as Room 5 (internal ID: room_4)",
-  "map.note.room_5": "Game v0.13 floor plan may label this as Room 4 (internal ID: room_5)",
+  "map.note.room_4": "Game ver 0.13 floor plan may label this as Room 5 (internal ID: room_4)",
+  "map.note.room_5": "Game ver 0.13 floor plan may label this as Room 4 (internal ID: room_5)",
   "map.permanent_room.empty": "No Permanent Room (Lives outside)",
   "map.permanent_room.room_1": "Mansion: Vacant room 1", // [ORIG]
   "map.permanent_room.room_2": "Mansion: Vacant room 2", // [ORIG]
@@ -732,9 +742,9 @@ const LANG_EN = {
   "btn.titles_tip": "Spent {spent} / Total {total} pts (Remaining: {rem})", // [UI]
 
   // ui_shell
-  "app.page_title": "Shameless Gensokyo Life — Save Editor v4",
-  "app.brand_title": "Shameless Gensokyo Life (Test Demo) — Save Editor v4",
-  "app.brand_sub": "Unofficial · Demo v0.14+ · Do not report to game creator", // [UI]
+  "app.page_title": "Shameless Gensokyo Life — Save Editor v4", // [UI]
+  "app.brand_title": "Shameless Gensokyo Life (Alpha) — Save Editor v4", // [UI]
+  "app.brand_sub": "Unofficial · Alpha ver 0.14 · Do not report to game creator", // [UI]
   "app.brand_sub_tip": "Hover over field labels to inspect raw save JSON parameters",
   "app.load_save": "📂 Load Save (save_*.json)",
   "app.export_save": "💾 Export Save",
@@ -771,7 +781,7 @@ const LANG_EN = {
   "msg.confirm_lang_reload": "Switching language requires reloading the page.\nUnsaved edits will be lost. Continue?",
   "nav.help": "📖 Guide / About",
   "sub.save_diff": "🔍 Save Diff",
-  "ver.high_warn_html": "⚠️ <strong>Newer Save Version</strong>: Loaded save is <code>Save v{ver}</code>, newer than the verified build (v0.14 / Save v{maxVer}). Editing still works, but please back up your original save first.", // [UI]
+  "ver.high_warn_html": "⚠️ <strong>Newer Save Version</strong>: Loaded save is <code>Save v{ver}</code>, newer than the verified build (ver 0.14 / Save v{maxVer}). Editing still works, but please back up your original save first.", // [UI]
   "ui.prefs.btn_tip": "Adjust font size, UI density, and muted text contrast (auto-saved)",
   "ui.prefs.title": "⚙️ Display & Readability",
   "ui.prefs.reset": "↺ Reset",
@@ -786,7 +796,7 @@ const LANG_EN = {
   "ui.prefs.density.cozy": "Cozy",
   "ui.prefs.contrast_lbl": "Brighten muted text (distant viewing)",
   "ui.prefs.hint": "Scales text and spacing independently without collapsing columns. Try \"L / XL + Compact\" when leaning back.",
-  "ver.legacy_warn_html": "⚠️ <strong>Legacy Save Detected</strong>: Loaded <code>Save v{ver}</code> (below supported <code>Save v{minVer}</code> / Demo v0.14+). Demo v0.13 support has been retired from the main branch—please use the offline archive at <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>.", // [UI]
+  "ver.legacy_warn_html": "⚠️ <strong>Legacy Save Detected</strong>: Loaded <code>Save v{ver}</code> (below supported <code>Save v{minVer}</code> / Alpha ver 0.14). Alpha ver 0.13 support has been retired from the main branch—please use the offline archive at <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>.", // [UI]
 
   // ui_tab0_overview
   "ov.rel.title": "💞 Relation Heatmap Overview (click character name to edit)",
@@ -857,6 +867,8 @@ const LANG_EN = {
   "ov.status.alert_leaving_days": "Leaves in {d}d",
   "ov.status.alert_won": "Won {n}",
   "ov.status.alert_tossed": "Dropped {n}",
+  "ov.status.alert_preg_reveal": "💬 Tell {who} (Pregnant)",
+  "ov.status.alert_preg_unknown_talk": "💬 Unclear Preg. Talk",
 
   // ui_tab0_graph
   "ov.graph.title": "🕸️ Relationship Graph (Click node to focus · Double-click to edit)",
@@ -896,15 +908,9 @@ const LANG_EN = {
   "ov.graph.leg_hos_low": "Low Hostility (1–49, faded)", // [UI]
 
   // ui_tab0_charts
-  "ov.chart.kpi_sex": "Total Intimacy",
-  "ov.chart.kpi_dates_sub": "{n} total dates",
-  "ov.chart.kpi_preg": "Currently Pregnant",
   "ov.chart.kpi_children_sub": "{n} children born",
-  "ov.chart.kpi_ntr": "NTR / Drifting Alerts",
-  "ov.chart.kpi_ntr_sub": "Wavering, surpass & body lean",
-  "ov.chart.kpi_best": "Top Satisfaction",
   "ov.chart.no_record": "No records yet",
-  "ov.chart.preg_title": "🤰 Bloodline & Pregnancy Forecast (Early Father Prediction & Risk)", // [UI]
+  "ov.chart.preg_title": "🤰 Bloodline & Pregnancy Overview (Early Candidates & Risk)", // [UI]
   "ov.chart.preg_days_prog": "Pregnant {d} / 14d",
   "ov.chart.preg_mismatch": "⚠️ Mismatched / Hidden Father",
   "ov.chart.preg_children_n": "Children {n}",
@@ -992,11 +998,11 @@ const LANG_EN = {
   "ov.chart.view_body": "🤰 Bloodline, Risk & Dark", // [UI]
   "ov.chart.view_timeline": "📈 Timeline & Trends", // [UI]
   "ov.chart.rec_mode_lbl": "Record View:", // [UI]
-  "ov.chart.rec_mode_vol": "Consensual", // [UI]
-  "ov.chart.rec_mode_vol_tip": "Counts only aware, non-forced intimacy; labels memory discrepancies clearly and isolates unaware/forced stats", // [UI]
+  "ov.chart.rec_mode_vol": "Perceived", // [UI]
+  "ov.chart.rec_mode_vol_tip": "Shows only what heroines consciously and willingly remember (hides unaware/forced acts)", // [UI]
   "ov.chart.rec_mode_all": "All Actual", // [UI]
   "ov.chart.rec_mode_all_tip": "Includes all actual records (sleeping, drunk unaware, and forced)", // [UI]
-  "ov.chart.rec_badge_vol": "Consensual", // [UI]
+  "ov.chart.rec_badge_vol": "Perceived", // [UI]
   "ov.chart.rec_badge_all": "All Actual (incl. Unaware/Forced)", // [UI]
   "ov.chart.first_mismatch_badge": "Memory Mismatch", // [UI]
   "ov.chart.first_tip_aware": "Perceived", // [UI]
@@ -1005,7 +1011,7 @@ const LANG_EN = {
   "ov.chart.mom_warming": "⚡ Active", // [UI]
   "ov.chart.mom_cooling": "❄️ Inactive 4d+", // [UI]
   "ov.chart.pair_avg_fmt": "{n}x · {avg}/x", // [UI]
-  "ov.chart.tt_vol_line": "Consensual: {s}x · {o} org (avg {avg}) · Best {sat}", // [UI]
+  "ov.chart.tt_vol_line": "Perceived: {s}x · {o} org (avg {avg}) · Best {sat}", // [UI]
   "ov.chart.tt_all_line": "All Actual: {s}x · {o} org (avg {avg}) · Best {sat}", // [UI]
   "ov.chart.tt_mom_line": "Span: D{fd}-D{ld} (Latest: D{ld})", // [UI]
   "ov.chart.tt_noncon_line": "Unaware/Forced: Sleep {s} · Drunk {d} · Forced {f}", // [UI]
@@ -1025,7 +1031,6 @@ const LANG_EN = {
   "ov.chart.eff_th_best": "Best Sat", // [UI]
   "ov.chart.eff_th_wanted_cheat": "Wanted / Cheat", // [UI]
   "ov.chart.eff_th_insight": "Momentum & Gap", // [UI]
-  "ov.chart.eff_all_sub": "All: {n}x", // [UI]
   "ov.chart.eff_org_total": "{o} total", // [UI]
   "ov.chart.eff_cw_short": "Wanted", // [UI]
   "ov.chart.eff_ch_short": "Cheat", // [UI]
@@ -1129,9 +1134,8 @@ const LANG_EN = {
   "ov.chart.tip_cw_note": "Times she requested a creampie before climax (the partner may still pull out or keep a condom on).", // [UI]
   "ov.chart.tip_climax_pace": "Fast/slow refers to the piston pace triggering her climax (faster pushes the guy toward climax sooner). Kissing/caressing can also trigger climaxes, so fast+slow may be less than total orgasms.", // [UI]
   "ov.chart.arena_acts_badge": "Lifetime Acts", // [UI]
-  "ov.chart.danger_title": "🩸 Danger-Day Contraception & Conception Risk Analysis", // [UI]
+  "ov.chart.danger_title": "🩸 Danger-Day Contraception & Risk Summary", // [UI]
   "ov.chart.danger_v_actors": "By Male Partner", // [UI]
-  "ov.chart.danger_v_pairs": "High-Risk Pairs", // [UI]
   "ov.chart.danger_th_total": "Danger Total", // [UI]
   "ov.chart.danger_th_inside": "Raw Creampie (Breakdown)", // [UI]
   "ov.chart.danger_th_outside": "Pull-Out", // [UI]
@@ -1163,7 +1167,7 @@ const LANG_EN = {
   "ov.chart.danger_tag_cautious_tip": "Uses pull-out or condoms over half the time, with occasional raw creampies.", // [UI]
   "ov.chart.danger_tag_mixed": "Mixed Habits", // [UI]
   "ov.chart.danger_tag_mixed_tip": "Mix of raw creampies and pull-out/condoms on danger days.", // [UI]
-  "ov.chart.dark_title": "🕵️ Dark-Side & Memory-Gap Attribution (By Partner)", // [UI]
+  "ov.chart.dark_title": "🕵️ Dark-Side & Memory-Gap Breakdown (By Partner)", // [UI]
   "ov.chart.dark_empty": "No unaware acts, forced acts, cheating, paid intimacy, or memory gaps recorded.", // [UI]
   "ov.chart.dark_sum_unaware": "Unaware {n}", // [UI]
   "ov.chart.dark_sum_forced": "Forced {n}", // [UI]
@@ -1187,7 +1191,7 @@ const LANG_EN = {
   "ov.chart.dark_outside_prom": "Pull-Out Promise", // [UI]
   "ov.chart.dark_outside_prom_n": "Pull-Out Promised {n}", // [UI]
   "ov.chart.dark_outside_prom_tip": "Recorded count of pull-out agreements (pairs.*.n.outside_promised).", // [UI]
-  "ov.chart.causal_title": "⚡ Cross-Save Changes & Likely Causes", // [UI]
+  "ov.chart.causal_title": "⚡ Cross-Save Changes & Related Logs", // [UI]
   "ov.chart.causal_hint": "💡 Automatically highlights relation shifts, major stat jumps, and milestones between consecutive saves, cross-referenced with drugs/incense and intimacy deltas.", // [UI]
   "ov.chart.causal_f_all": "All Changes", // [UI]
   "ov.chart.causal_f_major": "Major & Relations", // [UI]
@@ -1197,7 +1201,7 @@ const LANG_EN = {
   "ov.chart.causal_empty": "No significant changes detected between consecutive saves under current filters.", // [UI]
   "ov.chart.causal_drug_badge": "💊 {n} Drug(s)", // [UI]
   "ov.chart.causal_ev_count": "{n} change(s)", // [UI]
-  "ov.chart.causal_likely": "Likely cause", // [UI]
+  "ov.chart.causal_likely": "Related logs", // [UI]
   "ov.chart.causal_ev_preg_start": "conceived (actual father: {who})", // [UI]
   "ov.chart.causal_ev_preg_known": "noticed pregnancy (actual: {by}, believes: {bel})", // [UI]
   "ov.chart.causal_ev_body_lean": "body leaned toward {who}", // [UI]
@@ -1212,6 +1216,54 @@ const LANG_EN = {
   "ov.chart.causal_c_sex": "Intimacy +{n}", // [UI]
   "ov.chart.causal_c_cr": "Creampie +{n}", // [UI]
   "ov.chart.causal_c_date": "Date +{n}", // [UI]
+  "ov.chart.tt_exp_line": "Experience: {s}x · {o} org (avg {avg}) · Best {sat}",
+  "ov.chart.tt_mem_fallback": "Memorable session: {item}",
+  "ov.chart.tab_body_alert_tip": "{p} currently pregnant · {a} misattribution alert(s) (click to inspect)",
+  "ov.chart.preg_ovul_tag": "💊 Ovulation Drug",
+  "ov.chart.preg_ovul_tip": "Conceived under ovulation drug or aware normal-day creampie; she will still trace aware creampie partners when noticing at Day 7.",
+  "ov.chart.preg_drugged_lbl": "💊 Not Pregnant — Active Drug Effects:",
+  "ov.chart.danger_pm_logged": "🩸 Logged Danger Days",
+  "ov.chart.danger_pm_potential": "🔮 Live Risk Forecast",
+  "ov.chart.danger_potential_hint": "💡 Live qualitative overview for non-pregnant heroines combining fertility, active drugs (ovulation/aphrodisiac), development level, and resident playstyle (hover risk tier for factor breakdown).",
+  "ov.chart.danger_potential_empty": "No non-pregnant pairs currently meet the potential risk threshold.",
+  "ov.chart.danger_pair_th_state": "Live State & Logs",
+  "ov.chart.danger_no_log_prewarn": "No Danger Log (Forecast)",
+  "ov.chart.danger_tier_extreme": "🔥 Extreme Risk",
+  "ov.chart.danger_tip_pos": "Risk Elevators",
+  "ov.chart.danger_tip_neg": "Mitigating Buffers",
+  "ov.chart.danger_tip_basis": "※ Qualitative summary based on current save stats, active drugs, traits, and logs.",
+  "ov.chart.rf_fert_certain": "Guaranteed Fertility",
+  "ov.chart.rf_fert_high": "High Fertility",
+  "ov.chart.rf_potent": "Potent",
+  "ov.chart.rf_ovul": "💊 Ovulation Drug",
+  "ov.chart.rf_aphro": "💖 Aphrodisiac",
+  "ov.chart.rf_sleep_drug": "💤 Sleeping Pill",
+  "ov.chart.rf_dev_full": "High Dev (Open)",
+  "ov.chart.rf_dev_mid": "Mid-High Dev",
+  "ov.chart.rf_aff_high": "High Affection (≥60)",
+  "ov.chart.rf_lust_high": "High Lust (≥70)",
+  "ov.chart.rf_drunk": "Heavily Drunk",
+  "ov.chart.rf_creampie_lover": "Creampie Lover",
+  "ov.chart.rf_danger_heat": "Risky-Day Heat",
+  "ov.chart.rf_chastity_easy": "Open Chastity",
+  "ov.chart.rf_chastity_guard": "Chastity Guard (Lover Only)",
+  "ov.chart.rf_rough": "Intense Style (Pushy)",
+  "ov.chart.rf_gentle": "Gentle Buffer (Cautious)",
+  "ov.chart.rf_body_approach": "Physical-First Approach",
+  "ov.chart.rf_night_raid": "Night Raid",
+  "ov.chart.rf_ply_drink": "Ply with Drink",
+  "ov.chart.rf_holed": "Recent Holed Condom",
+  "ov.chart.rf_nonlover": "Non-Lover Risk",
+  "ov.chart.rf_raw_in": "{n} Danger-Day Raw Creampie(s)",
+  "ov.chart.rf_unaware_in": "{u} Unaware Creampie(s)",
+  "ov.chart.rf_outside_only": "Pull-Out Only So Far",
+  "ov.chart.rf_condom_only": "Condom Only So Far",
+  "ov.chart.danger_scope_live": "⏱️ Live Save State",
+  "ov.chart.danger_wl_toggle": "Intimacy-Enabled Only (Whitelist)",
+  "ov.chart.danger_wl_tip": "Alpha whitelist limits forecasts to heroines with intimacy unlocked ({names}) to prevent false alerts for locked Alpha heroines. Any heroine with actual intimacy logs in the save is auto-included. Uncheck to view all.",
+  "ov.chart.danger_wl_excluded": "🔒 {n} locked Alpha heroine(s) hidden by whitelist: {names} (uncheck top-right to view all)",
+  "ov.chart.danger_wl_non_badge": "🔒 Non-Whitelist",
+  "ov.chart.danger_wl_non_tip": "This heroine is outside the current Alpha intimacy whitelist (with no logged intimacy yet) and may not have intimacy unlocked in the Alpha build.",
 
   // ui_tab1_dynamic
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} Anchor",
@@ -1321,8 +1373,8 @@ const LANG_EN = {
   "tab1.pc.skill_tip": "Affects partner pleasure multiplier (every 20: E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8) and massage body-part acceptance rates",
   "tab1.pc.trust_tip": "Affects move-in invite & reputation effects (every 20: E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5)",
   "tab1.man.lbl_taste": "Preferences",
-  "tab1.man.taste_tip": "Trait & situation preferences replacing Favorite in v0.14 (click to edit in Design modal)",
-  "tab1.mood_drop_tip_v14": "v0.14 rule: mood below 40 causes affection to drop overnight",
+  "tab1.man.taste_tip": "Trait & situation preferences replacing Favorite in ver 0.14 (click to edit in Design modal)",
+  "tab1.mood_drop_tip_v14": "ver 0.14 rule: mood below 40 causes affection to drop overnight",
   "tab1.rel_bar.title": "💞 Relations ({n})", // [UI]
   "tab1.rel_bar.view_list": "📋 List", // [UI]
   "tab1.rel_bar.view_card": "🃏 Cards", // [UI]
@@ -1366,8 +1418,6 @@ const LANG_EN = {
   "macro.preg.conceived_day": "Conceived Day",
   "macro.preg.conceived_tip": "Defaults to clamped Day 1 when current day ≤ pregnancy days; editable for testing",
   "macro.preg.day1_warn": "⚠️ Current day is Day {curDay} (≤ {days} pregnant days). Conceived day and synced logs default to Day 1 to avoid negative-day issues (manually editable if testing).",
-  "macro.preg.add_milk": "Also grant 'Lactating (milk)' talent",
-  "macro.preg.add_milk_tip": "Auto-checked when pregnancy ≥ 7 days (currently verified to affect dialogue; removal condition unverified)",
   "macro.preg.also_lover": "Also set as Public Lovers with Believed Father",
   "macro.ntr.intruder": "Intruder",
   "macro.ntr.stage": "Fall Stage",
@@ -1400,7 +1450,7 @@ const LANG_EN = {
   "macro.applied_msg": "✅ Applied scenario \"{name}\"! Check Overview or use the undo button above to revert.",
   "macro.eff.sync_public": "Sync public lover intel for [{hero} × {actor}] to all characters",
   "macro.eff.clear_neg": "Clear [{hero}]'s negative flags, memories, and spite/heartbroken days",
-  "macro.eff.preg_sync": "Write Day {day} unprotected danger_log & memory entry for [{hero} × {actor}]",
+  "macro.eff.preg_sync": "Add 1 aware raw creampie log on Day {day} for [{hero} × {actor}] (syncs danger_log & all/aware history)",
   "macro.eff.ntr_talents": "Grant 'Cheater' & 'Creampie lover' talents to [{hero}]",
   "macro.eff.harem_accept": "Cross-populate accepted lists for {n} heroines ({names}) toward [{actor}]",
   "macro.eff.harem_public": "Sync public lover intel for all {n} pairs",
@@ -1462,6 +1512,37 @@ const LANG_EN = {
   "macro.housing.move_now": "Move current location to that room now", // [UI]
   "macro.housing.move_home": "Move current location back to her home", // [UI]
   "macro.eff.housing_hero_cohab": "Assign [{h1}] and [{h2}] to share [{room}] and sync resident days", // [UI]
+  "macro.preg.conceive_mode": "Conception Context",
+  "macro.preg.conceive_mode_tip": "Ovulation Drug mode logs believed: normal on conception day and records an ovulation drug log entry",
+  "macro.preg.mode_danger": "🩸 Standard Danger Day",
+  "macro.preg.mode_ovul": "💊 Ovulation Drug (ovul)",
+  "macro.eff.preg_ovul_log": "Log Day {day} ovulation inducer usage for [{hero}] (pc.drug_log)",
+  "macro.eff.preg_sync_ovul": "Add 1 aware creampie log under ovulation drug on Day {day} for [{hero} × {actor}] (believed: normal & all/aware history)",
+  "macro.preg.unaware_method": "Actual Father Unaware Method",
+  "macro.preg.unaware_method_tip": "When actual father differs from believed father (or unknown), logs 1 unaware creampie on conception day in hidden history (all) only without altering aware memory or affection",
+  "macro.preg.unaw_sleep": "💤 While Asleep (×1)",
+  "macro.preg.unaw_drunk": "🍶 While Passed Out Drunk (×1)",
+  "macro.eff.preg_ovul_today": "Since conception day is today, also attach ovulation drug to [{hero}]'s active drugs (self.drugs)",
+  "macro.eff.preg_clear_aware_win": "Clear aware creampie logs within 7 days prior to Day {day} for [{hero}] so father remains Unknown",
+  "macro.eff.preg_unaware_by": "Add 1 unaware creampie log on Day {day} for actual father [{hero} × {actor}] ({method}; danger_log aware:false & hidden all log only)",
+  "macro.preg.notify_state": "Day 7+ Disclosure State",
+  "macro.preg.notify_state_tip": "Day 7+ automatically grants the Lactating (milk) talent. \"Pending Reveal\" enables reveal so meeting triggers the disclosure choice (admit public/secret, play dumb, or stall; if a resident is believed, triggered when they meet). \"Already Told\" skips the reveal event.",
+  "macro.preg.state_reveal": "💬 Pending Reveal (reveal)",
+  "macro.preg.state_told": "✅ Already Told (told)",
+  "macro.eff.preg_reveal_ready": "Reveal enabled: meeting [{hero}] will trigger the pregnancy disclosure event (admit public/secret, play dumb, or stall; for a resident, triggers when they meet)",
+  "macro.eff.preg_unknown_talk": "With an unknown father, reveal stays false; next meeting triggers [{hero}]'s \"no memory\" talk (sets told & puzzled afterward)",
+  "macro.lover.add_first_kiss": "💋 Record First Kiss",
+  "macro.lover.add_first_kiss_tip": "Shown only if the heroine has no prior kiss logs; writes first kiss at the current save day & slot without spawning public rumors",
+  "macro.lover.add_first_sex": "❤️ Record First Time (Condom)",
+  "macro.lover.add_first_sex_tip": "Shown only if the heroine has no prior intimacy logs; always uses a condom (no creampie/danger_log) at the current save day & slot",
+  "macro.lover.sex_style": "First-Time Intensity Preset",
+  "macro.lover.sex_style_tip": "Choose baseline orgasms, satisfaction, and development for the first time (kept modest to leave room for natural progression)",
+  "macro.lover.sex_gentle": "🌸 Gentle First Time",
+  "macro.lover.sex_gentle_tip": "Orgasms 1 · Together 1 · Satisfaction 80 · Dev 10 · Pussy Lv 1 · Missionary (Condom)",
+  "macro.lover.sex_passionate": "🔥 Passionate First Night",
+  "macro.lover.sex_passionate_tip": "Orgasms 3 · Together 2 · Satisfaction 160 · Dev 20 · Pussy Lv 3 · Missionary (Condom)",
+  "macro.eff.lover_first_kiss": "Write first kiss record on Day {day} ({slot}) for [{hero} × {actor}] (all/aware sexlog & kissed flag)",
+  "macro.eff.lover_first_sex": "Write condom first-time record on Day {day} ({slot}) for [{hero} × {actor}] ({style}: Orgasms {org}, Together {tog}, Sat {sat}; syncs all/aware & parts)",
 
   // ui_tab2_design
   "tab2.talent.on": "✓ Owned",
@@ -1579,7 +1660,7 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
   "tab2.recruits.roster_del": "🗑️ Delete",
   "tab2.recruits.roster_del_confirm": "Delete saved roster \"{name}\"?",
   "tab2.recruits.roster_dup_confirm": "Detected {n} duplicate name(s): {names}.\nAuto-rename colliding candidates?\n(Click Cancel to keep original names with a warning badge)",
-  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>Demo ver 0.14 Note</strong>: Mid-game hiring at the Job Broker is currently disabled (new games start with 0–1 resident). This tab is retained for saved rosters and the full release.", // [UI]
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>Alpha ver 0.14 Note</strong>: Mid-game hiring at the Job Broker is currently disabled (new games start with 0–1 resident). This tab is retained for saved rosters and the full release.", // [UI]
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ Pure & Devoted (High Guard / Hard)",
@@ -1754,7 +1835,7 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
   "tab3.dlg.logic_not": "NOT (Exclude)",
   "tab3.dlg.kw_placeholder": "Enter keyword #{idx} (e.g., キス, 危ない日, {man})...",
   "tab3.sex.th_unaware": "Unaware",
-  "tab3.sex.th_unaware_tip": "Unremembered count (unaware_sex_count; retained after Forgetting Drug in v0.14)",
+  "tab3.sex.th_unaware_tip": "Unremembered count (unaware_sex_count; retained after Forgetting Drug in ver 0.14)",
   "tab3.sex.first_kiss_lbl": "💋 First Kiss",
   "tab3.sex.first_sex_lbl": "❤️ First Time",
 
@@ -2107,18 +2188,18 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
   "help.welcome.safety_hint": "🔒 <strong>Privacy & Safety</strong>: This tool runs 100% locally in your browser and never uploads your files. Always back up your original save before editing.",
   "help.welcome.path_display": "Expanded path (reference): C:\\Users\\<Username>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
   "help.welcome.feat_title": "✨ Core Features",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 Status & Relations</strong>: Read-only dashboard with Live Status Board, SVG Relationship Graph, Relation/Same-Sex Heatmaps, and Rivalry & Trends 2.0 (contraception risk, dark-side attribution & cross-save causality reports).</li><li><strong>👤 Character Editor</strong>: Individual editors for Protagonist, Heroines, and Active Residents (titles/Know-How, items, dates, advanced flags) plus 9 one-click <strong>🧪 Scenarios [Exp]</strong> on the right.</li><li><strong>🎛️ Character & Recruits</strong>: Transposed heroine scale table & resident 6-axis matrix, <strong>Blueprints & Archetype Reroll preview</strong>, draft Resident Manager, and Job Broker 5-archetype randomizer & saved rosters.</li><li><strong>📜 History, Intel & Logs</strong>: Intimacy ledger & danger logs, intel/rumors library, drug log, relationship timeline, dialogue index, and Two-Save Diff Inspector.</li><li><strong>🗺️ Map & System Rules</strong>: Visual 7-zone Gensokyo map & 3-mode cohabitation/housing manager, danger-day calibration, debt, and residual flag cleanup.</li><li><strong>🔮 Orbs & Photos</strong>: 3-tier Memory Orb editor (with batch dialogue name replace), hidden camera manager, and photo album.</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 Status &amp; Relations</strong>: Status Board, SVG Graph, Heatmaps &amp; Rivalry/Trends 2.0 (risk forecast &amp; cross-save logs).</li><li><strong>👤 Character Editor</strong>: Edit PC, Heroines &amp; Residents (titles, items, dates, flags) plus 9 <strong>🧪 Scenarios [Exp]</strong>.</li><li><strong>🎛️ Character &amp; Recruits</strong>: Heroine scale table, Resident 6-axis matrix, <strong>Blueprints &amp; Reroll</strong>, Resident Manager &amp; Job Broker.</li><li><strong>📜 History, Intel &amp; Logs</strong>: Intimacy &amp; danger logs, intel/rumors, drug log, timeline, dialogue index &amp; Save Diff.</li><li><strong>🗺️ Map &amp; System Rules</strong>: 7-zone visual map, cohabitation/housing manager, danger-day calibration &amp; cleanup.</li><li><strong>🔮 Orbs &amp; Photos</strong>: 3-tier Memory Orb editor (batch name replace), spy cameras &amp; photo album.</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 View Full Guide & Changelog",
-  "help.welcome.game_title": "🎮 About the Game: Shameless Gensokyo Life",
+  "help.welcome.game_title": "🎮 About the Game: Shameless Gensokyo Life", // [UI]
   "help.about.creator_line": "Game Creator: {creator} (Please support the game creator via the official links below)",
-  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;"><em>Shameless Gensokyo Life</em> (<em>ふしだら幻想郷生活</em>, Test Demo) is the sequel in development to <em>Shameless Gensokyo Roomshare</em>.</p>
+  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;"><em>Shameless Gensokyo Life</em> (<em>ふしだら幻想郷生活</em>, Alpha) is the sequel in development to <em>Shameless Gensokyo Roomshare</em>.</p>
 <p style="margin:0;">Using your mansion as a home base, explore Gensokyo to work, go on dates, and bond with heroines—then invite them to move in and experience life under one roof in this life-simulation game.</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues regarding this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, reverse-engineering, or game assets included.</li><li>This release (<code>v4.8</code>) targets Test Demo <strong>v0.14+</strong> (<code>Save v49+</code>). To edit legacy v0.13 saves, download the offline archive from GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>. Always back up your save before editing.</li></ul>", // [UI]
-  "help.link.demo": "⬇️ Download Demo (Ci-en)",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ Unofficial Tool Notice (Please Read)</div><ul style=\"margin:0; padding-left:18px;\"><li>This is an unofficial third-party save editor unaffiliated with the game creator (<strong>大アザラシ帝国</strong>). Please do NOT report issues regarding this tool or edited saves to the game creator.</li><li>Built strictly by observing normal-play save files (JSON), with no decompiling, reverse-engineering, or game assets included.</li><li>This release (<code>v4.8.1</code>) targets Alpha <strong>ver 0.14</strong> (<code>Save v49</code>). To edit legacy ver 0.13 saves, download the offline archive from GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>. Always back up your save before editing.</li></ul>", // [UI]
+  "help.link.demo": "⬇️ Download Alpha (Ci-en)",
   "help.link.prev_work": "🛒 Buy Previous Game (DLsite)",
   "help.link.cien": "📰 Game Creator's Ci-en (Updates)",
   "help.link.twitter": "𝕏 Game Creator's X (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 Tips &amp; Keyboard Shortcuts</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>Inspect Raw Keys</strong>: Hover over any field label, talent, gift, or title to view its underlying save JSON key and effect notes.</li><li><strong>Single &amp; Global Revert</strong>: Modified inputs show a left-aligned <code>↺</code> revert button (preventing misclicks); the top bar also offers <strong>Revert All</strong>.</li><li><strong>Quick Jump &amp; Focus</strong>: Click character names in tables/charts to jump straight to editing. In the SVG graph, <strong>single-click</strong> a node to focus (<code>Esc</code> to clear) or <strong>double-click</strong> to edit.</li><li><strong>Keyboard Shortcuts</strong>: Press <code>1</code>–<code>6</code> to switch main tabs, <code>Q</code> / <code>E</code> to cycle sub-tabs, and <code>Esc</code> to close modals.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 Titles &amp; Know-How &amp; 🧪 Scenarios [Exp]</h3><p style=\"margin:0;\">Open <strong>🏅 Titles &amp; Know-How</strong> from the Protagonist's action bar to toggle 14 titles and allocate 13 Know-How levels independently (shows point balance while allowing over-allocation; reaching 5 rooms or buying 3 Rank-A upgrades also unlocks titles automatically). On the right of <strong>👤 Character Editor</strong>, 9 one-click <strong>🧪 Scenarios [Exp]</strong> (including <strong>🏠 Housing &amp; Cohabitation</strong>) provide live diff previews and single-step undo (<code>↺ Undo Last Scenario</code>).</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 Two-Save Diff &amp; 🏆 Rivalry &amp; Trends 2.0</h3><p style=\"margin:0;\">Under <strong>📜 History ➔ 🔍 Save Diff</strong>, your current save loads into Slot B automatically—drag an older save into Slot A to inspect filtered changes, copy summaries, or unlock write-back. <strong>🏆 Rivalry &amp; Trends</strong> offers three focused views (<strong>Rivalry &amp; Pace</strong>, <strong>Bloodline, Risk &amp; Dark</strong>, and <strong>Swimlane &amp; Trends</strong>), generating multi-save trend lines and automatic <strong>⚡ Cross-Save Changes &amp; Likely Causes</strong> reports.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ Blueprints, Archetype Reroll &amp; Job Broker</h3><p style=\"margin:0;\">Click <strong>📋 Blueprint / Reroll</strong> or <strong>📋 Blueprint</strong> in comparison tables or character modals to save/apply presets with 4-section fixed diff previews and full JSON backups. Resident modals integrate <strong>🎲 Archetype Reroll</strong> (with single-stat keep locks, archetype-offset 4-stat rolls, and close-safe preview memory), sharing the 5-archetype randomizer with <strong>⚙️ Resident Manager</strong> and Job Broker.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 Danger-Day Calibration &amp; 🔮 3-Tier Memory Orbs</h3><p style=\"margin:0;\">Match any non-pregnant heroine's remaining days in-game and click <strong>📍 Lock Anchor</strong> (cached in your browser per filename and auto-cleared on SL rollback). Memory Orbs support on-site (<code>save_*.json</code>), collected (<code>progress.json</code>), and long-term archive (<code>orbs/1_orb*.json</code>) files directly.</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 Tips &amp; Keyboard Shortcuts</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>Inspect Raw Keys</strong>: Hover over any field label, talent, gift, or title to view its underlying save JSON key and effect notes.</li><li><strong>Single &amp; Global Revert</strong>: Modified inputs show a left-aligned <code>↺</code> revert button (preventing misclicks); the top bar also offers <strong>Revert All</strong>.</li><li><strong>Quick Jump &amp; Focus</strong>: Click character names in tables/charts to jump straight to editing. In the SVG graph, <strong>single-click</strong> a node to focus (<code>Esc</code> to clear) or <strong>double-click</strong> to edit.</li><li><strong>Keyboard Shortcuts</strong>: Press <code>1</code>–<code>6</code> to switch main tabs, <code>Q</code> / <code>E</code> to cycle sub-tabs, and <code>Esc</code> to close modals.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 Titles &amp; Know-How &amp; 🧪 Scenarios [Exp]</h3><p style=\"margin:0;\">Open <strong>🏅 Titles &amp; Know-How</strong> from the Protagonist's action bar to toggle 14 titles and allocate 13 Know-How levels independently (shows point balance while allowing over-allocation; reaching 5 rooms or buying 3 Rank-A upgrades also unlocks titles automatically). On the right of <strong>👤 Character Editor</strong>, 9 one-click <strong>🧪 Scenarios [Exp]</strong> (including <strong>🏠 Housing &amp; Cohabitation</strong>) provide live diff previews and single-step undo (<code>↺ Undo Last Scenario</code>).</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 Two-Save Diff &amp; 🏆 Rivalry &amp; Trends 2.0</h3><p style=\"margin:0;\">Under <strong>📜 History ➔ 🔍 Save Diff</strong>, your current save loads into Slot B automatically—drag an older save into Slot A to inspect filtered changes, copy summaries, or unlock write-back. <strong>🏆 Rivalry &amp; Trends</strong> offers three focused views (<strong>Rivalry &amp; Pace</strong>, <strong>Bloodline, Risk &amp; Dark</strong>, and <strong>Swimlane &amp; Trends</strong>), generating multi-save trend lines and automatic <strong>⚡ Cross-Save Changes &amp; Related Logs</strong> summaries.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ Blueprints, Archetype Reroll &amp; Job Broker</h3><p style=\"margin:0;\">Click <strong>📋 Blueprint / Reroll</strong> or <strong>📋 Blueprint</strong> in comparison tables or character modals to save/apply presets with 4-section fixed diff previews and full JSON backups. Resident modals integrate <strong>🎲 Archetype Reroll</strong> (with single-stat keep locks, archetype-offset 4-stat rolls, and close-safe preview memory), sharing the 5-archetype randomizer with <strong>⚙️ Resident Manager</strong> and Job Broker.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 Danger-Day Calibration &amp; 🔮 3-Tier Memory Orbs</h3><p style=\"margin:0;\">Match any non-pregnant heroine's remaining days in-game and click <strong>📍 Lock Anchor</strong> (cached in your browser per filename and auto-cleared on SL rollback). Memory Orbs support on-site (<code>save_*.json</code>), collected (<code>progress.json</code>), and long-term archive (<code>orbs/1_orb*.json</code>) files directly.</p></div>", // [UI]
   "help.about.sec_game": "🎮 Game Overview",
   "help.about.sec_links": "🔗 Official Links — Game Creator ({creator})",
   "help.about.save_path_inline": "Default save path:",
@@ -2127,7 +2208,7 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
   "help.changelog.older_toggle": "📜 Show Earlier Releases ({n})",
   "help.changelog.v4_5.title": "🌐 v4.5 — 5-Language Support, Titles Reference Note & Modular Changelog",
   "help.changelog.v4_5_html": `<li>Added <strong>Simplified Chinese &amp; Korean UI</strong>: expanded the editor to 5 languages (Traditional Chinese, Simplified Chinese, Japanese, English, Korean) with automatic browser language detection and localized recruit name pools.</li>
-<li>Improved <strong>🏅 Titles &amp; Know-How Modal</strong>: added a reference notice for non-Japanese UIs explaining why original Japanese titles and skill names are retained to match Demo v0.13 in-game screens (hover to view translations).</li>
+<li>Improved <strong>🏅 Titles &amp; Know-How Modal</strong>: added a reference notice for non-Japanese UIs explaining why original Japanese titles and skill names are retained to match Alpha ver 0.13 in-game screens (hover to view translations).</li>
 <li>Modularized the <strong>Changelog</strong>: split releases into per-version entries with an automatic Current badge and collapsible older release history.</li>`,
   "help.changelog.v4_4.title": "🚀 v4.4 — Titles & Skills, Save Diff & Dashboard Overhaul",
   "help.changelog.v4_4_html": `<li>Added <strong>🏅 Titles &amp; Know-How Editor</strong>: equipped title (<code>pc.title</code>), 14 verified titles &amp; 11 skill lines with live point balance (over-allocation allowed), auto-unlock for full-house &amp; Rank-A mansion upgrades, and dynamic detection for unknown IDs.</li>
@@ -2152,12 +2233,14 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
 <li><strong>v2</strong>: 5-tab layout, visual zone room cards, pregnancy belief evidence sync, and targeted intimacy cleanup.</li>
 <li><strong>v1</strong>: Initial client-side editor with relation matrix, rules, and 3-tier Memory Orb editor.</li>`,
   "help.link.dlsite_region_note": "※ In some regions, DLsite's regional restrictions may redirect this link to the homepage (Previous work ID: RJ01730150).",
-  "help.changelog.v4_6.title": "v4.6 — Test Demo ver 0.14 (Save v49) Rapid Compatibility Update (Details Ongoing)",
-  "help.changelog.v4_6_html": "<li><strong>Rapid Compatibility Release</strong>: Prioritizes major ver 0.14 structural changes while keeping v0.13 backward compatibility. Unobserved axis values and finer mechanics remain under ongoing verification, with safe fallback preservation enabled to prevent data loss.</li><li><strong>Decoupled Titles &amp; Know-How</strong>: Supports <code>kokoroe_levels</code> (with automatic v0.13 <code>title_levels</code> fallback), covering 13 verified Know-How lines including new <code>date_hint</code> (Perceptive / Unspoken Bond) and <code>hypno_odd</code> (Suggestion Pro / Hypnotist), decoupled from title unlocks.</li><li><strong>Initial Resident 6-Axis &amp; Talent Refactor</strong>: Retired <code>favorite</code>, <code>futanari</code>, and 5 legacy behavior talents; introduced Trait/Situation Preferences, Pursuit Style, Relationship Style, Attitude Toward You, and Bed Style (uncataloged values auto-preserved), plus cross-version Blueprint conversion.</li><li><strong>Overview, Graph &amp; Job Broker Adaptation</strong>: Updated Live Status Board to Preferences / Target with <code>leaving / won / tossed</code> badges, auto-hid obsolete Favorite graph layer on v0.14 saves, and added Demo v0.14 hiring-disabled notice &amp; updated archetype weights to Job Broker.</li><li><strong>Mood Threshold, Advanced &amp; History Fields</strong>: Synced low-mood affection-drop warnings to v0.14 <code>&lt; 40</code>, added <code>leaving / leave_grace_until / won / tossed</code> &amp; declined-prompt clearing to Advanced modals, and added unaware intimacy counts plus First Kiss/First Time location summaries to History.</li>",
-  "help.changelog.v4_5_1.title": "v4.5.1 — Display & Readability Settings (Aa) & Fluid Layout Polish",
+  "help.changelog.v4_6.title": "v4.6 — Alpha ver 0.14 (Save v49) Rapid Compatibility Update (Details Ongoing)",
+  "help.changelog.v4_6_html": "<li><strong>Rapid Compatibility Release</strong>: Prioritizes major ver 0.14 structural changes while keeping ver 0.13 backward compatibility. Unobserved axis values and finer mechanics remain under ongoing verification, with safe fallback preservation enabled to prevent data loss.</li><li><strong>Decoupled Titles &amp; Know-How</strong>: Supports <code>kokoroe_levels</code> (with automatic ver 0.13 <code>title_levels</code> fallback), covering 13 verified Know-How lines including new <code>date_hint</code> (Perceptive / Unspoken Bond) and <code>hypno_odd</code> (Suggestion Pro / Hypnotist), decoupled from title unlocks.</li><li><strong>Initial Resident 6-Axis &amp; Talent Refactor</strong>: Retired <code>favorite</code>, <code>futanari</code>, and 5 legacy behavior talents; introduced Trait/Situation Preferences, Pursuit Style, Relationship Style, Attitude Toward You, and Bed Style (uncataloged values auto-preserved), plus cross-version Blueprint conversion.</li><li><strong>Overview, Graph &amp; Job Broker Adaptation</strong>: Updated Live Status Board to Preferences / Target with <code>leaving / won / tossed</code> badges, auto-hid obsolete Favorite graph layer on ver 0.14 saves, and added Alpha ver 0.14 hiring-disabled notice &amp; updated archetype weights to Job Broker.</li><li><strong>Mood Threshold, Advanced &amp; History Fields</strong>: Synced low-mood affection-drop warnings to ver 0.14 <code>&lt; 40</code>, added <code>leaving / leave_grace_until / won / tossed</code> &amp; declined-prompt clearing to Advanced modals, and added unaware intimacy counts plus First Kiss/First Time location summaries to History.</li>",
+  "help.changelog.v4_5_1.title": "v4.5.1 — Final ver 0.13 Stable: Display & Readability Settings (Aa) & Fluid Layout Polish", // [UI]
   "help.changelog.v4_5_1_html": "<li><strong>Display &amp; Readability (Aa)</strong>: Added a live toolbar popover for S/M (new 110% default)/L/XL font scaling, 3 UI densities (Compact/Normal/Cozy), and muted-text contrast boost with auto-save and viewport edge clamping.</li><li><strong>Multi-Language Layout &amp; Map Polish</strong>: Capped header chrome scaling to prevent wrapping in EN/JA/KO, locked Welcome Screen to a fluid 3-column grid, fixed nested-<code>em</code> input shrinking in comparison tables, and improved map typography proportions.</li>",
   "help.changelog.v4_7.title": "v4.7 — Pure ver 0.14+ Refactor, Upgraded Resident Randomizer & 5-Language Terminology Unification", // [UI]
-  "help.changelog.v4_7_html": "<li><strong>Pure ver 0.14+ Focus &amp; Legacy Notice</strong>: Removed all dual-track <code>ver 0.13</code> code (<code>title_levels</code>, old 4 axes, Favorite, retired talents). Loading saves below <code>Save v49</code> shows a top banner linking to the <code>v4.5.1 Release</code> offline archive (one-way legacy Blueprint JSON import conversion is preserved).</li><li><strong>Upgraded Resident Randomizer &amp; Modal Refactor</strong>: Streamlined to 5 pure v0.14 archetypes (4 core + special High-Growth Potential) with tiered talent rolling and archetype-offset 4-stat variance. Extracted Add Resident into <code>modal_man_manage.js</code> and integrated <strong>🎲 Archetype Reroll</strong> into the preset modal (2-column diff preview, auto-roll on zero-diff open, close-safe preview cache).</li><li><strong>Heroine Sorting &amp; Scenario Polish</strong>: Aligned heroine innate talent ordering with in-game screens; retired the hardcoded 6-heroine \"Move All In\" macro (now 8 scenarios, deferring multi-heroine housing to the Map tab) and added cleanup for <code>leaving / ask_off / unaware_sex_count / won / tossed</code>.</li><li><strong>5-Language Terminology Unification</strong>: Unified labels across all 5 languages to <strong>Resident (房客 / 下宿人 / 하숙인)</strong> and <strong>Job Broker (職業介紹所 / 口入れ屋 / 직업소개소)</strong>, purging 77 retired keys.</li>", // [UI]
-  "help.changelog.v4_8.title": "🚀 v4.8 — Analytics Engine, Rivalry & Trends 2.0, 12-Heroine UI & Bilingual Overhaul", // [UI]
-  "help.changelog.v4_8_html": "<li><strong>Shared Analytics Engine & Rivalry/Trends 2.0 (<code>analytics_engine.js</code>)</strong>: Extracted a 100% read-only analytics engine and split Tab 0-5 into three focused views: <strong>⚔️ Rivalry & Pace</strong> (Voluntary/All toggle, firsts, momentum, pace & limits, male archetypes), <strong>🤰 Bloodline, Risk & Dark</strong> (<code>pregnancy × danger_log</code> father prediction, danger-day contraception habits, sortable body-part matrix, dark-side attribution), and <strong>📈 Swimlane & Trends</strong> (unified capsule swimlanes & cross-save causality reports).</li><li><strong>12-Heroine Ready Layouts & UX Polish</strong>: Dynamic status board with smart pregnancy truncation; single-scroll sticky relation matrix; streamlined 4-layer SVG graph that reveals extreme same-sex ties on focus; Tab 1 inline compact relation list & collapsible left sidebar; transposed heroine personality scale table with multi-key memory sorting.</li><li><strong>Draft Resident Manager, Dual-Mode Locks & 9th Scenario</strong>: Added draft-based <strong>⚙️ Resident Manager</strong> (reorder, compact IDs, unsaved guard), 4-section fixed blueprint/reroll diff with conflict-free dual locks, 9th scenario <strong>🏠 Housing & Cohabitation</strong>, redesigned Housing Manager modal, left-aligned <code>↺</code> revert buttons, and 7-type live numeric color tones.</li><li><strong>Orthogonal Bilingual Key Overhaul</strong>: Aligned all game-data keys with save structures (<code>titles.*</code>, <code>kokoroe.*</code>, <code>man.*</code>, <code>hero.*</code>, <code>side.*</code>, <code>item.*</code>, <code>map.*</code>), moved map icons to code, and consolidated into 33 clean sections with zero orphan keys.</li>" // [UI]
+  "help.changelog.v4_7_html": "<li><strong>Pure ver 0.14+ Focus &amp; Legacy Notice</strong>: Removed all dual-track <code>ver 0.13</code> code (<code>title_levels</code>, old 4 axes, Favorite, retired talents). Loading saves below <code>Save v49</code> shows a top banner linking to the <code>v4.5.1 Release</code> offline archive (one-way legacy Blueprint JSON import conversion is preserved).</li><li><strong>Upgraded Resident Randomizer &amp; Modal Refactor</strong>: Streamlined to 5 pure ver 0.14 archetypes (4 core + special High-Growth Potential) with tiered talent rolling and archetype-offset 4-stat variance. Extracted Add Resident into <code>modal_man_manage.js</code> and integrated <strong>🎲 Archetype Reroll</strong> into the preset modal (2-column diff preview, auto-roll on zero-diff open, close-safe preview cache).</li><li><strong>Heroine Sorting &amp; Scenario Polish</strong>: Aligned heroine innate talent ordering with in-game screens; retired the hardcoded 6-heroine \"Move All In\" macro (now 8 scenarios, deferring multi-heroine housing to the Map tab) and added cleanup for <code>leaving / ask_off / unaware_sex_count / won / tossed</code>.</li><li><strong>5-Language Terminology Unification</strong>: Unified labels across all 5 languages to <strong>Resident (房客 / 下宿人 / 하숙인)</strong> and <strong>Job Broker (職業介紹所 / 口入れ屋 / 직업소개소)</strong>, purging 77 retired keys.</li>", // [UI]
+  "help.changelog.v4_8.title": "🚀 v4.8 — Save Stats Module, Rivalry & Trends 2.0, 12-Heroine UI & i18n Overhaul", // [UI]
+  "help.changelog.v4_8_html": "<li><strong>Save Stats Module &amp; Rivalry/Trends 2.0</strong>: Extracted a 100% read-only save summary module and split Tab 0-5 into three focused views: <strong>⚔️ Rivalry &amp; Pace</strong> (Voluntary/All toggle, firsts, momentum, pace &amp; limits, male styles), <strong>🤰 Bloodline, Risk &amp; Dark</strong> (<code>pregnancy × danger_log</code> father cross-check, danger-day contraception summary, sortable body-part matrix, dark-side breakdown), and <strong>📈 Swimlane &amp; Trends</strong> (unified capsule swimlanes &amp; cross-save change logs).</li><li><strong>12-Heroine Ready Layouts &amp; UX Polish</strong>: Dynamic status board with smart pregnancy truncation; single-scroll sticky relation matrix; streamlined 4-layer SVG graph that reveals extreme same-sex ties on focus; Tab 1 inline compact relation list &amp; collapsible left sidebar; transposed heroine personality scale table with multi-key memory sorting.</li><li><strong>Draft Resident Manager, Dual-Mode Locks &amp; 9th Scenario</strong>: Added draft-based <strong>⚙️ Resident Manager</strong> (reorder, compact IDs, unsaved guard), 4-section fixed blueprint/reroll diff with conflict-free dual locks, 9th scenario <strong>🏠 Housing &amp; Cohabitation</strong>, redesigned Housing Manager modal, left-aligned <code>↺</code> revert buttons, and 7-type live numeric color tones.</li><li><strong>Orthogonal i18n Key Overhaul</strong>: Aligned all game-data keys with save structures (<code>titles.*</code>, <code>kokoroe.*</code>, <code>man.*</code>, <code>hero.*</code>, <code>side.*</code>, <code>item.*</code>, <code>map.*</code>), moved map icons to code, and consolidated into 33 clean sections with zero orphan keys.</li>", // [UI]
+  "help.changelog.v4_8_1.title": "✨ v4.8.1 — Final ver 0.14 Stable: Live Risk Forecast, Pregnancy/Lover Macro Upgrades & Polish", // [UI]
+  "help.changelog.v4_8_1_html": "<li><strong>Spoiler-Free Rivalry View &amp; Stationary Controls</strong>: Replaced top KPI cards with a compact alert badge on View 2; made Voluntary mode completely spoiler-free; moved efficiency and danger-day view switchers to fixed left-anchored control bars under headings and fixed an empty-list bug that disabled buttons.</li><li><strong>Ovulation Drug Support, Live Risk Forecast &amp; Alpha Whitelist</strong>: Added ovulation drug (<code>ovul</code> / <code>believed: normal</code>) support to pregnancy cross-checks; introduced <strong>🔮 Live Risk Forecast</strong> (combining fertility, drugs, defense/dev, and resident style) with a default Alpha Intimacy Whitelist (Reimu, Marisa, Sanae, Sakuya; auto-includes any heroine with real logs).</li><li><strong>Pregnancy State Machine &amp; Lover First-Time Macros</strong>: Upgraded Pregnancy macro with ovulation mode, 1x hidden unaware log (asleep/drunk), auto Day 7+ lactation, and <code>reveal</code>/<code>told</code> toggle (hidden when unknown); added optional First Kiss &amp; Condom First-Time presets (Gentle / Passionate) for untouched heroines in Establish Lovers; fixed stale applied-banner persistence across saves.</li><li><strong>Pregnancy Flags &amp; Status Alerts</strong>: Added <code>reveal</code> to Tab 1 pregnancy flags (renamed <code>told</code> to Pregnancy Told), exposed <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code> in Heroine Advanced modal, and added pending pregnancy disclosure alerts to the Tab 0 Live Status Board.</li>" // [UI]
 };

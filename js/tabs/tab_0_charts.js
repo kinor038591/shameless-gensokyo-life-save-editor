@@ -1,4 +1,4 @@
-// === 第一主分頁（子分頁 5）：🏆 戰況排行與趨勢（薄殼入口：頂部 KPI ＋ 3 段專精視角切換 ＋ 共用輔助） ===
+// === 第一主分頁（子分頁 5）：🏆 戰況排行與趨勢（薄殼入口：3 段專精視角切換 ＋ 表／裏紀錄模式 ＋ 共用輔助） ===
 // 子視角模組：
 //   1. tab_0_charts_rivalry.js  — ⚔️ 競爭與節奏（女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0）
 //   2. tab_0_charts_body.js     — 🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因）
@@ -8,7 +8,7 @@ const CHART_SVG_NS = 'http://www.w3.org/2000/svg';
 const CHART_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };
 
 let chartActiveView = 'rivalry';      // 'rivalry' | 'body' | 'timeline'
-let chartRecordMode = 'voluntary';    // 'voluntary' (表：主觀非強迫) | 'all' (裏：全部實績)
+let chartRecordMode = 'voluntary';    // 'voluntary' (表：主觀意願) | 'all' (裏：全部實績)
 
 let chartHeroMetric = 'sex';          // 'sex' | 'creampie' | 'orgasms' | 'faints' | 'dates'
 let chartArenaSort = 'sex';           // 'sex' | 'avg_org' | 'orgasms' | 'sat' | 'cheat'
@@ -117,8 +117,22 @@ function getChartDrugLabel(drugId, via = '') {
   return (t && t !== k) ? t : (drugId || L('tab3.drug.unknown'));
 }
 
-function getPairMetricValue(hObj, actorId, metric) {
+function getPairMetricValue(hObj, actorId, metric, mode = 'all') {
   const side = hObj?.sides?.[actorId] || {};
+  if (mode === 'voluntary') {
+    const pairAwareN = hObj?.self?.sexlog?.aware?.pairs?.[actorId]?.n || {};
+    const sexAw = Number(pairAwareN.sex) || 0;
+    const forcedAw = Number(pairAwareN.forced) || 0;
+    const sexVol = sexAw > 0 ? Math.max(0, sexAw - forcedAw) : (Number(side.consensual_count) || 0);
+    if (metric === 'sex') return sexVol;
+    if (metric === 'dates') return Number(side.date_count) || 0;
+    if (sexVol <= 0) return 0;
+    if (metric === 'creampie') return Number(pairAwareN.creampie) || 0;
+    if (metric === 'orgasms') return Number(pairAwareN.orgasms) || 0;
+    if (metric === 'faints') return Number(side.faint_count) || 0;
+    if (metric === 'cheat') return Number(pairAwareN.cheat) || 0;
+    return 0;
+  }
   const pairN = hObj?.self?.sexlog?.all?.pairs?.[actorId]?.n || {};
   if (metric === 'sex') return Math.max(Number(side.sex_count) || 0, Number(pairN.sex) || 0);
   if (metric === 'creampie') return Math.max(Number(side.creampie_count) || 0, Number(pairN.creampie) || 0);
@@ -175,48 +189,11 @@ function renderStatsChartsOverview(area) {
     const { kpi } = data;
 
     // ------------------------------------------
-    // 0. 頂部 KPI 摘要列
+    // 0. 三段專精視角切換列（＋ 血統誤認預警微徽章 ＋ 視角 1 表／裏切換）
     // ------------------------------------------
-    const kpiGrid = document.createElement('div');
-    kpiGrid.className = 'chart-kpi-grid';
-    const makeKpi = (icon, label, value, sub, accentColor) => {
-      const box = document.createElement('div');
-      box.className = 'chart-kpi-card';
-      box.style.borderTopColor = accentColor;
-      box.innerHTML = `
-        <div class="chart-kpi-lbl">${icon} ${chartEsc(label)}</div>
-        <div class="chart-kpi-val" style="color:${accentColor};">${chartEsc(value)}</div>
-        ${sub ? `<div class="chart-kpi-sub">${sub}</div>` : ''}
-      `;
-      return box;
-    };
-
-    kpiGrid.appendChild(makeKpi('❤️', L('ov.chart.kpi_sex'), kpi.totalSex, L('ov.chart.kpi_dates_sub', { n: kpi.totalDates }), '#f38ba8'));
-    const pregSub = kpi.mismatchAlertCount > 0
-      ? `${L('ov.chart.kpi_children_sub', { n: kpi.childrenCount })} · <span style="color:#f38ba8;">${L('ov.chart.preg_alert_count', { n: kpi.mismatchAlertCount })}</span>`
-      : L('ov.chart.kpi_children_sub', { n: kpi.childrenCount });
-    kpiGrid.appendChild(makeKpi('🤰', L('ov.chart.kpi_preg'), kpi.pregCount, pregSub, '#cba6f7'));
-    kpiGrid.appendChild(makeKpi('⚔️', L('ov.chart.kpi_ntr'), kpi.ntrAlertCount, L('ov.chart.kpi_ntr_sub'), '#fab387'));
-
-    if (kpi.topRecord) {
-      const tr = kpi.topRecord;
-      kpiGrid.appendChild(makeKpi(
-        '🏆',
-        L('ov.chart.kpi_best'),
-        `${tr.sat} (${tr.pct}%)`,
-        `<span class="${getHeroColorClass(tr.hKey)}">${chartEsc(getHeroineName(tr.hKey, true))}</span> × ${chartEsc(getShortActorLabel(tr.actor))} · Day ${tr.day ?? '?'}`,
-        '#89dceb'
-      ));
-    } else {
-      kpiGrid.appendChild(makeKpi('🏆', L('ov.chart.kpi_best'), '—', L('ov.chart.no_record'), '#6c7086'));
-    }
-    host.appendChild(kpiGrid);
-
-    // ------------------------------------------
-    // 0.5 三段專精視角切換列（＋ 視角 1 表／裏紀錄模式切換）
-    // ------------------------------------------
+    const isAllModeNow = chartActiveView === 'rivalry' && chartRecordMode === 'all';
     const viewBar = document.createElement('div');
-    viewBar.className = 'chart-view-bar';
+    viewBar.className = `chart-view-bar ${isAllModeNow ? 'is-all-mode' : ''}`;
 
     const viewSeg = document.createElement('div');
     viewSeg.className = 'ov-seg-group chart-view-seg';
@@ -227,7 +204,12 @@ function renderStatsChartsOverview(area) {
     ].forEach(v => {
       const b = document.createElement('button');
       b.className = `ov-seg-btn ${chartActiveView === v.id ? 'active' : ''}`;
-      b.textContent = v.label;
+      if (v.id === 'body' && kpi.mismatchAlertCount > 0) {
+        b.innerHTML = `${chartEsc(v.label)}<span class="chart-tab-alert-badge">⚠️ ${kpi.mismatchAlertCount}</span>`;
+        b.title = L('ov.chart.tab_body_alert_tip', { p: kpi.pregCount, a: kpi.mismatchAlertCount });
+      } else {
+        b.textContent = v.label;
+      }
       b.onclick = () => { chartActiveView = v.id; rerender(); };
       viewSeg.appendChild(b);
     });
@@ -245,11 +227,11 @@ function renderStatsChartsOverview(area) {
       const recSeg = document.createElement('div');
       recSeg.className = 'ov-seg-group';
       [
-        { id: 'voluntary', label: L('ov.chart.rec_mode_vol'), tip: L('ov.chart.rec_mode_vol_tip') },
-        { id: 'all',       label: L('ov.chart.rec_mode_all'), tip: L('ov.chart.rec_mode_all_tip') }
+        { id: 'voluntary', label: L('ov.chart.rec_mode_vol'), tip: L('ov.chart.rec_mode_vol_tip'), cls: 'chart-rec-btn-vol' },
+        { id: 'all',       label: L('ov.chart.rec_mode_all'), tip: L('ov.chart.rec_mode_all_tip'), cls: 'chart-rec-btn-all' }
       ].forEach(m => {
         const b = document.createElement('button');
-        b.className = `ov-seg-btn ${chartRecordMode === m.id ? 'active' : ''}`;
+        b.className = `ov-seg-btn ${m.cls} ${chartRecordMode === m.id ? 'active' : ''}`;
         b.textContent = m.label;
         b.title = m.tip;
         b.onclick = () => { chartRecordMode = m.id; rerender(); };

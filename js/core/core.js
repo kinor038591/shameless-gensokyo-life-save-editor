@@ -15,7 +15,8 @@ const SAVE_VERSION_MAP = {
   42: "alpha ver 0.12",
   43: "alpha ver 0.12",
   44: "alpha ver 0.12",
-  45: "alpha ver 0.13"
+  45: "alpha ver 0.13",
+  49: "alpha ver 0.14",
 };
 
 // 極簡多語查詢函式（未來擴充多語時只需切換 window.ACTIVE_LANG）

@@ -9,13 +9,17 @@ const MACRO_DEFAULTS = {
     isPublic: true,
     clearNegative: true,
     syncHousing: false,
-    pcRoom: 'room_1'
+    pcRoom: 'room_1',
+    addFirstKiss: false,
+    addFirstSex: false,
+    firstSexIntensity: 'gentle' // 'gentle' (溫和初次) | 'passionate' (熱烈初夜)
   },
   pregnancy: {
     days: 7,
-    told: true,
-    addMilk: true,
-    alsoLover: true
+    notifyState: 'reveal',  // 'reveal' (待見面攤牌：reveal:true, told:false) | 'told' (已告知生父：reveal:false, told:true)
+    alsoLover: true,
+    conceiveMode: 'danger', // 'danger' (一般危險日內射) | 'ovul' (排卵藥受孕)
+    unawareMethod: 'sleep'  // 'sleep' (趁睡偷襲) | 'drunk' (趁酒醉)，僅實際生父≠以為父親時使用
   },
   ntr_fall: {
     wavering: { affection: 85, dev: 20, surpass: 3, lodgeWith: false, boostCounts: false },
@@ -74,8 +78,8 @@ const MACRO_HERO_HOME_ROOMS = {
 
 // 只持久化通用數值／開關偏好，不儲存特定存檔的角色 ID
 const MACRO_PERSIST_KEYS = {
-  lover:         ['affection', 'mood', 'isPublic', 'clearNegative', 'syncHousing', 'pcRoom'],
-  pregnancy:     ['days', 'told', 'addMilk', 'alsoLover'],
+  lover:         ['affection', 'mood', 'isPublic', 'clearNegative', 'syncHousing', 'pcRoom', 'addFirstKiss', 'addFirstSex', 'firstSexIntensity'],
+  pregnancy:     ['days', 'notifyState', 'alsoLover', 'conceiveMode', 'unawareMethod'],
   ntr_fall:      ['stage', 'affection', 'dev', 'surpass', 'lodgeWith', 'boostCounts'],
   harem:         ['affection', 'mood', 'isPublic'],
   starter_boost: ['boostMoney', 'money', 'boostStats', 'statVal', 'staminaMax', 'unlockUpgrades', 'giveTools', 'giveConsumables', 'consumableQty'],
@@ -213,6 +217,375 @@ function fmtMacroRoom(rId) {
   return (t && t !== k) ? t : rId;
 }
 
+const MACRO_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };
+
+const MACRO_LOVER_FIRST_SEX_PRESETS = {
+  gentle:     { orgasms: 1, together: 1, sat: 80,  pct: 200, rating: 'good',  dev: 10, pussy: 1 },
+  passionate: { orgasms: 3, together: 2, sat: 160, pct: 400, rating: 'great', dev: 20, pussy: 3 }
+};
+
+function getMacroCurSlotIdx() {
+  return MACRO_SLOT_ORDER[String(saveData?.slot || 'early')] ?? 0;
+}
+
+function getMacroCurSlotLabel() {
+  const sKey = String(saveData?.slot || 'early');
+  const k = `slot.${sKey}`;
+  const t = L(k);
+  return (t && t !== k) ? t : sKey;
+}
+
+function hasHeroineFirstKiss(h) {
+  if (!h) return false;
+  const sl = h.self?.sexlog || {};
+  if (sl.all?.first_kiss?.actor || sl.aware?.first_kiss?.actor) return true;
+  if (sl.all?.kisses && Object.keys(sl.all.kisses).length > 0) return true;
+  if (sl.aware?.kisses && Object.keys(sl.aware.kisses).length > 0) return true;
+  return Object.values(h.sides || {}).some(s => Boolean(s?.kissed));
+}
+
+function hasHeroineFirstSex(h) {
+  if (!h) return false;
+  const self = h.self || {};
+  if (self.first_partner) return true;
+  const sl = self.sexlog || {};
+  if (sl.all?.first_sex?.actor || sl.aware?.first_sex?.actor) return true;
+  if ((Number(sl.all?.n?.sex) || 0) > 0 || (Number(sl.aware?.n?.sex) || 0) > 0) return true;
+  return Object.values(h.sides || {}).some(s => (Number(s?.sex_count) || 0) > 0);
+}
+
+// 確立戀人劇本專用：補寫初吻（僅於女角尚無任何親吻紀錄時執行，對齊實機 10 鍵結構與房客鏡像）
+function applyMacroLoverFirstKiss(h, hKey, actorId, { day, slot, room }) {
+  if (!h || !actorId || hasHeroineFirstKiss(h)) return;
+  if (!h.self) h.self = {};
+  if (!h.self.sexlog) h.self.sexlog = { all: {}, aware: {} };
+  if (!h.self.sexlog.all) h.self.sexlog.all = {};
+  if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
+
+  const s = ensureMacroSide(h, actorId);
+  s.kissed = true;
+
+  const kissRec = {
+    actor: actorId,
+    day,
+    drunk: false,
+    forced: false,
+    hypno: false,
+    owners: [],
+    relation: 'lover',
+    room,
+    sleeping: false,
+    slot
+  };
+
+  [h.self.sexlog.all, h.self.sexlog.aware].forEach(track => {
+    if (!track.kisses || typeof track.kisses !== 'object') track.kisses = {};
+    track.kisses[actorId] = structuredClone(kissRec);
+    if (!track.first_kiss || Object.keys(track.first_kiss).length === 0) {
+      track.first_kiss = structuredClone(kissRec);
+    }
+  });
+
+  if (actorId !== 'pc' && saveData.men?.[actorId]) {
+    const man = saveData.men[actorId];
+    if (!man.sexlog || typeof man.sexlog !== 'object') {
+      man.sexlog = { acts: {}, best: {}, first_kiss: {}, first_sex: {}, kisses: {}, n: {}, pairs: {}, partners: {}, recent: {} };
+    }
+    const mKiss = { ...kissRec, heroine: hKey };
+    delete mKiss.actor;
+    if (!man.sexlog.kisses || typeof man.sexlog.kisses !== 'object') man.sexlog.kisses = {};
+    man.sexlog.kisses[hKey] = structuredClone(mKiss);
+    if (!man.sexlog.first_kiss || Object.keys(man.sexlog.first_kiss).length === 0) {
+      man.sexlog.first_kiss = structuredClone(mKiss);
+    }
+  }
+}
+
+// 確立戀人劇本專用：補寫初體驗（僅於女角尚無任何性經歷時執行，固定戴套、對齊實機表／裏與房客鏡像）
+function applyMacroLoverFirstSex(h, hKey, actorId, { day, slot, room, intensity = 'gentle' }) {
+  if (!h || !actorId || hasHeroineFirstSex(h)) return;
+  const preset = MACRO_LOVER_FIRST_SEX_PRESETS[intensity === 'passionate' ? 'passionate' : 'gentle'];
+  if (!h.self) h.self = {};
+  if (!h.self.sexlog) h.self.sexlog = { all: {}, aware: {} };
+  if (!h.self.sexlog.all) h.self.sexlog.all = {};
+  if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
+
+  const s = ensureMacroSide(h, actorId);
+  const sizeVal = (actorId !== 'pc' ? saveData.men?.[actorId]?.size : saveData.pc?.size) || 'large';
+
+  const rec = {
+    actor: actorId,
+    acts: ['missionary'],
+    believed_condom: false,
+    cheat: false,
+    coerced: false,
+    condom: true,
+    cum_holed: 0,
+    cum_inside: 0,
+    day,
+    drunk: false,
+    faints: 0,
+    forced: false,
+    forced_level: '',
+    hypno: false,
+    inserted: true,
+    invited: 'him',
+    lend: false,
+    orgasms: preset.orgasms,
+    owners: [hKey],
+    paid: false,
+    pct: preset.pct,
+    position: 'missionary',
+    rating: preset.rating,
+    relation: 'lover',
+    room,
+    satisfaction: preset.sat,
+    sent: '',
+    size: sizeVal,
+    sleeping: false,
+    slot,
+    stealth_noticed: false,
+    together: preset.together
+  };
+
+  // 1. 女角自身初體驗與部位開發、計數
+  h.self.first_partner = actorId;
+  h.self.last_sex = {
+    actor: actorId,
+    creampie: false,
+    day,
+    forced: false,
+    hypno: false,
+    room,
+    seen: true,
+    sleeping: false,
+    slot
+  };
+  if (!h.self.parts || typeof h.self.parts !== 'object') h.self.parts = { mouth: 0, breast: 0, pussy: 0 };
+  h.self.parts.pussy = Math.max(Number(h.self.parts.pussy) || 0, preset.pussy);
+  if (!h.talent_counts || typeof h.talent_counts !== 'object') h.talent_counts = {};
+  h.talent_counts.orgasms = (Number(h.talent_counts.orgasms) || 0) + preset.orgasms;
+
+  // 2. 對象側 sides 計數與摘要
+  s.sex_count = (Number(s.sex_count) || 0) + 1;
+  s.consensual_count = (Number(s.consensual_count) || 0) + 1;
+  s.together_count = (Number(s.together_count) || 0) + preset.together;
+  s.dev = Math.max(Number(s.dev) || 0, preset.dev);
+  if (!s.acts || typeof s.acts !== 'object') s.acts = {};
+  s.acts.missionary = (Number(s.acts.missionary) || 0) + 1;
+  s.last_satisfaction = preset.sat;
+  s.max_satisfaction = Math.max(Number(s.max_satisfaction) || 0, preset.sat);
+  s.last_pct = preset.pct;
+  if (preset.rating === 'great') s.great_day = day;
+  s.best_sex = structuredClone(rec);
+  s.recent_sex = structuredClone(rec);
+
+  // 3. 同步寫入女角 sexlog.all 與 sexlog.aware
+  [h.self.sexlog.all, h.self.sexlog.aware].forEach(track => {
+    if (!track.acts || typeof track.acts !== 'object') track.acts = {};
+    track.acts.missionary = (Number(track.acts.missionary) || 0) + 1;
+
+    if (!track.n || typeof track.n !== 'object') track.n = {};
+    track.n.sex = (Number(track.n.sex) || 0) + 1;
+    track.n.orgasms = (Number(track.n.orgasms) || 0) + preset.orgasms;
+    track.n.together = (Number(track.n.together) || 0) + preset.together;
+
+    if (!track.partners || typeof track.partners !== 'object') track.partners = {};
+    track.partners[actorId] = (Number(track.partners[actorId]) || 0) + 1;
+
+    if (!track.pairs || typeof track.pairs !== 'object') track.pairs = {};
+    if (!track.pairs[actorId] || typeof track.pairs[actorId] !== 'object') {
+      track.pairs[actorId] = { best: {}, first_sex: {}, n: {}, recent: [] };
+    }
+    const pair = track.pairs[actorId];
+    if (!pair.n || typeof pair.n !== 'object') pair.n = {};
+    pair.n.sex = (Number(pair.n.sex) || 0) + 1;
+    pair.n.orgasms = (Number(pair.n.orgasms) || 0) + preset.orgasms;
+    pair.n.together = (Number(pair.n.together) || 0) + preset.together;
+    if (!Array.isArray(pair.recent)) pair.recent = [];
+    pair.recent.unshift(structuredClone(rec));
+    if (pair.recent.length > 3) pair.recent.length = 3;
+    if (!pair.first_sex || Object.keys(pair.first_sex).length === 0) pair.first_sex = structuredClone(rec);
+    if (!pair.best || Object.keys(pair.best).length === 0 || (Number(pair.best.satisfaction) || 0) < preset.sat) {
+      pair.best = structuredClone(rec);
+    }
+
+    if (!track.first_sex || Object.keys(track.first_sex).length === 0) track.first_sex = structuredClone(rec);
+    if (!track.best || Object.keys(track.best).length === 0 || (Number(track.best.satisfaction) || 0) < preset.sat) {
+      track.best = structuredClone(rec);
+    }
+  });
+
+  // 4. 若對象為房客，鏡像寫入 man.sexlog
+  if (actorId !== 'pc' && saveData.men?.[actorId]) {
+    const man = saveData.men[actorId];
+    if (!man.sexlog || typeof man.sexlog !== 'object') {
+      man.sexlog = { acts: {}, best: {}, first_kiss: {}, first_sex: {}, kisses: {}, n: {}, pairs: {}, partners: {}, recent: {} };
+    }
+    const mRec = { ...rec, heroine: hKey };
+    delete mRec.actor;
+    const msl = man.sexlog;
+    if (!msl.acts || typeof msl.acts !== 'object') msl.acts = {};
+    msl.acts.missionary = (Number(msl.acts.missionary) || 0) + 1;
+    if (!msl.n || typeof msl.n !== 'object') msl.n = {};
+    msl.n.sex = (Number(msl.n.sex) || 0) + 1;
+    msl.n.orgasms = (Number(msl.n.orgasms) || 0) + preset.orgasms;
+    if (!msl.partners || typeof msl.partners !== 'object') msl.partners = {};
+    msl.partners[hKey] = (Number(msl.partners[hKey]) || 0) + 1;
+    if (!msl.first_sex || Object.keys(msl.first_sex).length === 0) msl.first_sex = structuredClone(mRec);
+    if (!msl.best || Object.keys(msl.best).length === 0 || (Number(msl.best.satisfaction) || 0) < preset.sat) {
+      msl.best = structuredClone(mRec);
+    }
+    msl.recent = structuredClone(mRec);
+    if (!msl.pairs || typeof msl.pairs !== 'object') msl.pairs = {};
+    if (!msl.pairs[hKey] || typeof msl.pairs[hKey] !== 'object') {
+      msl.pairs[hKey] = { best: {}, first_sex: {}, n: {}, recent: [] };
+    }
+    const mp = msl.pairs[hKey];
+    if (!mp.n || typeof mp.n !== 'object') mp.n = {};
+    mp.n.sex = (Number(mp.n.sex) || 0) + 1;
+    mp.n.orgasms = (Number(mp.n.orgasms) || 0) + preset.orgasms;
+    if (!Array.isArray(mp.recent)) mp.recent = [];
+    mp.recent.unshift(structuredClone(mRec));
+    if (mp.recent.length > 3) mp.recent.length = 3;
+    if (!mp.first_sex || Object.keys(mp.first_sex).length === 0) mp.first_sex = structuredClone(mRec);
+    if (!mp.best || Object.keys(mp.best).length === 0 || (Number(mp.best.satisfaction) || 0) < preset.sat) {
+      mp.best = structuredClone(mRec);
+    }
+  }
+}
+
+// 懷孕劇本專用：補寫 1 筆對齊實機結構的親密紀錄（支援一般有意識內射 vs 趁睡／趁酒醉無自覺內射）
+function appendMacroPregnancySexSession(h, hKey, actorId, { day, aware, unawareMethod = 'sleep' }) {
+  if (!h || !actorId || actorId === 'unknown') return;
+  if (!h.self) h.self = {};
+  if (!h.self.sexlog) h.self.sexlog = { all: {}, aware: {} };
+  if (!h.self.sexlog.all) h.self.sexlog.all = {};
+  if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
+
+  const s = ensureMacroSide(h, actorId);
+  const isDrunk = !aware && unawareMethod === 'drunk';
+  const sizeVal = (actorId !== 'pc' ? saveData.men?.[actorId]?.size : '') || 'large';
+
+  const rec = {
+    actor: actorId,
+    acts: ['missionary'],
+    believed_condom: false,
+    cheat: false,
+    coerced: false,
+    condom: false,
+    cum_holed: 0,
+    cum_inside: 1,
+    day,
+    drunk: isDrunk,
+    faints: 0,
+    forced: false,
+    forced_level: '',
+    hypno: false,
+    inserted: true,
+    invited: 'him',
+    lend: false,
+    orgasms: aware ? 1 : 0,
+    owners: [hKey],
+    paid: false,
+    pct: aware ? 100 : 0,
+    position: 'missionary',
+    rating: aware ? 'good' : 'bad',
+    relation: s.relation || 'stranger',
+    room: h.room || 'living',
+    satisfaction: aware ? 80 : 15,
+    sent: '',
+    size: sizeVal,
+    sleeping: !aware,
+    slot: aware ? 1 : 0,
+    stealth_noticed: false,
+    together: aware ? 1 : 0
+  };
+
+  // 1. sides 計數與摘要
+  s.sex_count = (Number(s.sex_count) || 0) + 1;
+  s.creampie_count = (Number(s.creampie_count) || 0) + 1;
+  if (aware) {
+    s.consensual_count = (Number(s.consensual_count) || 0) + 1;
+    s.together_count = (Number(s.together_count) || 0) + 1;
+    if (!s.max_satisfaction || Number(s.max_satisfaction) < rec.satisfaction) {
+      s.max_satisfaction = rec.satisfaction;
+      s.best_sex = structuredClone(rec);
+    }
+    if (!s.recent_sex || Object.keys(s.recent_sex).length === 0) {
+      s.recent_sex = structuredClone(rec);
+    }
+  } else {
+    s.unaware_sex_count = (Number(s.unaware_sex_count) || 0) + 1;
+    if (!s.best_sex || Object.keys(s.best_sex).length === 0) {
+      s.best_sex = structuredClone(rec);
+    }
+    if (!s.recent_sex || Object.keys(s.recent_sex).length === 0) {
+      s.recent_sex = structuredClone(rec);
+    }
+  }
+  if (!h.self.first_partner) h.self.first_partner = actorId;
+
+  // 2. 寫入 sexlog（有意識：同步 all ＋ aware；無自覺：嚴格只寫 all，絕不碰 aware）
+  const writeTrack = (track) => {
+    if (!track.acts || typeof track.acts !== 'object') track.acts = {};
+    track.acts.missionary = (Number(track.acts.missionary) || 0) + 1;
+
+    if (!track.n || typeof track.n !== 'object') track.n = {};
+    track.n.sex = (Number(track.n.sex) || 0) + 1;
+    track.n.creampie = (Number(track.n.creampie) || 0) + 1;
+    if (aware) {
+      track.n.orgasms = (Number(track.n.orgasms) || 0) + 1;
+      track.n.together = (Number(track.n.together) || 0) + 1;
+    } else if (isDrunk) {
+      track.n.unaware_drunk = (Number(track.n.unaware_drunk) || 0) + 1;
+    } else {
+      track.n.unaware_sleep = (Number(track.n.unaware_sleep) || 0) + 1;
+    }
+
+    if (!track.partners || typeof track.partners !== 'object') track.partners = {};
+    track.partners[actorId] = (Number(track.partners[actorId]) || 0) + 1;
+
+    if (!track.pairs || typeof track.pairs !== 'object') track.pairs = {};
+    if (!track.pairs[actorId] || typeof track.pairs[actorId] !== 'object') {
+      track.pairs[actorId] = { best: {}, first_sex: {}, n: {}, recent: [] };
+    }
+    const pair = track.pairs[actorId];
+    if (!pair.n || typeof pair.n !== 'object') pair.n = {};
+    pair.n.sex = (Number(pair.n.sex) || 0) + 1;
+    pair.n.creampie = (Number(pair.n.creampie) || 0) + 1;
+    if (aware) {
+      pair.n.orgasms = (Number(pair.n.orgasms) || 0) + 1;
+      pair.n.together = (Number(pair.n.together) || 0) + 1;
+    } else if (isDrunk) {
+      pair.n.unaware_drunk = (Number(pair.n.unaware_drunk) || 0) + 1;
+    } else {
+      pair.n.unaware_sleep = (Number(pair.n.unaware_sleep) || 0) + 1;
+    }
+
+    if (!Array.isArray(pair.recent)) pair.recent = [];
+    pair.recent.unshift(structuredClone(rec));
+    if (pair.recent.length > 3) pair.recent.length = 3;
+
+    if (!pair.first_sex || Object.keys(pair.first_sex).length === 0) {
+      pair.first_sex = structuredClone(rec);
+    }
+    if (!pair.best || Object.keys(pair.best).length === 0 || (Number(pair.best.satisfaction) || 0) < rec.satisfaction) {
+      pair.best = structuredClone(rec);
+    }
+
+    if (!track.first_sex || Object.keys(track.first_sex).length === 0) {
+      track.first_sex = structuredClone(rec);
+    }
+    if (!track.best || Object.keys(track.best).length === 0 || (Number(track.best.satisfaction) || 0) < rec.satisfaction) {
+      track.best = structuredClone(rec);
+    }
+  };
+
+  writeTrack(h.self.sexlog.all);
+  if (aware) writeTrack(h.self.sexlog.aware);
+}
+
 // 計算預覽差異清單（純唯讀模擬，不複製整個存檔）
 function buildMacroPreviewPlan(macroId, p) {
   const diffs = [];
@@ -259,6 +632,36 @@ function buildMacroPreviewPlan(macroId, p) {
         pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(p.pcRoom));
       }
     }
+
+    const curDay = Number(saveData.day) || 1;
+    const slotLbl = getMacroCurSlotLabel();
+    const willFirstKiss = !hasHeroineFirstKiss(h) && Boolean(p.addFirstKiss);
+    const willFirstSex = !hasHeroineFirstSex(h) && Boolean(p.addFirstSex);
+
+    if (willFirstKiss) {
+      pushDiff(`${hName}｜${L('ov.chart.swim_ev_kiss')}`, L('common.none'), `${aName} (D${curDay})`);
+      effects.push(L('macro.eff.lover_first_kiss', { hero: hName, actor: aName, day: curDay, slot: slotLbl }));
+    }
+    if (willFirstSex) {
+      const intensity = p.firstSexIntensity === 'passionate' ? 'passionate' : 'gentle';
+      const preset = MACRO_LOVER_FIRST_SEX_PRESETS[intensity];
+      const nextDev = Math.max(Number(s.dev ?? 0), preset.dev);
+      const curPussy = Number(h.self?.parts?.pussy ?? 0);
+      const nextPussy = Math.max(curPussy, preset.pussy);
+      pushDiff(`${hName}｜${L('ov.chart.swim_ev_sex')}`, L('common.none'), `${aName} (D${curDay})`);
+      pushDiff(`${hName} × ${aName}｜${L('rel.dev')}`, Number(s.dev ?? 0), nextDev);
+      pushDiff(`${hName}｜${L('ov.chart.part_p')}`, curPussy, nextPussy);
+      effects.push(L('macro.eff.lover_first_sex', {
+        hero: hName,
+        actor: aName,
+        day: curDay,
+        slot: slotLbl,
+        style: L(intensity === 'passionate' ? 'macro.lover.sex_passionate' : 'macro.lover.sex_gentle'),
+        org: preset.orgasms,
+        tog: preset.together,
+        sat: preset.sat
+      }));
+    }
     return { diffs, effects, valid: true };
   }
 
@@ -268,29 +671,70 @@ function buildMacroPreviewPlan(macroId, p) {
     if (!h) return { diffs, effects, valid: false };
     const hName = getHeroineName(p.hKey, true);
     const preg = h.self?.pregnancy || {};
+    const curDay = Number(saveData.day) || 1;
     const days = Math.max(1, Number(p.days) || 1);
     const cDay = Number(p.conceivedDay);
     const nextKnown = days >= 7;
+    const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
+    const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
+    const nextReveal = nextKnown && !isUnknownBelieves && notifyState === 'reveal';
+    const nextTold = nextKnown && !isUnknownBelieves && notifyState === 'told';
+    const isOvulMode = p.conceiveMode === 'ovul';
+    const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
+    const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
+    const methodLbl = L(unawareMethod === 'drunk' ? 'macro.preg.unaw_drunk' : 'macro.preg.unaw_sleep');
 
     pushDiff(`${hName}｜${L('tab1.hero.preg_days')}`, Number(preg.days || 0), days);
     pushDiff(`${hName}｜${L('macro.preg.conceived_day')}`, Number(preg.conceived_day || 0), cDay);
     pushDiff(`${hName}｜${L('tab1.hero.preg_by')}`, fmtMacroActor(preg.by), fmtMacroActor(p.byActor));
     pushDiff(`${hName}｜${L('tab1.hero.preg_believes')}`, fmtMacroActor(preg.believes), fmtMacroActor(p.believesActor));
     pushDiff(`${hName}｜${L('hero.preg.known')}`, Boolean(preg.known), nextKnown);
-    pushDiff(`${hName}｜${L('hero.preg.told')}`, Boolean(preg.told), Boolean(p.told));
+    pushDiff(`${hName}｜${L('hero.preg.reveal')}`, Boolean(preg.reveal), nextReveal);
+    pushDiff(`${hName}｜${L('hero.preg.told')}`, Boolean(preg.told), nextTold);
+    pushDiff(`${hName}｜${L('hero.preg.forced')}`, Boolean(preg.forced), isMismatchOrUnknown);
 
-    if (p.addMilk) {
+    // 滿 7 天依遊戲邏輯強制賦予母乳素質（錯過第 7 天清晨結算後遊戲不會補發）
+    if (nextKnown) {
       const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t?.id === 'milk');
       if (!hasMilk) pushDiff(`${hName}｜${L('hero.talent.acq.milk')}`, L('common.no'), L('common.yes'));
     }
+
+    if (nextReveal) {
+      effects.push(L('macro.eff.preg_reveal_ready', { hero: hName }));
+    } else if (nextKnown && isUnknownBelieves) {
+      effects.push(L('macro.eff.preg_unknown_talk', { hero: hName }));
+    }
+
+    if (isOvulMode) {
+      effects.push(L('macro.eff.preg_ovul_log', { hero: hName, day: cDay }));
+      if (cDay === curDay && !(Array.isArray(h.self?.drugs) && h.self.drugs.includes('ovul'))) {
+        effects.push(L('macro.eff.preg_ovul_today', { hero: hName }));
+      }
+    }
+
     if (p.believesActor && p.believesActor !== 'unknown') {
-      effects.push(L('macro.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
-      if (p.alsoLover) {
+      effects.push(L(isOvulMode ? 'macro.eff.preg_sync_ovul' : 'macro.eff.preg_sync', {
+        hero: hName,
+        actor: fmtMacroActor(p.believesActor),
+        day: cDay
+      }));
+      if (nextTold && p.alsoLover) {
         const s = h.sides?.[p.believesActor] || {};
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('side.flag.is_public')}`, Boolean(s.is_public), true);
         effects.push(L('macro.eff.sync_public', { hero: hName, actor: fmtMacroActor(p.believesActor) }));
       }
+    } else {
+      effects.push(L('macro.eff.preg_clear_aware_win', { hero: hName, day: cDay }));
+    }
+
+    if (isMismatchOrUnknown) {
+      effects.push(L('macro.eff.preg_unaware_by', {
+        hero: hName,
+        actor: fmtMacroActor(p.byActor),
+        day: cDay,
+        method: methodLbl
+      }));
     }
     return { diffs, effects, valid: true };
   }
@@ -646,38 +1090,90 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
       }
     }
+
+    const curSlotIdx = getMacroCurSlotIdx();
+    const actRoom = h.room || 'living';
+    if (!hasHeroineFirstKiss(h) && Boolean(p.addFirstKiss)) {
+      applyMacroLoverFirstKiss(h, p.hKey, p.actor, { day: curDay, slot: curSlotIdx, room: actRoom });
+    }
+    if (!hasHeroineFirstSex(h) && Boolean(p.addFirstSex)) {
+      applyMacroLoverFirstSex(h, p.hKey, p.actor, {
+        day: curDay,
+        slot: curSlotIdx,
+        room: actRoom,
+        intensity: p.firstSexIntensity === 'passionate' ? 'passionate' : 'gentle'
+      });
+    }
   } else if (macroId === 'pregnancy') {
     const h = saveData.heroines[p.hKey];
     if (!h.self) h.self = {};
     if (!h.self.pregnancy) h.self.pregnancy = {};
     const days = Math.max(1, Number(p.days) || 1);
     const cDay = Number(p.conceivedDay);
+    const nextKnown = days >= 7;
+    const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
+    const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
+    const nextReveal = nextKnown && !isUnknownBelieves && notifyState === 'reveal';
+    const nextTold = nextKnown && !isUnknownBelieves && notifyState === 'told';
+    const knownDay = Math.max(1, Math.min(curDay, cDay + 7));
+    const isOvulMode = p.conceiveMode === 'ovul';
+    const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
+    const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
+    const believedDayType = isOvulMode ? 'normal' : 'danger';
 
     h.self.pregnancy.days = days;
     h.self.pregnancy.days_frac = 0;
     h.self.pregnancy.conceived_day = cDay;
     h.self.pregnancy.by = p.byActor || '';
     h.self.pregnancy.believes = p.believesActor || '';
-    h.self.pregnancy.known = days >= 7;
-    h.self.pregnancy.told = Boolean(p.told);
+    h.self.pregnancy.known = nextKnown;
+    h.self.pregnancy.reveal = nextReveal;
+    h.self.pregnancy.told = nextTold;
+    h.self.pregnancy.thought = false;
     h.self.pregnancy.denied = false;
-    h.self.pregnancy.candidates = (days >= 7 && p.believesActor && p.believesActor !== 'unknown')
+    delete h.self.pregnancy.puzzled;
+    h.self.pregnancy.forced = isMismatchOrUnknown;
+    h.self.pregnancy.aware_forced = false;
+    h.self.pregnancy.conceived_how = isMismatchOrUnknown ? unawareMethod : '';
+    h.self.pregnancy.candidates = (nextKnown && p.believesActor && p.believesActor !== 'unknown')
       ? [p.believesActor]
       : [];
 
-    if (p.addMilk) {
+    if (nextKnown) {
+      h.self.pregnancy.known_day = knownDay;
+      h.self.pregnancy.known_slot = 0;
+      // 滿 7 天強制對齊遊戲邏輯賦予母乳素質（已持有則不重複加入）
       if (!Array.isArray(h.talents)) h.talents = [];
       if (!h.talents.some(t => t?.id === 'milk')) {
-        h.talents.push({ arg: '', day: curDay, id: 'milk' });
+        h.talents.push({ arg: '', day: knownDay, id: 'milk' });
+      }
+    } else {
+      delete h.self.pregnancy.known_day;
+      delete h.self.pregnancy.known_slot;
+    }
+
+    if (isOvulMode) {
+      if (saveData.pc) {
+        if (!Array.isArray(saveData.pc.drug_log)) saveData.pc.drug_log = [];
+        const dup = saveData.pc.drug_log.some(x =>
+          x && Number(x.day) === cDay && x.id === p.hKey && x.drug === 'ovul'
+        );
+        if (!dup) {
+          saveData.pc.drug_log.push({ day: cDay, drug: 'ovul', id: p.hKey, slot: 0, via: 'feed' });
+        }
+      }
+      // 僅在受孕日即今日時同步掛載當日排卵藥藥效
+      if (cDay === curDay) {
+        if (!Array.isArray(h.self.drugs)) h.self.drugs = [];
+        if (!h.self.drugs.includes('ovul')) h.self.drugs.push('ovul');
       }
     }
 
-    if (p.believesActor && p.believesActor !== 'unknown') {
-      if (!h.self.sexlog) h.self.sexlog = { all: {}, aware: {} };
-      if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
-      syncPregnancyEvidenceChain(p.hKey, p.believesActor);
+    if (!Array.isArray(h.self.danger_log)) h.self.danger_log = [];
 
-      if (p.alsoLover) {
+    if (p.believesActor && p.believesActor !== 'unknown') {
+      // 1. 僅於「已告知生父」且勾選時，確立「以為的父親」之公開戀人（先改 relation，再補寫親密紀錄）
+      if (nextTold && p.alsoLover) {
         const s = ensureMacroSide(h, p.believesActor);
         s.relation = 'lover';
         s.is_public = true;
@@ -689,6 +1185,42 @@ function applyScenarioMacro(macroId, p, displayLabel) {
           saveData.men[p.believesActor].affection[p.hKey] = 100;
         }
       }
+
+      // 2. 清掉其餘對象干擾的危險期內射紀錄，寫入「以為的父親」1 筆有意識內射（danger_log + sides + sexlog.all/aware）
+      h.self.danger_log = h.self.danger_log.filter(d => d && d.actor === p.believesActor && d.way !== 'inside');
+      h.self.danger_log.push({
+        actor: p.believesActor,
+        aware: true,
+        believed: believedDayType,
+        day: cDay,
+        way: 'inside'
+      });
+      appendMacroPregnancySexSession(h, p.hKey, p.believesActor, { day: cDay, aware: true });
+    } else {
+      // 生父不明情境：清除受孕窗口內既有之有意識內射，避免滿 7 天時誤歸戶給他人
+      const winStart = Math.max(1, cDay - 7);
+      h.self.danger_log = h.self.danger_log.filter(d => {
+        if (!d) return false;
+        const dd = Number(d.day) || 0;
+        if (d.way === 'inside' && d.aware && dd >= winStart && dd <= cDay) return false;
+        return true;
+      });
+    }
+
+    // 3. 實際生父 ≠ 以為父親（含不明）：補寫 1 筆實際生父之無自覺內射（固定 5 鍵 aware: false ＋ 僅寫裏層 all，不碰 aware）
+    if (isMismatchOrUnknown) {
+      h.self.danger_log.push({
+        actor: p.byActor,
+        aware: false,
+        believed: believedDayType,
+        day: cDay,
+        way: 'inside'
+      });
+      appendMacroPregnancySexSession(h, p.hKey, p.byActor, {
+        day: cDay,
+        aware: false,
+        unawareMethod
+      });
     }
   } else if (macroId === 'ntr_fall') {
     const h = saveData.heroines[p.hKey];

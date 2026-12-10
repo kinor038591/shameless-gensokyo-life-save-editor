@@ -75,8 +75,8 @@ function formatChartRecentSessions(sessions) {
     .join(' ／ ');
 }
 
-function buildChartMomTipBody(p) {
-  const m = p.momentum;
+function buildChartMomTipBody(p, isAllMode = true) {
+  const m = (isAllMode ? p.momentum?.all : p.momentum?.voluntary) || p.momentum;
   const recList = formatChartRecentSessions(m.recentSessions);
   if (m.tag === 'surging') {
     return chartEsc(L('ov.chart.tip_mom_surging', {
@@ -101,7 +101,7 @@ function buildChartMomTipBody(p) {
 
 function bindChartInlineTips(rootEl, showTip, moveTip, hideTip) {
   rootEl.querySelectorAll('[data-ctip-body]').forEach(el => {
-    el.style.cursor = 'help';
+    if (!el.classList.contains('char-link')) el.style.cursor = 'help';
     el.addEventListener('mouseenter', (ev) => {
       const title = el.getAttribute('data-ctip-title') || '';
       const badge = el.getAttribute('data-ctip-badge') || '';
@@ -129,7 +129,7 @@ function renderChartsRivalryView(host, ctx) {
   const rvHead = document.createElement('h3');
   rvHead.innerHTML = `<span>${L('ov.chart.rivalry_title')}</span>`;
   const rvModeNote = document.createElement('span');
-  rvModeNote.className = `mini-tag ${isAllMode ? 'warn' : 'info'}`;
+  rvModeNote.className = isAllMode ? 'mini-tag chart-mode-all-badge' : 'mini-tag info';
   rvModeNote.textContent = isAllMode ? L('ov.chart.rec_badge_all') : L('ov.chart.rec_badge_vol');
   rvHead.appendChild(rvModeNote);
   rivalCard.appendChild(rvHead);
@@ -156,7 +156,7 @@ function renderChartsRivalryView(host, ctx) {
     const head = document.createElement('div');
     head.className = 'chart-rival-head';
     let headBadges = '';
-    if (h.self?.body_lean) {
+    if (isAllMode && h.self?.body_lean) {
       headBadges += `<span class="mini-tag warn">${L('ov.status.alert_lean', { who: getShortActorLabel(h.self.body_lean) })}</span>`;
     }
     if (h.lodge_with) {
@@ -168,7 +168,7 @@ function renderChartsRivalryView(host, ctx) {
     `;
     box.appendChild(head);
 
-    // 初吻 / 初體驗里程碑條（主觀與實際不符時以明確文字徽章提示，避免單純符號誤判為出錯）
+    // 初吻 / 初體驗里程碑條（主觀意願模式徹底不破梗；切換至全部實績時揭曉真相與記憶差異）
     const firstStrip = document.createElement('div');
     firstStrip.className = 'chart-first-strip';
 
@@ -176,26 +176,24 @@ function renderChartsRivalryView(host, ctx) {
       const shown = isAllMode ? fObj.all : fObj.aware;
       const chip = document.createElement('span');
       chip.className = 'chart-first-chip';
-      const hasAny = Boolean(shown.actor || (!isAllMode && fObj.mismatch && fObj.all.actor));
-      if (!hasAny) {
+      if (!shown.actor) {
         chip.innerHTML = `<span class="ov-val-muted">${icon} ${chartEsc(L(lblKey))}：—</span>`;
         return chip;
       }
-      const actorTxt = shown.actor ? getShortActorLabel(shown.actor) : '—';
+      const actorTxt = getShortActorLabel(shown.actor);
       const dayTxt = shown.day > 0 ? ` D${shown.day}` : '';
       let extraMark = '';
-      if (!isAllMode && fObj.mismatch) {
-        extraMark = `<span class="chart-mismatch-tag">${chartEsc(L('ov.chart.badge_mem_diff'))}</span>`;
-      } else if (isAllMode) {
+      if (isAllMode) {
         const aTags = [];
         if (shown.sleeping || shown.unaware) aTags.push(L('tab3.sex.flag_sleeping'));
         if (shown.drunk) aTags.push(L('tab3.sex.flag_drunk'));
         if (shown.forced) aTags.push(L('tab3.sex.flag_forced'));
-        if (aTags.length > 0) extraMark = `<span class="chart-noncon-tag">${chartEsc(aTags.join('/'))}</span>`;
+        if (aTags.length > 0) extraMark += `<span class="chart-noncon-tag">${chartEsc(aTags.join('/'))}</span>`;
+        if (fObj.mismatch) extraMark += `<span class="chart-mismatch-tag">${chartEsc(L('ov.chart.badge_mem_diff'))}</span>`;
       }
       chip.innerHTML = `${icon} ${chartEsc(L(lblKey))}：<strong>${chartEsc(actorTxt)}</strong><span class="ov-val-muted">${dayTxt}</span>${extraMark}`;
 
-      if (fObj.mismatch || (isAllMode && (shown.sleeping || shown.drunk || shown.forced || shown.unaware))) {
+      if (isAllMode && (fObj.mismatch || shown.sleeping || shown.drunk || shown.forced || shown.unaware)) {
         chip.style.cursor = 'help';
         chip.addEventListener('mouseenter', (ev) => {
           const awStr = fObj.aware.actor
@@ -226,9 +224,14 @@ function renderChartsRivalryView(host, ctx) {
     firstStrip.appendChild(makeFirstChip('❤️', 'ov.chart.swim_ev_sex', rv.firstSex));
     box.appendChild(firstStrip);
 
-    // 篩選前 3 位活躍追求者（僅計在場對象）
+    // 篩選前 3 位活躍追求者（僅計在場對象；主觀意願模式下排除僅靠無意識才產生紀錄的無交集對象）
     const contenders = rv.pairs
-      .filter(p => activeActorSet.has(p.actorId))
+      .filter(p => {
+        if (!activeActorSet.has(p.actorId)) return false;
+        if (isAllMode) return true;
+        return p.voluntary.sex > 0 || p.relation.dateCount > 0 || p.relation.affection > 0 ||
+          p.relation.relation !== 'stranger' || p.relation.isTarget;
+      })
       .map(p => {
         const rel = p.relation.relation;
         const score = (relRankScore[rel] ?? 0) * 1000
@@ -269,11 +272,24 @@ function renderChartsRivalryView(host, ctx) {
         tog: Number(best.together) || 0
       });
 
+      const bestDarkTags = [];
+      if (isAllMode) {
+        if (best.sleeping) bestDarkTags.push(L('tab3.sex.flag_sleeping'));
+        if (best.drunk) bestDarkTags.push(L('tab3.sex.flag_drunk'));
+        if (best.forced) bestDarkTags.push(L('tab3.sex.flag_forced'));
+        if (best.coerced) bestDarkTags.push(L('tab3.sex.flag_coerced'));
+        if (best.hypno) bestDarkTags.push(L('tab3.sex.flag_hypno'));
+      }
+      const bestDarkBadge = bestDarkTags.length > 0
+        ? `<span class="chart-noncon-tag">${chartEsc(bestDarkTags.join('/'))}</span>`
+        : '';
+
       const strip = document.createElement('div');
       strip.className = `chart-best-strip ${isNotLead ? 'is-mismatch' : ''}`;
       strip.innerHTML = `
         <div class="chart-best-strip-main">
           <span>🏆 ${L('ov.chart.best_strip_lbl')} <strong style="color:#f9e2af;">${sat}</strong> <span style="color:#89dceb;">(${pct}%)</span> · <strong>${chartEsc(actorDisp)}</strong> · D${best.day ?? '?'}</span>
+          ${bestDarkBadge}
           ${isNotLead ? `<span class="mini-tag warn">${L('ov.chart.best_not_lead')}</span>` : ''}
         </div>
       `;
@@ -292,7 +308,11 @@ function renderChartsRivalryView(host, ctx) {
     }
 
     if (contenders.length === 0) {
-      box.innerHTML += `<div class="ov-val-muted" style="font-size:0.8em; padding:6px 0;">${L('ov.chart.rivalry_empty')}</div>`;
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'ov-val-muted';
+      emptyEl.style.cssText = 'font-size:0.8em; padding:6px 0;';
+      emptyEl.textContent = L('ov.chart.rivalry_empty');
+      box.appendChild(emptyEl);
     } else {
       const list = document.createElement('div');
       list.className = 'chart-rival-list';
@@ -317,7 +337,8 @@ function renderChartsRivalryView(host, ctx) {
         const pubTag = (rel === 'lover' || rel === 'wavering')
           ? (p.relation.isPublic ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix'))
           : '';
-        const hateTipAttr = rel === 'hate' ? ` title="${chartEsc(L('tab1.hero.tip_hate'))}"` : '';
+        const hasHoverInfo = isAllMode ? (p.all.sex > 0 || p.noncon.hasNoncon) : (p.voluntary.sex > 0);
+        const hateTipAttr = (rel === 'hate' && !hasHoverInfo) ? ` title="${chartEsc(L('tab1.hero.tip_hate'))}"` : '';
 
         let extraTags = '';
         if (p.relation.isTarget) extraTags += `<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`;
@@ -331,13 +352,14 @@ function renderChartsRivalryView(host, ctx) {
         if (firstIcons.length > 0) {
           extraTags += `<span class="mini-tag" style="padding:0 4px;">${firstIcons.join('')}</span>`;
         }
-        // 互動活躍度徽章
-        const mTag = p.momentum.tag;
+        // 互動活躍度徽章（依目前視角獨立計算）
+        const mom = (isAllMode ? p.momentum.all : p.momentum.voluntary) || p.momentum;
+        const mTag = mom.tag;
         if (mTag === 'surging' || mTag === 'warming' || mTag === 'cooling') {
           extraTags += `<span class="chart-mom-tag is-${mTag}">${L(`ov.chart.mom_${mTag}`)}</span>`;
         }
-        // 非主觀/非意願獨立標記（文字清楚辨識）
-        if (p.noncon.hasNoncon) {
+        // 非主觀/非意願獨立標記（僅於全部實績模式揭露）
+        if (isAllMode && p.noncon.hasNoncon) {
           const ncTxt = buildChartNonconText(p.noncon);
           if (ncTxt) extraTags += `<span class="chart-noncon-tag">${chartEsc(ncTxt)}</span>`;
         }
@@ -347,11 +369,11 @@ function renderChartsRivalryView(host, ctx) {
         if (p.relation.surpassCount > 0) {
           subBits.push(`<span style="color:#ff85ad;">${L('ov.chart.rivalry_surpass', { n: p.relation.surpassCount })}</span>`);
         }
-        if (p.momentum.firstSexDay > 0) {
-          const spanStr = p.momentum.firstSexDay === p.momentum.lastSexDay
-            ? `D${p.momentum.firstSexDay}`
-            : `D${p.momentum.firstSexDay}～D${p.momentum.lastSexDay}`;
-          const effPart = sexCnt > 0 ? ` · ${L('ov.chart.pair_avg_fmt', { n: sexCnt, avg: avgOrg })}` : '';
+        if (sexCnt > 0 && mom.firstSexDay > 0) {
+          const spanStr = mom.firstSexDay === mom.lastSexDay
+            ? `D${mom.firstSexDay}`
+            : `D${mom.firstSexDay}～D${mom.lastSexDay}`;
+          const effPart = ` · ${L('ov.chart.pair_avg_fmt', { n: sexCnt, avg: avgOrg })}`;
           subBits.push(`<span class="ov-val-muted">${spanStr}${effPart}</span>`);
         }
         if (subBits.length > 0) {
@@ -373,38 +395,60 @@ function renderChartsRivalryView(host, ctx) {
           ${subLine}
         `;
 
-        // 懸停顯示完整明細（相同則去重，不重複列印）
-        if (p.all.sex > 0 || p.noncon.hasNoncon) {
+        // 懸停顯示明細（主觀意願：中性純淨、不破梗；全部實績：完整對照與暗面揭露）
+        if (hasHoverInfo) {
           row.style.cursor = 'help';
           row.addEventListener('mouseenter', (ev) => {
             const lines = [];
-            const sameVolAll = (
-              p.all.sex === p.voluntary.sex &&
-              p.all.orgasms === p.voluntary.orgasms &&
-              p.all.bestSat === p.voluntary.bestSat
-            );
-            lines.push(`<div>${L('ov.chart.tt_vol_line', { s: p.voluntary.sex, o: p.voluntary.orgasms, avg: p.voluntary.avgOrgasms, sat: p.voluntary.bestSat })}</div>`);
-            if (!sameVolAll) {
+            if (!isAllMode) {
+              lines.push(`<div>${L('ov.chart.tt_exp_line', { s: p.voluntary.sex, o: p.voluntary.orgasms, avg: p.voluntary.avgOrgasms, sat: p.voluntary.bestSat })}</div>`);
+              if (mom.firstSexDay > 0) {
+                lines.push(`<div>${L('ov.chart.tt_mom_line', { fd: mom.firstSexDay, ld: mom.lastSexDay })}</div>`);
+                const recList = formatChartRecentSessions(mom.recentSessions);
+                if (recList) {
+                  lines.push(`<div style="color:#bac2de;">${L('ov.chart.tt_recent_line', { n: mom.recentSessions.length, list: recList })}</div>`);
+                } else if (mom.fallbackSession) {
+                  const fbStr = formatChartRecentSessions([mom.fallbackSession]);
+                  if (fbStr) {
+                    lines.push(`<div style="color:#bac2de;">${L('ov.chart.tt_mem_fallback', { item: fbStr })}</div>`);
+                  }
+                }
+                if (mom.tag === 'cooling') {
+                  lines.push(`<div style="color:#89dceb;">${L('ov.chart.tip_mom_cooling', { ld: mom.lastSexDay, days: mom.daysSinceLastSex ?? 0 })}</div>`);
+                }
+              }
+            } else {
+              const sameVolAll = (
+                p.all.sex === p.voluntary.sex &&
+                p.all.orgasms === p.voluntary.orgasms &&
+                p.all.bestSat === p.voluntary.bestSat
+              );
               lines.push(`<div>${L('ov.chart.tt_all_line', { s: p.all.sex, o: p.all.orgasms, avg: p.all.avgOrgasms, sat: p.all.bestSat })}</div>`);
-            }
-            if (p.momentum.firstSexDay > 0) {
-              lines.push(`<div>${L('ov.chart.tt_mom_line', { fd: p.momentum.firstSexDay, ld: p.momentum.lastSexDay })}</div>`);
-              const recList = formatChartRecentSessions(p.momentum.recentSessions);
-              if (recList) {
-                lines.push(`<div style="color:#bac2de;">${L('ov.chart.tt_recent_line', { n: p.momentum.recentSessions.length, list: recList })}</div>`);
+              if (!sameVolAll) {
+                lines.push(`<div class="ov-val-muted">${L('ov.chart.tt_vol_line', { s: p.voluntary.sex, o: p.voluntary.orgasms, avg: p.voluntary.avgOrgasms, sat: p.voluntary.bestSat })}</div>`);
               }
-              if (p.momentum.tag === 'cooling') {
-                lines.push(`<div style="color:#89dceb;">${L('ov.chart.tip_mom_cooling', { ld: p.momentum.lastSexDay, days: p.momentum.daysSinceLastSex ?? 0 })}</div>`);
+              if (mom.firstSexDay > 0) {
+                lines.push(`<div>${L('ov.chart.tt_mom_line', { fd: mom.firstSexDay, ld: mom.lastSexDay })}</div>`);
+                const recList = formatChartRecentSessions(mom.recentSessions);
+                if (recList) {
+                  lines.push(`<div style="color:#bac2de;">${L('ov.chart.tt_recent_line', { n: mom.recentSessions.length, list: recList })}</div>`);
+                }
+                if (mom.tag === 'cooling') {
+                  lines.push(`<div style="color:#89dceb;">${L('ov.chart.tip_mom_cooling', { ld: mom.lastSexDay, days: mom.daysSinceLastSex ?? 0 })}</div>`);
+                }
+              }
+              if (p.noncon.hasNoncon) {
+                lines.push(`<div style="color:#f38ba8;">${L('ov.chart.tt_noncon_line', { s: p.noncon.unawareSleep, d: p.noncon.unawareDrunk, f: p.noncon.forced })}</div>`);
+              }
+              if (p.discrepancy.firstSexMismatch) {
+                const gapMsg = p.aware.firstSexDay > 0
+                  ? L('ov.chart.tt_first_gap', { ad: p.all.firstSexDay, wd: p.aware.firstSexDay })
+                  : L('ov.chart.tt_first_gap_none', { ad: p.all.firstSexDay });
+                lines.push(`<div style="color:#f9e2af;">${gapMsg}</div>`);
               }
             }
-            if (p.noncon.hasNoncon) {
-              lines.push(`<div style="color:#f38ba8;">${L('ov.chart.tt_noncon_line', { s: p.noncon.unawareSleep, d: p.noncon.unawareDrunk, f: p.noncon.forced })}</div>`);
-            }
-            if (p.discrepancy.firstSexMismatch) {
-              const gapMsg = p.aware.firstSexDay > 0
-                ? L('ov.chart.tt_first_gap', { ad: p.all.firstSexDay, wd: p.aware.firstSexDay })
-                : L('ov.chart.tt_first_gap_none', { ad: p.all.firstSexDay });
-              lines.push(`<div style="color:#f9e2af;">${gapMsg}</div>`);
+            if (rel === 'hate') {
+              lines.push(`<div class="ov-val-muted" style="margin-top:3px;">${chartEsc(L('tab1.hero.tip_hate'))}</div>`);
             }
             showTip(ev, `${getHeroineName(hKey, true)} × ${getChartActorDisplay(aId)}`, REL_LABELS[rel] || rel, lines.join(''));
           });
@@ -432,9 +476,11 @@ function renderChartsRivalryView(host, ctx) {
 
   const efHead = document.createElement('h3');
   efHead.innerHTML = `<span>${L('ov.chart.eff_title')}</span>`;
+  effCard.appendChild(efHead);
 
-  const efRight = document.createElement('div');
-  efRight.className = 'ov-toolbar-right';
+  // 固定雙端控制列：左側固定 3 段視角切換（不隨右側排序／指標組寬度變化而位移）；右側放對應排序或指標組
+  const efBar = document.createElement('div');
+  efBar.className = 'chart-danger-bar';
 
   const efModeSeg = document.createElement('div');
   efModeSeg.className = 'ov-seg-group';
@@ -449,7 +495,7 @@ function renderChartsRivalryView(host, ctx) {
     b.onclick = () => { chartEffSubMode = m.id; rerender(); };
     efModeSeg.appendChild(b);
   });
-  efRight.appendChild(efModeSeg);
+  efBar.appendChild(efModeSeg);
 
   if (chartEffSubMode === 'bars') {
     const hbSeg = document.createElement('div');
@@ -467,7 +513,7 @@ function renderChartsRivalryView(host, ctx) {
       b.onclick = () => { chartHeroMetric = m.id; rerender(); };
       hbSeg.appendChild(b);
     });
-    efRight.appendChild(hbSeg);
+    efBar.appendChild(hbSeg);
   } else if (chartEffSubMode === 'rhythm') {
     const rSeg = document.createElement('div');
     rSeg.className = 'ov-seg-group';
@@ -485,7 +531,7 @@ function renderChartsRivalryView(host, ctx) {
       b.onclick = () => { chartRhythmSort = s.id; rerender(); };
       rSeg.appendChild(b);
     });
-    efRight.appendChild(rSeg);
+    efBar.appendChild(rSeg);
   } else {
     const sortSeg = document.createElement('div');
     sortSeg.className = 'ov-seg-group';
@@ -503,11 +549,10 @@ function renderChartsRivalryView(host, ctx) {
       b.onclick = () => { chartEffSort = s.id; rerender(); };
       sortSeg.appendChild(b);
     });
-    efRight.appendChild(sortSeg);
+    efBar.appendChild(sortSeg);
   }
 
-  efHead.appendChild(efRight);
-  effCard.appendChild(efHead);
+  effCard.appendChild(efBar);
 
   if (chartEffSubMode === 'table' || chartEffSubMode === 'rhythm') {
     const allSexPairs = [];
@@ -516,7 +561,8 @@ function renderChartsRivalryView(host, ctx) {
       const rv = rivalryByHero[hKey];
       if (!rv) return;
       rv.pairs.forEach(p => {
-        if (p.all.sex > 0) {
+        const modeSex = isAllMode ? p.all.sex : p.voluntary.sex;
+        if (modeSex > 0) {
           heroHasSex.add(hKey);
           allSexPairs.push(p);
         }
@@ -591,7 +637,11 @@ function renderChartsRivalryView(host, ctx) {
     });
 
     if (sortedPairs.length === 0) {
-      effCard.innerHTML += `<div class="ov-val-muted" style="font-size:0.84em; padding:10px 4px;">${L('ov.chart.no_record')}</div>`;
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'ov-val-muted';
+      emptyEl.style.cssText = 'font-size:0.84em; padding:10px 4px;';
+      emptyEl.textContent = L('ov.chart.no_record');
+      effCard.appendChild(emptyEl);
     } else if (isRhythm) {
       // 💓 節奏與極限對照表（同時高潮・暈厥・內射／求內射・快慢高潮，皆依對象展開並採場均口徑）
       const topTog = Math.max(0, ...sortedPairs.map(mTogAvg));
@@ -669,10 +719,6 @@ function renderChartsRivalryView(host, ctx) {
           climaxHtml = `<span data-ctip-title="${chartEsc(L('ov.chart.rhy_th_climax'))}" data-ctip-body="${chartEsc(L('ov.chart.tip_climax_pace'))}">${L('ov.chart.qual_fast_slow', { f: cf, s: cs })}</span>${paceTag}`;
         }
 
-        const sexSub = (!isAllMode && p.all.sex !== sx)
-          ? `<div class="chart-eff-sub">${L('ov.chart.eff_all_sub', { n: p.all.sex })}</div>`
-          : '';
-
         tr.innerHTML = `
           <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${chartEsc(hName)}</span></td>
           <td>
@@ -681,7 +727,7 @@ function renderChartsRivalryView(host, ctx) {
               <span class="rel-badge chart-rel-badge rel-${rel}">${chartEsc(relLbl)}</span>
             </div>
           </td>
-          <td style="font-variant-numeric:tabular-nums;"><strong>${sx}</strong>${sexSub}</td>
+          <td style="font-variant-numeric:tabular-nums;"><strong>${sx}</strong></td>
           <td style="font-variant-numeric:tabular-nums;">${togHtml}</td>
           <td style="font-variant-numeric:tabular-nums;">${fnHtml}</td>
           <td style="font-variant-numeric:tabular-nums;">${crHtml}</td>
@@ -730,11 +776,8 @@ function renderChartsRivalryView(host, ctx) {
         const ch = mCh(p);
         const chPct = Math.round(mChR(p) * 100);
 
-        const sexSub = (!isAllMode && p.all.sex !== sx)
-          ? `<div class="chart-eff-sub">${L('ov.chart.eff_all_sub', { n: p.all.sex })}</div>`
-          : '';
-        const ncTxt = buildChartNonconText(p.noncon);
-        const ncTipBody = buildChartNonconTipBody(p.noncon);
+        const ncTxt = isAllMode ? buildChartNonconText(p.noncon) : '';
+        const ncTipBody = isAllMode ? buildChartNonconTipBody(p.noncon) : '';
         const ncHtml = ncTxt
           ? ` <span class="chart-noncon-tag" data-ctip-title="${chartEsc(`${hName} × ${aDisp}`)}" data-ctip-badge="${chartEsc(L('ov.chart.tip_noncon_badge'))}" data-ctip-body="${chartEsc(ncTipBody)}">${chartEsc(ncTxt)}</span>`
           : '';
@@ -745,25 +788,26 @@ function renderChartsRivalryView(host, ctx) {
           : '';
 
         let mismatchTag = '';
-        if (!isAllMode && p.discrepancy.firstSexMismatch) {
+        if (isAllMode && p.discrepancy.firstSexMismatch) {
           const gapBody = p.aware.firstSexDay > 0
             ? L('ov.chart.tt_first_gap', { ad: p.all.firstSexDay, wd: p.aware.firstSexDay })
             : L('ov.chart.tt_first_gap_none', { ad: p.all.firstSexDay });
           mismatchTag = `<span class="chart-mismatch-tag" data-ctip-title="${chartEsc(`${hName} × ${aDisp}`)}" data-ctip-badge="${chartEsc(L('ov.chart.badge_first_unaware'))}" data-ctip-body="${chartEsc(gapBody)}">${chartEsc(L('ov.chart.badge_first_unaware'))}</span>`;
         }
 
+        const pMom = (isAllMode ? p.momentum.all : p.momentum.voluntary) || p.momentum;
         const insTags = [];
         if (p.contrastTag === 'low_vol_high_eff') {
           insTags.push(`<span class="mini-tag" style="border-color:#a6e3a1; color:#a6e3a1;" data-ctip-title="${chartEsc(L('ov.chart.tag_low_vol_high_eff'))}" data-ctip-body="${chartEsc(L('ov.chart.tip_low_vol_high_eff'))}">${L('ov.chart.tag_low_vol_high_eff')}</span>`);
         } else if (p.contrastTag === 'high_vol_low_eff') {
           insTags.push(`<span class="mini-tag warn" data-ctip-title="${chartEsc(L('ov.chart.tag_high_vol_low_eff'))}" data-ctip-body="${chartEsc(L('ov.chart.tip_high_vol_low_eff'))}">${L('ov.chart.tag_high_vol_low_eff')}</span>`);
         }
-        const mt = p.momentum.tag;
+        const mt = pMom.tag;
         if (mt === 'surging' || mt === 'warming' || mt === 'cooling') {
-          const mTip = buildChartMomTipBody(p);
+          const mTip = buildChartMomTipBody(p, isAllMode);
           insTags.push(`<span class="chart-mom-tag is-${mt}" data-ctip-title="${chartEsc(L(`ov.chart.mom_${mt}`))}" data-ctip-body="${chartEsc(mTip)}">${L(`ov.chart.mom_${mt}`)}</span>`);
         }
-        if (p.relation.isBodyLean) {
+        if (isAllMode && p.relation.isBodyLean) {
           insTags.push(`<span class="mini-tag warn" data-ctip-title="${chartEsc(L('hero.field.body_lean'))}" data-ctip-body="${chartEsc(L('hero.field.body_lean.tip'))}">${L('hero.field.body_lean')}</span>`);
         }
 
@@ -784,7 +828,7 @@ function renderChartsRivalryView(host, ctx) {
             </div>
           </td>
           <td style="font-variant-numeric:tabular-nums;">
-            <strong>${sx}</strong>${ncHtml}${sexSub}
+            <strong>${sx}</strong>${ncHtml}
           </td>
           <td style="font-variant-numeric:tabular-nums;">
             ${sx > 0 ? `<span style="${avgStyle}">${av.toFixed(2)}</span><div class="chart-eff-sub">${L('ov.chart.eff_org_total', { o: og })}</div>` : `<span class="ov-val-muted">—</span>`}
@@ -797,7 +841,7 @@ function renderChartsRivalryView(host, ctx) {
           </td>
           <td>
             <div class="mini-tag-list" style="justify-content:flex-start;">
-              ${insTags.length > 0 ? insTags.join('') : `<span class="ov-val-muted">D${p.momentum.firstSexDay || '?'}～D${p.momentum.lastSexDay || '?'}</span>`}
+              ${insTags.length > 0 ? insTags.join('') : `<span class="ov-val-muted">D${pMom.firstSexDay || '?'}～D${pMom.lastSexDay || '?'}</span>`}
             </div>
           </td>
         `;
@@ -815,7 +859,7 @@ function renderChartsRivalryView(host, ctx) {
       const segs = [];
       let sum = 0;
       allActorIds.forEach(aId => {
-        const val = getPairMetricValue(h, aId, chartHeroMetric);
+        const val = getPairMetricValue(h, aId, chartHeroMetric, mode);
         if (val > 0) {
           usedActors.add(aId);
           segs.push({ actorId: aId, val, color: getChartActorColor(aId, activeManIndexMap) });
@@ -977,9 +1021,12 @@ function renderChartsRivalryView(host, ctx) {
       ? `<div style="margin-top:3px;"><span class="chart-arch-tag is-${r.archetype}" data-ctip-title="${chartEsc(L(`ov.chart.arch_${r.archetype}`))}" data-ctip-body="${chartEsc(L(`ov.chart.arch_${r.archetype}_tip`))}">${L(`ov.chart.arch_${r.archetype}`)}</span></div>`
       : '';
 
+    const nameTipAttr = tasteTip
+      ? ` data-ctip-title="${chartEsc(getChartActorDisplay(r.actorId))}" data-ctip-body="${chartEsc(tasteTip)}"`
+      : '';
     const nameHtml = r.gone
-      ? `<span style="color:#7f849c;">${chartEsc(getChartActorDisplay(r.actorId))}</span>`
-      : `<span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(getChartActorDisplay(r.actorId))}</span>`;
+      ? `<span style="color:#7f849c;"${nameTipAttr}>${chartEsc(getChartActorDisplay(r.actorId))}</span>`
+      : `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('${jumpKey}')">${chartEsc(getChartActorDisplay(r.actorId))}</span>`;
 
     // 戀人 / 已攻略對象清單
     const conqChips = [];
@@ -987,7 +1034,8 @@ function renderChartsRivalryView(host, ctx) {
       const ps = r.perHeroine[hKey];
       if (!ps) return;
       const isLov = ps.relation.relation === 'lover' || ps.relation.relation === 'wavering';
-      if (isLov || ps.all.sex > 0) {
+      const hasSexMode = isAllMode ? ps.all.sex > 0 : ps.voluntary.sex > 0;
+      if (isLov || hasSexMode) {
         conqChips.push(`<span class="mini-tag ${getHeroColorClass(hKey)}" style="border-color:${isLov ? '#ff5c93' : '#45475a'};">${isLov ? '💕' : ''}${chartEsc(getHeroineName(hKey, true))}</span>`);
       }
     });
@@ -996,9 +1044,7 @@ function renderChartsRivalryView(host, ctx) {
     const sexVal = aSex(r);
     const orgVal = aOrg(r);
     const countsCls = (topSex > 0 && sexVal === topSex) ? 'style="color:#f9e2af; font-weight:bold; font-variant-numeric:tabular-nums;"' : 'style="font-variant-numeric:tabular-nums;"';
-    const countSub = (!isAllMode && r.totalSexAll !== sexVal)
-      ? `<div class="chart-eff-sub">${L('ov.chart.eff_all_sub', { n: r.totalSexAll })}</div>`
-      : '';
+
 
     // 單次實力（場均高潮 ＋ 最高滿足 ＋ 最佳狀態對象）
     let effHtml = `<span class="ov-val-muted">—</span>`;
@@ -1012,7 +1058,7 @@ function renderChartsRivalryView(host, ctx) {
     }
 
     // 出軌 / 昏厥 ＋ 非意願獨立列示（含即時懸停說明）
-    const nonconLine = r.totalNoncon > 0
+    const nonconLine = (isAllMode && r.totalNoncon > 0)
       ? `<div class="chart-noncon-row"><span class="chart-noncon-tag" data-ctip-title="${chartEsc(getChartActorDisplay(r.actorId))}" data-ctip-badge="${chartEsc(L('ov.chart.tip_noncon_badge'))}" data-ctip-body="${chartEsc(L('ov.chart.tip_noncon_note'))}">${L('ov.chart.arena_noncon_fmt', { u: r.totalUnaware, f: r.totalForced })}</span></div>`
       : '';
 
@@ -1031,13 +1077,13 @@ function renderChartsRivalryView(host, ctx) {
     }
 
     tr.innerHTML = `
-      <td${tasteTip ? ` title="${chartEsc(tasteTip)}"` : ''}>${nameHtml}${archTag}</td>
+      <td>${nameHtml}${archTag}</td>
       <td${actsTipAttr}>
         <div>${chartEsc(sizeLbl)} / ${chartEsc(cumLbl)}</div>
         <div class="chart-eff-sub">${chartEsc(powerText)}</div>
       </td>
       <td>${conqHtml}</td>
-      <td ${countsCls}>${L('ov.chart.arena_counts_fmt', { sex: sexVal, cr: r.totalCreampie, org: orgVal, d: r.totalDates })}${countSub}</td>
+      <td ${countsCls}>${L('ov.chart.arena_counts_fmt', { sex: sexVal, cr: r.totalCreampie, org: orgVal, d: r.totalDates })}</td>
       <td style="font-variant-numeric:tabular-nums;">${effHtml}</td>
       <td style="font-variant-numeric:tabular-nums;">${L('ov.chart.arena_ntr_fmt', { ch: r.totalCheat, fn: r.totalFaints })}${nonconLine}</td>
     `;
