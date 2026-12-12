@@ -72,8 +72,14 @@ const MACRO_HERO_HOME_ROOMS = {
   marisa: 'forest_marisa',
   sanae: 'mountain_sanae',
   sakuya: 'scarlet_sakuya',
+  yukari: 'mayohiga_yukari',
+  ran: 'mayohiga_ran',
   alice: 'forest_alice',
-  nitori: 'mountain_nitori'
+  kasen: 'shrine_kasen',
+  keine: 'village_keine',
+  mokou: 'village_mokou',
+  nitori: 'mountain_nitori',
+  meiling: 'scarlet_meiling'
 };
 
 // 只持久化通用數值／開關偏好，不儲存特定存檔的角色 ID
@@ -1387,7 +1393,12 @@ function applyScenarioMacro(macroId, p, displayLabel) {
       }
       const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
       if (Array.isArray(h.talents)) {
-        h.talents = h.talents.filter(t => innateIds.has(t?.id));
+        h.talents = h.talents.filter(t =>
+          innateIds.has(t?.id) ||
+          (typeof CROSS_POOL_INNATE_TALENT_SET !== 'undefined' &&
+            CROSS_POOL_INNATE_TALENT_SET.has(t?.id) &&
+            (Number(t?.day) || 0) === 0)
+        );
       }
       if (h.talent_counts && typeof h.talent_counts === 'object') {
         Object.keys(h.talent_counts).forEach(tk => { h.talent_counts[tk] = 0; });
@@ -1549,7 +1560,9 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     if (p.debts) {
       Object.keys(saveData.heroines || {}).forEach(hKey => {
         saveData.heroines[hKey].owed = 0;
-        if (saveData.flags?.unpaid_today) saveData.flags.unpaid_today[hKey] = 0;
+        if (saveData.flags?.unpaid_today && Object.prototype.hasOwnProperty.call(saveData.flags.unpaid_today, hKey)) {
+          saveData.flags.unpaid_today[hKey] = 0;
+        }
       });
       activeMen.forEach(mKey => { saveData.men[mKey].owed = 0; });
     }

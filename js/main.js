@@ -1,4 +1,4 @@
-// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.8.1) ===
+// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9) ===
 
 const fileInput = document.getElementById('fileInput');
 const exportGroup = document.getElementById('exportGroup');
@@ -195,14 +195,15 @@ if (!saveData && typeof renderWelcomeScreen === 'function') {
   renderWelcomeScreen(editorArea);
 }
 
-// --- 版本相容提醒條（version < 49 舊版封存引導 ／ version > MAX_VERIFIED_SAVE_VERSION 高版本提醒） ---
-function buildLegacyVersionWarnHtml(ver, minVer, url) {
+// --- 版本相容提醒條（version < 52 舊版封存引導 ／ version > MAX_VERIFIED_SAVE_VERSION 高版本提醒） ---
+function buildLegacyVersionWarnHtml(ver, minVer, url, v013Url) {
   const key = 'ver.legacy_warn_html';
-  const loc = L(key, { ver, minVer, url });
+  const loc = L(key, { ver, minVer, url, v013Url });
   if (loc && loc !== key) return loc;
 
-  const linkTag = `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.5.1 Release</a>`;
-  return `⚠️ 偵測到舊版存檔（Save <code>v${ver}</code>，低於本工具支援下限 <code>Save v${minVer}</code> / 體驗版 ver 0.14）。主線已停止相容體驗版 ver 0.13，請改至 ${linkTag} 下載專用離線封存版。`;
+  const linkV14 = `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.8.1 Release</a>`;
+  const linkV13 = `<a href="${v013Url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.5.1 Release</a>`;
+  return `⚠️ 偵測到舊版存檔（Save <code>v${ver}</code>，低於本工具支援下限 <code>Save v${minVer}</code> / 體驗版 ver 0.5）。Alpha ver 0.14 請改用 ${linkV14}，ver 0.13 請改用 ${linkV13} 離線封存版。`;
 }
 
 function updateVersionWarnBanner() {
@@ -230,13 +231,16 @@ function updateVersionWarnBanner() {
   }
 
   if (isLegacy) {
-    const minVer = typeof MIN_SUPPORTED_SAVE_VERSION !== 'undefined' ? MIN_SUPPORTED_SAVE_VERSION : 49;
-    const relUrl = typeof LEGACY_V013_RELEASE_URL !== 'undefined'
+    const minVer = typeof MIN_SUPPORTED_SAVE_VERSION !== 'undefined' ? MIN_SUPPORTED_SAVE_VERSION : 52;
+    const relUrl = typeof LEGACY_V014_RELEASE_URL !== 'undefined'
+      ? LEGACY_V014_RELEASE_URL
+      : 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1';
+    const v013Url = typeof LEGACY_V013_RELEASE_URL !== 'undefined'
       ? LEGACY_V013_RELEASE_URL
       : 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1';
     bar.style.borderLeftColor = '#f38ba8';
     bar.style.borderColor = 'rgba(243, 139, 168, 0.55)';
-    bar.innerHTML = `<div class="ver-warn-text">${buildLegacyVersionWarnHtml(saveData.version, minVer, relUrl)}</div>`;
+    bar.innerHTML = `<div class="ver-warn-text">${buildLegacyVersionWarnHtml(saveData.version, minVer, relUrl, v013Url)}</div>`;
   } else {
     bar.style.borderLeftColor = '';
     bar.style.borderColor = '';

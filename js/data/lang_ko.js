@@ -53,7 +53,7 @@ const LANG_KO = {
   "titles.good_landlord": "믿음직한 집주인", // [ORIG]
   "titles.good_landlord.cond": "저택의 개인실이 전부 차기", // [ORIG]
   "titles.traveler": "환상향의 나그네", // [ORIG]
-  "titles.traveler.cond": "7개 지역을 모두 방문하기", // [ORIG]
+  "titles.traveler.cond": "8개 지역을 모두 방문하기", // [HOLD]
   "titles.sweets_regular": "디저트 가게 단골", // [ORIG]
   "titles.sweets_regular.cond": "데이트로 5곳에 가기 (누구와든 좋다)", // [ORIG]
   "titles.doting": "자식 바보", // [ORIG]
@@ -123,83 +123,105 @@ const LANG_KO = {
   "hero.name.full.marisa": "키리사메 마리사", // [ORIG]
   "hero.name.full.sanae": "코치야 사나에", // [ORIG]
   "hero.name.full.sakuya": "이자요이 사쿠야", // [ORIG]
+  "hero.name.full.yukari": "야쿠모 유카리", // [ORIG]
+  "hero.name.full.ran": "야쿠모 란", // [ORIG]
   "hero.name.full.alice": "앨리스 마가트로이드", // [ORIG]
+  "hero.name.full.kasen": "이바라키 카센", // [ORIG]
+  "hero.name.full.keine": "카미시라사와 케이네", // [ORIG]
+  "hero.name.full.mokou": "후지와라노 모코우", // [ORIG]
   "hero.name.full.nitori": "카와시로 니토리", // [ORIG]
+  "hero.name.full.meiling": "홍 메이린", // [ORIG]
   "hero.name.short.reimu": "레이무", // [ORIG]
   "hero.name.short.marisa": "마리사", // [ORIG]
   "hero.name.short.sanae": "사나에", // [ORIG]
   "hero.name.short.sakuya": "사쿠야", // [ORIG]
+  "hero.name.short.yukari": "유카리", // [ORIG]
+  "hero.name.short.ran": "란", // [ORIG]
   "hero.name.short.alice": "앨리스", // [ORIG]
+  "hero.name.short.kasen": "카센", // [ORIG]
+  "hero.name.short.keine": "케이네", // [ORIG]
+  "hero.name.short.mokou": "모코우", // [ORIG]
   "hero.name.short.nitori": "니토리", // [ORIG]
+  "hero.name.short.meiling": "메이린", // [ORIG]
 
   // game_hero_traits
   "hero.traits.sociability": "사교성", // [ORIG]
-  "hero.traits.chastity": "정조 관념", // [ORIG]
-  "hero.traits.fickleness": "잘 반하는 정도", // [ORIG]
-  "hero.traits.jealousy": "질투심", // [ORIG]
-  "hero.traits.initiative": "적극성", // [ORIG]
-  "hero.traits.sensitivity": "민감도", // [ORIG]
-  "hero.traits.loneliness": "외로움을 탐", // [ORIG]
-  "hero.traits.libido": "성욕의 강도", // [ORIG]
-  "hero.traits.shyness": "수치심", // [ORIG]
   "hero.traits.sociability.aloof": "별로…", // [ORIG]
-  "hero.traits.sociability.aloof.desc": "먼저 다른 사람과 어울리는 일이 드묾",
+  "hero.traits.sociability.aloof.desc": "먼저 다른 사람과 어울리는 일이 드묾", // [TEMP]
   "hero.traits.sociability.reserved": "내성적", // [TEMP]
-  "hero.traits.sociability.reserved.desc": "내성적이고 신중한 성격",
+  "hero.traits.sociability.reserved.desc": "내성적이고 신중한 성격", // [TEMP]
   "hero.traits.sociability.sociable": "사교적", // [ORIG]
-  "hero.traits.sociability.sociable.desc": "다른 사람들과 대화하고 교류하는 것을 좋아함",
-  "hero.traits.sociability.outgoing": "인싸 ", // [ORIG]
-  "hero.traits.sociability.outgoing.desc": "사교성이 매우 뛰어나며, 사람들과 금방 친해짐",
+  "hero.traits.sociability.sociable.desc": "다른 사람들과 대화하고 교류하는 것을 좋아함", // [TEMP]
+  "hero.traits.chastity": "정조 관념", // [ORIG]
   "hero.traits.chastity.lover_only": "연인만", // [ORIG]
-  "hero.traits.chastity.lover_only.desc": "정식으로 사귀는 연인과만 친밀한 관계를 맺으려 함",
+  "hero.traits.chastity.lover_only.desc": "정식으로 사귀는 연인과만 친밀한 관계를 맺으려 함", // [TEMP]
   "hero.traits.chastity.cautious": "신중", // [ORIG]
-  "hero.traits.chastity.cautious.desc": "친밀한 관계에 신중한 태도를 보임",
-  "hero.traits.chastity.moody": "기분에 따라",
-  "hero.traits.chastity.moody.desc": "그때의 기분과 분위기에 따라 받아들일지 결정함",
-  "hero.traits.chastity.easy": "누구하고든 잔다", // [ORIG]
-  "hero.traits.chastity.easy.desc": "정조 관념이 개방적이며, 누구의 제안이든 쉽게 받아들임",
+  "hero.traits.chastity.cautious.desc": "친밀한 관계에 신중한 태도를 보임", // [TEMP]
+  "hero.traits.chastity.moody": "기분 나름", // [ORIG]
+  "hero.traits.chastity.moody.desc": "그때의 기분과 분위기에 따라 받아들일지 결정함", // [TEMP]
+  "hero.traits.chastity.loose": "누구하고든 잔다", // [ORIG]
+  "hero.traits.chastity.loose.desc": "정조 관념이 개방적이며, 누구의 제안이든 쉽게 받아들임", // [TEMP]
+  "hero.traits.sociability.outgoing": "인싸", // [ORIG]
+  "hero.traits.sociability.outgoing.desc": "사교성이 매우 뛰어나며, 사람들과 금방 친해짐", // [TEMP]
+  "hero.traits.fickleness": "잘 반하는 정도", // [ORIG]
   "hero.traits.fickleness.devoted": "일편단심", // [ORIG]
-  "hero.traits.fickleness.devoted.desc": "한결같이 한 사람만 사랑하며, 연인이 있어도 다른 사람의 고백을 절대 받아들이지 않음",
+  "hero.traits.fickleness.devoted.desc": "한결같이 한 사람만 사랑하며, 연인이 있어도 다른 사람의 고백을 절대 받아들이지 않음", // [TEMP]
   "hero.traits.fickleness.careful": "신중", // [ORIG]
-  "hero.traits.fickleness.careful.desc": "연애 상대를 신중하게 선택함",
+  "hero.traits.fickleness.careful.desc": "연애 상대를 신중하게 선택함", // [TEMP]
+  "hero.traits.fickleness.easy": "잘 반함", // [ORIG]
+  "hero.traits.fickleness.easy.desc": "다른 사람에게 비교적 쉽게 끌려 마음이 흔들림", // [TEMP]
   "hero.traits.fickleness.fickle": "변덕", // [ORIG]
-  "hero.traits.fickleness.fickle.desc": "다른 사람에게 쉽게 끌려 마음이 흔들림 (감정이 멀어지거나 변심함)",
+  "hero.traits.fickleness.fickle.desc": "다른 사람에게 쉽게 끌려 마음이 흔들림 (감정이 멀어지거나 변심함)", // [TEMP]
+  "hero.traits.jealousy": "질투심", // [ORIG]
+  "hero.traits.jealousy.indifferent": "무심", // [ORIG]
+  "hero.traits.jealousy.indifferent.desc": "거의 질투하지 않으며 상대의 외도에도 크게 개의치 않음", // [TEMP]
   "hero.traits.jealousy.easygoing": "너그러움", // [ORIG]
-  "hero.traits.jealousy.easygoing.desc": "마음이 넓어 질투를 잘 하지 않음",
+  "hero.traits.jealousy.easygoing.desc": "마음이 넓어 질투를 잘 하지 않음", // [TEMP]
   "hero.traits.jealousy.jealous": "질투가 심함", // [ORIG]
-  "hero.traits.jealousy.jealous.desc": "질투심이 강하며, 바람을 피운 사실을 알게 되면 기분이 크게 떨어짐",
+  "hero.traits.jealousy.jealous.desc": "질투심이 강하며, 바람을 피운 사실을 알게 되면 기분이 크게 떨어짐", // [TEMP]
   "hero.traits.jealousy.possessive": "속박", // [ORIG]
-  "hero.traits.jealousy.possessive.desc": "소유욕이 매우 강함",
+  "hero.traits.jealousy.possessive.desc": "소유욕이 매우 강함", // [TEMP]
+  "hero.traits.initiative": "적극성", // [ORIG]
   "hero.traits.initiative.passive": "수동적", // [ORIG]
-  "hero.traits.initiative.passive.desc": "상대가 먼저 약속을 제안하기를 기다림",
+  "hero.traits.initiative.passive.desc": "상대가 먼저 약속을 제안하기를 기다림", // [TEMP]
   "hero.traits.initiative.modest": "조심스러움", // [TEMP]
-  "hero.traits.initiative.modest.desc": "가끔 먼저 다가감",
+  "hero.traits.initiative.modest.desc": "가끔 먼저 다가감", // [TEMP]
   "hero.traits.initiative.active": "적극적", // [ORIG]
-  "hero.traits.initiative.active.desc": "주인공이나 하숙인을 먼저 찾아가 약속을 제안하거나 밤에 기습함",
+  "hero.traits.initiative.active.desc": "주인공이나 하숙인을 먼저 찾아가 약속을 제안하거나 밤에 기습함", // [TEMP]
+  "hero.traits.sensitivity": "민감도", // [ORIG]
+  "hero.traits.sensitivity.dull": "둔함", // [ORIG]
+  "hero.traits.sensitivity.dull.desc": "쾌감과 개발도가 잘 오르지 않는다", // [ORIG]
   "hero.traits.sensitivity.slightly_dull": "약간 둔함", // [ORIG]
-  "hero.traits.sensitivity.slightly_dull.desc": "쾌감이 천천히 쌓임",
+  "hero.traits.sensitivity.slightly_dull.desc": "쾌감이 천천히 쌓임", // [TEMP]
   "hero.traits.sensitivity.sensitive": "예민", // [ORIG]
-  "hero.traits.sensitivity.sensitive.desc": "몸이 민감하여 쾌감이 쉽게 쌓이고 절정에 이르기 쉬움",
+  "hero.traits.sensitivity.sensitive.desc": "몸이 민감하여 쾌감이 쉽게 쌓이고 절정에 이르기 쉬움", // [TEMP]
+  "hero.traits.sensitivity.very_sensitive": "초민감", // [ORIG]
+  "hero.traits.sensitivity.very_sensitive.desc": "쾌감과 개발도가 무척 잘 오른다", // [ORIG]
+  "hero.traits.loneliness": "외로움을 탐", // [ORIG]
   "hero.traits.loneliness.fine": "아무렇지 않음", // [ORIG]
-  "hero.traits.loneliness.fine.desc": "혼자 있어도 외로움이 쌓이지 않음",
+  "hero.traits.loneliness.fine.desc": "혼자 있어도 외로움이 쌓이지 않음", // [TEMP]
   "hero.traits.loneliness.sometimes": "가끔", // [ORIG]
-  "hero.traits.loneliness.sometimes.desc": "가끔 외로움을 느낌",
+  "hero.traits.loneliness.sometimes.desc": "가끔 외로움을 느낌", // [TEMP]
   "hero.traits.loneliness.lonely": "외로움을 탐", // [ORIG]
-  "hero.traits.loneliness.lonely.desc": "외로움을 쉽게 느끼며 누군가 곁에 있어 주기를 바람",
+  "hero.traits.loneliness.lonely.desc": "외로움을 쉽게 느끼며 누군가 곁에 있어 주기를 바람", // [TEMP]
   "hero.traits.loneliness.needy": "관심받고 싶어 함", // [ORIG]
-  "hero.traits.loneliness.needy.desc": "외로움을 매우 타며, 자신을 외면하면 다른 사람에게 위로를 구함",
+  "hero.traits.loneliness.needy.desc": "외로움을 매우 타며, 자신을 외면하면 다른 사람에게 위로를 구함", // [TEMP]
+  "hero.traits.libido": "성욕의 강도", // [ORIG]
   "hero.traits.libido.low": "낮음", // [TEMP]
-  "hero.traits.libido.low.desc": "성욕이 천천히 증가함",
+  "hero.traits.libido.low.desc": "성욕이 천천히 증가함", // [TEMP]
   "hero.traits.libido.modest": "절제됨", // [TEMP]
-  "hero.traits.libido.modest.desc": "표준적인 성욕 증가 속도",
-  "hero.traits.libido.high": "절륜", // [ORIG]
-  "hero.traits.libido.high.desc": "성욕이 매우 강해 금방 참기 어려운 상태가 됨",
+  "hero.traits.libido.modest.desc": "표준적인 성욕 증가 속도", // [TEMP]
+  "hero.traits.libido.high": "왕성", // [OCR]
+  "hero.traits.libido.high.desc": "성욕이 왕성하여 욕구가 쉽게 쌓임", // [TEMP]
+  "hero.traits.libido.insatiable": "절륜", // [ORIG]
+  "hero.traits.libido.insatiable.desc": "몇 번이고 원한다", // [ORIG]
+  "hero.traits.shyness": "수치심", // [ORIG]
   "hero.traits.shyness.shy": "부끄럼쟁이", // [ORIG]
-  "hero.traits.shyness.shy.desc": "쉽게 부끄러워하며 다른 사람에게 보이는 것을 꺼림",
+  "hero.traits.shyness.shy.desc": "쉽게 부끄러워하며 다른 사람에게 보이는 것을 꺼림", // [TEMP]
   "hero.traits.shyness.normal": "보통", // [ORIG]
-  "hero.traits.shyness.normal.desc": "평범한 수치심을 지님",
+  "hero.traits.shyness.normal.desc": "평범한 수치심을 지님", // [TEMP]
   "hero.traits.shyness.bold": "대담", // [ORIG]
-  "hero.traits.shyness.bold.desc": "대담하며, 심지어 다른 사람에게 엿보이거나 몸을 드러내는 것을 좋아함",
+  "hero.traits.shyness.bold.desc": "대담하며, 심지어 다른 사람에게 엿보이거나 몸을 드러내는 것을 좋아함", // [TEMP]
 
   // game_hero_fields
   "hero.field.clothing.normal": "일반 복장", // [TEMP]
@@ -215,6 +237,8 @@ const LANG_KO = {
   "hero.field.company_today": "오늘 동석자 있음",
   "hero.field.resident_since": "입주 시작일",
   "hero.field.resident_since.tip": "-1은 미입주를 의미",
+  "hero.field.home_room": "귀가 방 재지정", // [UI]
+  "hero.field.home_room.tip": "Save v52 추가: 야간 기본 귀가 방을 개별 지정합니다(비워 두면 기본 자택/입주 방 사용).", // [UI]
   "hero.field.hypno_depth": "최면 깊이",
   "hero.field.lodge_with": "동거 입주 남캐",
   "hero.field.lodge_with.tip": "특정 하숙인의 빈방에 들어가 동거할 때 연동되는 남캐 코드 (own_rooms와 별개)",
@@ -258,97 +282,109 @@ const LANG_KO = {
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "돈에 약함", // [ORIG]
-  "hero.talent.innate.money_weak.desc": "돈 앞에서는 거절하기 어려워 금전적인 제안을 쉽게 받아들임",
+  "hero.talent.innate.money_weak.desc": "돈을 보면 거절하기 어렵다", // [ORIG]
   "hero.talent.innate.drinker": "술 좋아함", // [ORIG]
-  "hero.talent.innate.drinker.desc": "밤에는 거실에서 술을 마시는 경우가 많음",
+  "hero.talent.innate.drinker.desc": "밤의 거실에서 자주 마신다", // [ORIG]
   "hero.talent.innate.strong_drinker": "술에 강함", // [ORIG]
-  "hero.talent.innate.strong_drinker.desc": "술이 매우 세서 쉽게 취하지 않음",
-  "hero.talent.innate.flirty": "변덕", // [ORIG]
-  "hero.talent.innate.flirty.desc": "날라리 남자의 가벼운 제안을 쉽게 받아들임",
+  "hero.talent.innate.strong_drinker.desc": "좀처럼 취하지 않는다", // [ORIG]
+  "hero.talent.innate.flirty": "가벼운 성격", // [ORIG]
+  "hero.talent.innate.flirty.desc": "가벼운 권유에 넘어가기 쉽다", // [ORIG]
   "hero.talent.innate.night_owl": "올빼미", // [ORIG]
-  "hero.talent.innate.night_owl.desc": "심야에 밖을 돌아다니는 일이 잦음",
+  "hero.talent.innate.night_owl.desc": "늦은 밤에 자주 돌아다닌다", // [ORIG]
   "hero.talent.innate.danger_heat": "위험일에 달아오름", // [ORIG]
-  "hero.talent.innate.danger_heat.desc": "가임기에 특히 쉽게 흥분하고 성욕이 쌓임",
+  "hero.talent.innate.danger_heat.desc": "위험일에는 성욕이 쌓이기 쉽다", // [ORIG]
   "hero.talent.innate.guiltless": "죄책감이 옅음", // [ORIG]
-  "hero.talent.innate.guiltless.desc": "바람을 피우거나 양다리를 걸쳐도 죄책감을 덜 느낌",
+  "hero.talent.innate.guiltless.desc": "바람이 들켜도 신경 쓰지 않는다.\n자신의 바람에도 켕기는 게 없다.\n하숙인과 잔 다음 날, 스스로 이야기하러 올 때가 있다", // [ORIG]
   "hero.talent.innate.temperamental": "변덕쟁이", // [ORIG]
-  "hero.talent.innate.temperamental.desc": "감정 기복이 큼",
+  "hero.talent.innate.temperamental.desc": "기분이 크게 오르내리고, 좀처럼 돌아오지 않는다", // [ORIG]
   "hero.talent.innate.dependent": "의존", // [ORIG]
-  "hero.talent.innate.dependent.desc": "의존성이 강해 다른 사람에게 쉽게 들러붙음",
+  "hero.talent.innate.dependent.desc": "연인이 되면 마음이 잘 변하지 않지만, 내버려 두면 외로움이 무척 쌓인다", // [ORIG]
   "hero.talent.innate.crybaby": "울보", // [ORIG]
-  "hero.talent.innate.crybaby.desc": "쉽게 눈물을 흘림",
+  "hero.talent.innate.crybaby.desc": "양다리가 들키면 울면서 따지고, 기분이 며칠 돌아오지 않는다", // [ORIG]
   "hero.talent.innate.shy_stranger": "낯가림", // [ORIG]
-  "hero.talent.innate.shy_stranger.desc": "초반에는 낯선 사람을 경계하는 편임",
+  "hero.talent.innate.shy_stranger.desc": "모르는 상대에게는 호감도가 잘 오르지 않는다", // [ORIG]
   "hero.talent.innate.cool": "침착", // [ORIG]
-  "hero.talent.innate.cool.desc": "침착하고 차분한 태도를 보임",
+  "hero.talent.innate.cool.desc": "기분이 별로 흔들리지 않고, 금방 원래대로 돌아온다", // [ORIG]
   "hero.talent.innate.serious": "성실", // [ORIG]
-  "hero.talent.innate.serious.desc": "성실하고 빈틈없는 성격. 낮에는 근무지를 벗어나지 않고 자리를 지키며, 낮 시간대의 약속도 거절함",
+  "hero.talent.innate.serious.desc": "낮에는 자리를 뜨지 않고, 낮의 권유를 거절한다", // [ORIG]
+  "hero.talent.innate.pushover": "밀어붙이기에 약함", // [ORIG]
+  "hero.talent.innate.pushover.desc": "세게 밀어붙이면 끝까지 거절하지 못한다", // [ORIG]
+  "hero.talent.innate.wants_led": "주도당하고 싶어 함", // [ORIG]
+  "hero.talent.innate.wants_led.desc": "상대에게 주도당하는 행위에서 잘 느낀다 (억지로 하는 것은 포함하지 않는다)", // [ORIG]
+  "hero.talent.innate.drifter": "떠돌이", // [ORIG]
+  "hero.talent.innate.drifter.desc": "살자는 권유를 받아들이기 쉽지만, 떠날 조짐도 빠르다", // [ORIG]
+  "hero.talent.innate.leads": "주도하고 싶어 함", // [ORIG]
+  "hero.talent.innate.leads.desc": "자신이 주도하는 행위 (여자라면 기승위·펠라·파이즈리, 남자라면 정상위·애무·직전에 멈추기) 에서 자신도 상대도 잘 느낀다", // [ORIG]
+  "hero.talent.innate.serves": "주인을 섬김", // [ORIG]
+  "hero.talent.innate.serves.desc": "주인이 저택에 살 때까지, 저택에 살자는 권유를 받아들이지 않는다", // [ORIG]
+  "hero.talent.innate.solo_prone": "자위하기 쉬움", // [ORIG]
+  "hero.talent.innate.solo_prone.desc": "혼자 있을 때 스스로 몸을 달래기 쉽다", // [ORIG]
   "hero.talent.acq.sensitive_mouth": "입이 예민", // [ORIG]
-  "hero.talent.acq.sensitive_mouth.desc": "키스와 구강성교 시 쾌감이 크게 증가함",
+  "hero.talent.acq.sensitive_mouth.desc": "키스와 구강성교 시 쾌감이 크게 증가함", // [TEMP]
   "hero.talent.acq.sensitive_breast": "가슴이 예민", // [ORIG]
-  "hero.talent.acq.sensitive_breast.desc": "가슴을 애무받을 때 쾌감이 크게 증가함",
+  "hero.talent.acq.sensitive_breast.desc": "가슴을 애무받을 때 쾌감이 크게 증가함", // [TEMP]
   "hero.talent.acq.sensitive_pussy": "음부가 예민", // [ORIG]
-  "hero.talent.acq.sensitive_pussy.desc": "손가락, 애무, 삽입 시 쾌감이 크게 증가함",
+  "hero.talent.acq.sensitive_pussy.desc": "손가락, 애무, 삽입 시 쾌감이 크게 증가함", // [TEMP]
   "hero.talent.acq.lewd": "음란", // [ORIG]
   "hero.talent.acq.lewd.desc": "성욕이 한 단계 강하고, 정조 관념이 한 단계 느슨하다.\n연인이 아닌 상대에게도 스스로 권하기 쉽고, 억지로 덮쳐져도 그대로 받아들인다.\n하숙인과 잔 다음 날, 스스로 이야기하러 올 때가 있다", // [ORIG]
   "hero.talent.acq.creampie_lover": "질내사정 좋아함", // [ORIG]
   "hero.talent.acq.creampie_lover.desc": "질내사정의 맛을 알아 버렸다.\n대사가 바뀐다", // [ORIG]
-  "hero.talent.acq.cheater": "바람기", // [TEMP]
-  "hero.talent.acq.cheater.desc": "연인이 있어도 다른 사람의 제안을 쉽게 받아들임",
-  "hero.talent.acq.motherly": "모성", // [TEMP]
-  "hero.talent.acq.motherly.desc": "출산 후 모성이 각성하며 전용 대사가 바뀜",
-  "hero.talent.acq.tells_all": "수다쟁이", // [TEMP]
-  "hero.talent.acq.tells_all.desc": "행위 다음 날 먼저 다른 사람을 찾아가 전날 밤의 일을 털어놓음",
-  "hero.talent.acq.exhibitionist": "노출벽", // [TEMP]
-  "hero.talent.acq.exhibitionist.desc": "노출하거나 야외에서 행위하는 것을 좋아함",
-  "hero.talent.acq.milk": "모유", // [TEMP]
-  "hero.talent.acq.milk.desc": "임신을 알아차린 날 획득하며, 출산 후 일정 시간이 지나면 자동으로 사라짐. 보유 기간에만 적용되는 대사 변화가 있음",
-  "hero.talent.acq.seducer": "유혹", // [TEMP]
-  "hero.talent.acq.seducer.desc": "몸으로 생활비를 지불한 횟수가 3회에 도달하면 획득함. 아침에는 돈이 있어도 몸으로 지불하겠다고 먼저 제안할 수 있음",
-  "hero.talent.acq.sells_body": "매춘", // [TEMP]
-  "hero.talent.acq.sells_body.desc": "금전을 대가로 성관계(paid_sex)를 여러 번 받아들이면 획득함 (원판 번역명 확인 필요)",
+  "hero.talent.acq.cheater": "바람기", // [ORIG]
+  "hero.talent.acq.cheater.desc": "연인이 있는데도 몇 번이고 다른 상대와 잤다.\n연인이 있어도 권유에 넘어가기 쉽다", // [ORIG]
+  "hero.talent.acq.motherly": "모성", // [ORIG]
+  "hero.talent.acq.motherly.desc": "보살피고 감싸 주고 싶은 마음이 강하다.\n아이를 낳아도 생긴다.\n대사가 바뀐다", // [ORIG]
+  "hero.talent.acq.tells_all": "말하고 싶어 함", // [ORIG]
+  "hero.talent.acq.tells_all.desc": "하숙인과의 일을 몇 번이고 이야기하는 사이, 이야기하고 싶어졌다.\n하숙인과 잔 다음 날, 스스로 이야기하러 온다", // [ORIG]
+  "hero.talent.acq.exhibitionist": "노출증", // [ORIG]
+  "hero.talent.acq.exhibitionist.desc": "남의 눈이 있는 곳에서 절정에 이르는 사이, 보여지고 싶어졌다.\n수치심이 「보여지고 싶음」 이 된다.\n하숙인과 잔 다음 날, 스스로 이야기하러 올 때가 있다", // [ORIG]
+  "hero.talent.acq.milk": "모유", // [ORIG]
+  "hero.talent.acq.milk.desc": "배가 불러 온 뒤부터 아이를 낳고 잠시 뒤까지만 모유가 나온다.\n대사가 바뀐다", // [ORIG]
+  "hero.talent.acq.seducer": "미인계", // [ORIG]
+  "hero.talent.acq.seducer.desc": "생활비를 몇 번이나 몸으로 갚는 사이, 몸으로 갚는 게 버릇이 되었다.\n돈이 있어도 아침에 몸으로 갚아도 되냐고 물어 온다", // [ORIG]
+  "hero.talent.acq.sells_body": "돈을 받고 잔다", // [ORIG]
+  "hero.talent.acq.sells_body.desc": "돈을 받고 몇 번이나 잤다.\n돈을 보면 더는 거절하지 못한다", // [ORIG]
 
   // game_man_axes
-  "man.axes.roughness": "플레이 성향",
-  "man.axes.roughness.tip": "전희 길이와 피스톤 격렬함 정도",
-  "man.axes.roughness.gentle": "다정함", // [TEMP]
-  "man.axes.roughness.gentle.desc": "전희가 길고 움직임이 느긋하다",
+  "man.axes.roughness": "다루는 법", // [ORIG]
+  "man.axes.roughness.tip": "전희 길이와 피스톤 격렬함 정도", // [UI]
+  "man.axes.roughness.gentle": "다정함", // [ORIG]
+  "man.axes.roughness.gentle.desc": "전희가 길고, 천천히 움직인다", // [ORIG]
   "man.axes.roughness.normal": "보통", // [ORIG]
-  "man.axes.roughness.normal.desc": "적당히 애태우고 적당히 격렬하다",
-  "man.axes.roughness.rough": "격렬함", // [TEMP]
-  "man.axes.roughness.rough.desc": "전희가 짧고 빠르게 몰아치며, 상대가 기절해도 계속한다",
-  "man.axes.taste_trait.quiet": "얌전한 아이", // [TEMP]
-  "man.axes.taste_trait.quiet.desc": "대인 관계가 조심스러운 히로인을 선호합니다",
-  "man.axes.taste_trait.shy": "수줍은 아이", // [TEMP]
-  "man.axes.taste_trait.shy.desc": "부끄러움이 많은 히로인을 선호합니다",
-  "man.axes.taste_trait.bold": "당찬 아이", // [TEMP]
-  "man.axes.taste_trait.bold.desc": "적극적인 성격의 히로인을 선호합니다",
-  "man.axes.taste_scene.lonely": "외로운 아이", // [TEMP]
-  "man.axes.taste_scene.lonely.desc": "외로움이 쌓인 히로인을 노리기 쉽습니다",
-  "man.axes.taste_scene.taken": "연인이 있는 아이", // [TEMP]
-  "man.axes.taste_scene.taken.desc": "연인이 있는 히로인을 선호합니다 (주인공의 연인이라면 빌려달라고 요구할 수도 있음)",
-  "man.axes.approach.court": "진지한 구애", // [TEMP]
-  "man.axes.approach.court.desc": "호감도를 올려 연인으로 만든다. 데이트를 신청하고 선물을 준다",
-  "man.axes.approach.body": "몸부터 시작", // [TEMP]
-  "man.axes.approach.body.desc": "친해지기 전부터 권유해 섹프 관계로 만든다. 술을 권하거나 돈으로 산다. 엄격한 아이에게는 천천히 다가간다",
-  "man.axes.keep.devoted": "일편단심", // [TEMP]
-  "man.axes.keep.devoted.desc": "공략한 1명만 챙기고 다른 상대를 노리지 않는다. 임신이나 사랑의 도피로 발전한다",
-  "man.axes.keep.harem": "하렘", // [TEMP]
-  "man.axes.keep.harem.desc": "공략한 아이를 놓지 않고 다음 대상을 노린다. 바람이 들켜도 「둘 다 소중하다」고 말한다",
-  "man.axes.stance.normal": "보통", // [TEMP]
-  "man.axes.stance.normal.desc": "주인공 앞이든 뒤든 평소와 다름없이 손을 뻗는다",
-  "man.axes.taste_trait": "성격 취향", // [TEMP]
-  "man.axes.taste_trait.tip": "하숙인이 노리기 쉬운 히로인 성격 유형 (ver 0.14에서 기존 최애 대체)",
-  "man.axes.taste_scene": "상황 취향", // [TEMP]
-  "man.axes.taste_scene.tip": "하숙인이 노리기 쉬운 히로인 상황 조건 (ver 0.14 추가)",
-  "man.axes.approach": "공략 방식", // [TEMP]
-  "man.axes.approach.tip": "히로인을 공략하는 접근 방식 (진지한 구애 / 몸부터 시작)",
-  "man.axes.keep": "관계 유지 방식", // [TEMP]
-  "man.axes.keep.tip": "관계 성립 후 일편단심 유지 또는 하렘 확장 여부",
-  "man.axes.stance": "주인공에 대한 태도", // [TEMP]
-  "man.axes.stance.tip": "하숙인의 행동 스탠스 축 (현재 normal만 확인, 새 값은 자동 표시)",
-  "man.axes.taste_scene.single": "연인이 없는 아이", // [TEMP]
-  "man.axes.taste_scene.single.desc": "연인이 없는 히로인을 선호하며, 상대에게 연인이 있다는 걸 알면 손을 뗍니다",
+  "man.axes.roughness.normal.desc": "적당히 애태우고, 적당히 격하다", // [ORIG]
+  "man.axes.roughness.rough": "격렬함", // [ORIG]
+  "man.axes.roughness.rough.desc": "전희는 짧게 하고 빠르게 찌르며, 기절해도 계속한다", // [ORIG]
+  "man.axes.taste_trait.quiet": "얌전한 히로인", // [ORIG]
+  "man.axes.taste_trait.quiet.desc": "대인 관계가 소극적인 히로인을 좋아한다", // [ORIG]
+  "man.axes.taste_trait.shy": "부끄럼 타는 히로인", // [ORIG]
+  "man.axes.taste_trait.shy.desc": "수치심이 강한 히로인을 좋아한다", // [ORIG]
+  "man.axes.taste_trait.bold": "기가 센 히로인", // [ORIG]
+  "man.axes.taste_trait.bold.desc": "적극적인 히로인을 좋아한다", // [ORIG]
+  "man.axes.taste_scene.lonely": "외로움 타는 히로인", // [ORIG]
+  "man.axes.taste_scene.lonely.desc": "외로움이 쌓인 히로인을 좋아한다", // [ORIG]
+  "man.axes.taste_scene.taken": "연인이 있는 히로인", // [ORIG]
+  "man.axes.taste_scene.taken.desc": "연인이 있는 히로인을 좋아한다. 당신의 연인이라면 빌려 달라고 조르기도", // [ORIG]
+  "man.axes.approach.court": "진지하게 꼬시기", // [ORIG]
+  "man.axes.approach.court.desc": "호감도를 올려 연인으로 만든다. 데이트를 신청하고, 선물을 한다", // [ORIG]
+  "man.axes.approach.body": "몸부터 시작하기", // [ORIG]
+  "man.axes.approach.body.desc": "가까워지기 전에 권해서 섹스 파트너로 만든다. 술을 권하고, 돈으로 산다. 고지식한 히로인에게는 천천히 다가간다", // [ORIG]
+  "man.axes.keep.devoted": "일편단심", // [ORIG]
+  "man.axes.keep.devoted.desc": "공략한 1명만 챙기고, 다른 히로인은 꼬시지 않는다. 임신·사랑의 도피까지 간다", // [ORIG]
+  "man.axes.keep.harem": "하렘", // [ORIG]
+  "man.axes.keep.harem.desc": "공략한 히로인을 놓지 않고 다음도 공략한다. 바람이 들켜도 「둘 다 소중해」", // [ORIG]
+  "man.axes.stance.normal": "보통", // [ORIG]
+  "man.axes.stance.normal.desc": "당신 앞에서든 뒤에서든 평범하게 손을 댄다", // [ORIG]
+  "man.axes.taste_trait": "성격 취향", // [ORIG]
+  "man.axes.taste_trait.tip": "하숙인이 노리기 쉬운 히로인 성격 유형 (ver 0.14에서 기존 최애 대체)", // [UI]
+  "man.axes.taste_scene": "상황 취향", // [ORIG]
+  "man.axes.taste_scene.tip": "하숙인이 노리기 쉬운 히로인 상황 조건 (ver 0.14 추가)", // [UI]
+  "man.axes.approach": "공략법", // [ORIG]
+  "man.axes.approach.tip": "히로인을 공략하는 접근 방식 (진지한 구애 / 몸부터 시작)", // [UI]
+  "man.axes.keep": "거느리는 법", // [ORIG]
+  "man.axes.keep.tip": "관계 성립 후 일편단심 유지 또는 하렘 확장 여부", // [UI]
+  "man.axes.stance": "당신에 대한 태도", // [ORIG]
+  "man.axes.stance.tip": "하숙인의 행동 스탠스 축 (현재 normal만 확인, 새 값은 자동 표시)", // [UI]
+  "man.axes.taste_scene.single": "연인이 없는 히로인", // [ORIG]
+  "man.axes.taste_scene.single.desc": "연인이 없는 히로인을 좋아하고, 연인이 있다는 걸 알면 자제한다", // [ORIG]
 
   // game_man_fields
   "man.field.hands_off_id": "손 떼기 대상",
@@ -400,7 +436,7 @@ const LANG_KO = {
   "man.field.cum_speed.normal.desc": "표준적인 지속력",
   "man.field.cum_speed.late": "지루",
   "man.field.cum_speed.late.desc": "오랫동안 지속할 수 있어 상대가 여러 번 절정에 이르기 쉬움",
-  "man.field.target.empty": "대상 없음", // [TEMP]
+  "man.field.target.empty": "대상 없음",
   "man.field.won": "공략 완료 (won)",
   "man.field.won.tip": "ver 0.14에서 하숙인이 공략에 성공한 히로인 기록",
   "man.field.tossed": "포기 대상 (tossed)",
@@ -422,7 +458,7 @@ const LANG_KO = {
   "man.talent.wants_led.desc": "여성이 주도하고 지배할 때 쾌감이 더 높아짐",
   "man.talent.grow_charm": "사람 홀리기", // [ORIG]
   "man.talent.grow_charm.desc": "매력 성장 속도가 크게 증가함",
-  "man.talent.grow_stealth": "발소리 죽이 기", // [ORIG]
+  "man.talent.grow_stealth": "발소리 죽이기", // [ORIG]
   "man.talent.grow_stealth.desc": "은신 성장 속도가 크게 증가함",
   "man.talent.grow_vitality": "기운 넘침", // [ORIG]
   "man.talent.grow_vitality.desc": "훈련할 때 체력 최대치가 더 쉽게 증가함",
@@ -455,6 +491,8 @@ const LANG_KO = {
   "side.field.negative_clear.tip": "0으로 돌리면 부정적 기억을 지우는 데 도움이 됩니다",
   "side.field.was_lover": "전 연인",
   "side.field.was_lover.tip": "실측 결과 히로인과 남캐가 자연스럽게 교제/이별할 때는 자동 발동되지 않으며, 주인공 루트나 특정 이벤트 전용으로 추정",
+  "side.field.met": "면식 있음 (met)", // [UI]
+  "side.field.met.tip": "Save v52 추가: 해당 인물과 정식으로 만난 적이 있는지 여부(첫 만남 판정에 영향).", // [UI]
   "side.field.surpass_count": "연인 최고 기록 경신 횟수",
   "side.field.surpass_count.tip": "성행위 만족도가 기존 연인의 최고 기록을 뛰어넘은 누적 횟수",
   "side.field.faint_count": "누적 실신 횟수",
@@ -477,20 +515,20 @@ const LANG_KO = {
   "side.rel.wavering": "변심", // [ORIG]
   "side.rel.quarrel": "싸우는 중", // [ORIG]
   "side.rel.ex": "전 연인", // [ORIG]
-  "side.rel.hate": "껄끄러워함 / 짝사랑", // [ORIG]
+  "side.rel.hate": "껄끄러워함 / 싫어함", // [ORIG]
   "side.rel.coerced": "협박 중", // [ORIG]
   "side.rel.submit": "복종", // [ORIG]
-  "side.how.straight": "정상 고백", // [TEMP]
-  "side.how.stole": "가로채기", // [TEMP]
-  "side.how.back": "재결합", // [TEMP]
-  "side.ex_reason.cheated": "바람으로 이별", // [TEMP]
+  "side.how.straight": "정상 고백",
+  "side.how.stole": "가로채기",
+  "side.how.back": "재결합",
+  "side.ex_reason.cheated": "바람으로 이별",
   "side.ex_reason.dumped": "차였다", // [ORIG]
-  "side.ex_reason.mutual": "합의 이별", // [TEMP]
-  "side.ex_reason.persuaded": "설득당해 이별", // [TEMP]
-  "side.ex_reason.swayed": "변심", // [TEMP]
-  "side.ex_reason.neglect": "소홀함/소원해짐", // [TEMP]
-  "side.ex_reason.forced": "강요 사건", // [TEMP]
-  "side.ex_reason.hypno": "최면 영향", // [TEMP]
+  "side.ex_reason.mutual": "합의 이별",
+  "side.ex_reason.persuaded": "설득당해 이별",
+  "side.ex_reason.swayed": "변심",
+  "side.ex_reason.neglect": "소홀함/소원해짐",
+  "side.ex_reason.forced": "강요 사건",
+  "side.ex_reason.hypno": "최면 영향",
   "side.field.tiff_day": "최근 소소한 다툼일",
   "side.field.tiff_day.tip": "tiff_day: 일상적인 말다툼이 발생한 일수 (정식 싸우는 중 quarrel과 별개)",
   "side.field.hate_tier": "혐오 단계",
@@ -502,45 +540,45 @@ const LANG_KO = {
   // game_flags
   "side.flag.is_public": "공개", // [ORIG]
   "side.flag.is_public.tip": "is_public: 공개 연인 관계 (전원 인지)",
-  "side.flag.was_lover": "전 연인", // [TEMP]
+  "side.flag.was_lover": "전 연인",
   "side.flag.was_lover.tip": "was_lover: 과거에 사귄 적 있음",
-  "side.flag.disdain": "경멸", // [TEMP]
+  "side.flag.disdain": "경멸",
   "side.flag.disdain.tip": "disdain: 경멸/혐오 감정을 품은 플래그",
-  "side.flag.foul": "약속 위반", // [TEMP]
+  "side.flag.foul": "약속 위반",
   "side.flag.foul.tip": "foul: 약속 위반 (강제 질내사정이나 속임수 등)",
-  "side.flag.cheat_open": "외도 발각", // [TEMP]
+  "side.flag.cheat_open": "외도 발각",
   "side.flag.cheat_open.tip": "cheat_open: 외도 행위가 양측 사이에서 이미 드러남",
-  "side.flag.self_confessed": "자진 고백", // [TEMP]
+  "side.flag.self_confessed": "자진 고백",
   "side.flag.self_confessed.tip": "self_confessed: 여성이 연인에게 외도를 자진 고백함",
-  "side.flag.last_dumped": "방금 차임", // [TEMP]
+  "side.flag.last_dumped": "방금 차임",
   "side.flag.last_dumped.tip": "last_dumped: 가장 최근의 이별에서 상대에게 차임",
-  "hero.flag.asleep": "숙면 중", // [TEMP]
+  "hero.flag.asleep": "숙면 중",
   "hero.flag.asleep.tip": "asleep: 현재 숙면 중 (야습 가능)",
-  "hero.flag.solo": "자위 중", // [TEMP]
+  "hero.flag.solo": "자위 중",
   "hero.flag.solo.tip": "solo: 현재 방에서 자위 중",
-  "hero.flag.bathing_home": "목욕 중", // [TEMP]
+  "hero.flag.bathing_home": "목욕 중",
   "hero.flag.bathing_home.tip": "bathing_home: 저택 욕실에서 목욕 중",
-  "hero.flag.sleepless": "불면 중", // [TEMP]
+  "hero.flag.sleepless": "불면 중",
   "hero.flag.sleepless.tip": "sleepless: 그날 밤 불면으로 잠들지 못함",
-  "hero.preg.known": "임신 인지", // [TEMP]
+  "hero.preg.known": "임신 인지",
   "hero.preg.known.tip": "known: 여성이 자신의 임신을 인지함 (7일 차에 임신 징후가 나타나면 자동 활성화)",
-  "hero.preg.told": "임신 고지 완료", // [TEMP]
+  "hero.preg.told": "임신 고지 완료",
   "hero.preg.told.tip": "told: 임신 보고/상담 이벤트가 완료되었는지 여부 (인식 생부에게 알린 경우 및 생부 불명 시 「기억이 안 난다」 대화 포함)",
-  "hero.preg.forced": "강요 임신", // [TEMP]
+  "hero.preg.forced": "강요 임신",
   "hero.preg.forced.tip": "forced: 강요 행위로 인해 임신함",
-  "hero.preg.man_accepts_child": "남성 측 책임 인정", // [TEMP]
+  "hero.preg.man_accepts_child": "남성 측 책임 인정",
   "hero.preg.man_accepts_child.tip": "man_accepts_child: 남성이 아이에 대한 책임을 지기로 동의함",
-  "man.flag.natural_ntr": "자연 NTR", // [TEMP]
+  "man.flag.natural_ntr": "자연 NTR",
   "man.flag.natural_ntr.tip": "natural_ntr: 주인공의 연인 사이에 적극적으로 개입함",
-  "man.flag.gave_up": "포기함", // [TEMP]
+  "man.flag.gave_up": "포기함",
   "man.flag.gave_up.tip": "gave_up: 경쟁에서 좌절한 뒤 포기하고 물러난 상태",
-  "man.flag.sedated": "진정/혼수 중", // [TEMP]
+  "man.flag.sedated": "진정/혼수 중",
   "man.flag.sedated.tip": "sedated: 진정제에 취해 혼수/침착 상태에 있음",
-  "man.flag.trained": "오늘 훈련 완료", // [TEMP]
+  "man.flag.trained": "오늘 훈련 완료",
   "man.flag.trained.tip": "trained: 오늘 자기 단련을 진행했는지 여부",
-  "man.flag.worked": "오늘 근무 완료", // [TEMP]
+  "man.flag.worked": "오늘 근무 완료",
   "man.flag.worked.tip": "worked: 오늘 외출해 아르바이트를 했는지 여부",
-  "man.flag.apology_tried": "사과 시도함", // [TEMP]
+  "man.flag.apology_tried": "사과 시도함",
   "man.flag.apology_tried.tip": "apology_tried: 상대를 화나게 한 뒤 사과를 시도함",
   "hero.preg.reveal": "대면 보고 대기",
   "hero.preg.reveal.tip": "reveal: 7일차에 특정 생부를 인식할 때 켜지며, 다음 대면 시 임신 보고 이벤트 발동 (생부 불명 시 자동으로 false)",
@@ -616,10 +654,15 @@ const LANG_KO = {
   "map.zone.nagaya": "연립 주택", // [ORIG]
   "map.zone.shrine": "하쿠레이 신사", // [ORIG]
   "map.zone.village": "인간 마을", // [ORIG]
+  "map.zone.mayohiga": "마요히가", // [ORIG]
   "map.room.forest_path": "숲속 오솔길", // [ORIG]
   "map.room.forest_mushroom": "버섯 군생지", // [ORIG]
   "map.room.forest_marisa": "키리사메 마법점", // [ORIG]
   "map.room.forest_alice": "앨리스의 집", // [ORIG]
+  "map.room.mayohiga_garden": "정원", // [ORIG]
+  "map.room.mayohiga_engawa": "툇마루", // [ORIG]
+  "map.room.mayohiga_yukari": "유카리의 방", // [ORIG]
+  "map.room.mayohiga_ran": "란의 방", // [ORIG]
   "map.room.mountain_trail": "산길", // [ORIG]
   "map.room.mountain_river": "냇가", // [ORIG]
   "map.room.mountain_moriya": "모리야 신사 경내", // [ORIG]
@@ -637,6 +680,7 @@ const LANG_KO = {
   "map.room.scarlet_library": "도서관", // [ORIG]
   "map.room.scarlet_hall": "큰 홀", // [ORIG]
   "map.room.scarlet_sakuya": "사쿠야의 방", // [ORIG]
+  "map.room.scarlet_meiling": "메이린의 방", // [ORIG]
   "map.room.scarlet_gate": "정문", // [ORIG]
   "map.room.scarlet_lake": "호숫가", // [ORIG]
   "map.room.nagaya_gate": "현관", // [ORIG]
@@ -650,13 +694,16 @@ const LANG_KO = {
   "map.room.shrine_hall": "배전", // [ORIG]
   "map.room.shrine_woods": "뒤편 숲", // [ORIG]
   "map.room.shrine_reimu": "레이무의 방", // [ORIG]
+  "map.room.shrine_kasen": "카센의 방", // [ORIG]
   "map.room.village_school": "서당", // [ORIG]
-  "map.room.village_market": "니 토리의 상점", // [ORIG]
+  "map.room.village_market": "니토리의 상점", // [ORIG]
   "map.room.village_backshop": "뒷골목 가게", // [ORIG]
   "map.room.village_street": "큰길", // [ORIG]
   "map.room.village_agency": "중개소", // [ORIG]
   "map.room.village_bamboo": "대나무 숲", // [ORIG]
   "map.room.village_inn": "밀회 여관", // [ORIG]
+  "map.room.village_keine": "케이네의 집", // [ORIG]
+  "map.room.village_mokou": "모코우의 암자", // [ORIG]
   "map.note.room_4": "게임 ver 0.13의 평면도에서는 5번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_4).",
   "map.note.room_5": "게임 ver 0.13의 평면도에서는 4번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_5).",
   "map.permanent_room.empty": "전용 거처 없음 (외부의 집에서 거주)",
@@ -679,9 +726,9 @@ const LANG_KO = {
   "slot.evening": "저녁", // [ORIG]
   "slot.night": "밤", // [ORIG]
   "slot.late": "심야", // [ORIG]
-  "rule.judge.difficulty": "난이도별 판정", // [TEMP]
-  "rule.judge.auto_success": "강제 성공", // [TEMP]
-  "rule.judge.auto_fail": "강제 실패", // [TEMP]
+  "rule.judge.difficulty": "난이도별 판정",
+  "rule.judge.auto_success": "강제 성공",
+  "rule.judge.auto_fail": "강제 실패",
   "rule.difficulty.easy": "쉬움", // [TEMP]
   "rule.difficulty.normal": "보통", // [ORIG]
   "rule.difficulty.hard": "어려움", // [TEMP]
@@ -717,7 +764,7 @@ const LANG_KO = {
   "common.none": "없음",
   "common.revert_to": "초기값으로 복원: {val}",
   "common.revert_group": "이 그룹을 초기 상태로 복원",
-  "common.param_prefix": "세이브 파라미터: {param}",
+  "common.param_prefix": "세이브 키: {param}",
   "btn.assets": "🎒 아이템 & 저택",
   "btn.map": "🗺️ 지도",
   "btn.dates": "📅 데이트 ({n})",
@@ -742,10 +789,10 @@ const LANG_KO = {
   "btn.titles_tip": "사용 {spent} / 총 {total}포인트 (잔여 {rem}포인트)", // [UI]
 
   // ui_shell
-  "app.page_title": "ふしだら幻想郷生活 — 세이브 에디터 v4",
-  "app.brand_title": "ふしだら幻想郷生活 테스트 체험판 — 세이브 에디터 v4",
-  "app.brand_sub": "비공식 도구 · 체험판 ver 0.14 전용 · 오류는 게임 원작자에게 제보하지 마세요", // [UI]
-  "app.brand_sub_tip": "항목 이름에 마우스를 올리면 세이브 파일의 영어 파라미터를 확인할 수 있습니다",
+  "app.page_title": "문란한 환상향 생활 — 세이브 에디터", // [UI]
+  "app.brand_title": "문란한 환상향 생활 체험판 — 세이브 에디터", // [UI]
+  "app.brand_sub": "비공식 도구 · 체험판 ver 0.5 전용 · 오류는 게임 원작자에게 제보하지 마세요", // [UI]
+  "app.brand_sub_tip": "항목 이름에 마우스를 올리면 세이브 파일의 영문 키 이름을 확인할 수 있습니다",
   "app.load_save": "📂 세이브 불러오기 (save_*.json)",
   "app.export_save": "💾 세이브 내보내기",
   "app.export_filename_tip": "내보낼 파일명을 직접 수정할 수 있습니다",
@@ -781,7 +828,7 @@ const LANG_KO = {
   "msg.confirm_lang_reload": "언어를 변경하려면 페이지를 새로고침해야 하며, 내보내지 않은 수정 사항은 사라집니다. 전환하시겠습니까?",
   "nav.help": "📖 사용 설명 / 정보",
   "sub.save_diff": "🔍 세이브 차이 비교",
-  "ver.high_warn_html": "⚠️ <strong>상위 버전 세이브 알림</strong>: 현재 불러온 세이브 버전은 <code>Save v{ver}</code>로, 이 도구의 검증 상한(ver 0.14 / Save v{maxVer})보다 높습니다. 계속 편집할 수 있으나 수정 전 반드시 원본 파일을 백업하세요.", // [UI]
+  "ver.high_warn_html": "⚠️ <strong>상위 버전 세이브 알림</strong>: 현재 불러온 세이브 버전은 <code>Save v{ver}</code>로, 이 도구의 검증 상한(체험판 ver 0.5 / Save v{maxVer})보다 높습니다. 계속 편집할 수 있으나 수정 전 반드시 원본 파일을 백업하세요.", // [UI]
   "ui.prefs.btn_tip": "글자 크기, 화면 밀도 및 보조 텍스트 대비 조정 (자동 저장)",
   "ui.prefs.title": "⚙️ 화면 및 가독성 설정",
   "ui.prefs.reset": "↺ 기본값",
@@ -796,7 +843,7 @@ const LANG_KO = {
   "ui.prefs.density.cozy": "넓게",
   "ui.prefs.contrast_lbl": "흐린 글자 밝게 표시 (원거리 읽기)",
   "ui.prefs.hint": "레이아웃 열 수를 유지한 채 글자 크기와 여백만 조정합니다. 멀리서 볼 때는 「대/특대 + 좁게」 조합을 추천합니다.",
-  "ver.legacy_warn_html": "⚠️ <strong>구버전 세이브 안내</strong>: <code>Save v{ver}</code>가 감지되었습니다(지원 하한 <code>Save v{minVer}</code> / 체험판 ver 0.14 미만). 현행 버전은 ver 0.13 호환이 종료되었으므로 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>에서 ver 0.13 전용 오프라인 버전을 이용해 주세요.", // [UI]
+  "ver.legacy_warn_html": "⚠️ <strong>구버전 세이브 안내</strong>: <code>Save v{ver}</code>가 감지되었습니다(지원 하한 <code>Save v{minVer}</code> / 체험판 ver 0.5 미만). 구버전 세이브 편집은 Alpha ver 0.14용 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a> 또는 ver 0.13용 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 오프라인 버전을 이용해 주세요.", // [UI]
 
   // ui_tab0_overview
   "ov.rel.title": "💞 남녀 관계 히트맵 총람 (캐릭터 이름 클릭 시 편집으로 이동)",
@@ -1569,7 +1616,7 @@ const LANG_KO = {
   "tab2.man_modal.card_axes_v14": "🎭 취향, 행동 6축 및 소질",
   "tab2.add_man.badge_count": "👥 현 하숙인 {cur} / {max}",
   "tab2.add_man.badge_house": "🏠 저택 빈방 {n}",
-  "tab2.add_man.badge_nagaya": "🏘️ 나가야 빈방 {n}",
+  "tab2.add_man.badge_nagaya": "🛖 나가야 빈방 {n}",
   "tab2.add_man.house_tip": "저택은 room_1부터 입주하는 히로인과 겹치지 않도록 room_5 → room_1 역순으로 배정합니다",
   "tab2.add_man.nagaya_tip": "나가야 1~5호실 (nagaya_room_1 → 5) — 플레이어가 히로인을 직접 입주시킬 수 없어 추가 하숙인 배정에 적합합니다",
   "tab2.add_man.btn_add": "➕ 하숙인 추가 [실험]",
@@ -1660,7 +1707,7 @@ const LANG_KO = {
   "tab2.recruits.roster_del": "🗑️ 삭제",
   "tab2.recruits.roster_del_confirm": "조합 기록 「{name}」을(를) 삭제하시겠습니까?",
   "tab2.recruits.roster_dup_confirm": "{n}명의 캐릭터 이름 중복({names})이 감지되었습니다.\n중복된 캐릭터의 이름을 자동으로 무작위 변경하시겠습니까?\n(「취소」를 누르면 기존 이름을 유지하고 경고를 표시합니다)",
-  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>체험판 ver 0.14 안내</strong>: 마을 직업소개소의 도중 모집 기능이 현재 비활성화되어 있습니다(새 게임 시작 시 0~1명). 이 탭은 조합 저장 및 정식판 대비용으로 유지됩니다.", // [UI]
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>체험판 ver 0.5 안내</strong>: 마을 직업소개소의 도중 모집 기능이 현재 비활성화되어 있습니다(새 게임 시작 시 0~1명). 이 탭은 조합 저장 및 정식판 대비용으로 유지됩니다.", // [UI]
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ 순정 일편단심형 (고방어/공략 난이도 높음)",
@@ -1894,10 +1941,10 @@ const LANG_KO = {
 
   // ui_tab4_map_rules
   "tab4.rules.card_save_info": "🕒 세이브 정보, 버전 및 랜덤 시드",
-  "tab4.rules.save_info_hint": "⚠️ 경고: version은 게임 본체 버전과 일치해야 합니다 (ver 0.14는 49). 임의로 수정하지 마세요.", // [UI]
+  "tab4.rules.save_info_hint": "⚠️ 경고: version은 게임 본체 버전과 일치해야 합니다 (ver 0.5는 52). 임의로 수정하지 마세요.",
   "tab4.rules.saved_at": "저장 시각",
   "tab4.rules.version": "⚠️ 세이브 버전",
-  "tab4.rules.version_tip": "경고: ver 0.14는 49", // [UI]
+  "tab4.rules.version_tip": "경고: ver 0.5는 52",
   "tab4.rules.day": "현재 일수",
   "tab4.rules.slot": "현재 시간대",
   "tab4.rules.tick": "시간대 행동 스텝",
@@ -1907,12 +1954,9 @@ const LANG_KO = {
   "tab4.rules.rng_state": "랜덤 상태",
   "tab4.rules.rng_state_tip": "랜덤 시드 상태 값",
   "tab4.rules.card_rules": "⚖️ 게임 규칙 설정",
-  "tab4.rules.rule_flags": "규칙 스위치 (다중 선택)",
-  "tab4.rules.ap_free": "행동력 소모 없음",
-  "tab4.rules.stamina_free": "체력 소모 없음",
+  "tab4.rules.v52_removed_hint": "💡 체험판 ver 0.5(Save v52)에서는 구버전의 ap_free / stamina_free / judge 규칙 항목이 제거되어 난이도와 보주 유지 일수만 남았습니다. 행동력·체력은 주인공 탭에서 직접 수정해 주세요.", // [UI]
   "tab4.rules.orb_days": "보주 유지 일수",
   "tab4.rules.difficulty": "게임 난이도",
-  "tab4.rules.judge": "성패 판정 모드",
   "tab4.rules.card_debt": "💰 입주자 생활비 채무 및 체납",
   "tab4.rules.debt_row_lbl": "{name} (총 미납 / 오늘)",
   "tab4.rules.debt_row_tip": "좌: 누적 총 빌린 돈 (owed) / 우: 오늘 체납",
@@ -1934,8 +1978,8 @@ const LANG_KO = {
   "tab4.map.btn_to_world": "🗺️ 환상향 전체 지도로 전환",
   "tab4.map.page_title": "🗺️ 환상향 전체 지도 및 주거 시각화 배치",
   "tab4.map.cols_btn": "{n}열",
-  "tab4.map.btn_residents": "🏠 입주자 입주 / 퇴실 관리",
-  "tab4.map.modal_residents_title": "🏠 저택 및 나가야 입주자 입주 / 퇴실 관리",
+  "tab4.map.btn_residents": "🛎️ 입주자 입주 / 퇴실 관리",
+  "tab4.map.modal_residents_title": "🛎️ 저택 및 나가야 입주자 입주 / 퇴실 관리",
   "tab4.map.legend_html": "💡 <strong>실시간 상태 범례</strong>: <code>💕</code>관계 중 ｜ <code>❤️</code>데이트 중 ｜ <code>💤</code>숙면/진정 ｜ <code>🛁</code>목욕 ｜ <code>💓</code>자위 ｜ <code>👙</code>알몸 ｜ <code>🍺1~3</code>취기 단계 ｜ <code>🔮</code>현장 보주 ｜ <code>📷</code>몰래카메라 (상단 전체 지도 구역을 클릭하면 해당 구역 카드로 빠르게 스크롤됩니다).",
   "tab4.map.modal_map_title": "🗺️ 환상향 전체 지도 & 저택·나가야 평면도 (실시간 위치 및 영구 침실 배치)",
   "tab4.map.modal_hint_zone": "💡 현재 단일 구역 상세 평면도를 보고 있으며, 우측 하단을 클릭해 환상향 전체 지도로 전환하여 다른 구역을 선택할 수 있습니다.",
@@ -1947,7 +1991,7 @@ const LANG_KO = {
   "tab4.map.grp_pc": "👤 주인공",
   "tab4.map.grp_hero": "🎀 히로인",
   "tab4.map.grp_man": "🧑 하숙인",
-  "tab4.map.room_modal_hint": "여기에서 【{title} ({id})】의 영구 입주자를 설정하거나, 이미 입주한 캐릭터를 「퇴실 이사」 처리할 수 있습니다.",
+  "tab4.map.room_modal_hint": "여기에서 【{title} ({id})】의 영구 입주자를 설정하거나, 이미 입주한 캐릭터를 「퇴실 이사」 처리할 수 있습니다.", // [UI]
   "tab4.map.hero_res_since": "<strong>{name}</strong> (Day {day}부터 입주)",
   "tab4.map.btn_checkout": "🚪 퇴실 이사",
   "tab4.map.man_res_lbl": "<strong>{name}</strong> (하숙인)",
@@ -1955,12 +1999,12 @@ const LANG_KO = {
   "tab4.map.lodge_suffix": "{name}(동거)",
   "tab4.map.hero_lodge_lbl": "<strong>{name}</strong> (【{man}】과(와) 동거 중)",
   "tab4.map.btn_unlodge": "💔 동거 해제",
-  "tab4.map.room_empty": "현재 이 빈방을 영구 침실로 설정한 캐릭터가 없습니다.",
+  "tab4.map.room_empty": "현재 이 빈방을 영구 침실로 설정한 캐릭터가 없습니다.", // [UI]
   "tab4.map.btn_assign": "➕ 이 방에 입주 배정",
   "tab4.map.th_char": "캐릭터",
   "tab4.map.th_own_room": "현재 영구 거처",
-  "tab4.map.mgr_stat_house": "🏯 저택 사용 {used}/{total} (빈방 {free})", // [UI]
-  "tab4.map.mgr_stat_nagaya": "🏘️ 나가야 사용 {used}/{total} (빈방 {free})", // [UI]
+  "tab4.map.mgr_stat_house": "🏠 저택 사용 {used}/{total} (빈방 {free})", // [UI]
+  "tab4.map.mgr_stat_nagaya": "🛖 나가야 사용 {used}/{total} (빈방 {free})", // [UI]
   "tab4.map.mgr_stat_cohab": "💞 동거 중: {n}명", // [UI]
   "tab4.map.mgr_summary_tip": "드롭다운 괄호 안은 현재 입주자입니다. 히로인 둘을 같은 방에 배정하면 히로인 동거가 됩니다.", // [UI]
   "tab4.map.mgr_sec_hero": "🎀 히로인 거처 및 동거 ({n}명)", // [UI]
@@ -2074,7 +2118,7 @@ const LANG_KO = {
   "modal.assets.cat_drug": "💊 약품",
   "modal.assets.cat_tool": "🔧 도구",
   "modal.assets.cat_gift": "🎁 선물 (이름에 마우스를 올려 선호 대상 확인)",
-  "modal.assets.fav_tip": "🎀 선호 대상: {names}｜세이브 파라미터: pc.items.{id}",
+  "modal.assets.fav_tip": "🎀 선호 대상: {names}｜세이브 키: pc.items.{id}",
   "modal.assets.estate_title": "🏠 저택 개조 업그레이드 (estate.upgrades)",
   "modal.assets.btn_all": "✨ 모두 해금",
   "modal.assets.btn_clear": "초기화",
@@ -2186,20 +2230,20 @@ const LANG_KO = {
   "help.welcome.start_desc": "상단의 「<strong>세이브 불러오기</strong>」 버튼을 클릭하거나 <code>save_*.json</code>, <code>progress.json</code>, <code>orbs/*.json</code> 파일을 창 아무 곳에나 드래그하여 바로 편집할 수 있습니다.",
   "help.welcome.path_label": "기본 세이브 바로가기 경로 (아래 버튼으로 복사해 파일 탐색기 주소창에 붙여넣고 Enter를 누르면 자동으로 열립니다):",
   "help.welcome.safety_hint": "🔒 <strong>개인정보 및 안전</strong>: 이 도구는 브라우저 로컬 환경에서만 실행되며 세이브 데이터를 업로드하지 않습니다. 수정 전 원본 세이브를 백업해 두시기 바랍니다.",
-  "help.welcome.path_display": "실제 경로 참고: C:\\Users\\<사용자 이름>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
+  "help.welcome.path_display": "실제 경로 참고: C:\\Users\\<사용자 이름>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2",
   "help.welcome.feat_title": "✨ 핵심 기능 안내",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 상태 및 관계 개요</strong>: 동적 상태표, SVG 관계도, 히트맵 및 전황 2.0(잠재 위험 예보·암면 내역·다중 세이브 추이).</li><li><strong>👤 캐릭터 개별 편집</strong>: 주인공·히로인·하숙인 편집(칭호·비결·소지품·상세) 및 9종 「<strong>🧪 시나리오 [실험]</strong>」.</li><li><strong>🎛️ 캐릭터 설정 및 모집 관리</strong>: 히로인 성격표·하숙인 6축표, <strong>프리셋·리롤</strong>, 하숙인 관리 및 직업소개소.</li><li><strong>📜 경력·약점·기록 조회</strong>: 친밀·위험일 기록, 약점·소문, 약물 이력, 연표, 대사 도감 및 두 세이브 비교.</li><li><strong>🗺️ 지도 배치 및 시스템 규칙</strong>: 환상향 7구역 이동, 3종 동거·거주 관리, 위험일 보정 및 부채·잔류 정리.</li><li><strong>🔮 기억의 보주 및 사진첩</strong>: 3계층 기억의 보주 편집(이름 일괄 치환), 몰래카메라 및 사진첩.</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 상태 및 관계 개요</strong>: 12히로인 동적 상태표, SVG 관계도, 히트맵 및 전황 2.0(잠재 위험 예보·암면 내역·다중 세이브 추이).</li><li><strong>👤 캐릭터 개별 편집</strong>: 주인공·히로인·하숙인 편집(칭호·비결·소지품·상세) 및 9종 「<strong>🧪 시나리오 [실험]</strong>」.</li><li><strong>🎛️ 캐릭터 설정 및 모집 관리</strong>: 히로인 성격표·하숙인 6축표, <strong>프리셋·리롤</strong>, 하숙인 관리 및 직업소개소.</li><li><strong>📜 경력·약점·기록 조회</strong>: 친밀·위험일 기록, 약점·소문, 약물 이력, 연표, 대사 도감 및 두 세이브 비교.</li><li><strong>🗺️ 지도 배치 및 시스템 규칙</strong>: 환상향 8구역 49실 이동, 3종 동거·거주 관리, 위험일 보정 및 부채·잔류 정리.</li><li><strong>🔮 기억의 보주 및 사진첩</strong>: 3계층 기억의 보주 편집(이름 일괄 치환), 몰래카메라 및 사진첩.</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 전체 기능 상세 안내 및 업데이트 로그 보기",
-  "help.welcome.game_title": "🎮 게임 본편 소개: 《ふしだら幻想郷生活》",
+  "help.welcome.game_title": "🎮 게임 본편 소개: 《문란한 환상향 생활》", // [UI]
   "help.about.creator_line": "게임 원작자: {creator} (체험판 다운로드 및 전작 구매는 아래 공식 페이지를 이용해 주세요)",
-  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">전작 『ふしだら幻想郷ルームシェア』의 후속작으로 개발 중인 『ふしだら幻想郷生活』(테스트 체험판)입니다.</p>
-<p style="margin:0;">저택을 거점으로 환상향 곳곳을 돌아다니며 만난 캐릭터들과 함께 일하고 데이트하며 친밀도를 쌓고, 가까워지면 저택에 초대해 한 지붕 아래에서 동거 생활을 즐길 수 있는 생활 시뮬레이션 게임입니다.</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 본 도구 및 수정 세이브로 인한 문제나 문의는 게임 원작자에게 제보하지 말아 주세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 역컴파일이나 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li>현행 버전(<code>v4.8.1</code>)은 테스트 체험판 <strong>ver 0.14</strong>(<code>Save v49</code>) 전용입니다. 구버전 ver 0.13 세이브는 GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a> 오프라인 버전을 이용해 주세요. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>", // [UI]
+  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">전작 『ふしだら幻想郷ルームシェア』의 후속작으로 개발 중인 『문란한 환상향 생활』(체험판)입니다.</p>
+<p style="margin:0;">저택을 거점으로 환상향 곳곳을 돌아다니며 만난 캐릭터들과 함께 일하고 데이트하며 친밀도를 쌓고, 가까워지면 저택에 초대해 한 지붕 아래에서 동거 생활을 즐길 수 있는 생활 시뮬레이션 게임입니다.</p>`, // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li>본 도구는 제3자가 개인적으로 제작한 비공식 세이브 에디터이며, 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 본 도구 및 수정 세이브로 인한 문제나 문의는 게임 원작자에게 제보하지 말아 주세요.</li><li>일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 역컴파일이나 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li>현행 버전(<code>v4.9</code>)은 체험판 <strong>ver 0.5</strong>(<code>Save v52</code>) 전용입니다. 구버전 Alpha 세이브는 GitHub 오프라인 보관판(ver 0.14: <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.8.1 Release</a> / ver 0.13: <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>)을 이용해 주세요. 편집 전 반드시 원본 세이브를 백업하세요.</li></ul>", // [UI]
   "help.link.demo": "⬇️ 본작 체험판 다운로드 (Ci-en)",
   "help.link.prev_work": "🛒 전작 《ルームシェア》 구매 (DLsite)",
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
   "help.link.twitter": "𝕏 게임 원작자 X 페이지 (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 주요 조작 팁 및 단축키</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>내부 파라미터 확인</strong>: 항목 이름, 소질, 선물 또는 칭호에 마우스를 올리면 해당 세이브 영문 파라미터와 효과 설명을 확인할 수 있습니다.</li><li><strong>개별 및 전체 복원</strong>: 수정된 수치 왼쪽에 <code>↺</code> 복원 버튼(연속 클릭 오작동 방지 배치)이 표시되며, 상단 툴바에서 전체 복원도 가능합니다.</li><li><strong>빠른 이동 및 포커스</strong>: 개요 표와 전황 대시보드에서 캐릭터 이름을 클릭하면 편집 화면으로 바로 이동합니다. SVG 관계도에서는 <strong>클릭</strong>으로 포커스(<code>Esc</code> 해제), <strong>더블클릭</strong>으로 바로 편집 이동이 가능합니다.</li><li><strong>키보드 단축키</strong>: 숫자 키 <code>1</code>~<code>6</code>으로 메인 탭 전환, <code>Q</code> / <code>E</code>로 서브 탭 순환, <code>Esc</code>로 창 닫기.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 칭호 및 비결(스킬 트리) &amp; 🧪 시나리오 [실험]</h3><p style=\"margin:0;\">주인공 화면 상단 버튼에서 「<strong>🏅 칭호 및 비결</strong>」을 열어 14종 칭호 해금과 13종 비결 레벨을 독립 배분할 수 있습니다(포인트 잔액 표시 및 초과 배분 허용, 방 5개 달성 또는 신용 A 개조 3종 구매 시에도 자동 해금). 「👤 캐릭터 개별 편집」 우측에는 「🏠 입주 및 동거 배치」를 포함한 9종의 「<strong>🧪 시나리오 [실험]</strong>」이 제공되며 차이 미리보기와 1단계 실행 취소(<code>↺ 이전 시나리오 되돌리기</code>)를 지원합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 두 세이브 차이 비교 &amp; 🏆 전황 순위 및 추이 2.0</h3><p style=\"margin:0;\">「📜 경력 조회 ➔ <strong>🔍 세이브 차이 비교</strong>」는 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 슬롯 A에 드래그하면 분류/캐릭터/노이즈 필터, 요약 복사 및 안전 잠금 해제 부분 되돌리기를 사용할 수 있습니다. 「🏆 전황 순위 및 추이」는 <strong>경쟁 및 페이스</strong>, <strong>혈통·리스크·암면</strong>, <strong>타임라인 및 추이</strong>의 3가지 뷰를 제공하며 여러 날짜의 세이브를 드래그하면 추이 그래프와 「⚡ 세이브 간 주요 변동 및 관련 기록」 요약이 자동 생성됩니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 캐릭터 프리셋(Blueprint), 하숙인 리롤 및 직업소개소</h3><p style=\"margin:0;\">설계표 또는 개별 창의 「📋 프리셋 / 리롤」이나 「📋 프리셋」을 눌러 4구역 고정 차이 미리보기 및 일괄 JSON 백업으로 프리셋을 저장/적용할 수 있습니다. 하숙인 창에는 <strong>🎲 원형별 리롤</strong>(개별 유지 잠금, 원형별 4대 능력치 편차, 오작동 닫기 보호 포함)이 통합되어 있으며 「⚙️ 하숙인 관리」 및 직업소개소와 5종 균형 원형 생성기를 공유합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 위험일 기준 보정 &amp; 🔮 기억의 보주 3계층 저장</h3><p style=\"margin:0;\">위험일은 게임 내 임신하지 않은 히로인의 오늘 남은 일수에 맞춰 「📍 기준점 고정」을 누르세요(파일명별 브라우저에 임시 저장되며 SL 되감기 시 자동 초기화됩니다). 기억의 보주는 현장(<code>save_*.json</code>), 회수 완료(<code>progress.json</code>), 장기 보관(<code>orbs/1_orb*.json</code>) 파일을 모두 직접 드래그해 편집할 수 있습니다.</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 주요 조작 팁 및 단축키</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>내부 키 이름 확인</strong>: 항목 이름, 소질, 선물 또는 칭호에 마우스를 올리면 해당 세이브 영문 키 이름과 효과 설명을 확인할 수 있습니다.</li><li><strong>개별 및 전체 복원</strong>: 수정된 수치 왼쪽에 <code>↺</code> 복원 버튼(연속 클릭 오작동 방지 배치)이 표시되며, 상단 툴바에서 전체 복원도 가능합니다.</li><li><strong>빠른 이동 및 포커스</strong>: 개요 표와 전황 대시보드에서 캐릭터 이름을 클릭하면 편집 화면으로 바로 이동합니다. SVG 관계도에서는 <strong>클릭</strong>으로 포커스(<code>Esc</code> 해제), <strong>더블클릭</strong>으로 바로 편집 이동이 가능합니다.</li><li><strong>키보드 단축키</strong>: 숫자 키 <code>1</code>~<code>6</code>으로 메인 탭 전환, <code>Q</code> / <code>E</code>로 서브 탭 순환, <code>Esc</code>로 창 닫기.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 칭호 및 비결(스킬 트리) &amp; 🧪 시나리오 [실험]</h3><p style=\"margin:0;\">주인공 화면 상단 버튼에서 「<strong>🏅 칭호 및 비결</strong>」을 열어 14종 칭호 해금과 13종 비결 레벨을 독립 배분할 수 있습니다(포인트 잔액 표시 및 초과 배분 허용, 방 5개 달성 또는 신용 A 개조 3종 구매 시에도 자동 해금). 「👤 캐릭터 개별 편집」 우측에는 「🏠 입주 및 동거 배치」를 포함한 9종의 「<strong>🧪 시나리오 [실험]</strong>」이 제공되며 차이 미리보기와 1단계 실행 취소(<code>↺ 이전 시나리오 되돌리기</code>)를 지원합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 두 세이브 차이 비교 &amp; 🏆 전황 순위 및 추이 2.0</h3><p style=\"margin:0;\">「📜 경력 조회 ➔ <strong>🔍 세이브 차이 비교</strong>」는 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 슬롯 A에 드래그하면 분류/캐릭터/노이즈 필터, 요약 복사 및 안전 잠금 해제 부분 되돌리기를 사용할 수 있습니다. 「🏆 전황 순위 및 추이」는 <strong>경쟁 및 페이스</strong>, <strong>혈통·리스크·암면</strong>, <strong>타임라인 및 추이</strong>의 3가지 뷰를 제공하며 여러 날짜의 세이브를 드래그하면 추이 그래프와 「⚡ 세이브 간 주요 변동 및 관련 기록」 요약이 자동 생성됩니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 캐릭터 프리셋(Blueprint), 하숙인 리롤 및 직업소개소</h3><p style=\"margin:0;\">설계표 또는 개별 창의 「📋 프리셋 / 리롤」이나 「📋 프리셋」을 눌러 4구역 고정 차이 미리보기 및 일괄 JSON 백업으로 프리셋을 저장/적용할 수 있습니다. 하숙인 창에는 <strong>🎲 원형별 리롤</strong>(개별 유지 잠금, 원형별 4대 능력치 편차, 오작동 닫기 보호 포함)이 통합되어 있으며 「⚙️ 하숙인 관리」 및 직업소개소와 5종 균형 원형 생성기를 공유합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 위험일 기준 보정 &amp; 🔮 기억의 보주 3계층 저장</h3><p style=\"margin:0;\">위험일은 게임 내 임신하지 않은 히로인의 오늘 남은 일수에 맞춰 「📍 기준점 고정」을 누르세요(파일명별 브라우저에 임시 저장되며 SL 되감기 시 자동 초기화됩니다). 기억의 보주는 현장(<code>save_*.json</code>), 회수 완료(<code>progress.json</code>), 장기 보관(<code>orbs/1_orb*.json</code>) 파일을 모두 직접 드래그해 편집할 수 있습니다.</p></div>", // [UI]
   "help.about.sec_game": "🎮 게임 소개",
   "help.about.sec_links": "🔗 게임 원작자 「{creator}」 공식 페이지·후원 링크",
   "help.about.save_path_inline": "기본 세이브 경로:",
@@ -2242,5 +2286,7 @@ const LANG_KO = {
   "help.changelog.v4_8.title": "🚀 v4.8 — 세이브 통계 집계 모듈, 전황 2.0, 12히로인 대응 UI 및 다국어 전면 개편", // [UI]
   "help.changelog.v4_8_html": "<li><strong>세이브 통계 집계 모듈 및 전황 2.0</strong>: 100% 읽기 전용 세이브 집계 모듈을 분리하고 전황 탭을 「<strong>⚔️ 경쟁 및 페이스</strong>(표/이 시점, 첫 경험, 상승세, 페이스·한계, 남성 성향)」, 「<strong>🤰 혈통·리스크·암면</strong>(<code>pregnancy × danger_log</code> 생부 대조, 위험일 피임 집계, 정렬 가능한 부위 개발 매트릭스, 암면 상세 내역)」, 「<strong>📈 타임라인 및 추이</strong>(통합 캡슐 타임라인 2.0 및 다중 세이브 변동·관련 기록 요약)」의 3가지 뷰로 개편했습니다.</li><li><strong>12히로인 대응 레이아웃 및 조작감 개선</strong>: 동적 상태 개요의 인원 자동 대응 및 임신 배지 스마트 축약, 남녀 관계 매트릭스의 단일 스크롤 고정 헤더, SVG 관계도의 4개 남녀 레이어 단순화(포커스 시 극단적 동성 관계 자동 표시), 개별 편집의 상시 리스트 모드 및 좌측 상태란 접기, 히로인 성격표 행 전치 및 다중 키 기억 정렬을 적용했습니다.</li><li><strong>초안식 하숙인 관리·프리셋 이중 잠금·9번째 시나리오 추가</strong>: 초안식 「⚙️ 하숙인 관리」(순서 변경, 빈 번호 채우기, 미저장 닫기 방지), 4구역 고정 미리보기 및 모드별 독립 잠금, 9번째 시나리오 「<strong>🏠 입주 및 동거 배치</strong>」 및 거주 관리 창 개편, 전체 입력칸 <code>↺</code> 복원 버튼 좌측 배치 및 7종 수치 실시간 색상 변화를 구현했습니다.</li><li><strong>다국어 이중 영역 직교 리팩토링</strong>: 세이브 데이터 대응 키(<code>titles.*</code>, <code>kokoroe.*</code>, <code>man.*</code>, <code>hero.*</code>, <code>side.*</code>, <code>item.*</code>, <code>map.*</code> 등)를 내부 구조에 맞춰 통일하고 지도 아이콘을 코드로 분리해 33개 섹션·고아 키 0개를 달성했습니다.</li>", // [UI]
   "help.changelog.v4_8_1.title": "✨ v4.8.1 — ver 0.14 최종 안정판: 잠재 위험 예보·임신/연인 시나리오 강화 및 UI 안정화", // [UI]
-  "help.changelog.v4_8_1_html": "<li><strong>전황 2.0 스포일러 방지 및 고정 컨트롤 바</strong>: 상단 중복 KPI 카드를 제거하고 뷰 2 탭의 이상 알림 배지로 통합했습니다. 뷰 1 「자각·임의」에서 이면 기록과 기억 차이를 완전히 숨기고, 효율 비교·위험일 분석의 전환 바를 제목 하단 고정 배치로 개편했으며 빈 목록 시 버튼이 멈추던 버그를 수정했습니다.</li><li><strong>배란유발제 대응·전체 잠재 고위험 예보 및 체험판 화이트리스트</strong>: 임신 생부 대조에 배란유발제(<code>ovul</code>) <code>believed: normal</code> 기록과 약효 표시를 지원하고, 위험일 통계에 「🔮 전체 잠재 고위험 예보」 및 체험판 친밀 해금 화이트리스트(레이무·마리사·사나에·사쿠야, 실제 기록 시 자동 포함)를 추가했습니다.</li><li><strong>임신 상태 머신 및 연인 성립 시나리오 강화</strong>: 임신 시나리오에 배란유발제 수태, 실제 생부 무자각 1회 이면 기록(수면/만취), 7일 이상 모유 자동 부여 및 <code>reveal</code>/<code>told</code> 전환(불명 시 자동 숨김)을 적용하고, 연인 성립에 미경험 히로인 전용 첫 키스·콘돔 첫 경험(부드러움/격렬함)을 추가했으며 세이브 전환 시 잔류 배너 버그를 수정했습니다.</li><li><strong>임신 플래그 및 상태 알림 보완</strong>: Tab 1 임신 태그에 <code>reveal</code>을 추가(<code>told</code>를 「임신 고지 완료」로 개칭)하고, 히로인 고급 창에 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>를, Tab 0 상태 현황판에 임신 보고 대기 알림을 추가했습니다.</li>" // [UI]
+  "help.changelog.v4_8_1_html": "<li><strong>전황 2.0 스포일러 방지 및 고정 컨트롤 바</strong>: 상단 중복 KPI 카드를 제거하고 뷰 2 탭의 이상 알림 배지로 통합했습니다. 뷰 1 「자각·임의」에서 이면 기록과 기억 차이를 완전히 숨기고, 효율 비교·위험일 분석의 전환 바를 제목 하단 고정 배치로 개편했으며 빈 목록 시 버튼이 멈추던 버그를 수정했습니다.</li><li><strong>배란유발제 대응·전체 잠재 고위험 예보 및 체험판 화이트리스트</strong>: 임신 생부 대조에 배란유발제(<code>ovul</code>) <code>believed: normal</code> 기록과 약효 표시를 지원하고, 위험일 통계에 「🔮 전체 잠재 고위험 예보」 및 체험판 친밀 해금 화이트리스트(레이무·마리사·사나에·사쿠야, 실제 기록 시 자동 포함)를 추가했습니다.</li><li><strong>임신 상태 머신 및 연인 성립 시나리오 강화</strong>: 임신 시나리오에 배란유발제 수태, 실제 생부 무자각 1회 이면 기록(수면/만취), 7일 이상 모유 자동 부여 및 <code>reveal</code>/<code>told</code> 전환(불명 시 자동 숨김)을 적용하고, 연인 성립에 미경험 히로인 전용 첫 키스·콘돔 첫 경험(부드러움/격렬함)을 추가했으며 세이브 전환 시 잔류 배너 버그를 수정했습니다.</li><li><strong>임신 플래그 및 상태 알림 보완</strong>: Tab 1 임신 태그에 <code>reveal</code>을 추가(<code>told</code>를 「임신 고지 완료」로 개칭)하고, 히로인 고급 창에 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>를, Tab 0 상태 현황판에 임신 보고 대기 알림을 추가했습니다.</li>", // [UI]
+  "help.changelog.v4_9.title": "✨ v4.9 — 체험판 ver 0.5(Save v52) 정식 대응: 12히로인·마요이가 포함 8구역 49실 및 아이콘·배색 개편", // [UI]
+  "help.changelog.v4_9_html": "<li><strong>12히로인 및 19종 선천 소질 전면 대응</strong>: 유카리·란·카센·케이네·모코우·메이린을 완벽 지원(관계도 기준 6색, 12×12 초기 친밀도, 일급, 선호 선물 24종, 기본 프리셋 12명). 신규 선천 소질 6종과 성격 6단계(<code>chastity: loose</code> 수정 및 <code>libido</code> 4단계)를 반영했습니다.</li><li><strong>소질 <code>arg</code> 보호 및 교차 풀 중복 방지</strong>: 란의 <code>serves (arg: yukari)</code> 등 매개변수 소질을 토글·프리셋 전역에서 유지 및 표시하며, <code>motherly</code>·부위 민감 소질의 초기 보유도 중복 없이 보존합니다.</li><li><strong>8구역 49실 지도 및 아이콘 개편</strong>: 제8구역 「<strong>🏯 마요이가</strong>(4실)」 및 인간 마을·신사·홍마관 신규 4실을 추가하고, 나가야 <code>🛖</code>·저택 <code>🏠</code>·마요이가 <code>🏯</code>·입주자 관리 <code>🛎️</code> 아이콘을 통일했습니다.</li><li><strong>Save v52 최적화 및 신규 항목 추가</strong>: 지원 기준을 <code>Save v52</code>(<code>Trial ver 0.5</code>)로 상향(구버전은 <code>v4.8.1</code>/<code>v4.5.1</code> 안내). 폐지된 <code>ap_free / stamina_free / judge</code> 규칙을 정리하고 <code>flags.unpaid_today</code> 지연 기록, 고급 창 <code>home_room</code>·<code>sides.*.met</code> 추가 및 저장 경로·체험판 링크를 갱신했습니다.</li>" // [UI]
 };

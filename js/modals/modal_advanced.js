@@ -198,6 +198,7 @@ function renderHeroineAdvancedModal(body, hKey) {
   if (h.self.spite_days === undefined) h.self.spite_days = 0;
   if (h.self.heartbroken_days === undefined) h.self.heartbroken_days = 0;
   if (h.self.body_lean === undefined) h.self.body_lean = '';
+  if (h.home_room === undefined) h.home_room = '';
   if (h.lodge_with === undefined) h.lodge_with = '';
   if (h.leave_grace_until === undefined) h.leave_grace_until = -1;
   if (!h.talent_counts || typeof h.talent_counts !== 'object') h.talent_counts = {};
@@ -245,6 +246,45 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('hero.field.company_today'), createInput(h.self, 'company_today', 'boolean', null, null, false, ['heroines', hKey, 'self', 'company_today']), null, false, 'self.company_today'],
     [L('hero.field.solo_checked'), createInput(h.self, 'solo_checked', 'boolean', null, null, false, ['heroines', hKey, 'self', 'solo_checked']), L('hero.field.solo_checked.tip'), false, 'self.solo_checked'],
     [L('hero.field.resident_since'), createInput(h, 'resident_since', 'number', null, null, false, ['heroines', hKey, 'resident_since']), L('hero.field.resident_since.tip'), false, 'resident_since'],
+    [(() => { const k = 'hero.field.home_room'; const t = L(k); return (t && t !== k) ? t : '固定歸宿覆寫'; })(), (() => {
+      const wrap = document.createElement('div');
+      wrap.className = 'ctrl-wrap';
+      const curVal = h.home_room || '';
+      const initVal = getInitialByPath(['heroines', hKey, 'home_room']);
+      const sel = document.createElement('select');
+      const optNone = document.createElement('option');
+      optNone.value = '';
+      optNone.textContent = L('common.none');
+      if (curVal === '') optNone.selected = true;
+      sel.appendChild(optNone);
+      const locList = (typeof VERIFIED_OPTIONS !== 'undefined' && Array.isArray(VERIFIED_OPTIONS.map_location)) ? VERIFIED_OPTIONS.map_location : [];
+      if (curVal && !locList.some(o => o.val === curVal)) {
+        const rawOpt = document.createElement('option');
+        rawOpt.value = curVal;
+        rawOpt.textContent = L('common.raw_val', { val: curVal });
+        rawOpt.selected = true;
+        sel.appendChild(rawOpt);
+      }
+      locList.forEach(item => {
+        const o = document.createElement('option');
+        o.value = item.val;
+        o.textContent = item.label;
+        if (item.val === curVal) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.onchange = (e) => { h.home_room = e.target.value; notifyDataChanged(); };
+      if (initVal !== undefined && String(curVal) !== String(initVal)) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'revert-btn';
+        revBtn.title = L('common.revert_to', { val: initVal || L('common.none') });
+        revBtn.textContent = '↺';
+        revBtn.onclick = () => { h.home_room = initVal; notifyDataChanged(); };
+        wrap.appendChild(revBtn);
+      }
+      wrap.appendChild(sel);
+      return wrap;
+    })(), (() => { const k = 'hero.field.home_room.tip'; const t = L(k); return (t && t !== k) ? t : 'Save v52 新增：指定女角夜間預設歸宿房間（留空則依預設自宅或入住房間判定）。'; })(), false, 'home_room'],
     [L('hero.field.lodge_with'), createAdvActorSelect(h, 'lodge_with', { includePc: false, initPath: ['heroines', hKey, 'lodge_with'] }), L('hero.field.lodge_with.tip'), false, 'lodge_with'],
     [L('hero.field.body_lean'), createAdvActorSelect(h.self, 'body_lean', { includePc: true, initPath: ['heroines', hKey, 'self', 'body_lean'] }), L('hero.field.body_lean.tip'), false, 'self.body_lean'],
     [L('tab1.hero.lbl_spite'), createInput(h.self, 'spite_days', 'number', null, null, false, ['heroines', hKey, 'self', 'spite_days']), null, false, 'self.spite_days'],
@@ -468,6 +508,7 @@ function renderHeroineAdvancedModal(body, hKey) {
 
     const side = h.sides[advHeroineSideActor];
     const baseP = ['heroines', hKey, 'sides', advHeroineSideActor];
+    if (side.met === undefined) side.met = false;
     if (side.avoid_until === undefined) side.avoid_until = 0;
     if (side.lend_level === undefined) side.lend_level = 'all';
     if (side.was_lover === undefined) side.was_lover = false;
@@ -480,7 +521,9 @@ function renderHeroineAdvancedModal(body, hKey) {
     if (side.tiff_day === undefined) side.tiff_day = 0;
     if (side.hate_tier === undefined) side.hate_tier = '';
 
+    const _advText = (k, fb) => { const t = L(k); return (t && t !== k) ? t : fb; };
     const sideRows = [
+      [_advText('side.field.met', '曾見過面 (met)'), createInput(side, 'met', 'boolean', null, null, false, [...baseP, 'met']), _advText('side.field.met.tip', 'Save v52 新增：是否曾與該對象正式碰面（影響初次見面判定）。'), false, 'met'],
       [L('side.field.was_lover'), createInput(side, 'was_lover', 'boolean', null, null, false, [...baseP, 'was_lover']), L('side.field.was_lover.tip'), false, 'was_lover'],
       [L('side.field.surpass_count'), createInput(side, 'surpass_count', 'number', null, null, false, [...baseP, 'surpass_count']), L('side.field.surpass_count.tip'), false, 'surpass_count'],
       [L('side.field.faint_count'), createInput(side, 'faint_count', 'number', null, null, false, [...baseP, 'faint_count']), null, false, 'faint_count'],

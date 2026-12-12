@@ -879,6 +879,7 @@ table.compare-table.is-few-cols td:not(:first-child) {
   border-radius: 4px;
 }
 .bp-chip.add { background: rgba(166, 227, 161, 0.18); border: 1px solid #a6e3a1; color: #a6e3a1; }
+.bp-chip.mod { background: rgba(249, 226, 175, 0.16); border: 1px solid #f9e2af; color: #f9e2af; }
 .bp-chip.rem { background: rgba(243, 139, 168, 0.16); border: 1px solid #f38ba8; color: #f38ba8; }
 .bp-chip.rem .bp-chip-txt { text-decoration: line-through; }
 .bp-chip.keep { background: #1e1e2e; border: 1px solid #45475a; color: #9399b2; }
@@ -913,13 +914,19 @@ table.compare-table.is-few-cols td:not(:first-child) {
 .field label.lbl-f2m { color: #f5c2e7; }
 .field label.lbl-m2f { color: #89dceb; }
 
-/* 6 女角代表色（對齊遊戲原版配色） */
-.hc-reimu  { color: #f38ba8 !important; }
-.hc-marisa { color: #f9e2af !important; }
-.hc-sanae  { color: #a6e3a1 !important; }
-.hc-sakuya { color: #89dceb !important; }
-.hc-alice  { color: #94a3f8 !important; }
-.hc-nitori { color: #74c7ec !important; }
+/* 12 女角代表色（對齊遊戲實機關係圖配色） */
+.hc-reimu   { color: #f38ba8 !important; }
+.hc-marisa  { color: #f9e2af !important; }
+.hc-sanae   { color: #a6e3a1 !important; }
+.hc-sakuya  { color: #89dceb !important; }
+.hc-yukari  { color: #b496f0 !important; }
+.hc-ran     { color: #d8b888 !important; }
+.hc-alice   { color: #94a3f8 !important; }
+.hc-kasen   { color: #e8a8d4 !important; }
+.hc-keine   { color: #86ccc6 !important; }
+.hc-mokou   { color: #f09c76 !important; }
+.hc-nitori  { color: #74c7ec !important; }
+.hc-meiling { color: #6bc297 !important; }
 
 /* Tab 0 總覽工具列與分段切換鈕 */
 .ov-toolbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -2376,6 +2383,49 @@ table.compare-table.hero-talent-table th.is-sens-col:not(.is-sort-primary):not(.
 }
 .talent-dot-btn.is-changed {
   box-shadow: 0 0 0 1px rgba(249, 226, 175, 0.7);
+}
+table.compare-table.hero-talent-table th.is-serves-col,
+table.compare-table.hero-talent-table td.is-serves-col {
+  min-width: clamp(78px, 5.8em, 110px);
+}
+.talent-serves-select {
+  width: 100%;
+  min-width: clamp(66px, 5.0em, 98px);
+  max-width: 110px;
+  height: clamp(26px, 1.85em, 34px);
+  padding: 0 4px;
+  border-radius: 5px;
+  background: #11111b;
+  color: var(--text-dim);
+  border: 1px solid #2b2d42;
+  font-size: 0.84em;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.talent-serves-select:hover {
+  border-color: var(--accent-green);
+  color: var(--text-main);
+}
+.talent-serves-select.active {
+  background: rgba(166, 227, 161, 0.16);
+  color: var(--accent-green);
+  border-color: var(--accent-green);
+  font-weight: bold;
+}
+.talent-serves-select.is-changed {
+  box-shadow: 0 0 0 1px rgba(249, 226, 175, 0.7);
+}
+.talent-serves-select option {
+  background: #1e1e2e;
+  color: var(--text-main);
+  font-weight: normal;
+}
+.talent-serves-modal-select.active {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  font-weight: bold;
 }
 /* Batch 5：住戶入住／退房管理彈窗重整 ＋ 情境劇本頂部橫排選擇列 */
 .housing-modal-body {

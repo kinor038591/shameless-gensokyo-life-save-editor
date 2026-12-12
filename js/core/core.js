@@ -10,13 +10,14 @@ let activeModalEntry = null;
 let modalStack = [];
 
 const SAVE_VERSION_MAP = {
-  40: "alpha ver 0.11",
-  41: "alpha ver 0.12",
-  42: "alpha ver 0.12",
-  43: "alpha ver 0.12",
-  44: "alpha ver 0.12",
-  45: "alpha ver 0.13",
-  49: "alpha ver 0.14",
+  40: "Alpha ver 0.11",
+  41: "Alpha ver 0.12",
+  42: "Alpha ver 0.12",
+  43: "Alpha ver 0.12",
+  44: "Alpha ver 0.12",
+  45: "Alpha ver 0.13",
+  49: "Alpha ver 0.14",
+  52: "Trial ver 0.5",
 };
 
 // 極簡多語查詢函式（未來擴充多語時只需切換 window.ACTIVE_LANG）
@@ -397,7 +398,8 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
   const wrap = document.createElement('div');
   wrap.className = 'pill-group';
 
-  const hasItem = (list, id) => isTalentObj ? list.some(x => x.id === id) : list.includes(id);
+  const hasItem = (list, id) => isTalentObj ? list.some(x => x?.id === id) : list.includes(id);
+  const heroKey = (Array.isArray(initPath) && initPath[0] === 'heroines') ? (initPath[1] || '') : '';
 
   let changed = false;
   itemSpecs.forEach(({ id, label, desc }) => {
@@ -405,16 +407,29 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
     const wasOn = hasItem(initArr, id);
     if (isOn !== wasOn) changed = true;
 
+    const curObj = isTalentObj ? arr.find(x => x?.id === id) : null;
+    const initObj = isTalentObj ? initArr.find(x => x?.id === id) : null;
+    const dispLabel = (isTalentObj && curObj?.arg && typeof formatTalentDisplayLabel === 'function')
+      ? formatTalentDisplayLabel(curObj, label)
+      : label;
+    const argNote = (isTalentObj && curObj?.arg) ? ` (arg: ${curObj.arg})` : '';
+
     const pill = document.createElement('span');
     pill.className = `pill ${isOn ? 'selected' : ''}`;
-    pill.textContent = label;
-    pill.title = desc ? `${id}：${desc}` : id;
+    pill.textContent = dispLabel;
+    pill.title = desc ? `${id}${argNote}：${desc}` : `${id}${argNote}`;
     pill.onclick = () => {
       if (isOn) {
-        arrOwner[arrProp] = isTalentObj ? arr.filter(x => x.id !== id) : arr.filter(x => x !== id);
+        arrOwner[arrProp] = isTalentObj ? arr.filter(x => x?.id !== id) : arr.filter(x => x !== id);
       } else {
-        if (isTalentObj) arr.push({ arg: "", day: saveData.day || 0, id: id });
-        else arr.push(id);
+        if (isTalentObj) {
+          const nextArg = (initObj && initObj.arg)
+            ? initObj.arg
+            : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(id, heroKey) : "");
+          arr.push({ arg: nextArg, day: saveData.day || 0, id: id });
+        } else {
+          arr.push(id);
+        }
       }
       if (onChangeCallback) onChangeCallback(id, !isOn);
       notifyDataChanged();

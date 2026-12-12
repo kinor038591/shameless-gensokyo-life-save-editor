@@ -1,4 +1,4 @@
-// === 角色純淨範本管理器（v4.8+：純 v0.14+ 結構 ＋ 分區固定全顯示差異預覽 ＋ 重骰留牌鎖定／素質必留 ＋ 範本單項保留原值） ===
+// === 角色純淨範本管理器（v4.9：Trial ver 0.5 / 12 女角開局範本 ＋ 跨池先天素質去重 ＋ arg 參數保護） ===
 
 const BP_MAN_STORAGE_KEY = 'sgl_editor_blueprints_man';
 const BP_HERO_STORAGE_KEY = 'sgl_editor_blueprints_hero';
@@ -67,7 +67,7 @@ function getStarterHeroBlueprints() {
   ];
 }
 
-// 遊戲預設 6 女角原始人設（唯讀不可刪除）
+// 遊戲預設 12 女角原始人設（對齊 Trial ver 0.5 / Save v52 實檔，唯讀不可刪除）
 const DEFAULT_HERO_PRESETS = {
   reimu: {
     fertility: 'normal',
@@ -89,15 +89,46 @@ const DEFAULT_HERO_PRESETS = {
     traits: { chastity: 'cautious', fickleness: 'devoted', initiative: 'passive', jealousy: 'jealous', libido: 'low', loneliness: 'sometimes', sensitivity: 'slightly_dull', shyness: 'shy', sociability: 'reserved' },
     talents: ['cool', 'serious']
   },
+  yukari: {
+    fertility: 'normal',
+    traits: { chastity: 'loose', fickleness: 'devoted', initiative: 'active', jealousy: 'indifferent', libido: 'high', loneliness: 'fine', sensitivity: 'slightly_dull', shyness: 'bold', sociability: 'aloof' },
+    talents: ['leads', 'night_owl', 'guiltless']
+  },
+  ran: {
+    fertility: 'normal',
+    traits: { chastity: 'lover_only', fickleness: 'devoted', initiative: 'passive', jealousy: 'easygoing', libido: 'high', loneliness: 'sometimes', sensitivity: 'sensitive', shyness: 'shy', sociability: 'reserved' },
+    talents: ['serves', 'solo_prone', 'cool'],
+    talentArgs: { serves: 'yukari' }
+  },
   alice: {
     fertility: 'normal',
     traits: { chastity: 'lover_only', fickleness: 'careful', initiative: 'modest', jealousy: 'possessive', libido: 'modest', loneliness: 'needy', sensitivity: 'sensitive', shyness: 'normal', sociability: 'reserved' },
     talents: ['dependent', 'crybaby', 'shy_stranger']
   },
+  kasen: {
+    fertility: 'normal',
+    traits: { chastity: 'cautious', fickleness: 'careful', initiative: 'modest', jealousy: 'easygoing', libido: 'modest', loneliness: 'sometimes', sensitivity: 'very_sensitive', shyness: 'shy', sociability: 'sociable' },
+    talents: ['pushover', 'sensitive_breast', 'wants_led', 'serious']
+  },
+  keine: {
+    fertility: 'normal',
+    traits: { chastity: 'lover_only', fickleness: 'careful', initiative: 'modest', jealousy: 'jealous', libido: 'modest', loneliness: 'sometimes', sensitivity: 'slightly_dull', shyness: 'normal', sociability: 'sociable' },
+    talents: ['serious', 'motherly']
+  },
+  mokou: {
+    fertility: 'normal',
+    traits: { chastity: 'moody', fickleness: 'easy', initiative: 'modest', jealousy: 'indifferent', libido: 'high', loneliness: 'lonely', sensitivity: 'sensitive', shyness: 'bold', sociability: 'aloof' },
+    talents: ['drifter', 'drinker', 'wants_led', 'money_weak']
+  },
   nitori: {
     fertility: 'normal',
     traits: { chastity: 'lover_only', fickleness: 'devoted', initiative: 'active', jealousy: 'easygoing', libido: 'modest', loneliness: 'fine', sensitivity: 'sensitive', shyness: 'shy', sociability: 'sociable' },
     talents: ['night_owl', 'money_weak']
+  },
+  meiling: {
+    fertility: 'normal',
+    traits: { chastity: 'moody', fickleness: 'devoted', initiative: 'passive', jealousy: 'indifferent', libido: 'insatiable', loneliness: 'fine', sensitivity: 'dull', shyness: 'normal', sociability: 'sociable' },
+    talents: ['flirty', 'sensitive_pussy', 'strong_drinker']
   }
 };
 
@@ -441,26 +472,40 @@ function buildNameOnlyRerollBlueprint(targetObj, isRecruit = false, extraAvoidNa
 }
 
 // ==========================================
-// 2. 抽取與套用：女角純淨範本（僅覆蓋先天個性與先天素質，保留後天素質，支援單項略過）
+// 2. 抽取與套用：女角純淨範本（僅覆蓋先天個性與先天／跨池開局素質，保留後天素質與 arg 參數，支援單項略過）
 // ==========================================
+function isHeroBlueprintManagedTalent(tObj, innateIds, bpTalentSet = null) {
+  if (!tObj || !tObj.id) return false;
+  if (innateIds.has(tObj.id)) return true;
+  if (typeof CROSS_POOL_INNATE_TALENT_SET !== 'undefined' && CROSS_POOL_INNATE_TALENT_SET.has(tObj.id)) {
+    if ((Number(tObj.day) || 0) === 0) return true;
+    if (bpTalentSet && bpTalentSet.has(tObj.id)) return true;
+  }
+  return false;
+}
+
 function extractHeroBlueprint(hObj) {
   const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
-  const talents = Array.isArray(hObj.talents)
-    ? hObj.talents.filter(t => innateIds.has(t.id)).map(t => t.id)
-    : [];
+  const talents = [];
+  const talentArgs = {};
+  (Array.isArray(hObj?.talents) ? hObj.talents : []).forEach(t => {
+    if (!isHeroBlueprintManagedTalent(t, innateIds)) return;
+    if (!talents.includes(t.id)) talents.push(t.id);
+    if (t.arg) talentArgs[t.id] = String(t.arg);
+  });
 
-  return {
-    data: {
-      fertility: hObj.self?.fertility || 'normal',
-      traits: JSON.parse(JSON.stringify(hObj.traits || {})),
-      talents
-    }
+  const data = {
+    fertility: hObj.self?.fertility || 'normal',
+    traits: JSON.parse(JSON.stringify(hObj.traits || {})),
+    talents
   };
+  if (Object.keys(talentArgs).length > 0) data.talentArgs = talentArgs;
+  return { data };
 }
 
 function applyHeroBlueprint(hObj, bp, options = {}) {
   if (!hObj || !bp?.data) return;
-  const { skipFields = null, skipTalents = null } = options;
+  const { skipFields = null, skipTalents = null, heroKey = '' } = options;
   const isSkipped = (fk) => Boolean(skipFields && skipFields.has(fk));
   const d = bp.data;
   if (!hObj.self) hObj.self = {};
@@ -472,20 +517,43 @@ function applyHeroBlueprint(hObj, bp, options = {}) {
   });
 
   const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
-  const curInnateSet = new Set(
-    Array.isArray(hObj.talents) ? hObj.talents.filter(t => innateIds.has(t.id)).map(t => t.id) : []
+  const bpTalentSet = new Set(Array.isArray(d.talents) ? d.talents : []);
+  const curList = Array.isArray(hObj.talents) ? hObj.talents : [];
+  const curById = new Map(curList.filter(t => t?.id).map(t => [t.id, t]));
+
+  const curManagedSet = new Set(
+    curList.filter(t => isHeroBlueprintManagedTalent(t, innateIds, bpTalentSet)).map(t => t.id)
   );
-  const keptAcquired = Array.isArray(hObj.talents)
-    ? hObj.talents.filter(t => !innateIds.has(t.id))
-    : [];
-  const finalInnateSet = new Set(Array.isArray(d.talents) ? d.talents : []);
+  const keptAcquired = curList.filter(t => !isHeroBlueprintManagedTalent(t, innateIds, bpTalentSet));
+
+  const finalInnateSet = new Set(bpTalentSet);
   if (skipTalents && skipTalents.size > 0) {
     skipTalents.forEach(id => {
-      if (curInnateSet.has(id)) finalInnateSet.add(id);
+      if (curManagedSet.has(id)) finalInnateSet.add(id);
       else finalInnateSet.delete(id);
     });
   }
-  const nextInnate = Array.from(finalInnateSet).map(id => ({ arg: '', day: 0, id }));
+
+  const keptAcqIds = new Set(keptAcquired.map(t => t?.id));
+  const nextInnate = Array.from(finalInnateSet)
+    .filter(id => id && !keptAcqIds.has(id))
+    .map(id => {
+      const prevObj = curById.get(id);
+      const isSkippedT = Boolean(skipTalents && skipTalents.has(id));
+      const bpArg = d.talentArgs?.[id];
+      let nextArg = '';
+      if (isSkippedT && prevObj && prevObj.arg) {
+        nextArg = String(prevObj.arg);
+      } else if (bpArg !== undefined && bpArg !== '') {
+        nextArg = String(bpArg);
+      } else if (prevObj && prevObj.arg) {
+        nextArg = String(prevObj.arg);
+      } else if (typeof getDefaultTalentArg === 'function') {
+        nextArg = getDefaultTalentArg(id, heroKey);
+      }
+      const preservedDay = (prevObj && Number(prevObj.day) > 0) ? Number(prevObj.day) : 0;
+      return { arg: nextArg, day: preservedDay, id };
+    });
   hObj.talents = [...nextInnate, ...keptAcquired];
 }
 
@@ -893,7 +961,7 @@ function buildBlueprintToolbar({
       });
       if (typeof renderSubNav === 'function' && _bpApplyName && !(skipFields && skipFields.has('name'))) renderSubNav();
     } else {
-      applyHeroBlueprint(targetObj, bp, { skipFields, skipTalents });
+      applyHeroBlueprint(targetObj, bp, { skipFields, skipTalents, heroKey });
     }
     if (typeof onRefresh === 'function') onRefresh(true);
   };
@@ -948,6 +1016,7 @@ function buildBlueprintToolbar({
     const diffCount = renderBlueprintDiffPreview(previewBox, {
       type,
       targetObj,
+      heroKey,
       bp: activeBp,
       isRecruit,
       isReroll,
@@ -1216,6 +1285,7 @@ function buildBlueprintToolbar({
 function renderBlueprintDiffPreview(container, {
   type,
   targetObj,
+  heroKey = '',
   bp,
   isRecruit = false,
   isReroll = false,
@@ -1344,16 +1414,32 @@ function renderBlueprintDiffPreview(container, {
 
     const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
     if (Array.isArray(targetObj.talents)) {
-      targetObj.talents.forEach(t => { if (t?.id && innateIds.has(t.id)) curTalents.add(t.id); });
+      targetObj.talents.forEach(t => {
+        if (isHeroBlueprintManagedTalent(t, innateIds, bpTalents)) curTalents.add(t.id);
+      });
     }
   }
 
-  // 計算素質增減（考慮重骰素質開關與範本模式單項鎖定）
+  const curArgMap = new Map();
+  if (type === 'hero' && Array.isArray(targetObj?.talents)) {
+    targetObj.talents.forEach(t => { if (t?.id && t.arg) curArgMap.set(t.id, String(t.arg)); });
+  }
+  const getBpArgVal = (id) => {
+    if (type !== 'hero') return '';
+    if (d?.talentArgs?.[id]) return String(d.talentArgs[id]);
+    if (curArgMap.has(id)) return curArgMap.get(id);
+    return (typeof getDefaultTalentArg === 'function') ? getDefaultTalentArg(id, heroKey) : '';
+  };
+
+  // 計算素質增減與帶參素質對象變更（考慮重骰素質開關與範本模式單項鎖定）
   const rawAdded = [...bpTalents].filter(id => !curTalents.has(id));
   const rawRemoved = [...curTalents].filter(id => !bpTalents.has(id));
+  const sharedIds = [...bpTalents].filter(id => curTalents.has(id));
 
   let added = [];
   let removed = [];
+  let changedArgs = [];
+  let skippedChangedArgs = [];
   let kept = [];
   let skippedAdded = [];
   let skippedRemoved = [];
@@ -1363,7 +1449,7 @@ function renderBlueprintDiffPreview(container, {
   } else if (isReroll) {
     added = rawAdded;
     removed = rawRemoved;
-    kept = [...bpTalents].filter(id => curTalents.has(id));
+    kept = sharedIds;
   } else {
     const skipT = lockedTalents || new Set();
     rawAdded.forEach(id => {
@@ -1374,9 +1460,20 @@ function renderBlueprintDiffPreview(container, {
       if (skipT.has(id)) skippedRemoved.push(id);
       else removed.push(id);
     });
-    kept = [...bpTalents].filter(id => curTalents.has(id));
+    sharedIds.forEach(id => {
+      const curA = curArgMap.get(id) || '';
+      const bpA = (type === 'hero' && d?.talentArgs?.[id]) ? String(d.talentArgs[id]) : curA;
+      if (type === 'hero' && curA !== bpA) {
+        if (skipT.has(id)) skippedChangedArgs.push(id);
+        else changedArgs.push(id);
+      } else {
+        kept.push(id);
+      }
+    });
   }
-  if (added.length > 0 || removed.length > 0) diffCount += (added.length + removed.length);
+  if (added.length > 0 || removed.length > 0 || changedArgs.length > 0) {
+    diffCount += (added.length + removed.length + changedArgs.length);
+  }
 
   // 標題列、鎖定解鎖鈕與差異統計
   const header = document.createElement('div');
@@ -1530,10 +1627,20 @@ function renderBlueprintDiffPreview(container, {
     : `${L('bp.preview.talents')}：`;
   tWrap.appendChild(tTitle);
 
-  const tName = (id) => {
+  const tName = (id, source = 'bp') => {
     const k = talentPrefix + id;
-    const lbl = L(k);
-    return (lbl && lbl !== k) ? lbl : id;
+    let lbl = L(k);
+    if ((!lbl || lbl === k) && type === 'hero') {
+      const acqK = `hero.talent.acq.${id}`;
+      const acqLbl = L(acqK);
+      if (acqLbl && acqLbl !== acqK) lbl = acqLbl;
+    }
+    const baseLbl = (lbl && lbl !== k) ? lbl : id;
+    if (type === 'hero' && typeof formatTalentDisplayLabel === 'function') {
+      const argVal = source === 'cur' ? (curArgMap.get(id) || '') : getBpArgVal(id);
+      if (argVal) return formatTalentDisplayLabel({ id, arg: argVal }, baseLbl);
+    }
+    return baseLbl;
   };
 
   const tipTalentHoldLock = _bpText('bp.preview.lock_talent_tip', '鎖定必留：下次重骰會強制保留此素質');
@@ -1575,7 +1682,7 @@ function renderBlueprintDiffPreview(container, {
     return chip;
   };
 
-  const hasAnyChip = added.length + removed.length + kept.length + skippedAdded.length + skippedRemoved.length > 0;
+  const hasAnyChip = added.length + removed.length + changedArgs.length + skippedChangedArgs.length + kept.length + skippedAdded.length + skippedRemoved.length > 0;
   if (!hasAnyChip) {
     const emptyChip = document.createElement('span');
     emptyChip.className = 'bp-chip empty';
@@ -1611,21 +1718,27 @@ function renderBlueprintDiffPreview(container, {
       showLock: true
     })));
   } else {
-    // 範本模式：新增／移除可切換 🔒 保留原值；已鎖定保留原值者保留顯示以便再點一次取消
+    // 範本模式：新增／移除／對象變更可切換 🔒 保留原值；已鎖定保留原值者保留顯示以便再點一次取消
     added.forEach(id => tWrap.appendChild(makeTalentChip({
-      id, text: `+ ${tName(id)}`, cls: 'add', isLocked: false, showLock: true
+      id, text: `+ ${tName(id, 'bp')}`, cls: 'add', isLocked: false, showLock: true
     })));
     removed.forEach(id => tWrap.appendChild(makeTalentChip({
-      id, text: `- ${tName(id)}`, cls: 'rem', isLocked: false, showLock: true
+      id, text: `- ${tName(id, 'cur')}`, cls: 'rem', isLocked: false, showLock: true
+    })));
+    changedArgs.forEach(id => tWrap.appendChild(makeTalentChip({
+      id, text: `${tName(id, 'cur')} ➔ ${tName(id, 'bp')}`, cls: 'mod', isLocked: false, showLock: true
+    })));
+    skippedChangedArgs.forEach(id => tWrap.appendChild(makeTalentChip({
+      id, text: `${tName(id, 'cur')}`, cls: 'keep', isLocked: true, showLock: true
     })));
     skippedAdded.forEach(id => tWrap.appendChild(makeTalentChip({
-      id, text: `${tName(id)}`, cls: 'keep', isLocked: true, showLock: true
+      id, text: `${tName(id, 'bp')}`, cls: 'keep', isLocked: true, showLock: true
     })));
     skippedRemoved.forEach(id => tWrap.appendChild(makeTalentChip({
-      id, text: `${tName(id)}`, cls: 'keep', isLocked: true, showLock: true
+      id, text: `${tName(id, 'cur')}`, cls: 'keep', isLocked: true, showLock: true
     })));
     kept.forEach(id => tWrap.appendChild(makeTalentChip({
-      id, text: tName(id), cls: 'keep'
+      id, text: tName(id, 'cur'), cls: 'keep'
     })));
   }
 

@@ -1,8 +1,9 @@
 // === 共用遊戲邏輯層（純資料運算與跨角色連動，不依賴特定分頁 UI） ===
 
-// 0. 存檔版本檢查（v4.7 起專注 ver 0.14+ / Save v49+）與動態女主角清單
-const MIN_SUPPORTED_SAVE_VERSION = 49; // 49 = 測試體驗版 v0.14（舊版 v0.13 / Save v45 請使用 v4.5.1 Release）
-const MAX_VERIFIED_SAVE_VERSION = 49;
+// 0. 存檔版本檢查（v4.9 起專注 Trial ver 0.5 / Save v52+，方案 A）與動態女主角清單
+const MIN_SUPPORTED_SAVE_VERSION = 52; // 52 = 體驗版 ver 0.5（舊版 ver 0.14 請用 v4.8.1 Release；ver 0.13 請用 v4.5.1 Release）
+const MAX_VERIFIED_SAVE_VERSION = 52;
+const LEGACY_V014_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1';
 const LEGACY_V013_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1';
 
 function getPcSkillLevelsObj(root = saveData, ensureObj = false) {
@@ -134,12 +135,18 @@ const NAGAYA_SINGLE_ROOMS = ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 
 const MAX_ACTIVE_MEN_CAP = 5;
 
 const HEROINE_DEFAULT_NEW_MAN_SIDE = {
-  reimu:  { affection: 5,  mood: 50 },
-  marisa: { affection: 15, mood: 60 },
-  sanae:  { affection: 20, mood: 60 },
-  sakuya: { affection: 5,  mood: 50 },
-  alice:  { affection: 5,  mood: 50 },
-  nitori: { affection: 0,  mood: 50 }
+  reimu:   { affection: 5,  mood: 50 },
+  marisa:  { affection: 15, mood: 60 },
+  sanae:   { affection: 20, mood: 60 },
+  sakuya:  { affection: 5,  mood: 50 },
+  yukari:  { affection: 0,  mood: 50 },
+  ran:     { affection: 5,  mood: 50 },
+  alice:   { affection: 5,  mood: 50 },
+  kasen:   { affection: 10, mood: 50 },
+  keine:   { affection: 15, mood: 50 },
+  mokou:   { affection: 5,  mood: 50 },
+  nitori:  { affection: 0,  mood: 50 },
+  meiling: { affection: 15, mood: 50 }
 };
 
 function getResidentHousingStatus(root = saveData) {
@@ -207,6 +214,7 @@ function createDefaultHeroineSideForNewMan(hKey, curDay = 1) {
     man_ok: {},
     man_sex_at_lover: 0,
     max_satisfaction: 0,
+    met: false,
     met_slots_today: [],
     mood: preset.mood,
     mood_block_days: 0,

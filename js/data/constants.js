@@ -1,4 +1,4 @@
-// === 靜態資料與選項定義（v4.8：純 v0.14+ 結構，雙域正交遊戲資料鍵名由 lang_*.js 提供） ===
+// === 靜態資料與選項定義（v4.9：Trial ver 0.5 / Save v52 結構，雙域正交遊戲資料鍵名由 lang_*.js 提供） ===
 
 const _T = (k) => (window.ACTIVE_LANG && window.ACTIVE_LANG[k]) || (typeof LANG_ZH_TW !== 'undefined' && LANG_ZH_TW[k]) || k;
 
@@ -32,10 +32,16 @@ const POWER_STAT_MAP = { weak: 10, mid: 50, strong: 90, strongest: 100 };
 const HEROINE_DAILY_INCOME = {
   reimu: 10,
   marisa: 12,
+  mokou: 12,
+  kasen: 20,
   alice: 22,
+  meiling: 22,
   sanae: 25,
+  keine: 30,
+  ran: 35,
   nitori: 40,
-  sakuya: 50
+  sakuya: 50,
+  yukari: 60
 };
 
 const PILL_OPTIONS = {
@@ -44,31 +50,33 @@ const PILL_OPTIONS = {
   size: _buildPills("man.field.size", ["tiny", "small", "large", "huge"]),
   cum_speed: _buildPills("man.field.cum_speed", ["early", "normal", "late"]),
   fertility: _buildPills("hero.field.fertility", ["off", "low", "normal", "high", "certain"]),
-  // 房客（男角）6 軸（v0.14+ 現行規格）
+  // 房客（男角）6 軸（ver 0.5 / Save v52 現行規格）
   m_taste_trait: _buildPills("man.axes.taste_trait", ["quiet", "shy", "bold"]),
   m_taste_scene: _buildPills("man.axes.taste_scene", ["single", "lonely", "taken"]),
   m_approach: _buildPills("man.axes.approach", ["court", "body"]),
   m_keep: _buildPills("man.axes.keep", ["devoted", "harem"]),
   m_stance: _buildPills("man.axes.stance", ["normal"]),
   roughness: _buildPills("man.axes.roughness", ["gentle", "normal", "rough"]),
+  // 女主角個性 9 維（ver 0.5 / Save v52 補齊 12 女角全枚舉值）
   h_sociability: _buildPills("hero.traits.sociability", ["aloof", "reserved", "sociable", "outgoing"]),
-  h_chastity: _buildPills("hero.traits.chastity", ["lover_only", "cautious", "moody", "easy"]),
-  h_fickleness: _buildPills("hero.traits.fickleness", ["devoted", "careful", "fickle"]),
-  h_jealousy: _buildPills("hero.traits.jealousy", ["easygoing", "jealous", "possessive"]),
+  h_chastity: _buildPills("hero.traits.chastity", ["lover_only", "cautious", "moody", "loose"]),
+  h_fickleness: _buildPills("hero.traits.fickleness", ["devoted", "careful", "easy", "fickle"]),
+  h_jealousy: _buildPills("hero.traits.jealousy", ["indifferent", "easygoing", "jealous", "possessive"]),
   h_initiative: _buildPills("hero.traits.initiative", ["passive", "modest", "active"]),
-  h_sensitivity: _buildPills("hero.traits.sensitivity", ["slightly_dull", "sensitive"]),
+  h_sensitivity: _buildPills("hero.traits.sensitivity", ["dull", "slightly_dull", "sensitive", "very_sensitive"]),
   h_loneliness: _buildPills("hero.traits.loneliness", ["fine", "sometimes", "lonely", "needy"]),
-  h_libido: _buildPills("hero.traits.libido", ["low", "modest", "high"]),
+  h_libido: _buildPills("hero.traits.libido", ["low", "modest", "high", "insatiable"]),
   h_shyness: _buildPills("hero.traits.shyness", ["shy", "normal", "bold"])
 };
 
-// 幻想鄉 7 大區域裝飾圖示（與 map.zone.* 純文字名詞分離，避免汙染純淨版術語表與 AI 自動命中）
+// 幻想鄉 8 大區域裝飾圖示（與 map.zone.* 純文字名詞分離，避免汙染純淨版術語表與 AI 自動命中）
 const MAP_ZONE_ICONS = {
   forest: '🌲',
   mountain: '⛰️',
-  house: '🏯',
+  mayohiga: '🏯',
+  house: '🏠',
   scarlet: '🏰',
-  nagaya: '🏘️',
+  nagaya: '🛖',
   shrine: '⛩️',
   village: '🏮'
 };
@@ -90,15 +98,22 @@ const _MAP_LOCATION_PAIRS = [
   ["nagaya", "nagaya_gate"], ["nagaya", "nagaya_living"],
   ["nagaya", "nagaya_room_1"], ["nagaya", "nagaya_room_2"], ["nagaya", "nagaya_room_3"], ["nagaya", "nagaya_room_4"], ["nagaya", "nagaya_room_5"],
   ["village", "village_school"], ["village", "village_market"], ["village", "village_backshop"],
-  ["village", "village_street"], ["village", "village_agency"], ["village", "village_bamboo"], ["village", "village_inn"],
-  ["shrine", "shrine_grounds"], ["shrine", "shrine_hall"], ["shrine", "shrine_woods"], ["shrine", "shrine_reimu"],
-  ["scarlet", "scarlet_library"], ["scarlet", "scarlet_hall"], ["scarlet", "scarlet_sakuya"], ["scarlet", "scarlet_gate"], ["scarlet", "scarlet_lake"],
+  ["village", "village_street"], ["village", "village_agency"], ["village", "village_bamboo"],
+  ["village", "village_keine"], ["village", "village_mokou"], ["village", "village_inn"],
+  ["shrine", "shrine_grounds"], ["shrine", "shrine_hall"], ["shrine", "shrine_woods"], ["shrine", "shrine_reimu"], ["shrine", "shrine_kasen"],
+  ["scarlet", "scarlet_library"], ["scarlet", "scarlet_hall"], ["scarlet", "scarlet_sakuya"],
+  ["scarlet", "scarlet_meiling"], ["scarlet", "scarlet_gate"], ["scarlet", "scarlet_lake"],
   ["mountain", "mountain_trail"], ["mountain", "mountain_river"], ["mountain", "mountain_moriya"], ["mountain", "mountain_sanae"], ["mountain", "mountain_nitori"],
-  ["forest", "forest_path"], ["forest", "forest_mushroom"], ["forest", "forest_marisa"], ["forest", "forest_alice"]
+  ["forest", "forest_path"], ["forest", "forest_mushroom"], ["forest", "forest_marisa"], ["forest", "forest_alice"],
+  ["mayohiga", "mayohiga_garden"], ["mayohiga", "mayohiga_engawa"], ["mayohiga", "mayohiga_yukari"], ["mayohiga", "mayohiga_ran"]
 ];
 
-// 女角姓名單一來源（VERIFIED_OPTIONS.target_heroine 直接共用，擴充 12 女角時僅需加此陣列）
-const HEROINE_IDS = ["reimu", "marisa", "sanae", "sakuya", "alice", "nitori"];
+// 12 位女角姓名單一來源（對齊遊戲實機關係圖排序，VERIFIED_OPTIONS.target_heroine 直接共用）
+const HEROINE_IDS = [
+  "reimu", "marisa", "sanae", "sakuya",
+  "yukari", "ran", "alice", "kasen",
+  "keine", "mokou", "nitori", "meiling"
+];
 const HEROINE_NAMES = _buildDict("hero.name.full", HEROINE_IDS);
 const HEROINE_SHORT_NAMES = _buildDict("hero.name.short", HEROINE_IDS);
 
@@ -154,22 +169,67 @@ const LEGACY_REMOVED_MEN_TALENT_IDS = new Set([
   "womanizer", "buys_sex", "backs_off", "elope", "lend_demand"
 ]);
 
-// 現行 11 項房客（男角）素質（v0.14+）
+// 現行 11 項房客（男角）素質
 const VERIFIED_MEN_TALENTS = _buildTalents("man.talent", [
   "night_raid", "ply_drink", "blackmail", "ntr_hobby",
   "leads", "wants_led",
   "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
 ]);
 
+// 19 項女角先天素質（ver 0.5 新增 pushover / wants_led / drifter / leads / serves / solo_prone）
 const INNATE_HEROINE_TALENTS = _buildTalents("hero.talent.innate", [
   "money_weak", "drinker", "strong_drinker", "flirty", "night_owl", "danger_heat",
-  "guiltless", "temperamental", "dependent", "crybaby", "shy_stranger", "cool", "serious"
+  "guiltless", "temperamental", "dependent", "crybaby", "shy_stranger", "cool", "serious",
+  "pushover", "wants_led", "drifter", "leads", "serves", "solo_prone"
 ]);
 
+// 12 項女角後天／敏感素質（其中 motherly / sensitive_breast / sensitive_pussy 部分新女角開局即跨池持有）
 const ACQUIRED_HEROINE_TALENTS = _buildTalents("hero.talent.acq", [
   "sensitive_mouth", "sensitive_breast", "sensitive_pussy", "lewd", "creampie_lover",
   "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer", "sells_body"
 ]);
+
+// 允許女角開局範本持有但歸屬於後天／敏感池的跨池素質（供設計表與藍圖去重並保留開局設定）
+const CROSS_POOL_INNATE_TALENT_IDS = ["motherly", "sensitive_breast", "sensitive_pussy"];
+const CROSS_POOL_INNATE_TALENT_SET = new Set(CROSS_POOL_INNATE_TALENT_IDS);
+
+// 具 arg 參數之素質預設對應表（例：八雲藍 serves 預設 arg: "yukari"）
+const HEROINE_TALENT_DEFAULT_ARGS = {
+  serves: { ran: "yukari", _default: "yukari" }
+};
+
+function getDefaultTalentArg(talentId, heroKey = "") {
+  const rule = HEROINE_TALENT_DEFAULT_ARGS[talentId];
+  if (!rule) return "";
+  if (typeof rule === "string") return rule;
+  if (heroKey && Object.prototype.hasOwnProperty.call(rule, heroKey)) return rule[heroKey];
+  return rule._default || "";
+}
+
+function formatTalentDisplayLabel(talentObjOrId, specOrLabel = null) {
+  const isObj = Boolean(talentObjOrId && typeof talentObjOrId === "object");
+  const id = isObj ? String(talentObjOrId.id || "") : String(talentObjOrId || "");
+  const arg = isObj ? String(talentObjOrId.arg || "").trim() : "";
+
+  let baseLabel = "";
+  if (typeof specOrLabel === "string") {
+    baseLabel = specOrLabel;
+  } else if (specOrLabel && typeof specOrLabel === "object" && specOrLabel.label) {
+    baseLabel = specOrLabel.label;
+  } else {
+    const found =
+      INNATE_HEROINE_TALENTS.find(t => t.id === id) ||
+      ACQUIRED_HEROINE_TALENTS.find(t => t.id === id) ||
+      VERIFIED_MEN_TALENTS.find(t => t.id === id);
+    baseLabel = found ? found.label : id;
+  }
+
+  if (!arg) return baseLabel;
+  const argLabel = (HEROINE_SHORT_NAMES[arg] || HEROINE_NAMES[arg])
+    ? getHeroineName(arg, true)
+    : arg;
+  return `${baseLabel} (${argLabel})`;
+}
 
 const VERIFIED_UPGRADES = [
   "peephole", "secret_passage", "big_bed", "liquor_shelf", "kitchen", "futon",
@@ -208,26 +268,37 @@ const SPECIAL_EVENT_LABELS = _buildDict("event", [
 
 const SOURCE_LABELS = _buildDict("source", ["seen", "told", "heard", "public", "suspect"]);
 
-// 各禮物對應的喜愛女主角（供道具懸停提示使用）
-const GIFT_FAVORITE_HEROINES = {
-  yokan: ["reimu"],
-  tea: ["reimu"],
-  mushroom: ["marisa"],
-  book: ["marisa"],
-  manju: ["sanae"],
-  ribbon: ["sanae", "sakuya"],
-  black_tea: ["sakuya", "alice"],
-  cloth: ["alice"],
-  cucumber: ["nitori"],
-  gear: ["nitori"]
-};
-
-// 各女主角對應的喜愛禮物清單（供 favorites_known 開關使用）
+// 各女主角對應的喜愛禮物清單（12 女角 24 項，供 favorites_known 開關使用）
 const HEROINE_FAVORITE_GIFTS = {
   reimu: ["yokan", "tea"],
   marisa: ["mushroom", "book"],
   sanae: ["manju", "ribbon"],
   sakuya: ["black_tea", "ribbon"],
+  yukari: ["black_tea", "fine_sake"],
+  ran: ["tea", "aburaage"],
   alice: ["cloth", "black_tea"],
-  nitori: ["cucumber", "gear"]
+  kasen: ["manju", "peach"],
+  keine: ["book", "tea"],
+  mokou: ["fine_sake", "bamboo_shoot"],
+  nitori: ["cucumber", "gear"],
+  meiling: ["manju", "flowers"]
+};
+
+// 各禮物對應的喜愛女主角（供道具懸停提示使用，與 HEROINE_FAVORITE_GIFTS 雙向一致）
+const GIFT_FAVORITE_HEROINES = {
+  yokan: ["reimu"],
+  tea: ["reimu", "ran", "keine"],
+  mushroom: ["marisa"],
+  book: ["marisa", "keine"],
+  manju: ["sanae", "kasen", "meiling"],
+  ribbon: ["sanae", "sakuya"],
+  black_tea: ["sakuya", "yukari", "alice"],
+  flowers: ["meiling"],
+  fine_sake: ["yukari", "mokou"],
+  aburaage: ["ran"],
+  cloth: ["alice"],
+  peach: ["kasen"],
+  bamboo_shoot: ["mokou"],
+  cucumber: ["nitori"],
+  gear: ["nitori"]
 };

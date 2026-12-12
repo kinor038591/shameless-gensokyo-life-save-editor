@@ -539,9 +539,7 @@ function renderHeroineEditor(area, hKey) {
   if (!h.self) h.self = {};
   if (!h.self.pregnancy) h.self.pregnancy = { days: 0, by: "", believes: "" };
   if (h.self.loneliness === undefined) h.self.loneliness = 0;
-  if (!saveData.flags) saveData.flags = {};
-  if (!saveData.flags.unpaid_today) saveData.flags.unpaid_today = {};
-  if (saveData.flags.unpaid_today[hKey] === undefined) saveData.flags.unpaid_today[hKey] = 0;
+  // flags.unpaid_today 採懶寫入（Save v52 新存檔預設不建立此鍵，僅於使用者實際異動非 0 時寫入）
 
   const hShort = getHeroineName(hKey, true);
   const layout = document.createElement('div');
@@ -600,7 +598,7 @@ function renderHeroineEditor(area, hKey) {
   // 1) 財務狀況折疊按鈕（有借款或今日拖欠時局部高亮並套用警示外框）
   const curMoney = Number(h.money) || 0;
   const curOwed = Number(h.owed) || 0;
-  const curUnpaid = Number(saveData.flags.unpaid_today[hKey]) || 0;
+  const curUnpaid = Number(saveData.flags?.unpaid_today?.[hKey]) || 0;
   const hasDebt = curOwed > 0 || curUnpaid > 0;
   const finParts = [`<span>${L('stat.money')} ${curMoney}</span>`];
   if (curOwed > 0) {
@@ -624,7 +622,31 @@ function renderHeroineEditor(area, hKey) {
     financeDetailBox.className = 'inline-collapse-body';
     appendSubRowToBox(financeDetailBox, moneyLabel, createInput(h, "money", "number", null, null, false, ["heroines", hKey, "money"]), null, false, "money");
     appendSubRowToBox(financeDetailBox, L('tab1.hero.owed_lbl'), createInput(h, "owed", "number", null, null, false, ["heroines", hKey, "owed"]), L('tab1.hero.owed_tip'), false, "owed");
-    appendSubRowToBox(financeDetailBox, L('tab1.hero.unpaid_lbl'), createInput(saveData.flags.unpaid_today, hKey, "number", null, null, false, ["flags", "unpaid_today", hKey]), L('tab1.hero.unpaid_tip'), false, "flags.unpaid_today");
+    const hadInitUnpaid = Boolean(initialSaveData?.flags?.unpaid_today && Object.prototype.hasOwnProperty.call(initialSaveData.flags.unpaid_today, hKey));
+    const unpaidProxy = { [hKey]: curUnpaid };
+    const unpaidCtrl = createInput(unpaidProxy, hKey, "number", null, (val) => {
+      const num = Number(val) || 0;
+      if (num !== 0 || hadInitUnpaid) {
+        if (!saveData.flags) saveData.flags = {};
+        if (!saveData.flags.unpaid_today) saveData.flags.unpaid_today = {};
+        saveData.flags.unpaid_today[hKey] = num;
+      } else if (saveData.flags?.unpaid_today) {
+        delete saveData.flags.unpaid_today[hKey];
+      }
+    }, false, hadInitUnpaid ? ["flags", "unpaid_today", hKey] : null);
+    if (!hadInitUnpaid && curUnpaid !== 0) {
+      const revBtn = document.createElement('button');
+      revBtn.type = 'button';
+      revBtn.className = 'revert-btn';
+      revBtn.title = L("common.revert_to", { val: 0 });
+      revBtn.textContent = '↺';
+      revBtn.onclick = () => {
+        if (saveData.flags?.unpaid_today) delete saveData.flags.unpaid_today[hKey];
+        notifyDataChanged();
+      };
+      unpaidCtrl.insertBefore(revBtn, unpaidCtrl.firstChild);
+    }
+    appendSubRowToBox(financeDetailBox, L('tab1.hero.unpaid_lbl'), unpaidCtrl, L('tab1.hero.unpaid_tip'), false, "flags.unpaid_today");
   }
 
   // 2) 生理週期與危險日調整

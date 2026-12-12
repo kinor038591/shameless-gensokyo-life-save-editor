@@ -19,8 +19,14 @@ const CHART_HERO_COLORS = {
   marisa: '#f9e2af',
   sanae: '#a6e3a1',
   sakuya: '#89dceb',
+  yukari: '#b496f0',
+  ran: '#d8b888',
   alice: '#94a3f8',
-  nitori: '#74c7ec'
+  kasen: '#e8a8d4',
+  keine: '#86ccc6',
+  mokou: '#f09c76',
+  nitori: '#74c7ec',
+  meiling: '#6bc297'
 };
 const CHART_FALLBACK_COLORS = ['#f5c2e7', '#fab387', '#cba6f7', '#94e2d5', '#f2cdcd', '#b4befe'];
 const CHART_MAN_PALETTE = ['#89b4fa', '#fab387', '#cba6f7', '#f9e2af', '#94e2d5', '#f38ba8', '#74c7ec', '#b4befe'];

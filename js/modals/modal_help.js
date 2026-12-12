@@ -1,18 +1,18 @@
 // === 共用模組：首頁引導畫面 (Welcome Screen) 與 說明/更新日誌/關於彈窗 ===
 
 const HELP_CONFIG = {
-  savePathCopy: "%APPDATA%\\Godot\\app_userdata\\GodotEra2\\alpha",
+  savePathCopy: "%APPDATA%\\Godot\\app_userdata\\GodotEra2",
   creatorName: "大アザラシ帝国",
   links: {
     cien: "https://ci-en.dlsite.com/creator/35295",
-    demo: "https://ci-en.dlsite.com/creator/35295/article/2021609",
+    demo: "https://ci-en.dlsite.com/creator/35295/article/2058367",
     prevWork: "https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html",
     twitter: "https://x.com/AzarashiEmpire"
   }
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"

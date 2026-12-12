@@ -1,11 +1,13 @@
-// === 第三主分頁：🎛️ 角色人設與招募設計（v4.7：純 v0.14+，專注男女角特質確認與調整，新增／重骰收斂至彈窗） ===
+// === 第三主分頁：🎛️ 角色人設與招募設計（v4.9：Trial ver 0.5 / 12 女角 19 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
 
-// 對齊遊戲實機視覺分類與排序：先天・個性・素質 (11) 與 先天・性愛素質 (2)
+// 對齊遊戲實機視覺分類與排序：先天・個性・素質 (14) ＋ 跨池開局 (motherly) ＋ 先天・性愛素質 (5)
 const HERO_INNATE_GENERAL_ORDER = [
   'drinker', 'money_weak', 'flirty', 'night_owl', 'guiltless',
-  'temperamental', 'dependent', 'crybaby', 'shy_stranger', 'cool', 'serious'
+  'temperamental', 'dependent', 'crybaby', 'shy_stranger', 'cool', 'serious',
+  'pushover', 'drifter', 'serves'
 ];
-const HERO_INNATE_ECCHI_ORDER = ['strong_drinker', 'danger_heat'];
+const HERO_DESIGN_CROSS_GENERAL_ORDER = ['motherly'];
+const HERO_INNATE_ECCHI_ORDER = ['strong_drinker', 'danger_heat', 'leads', 'wants_led', 'solo_prone'];
 const HERO_DESIGN_SENS_ORDER = ['sensitive_mouth', 'sensitive_breast', 'sensitive_pussy'];
 
 function getHeroDesignSensTalents() {
@@ -21,10 +23,11 @@ function _designText(key, fallback) {
 
 function getOrderedInnateHeroTalents() {
   const specMap = new Map(INNATE_HEROINE_TALENTS.map(t => [t.id, t]));
+  const acqMap = new Map((typeof ACQUIRED_HEROINE_TALENTS !== 'undefined' ? ACQUIRED_HEROINE_TALENTS : []).map(t => [t.id, t]));
   const ordered = [];
   const covered = new Set();
-  [...HERO_INNATE_GENERAL_ORDER, ...HERO_INNATE_ECCHI_ORDER].forEach(id => {
-    const spec = specMap.get(id);
+  [...HERO_INNATE_GENERAL_ORDER, ...HERO_DESIGN_CROSS_GENERAL_ORDER, ...HERO_INNATE_ECCHI_ORDER].forEach(id => {
+    const spec = specMap.get(id) || acqMap.get(id);
     if (spec) {
       ordered.push(spec);
       covered.add(id);
@@ -177,10 +180,22 @@ function renderSingleHeroineDesignModal(body, hKey) {
   ];
   grid.appendChild(buildCard(L('tab2.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
+  const allInnateOrdered = getOrderedInnateHeroTalents();
+  const servesSpec = allInnateOrdered.find(t => t.id === 'serves');
+  const toggleInnateSpecs = allInnateOrdered.filter(t => t.id !== 'serves');
   const sensTalentSpecs = getHeroDesignSensTalents();
   const talentCardRows = [
-    [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", getOrderedInnateHeroTalents(), ["heroines", hKey, "talents"]), null, true, "talents"]
+    [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", toggleInnateSpecs, ["heroines", hKey, "talents"]), null, true, "talents"]
   ];
+  if (servesSpec) {
+    talentCardRows.push([
+      servesSpec.label,
+      createServesTargetSelect(hObj, hKey, servesSpec, { compact: false }),
+      servesSpec.desc || null,
+      false,
+      "talents[serves].arg"
+    ]);
+  }
   if (sensTalentSpecs.length > 0) {
     talentCardRows.push([
       L('tab1.hero.parts_sens_lbl'),
@@ -571,11 +586,102 @@ function createHeroTraitScaleCell(hObj, hKey, spec) {
   return cell;
 }
 
+function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = {}) {
+  if (!Array.isArray(hObj.talents)) hObj.talents = [];
+  const curObj = hObj.talents.find(x => x?.id === 'serves');
+  const hasServes = Boolean(curObj);
+  const curArg = hasServes ? String(curObj.arg || '') : '';
+
+  const initTalents = getInitialByPath(['heroines', hKey, 'talents']) || [];
+  const initObj = Array.isArray(initTalents) ? initTalents.find(x => x?.id === 'serves') : null;
+  const initHas = Boolean(initObj);
+  const initArg = initHas ? String(initObj.arg || '') : '';
+  const isChanged = (hasServes !== initHas) || (curArg !== initArg);
+
+  const sel = document.createElement('select');
+  sel.dataset.path = `heroines.${hKey}.talents.serves`;
+  if (compact) {
+    sel.className = `talent-serves-select${hasServes ? ' active' : ''}${isChanged ? ' is-changed' : ''}`;
+  } else if (hasServes) {
+    sel.className = 'talent-serves-modal-select active';
+  } else {
+    sel.className = 'talent-serves-modal-select';
+  }
+
+  const optNone = document.createElement('option');
+  optNone.value = '';
+  optNone.textContent = L('common.none');
+  if (!hasServes) optNone.selected = true;
+  sel.appendChild(optNone);
+
+  const heroChoices = getAllHeroineKeys().filter(k => k !== hKey);
+  if (hasServes && (!curArg || !heroChoices.includes(curArg))) {
+    const rawOpt = document.createElement('option');
+    rawOpt.value = curArg;
+    rawOpt.textContent = curArg ? L('common.raw_val', { val: curArg }) : L('common.raw_val', { val: '(empty)' });
+    rawOpt.selected = true;
+    sel.appendChild(rawOpt);
+  }
+
+  heroChoices.forEach(targetKey => {
+    const o = document.createElement('option');
+    o.value = targetKey;
+    o.textContent = getHeroineName(targetKey, true);
+    if (hasServes && curArg === targetKey) o.selected = true;
+    sel.appendChild(o);
+  });
+
+  const dispLabel = (hasServes && curArg && typeof formatTalentDisplayLabel === 'function')
+    ? formatTalentDisplayLabel(curObj, talentSpec.label)
+    : `${talentSpec.label}（${L('common.none')}）`;
+  const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
+  const chgPart = isChanged ? ` ${_designText('tab2.hero_matrix.talent_changed_tip', '（與存檔初始值不同）')}` : '';
+  sel.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
+
+  sel.onchange = (e) => {
+    const nextVal = e.target.value;
+    if (!nextVal) {
+      hObj.talents = hObj.talents.filter(x => x?.id !== 'serves');
+    } else {
+      const existing = hObj.talents.find(x => x?.id === 'serves');
+      if (existing) {
+        existing.arg = nextVal;
+      } else {
+        hObj.talents.push({ arg: nextVal, day: 0, id: 'serves' });
+      }
+    }
+    notifyDataChanged();
+  };
+
+  if (compact) return sel;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  if (isChanged) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    const initDisp = initHas ? (initArg ? getHeroineName(initArg, true) : L('common.none')) : L('common.none');
+    revBtn.title = L('common.revert_to', { val: initDisp });
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => {
+      hObj.talents = hObj.talents.filter(x => x?.id !== 'serves');
+      if (initHas) hObj.talents.push(structuredClone(initObj));
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+  wrap.appendChild(sel);
+  return wrap;
+}
+
 function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
   if (!Array.isArray(hObj.talents)) hObj.talents = [];
-  const isOn = hObj.talents.some(x => x?.id === talentSpec.id);
+  const curObj = hObj.talents.find(x => x?.id === talentSpec.id);
+  const isOn = Boolean(curObj);
   const initTalents = getInitialByPath(['heroines', hKey, 'talents']) || [];
-  const wasOn = Array.isArray(initTalents) && initTalents.some(x => x?.id === talentSpec.id);
+  const initObj = Array.isArray(initTalents) ? initTalents.find(x => x?.id === talentSpec.id) : null;
+  const wasOn = Boolean(initObj);
   const isChanged = isOn !== wasOn;
 
   const btn = document.createElement('button');
@@ -584,15 +690,21 @@ function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
   btn.textContent = isOn ? '✓' : '·';
   btn.dataset.path = `heroines.${hKey}.talents.${talentSpec.id}`;
 
+  const dispLabel = (curObj?.arg && typeof formatTalentDisplayLabel === 'function')
+    ? formatTalentDisplayLabel(curObj, talentSpec.label)
+    : talentSpec.label;
   const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
   const chgPart = isChanged ? ` ${_designText('tab2.hero_matrix.talent_changed_tip', '（與存檔初始值不同）')}` : '';
-  btn.title = `${getHeroineName(hKey, true)}｜${talentSpec.label}${descPart}${chgPart}`;
+  btn.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
 
   btn.onclick = () => {
     if (isOn) {
       hObj.talents = hObj.talents.filter(x => x?.id !== talentSpec.id);
     } else {
-      hObj.talents.push({ arg: '', day: 0, id: talentSpec.id });
+      const nextArg = (initObj && initObj.arg)
+        ? initObj.arg
+        : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(talentSpec.id, hKey) : '');
+      hObj.talents.push({ arg: nextArg, day: 0, id: talentSpec.id });
     }
     notifyDataChanged();
   };
@@ -840,8 +952,9 @@ function renderHeroCompareMatrix(area) {
     const isSens = sensSet.has(t.id);
     const isSensStart = firstSensId && t.id === firstSensId;
 
+    const isServes = t.id === 'serves';
     const th = document.createElement('th');
-    th.className = `is-sortable${sortCls}${isEcchiStart ? ' is-ecchi-start' : ''}${isSens ? ' is-sens-col' : ''}${isSensStart ? ' is-sens-start' : ''}`;
+    th.className = `is-sortable${sortCls}${isEcchiStart ? ' is-ecchi-start' : ''}${isSens ? ' is-sens-col' : ''}${isSensStart ? ' is-sens-start' : ''}${isServes ? ' is-serves-col' : ''}`;
     th.title = [t.desc, L('common.param_prefix', { param: t.id }), sortTip].filter(Boolean).join('｜');
 
     const lblSpan = document.createElement('span');
@@ -902,9 +1015,14 @@ function renderHeroCompareMatrix(area) {
       const clsList = [];
       if (firstEcchiId && t.id === firstEcchiId) clsList.push('is-ecchi-start');
       if (firstSensId && t.id === firstSensId) clsList.push('is-sens-start');
+      if (t.id === 'serves') clsList.push('is-serves-col');
       if (colHi) clsList.push(colHi.trim());
       if (clsList.length > 0) td.className = clsList.join(' ');
-      td.appendChild(createCompactHeroTalentCell(hObj, k, t, isSens));
+      if (t.id === 'serves') {
+        td.appendChild(createServesTargetSelect(hObj, k, t, { compact: true }));
+      } else {
+        td.appendChild(createCompactHeroTalentCell(hObj, k, t, isSens));
+      }
       tr.appendChild(td);
     });
     tbody2.appendChild(tr);

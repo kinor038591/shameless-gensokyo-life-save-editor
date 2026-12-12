@@ -53,7 +53,7 @@ const LANG_ZH_CN = {
   "titles.good_landlord": "可靠的房东", // [ORIG]
   "titles.good_landlord.cond": "宅邸的单间全部住满", // [ORIG]
   "titles.traveler": "幻想乡的旅人", // [ORIG]
-  "titles.traveler.cond": "造访全部7个区域", // [ORIG]
+  "titles.traveler.cond": "造访所有区域", // [ORIG]
   "titles.sweets_regular": "甜品店的常客", // [ORIG]
   "titles.sweets_regular.cond": "约会时去5个地方(和谁都可以)", // [ORIG]
   "titles.doting": "慈父", // [ORIG]
@@ -123,83 +123,105 @@ const LANG_ZH_CN = {
   "hero.name.full.marisa": "雾雨魔理沙", // [ORIG]
   "hero.name.full.sanae": "东风谷早苗", // [ORIG]
   "hero.name.full.sakuya": "十六夜咲夜", // [ORIG]
+  "hero.name.full.yukari": "八云紫", // [ORIG]
+  "hero.name.full.ran": "八云蓝", // [ORIG]
   "hero.name.full.alice": "爱丽丝·玛格特罗依德", // [ORIG]
+  "hero.name.full.kasen": "茨木华扇", // [ORIG]
+  "hero.name.full.keine": "上白泽慧音", // [ORIG]
+  "hero.name.full.mokou": "藤原妹红", // [ORIG]
   "hero.name.full.nitori": "河城荷取", // [ORIG]
+  "hero.name.full.meiling": "红美铃", // [ORIG]
   "hero.name.short.reimu": "灵梦", // [ORIG]
   "hero.name.short.marisa": "魔理沙", // [ORIG]
   "hero.name.short.sanae": "早苗", // [ORIG]
   "hero.name.short.sakuya": "咲夜", // [ORIG]
+  "hero.name.short.yukari": "紫", // [ORIG]
+  "hero.name.short.ran": "蓝", // [ORIG]
   "hero.name.short.alice": "爱丽丝", // [ORIG]
+  "hero.name.short.kasen": "华扇", // [ORIG]
+  "hero.name.short.keine": "慧音", // [ORIG]
+  "hero.name.short.mokou": "妹红", // [ORIG]
   "hero.name.short.nitori": "荷取", // [ORIG]
+  "hero.name.short.meiling": "美铃", // [ORIG]
 
   // game_hero_traits
   "hero.traits.sociability": "社交", // [ORIG]
-  "hero.traits.chastity": "贞操观念", // [ORIG]
-  "hero.traits.fickleness": "易动心程度", // [ORIG]
-  "hero.traits.jealousy": "忌妒心", // [ORIG]
-  "hero.traits.initiative": "积极性", // [ORIG]
-  "hero.traits.sensitivity": "敏感度", // [ORIG]
-  "hero.traits.loneliness": "怕寂寞", // [ORIG]
-  "hero.traits.libido": "性欲强度", // [ORIG]
-  "hero.traits.shyness": "羞耻心", // [ORIG]
   "hero.traits.sociability.aloof": "不太行…", // [ORIG]
-  "hero.traits.sociability.aloof.desc": "不太主动与人社交",
+  "hero.traits.sociability.aloof.desc": "好感度不易提升", // [ORIG]
   "hero.traits.sociability.reserved": "内敛", // [TEMP]
-  "hero.traits.sociability.reserved.desc": "性格内敛谨慎",
+  "hero.traits.sociability.reserved.desc": "性格内敛谨慎", // [TEMP]
   "hero.traits.sociability.sociable": "善于交际", // [ORIG]
-  "hero.traits.sociability.sociable.desc": "喜欢与大家聊天互动",
-  "hero.traits.sociability.outgoing": "社交达人", // [ORIG]
-  "hero.traits.sociability.outgoing.desc": "社交能力极强，很快与人打成一片",
+  "hero.traits.sociability.sociable.desc": "喜欢与大家聊天互动", // [TEMP]
+  "hero.traits.chastity": "贞操观念", // [ORIG]
   "hero.traits.chastity.lover_only": "只和恋人", // [ORIG]
-  "hero.traits.chastity.lover_only.desc": "只愿意与正式恋人发生亲密关系",
+  "hero.traits.chastity.lover_only.desc": "只愿意与正式恋人发生亲密关系", // [TEMP]
   "hero.traits.chastity.cautious": "谨慎", // [ORIG]
-  "hero.traits.chastity.cautious.desc": "对亲密关系态度谨慎",
-  "hero.traits.chastity.moody": "看心情",
-  "hero.traits.chastity.moody.desc": "视当下心情与气氛决定是否接受",
-  "hero.traits.chastity.easy": "和谁都能上床", // [ORIG]
-  "hero.traits.chastity.easy.desc": "贞操观念开放，谁的邀约都容易接受",
+  "hero.traits.chastity.cautious.desc": "对亲密关系态度谨慎", // [TEMP]
+  "hero.traits.chastity.moody": "看心情", // [ORIG]
+  "hero.traits.chastity.moody.desc": "视当下心情与气氛决定是否接受", // [TEMP]
+  "hero.traits.chastity.loose": "和谁都能上床", // [ORIG]
+  "hero.traits.chastity.loose.desc": "性欲高的话和谁都会上床", // [ORIG]
+  "hero.traits.sociability.outgoing": "社交达人", // [ORIG]
+  "hero.traits.sociability.outgoing.desc": "好感度容易提升", // [ORIG]
+  "hero.traits.fickleness": "易动心程度", // [ORIG]
   "hero.traits.fickleness.devoted": "专一", // [ORIG]
-  "hero.traits.fickleness.devoted.desc": "用情专一，即使有恋人也绝不接受他人告白",
+  "hero.traits.fickleness.devoted.desc": "有心上人时,不容易被别人吸引", // [ORIG]
   "hero.traits.fickleness.careful": "谨慎", // [ORIG]
-  "hero.traits.fickleness.careful.desc": "对恋爱对象选择谨慎",
+  "hero.traits.fickleness.careful.desc": "对恋爱对象选择谨慎", // [TEMP]
+  "hero.traits.fickleness.easy": "容易动心", // [ORIG]
+  "hero.traits.fickleness.easy.desc": "较容易受到他人吸引而动心", // [TEMP]
   "hero.traits.fickleness.fickle": "见异思迁", // [ORIG]
-  "hero.traits.fickleness.fickle.desc": "容易受他人吸引而动摇（感情疏远/变心）",
+  "hero.traits.fickleness.fickle.desc": "光是心情不好就会变心", // [ORIG]
+  "hero.traits.jealousy": "忌妒心", // [ORIG]
+  "hero.traits.jealousy.indifferent": "不在意", // [ORIG]
+  "hero.traits.jealousy.indifferent.desc": "几乎不会吃醋，对他人的花心较无动于衷", // [TEMP]
   "hero.traits.jealousy.easygoing": "大度", // [ORIG]
-  "hero.traits.jealousy.easygoing.desc": "性格大度，不易吃醋",
+  "hero.traits.jealousy.easygoing.desc": "性格大度，不易吃醋", // [TEMP]
   "hero.traits.jealousy.jealous": "爱忌妒", // [ORIG]
-  "hero.traits.jealousy.jealous.desc": "忌妒心强，发现劈腿会严重掉心情",
+  "hero.traits.jealousy.jealous.desc": "忌妒心强，发现劈腿会严重掉心情", // [TEMP]
   "hero.traits.jealousy.possessive": "占有欲强", // [ORIG]
-  "hero.traits.jealousy.possessive.desc": "占有欲极强",
+  "hero.traits.jealousy.possessive.desc": "占有欲极强", // [TEMP]
+  "hero.traits.initiative": "积极性", // [ORIG]
   "hero.traits.initiative.passive": "被动", // [ORIG]
-  "hero.traits.initiative.passive.desc": "被动等待对方邀约",
+  "hero.traits.initiative.passive.desc": "被动等待对方邀约", // [TEMP]
   "hero.traits.initiative.modest": "含蓄", // [TEMP]
-  "hero.traits.initiative.modest.desc": "偶尔才会主动靠近",
+  "hero.traits.initiative.modest.desc": "偶尔才会主动靠近", // [TEMP]
   "hero.traits.initiative.active": "积极", // [ORIG]
-  "hero.traits.initiative.active.desc": "会主动找主角或房客邀约、夜袭",
+  "hero.traits.initiative.active.desc": "会主动找主角或房客邀约、夜袭", // [TEMP]
+  "hero.traits.sensitivity": "敏感度", // [ORIG]
+  "hero.traits.sensitivity.dull": "迟钝", // [ORIG]
+  "hero.traits.sensitivity.dull.desc": "快感和开发度不易提升", // [ORIG]
   "hero.traits.sensitivity.slightly_dull": "略迟钝", // [ORIG]
-  "hero.traits.sensitivity.slightly_dull.desc": "快感累积较慢",
+  "hero.traits.sensitivity.slightly_dull.desc": "快感累积较慢", // [TEMP]
   "hero.traits.sensitivity.sensitive": "敏感", // [ORIG]
-  "hero.traits.sensitivity.sensitive.desc": "身体敏感，容易累积快感与高潮",
+  "hero.traits.sensitivity.sensitive.desc": "身体敏感，容易累积快感与高潮", // [TEMP]
+  "hero.traits.sensitivity.very_sensitive": "超敏感", // [ORIG]
+  "hero.traits.sensitivity.very_sensitive.desc": "快感和开发度非常容易提升", // [ORIG]
+  "hero.traits.loneliness": "怕寂寞", // [ORIG]
   "hero.traits.loneliness.fine": "不怕寂寞", // [ORIG]
-  "hero.traits.loneliness.fine.desc": "独处也不会累积孤独感",
+  "hero.traits.loneliness.fine.desc": "独处也不会累积孤独感", // [TEMP]
   "hero.traits.loneliness.sometimes": "偶尔", // [ORIG]
-  "hero.traits.loneliness.sometimes.desc": "偶尔会感到寂寞",
+  "hero.traits.loneliness.sometimes.desc": "偶尔会感到寂寞", // [TEMP]
   "hero.traits.loneliness.lonely": "怕寂寞", // [ORIG]
-  "hero.traits.loneliness.lonely.desc": "容易感到寂寞，渴望陪伴",
+  "hero.traits.loneliness.lonely.desc": "容易感到寂寞，渴望陪伴", // [TEMP]
   "hero.traits.loneliness.needy": "求关注", // [ORIG]
-  "hero.traits.loneliness.needy.desc": "极度怕寂寞，若不理她会主动找别人慰藉",
+  "hero.traits.loneliness.needy.desc": "极度怕寂寞，若不理她会主动找别人慰藉", // [TEMP]
+  "hero.traits.libido": "性欲强度", // [ORIG]
   "hero.traits.libido.low": "淡泊", // [TEMP]
-  "hero.traits.libido.low.desc": "性欲增长缓慢",
+  "hero.traits.libido.low.desc": "性欲增长缓慢", // [TEMP]
   "hero.traits.libido.modest": "节制", // [TEMP]
-  "hero.traits.libido.modest.desc": "标准性欲增长速度",
-  "hero.traits.libido.high": "绝伦", // [ORIG]
-  "hero.traits.libido.high.desc": "性欲极强，很快进入难耐状态",
+  "hero.traits.libido.modest.desc": "标准性欲增长速度", // [TEMP]
+  "hero.traits.libido.high": "旺盛", // [ORIG]
+  "hero.traits.libido.high.desc": "性欲旺盛，容易累积欲望", // [TEMP]
+  "hero.traits.libido.insatiable": "绝伦", // [ORIG]
+  "hero.traits.libido.insatiable.desc": "无论多少次都会索求", // [ORIG]
+  "hero.traits.shyness": "羞耻心", // [ORIG]
   "hero.traits.shyness.shy": "害羞", // [ORIG]
-  "hero.traits.shyness.shy.desc": "容易害羞，排斥被人看到",
+  "hero.traits.shyness.shy.desc": "在有人看着的地方不接受", // [ORIG]
   "hero.traits.shyness.normal": "普通", // [ORIG]
-  "hero.traits.shyness.normal.desc": "一般羞耻心",
+  "hero.traits.shyness.normal.desc": "一般羞耻心", // [TEMP]
   "hero.traits.shyness.bold": "大胆", // [ORIG]
-  "hero.traits.shyness.bold.desc": "大胆甚至喜欢被人窥视或露出",
+  "hero.traits.shyness.bold.desc": "大胆甚至喜欢被人窥视或露出", // [TEMP]
 
   // game_hero_fields
   "hero.field.clothing.normal": "正常穿着", // [TEMP]
@@ -215,6 +237,8 @@ const LANG_ZH_CN = {
   "hero.field.company_today": "今日有人陪伴",
   "hero.field.resident_since": "入住起始天数",
   "hero.field.resident_since.tip": "-1 代表未入住",
+  "hero.field.home_room": "固定归宿覆写", // [UI]
+  "hero.field.home_room.tip": "Save v52 新增：指定女角夜间默认归宿房间（留空则依默认自宅或入住房间判定）。", // [UI]
   "hero.field.hypno_depth": "催眠深度",
   "hero.field.lodge_with": "搬入房客",
   "hero.field.lodge_with.tip": "搬入某位房客房间同住时绑定的男角代码（独立于 own_rooms）",
@@ -258,37 +282,49 @@ const LANG_ZH_CN = {
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "抵挡不住金钱", // [ORIG]
-  "hero.talent.innate.money_weak.desc": "看到钱难以拒绝，容易接受金钱邀约",
+  "hero.talent.innate.money_weak.desc": "被亮出钱来就难以拒绝", // [ORIG]
   "hero.talent.innate.drinker": "爱喝酒", // [ORIG]
-  "hero.talent.innate.drinker.desc": "夜晚常在客厅喝酒",
+  "hero.talent.innate.drinker.desc": "经常在晚上的起居室喝酒", // [ORIG]
   "hero.talent.innate.strong_drinker": "酒量好", // [ORIG]
-  "hero.talent.innate.strong_drinker.desc": "酒量极佳不易被灌醉",
-  "hero.talent.innate.flirty": "见异思迁", // [ORIG]
-  "hero.talent.innate.flirty.desc": "容易答应轻浮的邀约",
+  "hero.talent.innate.strong_drinker.desc": "酒量极佳不易被灌醉", // [ORIG]
+  "hero.talent.innate.flirty": "随性好约", // [ORIG]
+  "hero.talent.innate.flirty.desc": "容易答应轻佻的邀请", // [ORIG]
   "hero.talent.innate.night_owl": "夜猫子", // [ORIG]
-  "hero.talent.innate.night_owl.desc": "深夜经常在外走动",
+  "hero.talent.innate.night_owl.desc": "深夜经常外出走动", // [ORIG]
   "hero.talent.innate.danger_heat": "危险期亢奋", // [ORIG]
-  "hero.talent.innate.danger_heat.desc": "危险日特别容易发情累积性欲",
+  "hero.talent.innate.danger_heat.desc": "危险期时性欲容易积累", // [ORIG]
   "hero.talent.innate.guiltless": "罪恶感淡薄", // [ORIG]
-  "hero.talent.innate.guiltless.desc": "出轨或劈腿时较不会产生罪恶感",
+  "hero.talent.innate.guiltless.desc": "出轨败露也不在意。\n对自己的出轨也毫无愧疚。\n和房客上床的第二天,有时会主动来讲给你听", // [ORIG]
   "hero.talent.innate.temperamental": "喜怒无常", // [ORIG]
-  "hero.talent.innate.temperamental.desc": "情绪波动较大",
+  "hero.talent.innate.temperamental.desc": "心情变动很大,迟迟不能恢复", // [ORIG]
   "hero.talent.innate.dependent": "依赖", // [ORIG]
-  "hero.talent.innate.dependent.desc": "依赖心强，容易粘人",
+  "hero.talent.innate.dependent.desc": "成为恋人后不容易变心,但放着不管的话寂寞会大量积累", // [ORIG]
   "hero.talent.innate.crybaby": "爱哭鬼", // [ORIG]
-  "hero.talent.innate.crybaby.desc": "容易掉眼泪",
+  "hero.talent.innate.crybaby.desc": "脚踏两船败露时会哭着逼问,心情好几天都不会恢复", // [ORIG]
   "hero.talent.innate.shy_stranger": "怕生", // [ORIG]
-  "hero.talent.innate.shy_stranger.desc": "初期对陌生人戒心较高",
+  "hero.talent.innate.shy_stranger.desc": "对陌生的对象,好感度不易提升", // [ORIG]
   "hero.talent.innate.cool": "冷静", // [ORIG]
-  "hero.talent.innate.cool.desc": "态度冷静沉着",
+  "hero.talent.innate.cool.desc": "心情不太变动,很快就会恢复", // [ORIG]
   "hero.talent.innate.serious": "认真", // [ORIG]
-  "hero.talent.innate.serious.desc": "性格认真一丝不苟；白天会坚守岗位不离开工作地点，且会拒绝白天的邀约",
-  "hero.talent.acq.sensitive_mouth": "口部敏感", // [ORIG]
-  "hero.talent.acq.sensitive_mouth.desc": "接吻与口交时快感大增",
+  "hero.talent.innate.serious.desc": "白天不离开岗位,会拒绝白天的邀请", // [ORIG]
+  "hero.talent.innate.pushover": "架不住强推", // [ORIG]
+  "hero.talent.innate.pushover.desc": "被强硬地推一把就拒绝不了", // [ORIG]
+  "hero.talent.innate.wants_led": "想被主导", // [ORIG]
+  "hero.talent.innate.wants_led.desc": "在被对方主导的行为中很有感觉(不包括强迫)", // [ORIG]
+  "hero.talent.innate.drifter": "无根浮萍", // [ORIG]
+  "hero.talent.innate.drifter.desc": "容易接受入住的邀请,但要离开的征兆也来得早", // [ORIG]
+  "hero.talent.innate.leads": "喜欢主导", // [ORIG]
+  "hero.talent.innate.leads.desc": "在自己主导的行为(女孩是骑乘位、口交、乳交,男人是正常位、爱抚、寸止)中,自己和对方都会很有感觉", // [ORIG]
+  "hero.talent.innate.serves": "侍奉主人", // [ORIG]
+  "hero.talent.innate.serves.desc": "在主人住进宅邸之前,不会接受入住宅邸的邀请", // [ORIG]
+  "hero.talent.innate.solo_prone": "容易自慰", // [ORIG]
+  "hero.talent.innate.solo_prone.desc": "一个人的时候容易自己抚慰自己", // [ORIG]
+  "hero.talent.acq.sensitive_mouth": "嘴巴敏感", // [ORIG]
+  "hero.talent.acq.sensitive_mouth.desc": "接吻和用嘴做时快感很大", // [ORIG]
   "hero.talent.acq.sensitive_breast": "胸部敏感", // [ORIG]
-  "hero.talent.acq.sensitive_breast.desc": "胸部被爱抚时快感大增",
+  "hero.talent.acq.sensitive_breast.desc": "胸部被玩弄时快感很大", // [ORIG]
   "hero.talent.acq.sensitive_pussy": "私处敏感", // [ORIG]
-  "hero.talent.acq.sensitive_pussy.desc": "手指、舔舐与插入快感大增",
+  "hero.talent.acq.sensitive_pussy.desc": "手指、舔舐、插入的快感很大", // [ORIG]
   "hero.talent.acq.lewd": "淫乱", // [ORIG]
   "hero.talent.acq.lewd.desc": "性欲强一级,贞操观念松一级。\n也容易主动约不是恋人的对象,被强行推倒也会就那样接受。\n和房客上床的第二天,有时会主动来讲给你听", // [ORIG]
   "hero.talent.acq.creampie_lover": "喜欢内射", // [ORIG]
@@ -296,59 +332,59 @@ const LANG_ZH_CN = {
   "hero.talent.acq.cheater": "出轨癖", // [ORIG]
   "hero.talent.acq.cheater.desc": "明明有恋人,却多次和别的对象上床。\n即使有恋人也容易答应邀请", // [ORIG]
   "hero.talent.acq.motherly": "母性", // [ORIG]
-  "hero.talent.acq.motherly.desc": "产子后觉醒母性，专属台词变化",
+  "hero.talent.acq.motherly.desc": "产子后觉醒母性，专属台词变化", // [TEMP]
   "hero.talent.acq.tells_all": "话匣子", // [ORIG]
-  "hero.talent.acq.tells_all.desc": "事后隔天会主动找人倾诉昨晚的事",
+  "hero.talent.acq.tells_all.desc": "多次说起和房客之间的事后,变得想说了。\n和房客上床的第二天,会主动来讲给你听", // [ORIG]
   "hero.talent.acq.exhibitionist": "露出癖", // [ORIG]
-  "hero.talent.acq.exhibitionist.desc": "喜欢暴露或野外行为",
+  "hero.talent.acq.exhibitionist.desc": "在有人看着的地方一次次高潮,渐渐想被人看了。\n羞耻心会变成「想被看」。\n和房客上床的第二天,有时会主动来讲给你听", // [ORIG]
   "hero.talent.acq.milk": "母乳", // [ORIG]
-  "hero.talent.acq.milk.desc": "察觉怀孕当天获得，产后一段时间自动消失，具备期间台词变化",
+  "hero.talent.acq.milk.desc": "察觉怀孕当天获得，产后一段时间自动消失，具备期间台词变化", // [TEMP]
   "hero.talent.acq.seducer": "色诱", // [ORIG]
-  "hero.talent.acq.seducer.desc": "用身体支付生活费达3次获得，早上即使有钱也可能主动提出用身体支付",
-  "hero.talent.acq.sells_body": "卖身交易", // [TEMP]
-  "hero.talent.acq.sells_body.desc": "多次接受金钱性交易 (paid_sex) 后获得（原版译名待确认）",
+  "hero.talent.acq.seducer.desc": "多次用身体抵付生活费之后,用身体抵付成了习惯。\n即使有钱,早上也会来问能不能用身体抵付", // [ORIG]
+  "hero.talent.acq.sells_body": "为钱上床", // [ORIG]
+  "hero.talent.acq.sells_body.desc": "多次以金钱为交换和人上床。\n被亮出钱来,就再也无法拒绝", // [ORIG]
 
   // game_man_axes
   "man.axes.roughness": "玩法", // [ORIG]
-  "man.axes.roughness.tip": "前戏长短与抽插激烈程度",
-  "man.axes.roughness.gentle": "温柔", // [TEMP]
-  "man.axes.roughness.gentle.desc": "前戏很长，动作缓慢",
+  "man.axes.roughness.tip": "前戏长短与抽插激烈程度", // [UI]
+  "man.axes.roughness.gentle": "温柔", // [ORIG]
+  "man.axes.roughness.gentle.desc": "前戏很长，动作缓慢", // [ORIG]
   "man.axes.roughness.normal": "普通", // [ORIG]
-  "man.axes.roughness.normal.desc": "适度地吊胃口，适度地激烈",
-  "man.axes.roughness.rough": "激烈", // [TEMP]
-  "man.axes.roughness.rough.desc": "前戏很短，快速抽插，就算对方昏过去也会继续",
+  "man.axes.roughness.normal.desc": "适度地吊胃口，适度地激烈", // [ORIG]
+  "man.axes.roughness.rough": "激烈", // [ORIG]
+  "man.axes.roughness.rough.desc": "前戏很短，快速抽插，就算对方昏过去也会继续", // [ORIG]
   "man.axes.taste_trait.quiet": "文静的女孩", // [ORIG]
-  "man.axes.taste_trait.quiet.desc": "喜欢在人际交往上比较拘谨的女孩",
+  "man.axes.taste_trait.quiet.desc": "喜欢在人际交往上比较拘谨的女孩", // [ORIG]
   "man.axes.taste_trait.shy": "害羞的女孩", // [ORIG]
-  "man.axes.taste_trait.shy.desc": "喜欢比较害羞的女孩",
+  "man.axes.taste_trait.shy.desc": "喜欢羞耻心强的女孩", // [ORIG]
   "man.axes.taste_trait.bold": "好强的女孩", // [ORIG]
-  "man.axes.taste_trait.bold.desc": "喜欢积极的女孩",
+  "man.axes.taste_trait.bold.desc": "喜欢积极的女孩", // [ORIG]
   "man.axes.taste_scene.lonely": "怕寂寞的女孩", // [ORIG]
-  "man.axes.taste_scene.lonely.desc": "喜欢积攒了寂寞的女孩",
+  "man.axes.taste_scene.lonely.desc": "喜欢积攒了寂寞的女孩", // [ORIG]
   "man.axes.taste_scene.taken": "有恋人的女孩", // [ORIG]
-  "man.axes.taste_scene.taken.desc": "喜欢有恋人的女孩。如果是你的恋人，还可能逼你借给他",
-  "man.axes.approach.court": "认真追求", // [TEMP]
-  "man.axes.approach.court.desc": "提升好感度，让她成为恋人。约她约会，送她礼物",
+  "man.axes.taste_scene.taken.desc": "喜欢有恋人的女孩。如果是你的恋人,还可能逼你借给他", // [ORIG]
+  "man.axes.approach.court": "认真追求", // [ORIG]
+  "man.axes.approach.court.desc": "提升好感度，让她成为恋人。约她约会，送她礼物", // [ORIG]
   "man.axes.approach.body": "从身体开始", // [ORIG]
-  "man.axes.approach.body.desc": "在关系变好之前就邀请，让她成为炮友。劝酒，用钱买。对死板的女孩会慢慢接近",
-  "man.axes.keep.devoted": "专一", // [TEMP]
-  "man.axes.keep.devoted.desc": "只照顾攻略到的 1 个人，不追求其他人。会发展到怀孕、私奔",
+  "man.axes.approach.body.desc": "在关系变好之前就邀请，让她成为炮友。劝酒，用钱买。对死板的女孩会慢慢接近", // [ORIG]
+  "man.axes.keep.devoted": "专一", // [ORIG]
+  "man.axes.keep.devoted.desc": "只照顾攻略到的 1 个人，不追求其他人。会发展到怀孕、私奔", // [ORIG]
   "man.axes.keep.harem": "后宫", // [ORIG]
-  "man.axes.keep.harem.desc": "攻略到的女孩不放手，接着攻略下一个。就算出轨败露也说「两个都很重要」",
-  "man.axes.stance.normal": "普通", // [TEMP]
-  "man.axes.stance.normal.desc": "无论在你面前还是背后都照常出手",
+  "man.axes.keep.harem.desc": "攻略到的女孩不放手，接着攻略下一个。就算出轨败露也说「两个都很重要」", // [ORIG]
+  "man.axes.stance.normal": "普通", // [ORIG]
+  "man.axes.stance.normal.desc": "无论在你面前还是背后都照常出手", // [ORIG]
   "man.axes.taste_trait": "性格喜好", // [ORIG]
-  "man.axes.taste_trait.tip": "房客较容易锁定的女孩性格类型（ver 0.14 新增，取代旧版固定最爱）",
+  "man.axes.taste_trait.tip": "房客较容易锁定的女孩性格类型（ver 0.14 新增，取代旧版固定最爱）", // [UI]
   "man.axes.taste_scene": "状况喜好", // [ORIG]
-  "man.axes.taste_scene.tip": "房客较容易锁定的女孩当前处境（ver 0.14 新增）",
+  "man.axes.taste_scene.tip": "房客较容易锁定的女孩当前处境（ver 0.14 新增）", // [UI]
   "man.axes.approach": "攻略方式", // [ORIG]
-  "man.axes.approach.tip": "房客攻略女孩时偏好的切入路线（认真追求／从身体开始）",
+  "man.axes.approach.tip": "房客攻略女孩时偏好的切入路线（认真追求／从身体开始）", // [UI]
   "man.axes.keep": "维系方式", // [ORIG]
-  "man.axes.keep.tip": "确立关系后维持专一或继续扩张后宫",
+  "man.axes.keep.tip": "确立关系后维持专一或继续扩张后宫", // [UI]
   "man.axes.stance": "对你的态度", // [ORIG]
-  "man.axes.stance.tip": "房客的行为立场轴（目前仅实测观测到 normal，存档若有新值将自动补列）",
+  "man.axes.stance.tip": "房客的行为立场轴（目前仅实测观测到 normal，存档若有新值将自动补列）", // [UI]
   "man.axes.taste_scene.single": "没有恋人的女孩", // [ORIG]
-  "man.axes.taste_scene.single.desc": "喜欢没有恋人的女孩，得知对方有恋人就会收手",
+  "man.axes.taste_scene.single.desc": "喜欢没有恋人的女孩，得知对方有恋人就会收手", // [ORIG]
 
   // game_man_fields
   "man.field.hands_off_id": "收手目标",
@@ -400,7 +436,7 @@ const LANG_ZH_CN = {
   "man.field.cum_speed.normal.desc": "标准的持久力",
   "man.field.cum_speed.late": "持久",
   "man.field.cum_speed.late.desc": "能够持续很久，对方更容易多次高潮",
-  "man.field.target.empty": "无目标", // [TEMP]
+  "man.field.target.empty": "无目标",
   "man.field.won": "已攻略对象 (won)",
   "man.field.won.tip": "ver 0.14 记录该房客已攻略／收服的女孩名单",
   "man.field.tossed": "已放弃对象 (tossed)",
@@ -420,7 +456,7 @@ const LANG_ZH_CN = {
   "man.talent.leads.desc": "自己主导行为时，双方快感更高",
   "man.talent.wants_led": "想被主导", // [ORIG]
   "man.talent.wants_led.desc": "被女方主导支配时快感更高",
-  "man.talent.grow_charm": "萬人迷", // [ORIG]
+  "man.talent.grow_charm": "万人迷", // [ORIG]
   "man.talent.grow_charm.desc": "魅力成长速度大幅提升",
   "man.talent.grow_stealth": "蹑手蹑脚", // [ORIG]
   "man.talent.grow_stealth.desc": "隐匿成长速度大幅提升",
@@ -455,6 +491,8 @@ const LANG_ZH_CN = {
   "side.field.negative_clear.tip": "归零有助于洗白负面记忆",
   "side.field.was_lover": "曾为恋人",
   "side.field.was_lover.tip": "实测女角与男角自然交往／分手不会自动触发，推测专属于主角线或特定事件",
+  "side.field.met": "曾见过面 (met)", // [UI]
+  "side.field.met.tip": "Save v52 新增：是否曾与该对象正式碰面（影响初次见面判定）。", // [UI]
   "side.field.surpass_count": "超越恋人最佳次数",
   "side.field.surpass_count.tip": "性爱表现超越原恋人最佳记录的累计次数",
   "side.field.faint_count": "累计昏厥次数",
@@ -480,17 +518,17 @@ const LANG_ZH_CN = {
   "side.rel.hate": "反感 / 讨厌", // [ORIG]
   "side.rel.coerced": "被威胁中", // [ORIG]
   "side.rel.submit": "顺从", // [ORIG]
-  "side.how.straight": "正常告白", // [TEMP]
-  "side.how.stole": "横刀夺爱", // [TEMP]
-  "side.how.back": "破镜重圆", // [TEMP]
-  "side.ex_reason.cheated": "劈腿分手", // [TEMP]
+  "side.how.straight": "正常告白",
+  "side.how.stole": "横刀夺爱",
+  "side.how.back": "破镜重圆",
+  "side.ex_reason.cheated": "劈腿分手",
   "side.ex_reason.dumped": "被甩了", // [ORIG]
-  "side.ex_reason.mutual": "和平分手", // [TEMP]
-  "side.ex_reason.persuaded": "被劝分手", // [TEMP]
-  "side.ex_reason.swayed": "变心移情", // [TEMP]
-  "side.ex_reason.neglect": "冷落疏远", // [TEMP]
-  "side.ex_reason.forced": "强迫事件", // [TEMP]
-  "side.ex_reason.hypno": "催眠影响", // [TEMP]
+  "side.ex_reason.mutual": "和平分手",
+  "side.ex_reason.persuaded": "被劝分手",
+  "side.ex_reason.swayed": "变心移情",
+  "side.ex_reason.neglect": "冷落疏远",
+  "side.ex_reason.forced": "强迫事件",
+  "side.ex_reason.hypno": "催眠影响",
   "side.field.tiff_day": "最近小争执日",
   "side.field.tiff_day.tip": "tiff_day：日常小拌嘴发生天数（与正式吵架中 quarrel 不同）",
   "side.field.hate_tier": "厌恶分级",
@@ -502,45 +540,45 @@ const LANG_ZH_CN = {
   // game_flags
   "side.flag.is_public": "公开", // [ORIG]
   "side.flag.is_public.tip": "is_public：公开恋人关系（全员知情）",
-  "side.flag.was_lover": "曾为恋人", // [TEMP]
+  "side.flag.was_lover": "曾为恋人",
   "side.flag.was_lover.tip": "was_lover：过去曾经交往过",
-  "side.flag.disdain": "嫌恶", // [TEMP]
+  "side.flag.disdain": "嫌恶",
   "side.flag.disdain.tip": "disdain：抱持轻蔑/嫌恶标记",
-  "side.flag.foul": "违约", // [TEMP]
+  "side.flag.foul": "违约",
   "side.flag.foul.tip": "foul：违反约定（如强行内射或欺骗）",
-  "side.flag.cheat_open": "出轨摊牌", // [TEMP]
+  "side.flag.cheat_open": "出轨摊牌",
   "side.flag.cheat_open.tip": "cheat_open：出轨行为已在双方间摊牌",
-  "side.flag.self_confessed": "主动坦白", // [TEMP]
+  "side.flag.self_confessed": "主动坦白",
   "side.flag.self_confessed.tip": "self_confessed：女方主动向恋人坦白出轨",
-  "side.flag.last_dumped": "刚被甩", // [TEMP]
+  "side.flag.last_dumped": "刚被甩",
   "side.flag.last_dumped.tip": "last_dumped：最近一次分手是被对方甩掉",
-  "hero.flag.asleep": "熟睡中", // [TEMP]
+  "hero.flag.asleep": "熟睡中",
   "hero.flag.asleep.tip": "asleep：目前正在熟睡（可夜袭）",
-  "hero.flag.solo": "自慰中", // [TEMP]
+  "hero.flag.solo": "自慰中",
   "hero.flag.solo.tip": "solo：当下正在房间里自我安慰",
-  "hero.flag.bathing_home": "入浴中", // [TEMP]
+  "hero.flag.bathing_home": "入浴中",
   "hero.flag.bathing_home.tip": "bathing_home：正在宅邸浴室洗澡",
-  "hero.flag.sleepless": "失眠中", // [TEMP]
+  "hero.flag.sleepless": "失眠中",
   "hero.flag.sleepless.tip": "sleepless：当晚失眠睡不着觉",
-  "hero.preg.known": "已察觉怀孕", // [TEMP]
+  "hero.preg.known": "已察觉怀孕",
   "hero.preg.known.tip": "known：女方已发现自己怀孕（满7天显怀后自动开启）",
-  "hero.preg.told": "已告知怀孕", // [TEMP]
+  "hero.preg.told": "已告知怀孕",
   "hero.preg.told.tip": "told：是否已完成怀孕告知／询问对话（包含向认定生父摊牌，或生父不明时触发「完全没印象」询问）",
-  "hero.preg.forced": "强迫受孕", // [TEMP]
+  "hero.preg.forced": "强迫受孕",
   "hero.preg.forced.tip": "forced：因强迫行为受孕",
-  "hero.preg.man_accepts_child": "男方认领", // [TEMP]
+  "hero.preg.man_accepts_child": "男方认领",
   "hero.preg.man_accepts_child.tip": "man_accepts_child：男方已同意承担孩子责任",
-  "man.flag.natural_ntr": "自然NTR", // [TEMP]
+  "man.flag.natural_ntr": "自然NTR",
   "man.flag.natural_ntr.tip": "natural_ntr：会主动介入主角的恋人",
-  "man.flag.gave_up": "已放弃", // [TEMP]
+  "man.flag.gave_up": "已放弃",
   "man.flag.gave_up.tip": "gave_up：竞争受挫后进入放弃退缩状态",
-  "man.flag.sedated": "镇静/昏睡中", // [TEMP]
+  "man.flag.sedated": "镇静/昏睡中",
   "man.flag.sedated.tip": "sedated：被下镇静剂处于昏睡/冷静状态",
-  "man.flag.trained": "今日已训练", // [TEMP]
+  "man.flag.trained": "今日已训练",
   "man.flag.trained.tip": "trained：今天是否已进行过自我锻炼",
-  "man.flag.worked": "今日已工作", // [TEMP]
+  "man.flag.worked": "今日已工作",
   "man.flag.worked.tip": "worked：今天是否已外出打工",
-  "man.flag.apology_tried": "已尝试道歉", // [TEMP]
+  "man.flag.apology_tried": "已尝试道歉",
   "man.flag.apology_tried.tip": "apology_tried：惹怒对方后已尝试道歉",
   "hero.preg.reveal": "待见面摊牌",
   "hero.preg.reveal.tip": "reveal：满 7 天察觉且认定特定生父时开启，下次见面即触发怀孕摊牌询问（生父不明时游戏固定设为 false）",
@@ -616,10 +654,15 @@ const LANG_ZH_CN = {
   "map.zone.nagaya": "长屋", // [ORIG]
   "map.zone.shrine": "博丽神社", // [ORIG]
   "map.zone.village": "人里", // [ORIG]
+  "map.zone.mayohiga": "迷途之家", // [ORIG]
   "map.room.forest_path": "森林小径", // [ORIG]
   "map.room.forest_mushroom": "蘑菇丛生地", // [ORIG]
   "map.room.forest_marisa": "雾雨魔法店", // [ORIG]
   "map.room.forest_alice": "爱丽丝的家", // [ORIG]
+  "map.room.mayohiga_garden": "庭院", // [ORIG]
+  "map.room.mayohiga_engawa": "檐廊", // [ORIG]
+  "map.room.mayohiga_yukari": "紫的房间", // [ORIG]
+  "map.room.mayohiga_ran": "蓝的房间", // [ORIG]
   "map.room.mountain_trail": "山路", // [ORIG]
   "map.room.mountain_river": "河边", // [ORIG]
   "map.room.mountain_moriya": "史守神社的院子", // [ORIG]
@@ -637,6 +680,7 @@ const LANG_ZH_CN = {
   "map.room.scarlet_library": "图书馆", // [ORIG]
   "map.room.scarlet_hall": "大厅", // [ORIG]
   "map.room.scarlet_sakuya": "咲夜的房间", // [ORIG]
+  "map.room.scarlet_meiling": "美铃的房间", // [ORIG]
   "map.room.scarlet_gate": "大门", // [ORIG]
   "map.room.scarlet_lake": "湖畔", // [ORIG]
   "map.room.nagaya_gate": "玄关", // [ORIG]
@@ -650,6 +694,7 @@ const LANG_ZH_CN = {
   "map.room.shrine_hall": "拜殿", // [ORIG]
   "map.room.shrine_woods": "后面的森林", // [ORIG]
   "map.room.shrine_reimu": "灵梦的房间", // [ORIG]
+  "map.room.shrine_kasen": "华扇的房间", // [ORIG]
   "map.room.village_school": "寺子屋", // [ORIG]
   "map.room.village_market": "荷取的商店", // [ORIG]
   "map.room.village_backshop": "后巷小店", // [ORIG]
@@ -657,6 +702,8 @@ const LANG_ZH_CN = {
   "map.room.village_agency": "职业介绍所", // [ORIG]
   "map.room.village_bamboo": "竹林", // [ORIG]
   "map.room.village_inn": "情人旅馆", // [ORIG]
+  "map.room.village_keine": "慧音的家", // [ORIG]
+  "map.room.village_mokou": "妹红的草庵", // [ORIG]
   "map.note.room_4": "游戏 ver 0.13 平面图可能显示为 5 号房（存档底层为 room_4）",
   "map.note.room_5": "游戏 ver 0.13 平面图可能显示为 4 号房（存档底层为 room_5）",
   "map.permanent_room.empty": "无专属住处（住在外面的家）",
@@ -679,9 +726,9 @@ const LANG_ZH_CN = {
   "slot.evening": "傍晚", // [ORIG]
   "slot.night": "夜晚", // [ORIG]
   "slot.late": "深夜", // [ORIG]
-  "rule.judge.difficulty": "依难度判定", // [TEMP]
-  "rule.judge.auto_success": "强制成功", // [TEMP]
-  "rule.judge.auto_fail": "强制失败", // [TEMP]
+  "rule.judge.difficulty": "依难度判定",
+  "rule.judge.auto_success": "强制成功",
+  "rule.judge.auto_fail": "强制失败",
   "rule.difficulty.easy": "简单", // [TEMP]
   "rule.difficulty.normal": "普通", // [ORIG]
   "rule.difficulty.hard": "困难", // [TEMP]
@@ -717,7 +764,7 @@ const LANG_ZH_CN = {
   "common.none": "无",
   "common.revert_to": "恢复为初始值：{val}",
   "common.revert_group": "恢复这组项目为初始状态",
-  "common.param_prefix": "存档参数：{param}",
+  "common.param_prefix": "存档键名：{param}",
   "btn.assets": "🎒 道具与屋敷",
   "btn.map": "🗺️ 地图",
   "btn.dates": "📅 约会 ({n})",
@@ -742,10 +789,10 @@ const LANG_ZH_CN = {
   "btn.titles_tip": "已用 {spent} / 总计 {total} 点（剩余 {rem} 点）", // [UI]
 
   // ui_shell
-  "app.page_title": "放荡幻想乡生活 — 存档编辑器 v4", // [UI]
-  "app.brand_title": "放荡幻想乡生活 测试体验版 — 存档编辑器 v4", // [UI]
-  "app.brand_sub": "非官方第三方工具 · 体验版 ver 0.14 专用 · 问题请勿反馈游戏原作者", // [UI]
-  "app.brand_sub_tip": "界面以简体中文为主，鼠标悬停字段名称可检视存档英文参数",
+  "app.page_title": "放荡幻想乡生活 — 存档编辑器", // [UI]
+  "app.brand_title": "放荡幻想乡生活 体验版 — 存档编辑器", // [UI]
+  "app.brand_sub": "非官方第三方工具 · 体验版 ver 0.5 专用 · 问题请勿反馈游戏原作者", // [UI]
+  "app.brand_sub_tip": "界面以简体中文为主，鼠标悬停字段名称可查看存档英文键名",
   "app.load_save": "📂 加载存档 (save_*.json)",
   "app.export_save": "💾 导出存档",
   "app.export_filename_tip": "可直接修改导出档名",
@@ -781,7 +828,7 @@ const LANG_ZH_CN = {
   "msg.confirm_lang_reload": "切换语言需要重新加载页面，未导出的修改将会遗失，确定要切换吗？",
   "nav.help": "📖 使用说明 / 关于",
   "sub.save_diff": "🔍 存档差异对比",
-  "ver.high_warn_html": "⚠️ <strong>高版本存档提醒</strong>：目前加载的存档版本为 <code>Save v{ver}</code>，高于本工具已验证上限（ver 0.14 / Save v{maxVer}）。可继续编辑，但修改前请务必备份原档。", // [UI]
+  "ver.high_warn_html": "⚠️ <strong>高版本存档提醒</strong>：目前加载的存档版本为 <code>Save v{ver}</code>，高于本工具已验证上限（体验版 ver 0.5 / Save v{maxVer}）。可继续编辑，但修改前请务必备份原档。", // [UI]
   "ui.prefs.btn_tip": "调整字体大小、界面密度与次要文字对比度（自动记忆）",
   "ui.prefs.title": "⚙️ 显示与阅读设置",
   "ui.prefs.reset": "↺ 重置默认",
@@ -796,7 +843,7 @@ const LANG_ZH_CN = {
   "ui.prefs.density.cozy": "宽松",
   "ui.prefs.contrast_lbl": "次要文字提亮（远距离阅读）",
   "ui.prefs.hint": "仅调整字号与间距，不会压缩页面栏数；远看推荐「大／特大 ＋ 紧凑」。",
-  "ver.legacy_warn_html": "⚠️ <strong>旧版存档提醒</strong>：检测到 <code>Save v{ver}</code>（低于本工具支持下限 <code>Save v{minVer}</code> / 体验版 ver 0.14）。主线已停止兼容 体验版 ver 0.13，继续编辑可能导致房客轴与心得结构异常；请改至 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 下载 体验版 ver 0.13 专用离线封存版。", // [UI]
+  "ver.legacy_warn_html": "⚠️ <strong>旧版存档提醒</strong>：检测到 <code>Save v{ver}</code>（低于本工具支持下限 <code>Save v{minVer}</code> / 体验版 ver 0.5）。主线已停止兼容旧版测试存档；Alpha ver 0.14 请改用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>，ver 0.13 请改用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 离线封存版。", // [UI]
 
   // ui_tab0_overview
   "ov.rel.title": "💞 男女关系热力总览（点击角色名跳转编辑）",
@@ -1260,10 +1307,10 @@ const LANG_ZH_CN = {
   "ov.chart.rf_condom_only": "目前皆采戴套避孕",
   "ov.chart.danger_scope_live": "⏱️ 即时存档状态",
   "ov.chart.danger_wl_toggle": "仅含可亲密女角（白名单）",
-  "ov.chart.danger_wl_tip": "目前测试版默认白名单仅纳入已开放亲密行为之女角（{names}），避免未开放亲密之新角色产生误导性预警；若其他女角在存档中已有实际亲密记录将自动放行。取消勾选可检视全体女角。",
+  "ov.chart.danger_wl_tip": "目前体验版默认白名单仅纳入已开放亲密行为之女角（{names}），避免未开放亲密之角色产生误导性预警；若其他女角在存档中已有实际亲密记录将自动放行。取消勾选可检视全体女角。",
   "ov.chart.danger_wl_excluded": "🔒 已依体验版白名单略过 {n} 位未开放亲密女角：{names}（取消右上勾选可检视全体）",
   "ov.chart.danger_wl_non_badge": "🔒 非白名单",
-  "ov.chart.danger_wl_non_tip": "此女角不在目前的体验版可亲密白名单内（且尚无实机亲密记录），测试版中可能尚未开放亲密行为，此列仅供参考。",
+  "ov.chart.danger_wl_non_tip": "此女角不在目前的体验版可亲密白名单内（且尚无实机亲密记录），体验版中可能尚未开放亲密行为，此列仅供参考。",
 
   // ui_tab1_dynamic
   "tab1.rel_matrix.btn_anchor": "📍 Day {day} 定位基准",
@@ -1569,7 +1616,7 @@ const LANG_ZH_CN = {
   "tab2.man_modal.card_axes_v14": "🎭 喜好、行为六轴与素质",
   "tab2.add_man.badge_count": "👥 现存房客 {cur} / {max}",
   "tab2.add_man.badge_house": "🏠 宅邸空房 {n}",
-  "tab2.add_man.badge_nagaya": "🏘️ 长屋空房 {n}",
+  "tab2.add_man.badge_nagaya": "🛖 长屋空房 {n}",
   "tab2.add_man.house_tip": "宅邸空房按 room_5 → room_1 倒序分配，避开从 room_1 依次入住的女孩",
   "tab2.add_man.nagaya_tip": "长屋 1～5 号房（nagaya_room_1 → 5）；游戏中玩家无法直接指定女孩入住长屋，可安心安置多余房客",
   "tab2.add_man.btn_add": "➕ 新增房客 [实验]",
@@ -1660,7 +1707,7 @@ const LANG_ZH_CN = {
   "tab2.recruits.roster_del": "🗑️ 删除",
   "tab2.recruits.roster_del_confirm": "确定要删除组合记录「{name}」吗？",
   "tab2.recruits.roster_dup_confirm": "侦测到 {n} 位角色撞名（{names}）。\n要自动帮撞名角色随机换名吗？\n（按「取消」将保留原名并标示警告）",
-  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>测试体验版 ver 0.14 说明</strong>：人里职业介绍所暂时关闭游玩中途招募（新开局固定 0～1 名房客）。此标签页保留供维护组合记录与日后正式版衔接使用。", // [UI]
+  "tab2.recruits.v14_disabled_banner": "⚠️ <strong>体验版 ver 0.5 说明</strong>：人里职业介绍所暂时关闭游玩中途招募（新开局固定 0～1 名房客）。此标签页保留供维护组合记录与日后正式版衔接使用。", // [UI]
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ 纯情专一型（高防御／难攻略）",
@@ -1894,10 +1941,10 @@ const LANG_ZH_CN = {
 
   // ui_tab4_map_rules
   "tab4.rules.card_save_info": "🕒 存档信息、版本号与随机种子码",
-  "tab4.rules.save_info_hint": "⚠️ 警告：version 必须与游戏主程序版本相符（ver 0.14 为 49），请勿随意修改。", // [UI]
+  "tab4.rules.save_info_hint": "⚠️ 警告：version 必须与游戏主程序版本相符（ver 0.5 为 52），请勿随意修改。",
   "tab4.rules.saved_at": "存档时间",
   "tab4.rules.version": "⚠️ 存档版本号",
-  "tab4.rules.version_tip": "警告：ver 0.14 为 49", // [UI]
+  "tab4.rules.version_tip": "警告：ver 0.5 为 52",
   "tab4.rules.day": "当前天数",
   "tab4.rules.slot": "当前时段",
   "tab4.rules.tick": "时段动作步数",
@@ -1907,12 +1954,9 @@ const LANG_ZH_CN = {
   "tab4.rules.rng_state": "随机状态",
   "tab4.rules.rng_state_tip": "随机种子状态值",
   "tab4.rules.card_rules": "⚖️ 游戏规则设定",
-  "tab4.rules.rule_flags": "规则开关 (多选)",
-  "tab4.rules.ap_free": "行动点无消耗",
-  "tab4.rules.stamina_free": "体力无消耗",
+  "tab4.rules.v52_removed_hint": "💡 体验版 ver 0.5（Save v52）已正式移除旧版无消耗行动／体力与检定覆写（ap_free / stamina_free / judge）规则字段，目前仅保留难度与记忆宝珠有效天数；如需调整行动力或体力请直接于主角页编辑。", // [UI]
   "tab4.rules.orb_days": "宝珠留存天数",
   "tab4.rules.difficulty": "游戏难度",
-  "tab4.rules.judge": "成败判定模式",
   "tab4.rules.card_debt": "💰 住户生活费债务与拖欠",
   "tab4.rules.debt_row_lbl": "{name} (总欠 / 今日)",
   "tab4.rules.debt_row_tip": "左：累积总借款 (owed) ／ 右：今日拖欠",
@@ -1934,8 +1978,8 @@ const LANG_ZH_CN = {
   "tab4.map.btn_to_world": "🗺️ 切换至幻想乡大地图",
   "tab4.map.page_title": "🗺️ 幻想乡全图与住房视觉化调度",
   "tab4.map.cols_btn": "{n} 栏",
-  "tab4.map.btn_residents": "🏠 住户入住 / 退房管理",
-  "tab4.map.modal_residents_title": "🏠 宅邸与长屋住户入住 / 退房管理",
+  "tab4.map.btn_residents": "🛎️ 住户入住 / 退房管理",
+  "tab4.map.modal_residents_title": "🛎️ 宅邸与长屋住户入住 / 退房管理",
   "tab4.map.legend_html": "💡 <strong>即时状态图例</strong>：<code>💕</code>做爱中 ｜ <code>❤️</code>约会中 ｜ <code>💤</code>熟睡/镇静 ｜ <code>🛁</code>入浴 ｜ <code>💓</code>自慰 ｜ <code>👙</code>裸体 ｜ <code>🍺1~3</code>醉酒阶段 ｜ <code>🔮</code>现场宝珠 ｜ <code>📷</code>偷拍相机（点击上方大地图区域可快速滚动定位至该区卡片）。",
   "tab4.map.modal_map_title": "🗺️ 幻想乡全图＆宅邸・长屋平面图（即时位置与永久睡房调度）",
   "tab4.map.modal_hint_zone": "💡 目前检视单一区域细部平面图，可点击右下角切换至幻想乡大地图选择其他区域。",
@@ -1947,7 +1991,7 @@ const LANG_ZH_CN = {
   "tab4.map.grp_pc": "👤 主角",
   "tab4.map.grp_hero": "🎀 女主角",
   "tab4.map.grp_man": "🧑 房客",
-  "tab4.map.room_modal_hint": "在此设定【{title} ({id})】的永久住户，或将已入住的角色办理「退房搬出」。",
+  "tab4.map.room_modal_hint": "在此设定【{title} ({id})】的永久住户，或将已入住的角色办理「退房搬出」。", // [UI]
   "tab4.map.hero_res_since": "<strong>{name}</strong>（入住自 Day {day}）",
   "tab4.map.btn_checkout": "🚪 退房搬出",
   "tab4.map.man_res_lbl": "<strong>{name}</strong>（房客）",
@@ -1955,12 +1999,12 @@ const LANG_ZH_CN = {
   "tab4.map.lodge_suffix": "{name}(同居)",
   "tab4.map.hero_lodge_lbl": "<strong>{name}</strong>（与【{man}】同居）",
   "tab4.map.btn_unlodge": "💔 解除同居",
-  "tab4.map.room_empty": "目前没有任何角色将此房间设为永久睡房。",
+  "tab4.map.room_empty": "目前没有任何角色将此房间设为永久睡房。", // [UI]
   "tab4.map.btn_assign": "➕ 指派入住此房",
   "tab4.map.th_char": "角色",
   "tab4.map.th_own_room": "目前永久住处",
-  "tab4.map.mgr_stat_house": "🏯 宅邸已用 {used}/{total}（空 {free}）", // [UI]
-  "tab4.map.mgr_stat_nagaya": "🏘️ 长屋已用 {used}/{total}（空 {free}）", // [UI]
+  "tab4.map.mgr_stat_house": "🏠 宅邸已用 {used}/{total}（空 {free}）", // [UI]
+  "tab4.map.mgr_stat_nagaya": "🛖 长屋已用 {used}/{total}（空 {free}）", // [UI]
   "tab4.map.mgr_stat_cohab": "💞 同居中：{n} 人", // [UI]
   "tab4.map.mgr_summary_tip": "下拉菜单括号内为该房现有住户；女角互选同房即为女角同居。", // [UI]
   "tab4.map.mgr_sec_hero": "🎀 女主角住处与同居（{n} 人）", // [UI]
@@ -2074,7 +2118,7 @@ const LANG_ZH_CN = {
   "modal.assets.cat_drug": "💊 药",
   "modal.assets.cat_tool": "🔧 道具",
   "modal.assets.cat_gift": "🎁 礼物（悬停名称可查看喜爱对象）",
-  "modal.assets.fav_tip": "🎀 喜爱对象：{names}｜存档参数：pc.items.{id}",
+  "modal.assets.fav_tip": "🎀 喜爱对象：{names}｜存档键名：pc.items.{id}",
   "modal.assets.estate_title": "🏠 屋敷装修升级 (estate.upgrades)",
   "modal.assets.btn_all": "✨ 一键全开",
   "modal.assets.btn_clear": "清空",
@@ -2186,20 +2230,20 @@ const LANG_ZH_CN = {
   "help.welcome.start_desc": "点击上方「<strong>加载存档</strong>」按钮，或直接将 <code>save_*.json</code>、<code>progress.json</code>、<code>orbs/*.json</code> 拖拽至窗口任意位置即可开始编辑。",
   "help.welcome.path_label": "游戏默认存档快捷路径（点击下方按钮复制后，粘贴至资源管理器地址栏按 Enter 即可自动打开）：",
   "help.welcome.safety_hint": "🔒 <strong>隐私与安全</strong>：本工具完全在浏览器本地端运行，不会上传任何存档数据。修改前建议先备份原始存档。",
-  "help.welcome.path_display": "实际展开位置参考：C:\\Users\\<用户名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2\\alpha",
+  "help.welcome.path_display": "实际展开位置参考：C:\\Users\\<用户名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2",
   "help.welcome.feat_title": "✨ 核心功能导览",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 状态与关系总览</strong>：只读状态表、SVG 关系网、热力表与战况 2.0（高危预警、暗面明细与多档趋势）。</li><li><strong>👤 角色动态编辑</strong>：主角、女角与房客精修（称号心得、道具、约会、进阶参数）及 9 组“<strong>🧪 情境剧本 [实验]</strong>”。</li><li><strong>🎛️ 角色人设与招募设计</strong>：女角刻度表与房客六轴总表、<strong>模板／原型重骰</strong>、房客管理与职业介绍所。</li><li><strong>📜 经历稽核、把柄与记录</strong>：亲密与危险期明细、把柄流言、用药历史、年表、台词图鉴与双档比对。</li><li><strong>🗺️ 地图调度与系统规则</strong>：幻想乡 7 区视觉移动、三种同居／住房调度、危险日定位与债务清理。</li><li><strong>🔮 记忆宝珠与照片库</strong>：三层记忆宝珠编辑（支持对话名替换）、偷拍相机与照片相册。</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 状态与关系总览</strong>：12 女角只读状态表、SVG 关系网、热力表与战况 2.0（高危预警、暗面明细与多档趋势）。</li><li><strong>👤 角色动态编辑</strong>：主角、女角与房客精修（称号心得、道具、约会、进阶参数）及 9 组“<strong>🧪 情境剧本 [实验]</strong>”。</li><li><strong>🎛️ 角色人设与招募设计</strong>：女角刻度表与房客六轴总表、<strong>模板／原型重骰</strong>、房客管理与职业介绍所。</li><li><strong>📜 经历稽核、把柄与记录</strong>：亲密与危险期明细、把柄流言、用药历史、年表、台词图鉴与双档比对。</li><li><strong>🗺️ 地图调度与系统规则</strong>：幻想乡 8 区 49 房视觉移动、三种同居／住房调度、危险日定位与债务清理。</li><li><strong>🔮 记忆宝珠与照片库</strong>：三层记忆宝珠编辑（支持对话名替换）、偷拍相机与照片相册。</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 查看完整功能详解与更新日志",
   "help.welcome.game_title": "🎮 游戏本体介绍：《放荡幻想乡生活》", // [UI]
   "help.about.creator_line": "游戏原作者：{creator}（支持游戏原作者请至下方官方页面下载试玩版或购买前作）",
-  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的续篇作品《ふしだら幻想郷生活》（测试体验版）。</p>
-<p style="margin:0;">以宅邸为据点在幻想乡四处走动，与相遇的女孩一起工作、约会；感情变好后能邀请进宅邸展开同居生活，体验充满日常互动与各种展开的幻想乡生活模拟游戏。</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li>本工具为第三方个人制作的非官方存档编辑器，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。本工具或修改存档所引发的问题与疑问，请勿反馈给游戏原作者。</li><li>本工具仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体进行反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li>本版本（<code>v4.8.1</code>）专注支持测试体验版 <strong>ver 0.14</strong>（<code>Save v49</code>）；若需编辑旧版 ver 0.13 存档，请改至 GitHub <a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a> 下载离线封存版。修改前请务必备份原始存档。</li></ul>", // [UI]
-  "help.link.demo": "⬇️ 下载本作试玩版 (Ci-en)",
+  "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的续篇作品《放荡幻想乡生活》（体验版）。</p>
+<p style="margin:0;">以宅邸为据点在幻想乡四处走动，与相遇的女孩一起工作、约会；感情变好后能邀请进宅邸展开同居生活，体验充满日常互动与各种展开的幻想乡生活模拟游戏。</p>`, // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li>本工具为第三方个人制作的非官方存档编辑器，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。本工具或修改存档所引发的问题与疑问，请勿反馈给游戏原作者。</li><li>本工具仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体进行反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li>本版本（<code>v4.9</code>）专注支持体验版 <strong>ver 0.5</strong>（<code>Save v52</code>）；若需编辑旧版 Alpha 存档，请改至 GitHub 下载离线封存版（ver 0.14：<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.8.1 Release</a>／ver 0.13：<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>）。修改前请务必备份原始存档。</li></ul>", // [UI]
+  "help.link.demo": "⬇️ 下载本作体验版 (Ci-en)",
   "help.link.prev_work": "🛒 购买前作《ルームシェア》 (DLsite)",
   "help.link.cien": "📰 游戏原作者 Ci-en 专页（更新信息）",
   "help.link.twitter": "𝕏 游戏原作者 X 页面 (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 常用操作技巧与快捷键</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>检视底层参数</strong>：鼠标悬停在任何字段名称、素质、礼物或称号上，即可查看对应的存档英文参数与效果说明。</li><li><strong>单项与全部恢复</strong>：修改过的数值左侧会出现 <code>↺</code> 恢复钮（防连点误触）；顶部工具栏亦提供“全部恢复”。</li><li><strong>快速跳转与聚焦</strong>：总览热力表与战况看板点击角色名可直接跳转编辑；SVG 关系网<strong>单击节点</strong>聚焦关联线（<code>Esc</code> 解除）、<strong>双击</strong>直接跳转编辑。</li><li><strong>键盘快捷键</strong>：数字键 <code>1</code>～<code>6</code> 快速切换六大主标签页，<code>Q</code> / <code>E</code> 循环切换子标签页，<code>Esc</code> 关闭弹窗。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 称号与心得（技能树）＆ 🧪 情境剧本 [实验]</h3><p style=\"margin:0;\">主角页操作栏可开启“<strong>🏅 称号与心得</strong>”，自由解锁 14 项称号并独立配置 13 条心得等级（显示点数余额并允许超额配点；宅邸满 5 房或购买 3 项信用 A 装修时亦会自动解锁对应称号）。“👤 角色动态编辑”右侧提供 9 组“<strong>🧪 情境剧本 [实验]</strong>”（含“🏠 入住与同居安排”），应用前具即时差异预览与单步恢复快照（<code>↺ 恢复上次剧本</code>）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 双存档差异比对 ＆ 🏆 战况排行与趋势 2.0</h3><p style=\"margin:0;\">“📜 经历稽核 ➔ <strong>🔍 存档差异比对</strong>”自动带入目前存档至槽位 B，拖拽旧档至槽位 A 即可透过分类多选、角色筛选与降噪开关检视动态变化，并支持一键复制摘要与安全解锁回写。“🏆 战况排行与趋势”支持切换<strong>竞争与节奏</strong>、<strong>血统・风险与暗面</strong>及<strong>泳道与趋势</strong>（拖拽多份不同天数存档可绘制跨日折线并自动产出“⚡ 跨档显著变动与关联记录”）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 角色模板 (Blueprint)、房客重骰与职业介绍所</h3><p style=\"margin:0;\">于人设总表或单角设计弹窗点击“📋 模板 / 重骰”或“📋 模板”，可保存／套用自定义模板并支持 4 区固定差异预览与整包 JSON 备份；房客弹窗另整合 <strong>🎲 依原型重骰</strong>（含单项留牌锁定、四维原型偏移浮动与防误关预览记忆）。职业介绍所与“⚙️ 房客管理”共用 5 组平衡原型、分层独立素质抽样与五语不重复名称池。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危险日基准定位 &amp; 🔮 记忆宝珠三层存储</h3><p style=\"margin:0;\">危险日请对照游戏内任一未怀孕女角今日剩余天数按下“📍 定位基准”（依档名暂存于浏览器，SL 回溯时自动清除避免误算）。记忆宝珠支持地图现场（<code>save_*.json</code>）、已带回（<code>progress.json</code>）与长期保存（<code>orbs/1_orb*.json</code>），皆可直接拖拽编辑。</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 常用操作技巧与快捷键</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>检视底层键名</strong>：鼠标悬停在任何字段名称、素质、礼物或称号上，即可查看对应的存档英文键名与效果说明。</li><li><strong>单项与全部恢复</strong>：修改过的数值左侧会出现 <code>↺</code> 恢复钮（防连点误触）；顶部工具栏亦提供“全部恢复”。</li><li><strong>快速跳转与聚焦</strong>：总览热力表与战况看板点击角色名可直接跳转编辑；SVG 关系网<strong>单击节点</strong>聚焦关联线（<code>Esc</code> 解除）、<strong>双击</strong>直接跳转编辑。</li><li><strong>键盘快捷键</strong>：数字键 <code>1</code>～<code>6</code> 快速切换六大主标签页，<code>Q</code> / <code>E</code> 循环切换子标签页，<code>Esc</code> 关闭弹窗。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 称号与心得（技能树）＆ 🧪 情境剧本 [实验]</h3><p style=\"margin:0;\">主角页操作栏可开启“<strong>🏅 称号与心得</strong>”，自由解锁 14 项称号并独立配置 13 条心得等级（显示点数余额并允许超额配点；宅邸满 5 房或购买 3 项信用 A 装修时亦会自动解锁对应称号）。“👤 角色动态编辑”右侧提供 9 组“<strong>🧪 情境剧本 [实验]</strong>”（含“🏠 入住与同居安排”），应用前具即时差异预览与单步恢复快照（<code>↺ 恢复上次剧本</code>）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 双存档差异比对 ＆ 🏆 战况排行与趋势 2.0</h3><p style=\"margin:0;\">“📜 经历稽核 ➔ <strong>🔍 存档差异比对</strong>”自动带入目前存档至槽位 B，拖拽旧档至槽位 A 即可透过分类多选、角色筛选与降噪开关检视动态变化，并支持一键复制摘要与安全解锁回写。“🏆 战况排行与趋势”支持切换<strong>竞争与节奏</strong>、<strong>血统・风险与暗面</strong>及<strong>泳道与趋势</strong>（拖拽多份不同天数存档可绘制跨日折线并自动产出“⚡ 跨档显著变动与关联记录”）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 角色模板 (Blueprint)、房客重骰与职业介绍所</h3><p style=\"margin:0;\">于人设总表或单角设计弹窗点击“📋 模板 / 重骰”或“📋 模板”，可保存／套用自定义模板并支持 4 区固定差异预览与整包 JSON 备份；房客弹窗另整合 <strong>🎲 依原型重骰</strong>（含单项留牌锁定、四维原型偏移浮动与防误关预览记忆）。职业介绍所与“⚙️ 房客管理”共用 5 组平衡原型、分层独立素质抽样与五语不重复名称池。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危险日基准定位 &amp; 🔮 记忆宝珠三层存储</h3><p style=\"margin:0;\">危险日请对照游戏内任一未怀孕女角今日剩余天数按下“📍 定位基准”（依档名暂存于浏览器，SL 回溯时自动清除避免误算）。记忆宝珠支持地图现场（<code>save_*.json</code>）、已带回（<code>progress.json</code>）与长期保存（<code>orbs/1_orb*.json</code>），皆可直接拖拽编辑。</p></div>", // [UI]
   "help.about.sec_game": "🎮 游戏简介",
   "help.about.sec_links": "🔗 游戏原作者“{creator}”官方页面与支持链接",
   "help.about.save_path_inline": "默认存档路径：",
@@ -2242,5 +2286,7 @@ const LANG_ZH_CN = {
   "help.changelog.v4_8.title": "🚀 v4.8 — 存档统计汇总、战况 2.0、12 女角前瞻界面与双域正交多语重构", // [UI]
   "help.changelog.v4_8_html": "<li><strong>存档统计汇总与战况 2.0</strong>：独立纯只读存档统计汇总模块，将战况页拆分为“<strong>⚔️ 竞争与节奏</strong>（表／里双视角、初吻初体验、升温势头、场均节奏与男方流派）”、“<strong>🤰 血统、风险与暗面</strong>（<code>pregnancy × danger_log</code> 双层生父对照、危险日避孕统计一览、可排序部位矩阵与暗面记录落差明细）”与“<strong>📈 泳道与趋势</strong>（统一胶囊泳道图 2.0 与多存档显著变动关联记录）”。</li><li><strong>12 女角前瞻版面与互动升级</strong>：动态状态总览自适应人数与怀孕智能缩写；男女关系矩阵采动态高度单滚轴冻结表头；SVG 关系网主视图精简为 4 层纯男女关系并于点击聚焦时自动揭露极端同性强关联；Tab 1 默认“📋 常驻直编精简列表”并可收起左侧状态栏；Tab 2 女角设计表转置为低噪有序刻度条＋多键记忆排序。</li><li><strong>房客管理草稿制、模板双轨锁定与第 9 组情境剧本</strong>：新增草稿制“⚙️ 房客管理”弹窗（<code>▲/▼</code> 调序、补齐缺号与未保存关闭防呆）；模板／重骰改为 4 区固定预览与互不冲突的双模式锁定；情境剧本新增第 9 组“<strong>🏠 入住与同居安排</strong>”并重整住户管理弹窗；全站输入框将 <code>↺</code> 恢复钮移至左侧并导入 7 类数值即时变色。</li><li><strong>全站多语双域正交重构</strong>：存档对应键名全面对齐底层结构（<code>titles.*</code>、<code>kokoroe.*</code>、<code>man.*</code>、<code>hero.*</code>、<code>side.*</code>、<code>item.*</code>、<code>map.*</code> 等），地图图标分离至代码层，收敛为 33 个纯英文 ID 两层分区并达成 0 孤儿废键。</li>", // [UI]
   "help.changelog.v4_8_1.title": "✨ v4.8.1 — ver 0.14 最终稳定版：战况预警升级、怀孕／恋人剧本补完与官方中文译名对齐", // [UI]
-  "help.changelog.v4_8_1_html": "<li><strong>战况 2.0 双视角去剧透与固定控制列</strong>：移除顶部冗余 KPI 卡片改以视角 2 标签页异常红徽章呈现；视角 1“主观意愿”彻底不揭露暗面与记忆落差；效率对比与危险日剖析统一改为标题下方固定双端控制列（消除按钮切换位移）并修复空清单造成切换按钮失效的问题。</li><li><strong>排卵药承接、全场潜在高危预警与体验版白名单</strong>：怀孕生父对照补全排卵药（<code>ovul</code>）<code>believed: normal</code> 记录与药效标示；危险日统计新增“🔮 全场潜在高危预警”（整合受孕体质、用药、开发防线与房客倾向），默认套用体验版可亲密女角白名单（灵梦／魔理沙／早苗／咲夜，已有实绩者自动放行）。</li><li><strong>怀孕状态机与确立恋人剧本升级</strong>：怀孕剧本支持排卵药受孕、实际生父无自觉（趁睡／趁酒醉 1 次里层补写）、满 7 天强制赋予母乳并新增 <code>💬 待见面摊牌 (reveal)</code> ⇄ <code>✅ 已告知怀孕 (told)</code> 切换（生父不明时自动隐藏）；确立恋人针对无初吻／无初体验女角动态提供初吻与戴套初体验（温和初次 ⇄ 热烈初夜）；修复切换存档残留绿色应用提示条。</li><li><strong>怀孕字段补完与官方中文译名对齐</strong>：Tab 1 怀孕认知标签补入 <code>待见面摊牌 (reveal)</code> 并将 <code>told</code> 更名为“已告知怀孕”，女角进阶弹窗补入 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>，Tab 0 动态状态总览新增待告知怀孕事件提醒；繁／简中标题同步对齐官方中文名称《放荡幻想乡生活》。</li>" // [UI]
+  "help.changelog.v4_8_1_html": "<li><strong>战况 2.0 双视角去剧透与固定控制列</strong>：移除顶部冗余 KPI 卡片改以视角 2 标签页异常红徽章呈现；视角 1“主观意愿”彻底不揭露暗面与记忆落差；效率对比与危险日剖析统一改为标题下方固定双端控制列（消除按钮切换位移）并修复空清单造成切换按钮失效的问题。</li><li><strong>排卵药承接、全场潜在高危预警与体验版白名单</strong>：怀孕生父对照补全排卵药（<code>ovul</code>）<code>believed: normal</code> 记录与药效标示；危险日统计新增“🔮 全场潜在高危预警”（整合受孕体质、用药、开发防线与房客倾向），默认套用体验版可亲密女角白名单（灵梦／魔理沙／早苗／咲夜，已有实绩者自动放行）。</li><li><strong>怀孕状态机与确立恋人剧本升级</strong>：怀孕剧本支持排卵药受孕、实际生父无自觉（趁睡／趁酒醉 1 次里层补写）、满 7 天强制赋予母乳并新增 <code>💬 待见面摊牌 (reveal)</code> ⇄ <code>✅ 已告知怀孕 (told)</code> 切换（生父不明时自动隐藏）；确立恋人针对无初吻／无初体验女角动态提供初吻与戴套初体验（温和初次 ⇄ 热烈初夜）；修复切换存档残留绿色应用提示条。</li><li><strong>怀孕字段补完与官方中文译名对齐</strong>：Tab 1 怀孕认知标签补入 <code>待见面摊牌 (reveal)</code> 并将 <code>told</code> 更名为“已告知怀孕”，女角进阶弹窗补入 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>，Tab 0 动态状态总览新增待告知怀孕事件提醒；繁／简中标题同步对齐官方中文名称《放荡幻想乡生活》。</li>", // [UI]
+  "help.changelog.v4_9.title": "✨ v4.9 — 正式对应体验版 ver 0.5（Save v52）：12 女角全支持、迷途之家 8 区 49 房与图标配色重整", // [UI]
+  "help.changelog.v4_9_html": "<li><strong>全面支持 12 位女主角与 19 项先天素质</strong>：完整纳编八云紫、八云蓝、茨木华扇、上白泽慧音、藤原妹红、红美铃（含依实机关系图校准的 6 组代表色、12×12 开局亲密度、12 人日薪、24 项双向喜爱礼物与 12 份开局默认模板）；补齐 6 项新先天素质与 6 项新个性刻度（含 <code>chastity: loose</code> 修正与 <code>libido: high／insatiable</code> 四阶分级）。</li><li><strong>素质 <code>arg</code> 参数保护与跨池去重</strong>：全域保护八云蓝 <code>serves (arg: yukari)</code> 等带参素质，切换开关与应用模板时自动保留对象参数并显示对象名称；<code>motherly</code>／敏感部位支持跨池先天去重，确保慧音／华扇／美铃开局设定不遗失亦不重复建键。</li><li><strong>幻想乡 8 区 49 房地图与图标重整</strong>：新增第 8 区“<strong>🏯 迷途之家</strong>（庭院、檐廊、紫／蓝房间）”并补齐人里慧音／妹红、神社华扇、红魔馆美铃共 8 间新房；统一住宅与管理图标为长屋 <code>🛖</code>、宅邸 <code>🏠</code>、迷途之家 <code>🏯</code> 与住户管理 <code>🛎️</code>。</li><li><strong>Save v52 版本控管与字段对齐</strong>：支持下限正式推进至 <code>Save v52</code>（<code>Trial ver 0.5</code>，旧版 Alpha 存档附 <code>v4.8.1</code>／<code>v4.5.1</code> 封存版引导）；规则页移除已失效的 <code>ap_free / stamina_free / judge</code> 开关、<code>flags.unpaid_today</code> 改为懒写入不污染新存档，并于进阶弹窗补入 <code>home_room</code> 与 <code>sides.*.met</code>；同步更新存档路径与体验版下载链接。</li>" // [UI]
 };

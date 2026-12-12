@@ -15,15 +15,15 @@ function renderSysRulesEditor(area) {
   ], L('tab4.rules.save_info_hint')));
 
   if (saveData.rules) {
+    const v52RulesHintKey = 'tab4.rules.v52_removed_hint';
+    const v52RulesHintLoc = L(v52RulesHintKey);
+    const v52RulesHint = (v52RulesHintLoc && v52RulesHintLoc !== v52RulesHintKey)
+      ? v52RulesHintLoc
+      : '💡 體驗版 ver 0.5（Save v52）已正式移除舊版無消耗行動／體力與檢定覆寫（ap_free / stamina_free / judge）規則欄位，目前僅保留難度與記憶寶珠有效天數。';
     grid.appendChild(buildCard(L('tab4.rules.card_rules'), [
-      [L('tab4.rules.rule_flags'), createMultiTogglePills(saveData.rules, [
-        { prop: "ap_free", label: L('tab4.rules.ap_free') },
-        { prop: "stamina_free", label: L('tab4.rules.stamina_free') }
-      ], ["rules"]), null, true],
       [L('tab4.rules.orb_days'), createInput(saveData.rules, "orb_days", "number", null, null, false, ["rules", "orb_days"]), null, false, "rules.orb_days"],
-      [L('tab4.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"],
-      [L('tab4.rules.judge'), createInput(saveData.rules, "judge", "text", "judge", null, false, ["rules", "judge"]), null, false, "rules.judge"]
-    ]));
+      [L('tab4.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"]
+    ], v52RulesHint));
   }
 
   if (saveData.heroines) {
@@ -31,13 +31,10 @@ function renderSysRulesEditor(area) {
   }
 
   if (saveData.heroines) {
-    if (!saveData.flags) saveData.flags = {};
-    if (!saveData.flags.unpaid_today) saveData.flags.unpaid_today = {};
     const debtRows = [];
     getAllHeroineKeys().forEach(hKey => {
       const h = saveData.heroines[hKey];
       if (!h) return;
-      if (saveData.flags.unpaid_today[hKey] === undefined) saveData.flags.unpaid_today[hKey] = 0;
 
       const dualWrap = document.createElement('div');
       dualWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-shrink:0;';
@@ -45,7 +42,31 @@ function renderSysRulesEditor(area) {
       owedInp.querySelector('input').classList.add('w-num-sm');
       owedInp.title = L('tab4.rules.owed_tip');
 
-      const unpaidInp = createInput(saveData.flags.unpaid_today, hKey, "number", null, null, false, ["flags", "unpaid_today", hKey]);
+      const hadInitUnpaid = Boolean(initialSaveData?.flags?.unpaid_today && Object.prototype.hasOwnProperty.call(initialSaveData.flags.unpaid_today, hKey));
+      const curUnpaid = Number(saveData.flags?.unpaid_today?.[hKey]) || 0;
+      const unpaidProxy = { [hKey]: curUnpaid };
+      const unpaidInp = createInput(unpaidProxy, hKey, "number", null, (val) => {
+        const num = Number(val) || 0;
+        if (num !== 0 || hadInitUnpaid) {
+          if (!saveData.flags) saveData.flags = {};
+          if (!saveData.flags.unpaid_today) saveData.flags.unpaid_today = {};
+          saveData.flags.unpaid_today[hKey] = num;
+        } else if (saveData.flags?.unpaid_today) {
+          delete saveData.flags.unpaid_today[hKey];
+        }
+      }, false, hadInitUnpaid ? ["flags", "unpaid_today", hKey] : null);
+      if (!hadInitUnpaid && curUnpaid !== 0) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'revert-btn';
+        revBtn.title = L("common.revert_to", { val: 0 });
+        revBtn.textContent = '↺';
+        revBtn.onclick = () => {
+          if (saveData.flags?.unpaid_today) delete saveData.flags.unpaid_today[hKey];
+          notifyDataChanged();
+        };
+        unpaidInp.insertBefore(revBtn, unpaidInp.firstChild);
+      }
       unpaidInp.querySelector('input').classList.add('w-num-sm');
       unpaidInp.title = L('tab4.rules.unpaid_tip');
 

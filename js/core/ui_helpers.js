@@ -202,6 +202,7 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath) {
   wrap.className = 'pill-group';
 
   const hasId = (list, id) => list.some(x => x?.id === id);
+  const heroKey = (Array.isArray(initPath) && initPath[0] === 'heroines') ? (initPath[1] || '') : '';
   let changed = false;
 
   itemSpecs.forEach(({ id, label, desc }) => {
@@ -209,15 +210,25 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath) {
     const wasOn = hasId(initArr, id);
     if (isOn !== wasOn) changed = true;
 
+    const curObj = arr.find(x => x?.id === id);
+    const initObj = initArr.find(x => x?.id === id);
+    const dispLabel = (curObj?.arg && typeof formatTalentDisplayLabel === 'function')
+      ? formatTalentDisplayLabel(curObj, label)
+      : label;
+    const argNote = curObj?.arg ? ` (arg: ${curObj.arg})` : '';
+
     const pill = document.createElement('span');
     pill.className = `pill ${isOn ? 'selected' : ''}`;
-    pill.textContent = label;
-    pill.title = desc ? `${id}：${desc}` : id;
+    pill.textContent = dispLabel;
+    pill.title = desc ? `${id}${argNote}：${desc}` : `${id}${argNote}`;
     pill.onclick = () => {
       if (isOn) {
         arrOwner[arrProp] = arr.filter(x => x?.id !== id);
       } else {
-        arr.push({ arg: "", day: saveData.day || 0, id });
+        const nextArg = (initObj && initObj.arg)
+          ? initObj.arg
+          : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(id, heroKey) : "");
+        arr.push({ arg: nextArg, day: saveData.day || 0, id });
       }
       notifyDataChanged();
     };
@@ -255,7 +266,15 @@ function createFoldableTalentPills({
   if (!Array.isArray(targetObj[prop])) targetObj[prop] = [];
   const arr = targetObj[prop];
   const isOpen = Boolean(UI_FOLD_STATE[stateKey]);
-  const activeLabels = itemSpecs.filter(s => arr.some(x => x?.id === s.id)).map(s => s.label);
+  const activeLabels = itemSpecs
+    .map(s => {
+      const found = arr.find(x => x?.id === s.id);
+      if (!found) return null;
+      return (found.arg && typeof formatTalentDisplayLabel === 'function')
+        ? formatTalentDisplayLabel(found, s.label)
+        : s.label;
+    })
+    .filter(Boolean);
   const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
   const sepW = 2;
   const arrow = isOpen ? '▾' : '▸';

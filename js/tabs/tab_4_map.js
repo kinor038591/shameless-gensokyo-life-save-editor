@@ -692,8 +692,8 @@ function renderResidentsManagerModal(body) {
   const summaryBar = document.createElement('div');
   summaryBar.className = 'housing-summary-bar';
   summaryBar.innerHTML = `
-    <span class="mini-tag ${houseUsed < HOUSE_VACANT_ROOMS.length ? 'info' : 'warn'}">${_mapText('tab4.map.mgr_stat_house', '🏯 宅邸已用 {used}/{total}（空 {free}）', { used: houseUsed, total: HOUSE_VACANT_ROOMS.length, free: HOUSE_VACANT_ROOMS.length - houseUsed })}</span>
-    <span class="mini-tag ${nagayaUsed < NAGAYA_VACANT_ROOMS.length ? 'info' : 'warn'}">${_mapText('tab4.map.mgr_stat_nagaya', '🏘️ 長屋已用 {used}/{total}（空 {free}）', { used: nagayaUsed, total: NAGAYA_VACANT_ROOMS.length, free: NAGAYA_VACANT_ROOMS.length - nagayaUsed })}</span>
+    <span class="mini-tag ${houseUsed < HOUSE_VACANT_ROOMS.length ? 'info' : 'warn'}">${_mapText('tab4.map.mgr_stat_house', '🏠 宅邸已用 {used}/{total}（空 {free}）', { used: houseUsed, total: HOUSE_VACANT_ROOMS.length, free: HOUSE_VACANT_ROOMS.length - houseUsed })}</span>
+    <span class="mini-tag ${nagayaUsed < NAGAYA_VACANT_ROOMS.length ? 'info' : 'warn'}">${_mapText('tab4.map.mgr_stat_nagaya', '🛖 長屋已用 {used}/{total}（空 {free}）', { used: nagayaUsed, total: NAGAYA_VACANT_ROOMS.length, free: NAGAYA_VACANT_ROOMS.length - nagayaUsed })}</span>
     <span class="mini-tag ${totalCohab > 0 ? 'warn' : ''}">${_mapText('tab4.map.mgr_stat_cohab', '💞 同居中：{n} 人', { n: totalCohab })}</span>
     <span class="housing-summary-tip">${_mapText('tab4.map.mgr_summary_tip', '下拉選單括號內為該房現有住戶；女角互選同房即為女角同居。')}</span>
   `;

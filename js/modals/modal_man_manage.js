@@ -164,7 +164,7 @@ function _buildSessionRoomSelect(mKey, currentRoomId, disabled, disabledTip, onR
   };
 
   addGroup(L('tab2.add_man.grp_house_rooms'), MANSION_ROOMS_REV, '🏠');
-  addGroup(L('tab2.add_man.grp_nagaya_rooms'), NAGAYA_SINGLE_ROOMS, '🏘️');
+  addGroup(L('tab2.add_man.grp_nagaya_rooms'), NAGAYA_SINGLE_ROOMS, '🛖');
 
   if (currentRoomId && sel.value !== currentRoomId) {
     const rawOpt = document.createElement('option');

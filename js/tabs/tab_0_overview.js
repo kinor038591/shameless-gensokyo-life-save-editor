@@ -28,14 +28,20 @@ function saveOvRelPrefs() {
   try { localStorage.setItem(OV_REL_PREFS_KEY, JSON.stringify(ovRelPrefs)); } catch (_) {}
 }
 
-// 遊戲開局預設女角同性親密度
+// 遊戲開局預設女角同性親密度（12×12，對齊 Trial ver 0.5 / Save v52 實檔，未列組合預設 50）
 const DEFAULT_HEROINE_INTIMACY = {
-  reimu:  { marisa: 70, sanae: 30, sakuya: 50, alice: 50, nitori: 50 },
-  marisa: { reimu: 70, sanae: 50, sakuya: 50, alice: 70, nitori: 70 },
-  sanae:  { reimu: 30, marisa: 50, sakuya: 50, alice: 50, nitori: 70 },
-  sakuya: { reimu: 50, marisa: 50, sanae: 50, alice: 50, nitori: 50 },
-  alice:  { reimu: 50, marisa: 70, sanae: 50, sakuya: 50, nitori: 50 },
-  nitori: { reimu: 50, marisa: 70, sanae: 70, sakuya: 50, alice: 50 }
+  reimu:   { marisa: 70, sanae: 30, sakuya: 50, yukari: 70, ran: 50, alice: 50, kasen: 70, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
+  marisa:  { reimu: 70, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 70, kasen: 50, keine: 50, mokou: 50, nitori: 70, meiling: 30 },
+  sanae:   { reimu: 30, marisa: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 70, meiling: 50 },
+  sakuya:  { reimu: 50, marisa: 50, sanae: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 70 },
+  yukari:  { reimu: 70, marisa: 50, sanae: 50, sakuya: 50, ran: 90, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
+  ran:     { reimu: 50, marisa: 50, sanae: 50, sakuya: 50, yukari: 90, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
+  alice:   { reimu: 50, marisa: 70, sanae: 50, sakuya: 50, yukari: 50, ran: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
+  kasen:   { reimu: 70, marisa: 50, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
+  keine:   { reimu: 50, marisa: 50, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, mokou: 90, nitori: 50, meiling: 50 },
+  mokou:   { reimu: 50, marisa: 50, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 90, nitori: 50, meiling: 50 },
+  nitori:  { reimu: 50, marisa: 70, sanae: 70, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, meiling: 50 },
+  meiling: { reimu: 50, marisa: 30, sanae: 50, sakuya: 70, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50 }
 };
 
 function formatExReason(reason) {
