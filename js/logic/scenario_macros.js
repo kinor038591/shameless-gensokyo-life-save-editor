@@ -28,18 +28,23 @@ const MACRO_DEFAULTS = {
   harem: {
     affection: 100,
     mood: 80,
-    isPublic: true
+    isPublic: true,
+    syncIntimacy: true,
+    intimacyVal: 80
   },
   starter_boost: {
     boostMoney: true,
     money: 100000,
     boostStats: true,
-    statVal: 80,
-    staminaMax: 1800,
+    statRank: 'A',
+    apOverride: '',
     unlockUpgrades: true,
+    boostItems: true,
     giveTools: true,
+    giveDrugs: true,
     giveConsumables: true,
-    consumableQty: 10
+    giveGifts: true,
+    itemQtyOverride: ''
   },
   caught_drama: {
     nextRelation: 'quarrel', // 'quarrel' | 'wavering' | 'keep'
@@ -67,7 +72,7 @@ const MACRO_DEFAULTS = {
   }
 };
 
-const MACRO_HERO_HOME_ROOMS = {
+const MACRO_HERO_HOME_ROOMS = (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined') ? HERO_DEFAULT_HOME_ROOMS : {
   reimu: 'shrine_reimu',
   marisa: 'forest_marisa',
   sanae: 'mountain_sanae',
@@ -87,26 +92,67 @@ const MACRO_PERSIST_KEYS = {
   lover:         ['affection', 'mood', 'isPublic', 'clearNegative', 'syncHousing', 'pcRoom', 'addFirstKiss', 'addFirstSex', 'firstSexIntensity'],
   pregnancy:     ['days', 'notifyState', 'alsoLover', 'conceiveMode', 'unawareMethod'],
   ntr_fall:      ['stage', 'affection', 'dev', 'surpass', 'lodgeWith', 'boostCounts'],
-  harem:         ['affection', 'mood', 'isPublic'],
-  starter_boost: ['boostMoney', 'money', 'boostStats', 'statVal', 'staminaMax', 'unlockUpgrades', 'giveTools', 'giveConsumables', 'consumableQty'],
+  harem:         ['affection', 'mood', 'isPublic', 'syncIntimacy', 'intimacyVal'],
+  starter_boost: ['boostMoney', 'money', 'boostStats', 'statRank', 'apOverride', 'unlockUpgrades', 'boostItems', 'giveTools', 'giveDrugs', 'giveConsumables', 'giveGifts', 'itemQtyOverride'],
   caught_drama:  ['nextRelation', 'addIntel', 'setCheatOpen', 'dropMood', 'maxHostility'],
   housing:       ['mode', 'targetRoom', 'moveNow', 'syncRelation', 'boostIntimacy', 'clearOwnRoom'],
   pure_reset:    ['mode'],
   peace_reset:   ['menHostility', 'heroNegative', 'debts', 'residuals']
 };
 
+const MACRO_STAT_RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S'];
+const MACRO_STAT_RANK_PRESETS = {
+  E: { stat: 0,   stamina: 1000, ap: 5  },
+  D: { stat: 20,  stamina: 1200, ap: 6  },
+  C: { stat: 40,  stamina: 1400, ap: 7  },
+  B: { stat: 60,  stamina: 1600, ap: 8  },
+  A: { stat: 80,  stamina: 1800, ap: 9  },
+  S: { stat: 100, stamina: 2000, ap: 10 }
+};
+
+// 固定工具上限（不受覆寫數量影響）
 const MACRO_STARTER_TOOLS = [
   ['camera', 1],
   ['spy_camera', 3],
   ['master_key', 1],
-  ['letter_paper', 5],
-  ['ring', 3]
+  ['ring', 1]
 ];
 
-const MACRO_STARTER_CONSUMABLES = [
-  'vigor', 'sedative', 'aphro', 'ovul', 'forget', 'stamina', 'sleep',
-  'sake', 'holed_condom', 'aphro_incense', 'sleep_incense'
+// 藥品原生商店上限（7 項）
+const MACRO_STARTER_DRUGS = [
+  ['vigor', 9],
+  ['sedative', 3],
+  ['aphro', 3],
+  ['ovul', 3],
+  ['forget', 3],
+  ['stamina', 3],
+  ['sleep', 3]
 ];
+
+// 消耗品與薰香原生商店上限（5 項，含信紙）
+const MACRO_STARTER_CONSUMABLES = [
+  ['letter_paper', 9],
+  ['sake', 5],
+  ['holed_condom', 9],
+  ['aphro_incense', 3],
+  ['sleep_incense', 3]
+];
+
+// 禮物原生商店上限（15 項，皆為 9）
+const MACRO_STARTER_GIFTS = [
+  'yokan', 'tea', 'mushroom', 'book', 'manju', 'ribbon', 'black_tea', 'flowers',
+  'fine_sake', 'aburaage', 'cloth', 'peach', 'bamboo_shoot', 'cucumber', 'gear'
+].map(id => [id, 9]);
+
+function parseMacroOptionalInt(raw, minVal = 0) {
+  if (raw === '' || raw === null || raw === undefined) return null;
+  const str = String(raw).trim();
+  if (!str) return null;
+  const n = Number(str);
+  if (!Number.isFinite(n)) return null;
+  const floored = Math.floor(n);
+  return floored < minVal ? minVal : floored;
+}
 
 let lastMacroSnapshot = null;
 let lastMacroLabel = '';
@@ -804,6 +850,23 @@ function buildMacroPreviewPlan(macroId, p) {
       pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
     });
 
+    if (p.syncIntimacy) {
+      const targetInt = Math.max(0, Math.min(100, Number(p.intimacyVal ?? 80)));
+      let pairCount = 0;
+      for (let i = 0; i < picked.length; i++) {
+        for (let j = i + 1; j < picked.length; j++) {
+          const hA = picked[i];
+          const hB = picked[j];
+          const curInt = Number(saveData.intimacy?.[hA]?.[hB] ?? 50);
+          pushDiff(`${getHeroineName(hA, true)} ↔ ${getHeroineName(hB, true)}｜${L('macro.housing.intimacy_lbl')}`, curInt, targetInt);
+          pairCount++;
+        }
+      }
+      if (pairCount > 0) {
+        effects.push(L('macro.eff.harem_intimacy', { n: picked.length, pairs: pairCount, val: targetInt }));
+      }
+    }
+
     effects.push(L('macro.eff.harem_accept', {
       actor: aName,
       n: picked.length,
@@ -817,7 +880,8 @@ function buildMacroPreviewPlan(macroId, p) {
   if (macroId === 'starter_boost') {
     const pc = saveData.pc;
     if (!pc) return { diffs, effects, valid: false };
-    const anyOn = p.boostMoney || p.boostStats || p.unlockUpgrades || p.giveTools || p.giveConsumables;
+    const hasAnyItemCat = Boolean(p.boostItems && (p.giveTools || p.giveDrugs || p.giveConsumables || p.giveGifts));
+    const anyOn = Boolean(p.boostMoney || p.boostStats || p.unlockUpgrades || hasAnyItemCat);
     if (!anyOn) return { diffs, effects, valid: false };
     const pcName = pc.name || L('common.pc_default');
 
@@ -825,13 +889,18 @@ function buildMacroPreviewPlan(macroId, p) {
       pushDiff(`${pcName}｜${L('stat.money')}`, Number(pc.money ?? 0), Math.max(0, Number(p.money) || 0));
     }
     if (p.boostStats) {
-      const sv = Math.max(0, Math.min(100, Number(p.statVal) || 0));
-      const sm = Math.max(1000, Number(p.staminaMax) || 1000);
+      const preset = MACRO_STAT_RANK_PRESETS[p.statRank] || MACRO_STAT_RANK_PRESETS.A;
+      const sv = preset.stat;
+      const sm = preset.stamina;
+      const apOver = parseMacroOptionalInt(p.apOverride, 0);
+      const targetAp = apOver !== null ? apOver : preset.ap;
       pushDiff(`${pcName}｜${L('stat.charm')}`, Number(pc.charm ?? 0), sv);
       pushDiff(`${pcName}｜${L('stat.skill')}`, Number(pc.skill ?? 0), sv);
       pushDiff(`${pcName}｜${L('stat.stealth')}`, Number(pc.stealth ?? 0), sv);
       pushDiff(`${pcName}｜${L('stat.trust')}`, Number(pc.reputation?.trust ?? 0), sv);
       pushDiff(`${pcName}｜${L('stat.stamina_max')}`, Number(pc.stamina_max ?? 1000), sm);
+      pushDiff(`${pcName}｜${L('stat.stamina')}`, Number(pc.stamina ?? 0), sm);
+      pushDiff(`${pcName}｜${L('stat.ap')}`, Number(saveData.ap ?? 0), targetAp);
     }
     if (p.unlockUpgrades) {
       const curSet = new Set(saveData.estate?.upgrades || []);
@@ -845,16 +914,32 @@ function buildMacroPreviewPlan(macroId, p) {
         effects.push(L('macro.eff.unlock_estate_titles', { n: missingTitles.length }));
       }
     }
-    if (p.giveTools) {
+    if (hasAnyItemCat) {
       const items = pc.items || {};
-      const needAdd = MACRO_STARTER_TOOLS.some(([id, qty]) => (Number(items[id]) || 0) < qty);
-      if (needAdd) effects.push(L('macro.eff.boost_tools'));
-    }
-    if (p.giveConsumables) {
-      const qty = Math.max(1, Number(p.consumableQty) || 1);
-      const items = pc.items || {};
-      const countUp = MACRO_STARTER_CONSUMABLES.filter(id => (Number(items[id]) || 0) < qty).length;
-      if (countUp > 0) effects.push(L('macro.eff.boost_consumables', { n: countUp, qty }));
+      if (p.giveTools) {
+        const needTools = MACRO_STARTER_TOOLS.filter(([id, cap]) => (Number(items[id]) || 0) < cap).length;
+        if (needTools > 0) effects.push(L('macro.eff.boost_tools'));
+      }
+      const overQty = parseMacroOptionalInt(p.itemQtyOverride, 1);
+      const adjSpecs = [];
+      const catNames = [];
+      if (p.giveDrugs) { adjSpecs.push(...MACRO_STARTER_DRUGS); catNames.push(L('macro.boost.cat_drugs_short')); }
+      if (p.giveConsumables) { adjSpecs.push(...MACRO_STARTER_CONSUMABLES); catNames.push(L('macro.boost.cat_consumables_short')); }
+      if (p.giveGifts) { adjSpecs.push(...MACRO_STARTER_GIFTS); catNames.push(L('macro.boost.cat_gifts_short')); }
+      if (adjSpecs.length > 0) {
+        const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+        if (overQty !== null) {
+          const chgCnt = adjSpecs.filter(([id]) => (Number(items[id]) || 0) !== overQty).length;
+          if (chgCnt > 0) {
+            effects.push(L('macro.eff.boost_items_override', { n: chgCnt, cats: catNames.join(sep), qty: overQty }));
+          }
+        } else {
+          const upCnt = adjSpecs.filter(([id, cap]) => (Number(items[id]) || 0) < cap).length;
+          if (upCnt > 0) {
+            effects.push(L('macro.eff.boost_items_cap', { n: upCnt, cats: catNames.join(sep) }));
+          }
+        }
+      }
     }
     return { diffs, effects, valid: true };
   }
@@ -1290,21 +1375,39 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         saveData.men[p.actor].affection[hKey] = 100;
       }
     });
+
+    if (p.syncIntimacy && picked.length >= 2) {
+      const targetInt = Math.max(0, Math.min(100, Number(p.intimacyVal ?? 80)));
+      if (!saveData.intimacy) saveData.intimacy = {};
+      for (let i = 0; i < picked.length; i++) {
+        for (let j = i + 1; j < picked.length; j++) {
+          const hA = picked[i];
+          const hB = picked[j];
+          if (!saveData.intimacy[hA]) saveData.intimacy[hA] = {};
+          if (!saveData.intimacy[hB]) saveData.intimacy[hB] = {};
+          saveData.intimacy[hA][hB] = targetInt;
+          saveData.intimacy[hB][hA] = targetInt;
+        }
+      }
+    }
   } else if (macroId === 'starter_boost') {
     const pc = saveData.pc;
     if (p.boostMoney) {
       pc.money = Math.max(0, Number(p.money) || 0);
     }
     if (p.boostStats) {
-      const sv = Math.max(0, Math.min(100, Number(p.statVal) || 0));
-      const sm = Math.max(1000, Number(p.staminaMax) || 1000);
+      const preset = MACRO_STAT_RANK_PRESETS[p.statRank] || MACRO_STAT_RANK_PRESETS.A;
+      const sv = preset.stat;
+      const sm = preset.stamina;
+      const apOver = parseMacroOptionalInt(p.apOverride, 0);
       pc.charm = sv;
       pc.skill = sv;
       pc.stealth = sv;
       if (!pc.reputation) pc.reputation = {};
       pc.reputation.trust = sv;
       pc.stamina_max = sm;
-      pc.stamina = Math.max(Number(pc.stamina || 0), sm);
+      pc.stamina = sm;
+      saveData.ap = apOver !== null ? apOver : preset.ap;
     }
     if (p.unlockUpgrades) {
       if (!saveData.estate) saveData.estate = { upgrades: [] };
@@ -1315,18 +1418,26 @@ function applyScenarioMacro(macroId, p, displayLabel) {
       });
       if (typeof syncEstateUpgradeTitles === 'function') syncEstateUpgradeTitles(saveData);
     }
-    if (p.giveTools) {
+    if (p.boostItems) {
       if (!pc.items) pc.items = {};
-      MACRO_STARTER_TOOLS.forEach(([id, qty]) => {
-        pc.items[id] = Math.max(Number(pc.items[id] || 0), qty);
-      });
-    }
-    if (p.giveConsumables) {
-      if (!pc.items) pc.items = {};
-      const qty = Math.max(1, Number(p.consumableQty) || 1);
-      MACRO_STARTER_CONSUMABLES.forEach(id => {
-        pc.items[id] = Math.max(Number(pc.items[id] || 0), qty);
-      });
+      if (p.giveTools) {
+        MACRO_STARTER_TOOLS.forEach(([id, cap]) => {
+          pc.items[id] = Math.max(Number(pc.items[id] || 0), cap);
+        });
+      }
+      const overQty = parseMacroOptionalInt(p.itemQtyOverride, 1);
+      const applyList = (specs) => {
+        specs.forEach(([id, cap]) => {
+          if (overQty !== null) {
+            pc.items[id] = overQty;
+          } else {
+            pc.items[id] = Math.max(Number(pc.items[id] || 0), cap);
+          }
+        });
+      };
+      if (p.giveDrugs) applyList(MACRO_STARTER_DRUGS);
+      if (p.giveConsumables) applyList(MACRO_STARTER_CONSUMABLES);
+      if (p.giveGifts) applyList(MACRO_STARTER_GIFTS);
     }
   } else if (macroId === 'caught_drama') {
     const h = saveData.heroines[p.hKey];

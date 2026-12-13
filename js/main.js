@@ -283,8 +283,8 @@ function handleFile(file) {
       initialSaveData = structuredClone(saveData);
       versionWarnDismissed = false;
       if (typeof resetMacroUndo === 'function') resetMacroUndo();
-      if (typeof loadCycleAnchorForFile === 'function') {
-        loadCycleAnchorForFile(file.name, parsed);
+      if (typeof resetCycleCalibrationToAuto === 'function') {
+        resetCycleCalibrationToAuto();
       }
 
       exportGroup.style.display = 'inline-flex';

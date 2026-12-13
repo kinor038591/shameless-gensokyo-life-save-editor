@@ -276,9 +276,9 @@ const LANG_KO = {
   "hero.field.leave_grace": "퇴거 유예 마감일",
   "hero.field.leave_grace.tip": "히로인이 저택을 떠나기 전 유예 마감일 (-1 = 비활성)",
   "hero.field.leaving": "퇴거 예정 상태",
-  "hero.field.leaving.tip": "ver 0.14 저택 퇴거 임박 카운트다운 및 사유 (삭제 시 해제)",
+  "hero.field.leaving.tip": "저택 퇴거 임박 카운트다운 및 사유 (삭제 시 해제)",
   "hero.field.ask_off": "다시 묻지 않기 (ask_off)",
-  "hero.field.ask_off.tip": "ver 0.14에서 「음란/복종」 전환을 거절해 더 이상 묻지 않는 항목 목록 (삭제 시 다시 확인창 표시)",
+  "hero.field.ask_off.tip": "「음란/복종」 전환을 거절해 더 이상 묻지 않는 항목 목록 (삭제 시 다시 확인창 표시)",
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "돈에 약함", // [ORIG]
@@ -374,9 +374,9 @@ const LANG_KO = {
   "man.axes.stance.normal": "보통", // [ORIG]
   "man.axes.stance.normal.desc": "당신 앞에서든 뒤에서든 평범하게 손을 댄다", // [ORIG]
   "man.axes.taste_trait": "성격 취향", // [ORIG]
-  "man.axes.taste_trait.tip": "하숙인이 노리기 쉬운 히로인 성격 유형 (ver 0.14에서 기존 최애 대체)", // [UI]
+  "man.axes.taste_trait.tip": "하숙인이 노리기 쉬운 히로인 성격 유형", // [UI]
   "man.axes.taste_scene": "상황 취향", // [ORIG]
-  "man.axes.taste_scene.tip": "하숙인이 노리기 쉬운 히로인 상황 조건 (ver 0.14 추가)", // [UI]
+  "man.axes.taste_scene.tip": "하숙인이 노리기 쉬운 히로인 상황 조건", // [UI]
   "man.axes.approach": "공략법", // [ORIG]
   "man.axes.approach.tip": "히로인을 공략하는 접근 방식 (진지한 구애 / 몸부터 시작)", // [UI]
   "man.axes.keep": "거느리는 법", // [ORIG]
@@ -438,9 +438,9 @@ const LANG_KO = {
   "man.field.cum_speed.late.desc": "오랫동안 지속할 수 있어 상대가 여러 번 절정에 이르기 쉬움",
   "man.field.target.empty": "대상 없음",
   "man.field.won": "공략 완료 (won)",
-  "man.field.won.tip": "ver 0.14에서 하숙인이 공략에 성공한 히로인 기록",
+  "man.field.won.tip": "하숙인이 공략에 성공한 히로인 기록",
   "man.field.tossed": "포기 대상 (tossed)",
-  "man.field.tossed.tip": "ver 0.14에서 하숙인이 포기하거나 제외한 히로인 목록",
+  "man.field.tossed.tip": "하숙인이 포기하거나 제외한 히로인 목록",
   "man.field.power.tip": "하숙인 강도 등급 (수동 전환 시 4대 능력치를 자동 덮어쓰지 않으며, 리롤 시 능력치 기준으로 사용됩니다)", // [UI]
 
   // game_man_talents
@@ -489,8 +489,8 @@ const LANG_KO = {
   "side.field.assaults": "기억하는 강요 횟수",
   "side.field.coercions": "기억하는 협박 횟수",
   "side.field.negative_clear.tip": "0으로 돌리면 부정적 기억을 지우는 데 도움이 됩니다",
-  "side.field.was_lover": "전 연인",
-  "side.field.was_lover.tip": "실측 결과 히로인과 남캐가 자연스럽게 교제/이별할 때는 자동 발동되지 않으며, 주인공 루트나 특정 이벤트 전용으로 추정",
+  "side.field.was_lover": "연애 경험", // [UI]
+  "side.field.was_lover.tip": "한번 연인이 되면 영구적으로 표시됩니다 (교제 중 및 이별 후 모두 유지). 남캐와의 자연 교제에서는 자동 발동되지 않음", // [UI]
   "side.field.met": "면식 있음 (met)", // [UI]
   "side.field.met.tip": "Save v52 추가: 해당 인물과 정식으로 만난 적이 있는지 여부(첫 만남 판정에 영향).", // [UI]
   "side.field.surpass_count": "연인 최고 기록 경신 횟수",
@@ -534,14 +534,14 @@ const LANG_KO = {
   "side.field.hate_tier": "혐오 단계",
   "side.field.hate_tier.tip": "hate_tier: 중증 혐오 상태 등급 (예: severe)",
   "side.field.unaware_sex": "무자각 횟수",
-  "side.field.unaware_sex.tip": "수면·기절·망각약 등으로 본인이 기억하지 못하는 횟수 (ver 0.14 망각약 사용 후에도 유지)",
-  "side.field.low_mood_days.tip": "ver 0.14부터 기분이 40 미만이면 날짜 경과 시 호감도가 하락합니다",
+  "side.field.unaware_sex.tip": "수면·기절·망각약 등으로 본인이 기억하지 못하는 횟수 (망각약 사용 후에도 유지)",
+  "side.field.low_mood_days.tip": "기분이 40 미만이면 날짜 경과 시 호감도가 하락하고 저기분 일수가 누적됩니다",
 
   // game_flags
   "side.flag.is_public": "공개", // [ORIG]
   "side.flag.is_public.tip": "is_public: 공개 연인 관계 (전원 인지)",
-  "side.flag.was_lover": "전 연인",
-  "side.flag.was_lover.tip": "was_lover: 과거에 사귄 적 있음",
+  "side.flag.was_lover": "연애 경험", // [UI]
+  "side.flag.was_lover.tip": "was_lover: 해당 상대와 연인이 된 이력 (교제 중 및 이별 후에도 유지)", // [UI]
   "side.flag.disdain": "경멸",
   "side.flag.disdain.tip": "disdain: 경멸/혐오 감정을 품은 플래그",
   "side.flag.foul": "약속 위반",
@@ -590,6 +590,8 @@ const LANG_KO = {
   "hero.preg.denied.tip": "denied: 보고 시 「모른 척」 선택 시 true로 전환되며 전용 대사 분기 발생",
   "hero.preg.puzzled": "당혹 (생부 불명)",
   "hero.preg.puzzled.tip": "puzzled: 생부 불명 상태로 7일차 이후 대면해 「기억이 안 난다」 대화(걱정/모른 척)를 마친 뒤 true로 추가",
+  "hero.preg.alone": "홀로 양육", // [UI]
+  "hero.preg.alone.tip": "alone: 임신 인지 시 주인공이 부인하여 히로인이 홀로 아이를 낳아 기르기로 한 상태", // [UI]
 
   // game_items
   "item.vigor": "회복약", // [ORIG]
@@ -704,8 +706,8 @@ const LANG_KO = {
   "map.room.village_inn": "밀회 여관", // [ORIG]
   "map.room.village_keine": "케이네의 집", // [ORIG]
   "map.room.village_mokou": "모코우의 암자", // [ORIG]
-  "map.note.room_4": "게임 ver 0.13의 평면도에서는 5번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_4).",
-  "map.note.room_5": "게임 ver 0.13의 평면도에서는 4번 방으로 표시될 수 있습니다 (세이브 파일 내부에서는 room_5).",
+  "map.note.room_4": "게임 내 평면도에서는 5번 방(오른쪽)으로 표시되지만 세이브 내부에서는 room_4로 기록됩니다 (알려진 게임 방 번호 뒤바뀜 버그)",
+  "map.note.room_5": "게임 내 평면도에서는 4번 방(왼쪽)으로 표시되지만 세이브 내부에서는 room_5로 기록됩니다 (알려진 게임 방 번호 뒤바뀜 버그)",
   "map.permanent_room.empty": "전용 거처 없음 (외부의 집에서 거주)",
   "map.permanent_room.room_1": "저택：빈방 1", // [ORIG]
   "map.permanent_room.room_2": "저택：빈방 2", // [ORIG]
@@ -718,6 +720,12 @@ const LANG_KO = {
   "map.permanent_room.nagaya_room_3": "연립주택：3호실", // [ORIG]
   "map.permanent_room.nagaya_room_4": "연립주택：4호실", // [ORIG]
   "map.permanent_room.nagaya_room_5": "연립주택：5호실", // [ORIG]
+  "map.sight.prefix": "시선: ", // [HOLD]
+  "map.sight.sealed": "완전 밀실", // [HOLD]
+  "map.sight.private": "밀실", // [HOLD]
+  "map.sight.private_sound": "밀실(소리 샘)", // [HOLD]
+  "map.sight.passers": "사람이 지나감", // [HOLD]
+  "map.sight.public": "공개 장소", // [HOLD]
 
   // game_events_rules
   "slot.early": "이른 아침", // [ORIG]
@@ -769,15 +777,12 @@ const LANG_KO = {
   "btn.map": "🗺️ 지도",
   "btn.dates": "📅 데이트 ({n})",
   "btn.intel": "🕵️ 보유 정보 ({n})",
-  "btn.advanced": "🧪 고급 파라미터",
+  "btn.advanced": "🧪 고급 항목", // [UI]
   "btn.hero_design": "🎛️ 성격표",
-  "btn.man_design": "🎛️ 특성표",
+  "btn.man_design": "🎛️ 성격표", // [HOLD]
   "badge.preg": "🤰 임신 {days}일 ({father})",
   "badge.danger_today": "🔥 위험일",
   "badge.danger_rem": "{days}일 남음",
-  "badge.uncalibrated": "위상:{phase} · ",
-  "badge.uncalibrated_tag": "미설정",
-  "badge.uncalibrated_tip": "위험일 기준이 설정되지 않았습니다. 클릭하여 바로 설정",
   "common.none_unknown": "없음 / 알 수 없음",
   "common.pc_default": "주인공",
   "common.raw_val": "{val} [원본값]",
@@ -809,7 +814,7 @@ const LANG_KO = {
   "sub.same_sex_overview": "👭 동성 및 적대 개요",
   "sub.rel_graph": "🕸️ 시각화 관계도",
   "sub.stats_charts": "🏆 전황 랭킹 및 추이",
-  "sub.men_matrix": "🧑 하숙인 특성 비교표", // [UI]
+  "sub.men_matrix": "🧑 하숙인 성격 비교표", // [HOLD]
   "sub.hero_matrix": "🎀 히로인 성격 비교표",
   "sub.recruits": "🏢 직업소개소", // [UI]
   "sub.macros": "🧪 시나리오 매크로 [실험]",
@@ -871,7 +876,7 @@ const LANG_KO = {
   "ov.status.th_lone": "외로움", // [ORIG]
   "ov.status.th_lust": "성욕", // [ORIG]
   "ov.status.th_mood": "기분", // [ORIG]
-  "ov.status.th_drunk": "취기",
+  "ov.status.th_drunk": "취기 / 약물", // [UI]
   "ov.status.th_finance": "재정",
   "ov.status.th_flags": "실시간 상태",
   "ov.status.th_alerts": "이상 및 이벤트 알림",
@@ -908,7 +913,7 @@ const LANG_KO = {
   "ov.int.friendly": "친함",
   "ov.int.best": "절친",
   "ov.rel.layer_tgt_only": "🎯 목표",
-  "ov.status.th_taste_target": "취향 / 목표",
+  "ov.status.th_taste_target": "목표 / 취향", // [UI]
   "ov.rel.tip_low_mood": "기분 저하 주의: {val} ({th} 미만 시 호감도 하락)",
   "ov.status.alert_leaving": "퇴거 임박",
   "ov.status.alert_leaving_days": "{d}일 후 퇴거",
@@ -916,6 +921,34 @@ const LANG_KO = {
   "ov.status.alert_tossed": "포기 {n}",
   "ov.status.alert_preg_reveal": "💬 {who}에게 임신 보고 대기",
   "ov.status.alert_preg_unknown_talk": "💬 임신 상담 대기 (불명)",
+  "ov.status.taste_match_tip": "이 하숙인의 취향에 맞는 히로인 (★는 성격+상황 모두 일치 · 마우스 오버 시 사유 표시)", // [UI]
+  "ov.status.alert_intel_new": "🕵️ 새 정보 {n}", // [UI]
+  "ov.status.alert_intel_new_tip": "최근 1일간 새 정보 {recent}건 (누적 {total}건 · 클릭하여 확인)", // [UI]
+  "ov.rel.layer_taste": "💘 취향", // [UI]
+  "ov.rel.tag_taste_both": "★모두", // [UI]
+  "ov.rel.tag_taste_trait": "성격", // [UI]
+  "ov.rel.tag_taste_scene": "상황", // [UI]
+  "ov.status.night_stroll": "야간 산책 중", // [HOLD]
+  "ov.status.night_stroll_tip": "추정 조건: 당일 노출 외출(exhibit_day), 알몸, 밤/심야 시간대", // [UI]
+  "ov.m2pc.distant": "거리감 있음", // [HOLD]
+  "ov.m2pc.normal": "보통", // [HOLD]
+  "ov.m2pc.friendly": "우호적", // [HOLD]
+  "ov.m2pc.trust": "신뢰", // [HOLD]
+  "ov.status.ovul_short": "💊 배란유발", // [UI]
+  "ov.status.alert_drug_tip": "현재 약효 작용 중: {drug}", // [UI]
+  "ov.status.loc_sex": "💕 관계({who})", // [UI]
+  "ov.status.loc_sex_tip": "{who}와(과) 친밀 행위 중 (클릭하여 이동)", // [UI]
+  "ov.status.loc_date": "☕ 데이트({who})", // [UI]
+  "ov.status.loc_date_tip": "현재 시간대에 {who}와(과) 데이트 중 (클릭하여 이동)", // [UI]
+  "ov.status.loc_alone": "👥 단둘({who})", // [UI]
+  "ov.status.loc_alone_tip": "현재 방에 단둘이 있음 (상대: {who} · 클릭하여 이동)", // [UI]
+  "ov.status.loc_crowd_note": "다인실 ({n}명 함께 있음)", // [UI]
+  "ov.status.loc_locked_note": "잠겨 있는 방", // [UI]
+  "ov.status.loc_alone_priv": "🚪 단둘({who})", // [UI]
+  "ov.status.loc_alone_priv_tip": "밀실에서 단둘이 있음 (상대: {who} · 클릭하여 이동)", // [UI]
+  "ov.status.th_intel_tip": "최근 1일 새 정보 수 (클릭하여 확인 · 없으면 —)", // [UI]
+  "ov.status.preg_danger_today_tip": "🔥 위험일 (임신 미인지 기간에도 계속 적용)", // [UI]
+  "ov.status.preg_danger_rem_tip": "위험일까지 {days}일 남음 (임신 미인지 기간에도 계속 적용)", // [UI]
 
   // ui_tab0_graph
   "ov.graph.title": "🕸️ 시각화 관계망 (노드 클릭 시 포커스·더블클릭 시 편집으로 이동)",
@@ -953,6 +986,12 @@ const LANG_KO = {
   "ov.graph.leg_hos_high": "높은 적대 (≥80)",
   "ov.graph.leg_m2pc": "주인공 호감",
   "ov.graph.leg_hos_low": "경미한 적대 (1–49, 흐림)", // [UI]
+  "ov.graph.layer_dev": "💗 개발도", // [UI]
+  "ov.graph.leg_dev_20": "개발도 20–59", // [UI]
+  "ov.graph.leg_dev_60": "개발도 60–99", // [UI]
+  "ov.graph.leg_dev_100": "개발도 100", // [UI]
+  "ov.graph.leg_m2pc_wary": "주인공 반감 (-1~-39)", // [UI]
+  "ov.graph.leg_m2pc_hate": "주인공 싫어함 (≤-40)", // [UI]
 
   // ui_tab0_charts
   "ov.chart.kpi_children_sub": "역대 출산 자녀 {n}명",
@@ -1157,11 +1196,11 @@ const LANG_KO = {
   "ov.chart.act_missionary": "정상위", // [UI]
   "ov.chart.act_cowgirl": "기승위", // [UI]
   "ov.chart.act_doggy": "후배위", // [UI]
-  "ov.chart.act_breast": "가슴 애무", // [UI]
-  "ov.chart.act_finger": "손가락 애무", // [UI]
-  "ov.chart.act_cunni": "커닐링구스", // [UI]
+  "ov.chart.act_breast": "가슴 애무", // [HOLD]
+  "ov.chart.act_finger": "손가락 애무", // [HOLD]
+  "ov.chart.act_cunni": "커닐링구스", // [HOLD]
   "ov.chart.act_blowjob": "펠라", // [UI]
-  "ov.chart.act_paizuri": "파이즈리", // [UI]
+  "ov.chart.act_paizuri": "파이즈리", // [HOLD]
   "ov.chart.act_handjob": "핸드잡", // [UI]
   "ov.chart.act_kiss": "키스", // [UI]
   "ov.chart.eff_sub_rhythm": "💓 페이스·한계", // [UI]
@@ -1311,11 +1350,12 @@ const LANG_KO = {
   "ov.chart.danger_wl_excluded": "🔒 체험판 화이트리스트로 미해금 {n}명 제외됨: {names} (우측 상단 체크 해제 시 전체 표시)",
   "ov.chart.danger_wl_non_badge": "🔒 화이트리스트 외",
   "ov.chart.danger_wl_non_tip": "이 히로인은 현재 체험판 친밀 해금 화이트리스트 외(실제 기록 없음)로, 체험판에서 친밀 행위가 미구현일 수 있습니다.",
+  "ov.chart.act_oral": "펠라", // [HOLD]
+  "ov.chart.preg_candidates_lbl": "추정 친부 후보", // [UI]
 
   // ui_tab1_dynamic
-  "tab1.rel_matrix.btn_anchor": "📍 Day {day} 기준점 고정",
-  "tab1.rel_matrix.btn_cal": "🩸 위험일 기준 고정",
-  "tab1.rel_matrix.uncal_banner": "⚠️ <strong>알림</strong>: 이 세이브는 아직 위험일 기준점이 고정되지 않아 아래에는 원본 <code>cycle_phase</code> 위상 값만 표시됩니다 (우측 상단의 「🩸 위험일 기준 고정」 또는 각 히로인 탭에서 고정 가능).",
+  "tab1.rel_matrix.btn_anchor": "🧭 위험일 (수동)", // [UI]
+  "tab1.rel_matrix.btn_cal": "🌙 위험일 조정", // [UI]
   "tab1.rel_matrix.th_hero": "히로인 ＼ 대상",
   "tab1.rel_matrix.owed_tag": "체납{val}",
   "tab1.rel.public_suffix": " (공개)",
@@ -1324,7 +1364,7 @@ const LANG_KO = {
   "tab1.rel.hate_mild": "반감",
   "tab1.rel.tag_avoid": "😨 공포({days}일)",
   "tab1.rel.tag_public": "공개", // [ORIG]
-  "tab1.rel.tag_was_lover": "전 연인",
+  "tab1.rel.tag_was_lover": "연애 경험", // [UI]
   "tab1.rel.tag_disdain": "경멸",
   "tab1.rel.tag_foul": "약속 위반",
   "tab1.rel.tag_cheat_open": "담판",
@@ -1344,7 +1384,7 @@ const LANG_KO = {
   "tab1.hero.design_modal_title": "🎛️ 【{name}】 선천 성격 및 선천 소질 설정",
   "tab1.hero.ro_empty": "없음 / 미설정 (비어 있음)",
   "tab1.hero.ro_unknown": "❓ unknown (불명)",
-  "tab1.hero.ro_tip": "읽기 전용 표시: 세부 조정은 「🧪 고급 파라미터」로 이동하거나, 이 탭 우측의 「🧪 상황 시나리오」 자동 동기화 설정을 이용하세요",
+  "tab1.hero.ro_tip": "읽기 전용 표시: 세부 조정은 「🧪 고급 항목」으로 이동하거나, 이 탭 우측의 「🧪 상황 시나리오」 자동 동기화 설정을 이용하세요", // [UI]
   "tab1.hero.detected_talent": "{id} [세이브 감지]",
   "tab1.hero.money_daily": "소지금 (매일 고정 +{inc})",
   "tab1.hero.finance_tip": "클릭하여 소지금, 빌린 돈 및 오늘 체납 설정 펼치기/접기",
@@ -1352,7 +1392,7 @@ const LANG_KO = {
   "tab1.hero.owed_tip": "빌린 돈과 생활비 체납이 누적된 총 차입액",
   "tab1.hero.unpaid_lbl": "오늘 체납 생활비",
   "tab1.hero.unpaid_tip": "당일 아침에 마련하지 못한 생활비 부족분",
-  "tab1.hero.btn_cal_danger": "📍 위험일 기준점 고정",
+  "tab1.hero.btn_cal_danger": "위험일 조정 및 수동 보정 창 열기", // [UI]
   "tab1.hero.father_unset": "미설정/불명",
   "tab1.hero.preg_btn_on": "🤰 임신 {days}일 · 생부: {father} ▸",
   "tab1.hero.btn_none_fold": "없음 ▸",
@@ -1371,8 +1411,7 @@ const LANG_KO = {
   "tab1.hero.parts_pussy": "음부 개발 Lv",
   "tab1.hero.lbl_finance": "재정 상태",
   "tab1.hero.lbl_fertility": "임신하기 쉬운 정도", // [ORIG]
-  "tab1.hero.lbl_danger_cal": "위험일 조정 (고정됨)",
-  "tab1.hero.lbl_cycle_phase": "생리 주기 위상",
+  "tab1.hero.lbl_danger_cal": "위험일 조정", // [UI]
   "tab1.hero.lbl_preg": "임신 상태",
   "tab1.hero.tip_preg": "클릭하여 임신 일수, 인지 태그 및 부모 정보 펼치기/접기",
   "tab1.hero.tip_loneliness": "연인의 변심 및 흔들림에 영향을 주며, 만나거나 함께 시간을 보내거나 「함께 자기」로 낮출 수 있음",
@@ -1389,7 +1428,7 @@ const LANG_KO = {
   "tab1.hero.intel_unknown": "알 수 없는 사건",
   "tab1.hero.btn_del_intel": "제거",
   "tab1.man.card_title": "🧑 {name} — 동적 상태 및 목표",
-  "tab1.man.design_modal_title": "🎛️ 【{name}】 특성, 능력 및 소질 설정",
+  "tab1.man.design_modal_title": "🎛️ 【{name}】 성격, 능력 및 소질 설정", // [HOLD]
   "tab1.man.lbl_target": "현재 목표",
   "tab1.man.tip_owed": "방세가 필요하지만 자금이 부족할 때 누적되는 장부상 미납금",
   "tab1.man.finance_tip": "클릭하여 소지금 및 빌린 돈 설정 펼치기/접기",
@@ -1420,8 +1459,8 @@ const LANG_KO = {
   "tab1.pc.skill_tip": "상대가 얻는 쾌감 배율에 영향 (20마다 1등급: E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8). 마사지 시 각 부위 허용 확률에도 영향",
   "tab1.pc.trust_tip": "입주 권유, 칭찬/험담 효과에 영향 (20마다 1등급: E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5)",
   "tab1.man.lbl_taste": "취향 (好み)",
-  "tab1.man.taste_tip": "ver 0.14에서 기존 최애를 대체한 성격·상황 취향 (클릭해 특성 설계 창에서 편집)",
-  "tab1.mood_drop_tip_v14": "ver 0.14 규칙: 기분이 40 미만이면 날짜가 넘어갈 때 호감도가 하락합니다",
+  "tab1.man.taste_tip": "성격 및 취향 (클릭해 성격 설계 창에서 편집)", // [HOLD]
+  "tab1.mood_drop_tip_v14": "규칙: 기분이 40 미만이면 날짜가 넘어갈 때 호감도가 하락합니다",
   "tab1.rel_bar.title": "💞 관계 목록 ({n})", // [UI]
   "tab1.rel_bar.view_list": "📋 목록", // [UI]
   "tab1.rel_bar.view_card": "🃏 카드", // [UI]
@@ -1433,6 +1472,9 @@ const LANG_KO = {
   "tab1.rel_tbl.th_f2m_aff": "여 ➔ 남 호감", // [UI]
   "tab1.rel_tbl.th_f2m_mood": "여 ➔ 남 기분", // [UI]
   "tab1.rel_tbl.th_m2f_aff": "남 ➔ 여 호감", // [UI]
+  "tab1.hero.lbl_taste_match": "취향 일치 하숙인", // [UI]
+  "tab1.hero.tip_taste_match": "현재 하숙인 중 성격 취향 또는 상황 취향이 이 히로인과 일치하는 대상 (★는 모두 일치 · 마우스 오버 시 확인)", // [UI]
+  "tab1.hero.taste_both_tag": "★ 모두 일치", // [UI]
 
   // ui_tab1_macros
   "macro.exp_banner_html": "⚠️ <strong>[실험적 기능]</strong> 상황 시나리오는 여러 관계, 고급 카운트 및 이벤트 기록을 한 번에 연동 수정하므로 수동으로 되돌리기 어려운 연쇄 영향이 발생할 수 있습니다. <strong>적용 전 반드시 원본 세이브를 백업하세요</strong>. 결과가 기대와 다르면 우측 버튼으로 직전 적용을 즉시 되돌릴 수 있습니다.",
@@ -1510,10 +1552,10 @@ const LANG_KO = {
   "macro.btn_reset_def": "↺ 기본값 복원",
   "macro.item.starter_boost": "💰 초반 자원 및 능력 강화",
   "macro.item.caught_drama": "⚡ 수라장 / 외도 발각 트리거",
-  "macro.desc.starter_boost": "주인공의 돈, 능력, 체력 상한, 저택 전체 인테리어 및 주요 아이템 재고를 한 번에 조정하여 중후반 콘텐츠를 빠르게 체험할 수 있습니다.",
+  "macro.desc.starter_boost": "주인공 소지금, 능력 등급(체력·행동력 연동), 저택 전체 개조 및 아이템·선물 재고를 일괄 설정합니다 (펼침=적용 / 접힘=미변경).", // [UI]
   "macro.desc.caught_drama": "외도 발각 및 갈등 상황을 빠르게 배치합니다: 바람 목격 약점 기록, 담판 활성화, 「싸우는 중」 또는 「변심」 전환, 기분 하락 또는 남캐 적대치 최대화.",
   "macro.boost.money_on": "소지금 조정",
-  "macro.boost.stats_on": "능력, 신용 및 체력 상한 조정",
+  "macro.boost.stats_on": "능력·체력·행동력 조정", // [UI]
   "macro.boost.stat_val": "매력 / 기교 / 은신 / 신용",
   "macro.boost.stamina_max": "체력 상한 (stamina_max)",
   "macro.boost.upgrades": "모든 저택 인테리어 해금",
@@ -1521,7 +1563,7 @@ const LANG_KO = {
   "macro.boost.consumables": "전 종류 약품, 술 및 향 보충",
   "macro.boost.qty": "소모품 최소 보충 수량",
   "macro.eff.boost_upgrades": "미보유 저택 인테리어 {n}종 해금 (총 {total}종 전체 개방)",
-  "macro.eff.boost_tools": "주요 도구 재고를 표준 시작 구성으로 보충",
+  "macro.eff.boost_tools": "고정 도구(카메라 1 / 몰래카메라 3 / 만능열쇠 1 / 반지 1)를 상한까지 보충", // [UI]
   "macro.eff.boost_consumables": "약품, 술 및 향 {n}종의 재고를 최소 {qty}개까지 보충",
   "macro.drama.victim": "발견자 / 피해 대상",
   "macro.drama.intruder": "외도 개입 대상",
@@ -1590,6 +1632,45 @@ const LANG_KO = {
   "macro.lover.sex_passionate_tip": "절정 3 · 동시절정 2 · 만족도 160 · 개발도 20 · 음부 Lv 3 · 정상위 (콘돔)",
   "macro.eff.lover_first_kiss": "Day {day} ({slot})에 【{hero} × {actor}】 양방향 첫 키스 기록 작성 (표/이 sexlog 및 kissed 플래그)",
   "macro.eff.lover_first_sex": "Day {day} ({slot})에 【{hero} × {actor}】 콘돔 첫 경험 기록 작성 ({style}: 절정 {org}, 동시 {tog}, 만족 {sat}; 표/이 기록 및 부위 개발 동기화)",
+  "macro.harem.title": "👑 하렘 묵인", // [UI]
+  "macro.harem.sync_intimacy": "선택한 히로인 간 상호 친밀도 동기화", // [UI]
+  "macro.harem.sync_intimacy_tip": "하렘에 포함된 모든 히로인 쌍의 동성 친밀도를 지정값(기본 80·절친)으로 설정하여 추후 추궁 이벤트에서 결별할 위험을 줄입니다", // [UI]
+  "macro.harem.intimacy_val": "상호 친밀도 (기본 80·절친)", // [UI]
+  "macro.eff.harem_intimacy": "{n}명 히로인 간 총 {pairs}쌍의 상호 친밀도를 {val}(으)로 동기화", // [UI]
+  "macro.boost.stats_tip": "게임 E~S 등급으로 매력·성기술·은밀·신용·체력(상한·현재)·행동력을 일괄 동기화합니다 (기본 A는 신용 A 개조·칭호 조건 충족).", // [UI]
+  "macro.boost.off_lbl": "미변경", // [UI]
+  "macro.boost.on_lbl": "✓ 활성화", // [UI]
+  "macro.boost.rank_lbl": "능력 등급 (E~S)", // [UI]
+  "macro.boost.rank_summary": "{rank}등급", // [UI]
+  "macro.boost.rank_summary_ap": "{rank}등급 · AP {ap}", // [UI]
+  "macro.boost.rank_preview": "매력/성기술/은밀/신용 {stat} · 체력 {stamina}/{stamina} · 행동력 {ap}", // [UI]
+  "macro.boost.ap_override": "행동력 재지정 (선택)", // [UI]
+  "macro.boost.ap_override_ph": "등급 기준 ({ap})", // [UI]
+  "macro.boost.ap_override_tip": "비워 두면 등급 기준(5~10) 적용 · 숫자를 입력하면 현재 행동력을 직접 덮어씁니다 (예: 테스트용 99)", // [UI]
+  "macro.boost.items_on": "아이템 및 선물 보충", // [UI]
+  "macro.boost.items_tip": "기본값은 상점 구매 상한까지 보충하며, 수량 재지정 시 약품·소모품·선물에만 적용됩니다 (고정 도구는 기존 상한 유지)", // [UI]
+  "macro.boost.items_summary_cap": "{n}종 · 상한", // [UI]
+  "macro.boost.items_summary_qty": "{n}종 · {qty}개", // [UI]
+  "macro.boost.items_summary_tools": "고정 도구 · 상한", // [UI]
+  "macro.boost.tools_lbl": "고정 상한 도구", // [UI]
+  "macro.boost.tools_pill": "🔧 카메라1 / 도촬3 / 열쇠1 / 반지1", // [UI]
+  "macro.boost.tools_pill_tip": "항상 게임 기본 상한까지 보충되며 아래 수량 재지정의 영향을 받지 않습니다", // [UI]
+  "macro.boost.adj_cats_lbl": "소모품 및 선물 분류", // [UI]
+  "macro.boost.adj_cats_tip": "활성화된 분류는 기본 상한까지 보충되며, 아래 숫자를 입력하면 해당 수량으로 일괄 설정됩니다", // [UI]
+  "macro.boost.cat_drugs": "💊 약품 (7)", // [UI]
+  "macro.boost.cat_drugs_tip": "회복약 9 / 마비·미약·배란·망각·정력·수면 각 3", // [UI]
+  "macro.boost.cat_consumables": "🧪 소모품·향 (5)", // [UI]
+  "macro.boost.cat_consumables_tip": "편지지 9, 술 5, 구멍 난 콘돔 9, 미약 향 3, 수면 향 3", // [UI]
+  "macro.boost.cat_gifts": "🎁 선물 (15)", // [UI]
+  "macro.boost.cat_gifts_tip": "전체 15종 선물(양갱~기계 부품)의 게임 상한은 모두 9", // [UI]
+  "macro.boost.cat_drugs_short": "약품", // [UI]
+  "macro.boost.cat_consumables_short": "소모품·향", // [UI]
+  "macro.boost.cat_gifts_short": "선물", // [UI]
+  "macro.boost.qty_override": "수량 재지정 (선택)", // [UI]
+  "macro.boost.qty_override_ph": "게임 상한 기준", // [UI]
+  "macro.boost.qty_override_tip": "비워 두면 각 아이템 상점 상한까지 보충(기존 재고 유지) · 숫자 입력 시 활성화된 분류를 해당 수량으로 일괄 설정(고정 도구 제외)", // [UI]
+  "macro.eff.boost_items_cap": "선택 분류({cats})의 {n}종 아이템을 상점 상한까지 보충", // [UI]
+  "macro.eff.boost_items_override": "선택 분류({cats})의 {n}종 아이템 수량을 {qty}개로 설정", // [UI]
 
   // ui_tab2_design
   "tab2.talent.on": "✓ 보유함",
@@ -1668,6 +1749,9 @@ const LANG_KO = {
   "tab2.hero_matrix.sort_tip": "클릭하여 이 열 기준으로 임시 정렬 (내림차순 ➔ 오름차순 ➔ 해제)", // [UI]
   "tab2.hero_matrix.btn_full_modal_tip": "이 히로인의 전체 펼침 설정 창 열기", // [UI]
   "tab2.hero_matrix.talent_changed_tip": "(세이브 초기값과 다름)", // [UI]
+  "tab2.man_modal.lbl_taste_preview": "취향 일치 히로인 미리보기", // [UI]
+  "tab2.man_modal.tip_taste_preview": "현재 취향에 맞는 히로인을 실시간 추정 (★ 금테＝모두 일치 ｜ 실선＝성격 취향 ｜ 파란 점선＝상황 취향 ｜ 연한 점선＝외로움 체질 잠재 일치)", // [UI]
+  "tab2.man_modal.taste_potential_lonely": "잠재 일치: 외로움 체질 (현재 외로움 < 50)", // [UI]
 
   // ui_tab2_recruits
   "tab2.recruits.title": "🏢 직업소개소 모집 후보 (현재 총 {n}명)", // [UI]
@@ -1882,9 +1966,11 @@ const LANG_KO = {
   "tab3.dlg.logic_not": "NOT (포함 제외)",
   "tab3.dlg.kw_placeholder": "키워드 #{idx} 입력 (예: キス, 危ない日, {man})...",
   "tab3.sex.th_unaware": "무자각",
-  "tab3.sex.th_unaware_tip": "본인이 기억하지 못하는 횟수 (unaware_sex_count · ver 0.14 망각약 후에도 유지)",
+  "tab3.sex.th_unaware_tip": "본인이 기억하지 못하는 횟수 (unaware_sex_count · 망각약 후에도 유지)",
   "tab3.sex.first_kiss_lbl": "💋 첫 키스",
   "tab3.sex.first_sex_lbl": "❤️ 첫 경험",
+  "tab3.drug.via_meal": "식사", // [UI]
+  "tab3.drug.via_feed": "먹이기", // [UI]
 
   // ui_tab3_diff
   "diff.title": "🔍 두 세이브 차이 비교기 (Save Diff)",
@@ -1980,7 +2066,7 @@ const LANG_KO = {
   "tab4.map.cols_btn": "{n}열",
   "tab4.map.btn_residents": "🛎️ 입주자 입주 / 퇴실 관리",
   "tab4.map.modal_residents_title": "🛎️ 저택 및 나가야 입주자 입주 / 퇴실 관리",
-  "tab4.map.legend_html": "💡 <strong>실시간 상태 범례</strong>: <code>💕</code>관계 중 ｜ <code>❤️</code>데이트 중 ｜ <code>💤</code>숙면/진정 ｜ <code>🛁</code>목욕 ｜ <code>💓</code>자위 ｜ <code>👙</code>알몸 ｜ <code>🍺1~3</code>취기 단계 ｜ <code>🔮</code>현장 보주 ｜ <code>📷</code>몰래카메라 (상단 전체 지도 구역을 클릭하면 해당 구역 카드로 빠르게 스크롤됩니다).",
+  "tab4.map.legend_html": "💡 <strong>실시간 상태 범례</strong>: <code>💕</code>관계 중 ｜ <code>☕</code>데이트 중 ｜ <code>💤</code>숙면/진정 ｜ <code>🛁</code>목욕 ｜ <code>💓</code>자위 ｜ <code>🌌</code>야간 산책 중 ｜ <code>👙</code>알몸 ｜ <code>🍺1~3</code>취기 단계 ｜ <code>🔮</code>현장 보주 ｜ <code>📷</code>몰래카메라 ｜ <code>🔒</code>잠김 (상단 전체 지도 구역을 클릭하면 해당 구역 카드로 빠르게 스크롤됩니다).",
   "tab4.map.modal_map_title": "🗺️ 환상향 전체 지도 & 저택·나가야 평면도 (실시간 위치 및 영구 침실 배치)",
   "tab4.map.modal_hint_zone": "💡 현재 단일 구역 상세 평면도를 보고 있으며, 우측 하단을 클릭해 환상향 전체 지도로 전환하여 다른 구역을 선택할 수 있습니다.",
   "tab4.map.modal_hint_world": "💡 전체 지도에서 구역을 클릭하면 해당 구역의 상세 평면도로 전환됩니다.",
@@ -2017,6 +2103,13 @@ const LANG_KO = {
   "tab4.map.status_resident": "🏠 입주 중", // [UI]
   "tab4.map.status_man_lodge": "🧑 【{man}】과(와) 동거", // [UI]
   "tab4.map.status_outside": "— 외부 거주", // [UI]
+  "tab4.map.btn_unlock_all": "🔓 모두 잠금 해제 ({n})", // [UI]
+  "tab4.map.btn_unlock_all_tip": "현재 잠겨 있는 모든 방의 잠금을 해제합니다", // [UI]
+  "tab4.map.lock_btn_locked_tip": "잠김 · 클릭하여 잠금 해제", // [UI]
+  "tab4.map.lock_btn_unlocked_tip": "잠금 해제됨 (잠금 가능한 방) · 클릭하여 잠금", // [UI]
+  "tab4.map.home_owner_stay": "🎀 {name} (자택)", // [UI]
+  "tab4.map.home_owner_moved": "🎀 {name} (이사함)", // [UI]
+  "tab4.map.status_home_room": "자택 ({room})", // [UI]
 
   // ui_tab5_collection
   "tab5.orb.unknown_man": "알 수 없는 남캐",
@@ -2047,7 +2140,7 @@ const LANG_KO = {
   "tab5.orb.summary_meta": "📍 {place} ｜ 절정 {orgasms}회 ｜ 실신 {faints}회 ｜ 누적 쾌감 {pleasure} ｜ 총 {steps}스텝",
   "tab5.orb.tag_noncon": "｜ <span style=\"color:#f38ba8;\">[특수/비합의]</span>",
   "tab5.orb.tag_watched": "｜ <span style=\"color:#fab387;\">[엿보기 당함]</span>",
-  "tab5.orb.btn_edit": "✏️ 파라미터 및 대사 편집",
+  "tab5.orb.btn_edit": "✏️ 항목 및 대사 편집", // [UI]
   "tab5.orb.btn_export_one": "📤 독립 보주 내보내기",
   "tab5.orb.lbl_day": "기록 일수",
   "tab5.orb.lbl_place": "표시 장소",
@@ -2124,20 +2217,16 @@ const LANG_KO = {
   "modal.assets.btn_clear": "초기화",
   "modal.assets.estate_hint": "🏅 <strong>칭호 및 스킬 포인트 팁</strong>: 「황금 니토리 상」, 「정원의 큰 연못과 잉어」, 「저택의 간판」은 원래 <strong>신용 A (80) 이상</strong>이어야 구매 가능하며, 구매 시 칭호가 해금되고 스킬 포인트를 획득합니다.",
   "modal.assets.rank_a_tag": "{label} ★신용A 칭호",
-  "modal.cycle.modal_title": "🩸 위험일 추정 및 기준 설정 (파일명별 임시 저장)",
-  "modal.cycle.card_title": "🩸 위험일 추정 및 설정 (파일명별 임시 저장)",
-  "modal.cycle.status_ok": "✅ Day {day} 기준으로 설정됨 (파일명별 브라우저에 임시 저장되며 세이브에는 기록되지 않음).",
-  "modal.cycle.status_none": "⚠️ 미설정 (게임 내 임신하지 않은 히로인의 남은 일수를 맞춘 뒤 「📍 기준 고정」을 누르세요)",
-  "modal.cycle.hint_html": "<strong>현재 상태</strong>: {status}<br><strong>① 기준점 고정 (세이브 미수정)</strong>: 게임 내 미임신 히로인 중 한 명의 오늘 위험일 상태를 확인해 선택한 뒤 「📍 기준점 고정」을 누르면 전체 화면의 계산 일수가 즉시 업데이트됩니다.<br><strong>② 위험일 조정 (세이브 수정)</strong>: 고정 후 아래 각 히로인의 드롭다운을 수정하면 자동으로 역산하여 <code>cycle_phase</code>를 덮어씁니다.",
+  "modal.cycle.modal_title": "🩸 위험일 조정 및 주기 보정", // [UI]
+  "modal.cycle.card_title": "🩸 위험일 조정 및 주기 보정", // [UI]
   "modal.cycle.in_game_prefix": "게임 내: ",
   "modal.cycle.opt_0": "0일 (오늘 위험일)",
   "modal.cycle.opt_0_fire": "🔥 0일 (위험일)",
   "modal.cycle.opt_rem": "위험일까지 {n}일 남음",
-  "modal.cycle.btn_lock": "📍 기준점 고정",
-  "modal.cycle.btn_clear": "기준점 해제",
+  "modal.cycle.btn_lock": "🧭 보정 적용", // [UI]
+  "modal.cycle.btn_clear": "자동으로 복원", // [UI]
   "modal.cycle.phase_badge": "위상: {val}",
-  "modal.cycle.phase_tip_ok": "읽기 전용 표시 (기준점 고정됨): 왼쪽 드롭다운에서 위험일까지 남은 일수를 조정하세요",
-  "modal.cycle.phase_tip_none": "읽기 전용 표시 (기준점 미고정): 수치는 참고용이며, 먼저 기준점을 고정한 뒤 위험일을 조정하세요",
+  "modal.cycle.phase_tip_ok": "읽기 전용 표시: 왼쪽 드롭다운에서 위험일까지 남은 일수를 조정하세요", // [UI]
   "modal.dates.title": "📅 【{name}】 데이트 일정 관리",
   "modal.dates.summary": "💡 현재 총 <strong>{n}</strong>건의 데이트 일정이 있습니다 (오늘은 Day {day}). 날짜, 시간대, 대상을 직접 수정하거나 데이트를 추가/취소할 수 있습니다.",
   "modal.dates.btn_add": "➕ 데이트 일정 추가",
@@ -2168,9 +2257,9 @@ const LANG_KO = {
   "modal.ev.dlog_empty": "(현재 기록 없음)",
   "modal.ev.dlog_chip": "Day {day} ｜ {actor} ｜ 방식: <code>{way}</code> ｜ 자각: {aware} ",
   "modal.ev.dlog_del_tip": "이 위험기 기록 삭제",
-  "modal.adv.banner_html": "🧪 <strong>실험적 및 미검증 파라미터</strong>: {text}",
-  "modal.adv.banner_default": "아래 일부 항목의 메커니즘은 실측 확인이 필요하므로, 수정 전 원본 세이브를 백업해 두시기 바랍니다.",
-  "modal.adv.title": "🧪 【{name}】 고급 및 미검증 파라미터",
+  "modal.adv.banner_html": "🧪 <strong>실험적 및 미검증 항목</strong>: {text}", // [UI]
+  "modal.adv.banner_default": "아래 일부 항목의 메커니즘은 실측 확인이 필요하므로, 수정 전 원본 세이브를 백업해 두시기 바랍니다.", // [UI]
+  "modal.adv.title": "🧪 【{name}】 고급 및 미검증 항목", // [UI]
   "modal.adv.pc_banner": "주인공의 체형, 칭호, 과거 경험 횟수 및 특수 장치 상태를 포함합니다.",
   "modal.adv.pc_card_extra": "👤 주인공 추가 상태",
   "modal.adv.pc_card_noncon": "🌀 최면 및 특수 장치 (pack.noncon)",
@@ -2201,7 +2290,7 @@ const LANG_KO = {
   "modal.titles.tag_default": "기본 개방", // [UI]
   "modal.titles.lv_zero": "0", // [UI]
   "modal.titles.cond_prefix": "조건:", // [UI]
-  "modal.titles.v14_decoupled_note": "💡 ver 0.14부터 칭호와 비결이 완전히 분리되었습니다. 칭호를 1개 해금할 때마다 포인트 +1이 추가되며, 전체 13종 비결을 자유롭게 배분할 수 있습니다(마우스 오버 시 일본어 원문 및 키 표시).", // [UI]
+  "modal.titles.v14_decoupled_note": "💡 칭호와 비결은 서로 독립적입니다. 칭호를 1개 해금할 때마다 포인트 +1이 추가되며, 전체 13종 비결을 자유롭게 배분할 수 있습니다(마우스 오버 시 일본어 원문 및 키 표시).", // [UI]
   "modal.titles.cat.titles_pool": "🏅 칭호 해금 및 포인트 원천 (14종)", // [UI]
   "modal.titles.sub_general_titles": "일반 칭호 (해금당 +1 pt · 기본 「집주인」 1 pt 포함 / 마우스 오버 시 조건 표시)", // [UI]
   "modal.titles.sub_estate_titles": "저택 인테리어 칭호 (해금당 +1 pt · 신용 A 인테리어 연동)", // [UI]
@@ -2217,6 +2306,28 @@ const LANG_KO = {
   "modal.adv.btn_clear_leaving": "퇴거 해제",
   "modal.adv.btn_del_ask_tip": "삭제하면 다시 확인창이 뜨거나 쿨다운이 초기화됩니다",
   "modal.adv.btn_clear_ask": "전체 삭제",
+  "modal.cycle.mode_auto": "🌙 자동 계산 (기본)", // [UI]
+  "modal.cycle.mode_manual": "🧭 수동 보정 (현재 세션)", // [UI]
+  "modal.cycle.status_auto": "🌙 자동 계산 공식이 적용 중입니다 (수동 설정 불필요, 불러오기 즉시 반영).", // [UI]
+  "modal.cycle.status_manual_ready": "🧭 수동 보정 모드 (현재 기본 오프셋 사용 중·이번 세션만 유효. 아래에서 미임신 히로인 표시에 맞춰 확정할 수 있습니다).", // [UI]
+  "modal.cycle.status_manual_locked": "🧭 Day {day} 기준 수동 오프셋 적용 중 (현재 세션만 유효, 다른 세이브를 불러오면 자동으로 초기화됩니다).", // [UI]
+  "modal.cycle.hint_auto_html": "<strong>현재 상태</strong>: {status}<br>아래 각 히로인의 드롭다운을 변경하면 자동으로 역산해 <code>cycle_phase</code>를 덮어씁니다. 향후 게임 업데이트로 주기 공식이 바뀌면 「🧭 수동 보정」으로 전환하세요.", // [UI]
+  "modal.cycle.hint_manual_html": "<strong>현재 상태</strong>: {status}<br><strong>① 기준 맞추기 (세이브 미수정)</strong>: 게임 내 미임신 히로인의 남은 일수를 선택하고 「🧭 보정 적용」을 누르면 해당 오프셋으로 전체 화면을 다시 계산합니다 (각 히로인의 <code>cycle_phase</code>도 함께 표시).<br><strong>② 위험일 조정 (세이브 수정)</strong>: 아래 드롭다운을 수정하면 현재 오프셋 기준으로 <code>cycle_phase</code>를 역산해 기록합니다.", // [UI]
+  "modal.intel.scope_recent": "최근 1일 ({n})", // [UI]
+  "modal.intel.scope_all": "전체 ({n})", // [UI]
+  "modal.intel.empty_recent": "최근 1일 이내에 추가된 정보가 없습니다. 위의 「전체」를 눌러 이전 기록을 확인하세요.", // [UI]
+  "modal.intel.btn_go_hub": "↗ 약점·소문 보관함", // [UI]
+  "modal.intel.btn_go_hub_tip": "「이력·약점·기록 ➔ 약점·소문 보관함」으로 이동하여 전체 필터링 및 관리", // [UI]
+  "modal.intel.cur_day_tag": "오늘 Day {day}", // [UI]
+  "modal.cycle.btn_random": "🎲 무작위", // [UI]
+  "modal.cycle.btn_random_tip": "모든 히로인의 위상을 개별 무작위 재추첨 (0~3)", // [UI]
+  "modal.cycle.btn_balanced": "🔀 균등 분배", // [UI]
+  "modal.cycle.btn_balanced_tip": "모든 히로인을 0~3 위상에 균등 배정 후 셔플", // [UI]
+  "modal.cycle.btn_wl_stagger": "🎯 화이트리스트 분산", // [UI]
+  "modal.cycle.btn_wl_stagger_tip": "체험판 대상 4명({names})에게 0~3을 중복 없이 배정하고 나머지도 균등 분배", // [UI]
+  "modal.cycle.ovul_on_tip": "오늘 배란유발제 적용 중 · 클릭하여 해제 (약효 상태만 변경, 사용 기록 미변경)", // [UI]
+  "modal.cycle.ovul_off_tip": "클릭하여 오늘 배란유발제 켜기 (약효 상태만 변경, 사용 기록 미기록)", // [UI]
+  "modal.cycle.ovul_preg_locked_tip": "임신 중에는 오류 방지를 위해 배란유발제 스위치가 잠겨 있습니다", // [UI]
 
   // ui_help
   "help.btn_copy_path": "📋 바로가기 경로 복사 (%APPDATA%)",
@@ -2232,7 +2343,7 @@ const LANG_KO = {
   "help.welcome.safety_hint": "🔒 <strong>개인정보 및 안전</strong>: 이 도구는 브라우저 로컬 환경에서만 실행되며 세이브 데이터를 업로드하지 않습니다. 수정 전 원본 세이브를 백업해 두시기 바랍니다.",
   "help.welcome.path_display": "실제 경로 참고: C:\\Users\\<사용자 이름>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2",
   "help.welcome.feat_title": "✨ 핵심 기능 안내",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 상태 및 관계 개요</strong>: 12히로인 동적 상태표, SVG 관계도, 히트맵 및 전황 2.0(잠재 위험 예보·암면 내역·다중 세이브 추이).</li><li><strong>👤 캐릭터 개별 편집</strong>: 주인공·히로인·하숙인 편집(칭호·비결·소지품·상세) 및 9종 「<strong>🧪 시나리오 [실험]</strong>」.</li><li><strong>🎛️ 캐릭터 설정 및 모집 관리</strong>: 히로인 성격표·하숙인 6축표, <strong>프리셋·리롤</strong>, 하숙인 관리 및 직업소개소.</li><li><strong>📜 경력·약점·기록 조회</strong>: 친밀·위험일 기록, 약점·소문, 약물 이력, 연표, 대사 도감 및 두 세이브 비교.</li><li><strong>🗺️ 지도 배치 및 시스템 규칙</strong>: 환상향 8구역 49실 이동, 3종 동거·거주 관리, 위험일 보정 및 부채·잔류 정리.</li><li><strong>🔮 기억의 보주 및 사진첩</strong>: 3계층 기억의 보주 편집(이름 일괄 치환), 몰래카메라 및 사진첩.</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 상태 및 관계 개요</strong>: 12히로인 동적 상태표, SVG 관계도, 히트맵 및 전황 2.0(잠재 위험 예보·암면 내역·다중 세이브 추이).</li><li><strong>👤 캐릭터 개별 편집</strong>: 주인공·히로인·하숙인 편집(칭호·비결·소지품·고급 항목) 및 9종 「<strong>🧪 시나리오 [실험]</strong>」.</li><li><strong>🎛️ 캐릭터 설정 및 모집 관리</strong>: 히로인 성격표·하숙인 6축표, <strong>프리셋·리롤</strong>, 하숙인 관리 및 직업소개소.</li><li><strong>📜 경력·약점·기록 조회</strong>: 친밀·위험일 기록, 약점·소문, 약물 이력, 연표, 대사 도감 및 두 세이브 비교.</li><li><strong>🗺️ 지도 배치 및 시스템 규칙</strong>: 환상향 8구역 49실 이동, 3종 동거·거주 관리, 위험일 조정 및 부채·잔류 정리.</li><li><strong>🔮 기억의 보주 및 사진첩</strong>: 3계층 기억의 보주 편집(이름 일괄 치환), 몰래카메라 및 사진첩.</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 전체 기능 상세 안내 및 업데이트 로그 보기",
   "help.welcome.game_title": "🎮 게임 본편 소개: 《문란한 환상향 생활》", // [UI]
   "help.about.creator_line": "게임 원작자: {creator} (체험판 다운로드 및 전작 구매는 아래 공식 페이지를 이용해 주세요)",
@@ -2243,7 +2354,7 @@ const LANG_KO = {
   "help.link.prev_work": "🛒 전작 《ルームシェア》 구매 (DLsite)",
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
   "help.link.twitter": "𝕏 게임 원작자 X 페이지 (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 주요 조작 팁 및 단축키</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>내부 키 이름 확인</strong>: 항목 이름, 소질, 선물 또는 칭호에 마우스를 올리면 해당 세이브 영문 키 이름과 효과 설명을 확인할 수 있습니다.</li><li><strong>개별 및 전체 복원</strong>: 수정된 수치 왼쪽에 <code>↺</code> 복원 버튼(연속 클릭 오작동 방지 배치)이 표시되며, 상단 툴바에서 전체 복원도 가능합니다.</li><li><strong>빠른 이동 및 포커스</strong>: 개요 표와 전황 대시보드에서 캐릭터 이름을 클릭하면 편집 화면으로 바로 이동합니다. SVG 관계도에서는 <strong>클릭</strong>으로 포커스(<code>Esc</code> 해제), <strong>더블클릭</strong>으로 바로 편집 이동이 가능합니다.</li><li><strong>키보드 단축키</strong>: 숫자 키 <code>1</code>~<code>6</code>으로 메인 탭 전환, <code>Q</code> / <code>E</code>로 서브 탭 순환, <code>Esc</code>로 창 닫기.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 칭호 및 비결(스킬 트리) &amp; 🧪 시나리오 [실험]</h3><p style=\"margin:0;\">주인공 화면 상단 버튼에서 「<strong>🏅 칭호 및 비결</strong>」을 열어 14종 칭호 해금과 13종 비결 레벨을 독립 배분할 수 있습니다(포인트 잔액 표시 및 초과 배분 허용, 방 5개 달성 또는 신용 A 개조 3종 구매 시에도 자동 해금). 「👤 캐릭터 개별 편집」 우측에는 「🏠 입주 및 동거 배치」를 포함한 9종의 「<strong>🧪 시나리오 [실험]</strong>」이 제공되며 차이 미리보기와 1단계 실행 취소(<code>↺ 이전 시나리오 되돌리기</code>)를 지원합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 두 세이브 차이 비교 &amp; 🏆 전황 순위 및 추이 2.0</h3><p style=\"margin:0;\">「📜 경력 조회 ➔ <strong>🔍 세이브 차이 비교</strong>」는 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 슬롯 A에 드래그하면 분류/캐릭터/노이즈 필터, 요약 복사 및 안전 잠금 해제 부분 되돌리기를 사용할 수 있습니다. 「🏆 전황 순위 및 추이」는 <strong>경쟁 및 페이스</strong>, <strong>혈통·리스크·암면</strong>, <strong>타임라인 및 추이</strong>의 3가지 뷰를 제공하며 여러 날짜의 세이브를 드래그하면 추이 그래프와 「⚡ 세이브 간 주요 변동 및 관련 기록」 요약이 자동 생성됩니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 캐릭터 프리셋(Blueprint), 하숙인 리롤 및 직업소개소</h3><p style=\"margin:0;\">설계표 또는 개별 창의 「📋 프리셋 / 리롤」이나 「📋 프리셋」을 눌러 4구역 고정 차이 미리보기 및 일괄 JSON 백업으로 프리셋을 저장/적용할 수 있습니다. 하숙인 창에는 <strong>🎲 원형별 리롤</strong>(개별 유지 잠금, 원형별 4대 능력치 편차, 오작동 닫기 보호 포함)이 통합되어 있으며 「⚙️ 하숙인 관리」 및 직업소개소와 5종 균형 원형 생성기를 공유합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 위험일 기준 보정 &amp; 🔮 기억의 보주 3계층 저장</h3><p style=\"margin:0;\">위험일은 게임 내 임신하지 않은 히로인의 오늘 남은 일수에 맞춰 「📍 기준점 고정」을 누르세요(파일명별 브라우저에 임시 저장되며 SL 되감기 시 자동 초기화됩니다). 기억의 보주는 현장(<code>save_*.json</code>), 회수 완료(<code>progress.json</code>), 장기 보관(<code>orbs/1_orb*.json</code>) 파일을 모두 직접 드래그해 편집할 수 있습니다.</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 주요 조작 팁 및 단축키</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>내부 키 이름 확인</strong>: 항목 이름, 소질, 선물 또는 칭호에 마우스를 올리면 해당 세이브 영문 키 이름과 효과 설명을 확인할 수 있습니다.</li><li><strong>개별 및 전체 복원</strong>: 수정된 수치 왼쪽에 <code>↺</code> 복원 버튼(연속 클릭 오작동 방지 배치)이 표시되며, 상단 툴바에서 전체 복원도 가능합니다.</li><li><strong>빠른 이동 및 포커스</strong>: 개요 표와 전황 대시보드에서 캐릭터 이름을 클릭하면 편집 화면으로 바로 이동합니다. SVG 관계도에서는 <strong>클릭</strong>으로 포커스(<code>Esc</code> 해제), <strong>더블클릭</strong>으로 바로 편집 이동이 가능합니다.</li><li><strong>키보드 단축키</strong>: 숫자 키 <code>1</code>~<code>6</code>으로 메인 탭 전환, <code>Q</code> / <code>E</code>로 서브 탭 순환, <code>Esc</code>로 창 닫기.</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 칭호 및 비결(스킬 트리) &amp; 🧪 시나리오 [실험]</h3><p style=\"margin:0;\">주인공 화면 상단 버튼에서 「<strong>🏅 칭호 및 비결</strong>」을 열어 14종 칭호 해금과 13종 비결 레벨을 독립 배분할 수 있습니다(포인트 잔액 표시 및 초과 배분 허용, 방 5개 달성 또는 신용 A 개조 3종 구매 시에도 자동 해금). 「👤 캐릭터 개별 편집」 우측에는 「🏠 입주 및 동거 배치」를 포함한 9종의 「<strong>🧪 시나리오 [실험]</strong>」이 제공되며 차이 미리보기와 1단계 실행 취소(<code>↺ 이전 시나리오 되돌리기</code>)를 지원합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 두 세이브 차이 비교 &amp; 🏆 전황 순위 및 추이 2.0</h3><p style=\"margin:0;\">「📜 경력 조회 ➔ <strong>🔍 세이브 차이 비교</strong>」는 현재 세이브를 슬롯 B에 자동 배치하며, 이전 세이브를 슬롯 A에 드래그하면 분류/캐릭터/노이즈 필터, 요약 복사 및 안전 잠금 해제 부분 되돌리기를 사용할 수 있습니다. 「🏆 전황 순위 및 추이」는 <strong>경쟁 및 페이스</strong>, <strong>혈통·리스크·암면</strong>, <strong>타임라인 및 추이</strong>의 3가지 뷰를 제공하며 여러 날짜의 세이브를 드래그하면 추이 그래프와 「⚡ 세이브 간 주요 변동 및 관련 기록」 요약이 자동 생성됩니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 캐릭터 프리셋(Blueprint), 하숙인 리롤 및 직업소개소</h3><p style=\"margin:0;\">설계표 또는 개별 창의 「📋 프리셋 / 리롤」이나 「📋 프리셋」을 눌러 4구역 고정 차이 미리보기 및 일괄 JSON 백업으로 프리셋을 저장/적용할 수 있습니다. 하숙인 창에는 <strong>🎲 원형별 리롤</strong>(개별 유지 잠금, 원형별 4대 능력치 편차, 오작동 닫기 보호 포함)이 통합되어 있으며 「⚙️ 하숙인 관리」 및 직업소개소와 5종 균형 원형 생성기를 공유합니다.</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 위험일 자동 계산 &amp; 🔮 기억의 보주 3계층 저장</h3><p style=\"margin:0;\">위험일은 기본 「<code>🌙 자동 계산</code>」 공식으로 별도 보정 없이 동작하며, 조정 창에서 3종 위상 리롤(무작위/균등/화이트리스트 분산)과 배란유발제 토글을 지원합니다(향후 게임 패치로 공식 변경 시 「<code>🧭 수동 보정</code>」 전환 가능). 기억의 보주는 현장(<code>save_*.json</code>), 회수 완료(<code>progress.json</code>), 장기 보관(<code>orbs/1_orb*.json</code>) 파일을 모두 직접 드래그해 편집할 수 있습니다.</p></div>", // [UI]
   "help.about.sec_game": "🎮 게임 소개",
   "help.about.sec_links": "🔗 게임 원작자 「{creator}」 공식 페이지·후원 링크",
   "help.about.save_path_inline": "기본 세이브 경로:",
@@ -2288,5 +2399,7 @@ const LANG_KO = {
   "help.changelog.v4_8_1.title": "✨ v4.8.1 — ver 0.14 최종 안정판: 잠재 위험 예보·임신/연인 시나리오 강화 및 UI 안정화", // [UI]
   "help.changelog.v4_8_1_html": "<li><strong>전황 2.0 스포일러 방지 및 고정 컨트롤 바</strong>: 상단 중복 KPI 카드를 제거하고 뷰 2 탭의 이상 알림 배지로 통합했습니다. 뷰 1 「자각·임의」에서 이면 기록과 기억 차이를 완전히 숨기고, 효율 비교·위험일 분석의 전환 바를 제목 하단 고정 배치로 개편했으며 빈 목록 시 버튼이 멈추던 버그를 수정했습니다.</li><li><strong>배란유발제 대응·전체 잠재 고위험 예보 및 체험판 화이트리스트</strong>: 임신 생부 대조에 배란유발제(<code>ovul</code>) <code>believed: normal</code> 기록과 약효 표시를 지원하고, 위험일 통계에 「🔮 전체 잠재 고위험 예보」 및 체험판 친밀 해금 화이트리스트(레이무·마리사·사나에·사쿠야, 실제 기록 시 자동 포함)를 추가했습니다.</li><li><strong>임신 상태 머신 및 연인 성립 시나리오 강화</strong>: 임신 시나리오에 배란유발제 수태, 실제 생부 무자각 1회 이면 기록(수면/만취), 7일 이상 모유 자동 부여 및 <code>reveal</code>/<code>told</code> 전환(불명 시 자동 숨김)을 적용하고, 연인 성립에 미경험 히로인 전용 첫 키스·콘돔 첫 경험(부드러움/격렬함)을 추가했으며 세이브 전환 시 잔류 배너 버그를 수정했습니다.</li><li><strong>임신 플래그 및 상태 알림 보완</strong>: Tab 1 임신 태그에 <code>reveal</code>을 추가(<code>told</code>를 「임신 고지 완료」로 개칭)하고, 히로인 고급 창에 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>를, Tab 0 상태 현황판에 임신 보고 대기 알림을 추가했습니다.</li>", // [UI]
   "help.changelog.v4_9.title": "✨ v4.9 — 체험판 ver 0.5(Save v52) 정식 대응: 12히로인·마요이가 포함 8구역 49실 및 아이콘·배색 개편", // [UI]
-  "help.changelog.v4_9_html": "<li><strong>12히로인 및 19종 선천 소질 전면 대응</strong>: 유카리·란·카센·케이네·모코우·메이린을 완벽 지원(관계도 기준 6색, 12×12 초기 친밀도, 일급, 선호 선물 24종, 기본 프리셋 12명). 신규 선천 소질 6종과 성격 6단계(<code>chastity: loose</code> 수정 및 <code>libido</code> 4단계)를 반영했습니다.</li><li><strong>소질 <code>arg</code> 보호 및 교차 풀 중복 방지</strong>: 란의 <code>serves (arg: yukari)</code> 등 매개변수 소질을 토글·프리셋 전역에서 유지 및 표시하며, <code>motherly</code>·부위 민감 소질의 초기 보유도 중복 없이 보존합니다.</li><li><strong>8구역 49실 지도 및 아이콘 개편</strong>: 제8구역 「<strong>🏯 마요이가</strong>(4실)」 및 인간 마을·신사·홍마관 신규 4실을 추가하고, 나가야 <code>🛖</code>·저택 <code>🏠</code>·마요이가 <code>🏯</code>·입주자 관리 <code>🛎️</code> 아이콘을 통일했습니다.</li><li><strong>Save v52 최적화 및 신규 항목 추가</strong>: 지원 기준을 <code>Save v52</code>(<code>Trial ver 0.5</code>)로 상향(구버전은 <code>v4.8.1</code>/<code>v4.5.1</code> 안내). 폐지된 <code>ap_free / stamina_free / judge</code> 규칙을 정리하고 <code>flags.unpaid_today</code> 지연 기록, 고급 창 <code>home_room</code>·<code>sides.*.met</code> 추가 및 저장 경로·체험판 링크를 갱신했습니다.</li>" // [UI]
+  "help.changelog.v4_9_html": "<li><strong>12히로인 및 19종 선천 소질 전면 대응</strong>: 유카리·란·카센·케이네·모코우·메이린을 완벽 지원(관계도 기준 6색, 12×12 초기 친밀도, 일급, 선호 선물 24종, 기본 프리셋 12명). 신규 선천 소질 6종과 성격 6단계(<code>chastity: loose</code> 수정 및 <code>libido</code> 4단계)를 반영했습니다.</li><li><strong>소질 <code>arg</code> 보호 및 교차 풀 중복 방지</strong>: 란의 <code>serves (arg: yukari)</code> 등 매개변수 소질을 토글·프리셋 전역에서 유지 및 표시하며, <code>motherly</code>·부위 민감 소질의 초기 보유도 중복 없이 보존합니다.</li><li><strong>8구역 49실 지도 및 아이콘 개편</strong>: 제8구역 「<strong>🏯 마요이가</strong>(4실)」 및 인간 마을·신사·홍마관 신규 4실을 추가하고, 나가야 <code>🛖</code>·저택 <code>🏠</code>·마요이가 <code>🏯</code>·입주자 관리 <code>🛎️</code> 아이콘을 통일했습니다.</li><li><strong>Save v52 최적화 및 신규 항목 추가</strong>: 지원 기준을 <code>Save v52</code>(<code>Trial ver 0.5</code>)로 상향(구버전은 <code>v4.8.1</code>/<code>v4.5.1</code> 안내). 폐지된 <code>ap_free / stamina_free / judge</code> 규칙을 정리하고 <code>flags.unpaid_today</code> 지연 기록, 고급 창 <code>home_room</code>·<code>sides.*.met</code> 추가 및 저장 경로·체험판 링크를 갱신했습니다.</li>", // [UI]
+  "help.changelog.v4_9_1.title": "✨ v4.9.1 — 위험일 자동 계산·하숙인 취향 추정·지도 잠금 관리 및 초반 부스트 개편", // [UI]
+  "help.changelog.v4_9_1_html": "<li><strong>위험일 자동 계산·위상 리롤 및 미인지 임신 위험일 표시</strong>: 실측 공식 기반 「<code>🌙 자동 계산</code> ⇄ <code>🧭 수동 보정</code>」으로 개편하고 3종 전원 리롤(무작위/균등/화이트리스트 분산) 및 개별 <code>💊</code> 배란유발제 토글(임신 중 자동 잠금)을 추가했습니다. 임신 7일 미만 미인지 기간에도 위험일 당일 <code>🔥</code>를 표시합니다.</li><li><strong>캐릭터 상태판 경량화 및 공용 실시간 엔진화</strong>: 상태판과 지도에서 공용 실시간 위치·상호작용 엔진을 사용합니다. 남녀 표에 「취기 / 약물」 통합 열(맨정신 숨김, 취기 3단계 배색·약물 보라 계열 분리)과 우측 초슬림 <code>🕵️</code> 새 정보 수 열을 신설했으며, 위치 버튼에 <code>🔒</code> 잠금·시선 툴팁 및 <code>💕 관계</code>·<code>☕ 데이트</code>·2단계 단둘(<code>👥</code>/<code>🚪</code>) 태그와 「야간 산책 중 (<code>🌌</code>)」 판정을 추가했습니다.</li><li><strong>하숙인 취향 일치 추정 및 실시간 미리보기</strong>: 성격 OR 상황 규칙과 4단계 테두리·정렬(★모두 ➔ 성격 ➔ 상황)을 전역 통일해 Tab 0 상태표·관계 매트릭스(<code>💘 취향</code> 토글), Tab 1 히로인, Tab 2 설정·모집 실시간 미리보기에 통합했으며, <code>natural_ntr</code>을 하숙인 성격 설정표/창으로 이동했습니다.</li><li><strong>SVG 관계도·지도 잠금 관리·시나리오 매크로 개편</strong>: SVG 관계도에 독립 <code>💗 개발도</code> 레이어, 등호장 타원 배치, 주인공 대상 마이너스 호감 2단계 번개선을 추가했습니다. 지도 49실의 시선·잠금 상수 및 12히로인 자택을 정비해 23실 <code>🔒/🔓</code> 전환·일괄 해제·자택/이사 표시를 지원하며, 「👑 하렘 묵인」 친밀도 동기화와 「💰 초반 부스트」 펼침=적용 UI(<code>E~S</code> 등급 동기화+선택 AP 재지정+상점 상한 아이템/선물)를 구현했습니다.</li><li><strong>정보 이동·전황 행위명 및 세부 개선</strong>: 정보 창 「↗ 약점·소문 보관함」 이동 오류 수정 및 보유자 자동 선택, <code>oral</code>/<code>cunni</code> 행위명, 임신 <code>alone</code>/<code>candidates</code>, 투약 기록 <code>meal</code>(식사)/<code>feed</code>(먹이기) 및 <code>actor: \"solo\"</code> 현지화를 보완하고 부위 개발 표에 체험판 화이트리스트를 적용했습니다.</li>" // [UI]
 };

@@ -4,6 +4,7 @@
 let chartDangerScope = '7d';        // '7d' (近 7 日 / 受孕窗口) | 'all' (全生涯累計)
 let chartDangerView = 'actors';     // 'actors' (男方避孕習慣) | 'pairs_logged' (既有危險日紀錄) | 'pairs_potential' (全場潛在高危預警)
 let chartDangerWhitelistOnly = true;// true (僅含體驗版已開放親密之白名單女角) | false (檢視全體女角)
+let chartPartsWhitelistOnly = true; // true (部位開發矩陣僅含體驗版可親密白名單或已有實績女角)
 let chartPartsSortKey = 'default';  // 'default' | 'mouth' | 'breast' | 'pussy' | 'total' | 'sens'
 let chartPartsSortDir = 'desc';     // 'desc' | 'asc'
 
@@ -167,6 +168,11 @@ function renderChartsBodyView(host, ctx) {
         }
       }
 
+      const rawPreg = h.self?.pregnancy || {};
+      const candList = Array.isArray(rawPreg.candidates) ? rawPreg.candidates.filter(Boolean) : [];
+      const candLine = (info.known && candList.length > 0 && (!info.believes || info.believes === 'unknown'))
+        ? `<div class="chart-eff-sub">${L('ov.chart.preg_candidates_lbl')}：${chartEsc(candList.map(a => getChartActorDisplay(a)).join(' / '))}</div>`
+        : '';
       const unawLine = info.unawareWindowLogs.length > 0
         ? `<div class="chart-eff-sub" style="color:#f38ba8;">${L('ov.chart.preg_unaw_note', { n: info.unawareWindowLogs.length, list: formatChartDangerLogSummary(info.unawareWindowLogs) })}</div>`
         : '';
@@ -174,18 +180,19 @@ function renderChartsBodyView(host, ctx) {
       fathers.innerHTML = `
         <div>${L('tab1.hero.preg_by')}：<strong>${chartEsc(byDisp)}</strong></div>
         ${secondLine}
+        ${candLine}
         ${info.raisedBy ? `<div>${L('tab1.hero.preg_raised_by')}：<strong>${chartEsc(getChartActorDisplay(info.raisedBy))}</strong></div>` : ''}
         ${unawLine}
       `;
       box.appendChild(fathers);
 
       const flagBits = [];
-      const rawPreg = h.self?.pregnancy || {};
       if (!info.known) flagBits.push(`<span class="mini-tag">${L('ov.chart.preg_unaware')}</span>`);
       if (info.known) flagBits.push(`<span class="mini-tag info">${L('hero.preg.known')}</span>`);
       if (rawPreg.reveal) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.reveal')}</span>`);
       if (rawPreg.told) flagBits.push(`<span class="mini-tag info">${L('hero.preg.told')}</span>`);
       if (rawPreg.denied) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.denied')}</span>`);
+      if (rawPreg.alone) flagBits.push(`<span class="mini-tag warn" title="${chartEsc(L('hero.preg.alone.tip'))}">${L('hero.preg.alone')}</span>`);
       if (rawPreg.puzzled) flagBits.push(`<span class="mini-tag">${L('hero.preg.puzzled')}</span>`);
       if (info.forced) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.forced')}</span>`);
       if (info.childrenCount > 0) flagBits.push(`<span class="mini-tag">${L('ov.chart.preg_children_n', { n: info.childrenCount })}</span>`);
@@ -620,6 +627,21 @@ function renderChartsBodyView(host, ctx) {
 
   const ptSortWrap = document.createElement('div');
   ptSortWrap.className = 'ov-toolbar-right';
+
+  const ptWlArr = AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [];
+  const ptWlNames = ptWlArr.map(k => getHeroineName(k, true)).join(' / ');
+  const ptWlWrap = document.createElement('label');
+  ptWlWrap.className = 'graph-inline-check';
+  ptWlWrap.setAttribute('data-ctip-title', L('ov.chart.danger_wl_toggle'));
+  ptWlWrap.setAttribute('data-ctip-body', L('ov.chart.danger_wl_tip', { names: ptWlNames }));
+  const ptWlChk = document.createElement('input');
+  ptWlChk.type = 'checkbox';
+  ptWlChk.checked = chartPartsWhitelistOnly;
+  ptWlChk.onchange = (e) => { chartPartsWhitelistOnly = e.target.checked; rerender(); };
+  ptWlWrap.appendChild(ptWlChk);
+  ptWlWrap.appendChild(document.createTextNode(L('ov.chart.danger_wl_toggle')));
+  ptSortWrap.appendChild(ptWlWrap);
+
   const ptHint = document.createElement('span');
   ptHint.className = 'ov-val-muted';
   ptHint.style.fontSize = 'max(12px, 0.76rem)';
@@ -634,6 +656,7 @@ function renderChartsBodyView(host, ctx) {
     ptSortWrap.appendChild(resetBtn);
   }
   ptHead.appendChild(ptSortWrap);
+  bindChartBodyTips(ptHead, showTip, moveTip, hideTip);
   partsCard.appendChild(ptHead);
 
   const togglePartSort = (key) => {
@@ -646,8 +669,26 @@ function renderChartsBodyView(host, ctx) {
     rerender();
   };
 
+  const partsExcluded = [];
+  const visiblePartsRows = (partsData.rows || []).filter(r => {
+    if (!chartPartsWhitelistOnly) return true;
+    const hasAct = Object.values(r.acts || {}).some(v => (Number(v) || 0) > 0);
+    if (ptWlArr.includes(r.hKey) || r.total > 0 || hasAct) return true;
+    partsExcluded.push(r.hKey);
+    return false;
+  });
+
+  if (chartPartsWhitelistOnly && partsExcluded.length > 0) {
+    const ptExclHint = document.createElement('div');
+    ptExclHint.className = 'hint ov-val-muted';
+    ptExclHint.style.marginBottom = '8px';
+    const exclNames = partsExcluded.map(k => getHeroineName(k, true)).join('、');
+    ptExclHint.textContent = L('ov.chart.danger_wl_excluded', { n: partsExcluded.length, names: exclNames });
+    partsCard.appendChild(ptExclHint);
+  }
+
   const heroOrder = new Map(hKeys.map((k, i) => [k, i]));
-  const sortedParts = [...(partsData.rows || [])].sort((a, b) => {
+  const sortedParts = [...visiblePartsRows].sort((a, b) => {
     if (chartPartsSortKey === 'default') return (heroOrder.get(a.hKey) ?? 99) - (heroOrder.get(b.hKey) ?? 99);
     const valOf = (row) => (chartPartsSortKey === 'sens' ? row.sensCount : row[chartPartsSortKey]);
     const diff = valOf(b) - valOf(a);
@@ -720,8 +761,9 @@ function renderChartsBodyView(host, ctx) {
       .filter(([, v]) => (Number(v) || 0) > 0)
       .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0));
 
+    const actLblOf = (ak) => (typeof resolveChartActLabel === 'function' ? resolveChartActLabel(ak) : getChartActLabel(ak));
     const actsHtml = actEntries.length > 0
-      ? `<div class="chart-act-list">${actEntries.map(([ak, av]) => `<span class="chart-act-chip">${chartEsc(getChartActLabel(ak))} <strong>${av}</strong></span>`).join('')}</div>`
+      ? `<div class="chart-act-list">${actEntries.map(([ak, av]) => `<span class="chart-act-chip">${chartEsc(actLblOf(ak))} <strong>${av}</strong></span>`).join('')}</div>`
       : `<span class="ov-val-muted">—</span>`;
 
     const sensBadges = [];

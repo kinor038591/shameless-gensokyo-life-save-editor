@@ -159,6 +159,14 @@ function getMacroParams(macroId) {
     if (p.unawareMethod !== 'drunk') p.unawareMethod = 'sleep';
     if (p.notifyState !== 'told') p.notifyState = 'reveal';
   }
+  if (macroId === 'starter_boost') {
+    if (!MACRO_STAT_RANK_PRESETS[p.statRank]) p.statRank = 'A';
+    if (p.apOverride === undefined || p.apOverride === null) p.apOverride = '';
+    if (p.itemQtyOverride === undefined || p.itemQtyOverride === null) p.itemQtyOverride = '';
+    if (p.boostItems && !p.giveTools && !p.giveDrugs && !p.giveConsumables && !p.giveGifts) {
+      p.boostItems = false;
+    }
+  }
 
   return p;
 }
@@ -688,22 +696,200 @@ function renderScenarioMacrosTab(area) {
     addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
     addField(L('macro.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
     addField(L('macro.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }));
+    addField(L('macro.harem.sync_intimacy'), makeCheck(params.syncIntimacy, v => { params.syncIntimacy = v; }), L('macro.harem.sync_intimacy_tip'));
+    if (params.syncIntimacy) {
+      addField(L('macro.harem.intimacy_val'), makeNumInput(params.intimacyVal, v => { params.intimacyVal = v; }, 0, 100));
+    }
   } else if (activeMacroId === 'starter_boost') {
-    addField(L('macro.boost.money_on'), makeCheck(params.boostMoney, v => { params.boostMoney = v; }));
-    if (params.boostMoney) {
-      addField(L('stat.money'), makeNumInput(params.money, v => { params.money = v; }, 0, 99999999));
+    // 展開即啟用、收合即關閉的統一列產生器
+    const addExpandToggleSection = ({ label, isOn, onSummary, onToggle, tip = '', hasBody = true, buildBody = null }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'small-btn secondary';
+      const arrow = hasBody ? (isOn ? ' ▾' : ' ▸') : '';
+      if (isOn) {
+        btn.style.cssText = 'border:1px solid #89b4fa99; color:#cdd6f4; background:#89b4fa18; font-weight:600;';
+        btn.textContent = `${onSummary}${arrow}`;
+      } else {
+        btn.style.cssText = 'border:1px solid #45475a; color:#7f849c;';
+        btn.textContent = `${L('macro.boost.off_lbl')}${arrow}`;
+      }
+      if (tip) btn.title = tip;
+      btn.onclick = () => { onToggle(!isOn); onParamMutated(); };
+      addField(label, btn, tip);
+
+      if (hasBody && isOn && typeof buildBody === 'function') {
+        const box = document.createElement('div');
+        box.className = 'inline-collapse-body';
+        buildBody(box);
+        formCard.appendChild(box);
+      }
+    };
+
+    const addBoxRow = (box, lblTxt, ctrlEl, tip = '', isBlock = false) => {
+      const r = document.createElement('div');
+      r.className = isBlock ? 'field block-field' : 'field';
+      const l = document.createElement('label');
+      l.textContent = lblTxt;
+      if (tip) l.title = tip;
+      r.appendChild(l);
+      r.appendChild(ctrlEl);
+      box.appendChild(r);
+    };
+
+    // 1) 調整所持金
+    addExpandToggleSection({
+      label: L('macro.boost.money_on'),
+      isOn: Boolean(params.boostMoney),
+      onSummary: `${Math.max(0, Number(params.money) || 0)}`,
+      onToggle: (v) => { params.boostMoney = v; },
+      buildBody: (box) => {
+        addBoxRow(box, L('stat.money'), makeNumInput(params.money, v => { params.money = v; }, 0, 99999999));
+      }
+    });
+
+    // 2) 調整能力、體力與行動力（遊戲 E~S 六階同步 ＋ 選填行動力覆寫）
+    const curRank = MACRO_STAT_RANK_PRESETS[params.statRank] ? params.statRank : 'A';
+    const curPreset = MACRO_STAT_RANK_PRESETS[curRank];
+    const apOverVal = parseMacroOptionalInt(params.apOverride, 0);
+    const statSummary = apOverVal !== null
+      ? L('macro.boost.rank_summary_ap', { rank: curRank, ap: apOverVal })
+      : L('macro.boost.rank_summary', { rank: curRank });
+
+    addExpandToggleSection({
+      label: L('macro.boost.stats_on'),
+      isOn: Boolean(params.boostStats),
+      onSummary: statSummary,
+      tip: L('macro.boost.stats_tip'),
+      onToggle: (v) => { params.boostStats = v; },
+      buildBody: (box) => {
+        const rankWrap = document.createElement('div');
+        rankWrap.className = 'pill-group';
+        MACRO_STAT_RANK_ORDER.forEach(rk => {
+          const pr = MACRO_STAT_RANK_PRESETS[rk];
+          const p = document.createElement('span');
+          p.className = `pill ${curRank === rk ? 'selected' : ''}`;
+          p.style.minWidth = '2.4em';
+          p.style.textAlign = 'center';
+          p.textContent = rk;
+          p.title = L('macro.boost.rank_preview', { stat: pr.stat, stamina: pr.stamina, ap: pr.ap });
+          p.onclick = () => { params.statRank = rk; onParamMutated(); };
+          rankWrap.appendChild(p);
+        });
+        addBoxRow(box, L('macro.boost.rank_lbl'), rankWrap, L('macro.boost.stats_tip'), true);
+
+        const prevHint = document.createElement('div');
+        prevHint.style.cssText = 'font-size:0.78em; color:#89dceb; margin:-2px 0 8px 0;';
+        prevHint.textContent = L('macro.boost.rank_preview', {
+          stat: curPreset.stat,
+          stamina: curPreset.stamina,
+          ap: apOverVal !== null ? apOverVal : curPreset.ap
+        });
+        box.appendChild(prevHint);
+
+        const apInp = document.createElement('input');
+        apInp.type = 'number';
+        apInp.min = '0';
+        apInp.max = '99999';
+        apInp.value = params.apOverride === '' ? '' : String(params.apOverride);
+        apInp.placeholder = L('macro.boost.ap_override_ph', { ap: curPreset.ap });
+        apInp.onchange = (e) => {
+          const raw = String(e.target.value || '').trim();
+          params.apOverride = raw === '' ? '' : String(Math.max(0, Math.floor(Number(raw) || 0)));
+          onParamMutated();
+        };
+        addBoxRow(box, L('macro.boost.ap_override'), apInp, L('macro.boost.ap_override_tip'));
+      }
+    });
+
+    // 3) 解鎖全部屋敷裝修（純開關）
+    addExpandToggleSection({
+      label: L('macro.boost.upgrades'),
+      isOn: Boolean(params.unlockUpgrades),
+      onSummary: L('macro.boost.on_lbl'),
+      hasBody: false,
+      onToggle: (v) => { params.unlockUpgrades = v; }
+    });
+
+    // 4) 補齊道具與禮物（固定工具維持原上限；藥品／消耗品含信紙／禮物預設補滿商店上限，可輸入覆寫數值）
+    const enabledCatCount = [params.giveTools, params.giveDrugs, params.giveConsumables, params.giveGifts].filter(Boolean).length;
+    const hasAdjCats = Boolean(params.giveDrugs || params.giveConsumables || params.giveGifts);
+    const overQtyVal = parseMacroOptionalInt(params.itemQtyOverride, 1);
+    let itemsSummary = L('macro.boost.items_summary_cap', { n: enabledCatCount });
+    if (enabledCatCount === 1 && params.giveTools) {
+      itemsSummary = L('macro.boost.items_summary_tools');
+    } else if (hasAdjCats && overQtyVal !== null) {
+      itemsSummary = L('macro.boost.items_summary_qty', { n: enabledCatCount, qty: overQtyVal });
     }
-    addField(L('macro.boost.stats_on'), makeCheck(params.boostStats, v => { params.boostStats = v; }));
-    if (params.boostStats) {
-      addField(L('macro.boost.stat_val'), makeNumInput(params.statVal, v => { params.statVal = v; }, 0, 100));
-      addField(L('macro.boost.stamina_max'), makeNumInput(params.staminaMax, v => { params.staminaMax = v; }, 1000, 3000));
-    }
-    addField(L('macro.boost.upgrades'), makeCheck(params.unlockUpgrades, v => { params.unlockUpgrades = v; }));
-    addField(L('macro.boost.tools'), makeCheck(params.giveTools, v => { params.giveTools = v; }));
-    addField(L('macro.boost.consumables'), makeCheck(params.giveConsumables, v => { params.giveConsumables = v; }));
-    if (params.giveConsumables) {
-      addField(L('macro.boost.qty'), makeNumInput(params.consumableQty, v => { params.consumableQty = v; }, 1, 99));
-    }
+
+    const toggleItemCat = (prop) => {
+      params[prop] = !params[prop];
+      if (!params.giveTools && !params.giveDrugs && !params.giveConsumables && !params.giveGifts) {
+        params.boostItems = false;
+      }
+      onParamMutated();
+    };
+
+    addExpandToggleSection({
+      label: L('macro.boost.items_on'),
+      isOn: Boolean(params.boostItems),
+      onSummary: itemsSummary,
+      tip: L('macro.boost.items_tip'),
+      onToggle: (v) => {
+        params.boostItems = v;
+        if (v && !params.giveTools && !params.giveDrugs && !params.giveConsumables && !params.giveGifts) {
+          params.giveTools = true;
+          params.giveDrugs = true;
+          params.giveConsumables = true;
+          params.giveGifts = true;
+        }
+      },
+      buildBody: (box) => {
+        // 固定工具（始終維持原生上限 1/3/1/1）
+        const toolWrap = document.createElement('div');
+        toolWrap.className = 'pill-group';
+        const toolPill = document.createElement('span');
+        toolPill.className = `pill ${params.giveTools ? 'selected' : ''}`;
+        toolPill.textContent = L('macro.boost.tools_pill');
+        toolPill.title = L('macro.boost.tools_pill_tip');
+        toolPill.onclick = () => toggleItemCat('giveTools');
+        toolWrap.appendChild(toolPill);
+        addBoxRow(box, L('macro.boost.tools_lbl'), toolWrap, L('macro.boost.tools_pill_tip'), true);
+
+        // 可套用覆寫數量的消耗類與禮物
+        const adjWrap = document.createElement('div');
+        adjWrap.className = 'pill-group';
+        [
+          { prop: 'giveDrugs',       label: L('macro.boost.cat_drugs'),       tip: L('macro.boost.cat_drugs_tip') },
+          { prop: 'giveConsumables', label: L('macro.boost.cat_consumables'), tip: L('macro.boost.cat_consumables_tip') },
+          { prop: 'giveGifts',       label: L('macro.boost.cat_gifts'),       tip: L('macro.boost.cat_gifts_tip') }
+        ].forEach(cat => {
+          const p = document.createElement('span');
+          p.className = `pill ${params[cat.prop] ? 'selected' : ''}`;
+          p.textContent = cat.label;
+          p.title = cat.tip;
+          p.onclick = () => toggleItemCat(cat.prop);
+          adjWrap.appendChild(p);
+        });
+        addBoxRow(box, L('macro.boost.adj_cats_lbl'), adjWrap, L('macro.boost.adj_cats_tip'), true);
+
+        // 數量覆寫輸入框（留空＝依各道具原生商店上限）
+        const qtyInp = document.createElement('input');
+        qtyInp.type = 'number';
+        qtyInp.min = '1';
+        qtyInp.max = '999';
+        qtyInp.value = params.itemQtyOverride === '' ? '' : String(params.itemQtyOverride);
+        qtyInp.placeholder = L('macro.boost.qty_override_ph');
+        qtyInp.disabled = !hasAdjCats;
+        if (!hasAdjCats) qtyInp.style.opacity = '0.45';
+        qtyInp.onchange = (e) => {
+          const raw = String(e.target.value || '').trim();
+          params.itemQtyOverride = raw === '' ? '' : String(Math.max(1, Math.floor(Number(raw) || 1)));
+          onParamMutated();
+        };
+        addBoxRow(box, L('macro.boost.qty_override'), qtyInp, L('macro.boost.qty_override_tip'));
+      }
+    });
   } else if (activeMacroId === 'caught_drama') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     addField(L('macro.drama.victim'), makeActorSelect(params.victim, v => { params.victim = v; }));

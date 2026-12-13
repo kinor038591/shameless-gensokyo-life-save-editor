@@ -36,96 +36,402 @@ function getAllHeroineKeys(root = saveData) {
   return keys;
 }
 
-// 1. 危險日基準單筆暫存於 localStorage（同檔名且時間前進才沿用；換檔或 SL 回溯自動清除）
-const CYCLE_ANCHOR_STORAGE_KEY = 'gensokyo_cycle_anchor_v2';
-const CYCLE_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };
-let sessionCycleAnchor = null;
+// 1. 危險日公式（實測驗證：daysLeft = 3 - ((day + cycle_phase) % 4)）
+// 預設為自動推算模式；手動校準僅存於當次記憶體，載入新存檔時自動歸回預設自動模式
+const DEFAULT_DANGER_CYCLE_TARGET = 3;
+let sessionManualCycleMode = false;
+let sessionManualCycleTarget = DEFAULT_DANGER_CYCLE_TARGET;
+let sessionManualCycleDay = null;
 
-function calcSaveTimeStamp(root = saveData) {
-  const d = Number(root?.day) || 1;
-  const s = CYCLE_SLOT_ORDER[String(root?.slot || 'early')] ?? 0;
-  const t = Math.min(99, Math.max(0, Number(root?.tick) || 0));
-  return d * 10000 + s * 100 + t;
+function resetCycleCalibrationToAuto() {
+  sessionManualCycleMode = false;
+  sessionManualCycleTarget = DEFAULT_DANGER_CYCLE_TARGET;
+  sessionManualCycleDay = null;
 }
 
-function readStoredCycleAnchor() {
-  try {
-    const raw = localStorage.getItem(CYCLE_ANCHOR_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
+function isCycleManualMode() {
+  return Boolean(sessionManualCycleMode);
+}
+
+function setCycleManualMode(enabled) {
+  sessionManualCycleMode = Boolean(enabled);
+  if (!sessionManualCycleMode) {
+    sessionManualCycleTarget = DEFAULT_DANGER_CYCLE_TARGET;
+    sessionManualCycleDay = null;
   }
 }
 
-function writeStoredCycleAnchor(entry) {
-  try {
-    if (!entry) localStorage.removeItem(CYCLE_ANCHOR_STORAGE_KEY);
-    else localStorage.setItem(CYCLE_ANCHOR_STORAGE_KEY, JSON.stringify(entry));
-  } catch { /* ignore storage quota errors */ }
+function getEffectiveDangerCycleTarget() {
+  return sessionManualCycleMode ? sessionManualCycleTarget : DEFAULT_DANGER_CYCLE_TARGET;
 }
 
-function loadCycleAnchorForFile(fileName, parsedOrDay) {
-  const stored = readStoredCycleAnchor();
-  const curStamp = (parsedOrDay && typeof parsedOrDay === 'object')
-    ? calcSaveTimeStamp(parsedOrDay)
-    : ((Number(parsedOrDay) || 1) * 10000);
-
-  if (stored && fileName && stored.fileName === fileName && curStamp >= Number(stored.lastStamp ?? 0)) {
-    sessionCycleAnchor = {
-      baseDay: Number(stored.baseDay) || 1,
-      dangerPhase: ((Number(stored.dangerPhase) % 4) + 4) % 4
-    };
-    writeStoredCycleAnchor({
-      fileName,
-      baseDay: sessionCycleAnchor.baseDay,
-      dangerPhase: sessionCycleAnchor.dangerPhase,
-      lastStamp: curStamp
-    });
-  } else {
-    sessionCycleAnchor = null;
-    writeStoredCycleAnchor(null);
-  }
+function setManualCycleCalibration(curDay, refPhase, remDays) {
+  const d = Number(curDay) || 1;
+  const p = Number(refPhase) || 0;
+  const r = Number(remDays) || 0;
+  sessionManualCycleMode = true;
+  sessionManualCycleTarget = (((d + p + r) % 4) + 4) % 4;
+  sessionManualCycleDay = d;
 }
 
-function getSavedCycleAnchor() {
-  return sessionCycleAnchor;
-}
-
-function setSavedCycleAnchor(baseDay, dangerPhase) {
-  sessionCycleAnchor = {
-    baseDay: Number(baseDay) || 1,
-    dangerPhase: ((Number(dangerPhase) % 4) + 4) % 4
+function getManualCycleCalibrationInfo() {
+  if (!sessionManualCycleMode) return null;
+  return {
+    target: sessionManualCycleTarget,
+    baseDay: sessionManualCycleDay,
+    isDefaultFormula: sessionManualCycleTarget === DEFAULT_DANGER_CYCLE_TARGET
   };
-  if (typeof originalFileName === 'string' && originalFileName) {
-    writeStoredCycleAnchor({
-      fileName: originalFileName,
-      baseDay: sessionCycleAnchor.baseDay,
-      dangerPhase: sessionCycleAnchor.dangerPhase,
-      lastStamp: calcSaveTimeStamp(saveData)
-    });
-  }
-}
-
-function clearSessionCycleAnchor() {
-  sessionCycleAnchor = null;
-  writeStoredCycleAnchor(null);
 }
 
 function calcHeroineDangerRemDays(h) {
-  const anchor = getSavedCycleAnchor();
-  if (!anchor || !h?.self) return null;
+  if (!h?.self) return null;
   const curDay = Number(saveData?.day) || 1;
   const phase = Number(h.self.cycle_phase) || 0;
-  const todayDangerPhase = (((anchor.dangerPhase + (curDay - anchor.baseDay)) % 4) + 4) % 4;
-  return (((todayDangerPhase - phase) % 4) + 4) % 4;
+  const target = getEffectiveDangerCycleTarget();
+  return (((target - (curDay + phase)) % 4) + 4) % 4;
 }
 
 function calcPhaseFromDangerRemDays(remDays) {
-  const anchor = getSavedCycleAnchor();
-  if (!anchor) return null;
   const curDay = Number(saveData?.day) || 1;
-  const todayDangerPhase = (((anchor.dangerPhase + (curDay - anchor.baseDay)) % 4) + 4) % 4;
-  return (((todayDangerPhase - Number(remDays)) % 4) + 4) % 4;
+  const target = getEffectiveDangerCycleTarget();
+  return (((target - curDay - Number(remDays)) % 4) + 4) % 4;
+}
+
+// 1.12 戰況動作鍵名解析（優先查 lang_*.js 的 ov.chart.act_{key}，確保 oral / cunni / paizuri 等新舊鍵皆正確本地化）
+function resolveChartActLabel(actKey) {
+  if (!actKey) return '';
+  const k = `ov.chart.act_${actKey}`;
+  const t = L(k);
+  if (t && t !== k) return t;
+  if (typeof getChartActLabel === 'function') return getChartActLabel(actKey);
+  return actKey;
+}
+
+// 1.13 房客對主角好感狀態分級（依實測：-20 反感、0 有距離感；≤-40 討厭）
+function getManToPcAffTier(val) {
+  const n = Number(val) || 0;
+  if (n <= -40) return { tier: 'hate',     label: L('tab1.rel.hate_deep') };
+  if (n < 0)    return { tier: 'wary',     label: L('tab1.rel.hate_mild') };
+  if (n < 20)   return { tier: 'distant',  label: L('ov.m2pc.distant') };
+  if (n < 50)   return { tier: 'normal',   label: L('ov.m2pc.normal') };
+  if (n < 80)   return { tier: 'friendly', label: L('ov.m2pc.friendly') };
+  return { tier: 'trust', label: L('ov.m2pc.trust') };
+}
+
+// 1.15 夜間散步中判定（實測：當日觸發 exhibit_day、全裸且於晚上／深夜；同行帶進密室仍保留，手動脫衣不觸發）
+function isHeroineNightStrolling(h) {
+  if (!h || !h.self) return false;
+  const curDay = Number(saveData?.day) || 1;
+  const slot = String(saveData?.slot || '');
+  if (slot !== 'night' && slot !== 'late') return false;
+  return h.self.clothing === 'nude' && Number(h.exhibit_day) === curDay;
+}
+
+// 1.16 共用藥物名稱解析（供總覽、戰況、進階等分頁統一顯示 self.drugs / 男角藥效）
+function getDrugDisplayLabel(drugId) {
+  if (!drugId) return '';
+  const k = `item.${drugId}`;
+  const t = L(k);
+  return (t && t !== k) ? t : String(drugId);
+}
+
+// 1.17 共用即時狀態與位置互動引擎（統一供 Tab 0 狀態總覽、Tab 4 地圖與其他分頁複用）
+function buildCharLiveIcons(id, type, obj, liveCtx) {
+  const icons = [];
+  if (liveCtx?.isSex) icons.push('💕');
+  if (liveCtx?.isDating) icons.push('☕');
+  if (type === 'heroine') {
+    if (obj?.self?.asleep) icons.push('💤');
+    if (obj?.self?.bathing_home) icons.push('🛁');
+    if (obj?.self?.solo) icons.push('💓');
+    if (typeof isHeroineNightStrolling === 'function' && isHeroineNightStrolling(obj)) icons.push('🌌');
+    if (obj?.self?.clothing === 'nude') icons.push('👙');
+    const dLv = Number(obj?.self?.drunk) || 0;
+    if (dLv >= 1) icons.push(`🍺${dLv}`);
+  } else if (type === 'man') {
+    if (obj?.sedated) icons.push('💤');
+    const dLv = Number(obj?.drunk) || 0;
+    if (dLv >= 1) icons.push(`🍺${dLv}`);
+  }
+  return icons.join('');
+}
+
+function collectLiveWorldStatus(root = null) {
+  const r = root || saveData;
+  const curDay = Number(r?.day) || 1;
+  const curSlot = String(r?.slot || '');
+
+  const byRoom = new Map();
+  const charMeta = new Map();
+  const sexPartners = new Map();
+  const datePartners = new Map();
+  const sexIds = new Set();
+  const datingIds = new Set();
+
+  const addPair = (map, a, b) => {
+    if (!a || !b || a === b) return;
+    if (!map.has(a)) map.set(a, new Set());
+    if (!map.has(b)) map.set(b, new Set());
+    map.get(a).add(b);
+    map.get(b).add(a);
+  };
+
+  const regChar = (id, type, name, obj) => {
+    if (!obj) return;
+    const roomId = String(obj.room || '');
+    const entry = { id, type, name, room: roomId, obj };
+    charMeta.set(id, entry);
+    if (roomId) {
+      if (!byRoom.has(roomId)) byRoom.set(roomId, []);
+      byRoom.get(roomId).push(entry);
+    }
+  };
+
+  if (r?.pc) {
+    regChar('pc', 'pc', r.pc.name || L('common.pc_default'), r.pc);
+  }
+  getAllHeroineKeys().forEach(hKey => {
+    const h = r?.heroines?.[hKey];
+    if (h) regChar(hKey, 'heroine', getHeroineName(hKey, true), h);
+  });
+  getActiveManKeys().forEach(mKey => {
+    const m = r?.men?.[mKey];
+    if (m) regChar(mKey, 'man', m.name || mKey, m);
+  });
+
+  // 1) 進行中的親密互動（ongoing_sex，即使位於多人場所亦能精準抓出）
+  Object.values(r?.ongoing_sex || {}).forEach(entry => {
+    if (!entry || typeof entry !== 'object') return;
+    if (entry.actor) sexIds.add(entry.actor);
+    if (entry.id) sexIds.add(entry.id);
+    if (entry.actor && entry.id) addPair(sexPartners, entry.actor, entry.id);
+  });
+
+  // 2) 進行中的約會：
+  //    - 房客實測：約會被打斷或自然結束時 date_now 立即刪除，而 date_plans(met:true) 會殘留至跨時段，故房客只認 date_now.with
+  //    - 主角實測：無 date_now 且結束後立即清空 date_plans，故主角只認同日同時段尚未結束 (!met) 之排程
+  Object.entries(r?.men || {}).forEach(([mId, mObj]) => {
+    if (!mObj || mObj.gone) return;
+    if (mObj.date_now?.with) {
+      datingIds.add(mId);
+      datingIds.add(mObj.date_now.with);
+      addPair(datePartners, mId, mObj.date_now.with);
+    }
+  });
+  (r?.pc?.date_plans || []).forEach(dp => {
+    if (dp && Number(dp.day) === curDay && String(dp.slot) === curSlot && dp.with && !dp.met) {
+      datingIds.add('pc');
+      datingIds.add(dp.with);
+      addPair(datePartners, 'pc', dp.with);
+    }
+  });
+
+  const pcCompanion = String(r?.pc?.companion || '');
+  const locksObj = (r?.locks && typeof r.locks === 'object') ? r.locks : {};
+
+  const getCharLiveContext = (id) => {
+    const meta = charMeta.get(id);
+    const roomId = meta?.room || '';
+    const roomAll = roomId ? (byRoom.get(roomId) || []) : [];
+    const roomPeers = roomAll.filter(c => c.id !== id);
+    const sexWith = [...(sexPartners.get(id) || [])];
+    const dateWith = [...(datePartners.get(id) || [])];
+    const aloneWith = (roomId && roomAll.length === 2 && roomPeers.length === 1) ? roomPeers[0] : null;
+    const companionWith = (id === 'pc' && pcCompanion)
+      ? pcCompanion
+      : (pcCompanion === id ? 'pc' : '');
+    const roomMeta = (roomId && typeof getRoomMetaById === 'function') ? getRoomMetaById(roomId) : null;
+    const roomSight = roomMeta?.sight || '';
+    const isPrivateRoom = roomSight === 'private' || roomSight === 'sealed' || roomSight === 'private_sound';
+
+    return {
+      id,
+      roomId,
+      roomSight,
+      isPrivateRoom,
+      roomCount: roomAll.length,
+      roomPeers,
+      roomLocked: Boolean(roomId && locksObj[roomId]),
+      isSex: sexIds.has(id) || sexWith.length > 0,
+      isDating: datingIds.has(id) || dateWith.length > 0,
+      sexWith,
+      dateWith,
+      aloneWith,
+      companionWith
+    };
+  };
+
+  return {
+    byRoom,
+    charMeta,
+    sexIds,
+    datingIds,
+    sexPartners,
+    datePartners,
+    getCharLiveContext
+  };
+}
+
+// 1.2 房客偏好 ⇄ 女角命中推估（依 ver 0.5 實測：性格喜好 OR 狀況喜好；taken 判定實際戀人、lonely 判定動態寂寞值）
+const TASTE_LONELY_THRESHOLD = 50;
+
+function evalManTasteMatchForHeroine(manObj, heroineObj) {
+  if (!manObj || !heroineObj) return { matched: false, both: false, traitHit: false, sceneHit: false, traitKey: '', sceneKey: '' };
+  const axes = manObj.axes || {};
+  const traits = heroineObj.traits || {};
+  const traitKey = String(axes.taste_trait || '');
+  const sceneKey = String(axes.taste_scene || '');
+
+  let traitHit = false;
+  if (traitKey === 'quiet') {
+    traitHit = traits.sociability === 'aloof' || traits.sociability === 'reserved';
+  } else if (traitKey === 'shy') {
+    traitHit = traits.shyness === 'shy';
+  } else if (traitKey === 'bold') {
+    traitHit = traits.initiative === 'active';
+  }
+
+  let sceneHit = false;
+  if (sceneKey === 'taken' || sceneKey === 'single') {
+    const hasLover = Object.values(heroineObj.sides || {}).some(s => s && s.relation === 'lover');
+    sceneHit = sceneKey === 'taken' ? hasLover : !hasLover;
+  } else if (sceneKey === 'lonely') {
+    const loneVal = Number(heroineObj.self?.loneliness) || 0;
+    sceneHit = loneVal >= TASTE_LONELY_THRESHOLD;
+  }
+
+  return {
+    matched: traitHit || sceneHit,
+    both: traitHit && sceneHit,
+    traitHit,
+    sceneHit,
+    traitKey,
+    sceneKey
+  };
+}
+
+function getTasteMatchRank(info) {
+  if (!info) return -1;
+  return info.both ? 2 : (info.traitHit ? 1 : 0);
+}
+
+function getManTasteMatchedHeroines(mKey) {
+  const m = saveData?.men?.[mKey];
+  if (!m) return [];
+  const res = [];
+  getAllHeroineKeys().forEach(hKey => {
+    const h = saveData?.heroines?.[hKey];
+    if (!h) return;
+    const info = evalManTasteMatchForHeroine(m, h);
+    if (info.matched) res.push({ hKey, ...info });
+  });
+  res.sort((a, b) => getTasteMatchRank(b) - getTasteMatchRank(a));
+  return res;
+}
+
+function getHeroineTasteMatchedMen(hKey) {
+  const h = saveData?.heroines?.[hKey];
+  if (!h) return [];
+  const res = [];
+  getActiveManKeys().forEach(mKey => {
+    const m = saveData?.men?.[mKey];
+    if (!m) return;
+    const info = evalManTasteMatchForHeroine(m, h);
+    if (info.matched) res.push({ mKey, ...info });
+  });
+  res.sort((a, b) => getTasteMatchRank(b) - getTasteMatchRank(a));
+  return res;
+}
+
+function formatTasteMatchTooltip(info) {
+  if (!info) return '';
+  const parts = [];
+  if (info.traitHit && info.traitKey) {
+    const k = `man.axes.taste_trait.${info.traitKey}`;
+    parts.push(`✓ ${L(k) || info.traitKey}`);
+  }
+  if (info.sceneHit && info.sceneKey) {
+    const k = `man.axes.taste_scene.${info.sceneKey}`;
+    parts.push(`✓ ${L(k) || info.sceneKey}`);
+  }
+  if (info.both) {
+    parts.unshift(L('tab1.hero.taste_both_tag'));
+  }
+  return parts.join(' · ');
+}
+
+function getTasteChipStyle(info, isPotential = false) {
+  if (isPotential) {
+    return 'border:1px dashed #6c708688; background:transparent; opacity:0.55;';
+  }
+  if (info?.both) {
+    return 'border:1px solid #f9e2afaa; background:#f9e2af18; font-weight:bold;';
+  }
+  if (info?.traitHit) {
+    return 'border:1px solid #585b70; background:#181825;';
+  }
+  // 僅狀況喜好（動態條件）：虛線框區分
+  return 'border:1px dashed #89b4fa99; background:#181825;';
+}
+
+function buildManTastePreviewEl(axesObj, opts = {}) {
+  const isCompact = Boolean(opts?.compact);
+  const wrap = document.createElement('div');
+  wrap.style.cssText = isCompact
+    ? 'display:flex; flex-wrap:wrap; gap:3px; align-items:center; justify-content:center; max-width:228px; margin:0 auto;'
+    : 'display:flex; flex-wrap:wrap; gap:4px; align-items:center;';
+  if (!saveData?.heroines || !axesObj) {
+    wrap.innerHTML = '<span class="ov-val-muted">—</span>';
+    return wrap;
+  }
+  const fakeMan = { axes: axesObj };
+  const isLonelyScene = axesObj.taste_scene === 'lonely';
+  const direct = [];
+  const potential = [];
+
+  getAllHeroineKeys().forEach(hKey => {
+    const h = saveData.heroines[hKey];
+    if (!h) return;
+    const info = evalManTasteMatchForHeroine(fakeMan, h);
+    const loneTrait = h.traits?.loneliness;
+    const isEasyLonely = isLonelyScene && !info.sceneHit && (loneTrait === 'needy' || loneTrait === 'lonely');
+    if (info.matched) {
+      direct.push({ hKey, info, isEasyLonely });
+    } else if (isEasyLonely) {
+      potential.push({ hKey, info, loneTrait });
+    }
+  });
+
+  // 排序：雙命中(2) > 僅性格(1) > 僅狀況(0)
+  const rankOf = (it) => it.info.both ? 2 : (it.info.traitHit ? 1 : 0);
+  direct.sort((a, b) => rankOf(b) - rankOf(a));
+
+  if (direct.length === 0 && potential.length === 0) {
+    wrap.innerHTML = '<span class="ov-val-muted">—</span>';
+    return wrap;
+  }
+
+  direct.forEach(({ hKey, info, isEasyLonely }) => {
+    const sp = document.createElement('span');
+    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
+    sp.style.cssText = getTasteChipStyle(info, false);
+    sp.textContent = `${info.both ? '★' : ''}${getHeroineName(hKey, true)}`;
+    const tipParts = [formatTasteMatchTooltip(info)];
+    if (isEasyLonely) tipParts.push(L('tab2.man_modal.taste_potential_lonely'));
+    sp.title = tipParts.filter(Boolean).join('｜');
+    wrap.appendChild(sp);
+  });
+
+  potential.forEach(({ hKey }) => {
+    const sp = document.createElement('span');
+    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
+    sp.style.cssText = getTasteChipStyle(null, true);
+    sp.textContent = getHeroineName(hKey, true);
+    sp.title = L('tab2.man_modal.taste_potential_lonely');
+    wrap.appendChild(sp);
+  });
+
+  return wrap;
 }
 
 // 1.5 宅邸滿房／屋敷裝修自動解鎖稱號（不寫入 title_unread，避免遊戲內跳紅點）與心得點數統計

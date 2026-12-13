@@ -37,7 +37,7 @@ function refreshTab1View() {
 }
 
 // 共用彈窗：主角／女角／男角「🕵️ 掌握情報 (knowledge)」
-function openKnowledgeModal(holderType, holderKey = null) {
+function openKnowledgeModal(holderType, holderKey = null, opts = {}) {
   let holderObj = null;
   let holderName = '';
   if (holderType === 'pc') {
@@ -52,16 +52,76 @@ function openKnowledgeModal(holderType, holderKey = null) {
   }
   if (!holderObj) return;
 
+  let intelScope = opts?.recentOnly ? 'recent' : 'all';
+
   openModal(L('modal.intel.title', { name: holderName }), (body) => {
     if (!Array.isArray(holderObj.knowledge)) holderObj.knowledge = [];
     const list = holderObj.knowledge;
+    const curDay = Number(saveData?.day) || 1;
+    const recentIndexed = list.map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => (Number(item?.day) || 0) >= curDay - 1)
+      .sort((a, b) => (Number(b.item.day) || 0) - (Number(a.item.day) || 0));
+    const allIndexed = list.map((item, idx) => ({ item, idx }))
+      .sort((a, b) => (Number(b.item.day) || 0) - (Number(a.item.day) || 0));
 
     const wrap = document.createElement('div');
     wrap.className = 'intel-modal-body';
 
     const topBar = document.createElement('div');
     topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
-    topBar.innerHTML = `<span class="hint" style="margin:0; flex:1;">${L('modal.intel.summary', { name: holderName, n: list.length })}</span>`;
+
+    const leftGrp = document.createElement('div');
+    leftGrp.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1;';
+
+    const seg = document.createElement('div');
+    seg.className = 'ov-seg-group';
+    [
+      { id: 'recent', label: L('modal.intel.scope_recent', { n: recentIndexed.length }) },
+      { id: 'all',    label: L('modal.intel.scope_all', { n: allIndexed.length }) }
+    ].forEach(sc => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `ov-seg-btn ${intelScope === sc.id ? 'active' : ''}`;
+      b.textContent = sc.label;
+      b.onclick = () => {
+        intelScope = sc.id;
+        if (typeof activeModalRenderer === 'function') activeModalRenderer();
+      };
+      seg.appendChild(b);
+    });
+    leftGrp.appendChild(seg);
+
+    const dayTag = document.createElement('span');
+    dayTag.className = 'badge-day';
+    dayTag.style.cssText = 'border-color:#89dceb88; color:#89dceb; font-weight:bold;';
+    dayTag.textContent = L('modal.intel.cur_day_tag', { day: curDay });
+    leftGrp.appendChild(dayTag);
+
+    const sumSpan = document.createElement('span');
+    sumSpan.className = 'hint';
+    sumSpan.style.margin = '0';
+    sumSpan.innerHTML = L('modal.intel.summary', { name: holderName, n: list.length });
+    leftGrp.appendChild(sumSpan);
+    topBar.appendChild(leftGrp);
+
+    const rightGrp = document.createElement('div');
+    rightGrp.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+    const hubBtn = document.createElement('button');
+    hubBtn.type = 'button';
+    hubBtn.className = 'small-btn secondary';
+    hubBtn.textContent = L('modal.intel.btn_go_hub');
+    hubBtn.title = L('modal.intel.btn_go_hub_tip');
+    hubBtn.onclick = () => {
+      if (typeof closeModal === 'function') closeModal();
+      const targetHolderId = holderType === 'pc' ? 'pc' : (holderKey || 'ALL');
+      if (typeof openIntelHubForHolder === 'function') {
+        openIntelHubForHolder(list.length > 0 ? targetHolderId : 'ALL');
+      } else if (typeof switchSection === 'function') {
+        switchSection('audit', 'intel_lib');
+      }
+    };
+    rightGrp.appendChild(hubBtn);
 
     const clearBtn = document.createElement('button');
     clearBtn.className = 'danger-btn';
@@ -73,14 +133,19 @@ function openKnowledgeModal(holderType, holderKey = null) {
       holderObj.knowledge = [];
       notifyDataChanged();
     };
-    topBar.appendChild(clearBtn);
+    rightGrp.appendChild(clearBtn);
+    topBar.appendChild(rightGrp);
     wrap.appendChild(topBar);
 
-    if (list.length === 0) {
+    const indexed = intelScope === 'recent' ? recentIndexed : allIndexed;
+
+    if (indexed.length === 0) {
       const emptyEl = document.createElement('div');
       emptyEl.className = 'card';
       emptyEl.style.color = '#7f849c';
-      emptyEl.textContent = L('modal.intel.empty');
+      emptyEl.textContent = intelScope === 'recent' && list.length > 0
+        ? L('modal.intel.empty_recent')
+        : L('modal.intel.empty');
       wrap.appendChild(emptyEl);
       body.appendChild(wrap);
       return;
@@ -92,9 +157,6 @@ function openKnowledgeModal(holderType, holderKey = null) {
       const txt = L(key);
       return (txt && txt !== key) ? txt : rId;
     };
-
-    const indexed = list.map((item, idx) => ({ item, idx }))
-      .sort((a, b) => (Number(b.item.day) || 0) - (Number(a.item.day) || 0));
 
     const tblWrap = document.createElement('div');
     tblWrap.className = 'compare-wrap';
@@ -649,10 +711,21 @@ function renderHeroineEditor(area, hKey) {
     appendSubRowToBox(financeDetailBox, L('tab1.hero.unpaid_lbl'), unpaidCtrl, L('tab1.hero.unpaid_tip'), false, "flags.unpaid_today");
   }
 
-  // 2) 生理週期與危險日調整
+  // 2) 生理週期與危險日調整（預設自動推算，僅於手動校準模式顯示相位值）
   const remDays = calcHeroineDangerRemDays(h);
+  const isManualCycle = typeof isCycleManualMode === 'function' && isCycleManualMode();
   let dangerCtrlEl = document.createElement('div');
-  dangerCtrlEl.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
+  dangerCtrlEl.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
+  const initPhase = initialSaveData?.heroines?.[hKey]?.self?.cycle_phase;
+  if (initPhase !== undefined && Number(h.self.cycle_phase) !== Number(initPhase)) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    revBtn.title = L("common.revert_to", { val: initPhase });
+    revBtn.textContent = '↺';
+    revBtn.onclick = () => { h.self.cycle_phase = initPhase; notifyDataChanged(); };
+    dangerCtrlEl.appendChild(revBtn);
+  }
   if (remDays !== null) {
     const dSel = document.createElement('select');
     dSel.classList.add('cycle-select');
@@ -672,14 +745,21 @@ function renderHeroineEditor(area, hKey) {
       if (newP !== null) { h.self.cycle_phase = newP; notifyDataChanged(); }
     };
     dangerCtrlEl.appendChild(dSel);
-  } else {
-    const calBtn = document.createElement('button');
-    calBtn.className = 'small-btn info-btn';
-    calBtn.style.cssText = 'padding:3px 9px; font-size:0.78em;';
-    calBtn.textContent = L('tab1.hero.btn_cal_danger');
-    calBtn.onclick = () => openCycleAnchorModal(hKey);
-    dangerCtrlEl.appendChild(calBtn);
   }
+  if (isManualCycle) {
+    const phTag = document.createElement('span');
+    phTag.className = 'mini-tag';
+    phTag.textContent = L('modal.cycle.phase_badge', { val: h.self.cycle_phase ?? 0 });
+    dangerCtrlEl.appendChild(phTag);
+  }
+  const calBtn = document.createElement('button');
+  calBtn.type = 'button';
+  calBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
+  calBtn.style.cssText = 'padding:2px 7px; font-size:0.78em;';
+  calBtn.textContent = isManualCycle ? '🧭' : '🌙';
+  calBtn.title = L('tab1.hero.btn_cal_danger');
+  calBtn.onclick = () => openCycleAnchorModal(hKey);
+  dangerCtrlEl.appendChild(calBtn);
 
   // 3) 懷孕狀態折疊按鈕
   const isPregnant = (Number(h.self.pregnancy?.days) || 0) > 0 || Boolean(h.self.pregnancy?.by);
@@ -780,13 +860,72 @@ function renderHeroineEditor(area, hKey) {
     [L("stat.lust"), createInput(h.self, "lust", "number", null, null, false, ["heroines", hKey, "self", "lust"]), null, false, "self.lust"],
     [L("stat.drunk"), createDrunkSelect(h.self, "drunk", ["heroines", hKey, "self", "drunk"]), null, false, "self.drunk"],
     [L('tab1.hero.lbl_fertility'), createInput(h.self, "fertility", "text", "fertility", null, false, ["heroines", hKey, "self", "fertility"]), null, false, "self.fertility"],
-    [remDays !== null ? L('tab1.hero.lbl_danger_cal') : L('tab1.hero.lbl_cycle_phase'), dangerCtrlEl, null, false, "self.cycle_phase"],
+    [L('tab1.hero.lbl_danger_cal'), dangerCtrlEl, null, false, "self.cycle_phase"],
     [L('tab1.hero.lbl_preg'), pregFold.btn, L('tab1.hero.tip_preg')],
     [L('tab1.hero.lbl_self_flags'), selfFlagsFold.btn, L('tab1.hero.tip_self_flags')],
     [L('tab1.hero.lbl_acq_talents'), acqTalentsFold.btn, L('tab1.hero.tip_acq_talents'), false, "talents"]
   ];
   if (partsFold) {
     statusRows.push([L('tab1.hero.parts_lbl'), partsFold.btn, L('tab1.hero.parts_tip'), false, "self.parts"]);
+  }
+
+  if (typeof getHeroineTasteMatchedMen === 'function') {
+    const matchedMen = getHeroineTasteMatchedMen(hKey);
+    const tasteWrap = document.createElement('div');
+    tasteWrap.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; justify-content:flex-end; align-items:center; max-width:100%;';
+    if (matchedMen.length === 0) {
+      const noneSpan = document.createElement('span');
+      noneSpan.className = 'ov-val-muted';
+      noneSpan.textContent = '—';
+      tasteWrap.appendChild(noneSpan);
+    } else {
+      const foldKey = `hero_${hKey}_taste_men`;
+      const bothList = matchedMen.filter(it => it.both);
+      const singleList = matchedMen.filter(it => !it.both);
+      const needFold = singleList.length > 0 && matchedMen.length > 3;
+      const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
+      const makeManChip = (it) => {
+        const mObj = saveData.men?.[it.mKey];
+        const fullName = mObj?.name || it.mKey;
+        const tag = document.createElement('span');
+        tag.className = 'mini-tag';
+        const baseSt = typeof getTasteChipStyle === 'function'
+          ? getTasteChipStyle(it, false)
+          : (it.both ? 'border:1px solid #f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border:1px solid #585b70;');
+        tag.style.cssText = `cursor:pointer; ${baseSt} color:${it.both ? '#f9e2af' : '#cdd6f4'}; max-width:7.5em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:middle;`;
+        tag.textContent = `${it.both ? '★' : ''}${fullName}`;
+        tag.title = `${fullName}｜${formatTasteMatchTooltip(it)}`;
+        tag.onclick = () => jumpToCharacter(`man:${it.mKey}`);
+        return tag;
+      };
+
+      if (!isExpanded) {
+        const showCount = Math.max(3, bothList.length);
+        const shown = matchedMen.slice(0, showCount);
+        const hidden = matchedMen.slice(showCount);
+        shown.forEach(it => tasteWrap.appendChild(makeManChip(it)));
+        if (hidden.length > 0) {
+          const more = document.createElement('span');
+          more.className = 'mini-tag';
+          more.style.cssText = 'cursor:pointer; border-color:#f5c2e766; color:#f5c2e7; background:#f5c2e712;';
+          more.textContent = `+${hidden.length} ▸`;
+          more.title = hidden.map(it => `${saveData.men?.[it.mKey]?.name || it.mKey} (${formatTasteMatchTooltip(it)})`).join('\n');
+          more.onclick = () => { UI_FOLD_STATE[foldKey] = true; renderEditor(); };
+          tasteWrap.appendChild(more);
+        }
+      } else {
+        matchedMen.forEach(it => tasteWrap.appendChild(makeManChip(it)));
+        if (needFold) {
+          const col = document.createElement('span');
+          col.className = 'mini-tag';
+          col.style.cssText = 'cursor:pointer; border-color:#585b70; color:#a6adc8;';
+          col.textContent = '▴';
+          col.onclick = () => { UI_FOLD_STATE[foldKey] = false; renderEditor(); };
+          tasteWrap.appendChild(col);
+        }
+      }
+    }
+    statusRows.push([L('tab1.hero.lbl_taste_match'), tasteWrap, L('tab1.hero.tip_taste_match')]);
   }
 
   const statusCard = buildCard(L('tab1.hero.card_title', { name: hShort }), statusRows);

@@ -2,6 +2,7 @@
 // 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_0_charts.js 提供的共用輔助函式。
 
 let chartEffSubMode = 'table';    // 'table' (效率與滿足) | 'rhythm' (節奏與極限) | 'bars' (總量堆疊)
+let chartBarsWhitelistOnly = true;// true (總量堆疊條僅含體驗版可親密白名單或已有實績女角)
 let chartEffHeroFilter = 'all';   // 'all' | heroineKey
 let chartEffSort = 'hero';        // 'hero' | 'avg_org' | 'sex' | 'sat' | 'wanted' | 'cheat'
 let chartRhythmSort = 'hero';     // 'hero' | 'together' | 'faints' | 'creampie' | 'wanted' | 'fast'
@@ -513,7 +514,26 @@ function renderChartsRivalryView(host, ctx) {
       b.onclick = () => { chartHeroMetric = m.id; rerender(); };
       hbSeg.appendChild(b);
     });
-    efBar.appendChild(hbSeg);
+    const barRight = document.createElement('div');
+    barRight.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+    barRight.appendChild(hbSeg);
+
+    const bWlArr = AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [];
+    const bWlNames = bWlArr.map(k => getHeroineName(k, true)).join(' / ');
+    const bWlWrap = document.createElement('label');
+    bWlWrap.className = 'graph-inline-check';
+    bWlWrap.setAttribute('data-ctip-title', L('ov.chart.danger_wl_toggle'));
+    bWlWrap.setAttribute('data-ctip-body', L('ov.chart.danger_wl_tip', { names: bWlNames }));
+    const bWlChk = document.createElement('input');
+    bWlChk.type = 'checkbox';
+    bWlChk.checked = chartBarsWhitelistOnly;
+    bWlChk.onchange = (e) => { chartBarsWhitelistOnly = e.target.checked; rerender(); };
+    bWlWrap.appendChild(bWlChk);
+    bWlWrap.appendChild(document.createTextNode(L('ov.chart.danger_wl_toggle')));
+    barRight.appendChild(bWlWrap);
+    bindChartInlineTips(barRight, showTip, moveTip, hideTip);
+
+    efBar.appendChild(barRight);
   } else if (chartEffSubMode === 'rhythm') {
     const rSeg = document.createElement('div');
     rSeg.className = 'ov-seg-group';
@@ -852,23 +872,41 @@ function renderChartsRivalryView(host, ctx) {
       effCard.appendChild(tbl);
     }
   } else {
-    // 保留原堆疊長條圖（總量分佈視角）
+    // 保留原堆疊長條圖（總量分佈視角，套用體驗版白名單過濾無數據女角）
     const usedActors = new Set();
-    const heroRows = hKeys.map(hKey => {
+    const bWlArr = AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [];
+    const barsExcluded = [];
+    const allHeroRows = hKeys.map(hKey => {
       const h = saveData.heroines[hKey];
       const segs = [];
       let sum = 0;
       allActorIds.forEach(aId => {
         const val = getPairMetricValue(h, aId, chartHeroMetric, mode);
         if (val > 0) {
-          usedActors.add(aId);
           segs.push({ actorId: aId, val, color: getChartActorColor(aId, activeManIndexMap) });
           sum += val;
         }
       });
       return { hKey, segs, sum };
     });
+    const heroRows = allHeroRows.filter(row => {
+      if (!chartBarsWhitelistOnly || bWlArr.includes(row.hKey) || row.sum > 0) {
+        row.segs.forEach(s => usedActors.add(s.actorId));
+        return true;
+      }
+      barsExcluded.push(row.hKey);
+      return false;
+    });
     const maxHeroSum = Math.max(1, ...heroRows.map(r => r.sum));
+
+    if (chartBarsWhitelistOnly && barsExcluded.length > 0) {
+      const bExclHint = document.createElement('div');
+      bExclHint.className = 'hint ov-val-muted';
+      bExclHint.style.marginBottom = '8px';
+      const exclNames = barsExcluded.map(k => getHeroineName(k, true)).join('、');
+      bExclHint.textContent = L('ov.chart.danger_wl_excluded', { n: barsExcluded.length, names: exclNames });
+      effCard.appendChild(bExclHint);
+    }
 
     if (usedActors.size > 0) {
       const leg = document.createElement('div');
@@ -1068,9 +1106,10 @@ function renderChartsRivalryView(host, ctx) {
     let actsTipAttr = '';
     if (actEntries.length > 0) {
       const denom = Math.max(1, r.actsSessions || r.totalSexAll || 1);
+      const actLblOf = (ak) => (typeof resolveChartActLabel === 'function' ? resolveChartActLabel(ak) : getChartActLabel(ak));
       const actLines = actEntries.map(([ak, av]) => {
         const pctA = Math.min(100, Math.round((Number(av) / denom) * 100));
-        return `${getChartActLabel(ak)} ${av} (${pctA}%)`;
+        return `${actLblOf(ak)} ${av} (${pctA}%)`;
       }).join(' · ');
       const tipBody = `<div>${chartEsc(actLines)}</div>${tasteTip ? `<div class="ov-val-muted" style="margin-top:4px;">${chartEsc(tasteTip)}</div>` : ''}`;
       actsTipAttr = ` data-ctip-title="${chartEsc(getChartActorDisplay(r.actorId))}" data-ctip-badge="${chartEsc(L('ov.chart.arena_acts_badge'))}" data-ctip-body="${chartEsc(tipBody)}"`;

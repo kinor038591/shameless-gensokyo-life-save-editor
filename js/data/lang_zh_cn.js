@@ -276,9 +276,9 @@ const LANG_ZH_CN = {
   "hero.field.leave_grace": "离开缓冲截止日",
   "hero.field.leave_grace.tip": "女孩准备离开宅邸的宽限截止日（-1 表示未触发）",
   "hero.field.leaving": "即将离开状态",
-  "hero.field.leaving.tip": "ver 0.14 显示女孩准备离开宅邸的倒数与原因记录；点击清除可取消离开状态",
+  "hero.field.leaving.tip": "记录女孩准备离开宅邸的倒数与原因；点击清除可取消离开状态",
   "hero.field.ask_off": "拒绝不再询问 (ask_off)",
-  "hero.field.ask_off.tip": "ver 0.14 记录女孩事后拒绝转为「淫乱／服从」后不再询问的项目；删除即可重新触发询问",
+  "hero.field.ask_off.tip": "记录女孩事后拒绝转为「淫乱／服从」后不再询问的项目；删除即可重新触发询问",
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "抵挡不住金钱", // [ORIG]
@@ -374,9 +374,9 @@ const LANG_ZH_CN = {
   "man.axes.stance.normal": "普通", // [ORIG]
   "man.axes.stance.normal.desc": "无论在你面前还是背后都照常出手", // [ORIG]
   "man.axes.taste_trait": "性格喜好", // [ORIG]
-  "man.axes.taste_trait.tip": "房客较容易锁定的女孩性格类型（ver 0.14 新增，取代旧版固定最爱）", // [UI]
+  "man.axes.taste_trait.tip": "房客较容易锁定的女孩性格类型", // [UI]
   "man.axes.taste_scene": "状况喜好", // [ORIG]
-  "man.axes.taste_scene.tip": "房客较容易锁定的女孩当前处境（ver 0.14 新增）", // [UI]
+  "man.axes.taste_scene.tip": "房客较容易锁定的女孩当前处境", // [UI]
   "man.axes.approach": "攻略方式", // [ORIG]
   "man.axes.approach.tip": "房客攻略女孩时偏好的切入路线（认真追求／从身体开始）", // [UI]
   "man.axes.keep": "维系方式", // [ORIG]
@@ -438,9 +438,9 @@ const LANG_ZH_CN = {
   "man.field.cum_speed.late.desc": "能够持续很久，对方更容易多次高潮",
   "man.field.target.empty": "无目标",
   "man.field.won": "已攻略对象 (won)",
-  "man.field.won.tip": "ver 0.14 记录该房客已攻略／收服的女孩名单",
+  "man.field.won.tip": "记录该房客已攻略／收服的女孩名单",
   "man.field.tossed": "已放弃对象 (tossed)",
-  "man.field.tossed.tip": "ver 0.14 记录该房客已放弃或淘汰的女孩名单",
+  "man.field.tossed.tip": "记录该房客已放弃或淘汰的女孩名单",
   "man.field.power.tip": "房客强度标签（手动切换不再自动覆写四维，请在下方独立微调；随机重骰时会作为四维基准）", // [UI]
 
   // game_man_talents
@@ -489,8 +489,8 @@ const LANG_ZH_CN = {
   "side.field.assaults": "记得的强迫次数",
   "side.field.coercions": "记得的胁迫次数",
   "side.field.negative_clear.tip": "归零有助于洗白负面记忆",
-  "side.field.was_lover": "曾为恋人",
-  "side.field.was_lover.tip": "实测女角与男角自然交往／分手不会自动触发，推测专属于主角线或特定事件",
+  "side.field.was_lover": "交往经历", // [UI]
+  "side.field.was_lover.tip": "一旦与该对象成为恋人即永久标记（交往期间与分手后皆会保留）；男角自然交往／分手不会自动触发，推测专属于主角线或特定事件", // [UI]
   "side.field.met": "曾见过面 (met)", // [UI]
   "side.field.met.tip": "Save v52 新增：是否曾与该对象正式碰面（影响初次见面判定）。", // [UI]
   "side.field.surpass_count": "超越恋人最佳次数",
@@ -534,14 +534,14 @@ const LANG_ZH_CN = {
   "side.field.hate_tier": "厌恶分级",
   "side.field.hate_tier.tip": "hate_tier：重度厌恶状态分级（如 severe）",
   "side.field.unaware_sex": "无意识亲密次数",
-  "side.field.unaware_sex.tip": "本人在睡眠／昏迷或忘却药后不记得的亲密次数（ver 0.14 忘却药会保留此计数而不恢复处女）",
-  "side.field.low_mood_days.tip": "ver 0.14 起心情低于 40 即会在跨日时扣减好感并累计低心情天数",
+  "side.field.unaware_sex.tip": "本人在睡眠／昏迷或忘却药后不记得的亲密次数（使用忘却药会保留此计数而不恢复处女）",
+  "side.field.low_mood_days.tip": "心情低于 40 即会在跨日时扣减好感并累计低心情天数",
 
   // game_flags
   "side.flag.is_public": "公开", // [ORIG]
   "side.flag.is_public.tip": "is_public：公开恋人关系（全员知情）",
-  "side.flag.was_lover": "曾为恋人",
-  "side.flag.was_lover.tip": "was_lover：过去曾经交往过",
+  "side.flag.was_lover": "交往经历", // [UI]
+  "side.flag.was_lover.tip": "was_lover：是否已有与该对象成为恋人的记录（交往中与分手后皆会维持）", // [UI]
   "side.flag.disdain": "嫌恶",
   "side.flag.disdain.tip": "disdain：抱持轻蔑/嫌恶标记",
   "side.flag.foul": "违约",
@@ -590,6 +590,8 @@ const LANG_ZH_CN = {
   "hero.preg.denied.tip": "denied：摊牌时选择「装傻」否认后转为 true，后续将触发专属对话分支",
   "hero.preg.puzzled": "困惑（生父不明）",
   "hero.preg.puzzled.tip": "puzzled：生父不明且满 7 天见面触发「完全没印象」询问（关心／装不知道）后新增为 true",
+  "hero.preg.alone": "独自抚养", // [UI]
+  "hero.preg.alone.tip": "alone：多人内射察觉怀孕时主角否认孩子，女角决定独自生下并抚养", // [UI]
 
   // game_items
   "item.vigor": "恢复药", // [ORIG]
@@ -704,8 +706,8 @@ const LANG_ZH_CN = {
   "map.room.village_inn": "情人旅馆", // [ORIG]
   "map.room.village_keine": "慧音的家", // [ORIG]
   "map.room.village_mokou": "妹红的草庵", // [ORIG]
-  "map.note.room_4": "游戏 ver 0.13 平面图可能显示为 5 号房（存档底层为 room_4）",
-  "map.note.room_5": "游戏 ver 0.13 平面图可能显示为 4 号房（存档底层为 room_5）",
+  "map.note.room_4": "游戏内平面图显示为 5 号房（右侧），但存档底层记录为 room_4（已知游戏编号对调 BUG）",
+  "map.note.room_5": "游戏内平面图显示为 4 号房（左侧），但存档底层记录为 room_5（已知游戏编号对调 BUG）",
   "map.permanent_room.empty": "无专属住处（住在外面的家）",
   "map.permanent_room.room_1": "宅邸：空房间 1", // [ORIG]
   "map.permanent_room.room_2": "宅邸：空房间 2", // [ORIG]
@@ -718,6 +720,12 @@ const LANG_ZH_CN = {
   "map.permanent_room.nagaya_room_3": "长屋：3 号房", // [ORIG]
   "map.permanent_room.nagaya_room_4": "长屋：4 号房", // [ORIG]
   "map.permanent_room.nagaya_room_5": "长屋：5 号房", // [ORIG]
+  "map.sight.prefix": "视线：", // [ORIG]
+  "map.sight.sealed": "完全密室", // [ORIG]
+  "map.sight.private": "密室", // [ORIG]
+  "map.sight.private_sound": "密室(露音)", // [ORIG]
+  "map.sight.passers": "有人经过", // [ORIG]
+  "map.sight.public": "众目", // [ORIG]
 
   // game_events_rules
   "slot.early": "清晨", // [ORIG]
@@ -769,15 +777,12 @@ const LANG_ZH_CN = {
   "btn.map": "🗺️ 地图",
   "btn.dates": "📅 约会 ({n})",
   "btn.intel": "🕵️ 掌握情报 ({n})",
-  "btn.advanced": "🧪 进阶参数",
+  "btn.advanced": "🧪 进阶项目", // [UI]
   "btn.hero_design": "🎛️ 个性表",
-  "btn.man_design": "🎛️ 特质表",
+  "btn.man_design": "🎛️ 个性表", // [UI]
   "badge.preg": "🤰 怀孕 {days} 天 ({father})",
   "badge.danger_today": "🔥 危险日",
   "badge.danger_rem": "剩 {days} 天",
-  "badge.uncalibrated": "相位:{phase} · ",
-  "badge.uncalibrated_tag": "未定位",
-  "badge.uncalibrated_tip": "尚未定位危险日基准，点击立即定位",
   "common.none_unknown": "无 / 未知",
   "common.pc_default": "主角",
   "common.raw_val": "{val} [原值]",
@@ -809,7 +814,7 @@ const LANG_ZH_CN = {
   "sub.same_sex_overview": "👭 同性与敌对总览",
   "sub.rel_graph": "🕸️ 视觉化关系网",
   "sub.stats_charts": "🏆 战况排行与趋势",
-  "sub.men_matrix": "🧑 房客特质设计表", // [UI]
+  "sub.men_matrix": "🧑 房客个性设计表", // [UI]
   "sub.hero_matrix": "🎀 女主角个性设计表",
   "sub.recruits": "🏢 职业介绍所", // [UI]
   "sub.macros": "🧪 情境剧本 [实验]",
@@ -871,7 +876,7 @@ const LANG_ZH_CN = {
   "ov.status.th_lone": "寂寞", // [ORIG]
   "ov.status.th_lust": "性欲", // [ORIG]
   "ov.status.th_mood": "心情", // [ORIG]
-  "ov.status.th_drunk": "醉意",
+  "ov.status.th_drunk": "醉意 / 用药", // [UI]
   "ov.status.th_finance": "财务",
   "ov.status.th_flags": "即时状态",
   "ov.status.th_alerts": "异常与事件提醒",
@@ -908,7 +913,7 @@ const LANG_ZH_CN = {
   "ov.int.friendly": "要好",
   "ov.int.best": "挚友",
   "ov.rel.layer_tgt_only": "🎯 目标",
-  "ov.status.th_taste_target": "喜好 / 目标",
+  "ov.status.th_taste_target": "目标 / 偏好", // [UI]
   "ov.rel.tip_low_mood": "低心情警示：{val}（<{th} 跨日扣好感）",
   "ov.status.alert_leaving": "即将离开",
   "ov.status.alert_leaving_days": "剩 {d} 天离开",
@@ -916,6 +921,34 @@ const LANG_ZH_CN = {
   "ov.status.alert_tossed": "已放弃 {n}",
   "ov.status.alert_preg_reveal": "💬 待告知 {who} 怀孕",
   "ov.status.alert_preg_unknown_talk": "💬 待谈怀孕（不明）",
+  "ov.status.taste_match_tip": "符合此房客偏好的女角（★ 代表性格＋状况双命中；悬停查看原因，点击跳转编辑）", // [UI]
+  "ov.status.alert_intel_new": "🕵️ 新情报 {n}", // [UI]
+  "ov.status.alert_intel_new_tip": "近 1 日新增 {recent} 条情报（累计共 {total} 条；点击查看）", // [UI]
+  "ov.rel.layer_taste": "💘 偏好", // [UI]
+  "ov.rel.tag_taste_both": "★双命中", // [UI]
+  "ov.rel.tag_taste_trait": "性格", // [UI]
+  "ov.rel.tag_taste_scene": "状况", // [UI]
+  "ov.status.night_stroll": "夜间散步中", // [ORIG]
+  "ov.status.night_stroll_tip": "推测条件：当日触发露出外出 (exhibit_day)、全裸且处于晚上／深夜时段", // [UI]
+  "ov.m2pc.distant": "有距离感", // [ORIG]
+  "ov.m2pc.normal": "普通", // [UI]
+  "ov.m2pc.friendly": "友好", // [UI]
+  "ov.m2pc.trust": "信赖", // [UI]
+  "ov.status.ovul_short": "💊 排卵药", // [UI]
+  "ov.status.alert_drug_tip": "目前药效作用中：{drug}", // [UI]
+  "ov.status.loc_sex": "💕 亲密({who})", // [UI]
+  "ov.status.loc_sex_tip": "正在与 {who} 进行亲密互动（点击跳转对象）", // [UI]
+  "ov.status.loc_date": "☕ 约会({who})", // [UI]
+  "ov.status.loc_date_tip": "本时段正与 {who} 约会（点击跳转对象）", // [UI]
+  "ov.status.loc_alone": "👥 独处({who})", // [UI]
+  "ov.status.loc_alone_tip": "目前同房仅有两人（与 {who} 独处；点击跳转对象）", // [UI]
+  "ov.status.loc_crowd_note": "多人场所（同房共 {n} 人）", // [UI]
+  "ov.status.loc_locked_note": "房间已上锁", // [UI]
+  "ov.status.loc_alone_priv": "🚪 独处({who})", // [UI]
+  "ov.status.loc_alone_priv_tip": "密室独处（目前密室中仅与 {who} 两人；点击跳转对象）", // [UI]
+  "ov.status.th_intel_tip": "近 1 日新增情报数（点击查看；无新增显示 —）", // [UI]
+  "ov.status.preg_danger_today_tip": "🔥 危险日（怀孕未察觉期间仍生效）", // [UI]
+  "ov.status.preg_danger_rem_tip": "距危险日剩 {days} 天（怀孕未察觉期间仍生效）", // [UI]
 
   // ui_tab0_graph
   "ov.graph.title": "🕸️ 视觉化关系网（单击节点聚焦・双击跳转编辑）",
@@ -953,6 +986,12 @@ const LANG_ZH_CN = {
   "ov.graph.leg_hos_high": "高度敌对 (≥80)",
   "ov.graph.leg_m2pc": "对主角好感",
   "ov.graph.leg_hos_low": "轻微敌对 (1–49，淡化)", // [UI]
+  "ov.graph.layer_dev": "💗 开发度", // [UI]
+  "ov.graph.leg_dev_20": "开发度 20–59", // [UI]
+  "ov.graph.leg_dev_60": "开发度 60–99", // [UI]
+  "ov.graph.leg_dev_100": "开发度 100", // [UI]
+  "ov.graph.leg_m2pc_wary": "对主角反感 (-1~-39)", // [UI]
+  "ov.graph.leg_m2pc_hate": "对主角讨厌 (≤-40)", // [UI]
 
   // ui_tab0_charts
   "ov.chart.kpi_children_sub": "历史已产子嗣 {n} 人",
@@ -1157,9 +1196,9 @@ const LANG_ZH_CN = {
   "ov.chart.act_missionary": "正常位", // [UI]
   "ov.chart.act_cowgirl": "骑乘位", // [UI]
   "ov.chart.act_doggy": "背后位", // [UI]
-  "ov.chart.act_breast": "胸爱抚", // [UI]
-  "ov.chart.act_finger": "指交", // [UI]
-  "ov.chart.act_cunni": "舔阴", // [UI]
+  "ov.chart.act_breast": "揉胸", // [UI]
+  "ov.chart.act_finger": "用手指", // [UI]
+  "ov.chart.act_cunni": "舔", // [UI]
   "ov.chart.act_blowjob": "口交", // [UI]
   "ov.chart.act_paizuri": "乳交", // [UI]
   "ov.chart.act_handjob": "手交", // [UI]
@@ -1311,11 +1350,12 @@ const LANG_ZH_CN = {
   "ov.chart.danger_wl_excluded": "🔒 已依体验版白名单略过 {n} 位未开放亲密女角：{names}（取消右上勾选可检视全体）",
   "ov.chart.danger_wl_non_badge": "🔒 非白名单",
   "ov.chart.danger_wl_non_tip": "此女角不在目前的体验版可亲密白名单内（且尚无实机亲密记录），体验版中可能尚未开放亲密行为，此列仅供参考。",
+  "ov.chart.act_oral": "口交", // [UI]
+  "ov.chart.preg_candidates_lbl": "疑似候选生父", // [UI]
 
   // ui_tab1_dynamic
-  "tab1.rel_matrix.btn_anchor": "📍 Day {day} 定位基准",
-  "tab1.rel_matrix.btn_cal": "🩸 定位危险日",
-  "tab1.rel_matrix.uncal_banner": "⚠️ <strong>提醒</strong>：本存档尚未定位危险日基准，下方目前仅显示原始 <code>cycle_phase</code> 相位值（可点右上角「🩸 定位危险日」或各女角页定位）。",
+  "tab1.rel_matrix.btn_anchor": "🧭 危险日（手动）", // [UI]
+  "tab1.rel_matrix.btn_cal": "🌙 危险日调整", // [UI]
   "tab1.rel_matrix.th_hero": "女主角 ＼ 对象",
   "tab1.rel_matrix.owed_tag": "拖欠{val}", // [ORIG]
   "tab1.rel.public_suffix": " (公开)",
@@ -1324,7 +1364,7 @@ const LANG_ZH_CN = {
   "tab1.rel.hate_mild": "反感", // [ORIG]
   "tab1.rel.tag_avoid": "😨 害怕({days}天)",
   "tab1.rel.tag_public": "公开", // [ORIG]
-  "tab1.rel.tag_was_lover": "曾为恋人",
+  "tab1.rel.tag_was_lover": "交往经历", // [UI]
   "tab1.rel.tag_disdain": "嫌恶",
   "tab1.rel.tag_foul": "违约",
   "tab1.rel.tag_cheat_open": "摊牌",
@@ -1344,7 +1384,7 @@ const LANG_ZH_CN = {
   "tab1.hero.design_modal_title": "🎛️ 【{name}】先天个性与先天素质设计",
   "tab1.hero.ro_empty": "无 / 未设定 (空)",
   "tab1.hero.ro_unknown": "❓ unknown (不明)",
-  "tab1.hero.ro_tip": "只读显示：如需微调请前往「🧪 进阶参数」，或使用本分页右侧「🧪 情境剧本」自动同步设定",
+  "tab1.hero.ro_tip": "只读显示：如需微调请前往「🧪 进阶项目」，或使用本分页右侧「🧪 情境剧本」自动同步设定", // [UI]
   "tab1.hero.detected_talent": "{id} [存档侦测]",
   "tab1.hero.money_daily": "所持金 (每日固定 +{inc})",
   "tab1.hero.finance_tip": "点击展开／收起所持金、借款与今日拖欠设定",
@@ -1352,7 +1392,7 @@ const LANG_ZH_CN = {
   "tab1.hero.owed_tip": "借钱与拖欠生活费累积的总借款",
   "tab1.hero.unpaid_lbl": "今日拖欠生活费",
   "tab1.hero.unpaid_tip": "当日早晨未能凑齐的生活费差额",
-  "tab1.hero.btn_cal_danger": "📍 定位危险日基准",
+  "tab1.hero.btn_cal_danger": "打开危险日调整与手动校准窗口", // [UI]
   "tab1.hero.father_unset": "未设定／不明",
   "tab1.hero.preg_btn_on": "🤰 怀孕 {days} 天 · 生父：{father} ▸",
   "tab1.hero.btn_none_fold": "无 ▸",
@@ -1371,8 +1411,7 @@ const LANG_ZH_CN = {
   "tab1.hero.parts_pussy": "私处开发 Lv",
   "tab1.hero.lbl_finance": "财务状况",
   "tab1.hero.lbl_fertility": "受孕难易度", // [ORIG]
-  "tab1.hero.lbl_danger_cal": "危险日调整 (已定位)",
-  "tab1.hero.lbl_cycle_phase": "生理周期相位",
+  "tab1.hero.lbl_danger_cal": "危险日调整", // [UI]
   "tab1.hero.lbl_preg": "怀孕状态",
   "tab1.hero.tip_preg": "点击展开／收起怀孕天数、认知标签与父母信息",
   "tab1.hero.tip_loneliness": "影响恋人变心动摇，去见她、陪她或「一起睡」可降低",
@@ -1389,7 +1428,7 @@ const LANG_ZH_CN = {
   "tab1.hero.intel_unknown": "未知事件",
   "tab1.hero.btn_del_intel": "消除",
   "tab1.man.card_title": "🧑 {name} — 动态状态与目标",
-  "tab1.man.design_modal_title": "🎛️ 【{name}】特质、能力与素质设计",
+  "tab1.man.design_modal_title": "🎛️ 【{name}】个性、能力与素质设计", // [UI]
   "tab1.man.lbl_target": "当前目标",
   "tab1.man.tip_owed": "有住房需缴房租但资金不足时累积的账面欠款",
   "tab1.man.finance_tip": "点击展开／收起所持金与借款设定",
@@ -1420,8 +1459,8 @@ const LANG_ZH_CN = {
   "tab1.pc.skill_tip": "影响对方获得的快感倍率（每 20 一级：E×0.8 / D×1.0 / C×1.2 / B×1.4 / A×1.6 / S×1.8）；亦影响按摩时各部位的允许概率",
   "tab1.pc.trust_tip": "影响邀请入住、说好话／坏话效果（每 20 一级：E×1.0 / D×1.1 / C×1.2 / B×1.3 / A×1.4 / S×1.5）",
   "tab1.man.lbl_taste": "喜好 (好み)",
-  "tab1.man.taste_tip": "ver 0.14 取代旧版“最爱”的性格与状况喜好；点击可打开特质设计弹窗修改",
-  "tab1.mood_drop_tip_v14": "ver 0.14 规则：心情低于 40 时，跨日会扣减好感度",
+  "tab1.man.taste_tip": "性格与喜好；点击可打开个性设计弹窗修改", // [UI]
+  "tab1.mood_drop_tip_v14": "规则：心情低于 40 时，跨日会扣减好感度",
   "tab1.rel_bar.title": "💞 对象关系 ({n})", // [UI]
   "tab1.rel_bar.view_list": "📋 列表", // [UI]
   "tab1.rel_bar.view_card": "🃏 卡片", // [UI]
@@ -1433,6 +1472,9 @@ const LANG_ZH_CN = {
   "tab1.rel_tbl.th_f2m_aff": "女 ➔ 男好感", // [UI]
   "tab1.rel_tbl.th_f2m_mood": "女 ➔ 男心情", // [UI]
   "tab1.rel_tbl.th_m2f_aff": "男 ➔ 女好感", // [UI]
+  "tab1.hero.lbl_taste_match": "符合房客喜好", // [UI]
+  "tab1.hero.tip_taste_match": "目前在场房客中，性格喜好或状况喜好命中此女角的对象（★ 代表双命中；悬停查看命中条件，点击跳转）", // [UI]
+  "tab1.hero.taste_both_tag": "★ 双命中", // [UI]
 
   // ui_tab1_macros
   "macro.exp_banner_html": "⚠️ <strong>[实验性功能]</strong> 情境剧本会一次联动改写多项关系、进阶计数与事件记录，可能产生难以手动还原的联动影响。<strong>套用前请务必备份原始存档</strong>；若结果不符预期，可立即点击右侧按钮恢复上一次套用。",
@@ -1510,10 +1552,10 @@ const LANG_ZH_CN = {
   "macro.btn_reset_def": "↺ 恢复默认",
   "macro.item.starter_boost": "💰 开局资源与能力强化",
   "macro.item.caught_drama": "⚡ 修罗场／抓奸触发",
-  "macro.desc.starter_boost": "一次调整主角金钱、能力、体力上限、屋敷全装修与常用道具库存，方便快速体验中后期内容。",
+  "macro.desc.starter_boost": "一次调整主角金钱、能力分级（含体力与行动力）、屋敷全装修与道具礼物库存，展开即启用、收起即不调整。", // [UI]
   "macro.desc.caught_drama": "快速布置抓奸与冲突局面：写入目击出轨把柄、开启摊牌、转为「吵架中」或「变心」，并拉低心情或拉满男角敌对。",
   "macro.boost.money_on": "调整所持金",
-  "macro.boost.stats_on": "调整能力、信用与体力上限",
+  "macro.boost.stats_on": "调整能力、体力与行动力", // [UI]
   "macro.boost.stat_val": "魅力 / 技巧 / 隐匿 / 信用",
   "macro.boost.stamina_max": "体力上限 (stamina_max)",
   "macro.boost.upgrades": "解锁全部屋敷装修",
@@ -1521,7 +1563,7 @@ const LANG_ZH_CN = {
   "macro.boost.consumables": "补齐全系列药品、酒与熏香",
   "macro.boost.qty": "消耗品至少补满数量",
   "macro.eff.boost_upgrades": "解锁尚缺的 {n} 项屋敷装修（总计 {total} 项全开）",
-  "macro.eff.boost_tools": "将常用工具库存补满至标准开局配置",
+  "macro.eff.boost_tools": "将固定工具（相机 1／偷拍 3／万能钥匙 1／戒指 1）补齐至游戏上限", // [UI]
   "macro.eff.boost_consumables": "将 {n} 种药品、酒与熏香库存至少补满至 {qty} 个",
   "macro.drama.victim": "发现者 / 苦主对象",
   "macro.drama.intruder": "偷情介入对象",
@@ -1590,6 +1632,45 @@ const LANG_ZH_CN = {
   "macro.lover.sex_passionate_tip": "高潮 3・同时高潮 2・满足度 160・开发度 20・私处 Lv 3・体位：正常位（戴套）",
   "macro.eff.lover_first_kiss": "于 Day {day} ({slot}) 写入【{hero} × {actor}】双向初吻记录（表／里 sexlog 与 kissed 标记）",
   "macro.eff.lover_first_sex": "于 Day {day} ({slot}) 写入【{hero} × {actor}】戴套初体验（{style}：高潮 {org}・同时 {tog}・满足 {sat}，同步表／里与部位开发）",
+  "macro.harem.title": "👑 后宫默许", // [UI]
+  "macro.harem.sync_intimacy": "同步设定选定女角彼此亲密度", // [UI]
+  "macro.harem.sync_intimacy_tip": "将所有纳入后宫的女角两两之间的同性亲密度一并设为指定值（默认 80 挚友），可降低日后触发质问时走向分手的风险", // [UI]
+  "macro.harem.intimacy_val": "彼此亲密度 (默认 80 挚友)", // [UI]
+  "macro.eff.harem_intimacy": "将 {n} 位女角共 {pairs} 组两两彼此亲密度同步设为 {val}", // [UI]
+  "macro.boost.stats_tip": "依游戏 E～S 六阶一键同步魅力、性技、隐秘、信用、体力（含上限与当前）及行动力；默认 A 级可兼顾信用 A 装修与称号解锁条件。", // [UI]
+  "macro.boost.off_lbl": "不调整", // [UI]
+  "macro.boost.on_lbl": "✓ 已启用", // [UI]
+  "macro.boost.rank_lbl": "能力分级 (E～S)", // [UI]
+  "macro.boost.rank_summary": "{rank} 级", // [UI]
+  "macro.boost.rank_summary_ap": "{rank} 级 · AP {ap}", // [UI]
+  "macro.boost.rank_preview": "魅力/性技/隐秘/信用 {stat} · 体力 {stamina}/{stamina} · 行动力 {ap}", // [UI]
+  "macro.boost.ap_override": "行动力覆写 (选填)", // [UI]
+  "macro.boost.ap_override_ph": "依等级 ({ap})", // [UI]
+  "macro.boost.ap_override_tip": "留空时跟随上方能力分级 (5～10)；输入数值可直接覆写当前行动力 (如测试用 99)", // [UI]
+  "macro.boost.items_on": "补齐道具与礼物", // [UI]
+  "macro.boost.items_tip": "默认将已启用类别补齐至游戏商店购买上限；填写覆写数量时仅套用于药品、消耗品与礼物（固定工具维持原上限）", // [UI]
+  "macro.boost.items_summary_cap": "{n} 类 · 游戏上限", // [UI]
+  "macro.boost.items_summary_qty": "{n} 类 · 设为 {qty}", // [UI]
+  "macro.boost.items_summary_tools": "固定工具 · 上限", // [UI]
+  "macro.boost.tools_lbl": "固定上限工具", // [UI]
+  "macro.boost.tools_pill": "🔧 相机1 / 偷拍3 / 钥匙1 / 戒指1", // [UI]
+  "macro.boost.tools_pill_tip": "固定补齐至游戏原生上限，不受下方覆写数量影响", // [UI]
+  "macro.boost.adj_cats_lbl": "消耗品与礼物类别", // [UI]
+  "macro.boost.adj_cats_tip": "开启的类别默认补齐至游戏上限；于下方输入数值时则统一改为该数量", // [UI]
+  "macro.boost.cat_drugs": "💊 药品 (7)", // [UI]
+  "macro.boost.cat_drugs_tip": "恢复药 9；麻痹药／春药／排卵药／遗忘药／强精剂／安眠药 各 3", // [UI]
+  "macro.boost.cat_consumables": "🧪 消耗品与熏香 (5)", // [UI]
+  "macro.boost.cat_consumables_tip": "信纸 9、酒 5、扎孔的套 9、春药香 3、安眠香 3", // [UI]
+  "macro.boost.cat_gifts": "🎁 礼物 (15)", // [UI]
+  "macro.boost.cat_gifts_tip": "全部 15 种礼物（羊羹～机械零件）游戏上限皆为 9", // [UI]
+  "macro.boost.cat_drugs_short": "药品", // [UI]
+  "macro.boost.cat_consumables_short": "消耗品与熏香", // [UI]
+  "macro.boost.cat_gifts_short": "礼物", // [UI]
+  "macro.boost.qty_override": "覆写数量 (选填)", // [UI]
+  "macro.boost.qty_override_ph": "依游戏上限", // [UI]
+  "macro.boost.qty_override_tip": "留空时依各道具游戏购买上限补齐（不减少既有库存）；输入数值时将上述已开启类别统一设为该数量（固定工具维持原上限）", // [UI]
+  "macro.eff.boost_items_cap": "将 {n} 种已选道具（{cats}）补齐至游戏商店上限", // [UI]
+  "macro.eff.boost_items_override": "将 {n} 种已选道具（{cats}）数量统一设为 {qty} 个", // [UI]
 
   // ui_tab2_design
   "tab2.talent.on": "✓ 已具备",
@@ -1668,6 +1749,9 @@ const LANG_ZH_CN = {
   "tab2.hero_matrix.sort_tip": "点击依此栏高低暂时排序（降序 ➔ 升序 ➔ 还原）", // [UI]
   "tab2.hero_matrix.btn_full_modal_tip": "开启单一女角完整展开设计窗口", // [UI]
   "tab2.hero_matrix.talent_changed_tip": "（与存档初始值不同）", // [UI]
+  "tab2.man_modal.lbl_taste_preview": "偏好命中预览", // [UI]
+  "tab2.man_modal.tip_taste_preview": "依目前偏好即时推估对应女角（★ 金框＝双命中 ｜ 实线＝性格喜好 ｜ 蓝虚线＝状况喜好 ｜ 淡化虚线＝易寂寞体质潜在命中）", // [UI]
+  "tab2.man_modal.taste_potential_lonely": "潜在命中：易寂寞体质（目前寂寞 < 50）", // [UI]
 
   // ui_tab2_recruits
   "tab2.recruits.title": "🏢 职业介绍所待招募候选人 (目前共 {n} 人)", // [UI]
@@ -1882,9 +1966,11 @@ const LANG_ZH_CN = {
   "tab3.dlg.logic_not": "NOT (排除包含)",
   "tab3.dlg.kw_placeholder": "输入关键字 #{idx}（如：キス、危ない日、{man}）...",
   "tab3.sex.th_unaware": "无意识",
-  "tab3.sex.th_unaware_tip": "本人不记得的亲密次数（unaware_sex_count；ver 0.14 忘却药后仍会保留）",
+  "tab3.sex.th_unaware_tip": "本人不记得的亲密次数（unaware_sex_count；使用忘却药后仍会保留）",
   "tab3.sex.first_kiss_lbl": "💋 初吻",
   "tab3.sex.first_sex_lbl": "❤️ 初体验",
+  "tab3.drug.via_meal": "用餐", // [UI]
+  "tab3.drug.via_feed": "喂食", // [UI]
 
   // ui_tab3_diff
   "diff.title": "🔍 双存档差异对比器（Save Diff）",
@@ -1980,7 +2066,7 @@ const LANG_ZH_CN = {
   "tab4.map.cols_btn": "{n} 栏",
   "tab4.map.btn_residents": "🛎️ 住户入住 / 退房管理",
   "tab4.map.modal_residents_title": "🛎️ 宅邸与长屋住户入住 / 退房管理",
-  "tab4.map.legend_html": "💡 <strong>即时状态图例</strong>：<code>💕</code>做爱中 ｜ <code>❤️</code>约会中 ｜ <code>💤</code>熟睡/镇静 ｜ <code>🛁</code>入浴 ｜ <code>💓</code>自慰 ｜ <code>👙</code>裸体 ｜ <code>🍺1~3</code>醉酒阶段 ｜ <code>🔮</code>现场宝珠 ｜ <code>📷</code>偷拍相机（点击上方大地图区域可快速滚动定位至该区卡片）。",
+  "tab4.map.legend_html": "💡 <strong>即时状态图例</strong>：<code>💕</code>做爱中 ｜ <code>☕</code>约会中 ｜ <code>💤</code>熟睡/镇静 ｜ <code>🛁</code>入浴 ｜ <code>💓</code>自慰 ｜ <code>🌌</code>夜间散步中 ｜ <code>👙</code>裸体 ｜ <code>🍺1~3</code>醉酒阶段 ｜ <code>🔮</code>现场宝珠 ｜ <code>📷</code>偷拍相机 ｜ <code>🔒</code>已上锁（点击上方大地图区域可快速滚动定位至该区卡片）。",
   "tab4.map.modal_map_title": "🗺️ 幻想乡全图＆宅邸・长屋平面图（即时位置与永久睡房调度）",
   "tab4.map.modal_hint_zone": "💡 目前检视单一区域细部平面图，可点击右下角切换至幻想乡大地图选择其他区域。",
   "tab4.map.modal_hint_world": "💡 点击大地图任一区域，即可切换检视该区域的细部平面图。",
@@ -2017,6 +2103,13 @@ const LANG_ZH_CN = {
   "tab4.map.status_resident": "🏠 入住中", // [UI]
   "tab4.map.status_man_lodge": "🧑 与【{man}】同居", // [UI]
   "tab4.map.status_outside": "— 住自宅", // [UI]
+  "tab4.map.btn_unlock_all": "🔓 一键全解锁 ({n})", // [UI]
+  "tab4.map.btn_unlock_all_tip": "解除目前所有已上锁的房间", // [UI]
+  "tab4.map.lock_btn_locked_tip": "已上锁；点击解除上锁", // [UI]
+  "tab4.map.lock_btn_unlocked_tip": "未上锁（可上锁房间）；点击设为上锁", // [UI]
+  "tab4.map.home_owner_stay": "🎀 {name}（自宅）", // [UI]
+  "tab4.map.home_owner_moved": "🎀 {name}（已迁出）", // [UI]
+  "tab4.map.status_home_room": "自宅（{room}）", // [UI]
 
   // ui_tab5_collection
   "tab5.orb.unknown_man": "未知男角",
@@ -2047,7 +2140,7 @@ const LANG_ZH_CN = {
   "tab5.orb.summary_meta": "📍 {place} ｜ 高潮 {orgasms} 次 ｜ 昏厥 {faints} 次 ｜ 累计快感 {pleasure} ｜ 共 {steps} 步",
   "tab5.orb.tag_noncon": "｜ <span style=\"color:#f38ba8;\">[特殊/非合意]</span>",
   "tab5.orb.tag_watched": "｜ <span style=\"color:#fab387;\">[被偷窥]</span>",
-  "tab5.orb.btn_edit": "✏️ 编辑参数与台词",
+  "tab5.orb.btn_edit": "✏️ 编辑项目与台词", // [UI]
   "tab5.orb.btn_export_one": "📤 导出独立宝珠",
   "tab5.orb.lbl_day": "记录天数",
   "tab5.orb.lbl_place": "显示地点",
@@ -2124,20 +2217,16 @@ const LANG_ZH_CN = {
   "modal.assets.btn_clear": "清空",
   "modal.assets.estate_hint": "🏅 <strong>称号与技能点提示</strong>：「金色荷取像」、「庭院的大池塘和锦鲤」、「宅邸的招牌」原需<strong>信用 A (80) 以上</strong>才可购买，购得后可解锁称号并获得技能点数。",
   "modal.assets.rank_a_tag": "{label} ★信用A称号",
-  "modal.cycle.modal_title": "🩸 危险日推算与基准定位（依档名暂存）",
-  "modal.cycle.card_title": "🩸 危险日推算与定位（依档名暂存）",
-  "modal.cycle.status_ok": "✅ 已于 Day {day} 定位基准（依档名暂存于浏览器，不写入存档）。",
-  "modal.cycle.status_none": "⚠️ 尚未定位（对齐游戏内任一未怀孕女角今日剩余天数后按下「📍 定位基准」）",
-  "modal.cycle.hint_html": "<strong>目前状态</strong>：{status}<br><strong>① 定位基准（不改存档）</strong>：看游戏中任一位未怀孕女角今日显示的危险日状态，选定后按下「📍 定位基准」，全站画面会立即更新推算天数。<br><strong>② 调整危险日（改写存档）</strong>：定位后直接修改下方各女角下拉菜单，即可自动反推并改写她的 <code>cycle_phase</code>。",
+  "modal.cycle.modal_title": "🩸 危险日调整与周期校准", // [UI]
+  "modal.cycle.card_title": "🩸 危险日调整与周期校准", // [UI]
   "modal.cycle.in_game_prefix": "游戏内：",
   "modal.cycle.opt_0": "0天 (今天危险日)",
   "modal.cycle.opt_0_fire": "🔥 0天 (危险日)",
   "modal.cycle.opt_rem": "剩 {n} 天危险日",
-  "modal.cycle.btn_lock": "📍 定位基准",
-  "modal.cycle.btn_clear": "清除定位",
+  "modal.cycle.btn_lock": "🧭 应用校准", // [UI]
+  "modal.cycle.btn_clear": "恢复自动", // [UI]
   "modal.cycle.phase_badge": "相位: {val}",
-  "modal.cycle.phase_tip_ok": "只读显示（已定位基准）：请透过左侧下拉菜单调整距离危险日剩余天数",
-  "modal.cycle.phase_tip_none": "只读显示（尚未定位基准）：数值仅供参考，请先定位基准后再调整危险日",
+  "modal.cycle.phase_tip_ok": "只读显示：请通过左侧下拉菜单调整距离危险日剩余天数", // [UI]
   "modal.dates.title": "📅 【{name}】约会计划管理",
   "modal.dates.summary": "💡 目前共 <strong>{n}</strong> 笔约会排程（今日为 Day {day}）。可直接调整日期、时段、对象，或新增／取消约会。",
   "modal.dates.btn_add": "➕ 新增约会计划",
@@ -2168,9 +2257,9 @@ const LANG_ZH_CN = {
   "modal.ev.dlog_empty": "(目前无记录)",
   "modal.ev.dlog_chip": "Day {day} ｜ {actor} ｜ 方式: <code>{way}</code> ｜ 自觉: {aware} ",
   "modal.ev.dlog_del_tip": "删除此笔危险期记录",
-  "modal.adv.banner_html": "🧪 <strong>实验性与待验证参数</strong>：{text}",
-  "modal.adv.banner_default": "以下部分字段机制尚待实测确认，修改前建议保留原始存档备份。",
-  "modal.adv.title": "🧪 【{name}】进阶与待验证参数",
+  "modal.adv.banner_html": "🧪 <strong>实验性与待验证项目</strong>：{text}", // [UI]
+  "modal.adv.banner_default": "以下部分项目机制尚待实测确认，修改前建议保留原始存档备份。", // [UI]
+  "modal.adv.title": "🧪 【{name}】进阶与待验证项目", // [UI]
   "modal.adv.pc_banner": "包含主角体型、称号、过往经验计数与特殊装置状态。",
   "modal.adv.pc_card_extra": "👤 主角额外状态",
   "modal.adv.pc_card_noncon": "🌀 催眠与特殊装置 (pack.noncon)",
@@ -2201,7 +2290,7 @@ const LANG_ZH_CN = {
   "modal.titles.tag_default": "默认开放", // [UI]
   "modal.titles.lv_zero": "0", // [UI]
   "modal.titles.cond_prefix": "条件：", // [UI]
-  "modal.titles.v14_decoupled_note": "💡 ver 0.14 起“称号”与“心得”已完全脱钩：每解锁 1 项称号提供 +1 点心得点数，全部 13 条心得皆可自由加点（悬停按钮可查看日文原名与存档键名）。", // [UI]
+  "modal.titles.v14_decoupled_note": "💡 “称号”与“心得”彼此独立：每解锁 1 项称号提供 +1 点心得点数，全部 13 条心得皆可自由加点（悬停按钮可查看日文原名与存档键名）。", // [UI]
   "modal.titles.cat.titles_pool": "🏅 称号解锁与点数来源（14 项）", // [UI]
   "modal.titles.sub_general_titles": "一般称号（解锁各 +1 点；默认「房东」自带 1 点，悬停查看解锁条件）", // [UI]
   "modal.titles.sub_estate_titles": "宅邸装修称号（解锁各 +1 点；与信用 A 级装修联动）", // [UI]
@@ -2217,6 +2306,28 @@ const LANG_ZH_CN = {
   "modal.adv.btn_clear_leaving": "清除离开",
   "modal.adv.btn_del_ask_tip": "删除后可再次触发询问或重置冷却",
   "modal.adv.btn_clear_ask": "清空全部",
+  "modal.cycle.mode_auto": "🌙 自动推算（默认）", // [UI]
+  "modal.cycle.mode_manual": "🧭 手动校准（当次有效）", // [UI]
+  "modal.cycle.status_auto": "🌙 已启用自动推算公式（免手动定位，加载存档即生效）。", // [UI]
+  "modal.cycle.status_manual_ready": "🧭 手动校准模式（目前仍沿用默认偏移，仅本次打开有效；可在下方对齐游戏内任一未怀孕女角）。", // [UI]
+  "modal.cycle.status_manual_locked": "🧭 已于 Day {day} 应用手动校准偏移（仅当次加载有效，换档后自动恢复默认公式）。", // [UI]
+  "modal.cycle.hint_auto_html": "<strong>目前状态</strong>：{status}<br>直接修改下方各女角下拉菜单，即可自动反推并改写她的 <code>cycle_phase</code>；若未来游戏改版调整周期公式，可切换至“🧭 手动校准”。", // [UI]
+  "modal.cycle.hint_manual_html": "<strong>目前状态</strong>：{status}<br><strong>① 对齐校准（不改存档）</strong>：选定游戏内任一位未怀孕女角今日显示的剩余天数并按下“🧭 应用校准”，全站将改用该偏移量推算（同时显示各女角 <code>cycle_phase</code>）。<br><strong>② 调整危险日（改写存档）</strong>：修改下方下拉菜单即可按当前偏移量反推写入 <code>cycle_phase</code>。", // [UI]
+  "modal.intel.scope_recent": "近 1 日 ({n})", // [UI]
+  "modal.intel.scope_all": "全部 ({n})", // [UI]
+  "modal.intel.empty_recent": "近 1 日内没有新增情报，可点击上方“全部”查看历史记录。", // [UI]
+  "modal.intel.btn_go_hub": "↗ 把柄与流言库", // [UI]
+  "modal.intel.btn_go_hub_tip": "前往“经历稽核、把柄与记录 ➔ 把柄与流言库”进行跨角色筛选与批量管理", // [UI]
+  "modal.intel.cur_day_tag": "今日 Day {day}", // [UI]
+  "modal.cycle.btn_random": "🎲 随机相位", // [UI]
+  "modal.cycle.btn_random_tip": "将全部女角的相位独立随机重骰（0～3）", // [UI]
+  "modal.cycle.btn_balanced": "🔀 均匀打散", // [UI]
+  "modal.cycle.btn_balanced_tip": "将全部女角平均分配至 0～3 四个相位后洗牌", // [UI]
+  "modal.cycle.btn_wl_stagger": "🎯 白名单错开", // [UI]
+  "modal.cycle.btn_wl_stagger_tip": "确保体验版 4 位可亲密女角（{names}）分别落于 0～3 不重复，其余女角同步均匀打散", // [UI]
+  "modal.cycle.ovul_on_tip": "当日排卵药效中；点击移除（仅修改用药状态，不更动用药历史记录）", // [UI]
+  "modal.cycle.ovul_off_tip": "点击开启当日排卵药效（仅写入用药状态，不写入用药历史记录）", // [UI]
+  "modal.cycle.ovul_preg_locked_tip": "怀孕期间已锁定排卵药开关，避免产生异常状态", // [UI]
 
   // ui_help
   "help.btn_copy_path": "📋 复制快捷路径 (%APPDATA%)",
@@ -2232,7 +2343,7 @@ const LANG_ZH_CN = {
   "help.welcome.safety_hint": "🔒 <strong>隐私与安全</strong>：本工具完全在浏览器本地端运行，不会上传任何存档数据。修改前建议先备份原始存档。",
   "help.welcome.path_display": "实际展开位置参考：C:\\Users\\<用户名>\\AppData\\Roaming\\Godot\\app_userdata\\GodotEra2",
   "help.welcome.feat_title": "✨ 核心功能导览",
-  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 状态与关系总览</strong>：12 女角只读状态表、SVG 关系网、热力表与战况 2.0（高危预警、暗面明细与多档趋势）。</li><li><strong>👤 角色动态编辑</strong>：主角、女角与房客精修（称号心得、道具、约会、进阶参数）及 9 组“<strong>🧪 情境剧本 [实验]</strong>”。</li><li><strong>🎛️ 角色人设与招募设计</strong>：女角刻度表与房客六轴总表、<strong>模板／原型重骰</strong>、房客管理与职业介绍所。</li><li><strong>📜 经历稽核、把柄与记录</strong>：亲密与危险期明细、把柄流言、用药历史、年表、台词图鉴与双档比对。</li><li><strong>🗺️ 地图调度与系统规则</strong>：幻想乡 8 区 49 房视觉移动、三种同居／住房调度、危险日定位与债务清理。</li><li><strong>🔮 记忆宝珠与照片库</strong>：三层记忆宝珠编辑（支持对话名替换）、偷拍相机与照片相册。</li></ul>", // [UI]
+  "help.welcome.feat_list_html": "<ul style=\"margin:0; padding-left:18px;\"><li><strong>📊 状态与关系总览</strong>：12 女角只读状态表、SVG 关系网、热力表与战况 2.0（高危预警、暗面明细与多档趋势）。</li><li><strong>👤 角色动态编辑</strong>：主角、女角与房客精修（称号心得、道具、约会、进阶项目）及 9 组“<strong>🧪 情境剧本 [实验]</strong>”。</li><li><strong>🎛️ 角色人设与招募设计</strong>：女角刻度表与房客六轴总表、<strong>模板／原型重骰</strong>、房客管理与职业介绍所。</li><li><strong>📜 经历稽核、把柄与记录</strong>：亲密与危险期明细、把柄流言、用药历史、年表、台词图鉴与双档比对。</li><li><strong>🗺️ 地图调度与系统规则</strong>：幻想乡 8 区 49 房视觉移动、三种同居／住房调度、危险日调整与债务清理。</li><li><strong>🔮 记忆宝珠与照片库</strong>：三层记忆宝珠编辑（支持对话名替换）、偷拍相机与照片相册。</li></ul>", // [UI]
   "help.welcome.btn_open_guide": "📖 查看完整功能详解与更新日志",
   "help.welcome.game_title": "🎮 游戏本体介绍：《放荡幻想乡生活》", // [UI]
   "help.about.creator_line": "游戏原作者：{creator}（支持游戏原作者请至下方官方页面下载试玩版或购买前作）",
@@ -2243,7 +2354,7 @@ const LANG_ZH_CN = {
   "help.link.prev_work": "🛒 购买前作《ルームシェア》 (DLsite)",
   "help.link.cien": "📰 游戏原作者 Ci-en 专页（更新信息）",
   "help.link.twitter": "𝕏 游戏原作者 X 页面 (@AzarashiEmpire)",
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 常用操作技巧与快捷键</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>检视底层键名</strong>：鼠标悬停在任何字段名称、素质、礼物或称号上，即可查看对应的存档英文键名与效果说明。</li><li><strong>单项与全部恢复</strong>：修改过的数值左侧会出现 <code>↺</code> 恢复钮（防连点误触）；顶部工具栏亦提供“全部恢复”。</li><li><strong>快速跳转与聚焦</strong>：总览热力表与战况看板点击角色名可直接跳转编辑；SVG 关系网<strong>单击节点</strong>聚焦关联线（<code>Esc</code> 解除）、<strong>双击</strong>直接跳转编辑。</li><li><strong>键盘快捷键</strong>：数字键 <code>1</code>～<code>6</code> 快速切换六大主标签页，<code>Q</code> / <code>E</code> 循环切换子标签页，<code>Esc</code> 关闭弹窗。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 称号与心得（技能树）＆ 🧪 情境剧本 [实验]</h3><p style=\"margin:0;\">主角页操作栏可开启“<strong>🏅 称号与心得</strong>”，自由解锁 14 项称号并独立配置 13 条心得等级（显示点数余额并允许超额配点；宅邸满 5 房或购买 3 项信用 A 装修时亦会自动解锁对应称号）。“👤 角色动态编辑”右侧提供 9 组“<strong>🧪 情境剧本 [实验]</strong>”（含“🏠 入住与同居安排”），应用前具即时差异预览与单步恢复快照（<code>↺ 恢复上次剧本</code>）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 双存档差异比对 ＆ 🏆 战况排行与趋势 2.0</h3><p style=\"margin:0;\">“📜 经历稽核 ➔ <strong>🔍 存档差异比对</strong>”自动带入目前存档至槽位 B，拖拽旧档至槽位 A 即可透过分类多选、角色筛选与降噪开关检视动态变化，并支持一键复制摘要与安全解锁回写。“🏆 战况排行与趋势”支持切换<strong>竞争与节奏</strong>、<strong>血统・风险与暗面</strong>及<strong>泳道与趋势</strong>（拖拽多份不同天数存档可绘制跨日折线并自动产出“⚡ 跨档显著变动与关联记录”）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 角色模板 (Blueprint)、房客重骰与职业介绍所</h3><p style=\"margin:0;\">于人设总表或单角设计弹窗点击“📋 模板 / 重骰”或“📋 模板”，可保存／套用自定义模板并支持 4 区固定差异预览与整包 JSON 备份；房客弹窗另整合 <strong>🎲 依原型重骰</strong>（含单项留牌锁定、四维原型偏移浮动与防误关预览记忆）。职业介绍所与“⚙️ 房客管理”共用 5 组平衡原型、分层独立素质抽样与五语不重复名称池。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危险日基准定位 &amp; 🔮 记忆宝珠三层存储</h3><p style=\"margin:0;\">危险日请对照游戏内任一未怀孕女角今日剩余天数按下“📍 定位基准”（依档名暂存于浏览器，SL 回溯时自动清除避免误算）。记忆宝珠支持地图现场（<code>save_*.json</code>）、已带回（<code>progress.json</code>）与长期保存（<code>orbs/1_orb*.json</code>），皆可直接拖拽编辑。</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 常用操作技巧与快捷键</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>检视底层键名</strong>：鼠标悬停在任何字段名称、素质、礼物或称号上，即可查看对应的存档英文键名与效果说明。</li><li><strong>单项与全部恢复</strong>：修改过的数值左侧会出现 <code>↺</code> 恢复钮（防连点误触）；顶部工具栏亦提供“全部恢复”。</li><li><strong>快速跳转与聚焦</strong>：总览热力表与战况看板点击角色名可直接跳转编辑；SVG 关系网<strong>单击节点</strong>聚焦关联线（<code>Esc</code> 解除）、<strong>双击</strong>直接跳转编辑。</li><li><strong>键盘快捷键</strong>：数字键 <code>1</code>～<code>6</code> 快速切换六大主标签页，<code>Q</code> / <code>E</code> 循环切换子标签页，<code>Esc</code> 关闭弹窗。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 称号与心得（技能树）＆ 🧪 情境剧本 [实验]</h3><p style=\"margin:0;\">主角页操作栏可开启“<strong>🏅 称号与心得</strong>”，自由解锁 14 项称号并独立配置 13 条心得等级（显示点数余额并允许超额配点；宅邸满 5 房或购买 3 项信用 A 装修时亦会自动解锁对应称号）。“👤 角色动态编辑”右侧提供 9 组“<strong>🧪 情境剧本 [实验]</strong>”（含“🏠 入住与同居安排”），应用前具即时差异预览与单步恢复快照（<code>↺ 恢复上次剧本</code>）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 双存档差异比对 ＆ 🏆 战况排行与趋势 2.0</h3><p style=\"margin:0;\">“📜 经历稽核 ➔ <strong>🔍 存档差异比对</strong>”自动带入目前存档至槽位 B，拖拽旧档至槽位 A 即可透过分类多选、角色筛选与降噪开关检视动态变化，并支持一键复制摘要与安全解锁回写。“🏆 战况排行与趋势”支持切换<strong>竞争与节奏</strong>、<strong>血统・风险与暗面</strong>及<strong>泳道与趋势</strong>（拖拽多份不同天数存档可绘制跨日折线并自动产出“⚡ 跨档显著变动与关联记录”）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 角色模板 (Blueprint)、房客重骰与职业介绍所</h3><p style=\"margin:0;\">于人设总表或单角设计弹窗点击“📋 模板 / 重骰”或“📋 模板”，可保存／套用自定义模板并支持 4 区固定差异预览与整包 JSON 备份；房客弹窗另整合 <strong>🎲 依原型重骰</strong>（含单项留牌锁定、四维原型偏移浮动与防误关预览记忆）。职业介绍所与“⚙️ 房客管理”共用 5 组平衡原型、分层独立素质抽样与五语不重复名称池。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危险日自动推算 &amp; 🔮 记忆宝珠三层存储</h3><p style=\"margin:0;\">危险日默认采用实测公式“<code>🌙 自动推算</code>”免手动定位，点开调整窗口即可一键重骰相位（随机／均匀打散／白名单错开）或快切排卵药效（若日后改版调整公式可切换“<code>🧭 手动校准</code>”）。记忆宝珠支持地图现场（<code>save_*.json</code>）、已带回（<code>progress.json</code>）与长期保存（<code>orbs/1_orb*.json</code>），皆可直接拖拽编辑。</p></div>", // [UI]
   "help.about.sec_game": "🎮 游戏简介",
   "help.about.sec_links": "🔗 游戏原作者“{creator}”官方页面与支持链接",
   "help.about.save_path_inline": "默认存档路径：",
@@ -2288,5 +2399,7 @@ const LANG_ZH_CN = {
   "help.changelog.v4_8_1.title": "✨ v4.8.1 — ver 0.14 最终稳定版：战况预警升级、怀孕／恋人剧本补完与官方中文译名对齐", // [UI]
   "help.changelog.v4_8_1_html": "<li><strong>战况 2.0 双视角去剧透与固定控制列</strong>：移除顶部冗余 KPI 卡片改以视角 2 标签页异常红徽章呈现；视角 1“主观意愿”彻底不揭露暗面与记忆落差；效率对比与危险日剖析统一改为标题下方固定双端控制列（消除按钮切换位移）并修复空清单造成切换按钮失效的问题。</li><li><strong>排卵药承接、全场潜在高危预警与体验版白名单</strong>：怀孕生父对照补全排卵药（<code>ovul</code>）<code>believed: normal</code> 记录与药效标示；危险日统计新增“🔮 全场潜在高危预警”（整合受孕体质、用药、开发防线与房客倾向），默认套用体验版可亲密女角白名单（灵梦／魔理沙／早苗／咲夜，已有实绩者自动放行）。</li><li><strong>怀孕状态机与确立恋人剧本升级</strong>：怀孕剧本支持排卵药受孕、实际生父无自觉（趁睡／趁酒醉 1 次里层补写）、满 7 天强制赋予母乳并新增 <code>💬 待见面摊牌 (reveal)</code> ⇄ <code>✅ 已告知怀孕 (told)</code> 切换（生父不明时自动隐藏）；确立恋人针对无初吻／无初体验女角动态提供初吻与戴套初体验（温和初次 ⇄ 热烈初夜）；修复切换存档残留绿色应用提示条。</li><li><strong>怀孕字段补完与官方中文译名对齐</strong>：Tab 1 怀孕认知标签补入 <code>待见面摊牌 (reveal)</code> 并将 <code>told</code> 更名为“已告知怀孕”，女角进阶弹窗补入 <code>conceived_how</code> / <code>thought</code> / <code>denied</code> / <code>puzzled</code>，Tab 0 动态状态总览新增待告知怀孕事件提醒；繁／简中标题同步对齐官方中文名称《放荡幻想乡生活》。</li>", // [UI]
   "help.changelog.v4_9.title": "✨ v4.9 — 正式对应体验版 ver 0.5（Save v52）：12 女角全支持、迷途之家 8 区 49 房与图标配色重整", // [UI]
-  "help.changelog.v4_9_html": "<li><strong>全面支持 12 位女主角与 19 项先天素质</strong>：完整纳编八云紫、八云蓝、茨木华扇、上白泽慧音、藤原妹红、红美铃（含依实机关系图校准的 6 组代表色、12×12 开局亲密度、12 人日薪、24 项双向喜爱礼物与 12 份开局默认模板）；补齐 6 项新先天素质与 6 项新个性刻度（含 <code>chastity: loose</code> 修正与 <code>libido: high／insatiable</code> 四阶分级）。</li><li><strong>素质 <code>arg</code> 参数保护与跨池去重</strong>：全域保护八云蓝 <code>serves (arg: yukari)</code> 等带参素质，切换开关与应用模板时自动保留对象参数并显示对象名称；<code>motherly</code>／敏感部位支持跨池先天去重，确保慧音／华扇／美铃开局设定不遗失亦不重复建键。</li><li><strong>幻想乡 8 区 49 房地图与图标重整</strong>：新增第 8 区“<strong>🏯 迷途之家</strong>（庭院、檐廊、紫／蓝房间）”并补齐人里慧音／妹红、神社华扇、红魔馆美铃共 8 间新房；统一住宅与管理图标为长屋 <code>🛖</code>、宅邸 <code>🏠</code>、迷途之家 <code>🏯</code> 与住户管理 <code>🛎️</code>。</li><li><strong>Save v52 版本控管与字段对齐</strong>：支持下限正式推进至 <code>Save v52</code>（<code>Trial ver 0.5</code>，旧版 Alpha 存档附 <code>v4.8.1</code>／<code>v4.5.1</code> 封存版引导）；规则页移除已失效的 <code>ap_free / stamina_free / judge</code> 开关、<code>flags.unpaid_today</code> 改为懒写入不污染新存档，并于进阶弹窗补入 <code>home_room</code> 与 <code>sides.*.met</code>；同步更新存档路径与体验版下载链接。</li>" // [UI]
+  "help.changelog.v4_9_html": "<li><strong>全面支持 12 位女主角与 19 项先天素质</strong>：完整纳编八云紫、八云蓝、茨木华扇、上白泽慧音、藤原妹红、红美铃（含依实机关系图校准的 6 组代表色、12×12 开局亲密度、12 人日薪、24 项双向喜爱礼物与 12 份开局默认模板）；补齐 6 项新先天素质与 6 项新个性刻度（含 <code>chastity: loose</code> 修正与 <code>libido: high／insatiable</code> 四阶分级）。</li><li><strong>素质 <code>arg</code> 参数保护与跨池去重</strong>：全域保护八云蓝 <code>serves (arg: yukari)</code> 等带参素质，切换开关与应用模板时自动保留对象参数并显示对象名称；<code>motherly</code>／敏感部位支持跨池先天去重，确保慧音／华扇／美铃开局设定不遗失亦不重复建键。</li><li><strong>幻想乡 8 区 49 房地图与图标重整</strong>：新增第 8 区“<strong>🏯 迷途之家</strong>（庭院、檐廊、紫／蓝房间）”并补齐人里慧音／妹红、神社华扇、红魔馆美铃共 8 间新房；统一住宅与管理图标为长屋 <code>🛖</code>、宅邸 <code>🏠</code>、迷途之家 <code>🏯</code> 与住户管理 <code>🛎️</code>。</li><li><strong>Save v52 版本控管与字段对齐</strong>：支持下限正式推进至 <code>Save v52</code>（<code>Trial ver 0.5</code>，旧版 Alpha 存档附 <code>v4.8.1</code>／<code>v4.5.1</code> 封存版引导）；规则页移除已失效的 <code>ap_free / stamina_free / judge</code> 开关、<code>flags.unpaid_today</code> 改为懒写入不污染新存档，并于进阶弹窗补入 <code>home_room</code> 与 <code>sides.*.met</code>；同步更新存档路径与体验版下载链接。</li>", // [UI]
+  "help.changelog.v4_9_1.title": "✨ v4.9.1 — 危险日免定位与随机相位、房客喜好推估、地图上锁与开局强化重构", // [UI]
+  "help.changelog.v4_9_1_html": "<li><strong>危险日免手动定位、随机相位与未察觉怀孕提示</strong>：实测锁定周期公式改为默认“<code>🌙 自动推算</code> ⇄ <code>🧭 手动校准</code>”；调整窗口新增 3 种全员重骰（随机／均匀打散／白名单错开）与单人 <code>💊</code> 排卵药快切（怀孕期间自动锁定）；怀孕 7 天内未察觉期间于悬停补入危险日倒数并于当日显示 <code>🔥</code>。</li><li><strong>角色动态状态总览精简与共用实时引擎</strong>：抽离共用实时互动引擎供总览与地图复用；男女表合并“醉意 / 用药”栏（清醒隐藏、醉意三阶色差与用药冷紫分流）、最右侧独立超窄 <code>🕵️</code> 情报未读数栏；位置按钮显示房间 <code>🔒</code> 上锁与视线悬停，下方显示 <code>💕 亲密</code>（多人场所 <code>!</code>）、<code>☕ 约会</code>（精准判定进行中状态）与两阶独处（<code>👥</code>／<code>🚪</code>）跳转标签；补入“夜间散步中 (<code>🌌</code>)”与“交往经历”用语优化。</li><li><strong>房客喜好命中推估与实时预览</strong>：锁定性格 OR 状况并集规则并统一四阶框线与排序（双命中 ➔ 性格 ➔ 状况），同步整合至 Tab 0 状态表／关系矩阵（新增 <code>💘 偏好</code> 开关）、Tab 1 女角页与 Tab 2 设计／招募页实时预览；将 <code>natural_ntr</code> 移入房客个性设计表与弹窗。</li><li><strong>可视化关系网、地图上锁管理与情境剧本升级</strong>：SVG 关系网新增独立 <code>💗 开发度</code> 图层、椭圆等弧长环形排版与房客对主角负好感双阶闪电线；地图补齐 49 房视线／可上锁常数，支持 23 房单键 <code>🔒/🔓</code> 切换、一键全解锁与 12 女角自宅／迁出标示；情境剧本“👑 后宫默许”新增同步女角亲密度、“💰 开局资源与能力强化”重构为展开即启用界面（游戏 <code>E～S</code> 六阶同步＋选填 AP 覆写＋商店上限道具礼物库）。</li><li><strong>情报跳转、战况动作与体验细节修复</strong>：修复情报弹窗“↗ 把柄与流言库”跳转并自动预选持有者；补齐 <code>oral</code>（口交）／<code>cunni</code>（舔）动作显示、多人内射怀孕 <code>alone</code>／<code>candidates</code> 状态、用药历史 <code>meal</code>（用餐）／<code>feed</code>（喂食）途径与 <code>actor: \"solo\"</code> 本地化；部位开发矩阵套用体验版白名单、全站统一改称“🧪 进阶项目”并清理过时说明。</li>" // [UI]
 };

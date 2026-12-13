@@ -6,6 +6,7 @@ const ovRelPrefs = (() => {
     base: 'f2m', // 'f2m' | 'm2f'
     both: false,
     favTarget: false,
+    taste: false,
     dev: false,
     fullFlags: false
   };
@@ -16,6 +17,7 @@ const ovRelPrefs = (() => {
         base: saved.base === 'm2f' ? 'm2f' : 'f2m',
         both: Boolean(saved.both),
         favTarget: Boolean(saved.favTarget),
+        taste: Boolean(saved.taste),
         dev: Boolean(saved.dev),
         fullFlags: Boolean(saved.fullFlags)
       };
@@ -80,8 +82,15 @@ function getHeroNameLinkHtml(hKey, showResDot = true) {
   return `<span class="char-link ${colorCls}" onclick="jumpToCharacter('hero:${hKey}')">${hShort}</span>${resBadge}`;
 }
 
+function getRoomSightLabel(sightKey) {
+  if (!sightKey) return '';
+  const k = `map.sight.${sightKey}`;
+  const t = L(k);
+  return (t && t !== k) ? t : sightKey;
+}
+
 function formatRoomLocationMeta(roomId) {
-  if (!roomId) return { zoneShort: '', roomTitle: '—', fullTip: '' };
+  if (!roomId) return { zoneShort: '', roomTitle: '—', fullTip: '', sight: '', sightLabel: '', isLocked: false };
   const roomKey = `map.room.${roomId}`;
   const rawRoom = L(roomKey);
   const roomTitle = (rawRoom && rawRoom !== roomKey) ? rawRoom : roomId;
@@ -95,10 +104,22 @@ function formatRoomLocationMeta(roomId) {
       zoneTitle = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(z.id, true) : `${z.icon ? z.icon + ' ' : ''}${zoneShort}`;
     }
   }
+  const rMeta = typeof getRoomMetaById === 'function' ? getRoomMetaById(roomId) : null;
+  const sight = rMeta?.sight || '';
+  const sightLabel = getRoomSightLabel(sight);
+  const isLocked = Boolean(saveData?.locks?.[roomId]);
+
+  const tipParts = [zoneTitle ? `${zoneTitle}｜${roomTitle} (${roomId})` : `${roomTitle} (${roomId})`];
+  if (sightLabel) tipParts.push(`${L('map.sight.prefix')}${sightLabel}`);
+  if (isLocked) tipParts.push(L('ov.status.loc_locked_note'));
+
   return {
     zoneShort,
     roomTitle,
-    fullTip: zoneTitle ? `${zoneTitle}｜${roomTitle} (${roomId})` : `${roomTitle} (${roomId})`
+    sight,
+    sightLabel,
+    isLocked,
+    fullTip: tipParts.join('｜')
   };
 }
 
@@ -112,10 +133,14 @@ function createRoomJumpBtn(roomId) {
   const meta = formatRoomLocationMeta(roomId);
   const btn = document.createElement('button');
   btn.className = 'ov-room-btn';
+  if (meta.isLocked) {
+    btn.style.borderColor = '#f38ba899';
+  }
   btn.title = `${meta.fullTip} — ${L('ov.status.open_map_tip')}`;
+  const lockHtml = meta.isLocked ? ' <span style="color:#f38ba8;">🔒</span>' : '';
   btn.innerHTML = meta.zoneShort
-    ? `<span class="ov-zone-sub">${meta.zoneShort}</span> ${meta.roomTitle}`
-    : meta.roomTitle;
+    ? `<span class="ov-zone-sub">${meta.zoneShort}</span> ${meta.roomTitle}${lockHtml}`
+    : `${meta.roomTitle}${lockHtml}`;
   btn.onclick = () => openCharacterMapModal(roomId);
   return btn;
 }
@@ -155,7 +180,7 @@ function getF2MRelMeta(sideObj) {
   if (sideObj.is_public && rel !== 'lover' && rel !== 'wavering') {
     tags.push({ cls: 'info', text: L('tab1.rel.tag_public') });
   }
-  if (sideObj.was_lover) tags.push({ cls: '', text: L('tab1.rel.tag_was_lover') });
+  if (sideObj.was_lover && rel !== 'lover') tags.push({ cls: '', text: L('tab1.rel.tag_was_lover') });
   if (sideObj.disdain) tags.push({ cls: 'warn', text: L('tab1.rel.tag_disdain') });
   if (sideObj.foul) tags.push({ cls: 'warn', text: L('tab1.rel.tag_foul') });
   if (sideObj.cheat_open) tags.push({ cls: 'warn', text: L('tab1.rel.tag_cheat_open') });
@@ -266,8 +291,13 @@ function formatCompactActorLabel(actorId) {
     if (getVisualDisplayWidth(full) <= 10) return full;
     return window.CURRENT_LANG_CODE === 'en' ? 'PC' : L('common.pc_default');
   }
-  const m = saveData?.men?.[actorId];
-  const full = m?.name || actorId;
+  let full = '';
+  if ((typeof HEROINE_NAMES !== 'undefined' && HEROINE_NAMES[actorId]) || saveData?.heroines?.[actorId]) {
+    full = getHeroineName(actorId, true);
+  } else {
+    const m = saveData?.men?.[actorId];
+    full = m?.name || actorId;
+  }
   if (getVisualDisplayWidth(full) <= 10) return full;
   const firstWord = String(full).trim().split(/\s+/)[0];
   if (firstWord && firstWord !== full && firstWord.length <= 6 && getVisualDisplayWidth(firstWord) <= 10) {
@@ -286,10 +316,20 @@ function formatCompactActorLabel(actorId) {
 }
 
 function getOverviewHeroineStatusBadgeHtml(hObj) {
+  const activeDrugs = Array.isArray(hObj?.self?.drugs) ? hObj.self.drugs : [];
+  const hasOvul = activeDrugs.includes('ovul');
+  const ovulTip = L('ov.chart.rf_ovul').replace(/"/g, '&quot;');
+  const ovulHtml = hasOvul
+    ? ` <span class="mini-tag" style="border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f720; padding:1px 5px;" title="${ovulTip}">💊</span>`
+    : '';
+
   const preg = hObj?.self?.pregnancy;
   const pDays = Number(preg?.days) || 0;
   const isPreg = pDays > 0 || Boolean(preg?.by);
-  if (!isPreg) return getHeroineStatusBadgeHtml(hObj);
+  if (!isPreg) {
+    const base = getHeroineStatusBadgeHtml(hObj);
+    return `${base}${ovulHtml}`;
+  }
 
   const byId = preg?.by || '';
   const belId = preg?.believes || '';
@@ -304,10 +344,163 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
     const fullBel = belId === 'unknown' ? L('common.unclear') : getShortActorLabel(belId);
     tipParts.push(`${L('tab1.hero.preg_believes')}：${fullBel}`);
   }
+
+  // 懷孕 7 天內且尚未察覺前，危險日仍會影響互動（方案 A：懸停補入週期倒數，僅危險日當天亮 🔥）
+  let earlyDangerHtml = '';
+  const isEarlyUnnoticed = pDays < 7 && !preg?.known;
+  if (isEarlyUnnoticed && typeof calcHeroineDangerRemDays === 'function') {
+    const rem = calcHeroineDangerRemDays(hObj);
+    if (rem === 0) {
+      const dTip = L('ov.status.preg_danger_today_tip');
+      const safeDTip = dTip.replace(/"/g, '&quot;');
+      tipParts.push(dTip);
+      earlyDangerHtml = ` <span class="mini-tag warn" style="padding:1px 5px;" title="${safeDTip}">🔥</span>`;
+    } else if (rem !== null && rem > 0) {
+      tipParts.push(L('ov.status.preg_danger_rem_tip', { days: rem }));
+    }
+  }
+
   const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
   const labelText = L('badge.preg', { days: pDays, father: shortBy });
 
-  return `<span class="mini-tag ov-preg-badge" title="${safeTip}">${labelText}</span>`;
+  return `<span class="mini-tag ov-preg-badge" title="${safeTip}">${labelText}</span>${earlyDangerHtml}${ovulHtml}`;
+}
+
+function getActorJumpKeyForLiveTag(id) {
+  if (!id) return '';
+  if (id === 'pc') return 'pc';
+  if (saveData?.heroines?.[id]) return `hero:${id}`;
+  if (saveData?.men?.[id]) return `man:${id}`;
+  return '';
+}
+
+function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
+  const frag = document.createDocumentFragment();
+  frag.appendChild(createRoomJumpBtn(roomId));
+  if (!liveWorld || typeof liveWorld.getCharLiveContext !== 'function') return frag;
+
+  const ctx = liveWorld.getCharLiveContext(charId);
+  const tagNodes = [];
+  const shownPartners = new Set();
+
+  const makeTag = (text, styleCss, tip, jumpId) => {
+    const sp = document.createElement('span');
+    sp.className = 'mini-tag';
+    sp.style.cssText = styleCss;
+    sp.textContent = text;
+    if (tip) sp.title = tip;
+    const jKey = getActorJumpKeyForLiveTag(jumpId);
+    if (jKey) {
+      sp.style.cursor = 'pointer';
+      sp.onclick = () => jumpToCharacter(jKey);
+    }
+    return sp;
+  };
+
+  // 1) 親密互動中（即使位於多人場所亦優先顯示）
+  ctx.sexWith.forEach(pId => {
+    shownPartners.add(pId);
+    const fullP = getShortActorLabel(pId);
+    const shortP = formatCompactActorLabel(pId);
+    const isCrowd = ctx.roomCount >= 3;
+    const tipParts = [L('ov.status.loc_sex_tip', { who: fullP })];
+    if (isCrowd) tipParts.push(L('ov.status.loc_crowd_note', { n: ctx.roomCount }));
+    if (ctx.roomLocked) tipParts.push(L('ov.status.loc_locked_note'));
+    tagNodes.push(makeTag(
+      L('ov.status.loc_sex', { who: shortP }) + (isCrowd ? '!' : ''),
+      'border-color:#f38ba8aa; color:#f38ba8; background:#f38ba81c; font-weight:bold;',
+      tipParts.join('｜'),
+      pId
+    ));
+  });
+
+  // 2) 約會中
+  ctx.dateWith.forEach(pId => {
+    if (shownPartners.has(pId)) return;
+    shownPartners.add(pId);
+    const fullP = getShortActorLabel(pId);
+    const shortP = formatCompactActorLabel(pId);
+    const tipParts = [L('ov.status.loc_date_tip', { who: fullP })];
+    if (ctx.roomLocked) tipParts.push(L('ov.status.loc_locked_note'));
+    tagNodes.push(makeTag(
+      L('ov.status.loc_date', { who: shortP }),
+      'border-color:#a6e3a188; color:#a6e3a1; background:#a6e3a114;',
+      tipParts.join('｜'),
+      pId
+    ));
+  });
+
+  // 3) 兩人獨處（方案 A：密室改用 🚪 暖黃標記、開放空間用 👥 青藍標記；🔒 已統一顯示於上方位置按鈕）
+  if (ctx.aloneWith && !shownPartners.has(ctx.aloneWith.id)) {
+    const pId = ctx.aloneWith.id;
+    const fullP = getShortActorLabel(pId);
+    const shortP = formatCompactActorLabel(pId);
+    const isPriv = Boolean(ctx.isPrivateRoom);
+    const tipParts = [L(isPriv ? 'ov.status.loc_alone_priv_tip' : 'ov.status.loc_alone_tip', { who: fullP })];
+    if (ctx.roomLocked) tipParts.push(L('ov.status.loc_locked_note'));
+    tagNodes.push(makeTag(
+      L(isPriv ? 'ov.status.loc_alone_priv' : 'ov.status.loc_alone', { who: shortP }),
+      isPriv
+        ? 'border-color:#f9e2af99; color:#f9e2af; background:#f9e2af14;'
+        : 'border-color:#89b4fa66; color:#89dceb; background:#89b4fa12;',
+      tipParts.join('｜'),
+      pId
+    ));
+  }
+
+  if (tagNodes.length > 0) {
+    const row = document.createElement('div');
+    row.className = 'mini-tag-list';
+    row.style.marginTop = '3px';
+    tagNodes.forEach(n => row.appendChild(n));
+    frag.appendChild(row);
+  }
+  return frag;
+}
+
+function buildOverviewDrunkTagHtml(drunkLv) {
+  const lv = Number(drunkLv) || 0;
+  if (lv <= 0) return '';
+  const dTxt = DRUNK_STAGE_VALS.includes(lv) ? L(`drunk.${lv}`) : L('drunk.other', { val: lv });
+  if (lv === 1) {
+    return `<span class="mini-tag" style="border-color:#89dceb88; color:#89dceb; background:#89dceb14;">🍺 ${dTxt}</span>`;
+  }
+  if (lv === 2) {
+    return `<span class="mini-tag" style="border-color:#fab387aa; color:#fab387; background:#fab3871c; font-weight:600;">🍺 ${dTxt}</span>`;
+  }
+  return `<span class="mini-tag" style="border-color:#f38ba8cc; color:#f38ba8; background:#f38ba828; font-weight:bold;">🍺 ${dTxt}</span>`;
+}
+
+function buildOverviewDrugTagHtml(drugId, labelText, tipText) {
+  const safeTip = String(tipText || '').replace(/"/g, '&quot;');
+  const titleAttr = safeTip ? ` title="${safeTip}"` : '';
+  if (drugId === 'ovul') {
+    return `<span class="mini-tag" style="border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f720;"${titleAttr}>${labelText}</span>`;
+  }
+  if (drugId === 'sleep' || drugId === 'sedative') {
+    return `<span class="mini-tag" style="border-color:#b4befe99; color:#b4befe; background:#b4befe1c;"${titleAttr}>${labelText}</span>`;
+  }
+  return `<span class="mini-tag" style="border-color:#cba6f7cc; color:#cba6f7; background:#cba6f726;"${titleAttr}>${labelText}</span>`;
+}
+
+function buildOverviewIntelCell(holderType, holderKey, knowledgeArr) {
+  const td = document.createElement('td');
+  td.style.cssText = 'width:44px; padding-left:4px; padding-right:4px; text-align:center;';
+  const list = Array.isArray(knowledgeArr) ? knowledgeArr : [];
+  const curDay = Number(saveData?.day) || 1;
+  const recentCnt = list.filter(it => (Number(it?.day) || 0) >= curDay - 1).length;
+  if (recentCnt > 0) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.cssText = 'display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:20px; padding:0 6px; border-radius:999px; border:1px solid #89b4fa55; background:#89b4fa18; color:#a6c8ff; font-size:0.78em; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; line-height:1;';
+    btn.textContent = String(recentCnt);
+    btn.title = L('ov.status.alert_intel_new_tip', { recent: recentCnt, total: list.length });
+    btn.onclick = () => openKnowledgeModal(holderType, holderKey, { recentOnly: true });
+    td.appendChild(btn);
+  } else {
+    td.innerHTML = `<span class="ov-val-muted">—</span>`;
+  }
+  return td;
 }
 
 function renderRelMatrixOverview(area) {
@@ -318,7 +511,7 @@ function renderRelMatrixOverview(area) {
   const card = document.createElement('div');
   card.className = 'card';
 
-  const anchor = getSavedCycleAnchor();
+  const isManualCycle = typeof isCycleManualMode === 'function' && isCycleManualMode();
   const h3 = document.createElement('h3');
   h3.innerHTML = `<span>${L('ov.rel.title')}</span>`;
 
@@ -346,6 +539,7 @@ function renderRelMatrixOverview(area) {
   [
     { key: 'both',      label: L('ov.rel.layer_both') },
     { key: 'favTarget', label: L('ov.rel.layer_tgt_only') },
+    { key: 'taste',     label: L('ov.rel.layer_taste') },
     { key: 'dev',       label: L('ov.rel.layer_dev') },
     { key: 'fullFlags', label: L('ov.rel.layer_full_flags') }
   ].forEach(ly => {
@@ -357,23 +551,15 @@ function renderRelMatrixOverview(area) {
   });
   ctrlGroup.appendChild(layerGroup);
 
-  // (3) 危險日基準定位
+  // (3) 危險日調整／手動校準入口
   const cycleBtn = document.createElement('button');
-  cycleBtn.className = anchor ? 'small-btn secondary' : 'small-btn info-btn';
-  cycleBtn.textContent = anchor ? L('tab1.rel_matrix.btn_anchor', { day: anchor.baseDay }) : L('tab1.rel_matrix.btn_cal');
+  cycleBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
+  cycleBtn.textContent = isManualCycle ? L('tab1.rel_matrix.btn_anchor') : L('tab1.rel_matrix.btn_cal');
   cycleBtn.onclick = () => openCycleAnchorModal();
   ctrlGroup.appendChild(cycleBtn);
 
   h3.appendChild(ctrlGroup);
   card.appendChild(h3);
-
-  if (!anchor) {
-    const uncalBanner = document.createElement('div');
-    uncalBanner.className = 'hint';
-    uncalBanner.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af;';
-    uncalBanner.innerHTML = L('tab1.rel_matrix.uncal_banner');
-    card.appendChild(uncalBanner);
-  }
 
   const tbl = document.createElement('table');
   const partnerColCount = 1 + manKeys.length;
@@ -387,7 +573,6 @@ function renderRelMatrixOverview(area) {
     let manBadges = '';
     if (showManHeaderBadges) {
       const bList = [];
-      if (man.natural_ntr) bList.push(`<span class="mini-tag warn">${L('tab1.samesex.flag_ntr')}</span>`);
       if (man.gave_up) bList.push(`<span class="mini-tag">${L('tab1.samesex.flag_gave_up')}</span>`);
       if (bList.length > 0) manBadges = `<div class="mini-tag-list">${bList.join('')}</div>`;
     }
@@ -428,6 +613,7 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   const isM2FBase = ovRelPrefs.base === 'm2f';
   const showBoth = ovRelPrefs.both;
   const showFavTgt = ovRelPrefs.favTarget;
+  const showTaste = ovRelPrefs.taste;
   const showDev = ovRelPrefs.dev;
   const showFull = ovRelPrefs.fullFlags;
 
@@ -456,10 +642,19 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   const meta = getF2MRelMeta(sideObj);
   const heatCls = isM2FBase ? getManAffHeatClass(mAff) : meta.heatCls;
 
+  const hObj = saveData?.heroines?.[hKey];
+  const tasteInfo = (showTaste && typeof evalManTasteMatchForHeroine === 'function' && hObj)
+    ? evalManTasteMatchForHeroine(manObj, hObj)
+    : null;
+  const tasteTipTxt = (tasteInfo?.matched && typeof formatTasteMatchTooltip === 'function')
+    ? formatTasteMatchTooltip(tasteInfo)
+    : '';
+
   const tipParts = [];
   if (meta.tip) tipParts.push(meta.tip);
   tipParts.push(`${L('ov.rel.both_m')}➔${L('ov.rel.both_f')} ${mAff}`);
   if (manObj.target === hKey) tipParts.push(L('ov.rel.tag_target'));
+  if (tasteTipTxt) tipParts.push(tasteTipTxt);
   const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
 
   const relLblHtml = (!isM2FBase || showBoth) ? `<div class="ov-rel-lbl">${meta.label}</div>` : '';
@@ -475,6 +670,15 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   const extraTags = [];
   if (showFavTgt && manObj.target === hKey) {
     extraTags.push(`<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`);
+  }
+  if (tasteInfo?.matched) {
+    const tStyle = typeof getTasteChipStyle === 'function' ? getTasteChipStyle(tasteInfo, false) : '';
+    const tColor = tasteInfo.both ? 'color:#f9e2af;' : (tasteInfo.traitHit ? 'color:#cdd6f4;' : 'color:#89b4fa;');
+    const tLabel = tasteInfo.both
+      ? L('ov.rel.tag_taste_both')
+      : (tasteInfo.traitHit ? L('ov.rel.tag_taste_trait') : L('ov.rel.tag_taste_scene'));
+    const safeTasteTip = tasteTipTxt.replace(/"/g, '&quot;');
+    extraTags.push(`<span class="mini-tag" style="${tStyle} ${tColor}" title="${safeTasteTip}">${tLabel}</span>`);
   }
   if (showFull && meta.tags.length > 0) {
     meta.tags.forEach(t => extraTags.push(`<span class="mini-tag ${t.cls}">${t.text}</span>`));
@@ -499,6 +703,7 @@ function renderStatusBoardOverview(area) {
   const pc = saveData?.pc;
   const hKeys = getAllHeroineKeys();
   const manKeys = getActiveManKeys();
+  const liveWorld = typeof collectLiveWorldStatus === 'function' ? collectLiveWorldStatus(saveData) : null;
 
   // --- 頂部：主角精簡摘要條 ---
   if (pc) {
@@ -543,18 +748,19 @@ function renderStatusBoardOverview(area) {
   heroCard.className = 'card';
   heroCard.style.marginBottom = '14px';
 
-  const anchor = getSavedCycleAnchor();
+  const isManualCycle = typeof isCycleManualMode === 'function' && isCycleManualMode();
   const hHead = document.createElement('h3');
   hHead.innerHTML = `<span>${L('ov.status.hero_title', { n: hKeys.length })}</span>`;
   const cycleBtn = document.createElement('button');
-  cycleBtn.className = anchor ? 'small-btn secondary' : 'small-btn info-btn';
-  cycleBtn.textContent = anchor ? L('tab1.rel_matrix.btn_anchor', { day: anchor.baseDay }) : L('tab1.rel_matrix.btn_cal');
+  cycleBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
+  cycleBtn.textContent = isManualCycle ? L('tab1.rel_matrix.btn_anchor') : L('tab1.rel_matrix.btn_cal');
   cycleBtn.onclick = () => openCycleAnchorModal();
   hHead.appendChild(cycleBtn);
   heroCard.appendChild(hHead);
 
   const hTbl = document.createElement('table');
   hTbl.className = 'rel-table ov-status-table';
+  const intelThTip = L('ov.status.th_intel_tip').replace(/"/g, '&quot;');
   hTbl.innerHTML = `<thead><tr>
     <th>${L('ov.status.th_char')}</th>
     <th>${L('ov.status.th_cycle')}</th>
@@ -565,6 +771,7 @@ function renderStatusBoardOverview(area) {
     <th>${L('ov.status.th_finance')}</th>
     <th>${L('ov.status.th_flags')}</th>
     <th>${L('ov.status.th_alerts')}</th>
+    <th style="width:44px; text-align:center;" title="${intelThTip}">🕵️</th>
   </tr></thead>`;
 
   const hTbody = document.createElement('tbody');
@@ -583,9 +790,9 @@ function renderStatusBoardOverview(area) {
     tdCycle.innerHTML = getOverviewHeroineStatusBadgeHtml(h);
     tr.appendChild(tdCycle);
 
-    // 3. 所在位置
+    // 3. 所在位置（含即時親密／約會／兩人獨處提示）
     const tdRoom = document.createElement('td');
-    tdRoom.appendChild(createRoomJumpBtn(h.room));
+    tdRoom.appendChild(buildOverviewRoomWithLiveTags(hKey, h.room, liveWorld));
     tr.appendChild(tdRoom);
 
     // 4. 寂寞
@@ -602,11 +809,32 @@ function renderStatusBoardOverview(area) {
     tdLust.textContent = lustVal;
     tr.appendChild(tdLust);
 
-    // 6. 醉意
+    // 6. 醉意 / 用藥（清醒且無藥效顯示 —；限寬自動換行避免撐寬整欄；醉意三階色差與用藥冷紫色系區隔）
     const drunkLv = Number(self.drunk) || 0;
     const tdDrunk = document.createElement('td');
-    tdDrunk.className = drunkLv >= 2 ? 'ov-val-warn' : (drunkLv === 0 ? 'ov-val-muted' : '');
-    tdDrunk.textContent = DRUNK_STAGE_VALS.includes(drunkLv) ? L(`drunk.${drunkLv}`) : L('drunk.other', { val: drunkLv });
+    const drunkDrugTags = [];
+    if (drunkLv > 0) drunkDrugTags.push(buildOverviewDrunkTagHtml(drunkLv));
+    const hasPackSleep = Boolean(h.pack?.noncon?.sleep_drug);
+    if (hasPackSleep) {
+      const sLbl = typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel('sleep') : L('item.sleep');
+      drunkDrugTags.push(buildOverviewDrugTagHtml('sleep', L('ov.status.alert_sleep'), L('ov.status.alert_drug_tip', { drug: sLbl })));
+    }
+    if (Array.isArray(self.drugs) && self.drugs.length > 0) {
+      const seenDrugs = new Set();
+      self.drugs.forEach(dId => {
+        if (!dId || seenDrugs.has(dId)) return;
+        if (dId === 'sleep' && hasPackSleep) return;
+        seenDrugs.add(dId);
+        const dLbl = typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel(dId) : dId;
+        const tagTxt = dId === 'ovul' ? L('ov.status.ovul_short') : `💊 ${dLbl}`;
+        drunkDrugTags.push(buildOverviewDrugTagHtml(dId, tagTxt, L('ov.status.alert_drug_tip', { drug: dLbl })));
+      });
+    }
+    if (drunkDrugTags.length > 0) {
+      tdDrunk.innerHTML = `<div class="mini-tag-list" style="max-width:136px; margin:0 auto;">${drunkDrugTags.join('')}</div>`;
+    } else {
+      tdDrunk.innerHTML = `<span class="ov-val-muted">—</span>`;
+    }
     tr.appendChild(tdDrunk);
 
     // 7. 財務
@@ -622,9 +850,15 @@ function renderStatusBoardOverview(area) {
 
     // 8. 即時狀態
     const activeSelfFlags = HEROINE_SELF_FLAG_SPECS.filter(f => Boolean(self[f.prop]));
+    const isStrolling = typeof isHeroineNightStrolling === 'function' && isHeroineNightStrolling(h);
     const tdFlags = document.createElement('td');
-    if (activeSelfFlags.length > 0) {
-      tdFlags.innerHTML = `<div class="mini-tag-list">${activeSelfFlags.map(f => `<span class="mini-tag info">${f.label}</span>`).join('')}</div>`;
+    if (activeSelfFlags.length > 0 || isStrolling) {
+      const flagChips = activeSelfFlags.map(f => `<span class="mini-tag info">${f.label}</span>`);
+      if (isStrolling) {
+        const stTip = L('ov.status.night_stroll_tip').replace(/"/g, '&quot;');
+        flagChips.push(`<span class="mini-tag warn" title="${stTip}">${L('ov.status.night_stroll')}</span>`);
+      }
+      tdFlags.innerHTML = `<div class="mini-tag-list">${flagChips.join('')}</div>`;
     } else {
       tdFlags.innerHTML = `<span class="ov-val-muted">—</span>`;
     }
@@ -634,6 +868,7 @@ function renderStatusBoardOverview(area) {
     const tdAlerts = document.createElement('td');
     const alertList = document.createElement('div');
     alertList.className = 'mini-tag-list';
+    alertList.style.cssText = 'max-width:240px; margin:0 auto;';
     const addBadge = (text, cls = '', onClick = null, tip = '') => {
       const sp = document.createElement('span');
       sp.className = `mini-tag ${cls}`;
@@ -674,10 +909,6 @@ function renderStatusBoardOverview(area) {
     if (self.body_lean) addBadge(L('ov.status.alert_lean', { who: getShortActorLabel(self.body_lean) }), 'warn');
     if (self.report_due?.man) addBadge(L('ov.status.alert_report', { who: getShortActorLabel(self.report_due.man) }), 'info');
     if (h.pack?.noncon?.hypno) addBadge(L('ov.status.alert_hypno'), 'warn');
-    if (h.pack?.noncon?.sleep_drug) addBadge(L('ov.status.alert_sleep'), 'warn');
-    if (Array.isArray(h.knowledge) && h.knowledge.length > 0) {
-      addBadge(L('ov.status.alert_intel', { n: h.knowledge.length }), 'info', () => openKnowledgeModal('hero', hKey));
-    }
 
     if (alertList.children.length === 0) {
       tdAlerts.innerHTML = `<span class="ov-val-muted">—</span>`;
@@ -685,6 +916,9 @@ function renderStatusBoardOverview(area) {
       tdAlerts.appendChild(alertList);
     }
     tr.appendChild(tdAlerts);
+
+    // 10. 獨立情報未讀數欄（近 1 日無新增則顯示 —）
+    tr.appendChild(buildOverviewIntelCell('hero', hKey, h.knowledge));
 
     hTbody.appendChild(tr);
   });
@@ -728,6 +962,7 @@ function renderStatusBoardOverview(area) {
     <th>${L('ov.status.th_finance')}</th>
     <th>${L('ov.status.th_flags')}</th>
     <th>${L('ov.status.th_alerts')}</th>
+    <th style="width:44px; text-align:center;" title="${intelThTip}">🕵️</th>
   </tr></thead>`;
 
   const mTbody = document.createElement('tbody');
@@ -735,28 +970,64 @@ function renderStatusBoardOverview(area) {
     const m = saveData.men[mKey];
     const tr = document.createElement('tr');
 
-    // 1. 角色
-    const tdName = document.createElement('td');
-    tdName.innerHTML = `<span class="char-link" onclick="jumpToCharacter('man:${mKey}')">🧑 ${m.name || mKey}</span>`;
-    tr.appendChild(tdName);
-
-    // 2. 所在位置
-    const tdRoom = document.createElement('td');
-    tdRoom.appendChild(createRoomJumpBtn(m.room));
-    tr.appendChild(tdRoom);
-
-    // 3. 偏好 / 目標
-    const tdTaste = document.createElement('td');
+    // 偏好文字移至房客名懸停提示，避免重複佔用動態表欄位空間
     const tTrait = fmtManAxis('taste_trait', m.axes?.taste_trait);
     const tScene = fmtManAxis('taste_scene', m.axes?.taste_scene);
     const tasteList = [tTrait, tScene].filter(Boolean);
-    const tasteHtml = tasteList.length > 0
-      ? `<span style="color:#f9e2af; font-size:0.86em;">${tasteList.join(' · ')}</span>`
-      : `<span class="ov-val-muted">—</span>`;
-    const tgtHtml = m.target
-      ? `<div style="margin-top:2px;"><span class="${getHeroColorClass(m.target)}">🎯 ${getHeroineName(m.target, true)}</span></div>`
+    const nameTipTxt = tasteList.length > 0
+      ? (L('man.axes.taste_trait') + ' / ' + L('man.axes.taste_scene') + '：' + tasteList.join(' · ')).replace(/"/g, '&quot;')
       : '';
-    tdTaste.innerHTML = `${tasteHtml}${tgtHtml}`;
+    const nameTipAttr = nameTipTxt ? ` title="${nameTipTxt}"` : '';
+
+    // 1. 角色
+    const tdName = document.createElement('td');
+    tdName.innerHTML = `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('man:${mKey}')">🧑 ${m.name || mKey}</span>`;
+    tr.appendChild(tdName);
+
+    // 2. 所在位置（含即時親密／約會／兩人獨處提示）
+    const tdRoom = document.createElement('td');
+    tdRoom.appendChild(buildOverviewRoomWithLiveTags(mKey, m.room, liveWorld));
+    tr.appendChild(tdRoom);
+
+    // 3. 偏好 / 目標（折衷精簡版：常駐顯示 🎯 目標與 ★ 雙命中，其餘單命中收合為精簡膠囊）
+    const tdTaste = document.createElement('td');
+    const tgtHtml = m.target
+      ? `<div style="margin-bottom:3px;"><span class="${getHeroColorClass(m.target)}" style="cursor:pointer; font-weight:bold;" onclick="jumpToCharacter('hero:${m.target}')">🎯 ${getHeroineName(m.target, true)}</span></div>`
+      : '';
+    let matchHtml = '';
+    if (typeof getManTasteMatchedHeroines === 'function') {
+      const matches = getManTasteMatchedHeroines(mKey);
+      if (matches.length > 0) {
+        const foldKey = `ov_man_taste_${mKey}`;
+        const bothList = matches.filter(it => it.both);
+        const singleList = matches.filter(it => !it.both);
+        const needFold = singleList.length > 0 && (bothList.length > 0 || singleList.length > 3);
+        const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
+        const renderChip = (it) => {
+          const tip = formatTasteMatchTooltip(it).replace(/"/g, '&quot;');
+          const bStyle = typeof getTasteChipStyle === 'function'
+            ? getTasteChipStyle(it, false)
+            : (it.both ? 'border-color:#f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border-color:#45475a; background:#181825;');
+          return `<span class="mini-tag ${getHeroColorClass(it.hKey)}" style="cursor:pointer; ${bStyle}" title="${tip}" onclick="jumpToCharacter('hero:${it.hKey}')">${it.both ? '★' : ''}${getHeroineName(it.hKey, true)}</span>`;
+        };
+        const singleTip = singleList.map(it => `${getHeroineName(it.hKey, true)} (${formatTasteMatchTooltip(it)})`).join('\n').replace(/"/g, '&quot;');
+
+        if (!isExpanded) {
+          const bothChips = bothList.map(renderChip).join('');
+          const moreLbl = bothList.length > 0 ? `+${singleList.length} ▸` : `${singleList.length} ▸`;
+          const moreChip = `<span class="mini-tag" style="cursor:pointer; border-color:#f5c2e766; color:#f5c2e7; background:#f5c2e712;" title="${singleTip}" onclick="UI_FOLD_STATE['${foldKey}']=true; renderEditor();">${moreLbl}</span>`;
+          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${L('ov.status.taste_match_tip')}">💘</span>${bothChips}${moreChip}</div>`;
+        } else {
+          const chips = matches.map(renderChip).join('');
+          const collapseBtn = needFold
+            ? `<span class="mini-tag" style="cursor:pointer; border-color:#585b70; color:#a6adc8;" onclick="UI_FOLD_STATE['${foldKey}']=false; renderEditor();">▴</span>`
+            : '';
+          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${L('ov.status.taste_match_tip')}">💘</span>${chips}${collapseBtn}</div>`;
+        }
+      }
+    }
+    const cellContent = `${tgtHtml}${matchHtml}`;
+    tdTaste.innerHTML = cellContent || `<span class="ov-val-muted">—</span>`;
     tr.appendChild(tdTaste);
 
     // 4. 心情（低於 40 即跨日扣好感）
@@ -775,11 +1046,29 @@ function renderStatusBoardOverview(area) {
     tdLust.textContent = lustVal;
     tr.appendChild(tdLust);
 
-    // 6. 醉意
+    // 6. 醉意 / 用藥（清醒且無藥效顯示 —；限寬自動換行；醉意三階色差與用藥冷紫色系區隔）
+    const curDayMan = Number(saveData?.day) || 1;
     const drunkLv = Number(m.drunk) || 0;
     const tdDrunk = document.createElement('td');
-    tdDrunk.className = drunkLv >= 2 ? 'ov-val-warn' : (drunkLv === 0 ? 'ov-val-muted' : '');
-    tdDrunk.textContent = DRUNK_STAGE_VALS.includes(drunkLv) ? L(`drunk.${drunkLv}`) : L('drunk.other', { val: drunkLv });
+    const mDrunkDrugTags = [];
+    if (drunkLv > 0) mDrunkDrugTags.push(buildOverviewDrunkTagHtml(drunkLv));
+    if (m.pack?.noncon?.sleep_drug) {
+      const sLbl = typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel('sleep') : L('item.sleep');
+      mDrunkDrugTags.push(buildOverviewDrugTagHtml('sleep', L('ov.status.alert_sleep'), L('ov.status.alert_drug_tip', { drug: sLbl })));
+    }
+    if (Number(m.stamina_day) === curDayMan) {
+      const stLbl = typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel('stamina') : L('item.stamina');
+      mDrunkDrugTags.push(buildOverviewDrugTagHtml('stamina', `💊 ${stLbl}`, L('ov.status.alert_drug_tip', { drug: stLbl })));
+    }
+    if (Number(m.numbed_day) === curDayMan) {
+      const nLbl = typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel('sedative') : L('item.sedative');
+      mDrunkDrugTags.push(buildOverviewDrugTagHtml('sedative', `💊 ${nLbl}`, L('ov.status.alert_drug_tip', { drug: nLbl })));
+    }
+    if (mDrunkDrugTags.length > 0) {
+      tdDrunk.innerHTML = `<div class="mini-tag-list" style="max-width:136px; margin:0 auto;">${mDrunkDrugTags.join('')}</div>`;
+    } else {
+      tdDrunk.innerHTML = `<span class="ov-val-muted">—</span>`;
+    }
     tr.appendChild(tdDrunk);
 
     // 7. 財務
@@ -795,7 +1084,7 @@ function renderStatusBoardOverview(area) {
     const activeFlags = MAN_FLAG_SPECS.filter(f => Boolean(m[f.prop]));
     const tdFlags = document.createElement('td');
     if (activeFlags.length > 0) {
-      tdFlags.innerHTML = `<div class="mini-tag-list">${activeFlags.map(f => `<span class="mini-tag ${f.prop === 'natural_ntr' ? 'warn' : ''}">${f.label}</span>`).join('')}</div>`;
+      tdFlags.innerHTML = `<div class="mini-tag-list">${activeFlags.map(f => `<span class="mini-tag">${f.label}</span>`).join('')}</div>`;
     } else {
       tdFlags.innerHTML = `<span class="ov-val-muted">—</span>`;
     }
@@ -805,16 +1094,19 @@ function renderStatusBoardOverview(area) {
     const tdAlerts = document.createElement('td');
     const alertList = document.createElement('div');
     alertList.className = 'mini-tag-list';
-    const addBadge = (text, cls = '', onClick = null) => {
+    alertList.style.cssText = 'max-width:240px; margin:0 auto;';
+    const addBadge = (text, cls = '', onClick = null, tip = '') => {
       const sp = document.createElement('span');
       sp.className = `mini-tag ${cls}`;
       sp.textContent = text;
+      if (tip) sp.title = tip;
       if (onClick) { sp.style.cursor = 'pointer'; sp.onclick = onClick; }
       alertList.appendChild(sp);
     };
 
-    if (Array.isArray(m.date_plans) && m.date_plans.length > 0) {
-      addBadge(L('ov.status.alert_dates', { n: m.date_plans.length }), 'info', () => openDatePlansModal('man', mKey));
+    const pendingDates = Array.isArray(m.date_plans) ? m.date_plans.filter(dp => dp && !dp.met) : [];
+    if (pendingDates.length > 0) {
+      addBadge(L('ov.status.alert_dates', { n: pendingDates.length }), 'info', () => openDatePlansModal('man', mKey));
     }
     if (m.pack?.noncon?.held?.kind) addBadge(L('ov.status.alert_held'), 'warn');
     if ((Number(m.hands_off?.days) || 0) > 0 && m.hands_off?.id) {
@@ -830,16 +1122,15 @@ function renderStatusBoardOverview(area) {
     if (Array.isArray(m.tossed) && m.tossed.length > 0) {
       addBadge(L('ov.status.alert_tossed', { n: m.tossed.length }), '', () => openManAdvancedModal(mKey));
     }
-    if (Array.isArray(m.knowledge) && m.knowledge.length > 0) {
-      addBadge(L('ov.status.alert_intel', { n: m.knowledge.length }), 'info', () => openKnowledgeModal('man', mKey));
-    }
-
     if (alertList.children.length === 0) {
       tdAlerts.innerHTML = `<span class="ov-val-muted">—</span>`;
     } else {
       tdAlerts.appendChild(alertList);
     }
     tr.appendChild(tdAlerts);
+
+    // 10. 獨立情報未讀數欄（近 1 日無新增則顯示 —）
+    tr.appendChild(buildOverviewIntelCell('man', mKey, m.knowledge));
 
     mTbody.appendChild(tr);
   });
@@ -945,10 +1236,15 @@ function renderSameSexOverview(area) {
         ? 'ov-val-danger'
         : (moodVal <= 45 ? 'ov-val-warn' : '');
       const pcHeat = getManAffHeatClass(pcAff);
+      const pcTier = typeof getManToPcAffTier === 'function' ? getManToPcAffTier(pcAff) : null;
+      const pcNegStyle = pcAff <= -40
+        ? ' style="background:rgba(243,139,168,0.22); color:#f38ba8;"'
+        : (pcAff < 0 ? ' style="background:rgba(250,179,135,0.18); color:#fab387;"' : '');
+      const pcLblHtml = pcTier ? `<div class="ov-rel-lbl">${pcTier.label}</div>` : '';
 
       html += `<tr><td class="ov-row-head"><span class="char-link" onclick="jumpToCharacter('man:${rKey}')">🧑 ${man.name || rKey}</span></td>`;
       html += `<td class="${moodCls}"><strong>${moodVal}</strong></td>`;
-      html += `<td class="ov-heat-cell ${pcHeat}"><div class="ov-big-num">${pcAff}</div></td>`;
+      html += `<td class="ov-heat-cell ${pcHeat}"${pcNegStyle}>${pcLblHtml}<div class="ov-big-num">${pcAff}</div></td>`;
 
       manKeys.forEach(cKey => {
         if (rKey === cKey) {

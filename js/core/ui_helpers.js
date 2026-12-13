@@ -61,8 +61,10 @@ function getActorDisplayName(id) {
 function getShortActorLabel(id) {
   if (!id || id === "unknown") return L("common.unclear");
   if (id === "pc") return saveData?.pc?.name || L("common.pc_default");
+  if (id === "solo") return L("hero.flag.solo");
   if (HEROINE_NAMES[id] || saveData?.heroines?.[id]) return getHeroineName(id, true);
   if (saveData?.men?.[id]) return saveData.men[id].name || id;
+  if (typeof SPECIAL_EVENT_LABELS !== "undefined" && SPECIAL_EVENT_LABELS[id]) return SPECIAL_EVENT_LABELS[id];
   return id;
 }
 
@@ -78,9 +80,11 @@ function getHeroineStatusBadgeHtml(h) {
     return `<span class="mini-tag warn">${L("badge.preg", { days: pregDays, father: fatherShort })}</span>`;
   }
   const rem = calcHeroineDangerRemDays(h);
-  if (rem === 0) return `<span class="mini-tag warn">${L("badge.danger_today")}</span>`;
-  if (rem !== null) return `<span class="mini-tag info">${L("badge.danger_rem", { days: rem })}</span>`;
-  return `<span class="mini-tag" style="cursor:pointer; border-color:#f9e2af88;" title="${L("badge.uncalibrated_tip")}" onclick="openCycleAnchorModal()">${L("badge.uncalibrated", { phase: h.self.cycle_phase ?? 0 })}<span style="color:#f9e2af;">${L("badge.uncalibrated_tag")}</span></span>`;
+  if (rem === null) return "";
+  const isManual = typeof isCycleManualMode === 'function' && isCycleManualMode();
+  const phaseSuffix = isManual ? ` · ${L("modal.cycle.phase_badge", { val: h.self.cycle_phase ?? 0 })}` : '';
+  if (rem === 0) return `<span class="mini-tag warn">${L("badge.danger_today")}${phaseSuffix}</span>`;
+  return `<span class="mini-tag info">${L("badge.danger_rem", { days: rem })}${phaseSuffix}</span>`;
 }
 
 // === 通用摺疊元件（獨立狀態表，同時相容主畫面與彈窗重繪） ===

@@ -257,7 +257,7 @@ const HEROINE_PREG_FLAG_SPECS = _buildFlags("hero.preg", [
 ]);
 
 const MAN_FLAG_SPECS = _buildFlags("man.flag", [
-  "natural_ntr", "gave_up", "sedated", "trained", "worked", "apology_tried"
+  "gave_up", "sedated", "trained", "worked", "apology_tried"
 ]);
 
 const SPECIAL_EVENT_LABELS = _buildDict("event", [

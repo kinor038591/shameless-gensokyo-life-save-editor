@@ -9,7 +9,8 @@ const graphLayers = {
   romance: true,
   social: false,
   past: false,
-  body_lean: false
+  body_lean: false,
+  dev: false
 };
 
 const GRAPH_HERO_COLORS = {
@@ -158,14 +159,38 @@ function buildGraphNodes() {
     const n = all.length;
     const cx = W / 2;
     const cy = H / 2 - 10;
-    const rx = n > 12 ? 415 : 375;
-    const ry = n > 12 ? 200 : 190;
+    const rx = n > 12 ? 420 : 375;
+    const ry = n > 12 ? 208 : 190;
+
+    // 依橢圓「等弧長」取樣分佈節點，避免左右兩側因長短軸差異導致節點過度擁擠
+    const STEPS = 360;
+    const cumLen = new Array(STEPS + 1);
+    const ptsX = new Array(STEPS + 1);
+    const ptsY = new Array(STEPS + 1);
+    cumLen[0] = 0;
+    for (let s = 0; s <= STEPS; s++) {
+      const a = -Math.PI + (s / STEPS) * Math.PI * 2;
+      ptsX[s] = cx + rx * Math.cos(a);
+      ptsY[s] = cy + ry * Math.sin(a);
+      if (s > 0) {
+        cumLen[s] = cumLen[s - 1] + Math.hypot(ptsX[s] - ptsX[s - 1], ptsY[s] - ptsY[s - 1]);
+      }
+    }
+    const totalLen = cumLen[STEPS] || 1;
 
     all.forEach((nd, i) => {
-      // 上半圓優先排女主角、下半圓排主角與男角（底部預留安全邊距避免標籤裁切）
-      const ang = -Math.PI + ((i + 0.5) / Math.max(1, n)) * Math.PI * 2;
-      nd.x = cx + rx * Math.cos(ang);
-      nd.y = cy + ry * Math.sin(ang);
+      const targetLen = ((i + 0.5) / Math.max(1, n)) * totalLen;
+      let lo = 0, hi = STEPS;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cumLen[mid] < targetLen) lo = mid + 1;
+        else hi = mid;
+      }
+      const idx = Math.max(1, lo);
+      const segLen = (cumLen[idx] - cumLen[idx - 1]) || 1;
+      const t = (targetLen - cumLen[idx - 1]) / segLen;
+      nd.x = ptsX[idx - 1] + (ptsX[idx] - ptsX[idx - 1]) * t;
+      nd.y = ptsY[idx - 1] + (ptsY[idx] - ptsY[idx - 1]) * t;
       nodes.push(nd);
     });
   } else if (graphLayoutMode === 'hero_poly') {
@@ -348,7 +373,25 @@ function buildGraphEdges(nodeMap) {
           });
         }
 
-
+        // 開發度獨立圖層（20–59 初步 / 60–99 深度 / 100 完全）
+        const devVal = Number(side?.dev) || 0;
+        if (effLayers.dev && devVal >= 20) {
+          const isMax = devVal >= 100;
+          const isHigh = devVal >= 60 && devVal < 100;
+          edges.push({
+            from: hKey, to: aKey, layer: 'dev',
+            kind: isMax ? 'dev_100' : (isHigh ? 'dev_60' : 'dev_20'),
+            shape: 'line',
+            color: isMax ? '#ff4d8d' : (isHigh ? '#f38ba8' : '#cba6f7'),
+            width: isMax ? 3.6 : (isHigh ? 2.6 : 1.5),
+            opacity: isMax ? 0.96 : (isHigh ? 0.85 : 0.65),
+            glow: isMax,
+            zOrder: isMax ? 3 : 2,
+            title: `${hName} × ${aName}`,
+            badgeText: `${L('rel.dev')} ${devVal}`,
+            detail: `${devStr}｜${affStr}`
+          });
+        }
 
       });
     });
@@ -512,24 +555,34 @@ function buildGraphEdges(nodeMap) {
     });
   }
 
-  // --- D. 男角多邊形納入主角時：顯示男角對主角好感 ---
-  if (isManPoly && graphIncludePcInMen && nodeMap.has('pc')) {
+  // --- D. 男角對主角好感（男角多邊形勾選包含主角時全顯；主視圖聚焦主角或男角時自動揭露負值反感／討厭） ---
+  const showM2PcInFocus = !isHeroPoly && !isManPoly && nodeMap.has('pc') && (focusedNode?.type === 'pc' || focusedNode?.type === 'man');
+  if ((isManPoly && graphIncludePcInMen && nodeMap.has('pc')) || showM2PcInFocus) {
     const pcName = saveData.pc?.name || L('common.pc_default');
-    manKeys.forEach(mKey => {
+    const targetMen = (showM2PcInFocus && focusedNode?.type === 'man') ? [focusedNode.id] : manKeys;
+    targetMen.forEach(mKey => {
+      if (!nodeMap.has(mKey)) return;
       const aff = Number(saveData.men?.[mKey]?.affection?.pc ?? 0);
+      if (showM2PcInFocus && aff >= 0) return;
       if (aff === 0) return;
       const mName = saveData.men[mKey]?.name || mKey;
+      const isDeepNeg = aff <= -40;
       const isNeg = aff < 0;
+      const tier = typeof getManToPcAffTier === 'function' ? getManToPcAffTier(aff) : null;
+      const tierTxt = tier ? `（${tier.label}）` : '';
       edges.push({
-        from: mKey, to: 'pc', layer: isNeg ? 'hostility' : 'social',
-        kind: isNeg ? 'm2pc_neg' : 'm2pc_pos',
+        from: mKey, to: 'pc',
+        layer: showM2PcInFocus ? 'focus_same_sex' : (isNeg ? 'hostility' : 'social'),
+        kind: isDeepNeg ? 'm2pc_hate' : (isNeg ? 'm2pc_wary' : 'm2pc_pos'),
         shape: isNeg ? 'zigzag' : 'line',
-        dash: isNeg ? '6 3' : null,
-        color: isNeg ? '#fab387' : (aff >= 60 ? '#89dceb' : '#9399b2'),
-        width: Math.abs(aff) >= 60 ? 2.2 : 1.6,
-        arrowEnd: isNeg ? 'orange' : 'cyan',
+        dash: isDeepNeg ? '5 2' : (isNeg ? '6 3' : null),
+        color: isDeepNeg ? '#ff5c77' : (isNeg ? '#fab387' : (aff >= 50 ? '#89dceb' : '#9399b2')),
+        width: isDeepNeg ? 2.3 : (isNeg ? 1.8 : (aff >= 50 ? 2.2 : 1.6)),
+        opacity: isDeepNeg ? 0.96 : (isNeg ? 0.88 : 0.85),
+        zOrder: isDeepNeg ? 3 : 2,
+        arrowEnd: isDeepNeg ? 'red' : (isNeg ? 'orange' : (aff >= 50 ? 'cyan' : 'muted')),
         title: `${mName} ➔ ${pcName}`,
-        badgeText: `${L('tab1.samesex.th_aff_pc', { name: pcName })} ${aff}`,
+        badgeText: `${L('tab1.samesex.th_aff_pc', { name: pcName })} ${aff}${tierTxt}`,
         detail: `men.${mKey}.affection.pc = ${aff}`
       });
     });
@@ -680,7 +733,11 @@ function buildDynamicGraphLegend(edges = []) {
       { color: '#ff5c77', w: 2.2, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_high') }
     );
     if (graphIncludePcInMen) {
-      items.push({ color: '#89dceb', w: 2.0, arrow: true, label: L('ov.graph.leg_m2pc') });
+      items.push(
+        { color: '#89dceb', w: 2.0, arrow: true, label: L('ov.graph.leg_m2pc') },
+        { color: '#fab387', w: 1.8, shape: 'zigzag', dash: '6 3', arrow: true, label: L('ov.graph.leg_m2pc_wary') },
+        { color: '#ff5c77', w: 2.3, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_m2pc_hate') }
+      );
     }
   } else {
     if (graphLayers.romance) {
@@ -704,6 +761,13 @@ function buildDynamicGraphLegend(edges = []) {
     if (graphLayers.body_lean) {
       items.push({ color: '#ff4d94', w: 2.4, shape: 'wave', arrow: true, label: L('ov.graph.leg_lean') });
     }
+    if (graphLayers.dev) {
+      items.push(
+        { color: '#cba6f7', w: 1.5, label: L('ov.graph.leg_dev_20') },
+        { color: '#f38ba8', w: 2.6, label: L('ov.graph.leg_dev_60') },
+        { color: '#ff4d8d', w: 3.6, label: L('ov.graph.leg_dev_100') }
+      );
+    }
     // 聚焦時若有自動揭露極端同性強關聯，即時補充圖例
     const focusKinds = new Set((edges || []).filter(e => e.layer === 'focus_same_sex').map(e => e.kind));
     if (focusKinds.has('int_best')) {
@@ -714,6 +778,12 @@ function buildDynamicGraphLegend(edges = []) {
     }
     if (focusKinds.has('hos_high')) {
       items.push({ color: '#ff5c77', w: 2.2, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_hos_high') });
+    }
+    if (focusKinds.has('m2pc_wary')) {
+      items.push({ color: '#fab387', w: 1.8, shape: 'zigzag', dash: '6 3', arrow: true, label: L('ov.graph.leg_m2pc_wary') });
+    }
+    if (focusKinds.has('m2pc_hate')) {
+      items.push({ color: '#ff5c77', w: 2.3, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_m2pc_hate') });
     }
   }
 
@@ -820,7 +890,8 @@ function renderRelGraphOverview(area) {
         { id: 'romance',   label: L('ov.graph.layer_romance') },
         { id: 'social',    label: L('ov.graph.layer_social') },
         { id: 'past',      label: L('ov.graph.layer_past') },
-        { id: 'body_lean', label: L('ov.graph.layer_lean') }
+        { id: 'body_lean', label: L('ov.graph.layer_lean') },
+        { id: 'dev',       label: L('ov.graph.layer_dev') }
       ];
       layerSpecs.forEach(ly => {
         const p = document.createElement('span');

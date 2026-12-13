@@ -5,6 +5,20 @@ let auditLogMode = "all"; // "all" | "aware"
 let sexLedgerCollapsed = true;
 let timelineFilters = { char: "ALL", type: "ALL", sort: "day_asc" };
 let intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc" };
+
+function openIntelHubForHolder(holderId = "ALL") {
+  intelFilters = {
+    holder: holderId || "ALL",
+    actor: "ALL",
+    about: "ALL",
+    kind: "ALL",
+    source: "ALL",
+    sort: "day_desc"
+  };
+  if (typeof switchSection === 'function') {
+    switchSection('audit', 'intel_lib');
+  }
+}
 let dialogueRules = [{ logic: "AND", kw: "" }];
 
 function formatHistoryRoomDisplay(rec) {
@@ -393,6 +407,13 @@ function renderIntelEditor(area) {
     if (saveData.men[mKey]?.knowledge) addEntries(mKey, `🧑 ${saveData.men[mKey].name}`, saveData.men[mKey].knowledge);
   });
 
+  // 防呆：切換存檔或刪光資料後，若原篩選值已不存在則自動回退為 ALL
+  if (intelFilters.holder !== "ALL" && !holdersSet.has(intelFilters.holder)) intelFilters.holder = "ALL";
+  if (intelFilters.actor !== "ALL" && !actorsSet.has(intelFilters.actor)) intelFilters.actor = "ALL";
+  if (intelFilters.about !== "ALL" && !aboutsSet.has(intelFilters.about)) intelFilters.about = "ALL";
+  if (intelFilters.kind !== "ALL" && !kindsSet.has(intelFilters.kind)) intelFilters.kind = "ALL";
+  if (intelFilters.source !== "ALL" && !sourcesSet.has(intelFilters.source)) intelFilters.source = "ALL";
+
   const fGrid = document.createElement('div');
   fGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; background:#11111b; padding:10px; border-radius:6px; border:1px solid #313244; margin-bottom:10px;';
   const makeSel = (label, key, mapObj, stateObj) => {
@@ -532,7 +553,12 @@ function renderDrugLogEditor(area) {
       const row = document.createElement('div');
       row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.84em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
       const dLbl = drugLabelMap.get(item.drug) || item.drug || L('tab3.drug.unknown');
-      const viaLbl = item.via === 'incense' ? L('tab3.drug.via_incense') : (item.via || L('tab3.drug.via_direct'));
+      const viaMap = {
+        incense: L('tab3.drug.via_incense'),
+        meal:    L('tab3.drug.via_meal'),
+        feed:    L('tab3.drug.via_feed')
+      };
+      const viaLbl = viaMap[item.via] || (item.via || L('tab3.drug.via_direct'));
       row.innerHTML = `<div>${L('tab3.drug.row_html', {
         daySlot: L('tab3.day_slot', { day: item.day ?? '?', slot: item.slot ?? '?' }),
         actor: getActorDisplayName(item.id),

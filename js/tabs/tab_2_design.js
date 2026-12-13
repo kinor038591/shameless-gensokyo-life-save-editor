@@ -270,10 +270,12 @@ function renderSingleManDesignModal(body, mKey) {
   const axesRows = [
     [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
     [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
+    ...(typeof buildManTastePreviewEl === 'function' ? [[L('tab2.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('tab2.man_modal.tip_taste_preview'), true]] : []),
     [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
     [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
     [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],
     [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), true, "axes.roughness"],
+    [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"],
     [L('tab2.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
   ];
   grid.appendChild(buildCard(L('tab2.man_modal.card_axes_v14'), axesRows));
@@ -411,10 +413,19 @@ function renderMenCompareMatrix(area) {
   addSectionRow(L('tab2.men_matrix.sec_axes_v14'));
   addCompareRow(L('man.axes.taste_trait'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), "axes.taste_trait");
   addCompareRow(L('man.axes.taste_scene'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), "axes.taste_scene");
+  if (typeof buildManTastePreviewEl === 'function') {
+    addCompareRow(L('tab2.man_modal.lbl_taste_preview'), (m) => buildManTastePreviewEl(m.axes || {}, { compact: true }), L('tab2.man_modal.tip_taste_preview'));
+  }
   addCompareRow(L('man.axes.approach'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "approach", "m_approach", ["men", k, "axes", "approach"]), L('man.axes.approach.tip'), "axes.approach");
   addCompareRow(L('man.axes.keep'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "keep", "m_keep", ["men", k, "axes", "keep"]), L('man.axes.keep.tip'), "axes.keep");
   addCompareRow(L('man.axes.stance'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "stance", "m_stance", ["men", k, "axes", "stance"]), L('man.axes.stance.tip'), "axes.stance");
   addCompareRow(L('man.axes.roughness'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", ["men", k, "axes", "roughness"]), L('man.axes.roughness.tip'), "axes.roughness");
+  addCompareRow(L('man.flag.natural_ntr'), (m, k) => {
+    const wrapBox = document.createElement('div');
+    wrapBox.style.cssText = 'display:inline-flex; justify-content:center; align-items:center;';
+    wrapBox.appendChild(createInput(m, "natural_ntr", "boolean", null, null, false, ["men", k, "natural_ntr"]));
+    return wrapBox;
+  }, L('man.flag.natural_ntr.tip'), "natural_ntr");
 
   addSectionRow(L('tab2.men_matrix.sec_talents'));
   const matrixTalents = getMenTalentsWithDetected(manKeys.map(k => saveData.men[k]));

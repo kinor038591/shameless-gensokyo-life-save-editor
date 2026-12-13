@@ -15,56 +15,24 @@ let worldZoneColsCount = (() => {
 })();
 
 function collectAllMapCharacters() {
-  const curDay = Number(saveData?.day) || 1;
-  const curSlot = String(saveData?.slot || "");
-
-  const sexIds = new Set();
-  Object.values(saveData?.ongoing_sex || {}).forEach(entry => {
-    if (entry.actor) sexIds.add(entry.actor);
-    if (entry.id) sexIds.add(entry.id);
-  });
-
-  const datingIds = new Set();
-  Object.entries(saveData?.men || {}).forEach(([mId, mObj]) => {
-    if (mObj.date_now?.with) { datingIds.add(mId); datingIds.add(mObj.date_now.with); }
-    (mObj.date_plans || []).forEach(dp => {
-      if (dp.day === curDay && dp.slot === curSlot && dp.with) { datingIds.add(mId); datingIds.add(dp.with); }
-    });
-  });
-  (saveData?.pc?.date_plans || []).forEach(dp => {
-    if (dp.day === curDay && dp.slot === curSlot && dp.with) { datingIds.add('pc'); datingIds.add(dp.with); }
-  });
-
-  const buildIcons = (id, type, obj) => {
-    const icons = [];
-    if (sexIds.has(id)) icons.push('💕');
-    if (datingIds.has(id)) icons.push('❤️');
-    if (type === 'heroine') {
-      if (obj.self?.asleep) icons.push('💤');
-      if (obj.self?.bathing_home) icons.push('🛁');
-      if (obj.self?.solo) icons.push('💓');
-      if (obj.self?.clothing === 'nude') icons.push('👙');
-      const dLv = Number(obj.self?.drunk) || 0;
-      if (dLv >= 1) icons.push(`🍺${dLv}`);
-    } else if (type === 'man') {
-      if (obj.sedated) icons.push('💤');
-      const dLv = Number(obj.drunk) || 0;
-      if (dLv >= 1) icons.push(`🍺${dLv}`);
-    }
-    return icons.join('');
+  const liveWorld = typeof collectLiveWorldStatus === 'function' ? collectLiveWorldStatus(saveData) : null;
+  const makeEntry = (id, type, name, obj) => {
+    const liveCtx = liveWorld ? liveWorld.getCharLiveContext(id) : null;
+    const icons = typeof buildCharLiveIcons === 'function' ? buildCharLiveIcons(id, type, obj, liveCtx) : '';
+    return { id, type, name, obj, icons, liveCtx };
   };
 
   const list = [];
   if (saveData.pc) {
-    list.push({ id: 'pc', type: 'pc', name: saveData.pc.name || L('common.pc_default'), obj: saveData.pc, icons: buildIcons('pc', 'pc', saveData.pc) });
+    list.push(makeEntry('pc', 'pc', saveData.pc.name || L('common.pc_default'), saveData.pc));
   }
   getAllHeroineKeys().forEach(hKey => {
     const h = saveData.heroines?.[hKey];
-    if (h) list.push({ id: hKey, type: 'heroine', name: getHeroineName(hKey, true), obj: h, icons: buildIcons(hKey, 'heroine', h) });
+    if (h) list.push(makeEntry(hKey, 'heroine', getHeroineName(hKey, true), h));
   });
   getActiveManKeys().forEach(mKey => {
     const m = saveData.men[mKey];
-    if (m) list.push({ id: mKey, type: 'man', name: m.name || mKey, obj: m, icons: buildIcons(mKey, 'man', m) });
+    if (m) list.push(makeEntry(mKey, 'man', m.name || mKey, m));
   });
   return list;
 }
@@ -79,6 +47,8 @@ function buildWorldOverviewCanvas(allChars, activeZoneId, onZoneClick) {
     const zoneOrbs = (saveData.orbs || []).filter(o => validRoomIds.has(o.room)).length;
     const spyCams = Array.isArray(saveData.pc?.spy_cameras) ? saveData.pc.spy_cameras : [];
     const zoneCams = spyCams.filter(c => validRoomIds.has(c) || validRoomIds.has(c.room)).length;
+    const locksObj = (saveData.locks && typeof saveData.locks === 'object') ? saveData.locks : {};
+    const zoneLocks = z.rooms.filter(r => Boolean(locksObj[r.id])).length;
 
     const node = document.createElement('div');
     node.className = `world-node ${activeZoneId === z.id ? 'active-zone' : ''}`;
@@ -90,6 +60,7 @@ function buildWorldOverviewCanvas(allChars, activeZoneId, onZoneClick) {
     };
 
     const extraBadges = [];
+    if (zoneLocks > 0) extraBadges.push(`🔒${zoneLocks}`);
     if (zoneOrbs > 0) extraBadges.push(`🔮${zoneOrbs}`);
     if (zoneCams > 0) extraBadges.push(`📷${zoneCams}`);
 
@@ -229,6 +200,20 @@ function renderFullWorldMapPage(area) {
   });
   rightCtrls.appendChild(colSeg);
 
+  const lockedIds = Object.keys(saveData.locks || {}).filter(k => Boolean(saveData.locks[k]));
+  if (lockedIds.length > 0) {
+    const unlockAllBtn = document.createElement('button');
+    unlockAllBtn.type = 'button';
+    unlockAllBtn.className = 'small-btn info-btn';
+    unlockAllBtn.textContent = L('tab4.map.btn_unlock_all', { n: lockedIds.length });
+    unlockAllBtn.title = L('tab4.map.btn_unlock_all_tip');
+    unlockAllBtn.onclick = () => {
+      saveData.locks = {};
+      notifyDataChanged();
+    };
+    rightCtrls.appendChild(unlockAllBtn);
+  }
+
   const resMgrBtn = document.createElement('button');
   resMgrBtn.className = 'small-btn purple-btn';
   resMgrBtn.textContent = L('tab4.map.btn_residents');
@@ -316,7 +301,14 @@ function buildRoomTileElement(rm, allChars) {
   const rmTitle = getRoomTitle(rm);
   const noteText = getRoomNote(rm);
 
+  const isLocked = Boolean(saveData.locks?.[rm.id]);
+  const isLockable = Boolean(rm.lockable);
+
   tile.className = `room-tile ${hereChars.length > 0 ? 'has-chars' : ''}`;
+  if (isLocked) {
+    tile.style.borderColor = '#f38ba8aa';
+    tile.style.boxShadow = 'inset 0 0 0 1px #f38ba844';
+  }
   if (noteText) tile.title = noteText;
 
   const orbCount = (saveData.orbs || []).filter(o => o.room === rm.id).length;
@@ -332,13 +324,45 @@ function buildRoomTileElement(rm, allChars) {
   head.className = 'room-tile-head';
   head.innerHTML = `<strong>${rmTitle} ${badges.join('')}</strong>`;
 
-  if (rm.isSleepRoom) {
-    const sleepBtn = document.createElement('button');
-    sleepBtn.className = 'small-btn secondary room-sleep-btn';
-    sleepBtn.textContent = '🏠';
-    sleepBtn.title = L('tab4.map.sleep_btn_tip');
-    sleepBtn.onclick = () => openModal(L('tab4.map.modal_room_title', { title: rmTitle }), (b) => renderSingleRoomResidentsModal(b, rm));
-    head.appendChild(sleepBtn);
+  if (isLockable || isLocked || rm.isSleepRoom) {
+    const headBtns = document.createElement('span');
+    headBtns.style.cssText = 'display:inline-flex; align-items:center; gap:3px; flex-shrink:0;';
+
+    if (isLockable || isLocked) {
+      const lockBtn = document.createElement('button');
+      lockBtn.type = 'button';
+      lockBtn.className = 'small-btn secondary room-sleep-btn';
+      lockBtn.textContent = isLocked ? '🔒' : '🔓';
+      if (isLocked) {
+        lockBtn.style.cssText = 'border-color:#f38ba8aa; color:#f38ba8; background:#f38ba822;';
+        lockBtn.title = L('tab4.map.lock_btn_locked_tip');
+      } else {
+        lockBtn.style.cssText = 'opacity:0.45;';
+        lockBtn.title = L('tab4.map.lock_btn_unlocked_tip');
+      }
+      lockBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        if (!saveData.locks || typeof saveData.locks !== 'object') saveData.locks = {};
+        if (isLocked) {
+          delete saveData.locks[rm.id];
+        } else {
+          saveData.locks[rm.id] = true;
+        }
+        notifyDataChanged();
+      };
+      headBtns.appendChild(lockBtn);
+    }
+
+    if (rm.isSleepRoom) {
+      const sleepBtn = document.createElement('button');
+      sleepBtn.type = 'button';
+      sleepBtn.className = 'small-btn secondary room-sleep-btn';
+      sleepBtn.textContent = '🏠';
+      sleepBtn.title = L('tab4.map.sleep_btn_tip');
+      sleepBtn.onclick = () => openModal(L('tab4.map.modal_room_title', { title: rmTitle }), (b) => renderSingleRoomResidentsModal(b, rm));
+      headBtns.appendChild(sleepBtn);
+    }
+    head.appendChild(headBtns);
   }
   tile.appendChild(head);
 
@@ -371,6 +395,20 @@ function buildRoomTileElement(rm, allChars) {
       rBar.textContent = L('tab4.map.residents_bar', { names: resList.join(sep) });
       tile.appendChild(rBar);
     }
+  } else if (rm.defaultOwner && rm.defaultOwner !== 'pc' && saveData.heroines?.[rm.defaultOwner]) {
+    const ownerKey = rm.defaultOwner;
+    const ownerObj = saveData.heroines[ownerKey];
+    const movedOut = Boolean(saveData.own_rooms?.[ownerKey] || ownerObj?.lodge_with);
+    const rBar = document.createElement('div');
+    rBar.className = 'room-residents-bar';
+    if (movedOut) {
+      rBar.style.cssText = 'color:#7f849c; opacity:0.85;';
+      rBar.textContent = L('tab4.map.home_owner_moved', { name: getHeroineName(ownerKey, true) });
+    } else {
+      rBar.style.cssText = 'color:#89dceb;';
+      rBar.textContent = L('tab4.map.home_owner_stay', { name: getHeroineName(ownerKey, true) });
+    }
+    tile.appendChild(rBar);
   }
 
   const occ = document.createElement('div');
@@ -762,7 +800,17 @@ function renderResidentsManagerModal(body) {
       badges.push(`<span class="mini-tag warn"${tipAttr}>${_mapText('tab4.map.status_man_lodge', '🧑 與【{man}】同居', { man: manName })}</span>`);
     }
     if (badges.length === 0) {
-      tdStatus.innerHTML = `<span class="ov-val-muted">${_mapText('tab4.map.status_outside', '— 住自宅')}</span>`;
+      const homeId = (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined') ? HERO_DEFAULT_HOME_ROOMS[hKey] : '';
+      if (homeId) {
+        const homeRoomName = L(`map.room.${homeId}`);
+        const homeMeta = typeof getRoomMetaById === 'function' ? getRoomMetaById(homeId) : null;
+        const zoneLbl = homeMeta ? L(`map.zone.${homeMeta.zoneId}`) : '';
+        const tipTxt = zoneLbl ? `${homeMeta.zoneIcon || ''} ${zoneLbl} · ${homeRoomName}`.trim().replace(/"/g, '&quot;') : '';
+        const tipAttr = tipTxt ? ` title="${tipTxt}"` : '';
+        tdStatus.innerHTML = `<span class="ov-val-muted"${tipAttr}>${_mapText('tab4.map.status_home_room', '自宅（{room}）', { room: homeRoomName })}</span>`;
+      } else {
+        tdStatus.innerHTML = `<span class="ov-val-muted">${_mapText('tab4.map.status_outside', '— 住自宅')}</span>`;
+      }
     } else {
       tdStatus.innerHTML = `<div class="mini-tag-list" style="margin-top:0;">${badges.join('')}</div>`;
     }

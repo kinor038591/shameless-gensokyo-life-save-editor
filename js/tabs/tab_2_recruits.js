@@ -386,6 +386,7 @@ function renderRecruitsEditor(area) {
     const axesRows = [
       [L('man.axes.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", [...baseP, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
       [L('man.axes.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", [...baseP, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
+      ...(typeof buildManTastePreviewEl === 'function' ? [[L('tab2.man_modal.lbl_taste_preview'), buildManTastePreviewEl(cand.axes), L('tab2.man_modal.tip_taste_preview'), true]] : []),
       [L('man.axes.approach'), mkAxis(cand.axes, "approach", "m_approach", [...baseP, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
       [L('man.axes.keep'), mkAxis(cand.axes, "keep", "m_keep", [...baseP, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
       [L('man.axes.stance'), mkAxis(cand.axes, "stance", "m_stance", [...baseP, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],

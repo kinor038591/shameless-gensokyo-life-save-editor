@@ -1,7 +1,7 @@
 # ShamelessGensokyoLife Save Editor — 多語言實機原文核對清單 (I18N_CHECKLIST)
 
-- **產生時間**：2026-12-12 06:17:53
-- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **486** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 1 條，計分語系已確認 **387 / 486 (80%)**）
+- **產生時間**：2026-12-13 12:22:18
+- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **506** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 21 條，計分語系已確認 **387 / 506 (76%)**）
 - **`[x]` 計分語系**：日本語 (`ja`)、English (`en`)、简体中文 (`zh_cn`)、한국어 (`ko`)
 - **標記說明**：`[x]` 代表計分語系皆為 `[ORIG]`（或 `[UI]`）；`[OCR]` 為實機擷取待驗錯；`[HOLD]` 為遊戲相關但目前難觀測原文；`[TEMP]` 為暫譯待核對；`(缺)` 為尚未填寫。
 
@@ -11,11 +11,11 @@
 
 | 語系 | 已填入譯文 | S 級必原文實機確認 | ORIG / UI / OCR / HOLD / TEMP |
 | :--- | :---: | :---: | :---: |
-| 繁體中文 (`zh_tw`) | 2204/2204 (100%) | 0/335 (0%) | 0 / 2204 / 0 / 0 / 0 |
-| 日本語 (`ja`) | 2204/2204 (100%) | 333/335 (99%) | 440 / 417 / 0 / 1 / 1346 |
-| English (`en`) | 2204/2204 (100%) | 330/335 (99%) | 416 / 417 / 0 / 1 / 1370 |
-| 简体中文 (`zh_cn`) | 2204/2204 (100%) | 330/335 (99%) | 437 / 417 / 0 / 0 / 1350 |
-| 한국어 (`ko`) | 2204/2204 (100%) | 329/335 (98%) | 425 / 417 / 1 / 1 / 1360 |
+| 繁體中文 (`zh_tw`) | 2307/2307 (100%) | 0/335 (0%) | 0 / 2307 / 0 / 0 / 0 |
+| 日本語 (`ja`) | 2307/2307 (100%) | 333/335 (99%) | 440 / 545 / 0 / 21 / 1301 |
+| English (`en`) | 2307/2307 (100%) | 330/335 (99%) | 416 / 545 / 0 / 21 / 1325 |
+| 简体中文 (`zh_cn`) | 2307/2307 (100%) | 330/335 (99%) | 445 / 557 / 0 / 0 / 1305 |
+| 한국어 (`ko`) | 2307/2307 (100%) | 329/335 (98%) | 425 / 545 / 1 / 21 / 1315 |
 
 ## 🎮 遊戲實機
 
@@ -462,7 +462,7 @@
 | [x] | `upgrade.koi_pond` | S | 庭院的大池塘和錦鯉 `[UI]` | 庭の大池と鯉 | Big garden pond with koi | 庭院的大池塘和锦鲤 | 정원의 큰 연못과 잉어 |
 | [x] | `upgrade.signboard` | S | 宅邸的招牌 `[UI]` | 屋敷の看板 | Mansion signboard | 宅邸的招牌 | 저택 간판 |
 
-### 幻想鄉地圖與房間 (map) `game_map`（67 / 67）
+### 幻想鄉地圖與房間 (map) `game_map`（67 / 73）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -533,6 +533,12 @@
 | [x] | `map.permanent_room.nagaya_room_3` | S | 長屋：3 號房 `[UI]` | 長屋：三の間 | Row House: Room 3 | 长屋：3 号房 | 연립주택：3호실 |
 | [x] | `map.permanent_room.nagaya_room_4` | S | 長屋：4 號房 `[UI]` | 長屋：四の間 | Row House: Room 4 | 长屋：4 号房 | 연립주택：4호실 |
 | [x] | `map.permanent_room.nagaya_room_5` | S | 長屋：5 號房 `[UI]` | 長屋：五の間 | Row House: Room 5 | 长屋：5 号房 | 연립주택：5호실 |
+| [ ] ⏳ | `map.sight.prefix` | A | 視線： `[UI]` | 視線： `[HOLD]` | Sight: `[HOLD]` | 视线： | 시선: `[HOLD]` |
+| [ ] ⏳ | `map.sight.sealed` | A | 完全密室 `[UI]` | 完全密室 `[HOLD]` | Completely Private `[HOLD]` | 完全密室 | 완전 밀실 `[HOLD]` |
+| [ ] ⏳ | `map.sight.private` | A | 密室 `[UI]` | 密室 `[HOLD]` | Private `[HOLD]` | 密室 | 밀실 `[HOLD]` |
+| [ ] ⏳ | `map.sight.private_sound` | A | 密室(露音) `[UI]` | 密室(音漏れ) `[HOLD]` | Private (Audible) `[HOLD]` | 密室(露音) | 밀실(소리 샘) `[HOLD]` |
+| [ ] ⏳ | `map.sight.passers` | A | 有人經過 `[UI]` | 人通りあり `[HOLD]` | Passersby `[HOLD]` | 有人经过 | 사람이 지나감 `[HOLD]` |
+| [ ] ⏳ | `map.sight.public` | A | 眾目 `[UI]` | 人目あり `[HOLD]` | Public View `[HOLD]` | 众目 | 공개 장소 `[HOLD]` |
 
 ### 時段、規則、事件與來源 (slot/rule/event) `game_events_rules`（7 / 33）
 
@@ -573,6 +579,45 @@
 | [ ] | `source.suspect` | A | 發現痕跡懷疑 `[UI]` | 痕跡から疑念 `[TEMP]` | Suspected from Traces `[TEMP]` | 发现痕迹怀疑 `[TEMP]` | 흔적 발견 후 의심 `[TEMP]` |
 
 ## 🖥️ 編輯器介面
+
+### 通用文字、按鈕與徽章 (common/btn/badge) `ui_common`（0 / 1）
+
+| 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| [ ] ⏳ | `btn.man_design` | A | 🎛️ 個性表 `[UI]` | 🎛️ 性格設定 `[HOLD]` | 🎛️ Personality `[HOLD]` | 🎛️ 个性表 `[UI]` | 🎛️ 성격표 `[HOLD]` |
+
+### 頂部工具列、導覽與設定 (app/nav/sub/ui) `ui_shell`（0 / 1）
+
+| 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| [ ] ⏳ | `sub.men_matrix` | A | 🧑 房客個性設計表 `[UI]` | 🧑 下宿人性格デザイン表 `[HOLD]` | 🧑 Residents Personality Table `[HOLD]` | 🧑 房客个性设计表 `[UI]` | 🧑 하숙인 성격 비교표 `[HOLD]` |
+
+### Tab 0 — 狀態與關係總覽 (ov.rel/status) `ui_tab0_overview`（0 / 5）
+
+| 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| [ ] ⏳ | `ov.status.night_stroll` | A | 夜間散步中 `[UI]` | 夜の散歩中 `[HOLD]` | Night Stroll `[HOLD]` | 夜间散步中 | 야간 산책 중 `[HOLD]` |
+| [ ] ⏳ | `ov.m2pc.distant` | A | 有距離感 `[UI]` | 距離がある `[HOLD]` | Distant `[HOLD]` | 有距离感 | 거리감 있음 `[HOLD]` |
+| [ ] ⏳ | `ov.m2pc.normal` | A | 普通 `[UI]` | 普通 `[HOLD]` | Neutral `[HOLD]` | 普通 `[UI]` | 보통 `[HOLD]` |
+| [ ] ⏳ | `ov.m2pc.friendly` | A | 友好 `[UI]` | 友好的 `[HOLD]` | Friendly `[HOLD]` | 友好 `[UI]` | 우호적 `[HOLD]` |
+| [ ] ⏳ | `ov.m2pc.trust` | A | 信賴 `[UI]` | 信頼 `[HOLD]` | Trusted `[HOLD]` | 信赖 `[UI]` | 신뢰 `[HOLD]` |
+
+### Tab 0 — 戰況排行與趨勢 (ov.chart) `ui_tab0_charts`（0 / 5）
+
+| 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| [ ] ⏳ | `ov.chart.act_breast` | A | 揉胸 `[UI]` | 胸愛撫 `[HOLD]` | Breast Play `[HOLD]` | 揉胸 `[UI]` | 가슴 애무 `[HOLD]` |
+| [ ] ⏳ | `ov.chart.act_finger` | A | 用手指 `[UI]` | 指入れ `[HOLD]` | Fingering `[HOLD]` | 用手指 `[UI]` | 손가락 애무 `[HOLD]` |
+| [ ] ⏳ | `ov.chart.act_cunni` | A | 舔 `[UI]` | クンニ `[HOLD]` | Cunnilingus `[HOLD]` | 舔 `[UI]` | 커닐링구스 `[HOLD]` |
+| [ ] ⏳ | `ov.chart.act_paizuri` | A | 乳交 `[UI]` | パイズリ `[HOLD]` | Paizuri `[HOLD]` | 乳交 `[UI]` | 파이즈리 `[HOLD]` |
+| [ ] ⏳ | `ov.chart.act_oral` | A | 口交 `[UI]` | フェラ `[HOLD]` | Oral `[HOLD]` | 口交 `[UI]` | 펠라 `[HOLD]` |
+
+### Tab 1 — 角色動態編輯 (tab1) `ui_tab1_dynamic`（0 / 2）
+
+| 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| [ ] ⏳ | `tab1.man.design_modal_title` | A | 🎛️ 【{name}】個性、能力與素質設計 `[UI]` | 🎛️ 【{name}】性格・能力・素質設定 `[HOLD]` | 🎛️ [{name}] Personality, Stats & Talents `[HOLD]` | 🎛️ 【{name}】个性、能力与素质设计 `[UI]` | 🎛️ 【{name}】 성격, 능력 및 소질 설정 `[HOLD]` |
+| [ ] ⏳ | `tab1.man.taste_tip` | A | 性格與喜好；點擊可開啟個性設計彈窗修改 `[UI]` | 性格と好み（クリックで性格デザイン画面を開く） `[HOLD]` | Personality & preferences (click to edit in Personality modal) `[HOLD]` | 性格与喜好；点击可打开个性设计弹窗修改 `[UI]` | 성격 및 취향 (클릭해 성격 설계 창에서 편집) `[HOLD]` |
 
 ### Tab 5 — 記憶寶珠與照片庫 (tab5) `ui_tab5_collection`（0 / 6）
 
