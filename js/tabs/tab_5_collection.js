@@ -4,6 +4,16 @@ let externalOrbMode = null;
 let externalOrbData = null;
 let externalOrbFileName = "orb_edited.json";
 
+// B7B-BUG-05：換檔與全部復原時自動重置外部寶珠檢視與相簿篩選狀態
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    externalOrbMode = null;
+    externalOrbData = null;
+    externalOrbFileName = "orb_edited.json";
+    if (typeof photoSourceFilter !== 'undefined') photoSourceFilter = 'all';
+  });
+}
+
 function extractOrbResultLine(orb) {
   if (!orb || !Array.isArray(orb.steps) || orb.steps.length === 0) return "";
   const lastStep = orb.steps[orb.steps.length - 1];
@@ -124,7 +134,10 @@ function renderOrbsManager(area) {
     : externalOrbMode === 'single'
       ? L('tab5.orb.ext_single', { file: externalOrbFileName })
       : L('tab5.orb.ext_default');
-  extHeader.innerHTML = `<span style="color:#cba6f7;">${modeLabel}</span>`;
+  const extTitleSpan = document.createElement('span');
+  extTitleSpan.style.color = '#cba6f7';
+  extTitleSpan.textContent = modeLabel;
+  extHeader.appendChild(extTitleSpan);
 
   const extBtnBar = document.createElement('div');
   extBtnBar.style.cssText = 'display:flex; gap:8px;';
@@ -134,7 +147,8 @@ function renderOrbsManager(area) {
   extInput.accept = '.json';
   extInput.style.display = 'none';
   extInput.onchange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -146,10 +160,12 @@ function renderOrbsManager(area) {
         alert(L('tab5.orb.err_json', { err: err.message }));
       }
     };
+    reader.onerror = () => alert(L('tab5.orb.err_json', { err: file.name || 'File read error' }));
     reader.readAsText(file);
   };
 
   const openExtBtn = document.createElement('button');
+  openExtBtn.type = 'button';
   openExtBtn.className = 'small-btn purple-btn';
   openExtBtn.textContent = L('tab5.orb.btn_load_ext');
   openExtBtn.onclick = () => extInput.click();
@@ -159,6 +175,7 @@ function renderOrbsManager(area) {
 
   if (externalOrbData) {
     const exportExtBtn = document.createElement('button');
+    exportExtBtn.type = 'button';
     exportExtBtn.className = 'small-btn';
     exportExtBtn.textContent = externalOrbMode === 'progress' ? L('tab5.orb.btn_export_prog') : L('tab5.orb.btn_export_single_ext');
     exportExtBtn.onclick = () => {
@@ -170,6 +187,7 @@ function renderOrbsManager(area) {
     };
 
     const closeExtBtn = document.createElement('button');
+    closeExtBtn.type = 'button';
     closeExtBtn.className = 'small-btn secondary';
     closeExtBtn.textContent = L('tab5.orb.btn_close_ext');
     closeExtBtn.onclick = () => { externalOrbMode = null; externalOrbData = null; renderEditor(); };
@@ -198,7 +216,11 @@ function renderOrbsManager(area) {
   } else if (externalOrbMode === 'progress') {
     const pOrbs = externalOrbData.orbs || [];
     if (pOrbs.length === 0) {
-      extCard.innerHTML += `<div style="color:#7f849c;">${L('tab5.orb.prog_empty')}</div>`;
+      // B7B-BUG-01：改用 createElement + appendChild，保住頂部外部操作按鈕事件
+      const emptyProg = document.createElement('div');
+      emptyProg.style.color = '#7f849c';
+      emptyProg.textContent = L('tab5.orb.prog_empty');
+      extCard.appendChild(emptyProg);
     } else {
       pOrbs.forEach((pOrb, pIdx) => {
         const subBox = document.createElement('div');
@@ -224,15 +246,15 @@ function renderOrbsManager(area) {
   area.appendChild(extCard);
 
   if (!saveData || !saveData.heroines || Object.keys(saveData.heroines).length === 0) return;
-  if (!Array.isArray(saveData.orbs)) saveData.orbs = [];
-  const orbs = saveData.orbs;
+  // B7B-BUG-08：純瀏覽唯讀回退空陣列，不預建 saveData.orbs
+  const orbs = Array.isArray(saveData.orbs) ? saveData.orbs : [];
 
   const topCard = document.createElement('div');
   topCard.className = 'card';
   topCard.style.marginBottom = '16px';
 
   const h3 = document.createElement('h3');
-  h3.innerHTML = `<span>${L('tab5.orb.map_title', { n: orbs.length })}</span>`;
+  h3.innerHTML = `<span>${escapeHtml(L('tab5.orb.map_title', { n: orbs.length }))}</span>`;
 
   const btnBar = document.createElement('div');
   btnBar.style.cssText = 'display:flex; gap:8px;';
@@ -242,7 +264,8 @@ function renderOrbsManager(area) {
   importInput.accept = '.json';
   importInput.style.display = 'none';
   importInput.onchange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -252,10 +275,11 @@ function renderOrbsManager(area) {
         let addedCount = 0;
         listToAdd.forEach(orbObj => {
           if (orbObj && orbObj.heroine && Array.isArray(orbObj.steps)) {
+            if (!Array.isArray(saveData.orbs)) saveData.orbs = [];
             if (!saveData.flags) saveData.flags = {};
             saveData.flags.orb_seq = (saveData.flags.orb_seq || 10) + 1;
             orbObj.id = `orb${saveData.flags.orb_seq}`;
-            orbs.push(orbObj);
+            saveData.orbs.push(orbObj);
             addedCount++;
           }
         });
@@ -269,15 +293,18 @@ function renderOrbsManager(area) {
         alert(L('tab5.orb.err_import_json', { err: err.message }));
       }
     };
+    reader.onerror = () => alert(L('tab5.orb.err_import_json', { err: file.name || 'File read error' }));
     reader.readAsText(file);
   };
 
   const importBtn = document.createElement('button');
+  importBtn.type = 'button';
   importBtn.className = 'small-btn';
   importBtn.textContent = L('tab5.orb.btn_import');
   importBtn.onclick = () => importInput.click();
 
   const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
   clearBtn.className = 'danger-btn';
   clearBtn.textContent = L('tab5.orb.btn_clear_map');
   clearBtn.onclick = () => {
@@ -351,12 +378,12 @@ function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingl
 
   const topLine = document.createElement('div');
   topLine.innerHTML = `
-    <span class="badge-day">Day ${orb.day ?? '?'} ${orb.from || ''}</span>
-    🎀 <strong>${hName}</strong> × 🧑 <strong>${mName}</strong>
+    <span class="badge-day">Day ${escapeHtml(orb.day ?? '?')} ${escapeHtml(orb.from || '')}</span>
+    🎀 <strong>${escapeHtml(hName)}</strong> × 🧑 <strong>${escapeHtml(mName)}</strong>
     <span style="font-size:0.8em; color:#a6adc8; margin-left:6px;">
-      ${metaStr}
-      ${orb.noncon ? L('tab5.orb.tag_noncon') : ''}
-      ${getOrbWatched(orb) ? L('tab5.orb.tag_watched') : ''}
+      ${escapeHtml(metaStr)}
+      ${orb.noncon ? escapeHtml(L('tab5.orb.tag_noncon')) : ''}
+      ${getOrbWatched(orb) ? escapeHtml(L('tab5.orb.tag_watched')) : ''}
     </span>
   `;
   leftInfo.appendChild(topLine);
@@ -372,16 +399,19 @@ function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingl
   actions.style.cssText = 'display:flex; gap:6px; align-items:center;';
 
   const editLinesBtn = document.createElement('button');
+  editLinesBtn.type = 'button';
   editLinesBtn.className = 'small-btn';
   editLinesBtn.textContent = L('tab5.orb.btn_edit');
   editLinesBtn.onclick = onToggleEdit;
 
   const exportBtn = document.createElement('button');
+  exportBtn.type = 'button';
   exportBtn.className = 'small-btn secondary';
   exportBtn.textContent = L('tab5.orb.btn_export_one');
   exportBtn.onclick = onExportSingle;
 
   const delBtn = document.createElement('button');
+  delBtn.type = 'button';
   delBtn.className = 'danger-btn';
   delBtn.textContent = L('tab3.btn_delete');
   delBtn.onclick = onDelete;
@@ -399,7 +429,15 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
   const wrap = document.createElement('div');
   wrap.style.cssText = isModal ? '' : 'margin-top:12px; border-top:1px solid #313244; padding-top:12px;';
 
-  const onChange = () => { if (!isExternal) notifyDataChanged(); };
+  // B7B-BUG-06：編輯外部 progress.json 或單顆寶珠時同步重繪主畫面與彈窗
+  const onChange = () => {
+    if (!isExternal) {
+      notifyDataChanged();
+    } else {
+      if (typeof renderEditor === 'function') renderEditor();
+      if (isModal && typeof activeModalRenderer === 'function' && activeModalRenderer) activeModalRenderer();
+    }
+  };
 
   const metaGrid = document.createElement('div');
   metaGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;';
@@ -483,6 +521,7 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
   newNameInp.type = 'text'; newNameInp.placeholder = L('tab5.orb.ph_new_name'); newNameInp.style.width = '130px';
 
   const applyNameBtn = document.createElement('button');
+  applyNameBtn.type = 'button';
   applyNameBtn.className = 'small-btn';
   applyNameBtn.textContent = L('tab5.orb.btn_replace');
   applyNameBtn.onclick = () => {
@@ -490,8 +529,11 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
     const newVal = newNameInp.value.trim();
     if (!oldVal || !newVal) { alert(L('tab5.orb.alert_replace_empty')); return; }
     const replacedLines = replaceTextInOrbLines(orb, oldVal, newVal);
-    if (orb.man === 'pc' && orb.cast?.pc && orb.cast.pc.name === oldVal) orb.cast.pc.name = newVal;
-    else if (orb.man !== 'pc') {
+    // B7B-ENH-03：取代主角名時同步檢查 orb.names.pc 並透過 onChange() 立即重繪
+    if (orb.man === 'pc') {
+      if (orb.cast?.pc && orb.cast.pc.name === oldVal) orb.cast.pc.name = newVal;
+      if (orb.names?.pc === oldVal) orb.names.pc = newVal;
+    } else if (orb.man !== 'pc') {
       if (orb.cast?.men?.[orb.man]?.name === oldVal) orb.cast.men[orb.man].name = newVal;
       if (orb.names?.[orb.man] === oldVal) orb.names[orb.man] = newVal;
     }
@@ -559,9 +601,8 @@ function formatPhotoSlot(slot) {
 
 function formatPhotoRoom(roomId) {
   if (!roomId) return '-';
-  const k = `map.room.${roomId}`;
-  const txt = L(k);
-  return (txt && txt !== k) ? txt : roomId;
+  const txt = L(`map.room.${roomId}`);
+  return (txt && txt !== `map.room.${roomId}`) ? txt : roomId;
 }
 
 function formatPhotoRoomFull(roomId) {
@@ -572,9 +613,8 @@ function formatPhotoRoomFull(roomId) {
 
 function formatPhotoKind(kind) {
   if (!kind) return '-';
-  const k = `tab5.photo.kind.${kind}`;
-  const txt = L(k);
-  return (txt && txt !== k) ? txt : kind;
+  const txt = L(`tab5.photo.kind.${kind}`);
+  return (txt && txt !== `tab5.photo.kind.${kind}`) ? txt : kind;
 }
 
 function getCamRoomId(entry) {
@@ -586,13 +626,10 @@ function renderPhotosManager(area) {
     area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
     return;
   }
-  if (!Array.isArray(saveData.pc.photos)) saveData.pc.photos = [];
-  if (!Array.isArray(saveData.pc.spy_cameras)) saveData.pc.spy_cameras = [];
-  if (!Array.isArray(saveData.pc.spy_shots)) saveData.pc.spy_shots = [];
-
-  const photos = saveData.pc.photos;
-  const spyCams = saveData.pc.spy_cameras;
-  const spyShots = saveData.pc.spy_shots;
+  // B7B-BUG-08：純瀏覽唯讀回退空陣列，僅在實際新增／架設時才建立鍵
+  const photos = Array.isArray(saveData.pc.photos) ? saveData.pc.photos : [];
+  const spyCams = Array.isArray(saveData.pc.spy_cameras) ? saveData.pc.spy_cameras : [];
+  const spyShots = Array.isArray(saveData.pc.spy_shots) ? saveData.pc.spy_shots : [];
 
   // ------------------------------------------
   // 1) 已架設偷拍相機管理 (pc.spy_cameras)
@@ -615,6 +652,7 @@ function renderPhotosManager(area) {
 
   if (spyCams.length > 0) {
     const pickAllBtn = document.createElement('button');
+    pickAllBtn.type = 'button';
     pickAllBtn.className = 'small-btn green-btn';
     pickAllBtn.textContent = L('tab5.cam.btn_clear_pickup');
     pickAllBtn.onclick = () => {
@@ -667,6 +705,7 @@ function renderPhotosManager(area) {
       actWrap.style.cssText = 'display:flex; gap:6px;';
 
       const pickupBtn = document.createElement('button');
+      pickupBtn.type = 'button';
       pickupBtn.className = 'small-btn green-btn';
       pickupBtn.textContent = L('tab5.cam.btn_pickup');
       pickupBtn.onclick = () => {
@@ -677,6 +716,7 @@ function renderPhotosManager(area) {
       };
 
       const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
       rmBtn.className = 'danger-btn';
       rmBtn.textContent = L('tab5.cam.btn_remove');
       rmBtn.onclick = () => {
@@ -713,13 +753,20 @@ function renderPhotosManager(area) {
   });
 
   const addCamBtn = document.createElement('button');
+  addCamBtn.type = 'button';
   addCamBtn.className = 'small-btn';
   addCamBtn.textContent = L('tab5.cam.btn_install');
+  // B7B-BUG-12：明確提示直接架設不消耗主角背包庫存
+  const installTipLoc = L('tab5.cam.install_tip');
+  addCamBtn.title = (installTipLoc && installTipLoc !== 'tab5.cam.install_tip')
+    ? installTipLoc
+    : '直接於選定房間架設偷拍相機，不會消耗主角背包內的相機庫存';
   addCamBtn.disabled = availRooms.length === 0;
   addCamBtn.onclick = () => {
     const rId = roomSel.value;
     if (!rId || installedSet.has(rId)) return;
-    spyCams.push(rId);
+    if (!Array.isArray(saveData.pc.spy_cameras)) saveData.pc.spy_cameras = [];
+    saveData.pc.spy_cameras.push(rId);
     notifyDataChanged();
   };
 
@@ -753,6 +800,7 @@ function renderPhotosManager(area) {
       { id: 'camera', label: L('tab5.photo.filter_cam', { n: camPhotoCount }) }
     ].forEach(f => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = `ov-seg-btn ${photoSourceFilter === f.id ? 'active' : ''}`;
       b.textContent = f.label;
       b.onclick = () => { photoSourceFilter = f.id; renderEditor(); };
@@ -761,6 +809,7 @@ function renderPhotosManager(area) {
     pHeadRight.appendChild(seg);
 
     const clrBtn = document.createElement('button');
+    clrBtn.type = 'button';
     clrBtn.className = 'danger-btn';
     clrBtn.textContent = L('tab5.photo.btn_clear');
     clrBtn.onclick = () => {
@@ -877,7 +926,7 @@ function renderPhotosManager(area) {
 
       // 服裝 / 表情
       const tdLook = document.createElement('td');
-      tdLook.innerHTML = `<code>${ph.costume || '-'}</code> / <code>${ph.face || '-'}</code>`;
+      tdLook.innerHTML = `<code>${escapeHtml(ph.costume || '-')}</code> / <code>${escapeHtml(ph.face || '-')}</code>`;
       tr.appendChild(tdLook);
 
       // 地點（本地化房名，點擊開地圖）
@@ -913,6 +962,7 @@ function renderPhotosManager(area) {
       // 刪除
       const tdAct = document.createElement('td');
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('tab3.btn_delete');
       delBtn.onclick = () => { photos.splice(origIdx, 1); notifyDataChanged(); };
@@ -936,6 +986,7 @@ function renderPhotosManager(area) {
     const sHead = document.createElement('h3');
     sHead.innerHTML = `<span>${L('tab5.photo.spy_title', { n: spyShots.length })}</span>`;
     const clrSpyBtn = document.createElement('button');
+    clrSpyBtn.type = 'button';
     clrSpyBtn.className = 'danger-btn';
     clrSpyBtn.textContent = L('tab5.photo.btn_clear_spy');
     clrSpyBtn.onclick = () => {
@@ -956,6 +1007,7 @@ function renderPhotosManager(area) {
       code.textContent = JSON.stringify(shot);
       row.appendChild(code);
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('tab3.btn_delete');
       delBtn.onclick = () => { spyShots.splice(idx, 1); notifyDataChanged(); };

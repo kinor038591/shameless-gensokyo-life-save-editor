@@ -8,6 +8,33 @@ let currentSubTab = "rel_matrix";
 let activeModalRenderer = null;
 let activeModalEntry = null;
 let modalStack = [];
+const SESSION_RESET_HOOKS = [];
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function registerSessionResetHook(fn) {
+  if (typeof fn !== 'function') return;
+  if (!SESSION_RESET_HOOKS.includes(fn)) {
+    SESSION_RESET_HOOKS.push(fn);
+  }
+}
+
+function resetSessionUiState() {
+  if (typeof UI_FOLD_STATE !== 'undefined' && UI_FOLD_STATE && typeof UI_FOLD_STATE === 'object') {
+    Object.keys(UI_FOLD_STATE).forEach(k => { delete UI_FOLD_STATE[k]; });
+  }
+  SESSION_RESET_HOOKS.forEach(fn => {
+    try { fn(); } catch (_) {}
+  });
+}
 
 const SAVE_VERSION_MAP = {
   40: "Alpha ver 0.11",
@@ -111,6 +138,37 @@ function closeModal(force = false) {
   return true;
 }
 
+function closeAllModals(force = false) {
+  if (!force) {
+    if (activeModalEntry && typeof activeModalEntry.beforeClose === 'function') {
+      if (activeModalEntry.beforeClose() === false) return false;
+    }
+    for (let i = modalStack.length - 1; i >= 0; i--) {
+      const item = modalStack[i];
+      const entry = (item && typeof item === 'object' && 'entry' in item) ? item.entry : null;
+      if (entry && typeof entry.beforeClose === 'function') {
+        if (entry.beforeClose() === false) {
+          const kept = modalStack.splice(i);
+          const target = kept[0];
+          activeModalRenderer = target?.renderer || null;
+          activeModalEntry = target?.entry || null;
+          if (activeModalRenderer) activeModalRenderer();
+          return false;
+        }
+      }
+    }
+  }
+
+  const overlay = document.getElementById('globalModalOverlay');
+  const bodyEl = document.getElementById('globalModalBody');
+  if (overlay) overlay.style.display = 'none';
+  if (bodyEl) bodyEl.innerHTML = '';
+  activeModalRenderer = null;
+  activeModalEntry = null;
+  modalStack = [];
+  return true;
+}
+
 function updateMetaBar(fileName) {
   const meta = document.getElementById('metaInfo');
   if (!meta || !saveData) return;
@@ -119,11 +177,15 @@ function updateMetaBar(fileName) {
   const saveVer = saveData.version !== undefined ? saveData.version : "?";
   const gameVerLabel = SAVE_VERSION_MAP[saveVer] || `v${saveVer}`;
 
-  meta.innerHTML = `<strong>${fileName}</strong> <span class="ver-badge">Save v${saveVer}｜${gameVerLabel}</span><br>${savedAt} ｜ ${summary}`;
+  meta.innerHTML = `<strong>${escapeHtml(fileName)}</strong> <span class="ver-badge">Save v${escapeHtml(saveVer)}｜${escapeHtml(gameVerLabel)}</span><br>${escapeHtml(savedAt)} ｜ ${escapeHtml(summary)}`;
 }
 
-function notifyDataChanged() {
+function notifyDataChanged(opts = null) {
+  if (!opts?.fromMacro && typeof markMacroPostApplyDirty === 'function') {
+    markMacroPostApplyDirty();
+  }
   updateMetaBar(originalFileName);
+  if (typeof renderSubNav === 'function') renderSubNav();
   renderEditor();
   if (activeModalRenderer) activeModalRenderer();
 }
@@ -134,6 +196,7 @@ function buildActionBar(buttonsSpec = []) {
   bar.className = 'action-bar';
   buttonsSpec.forEach(spec => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = spec.className || 'small-btn secondary';
     btn.textContent = spec.label;
     if (spec.title) btn.title = spec.title;
@@ -228,6 +291,7 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
 
   if (optionKey && VERIFIED_OPTIONS[optionKey]) {
     const select = document.createElement('select');
+    if (readOnly) select.disabled = true;
     const knownList = VERIFIED_OPTIONS[optionKey];
     const exists = knownList.some(item => String(item.val) === String(val));
 
@@ -259,6 +323,7 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
 
     if (type === "boolean") {
       input.type = "checkbox";
+      if (readOnly) input.disabled = true;
       input.checked = Boolean(val);
       input.onchange = (e) => {
         obj[prop] = e.target.checked;
@@ -287,7 +352,14 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
     mainEl = input;
   }
 
-  if (!readOnly && initPath && initVal !== undefined && String(val) !== String(initVal)) {
+  const normCompareVal = (v) => {
+    if (optionKey && VERIFIED_OPTIONS[optionKey]) return v === undefined || v === null ? "" : String(v);
+    if (type === "boolean") return String(Boolean(v));
+    if (type === "number") return String(v ?? 0);
+    return String(v ?? "");
+  };
+
+  if (!readOnly && initPath && initVal !== undefined && normCompareVal(val) !== normCompareVal(initVal)) {
     const revBtn = document.createElement('button');
     revBtn.type = 'button';
     revBtn.className = 'revert-btn';
@@ -329,6 +401,7 @@ function createPillGroup(obj, prop, optionKey, onSelectCallback = null, initPath
 
   if (initPath && initVal !== undefined && currentVal !== initVal) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L("common.revert_to", { val: initVal });
     revBtn.textContent = '↺';
@@ -369,6 +442,7 @@ function createMultiTogglePills(targetObj, flagSpecs, basePath, onToggleCallback
 
   if (hasChanged && basePath) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L("common.revert_group");
     revBtn.textContent = '↺';
@@ -405,10 +479,13 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
   itemSpecs.forEach(({ id, label, desc }) => {
     const isOn = hasItem(arr, id);
     const wasOn = hasItem(initArr, id);
-    if (isOn !== wasOn) changed = true;
-
     const curObj = isTalentObj ? arr.find(x => x?.id === id) : null;
     const initObj = isTalentObj ? initArr.find(x => x?.id === id) : null;
+    if (isOn !== wasOn) {
+      changed = true;
+    } else if (isTalentObj && isOn && String(curObj?.arg ?? '') !== String(initObj?.arg ?? '')) {
+      changed = true;
+    }
     const dispLabel = (isTalentObj && curObj?.arg && typeof formatTalentDisplayLabel === 'function')
       ? formatTalentDisplayLabel(curObj, label)
       : label;
@@ -439,11 +516,33 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
 
   if (changed && initPath) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L("common.revert_group");
     revBtn.textContent = '↺';
     revBtn.onclick = () => {
+      const prevArr = arrOwner[arrProp];
       arrOwner[arrProp] = structuredClone(initArr);
+      if (onChangeCallback) {
+        const nextArr = arrOwner[arrProp];
+        let notified = false;
+        itemSpecs.forEach(({ id }) => {
+          const prevOn = hasItem(prevArr, id);
+          const nextOn = hasItem(nextArr, id);
+          if (prevOn !== nextOn) {
+            onChangeCallback(id, nextOn, { isRevert: true });
+            notified = true;
+          } else if (isTalentObj && prevOn) {
+            const pObj = prevArr.find(x => x?.id === id);
+            const nObj = nextArr.find(x => x?.id === id);
+            if (String(pObj?.arg ?? '') !== String(nObj?.arg ?? '')) {
+              onChangeCallback(id, true, { isRevert: true });
+              notified = true;
+            }
+          }
+        });
+        if (!notified) onChangeCallback(null, null, { isRevert: true });
+      }
       notifyDataChanged();
     };
     wrap.appendChild(revBtn);

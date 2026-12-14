@@ -4,16 +4,17 @@ let manManageShowLocked = false;
 let manManageDraft = null; // Array<{ origKey, targetKey }>，僅在有未套用順序變更時存在
 let lastManManageFeedback = '';
 
-function _mmText(key, fallback, vars = null) {
-  const txt = L(key, vars || undefined);
-  return (txt && txt !== key) ? txt : fallback;
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    manManageDraft = null;
+    lastManManageFeedback = '';
+  });
 }
 
 function formatRoomLabelSimple(roomId) {
   if (!roomId) return L('common.none');
-  const k = `map.room.${roomId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : roomId;
+  const t = L(`map.room.${roomId}`);
+  return (t && t !== `map.room.${roomId}`) ? t : roomId;
 }
 
 function _getSessionAddedManKeysSorted() {
@@ -120,11 +121,7 @@ function openManManageModal() {
     beforeClose: () => {
       const pending = _getPendingOrderChangePairs();
       if (pending.length === 0) return true;
-      const discard = confirm(_mmText(
-        'tab2.add_man.confirm_discard_order',
-        '尚有 {n} 筆未套用的房客編號變更，確定要放棄變更並關閉視窗嗎？',
-        { n: pending.length }
-      ));
+      const discard = confirm(L('tab2.add_man.confirm_discard_order', { n: pending.length }));
       if (!discard) return false;
       manManageDraft = null;
       return true;
@@ -141,7 +138,7 @@ function _buildSessionRoomSelect(mKey, currentRoomId, disabled, disabledTip, onR
   const sel = document.createElement('select');
   sel.className = 'man-room-select';
   sel.disabled = disabled;
-  sel.title = disabled ? disabledTip : _mmText('tab2.add_man.room_sel_tip', '變更此新房客的入住房間（已佔用房間將停用並顯示住戶名）');
+  sel.title = disabled ? disabledTip : L('tab2.add_man.room_sel_tip');
 
   const addGroup = (label, roomIds, icon) => {
     const og = document.createElement('optgroup');
@@ -198,7 +195,7 @@ function renderManManageModal(body) {
   const pendingPairs = _getPendingOrderChangePairs();
   const hasPending = pendingPairs.length > 0;
   const lockedKeys = _getLockedManKeysSorted();
-  const pendingLockTip = _mmText('tab2.add_man.pending_lock_tip', '請先套用或還原待確認的編號順序變更');
+  const pendingLockTip = L('tab2.add_man.pending_lock_tip');
 
   // 1. 頂部操作卡：狀態徽章 ＋ 一鍵新增 ＋ 補齊缺號 ＋ 鎖定編號顯示開關
   const topCard = document.createElement('div');
@@ -233,8 +230,9 @@ function renderManManageModal(body) {
     if (hasPending || typeof addExperimentalResidentMan !== 'function') return;
     const res = addExperimentalResidentMan({ zone: 'auto', profileMode: 'default' });
     if (!res.ok) {
-      const msgKey = res.reason === 'max_men' ? 'tab2.add_man.err_max_men' : 'tab2.add_man.err_no_room';
-      alert(L(msgKey, { max: housing.maxMen }));
+      alert(res.reason === 'max_men'
+        ? L('tab2.add_man.err_max_men', { max: housing.maxMen })
+        : L('tab2.add_man.err_no_room'));
       return;
     }
     lastManManageFeedback = L('tab2.add_man.added_msg', {
@@ -253,11 +251,9 @@ function renderManManageModal(body) {
   const fillBtn = document.createElement('button');
   fillBtn.type = 'button';
   fillBtn.className = 'small-btn secondary';
-  fillBtn.textContent = _mmText('tab2.add_man.btn_fill_gaps', '🔢 補齊缺號');
+  fillBtn.textContent = L('tab2.add_man.btn_fill_gaps');
   fillBtn.disabled = !canFill;
-  fillBtn.title = canFill
-    ? _mmText('tab2.add_man.btn_fill_gaps_tip', '將本次新增的房客依目前順序緊縮補入最小可用空號（自動跳過既有與已離開編號）')
-    : _mmText('tab2.add_man.no_gaps_tip', '目前編號已無可補齊的空缺');
+  fillBtn.title = canFill ? L('tab2.add_man.btn_fill_gaps_tip') : L('tab2.add_man.no_gaps_tip');
   fillBtn.onclick = () => {
     _fillDraftGaps();
     renderManManageModal(body);
@@ -267,7 +263,7 @@ function renderManManageModal(body) {
   // (c) 顯示既有／已離開鎖定編號開關
   const lockedLbl = document.createElement('label');
   lockedLbl.style.cssText = 'display:inline-flex; align-items:center; gap:5px; font-size:0.82em; color:var(--text-sub); cursor:pointer; user-select:none; margin-left:auto;';
-  lockedLbl.title = _mmText('tab2.add_man.show_locked_tip', '勾選後穿插顯示原存檔既有與已離開房客，方便檢視鎖定佔用的編號');
+  lockedLbl.title = L('tab2.add_man.show_locked_tip');
   const lockedChk = document.createElement('input');
   lockedChk.type = 'checkbox';
   lockedChk.checked = manManageShowLocked;
@@ -277,7 +273,7 @@ function renderManManageModal(body) {
   };
   lockedLbl.append(
     lockedChk,
-    document.createTextNode(_mmText('tab2.add_man.show_locked', '顯示既有／已離開編號 ({n})', { n: lockedKeys.length }))
+    document.createTextNode(L('tab2.add_man.show_locked', { n: lockedKeys.length }))
   );
   actionRow.appendChild(lockedLbl);
 
@@ -341,24 +337,54 @@ function renderManManageModal(body) {
       const item = document.createElement('div');
       item.className = 'add-man-session-item';
 
+      const buildGoDepartBtn = (mKeyTarget) => {
+        const goBtn = document.createElement('button');
+        goBtn.type = 'button';
+        goBtn.className = 'small-btn secondary';
+        const lblLoc = L('tab2.add_man.btn_go_depart');
+        goBtn.textContent = (lblLoc && lblLoc !== 'tab2.add_man.btn_go_depart') ? lblLoc : '↗ 前往請離';
+        const tipLoc = L('tab2.add_man.btn_go_depart_tip');
+        goBtn.title = (tipLoc && tipLoc !== 'tab2.add_man.btn_go_depart_tip')
+          ? tipLoc
+          : '前往情境劇本執行「🚪 請離房客（請出幻想鄉）」，支援差異預覽與單步復原';
+        goBtn.onclick = () => {
+          const pending = _getPendingOrderChangePairs();
+          if (pending.length > 0) {
+            if (!confirm(L('tab2.add_man.confirm_discard_order', { n: pending.length }))) return;
+            manManageDraft = null;
+          }
+          if (typeof closeAllModals === 'function') closeAllModals(true);
+          if (typeof openMacroWithPreset === 'function') {
+            openMacroWithPreset('depart_man', { mKey: mKeyTarget });
+          } else if (typeof switchSection === 'function') {
+            switchSection('dynamic', 'macros');
+          }
+        };
+        return goBtn;
+      };
+
       if (row.kind === 'locked') {
-        item.style.cssText = 'opacity:0.68; border-style:dashed; background:#181825;';
+        item.style.cssText = 'opacity:0.76; border-style:dashed; background:#181825;';
         const isGone = Boolean(mObj.gone);
-        const lockTag = isGone
-          ? _mmText('tab2.add_man.tag_gone', '🔒 已離開')
-          : _mmText('tab2.add_man.tag_existing', '🔒 既有');
+        const lockTag = isGone ? L('tab2.add_man.tag_gone') : L('tab2.add_man.tag_existing');
         const info = document.createElement('div');
         info.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
         const roomHtml = (!isGone && mObj.own_room)
-          ? `<span class="mini-tag">📍 ${formatRoomLabelSimple(mObj.own_room)}</span>`
+          ? `<span class="mini-tag">📍 ${escapeHtml(formatRoomLabelSimple(mObj.own_room))}</span>`
           : '';
-        info.innerHTML = `<span class="mini-tag">${row.origKey}</span><strong>🧑 ${mObj.name || row.origKey}</strong><span class="mini-tag ${isGone ? 'warn' : ''}">${lockTag}</span>${roomHtml}`;
+        info.innerHTML = `<span class="mini-tag">${escapeHtml(row.origKey)}</span><strong>🧑 ${escapeHtml(mObj.name || row.origKey)}</strong><span class="mini-tag ${isGone ? 'warn' : ''}">${escapeHtml(lockTag)}</span>${roomHtml}`;
 
+        const rightBox = document.createElement('div');
+        rightBox.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
         const lockNote = document.createElement('span');
         lockNote.style.cssText = 'font-size:0.78em; color:var(--text-muted);';
         lockNote.textContent = lockTag;
-        item.title = _mmText('tab2.add_man.locked_row_tip', '原存檔既有或已離開的房客編號已鎖定，不可調整順序、換房或刪除');
-        item.append(info, lockNote);
+        rightBox.appendChild(lockNote);
+        if (!isGone) {
+          rightBox.appendChild(buildGoDepartBtn(row.origKey));
+        }
+        item.title = L('tab2.add_man.locked_row_tip');
+        item.append(info, rightBox);
         listEl.appendChild(item);
         return;
       }
@@ -373,9 +399,9 @@ function renderManManageModal(body) {
       const info = document.createElement('div');
       info.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
       const keyBadge = isChanged
-        ? `<span class="mini-tag warn" style="font-weight:bold;">${row.origKey} ➔ ${row.targetKey}</span>`
-        : `<span class="mini-tag info">🆕 ${row.origKey}</span>`;
-      info.innerHTML = `${keyBadge}<strong>🧑 ${mObj.name || row.origKey}</strong>`;
+        ? `<span class="mini-tag warn" style="font-weight:bold;">${escapeHtml(row.origKey)} ➔ ${escapeHtml(row.targetKey)}</span>`
+        : `<span class="mini-tag info">🆕 ${escapeHtml(row.origKey)}</span>`;
+      info.innerHTML = `${keyBadge}<strong>🧑 ${escapeHtml(mObj.name || row.origKey)}</strong>`;
 
       const controls = document.createElement('div');
       controls.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
@@ -384,11 +410,11 @@ function renderManManageModal(body) {
       const roomSel = _buildSessionRoomSelect(row.origKey, mObj.own_room, hasPending, pendingLockTip, (nextRoom) => {
         const res = changeSessionManRoom(row.origKey, nextRoom);
         if (res.ok && !res.unchanged) {
-          lastManManageFeedback = _mmText(
-            'tab2.add_man.room_changed_msg',
-            '✓ 已將房客「{name}」({key}) 的房間變更為 {room}。',
-            { name: res.name, key: res.manKey, room: formatRoomLabelSimple(res.roomId) }
-          );
+          lastManManageFeedback = L('tab2.add_man.room_changed_msg', {
+            name: res.name,
+            key: res.manKey,
+            room: formatRoomLabelSimple(res.roomId)
+          });
           notifyDataChanged();
         }
       });
@@ -401,7 +427,7 @@ function renderManManageModal(body) {
       upBtn.style.padding = '3px 7px';
       upBtn.textContent = '▲';
       upBtn.disabled = row.sessionIdx <= 0;
-      upBtn.title = _mmText('tab2.add_man.move_up_tip', '與上一位新房客互換編號');
+      upBtn.title = L('tab2.add_man.move_up_tip');
       upBtn.onclick = () => {
         _swapDraftEntry(row.origKey, -1);
         renderManManageModal(body);
@@ -413,11 +439,14 @@ function renderManManageModal(body) {
       downBtn.style.padding = '3px 7px';
       downBtn.textContent = '▼';
       downBtn.disabled = row.sessionIdx >= draftEntries.length - 1;
-      downBtn.title = _mmText('tab2.add_man.move_down_tip', '與下一位新房客互換編號');
+      downBtn.title = L('tab2.add_man.move_down_tip');
       downBtn.onclick = () => {
         _swapDraftEntry(row.origKey, 1);
         renderManManageModal(body);
       };
+
+      // ↗ 前往請離引導鈕
+      const goDepartBtn = buildGoDepartBtn(row.origKey);
 
       // 🗑️ 刪除按鈕（有未套用順序變更時暫時鎖定）
       const delBtn = document.createElement('button');
@@ -431,7 +460,7 @@ function renderManManageModal(body) {
         confirmAndRemoveSessionMan(row.origKey);
       };
 
-      controls.append(upBtn, downBtn, delBtn);
+      controls.append(upBtn, downBtn, goDepartBtn, delBtn);
       item.append(info, controls);
       listEl.appendChild(item);
     });
@@ -446,7 +475,7 @@ function renderManManageModal(body) {
 
     const leftMsg = document.createElement('div');
     leftMsg.style.cssText = 'font-size:0.84em; color:#fab387; font-weight:bold;';
-    leftMsg.textContent = _mmText('tab2.add_man.pending_bar', '⚠️ 尚有 {n} 筆未套用的編號順序變更', { n: pendingPairs.length });
+    leftMsg.textContent = L('tab2.add_man.pending_bar', { n: pendingPairs.length });
 
     const btnWrap = document.createElement('div');
     btnWrap.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
@@ -454,7 +483,7 @@ function renderManManageModal(body) {
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'small-btn secondary';
-    resetBtn.textContent = _mmText('tab2.add_man.btn_reset_order', '↺ 還原順序');
+    resetBtn.textContent = L('tab2.add_man.btn_reset_order');
     resetBtn.onclick = () => {
       manManageDraft = null;
       renderManManageModal(body);
@@ -463,7 +492,7 @@ function renderManManageModal(body) {
     const applyBtn = document.createElement('button');
     applyBtn.type = 'button';
     applyBtn.className = 'small-btn green-btn';
-    applyBtn.textContent = _mmText('tab2.add_man.btn_apply_order', '✓ 確認套用變更');
+    applyBtn.textContent = L('tab2.add_man.btn_apply_order');
     applyBtn.onclick = () => {
       const pairs = _getPendingOrderChangePairs();
       if (pairs.length === 0) return;
@@ -471,26 +500,21 @@ function renderManManageModal(body) {
         const name = saveData.men?.[p.origKey]?.name || p.origKey;
         return `• ${name}：${p.origKey} ➔ ${p.targetKey}`;
       }).join('\n');
-      const ok = confirm(_mmText(
-        'tab2.add_man.confirm_apply_order',
-        '確定要套用以下 {n} 筆房客編號變更嗎？\n\n{list}\n\n將同步更新全員關係、敵對表、住房、情報與進階紀錄。',
-        { n: pairs.length, list: diffLines }
-      ));
+      const ok = confirm(L('tab2.add_man.confirm_apply_order', { n: pairs.length, list: diffLines }));
       if (!ok) return;
 
       const idMap = {};
       pairs.forEach(p => { idMap[p.origKey] = p.targetKey; });
       const res = remapSessionManKeys(idMap);
       if (!res.ok) {
-        alert(`Error: ${res.reason}`);
+        const errLoc = L('tab2.add_man.err_remap_failed', { reason: res.reason });
+        alert((errLoc && errLoc !== 'tab2.add_man.err_remap_failed')
+          ? errLoc
+          : `房客編號變更套用失敗（原因：${res.reason}）。`);
         return;
       }
       manManageDraft = null;
-      lastManManageFeedback = _mmText(
-        'tab2.add_man.order_applied_msg',
-        '✓ 已完成 {n} 筆房客編號調整並同步全員關聯（men_seq = {seq}）。',
-        { n: res.count, seq: res.menSeq }
-      );
+      lastManManageFeedback = L('tab2.add_man.order_applied_msg', { n: res.count, seq: res.menSeq });
       if (typeof renderSubNav === 'function') renderSubNav();
       notifyDataChanged();
     };
@@ -513,7 +537,7 @@ function createManManageBarBtn() {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'small-btn man-manage-bar-btn';
-  btn.textContent = _mmText('tab2.add_man.btn_manage_bar', '⚙️ 房客管理 ({cur}/{max})', {
+  btn.textContent = L('tab2.add_man.btn_manage_bar', {
     cur: housing.activeMenCount,
     max: housing.maxMen
   });

@@ -1,4 +1,4 @@
-// === Tab 0-5 視角 3：📈 泳道與趨勢（逐日里程碑泳道圖 2.0・多存檔跨日折線圖・跨檔顯著變動與因果歸因報告） ===
+// === Tab 0-5 視角 3：📈 泳道與趨勢（v4.9.2：泳道圖 2.0・多存檔跨日折線圖・跨檔顯著變動與因果歸因報告） ===
 // 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_0_charts.js 提供的共用輔助函式。
 
 const chartSwimFilters = {
@@ -18,10 +18,21 @@ let chartTrendHero = 'reimu';
 let chartTrendGranularity = 'all';    // 'all' | 'slot' | 'day'
 let chartTrendDrawerOpen = false;
 let chartTrendHiddenKeys = new Set(); // `${mode}|${seriesId}`
+let _chartCausalCache = { sig: '', intervals: null };
 
 let chartCausalFilter = 'all';        // 'all' | 'major' | 'drugs'
 let chartCausalHeroFilter = 'all';    // 'all' | heroineKey
 let chartCausalReverse = false;       // false: 舊到新 | true: 新到舊
+
+// B6B-BUG-03：換檔與全部復原時自動清空外部快照、隱藏集合與快取，防止跨周目混算
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    chartTrendExtSnapshots = [];
+    chartTrendHiddenKeys.clear();
+    chartTrendDrawerOpen = false;
+    _chartCausalCache = { sig: '', intervals: null };
+  });
+}
 
 function extractTrendSnapshot(parsed, fileName, isCurrent = false) {
   return AnalyticsEngine.extractTrendSnapshot(parsed, fileName, isCurrent);
@@ -51,6 +62,16 @@ function addExternalTrendFiles(fileList, onDone) {
   let pending = files.length;
   const errors = [];
 
+  const finishOne = () => {
+    pending--;
+    if (pending === 0) {
+      if (errors.length > 0) {
+        alert(L('ov.chart.trend_parse_err', { files: errors.join(', ') }));
+      }
+      onDone();
+    }
+  };
+
   files.forEach(file => {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -67,14 +88,13 @@ function addExternalTrendFiles(fileList, onDone) {
       } catch (_) {
         errors.push(file.name);
       } finally {
-        pending--;
-        if (pending === 0) {
-          if (errors.length > 0) {
-            alert(L('ov.chart.trend_parse_err', { files: errors.join(', ') }));
-          }
-          onDone();
-        }
+        finishOne();
       }
+    };
+    // B6B-BUG-02：補綁 onerror，避免單檔／資料夾讀取失敗導致 pending 永不歸零卡死整批
+    reader.onerror = () => {
+      errors.push(file.name);
+      finishOne();
     };
     reader.readAsText(file);
   });
@@ -89,25 +109,20 @@ function collectSwimlaneEvents(hKeys) {
   });
 }
 
-function bindChartTimelineTips(rootEl, showTip, moveTip, hideTip) {
-  rootEl.querySelectorAll('[data-ctip-body]').forEach(el => {
-    el.style.cursor = 'help';
-    el.addEventListener('mouseenter', (ev) => {
-      const title = el.getAttribute('data-ctip-title') || '';
-      const badge = el.getAttribute('data-ctip-badge') || '';
-      const body = el.getAttribute('data-ctip-body') || '';
-      showTip(ev, title, badge, body);
-    });
-    el.addEventListener('mousemove', moveTip);
-    el.addEventListener('mouseleave', hideTip);
-  });
-}
-
 function formatChartRoomShort(roomId) {
   if (!roomId) return L('common.none');
-  const k = `map.room.${roomId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : roomId;
+  const t = L(`map.room.${roomId}`);
+  return (t && t !== `map.room.${roomId}`) ? t : roomId;
+}
+
+// B6B-BUG-08：補齊 meal / feed / incense / direct 全四種投藥途徑文案
+function formatChartDrugViaLabel(via) {
+  if (!via || via === 'incense') return '';
+  if (via === 'meal') return `(${L('tab3.drug.via_meal')})`;
+  if (via === 'feed') return `(${L('tab3.drug.via_feed')})`;
+  if (via === 'direct') return `(${L('tab3.drug.via_direct')})`;
+  const t = L(`tab3.drug.via_${via}`);
+  return `(${(t && t !== `tab3.drug.via_${via}`) ? t : via})`;
 }
 
 function formatChartCauseChipsHtml(causes) {
@@ -115,9 +130,9 @@ function formatChartCauseChipsHtml(causes) {
   return causes.map(c => {
     if (c.type === 'drug') {
       const lbl = getChartDrugLabel(c.drug, c.via);
-      const viaTxt = c.via === 'incense' ? '' : `(${L('tab3.drug.via_direct')})`;
+      const viaTxt = formatChartDrugViaLabel(c.via);
       const cntTxt = c.count > 1 ? ` ×${c.count}` : '';
-      return `<span class="mini-tag warn">💊 ${chartEsc(lbl)}${chartEsc(viaTxt)}${cntTxt}</span>`;
+      return `<span class="mini-tag warn">💊 ${escapeHtml(lbl)}${escapeHtml(viaTxt)}${cntTxt}</span>`;
     }
     if (c.type === 'unaware_delta') {
       return `<span class="chart-noncon-tag">${L('ov.chart.causal_c_unaware', { n: c.count })}</span>`;
@@ -267,7 +282,7 @@ function renderChartsTimelineView(host, ctx) {
 
   const buildMultiRowsHtml = (items) => {
     const rows = items.map(it =>
-      `<div class="chart-tt-row"><span>${it.icon}</span><span class="chart-tt-name"><strong>${chartEsc(it.shortLabel)}</strong> · ${chartEsc(it.detail)}</span></div>`
+      `<div class="chart-tt-row"><span>${it.icon}</span><span class="chart-tt-name"><strong>${escapeHtml(it.shortLabel)}</strong> · ${escapeHtml(it.detail)}</span></div>`
     );
     return `<div class="chart-tt-list">${rows.join('')}</div>`;
   };
@@ -326,7 +341,7 @@ function renderChartsTimelineView(host, ctx) {
       g.addEventListener('mouseenter', (mev) => {
         if (grp.items.length === 1) {
           const it = grp.items[0];
-          showTip(mev, it.title, it.badge, chartEsc(it.detail));
+          showTip(mev, it.title, it.badge, escapeHtml(it.detail));
         } else {
           showTip(
             mev,
@@ -409,7 +424,12 @@ function renderChartsTimelineView(host, ctx) {
     e.stopPropagation();
     trendCard.classList.add('chart-drop-active');
   });
-  trendCard.addEventListener('dragleave', () => trendCard.classList.remove('chart-drop-active'));
+  // B6B-BUG-08：滑鼠移過內部子元素時不誤觸移除拖曳高亮
+  trendCard.addEventListener('dragleave', (e) => {
+    if (!trendCard.contains(e.relatedTarget)) {
+      trendCard.classList.remove('chart-drop-active');
+    }
+  });
   trendCard.addEventListener('drop', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -441,11 +461,13 @@ function renderChartsTimelineView(host, ctx) {
 
   if (chartTrendExtSnapshots.length > 0) {
     const clrBtn = document.createElement('button');
+    clrBtn.type = 'button';
     clrBtn.className = 'small-btn secondary';
     clrBtn.textContent = L('ov.chart.trend_btn_clear');
     clrBtn.onclick = () => {
       chartTrendExtSnapshots = [];
       chartTrendDrawerOpen = false;
+      _chartCausalCache = { sig: '', intervals: null };
       rerender();
     };
     trRight.appendChild(clrBtn);
@@ -458,11 +480,12 @@ function renderChartsTimelineView(host, ctx) {
   trHint.textContent = L('ov.chart.trend_hint');
   trendCard.appendChild(trHint);
 
+  // B6B-BUG-03：合併快照時先濾除與 curSnap.key 同鍵之靜態外部檔，始終以即時編輯中之 curSnap 優先
   const curSnap = extractTrendSnapshot(saveData, originalFileName || 'current.json', true);
-  const mergedSnaps = [...chartTrendExtSnapshots];
-  if (curSnap && !mergedSnaps.some(s => s.key === curSnap.key)) {
-    mergedSnaps.push(curSnap);
-  }
+  const mergedSnaps = curSnap
+    ? chartTrendExtSnapshots.filter(s => s.key !== curSnap.key)
+    : [...chartTrendExtSnapshots];
+  if (curSnap) mergedSnaps.push(curSnap);
   mergedSnaps.sort(compareTrendSnaps);
 
   const displaySnaps = aggregateTrendSnaps(mergedSnaps, chartTrendGranularity);
@@ -475,7 +498,7 @@ function renderChartsTimelineView(host, ctx) {
       chip.className = `mini-tag ${s.isCurrent ? 'info' : ''}`;
       chip.style.padding = '3px 8px';
       const slotTxt = getChartSlotShort(s.slot);
-      chip.innerHTML = `<strong>D${s.day} ${chartEsc(slotTxt)}</strong> · ${chartEsc(s.fileName)}${s.isCurrent ? ` <em>${L('ov.chart.trend_cur_tag')}</em>` : ''}`;
+      chip.innerHTML = `<strong>D${s.day} ${escapeHtml(slotTxt)}</strong> · ${escapeHtml(s.fileName)}${s.isCurrent ? ` <em>${L('ov.chart.trend_cur_tag')}</em>` : ''}`;
       if (!s.isCurrent) {
         const x = document.createElement('span');
         x.textContent = ' ✕';
@@ -502,9 +525,10 @@ function renderChartsTimelineView(host, ctx) {
     const aggBadge = displaySnaps.length !== mergedSnaps.length
       ? ` <span class="mini-tag info">${L('ov.chart.trend_drawer_shown', { n: displaySnaps.length })}</span>`
       : '';
-    sumSpan.innerHTML = `${L('ov.chart.trend_drawer_sum', { n: mergedSnaps.length, range: chartEsc(rangeStr) })}${aggBadge}`;
+    sumSpan.innerHTML = `${L('ov.chart.trend_drawer_sum', { n: mergedSnaps.length, range: escapeHtml(rangeStr) })}${aggBadge}`;
 
     const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
     toggleBtn.className = 'small-btn secondary';
     toggleBtn.textContent = chartTrendDrawerOpen ? L('ov.chart.trend_drawer_close') : L('ov.chart.trend_drawer_open');
     toggleBtn.onclick = () => { chartTrendDrawerOpen = !chartTrendDrawerOpen; rerender(); };
@@ -534,6 +558,7 @@ function renderChartsTimelineView(host, ctx) {
     { id: 'men_hos',   label: L('ov.chart.trend_m_men_hos') }
   ].forEach(m => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = `ov-seg-btn ${chartTrendMode === m.id ? 'active' : ''}`;
     b.textContent = m.label;
     b.onclick = () => { chartTrendMode = m.id; rerender(); };
@@ -550,6 +575,7 @@ function renderChartsTimelineView(host, ctx) {
       { id: 'day',  label: L('ov.chart.trend_gran_day') }
     ].forEach(g => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = `ov-seg-btn ${chartTrendGranularity === g.id ? 'active' : ''}`;
       b.textContent = g.label;
       b.onclick = () => { chartTrendGranularity = g.id; rerender(); };
@@ -584,17 +610,51 @@ function renderChartsTimelineView(host, ctx) {
     granPrompt.textContent = L('ov.chart.trend_gran_need_more');
     trendCard.appendChild(granPrompt);
   } else {
+    // B6B-BUG-07：跨快照彙整所有出現過的男角（在場優先、已離場／僅存於歷史快照者標 🚪 排後），避免已離場房客歷史線蒸發
+    const snapManNameMap = new Map();
+    const activeManSet = new Set(activeMen);
+    const historicalManSet = new Set();
+    displaySnaps.forEach(s => {
+      Object.entries(s.men || {}).forEach(([mk, mInfo]) => {
+        if (mInfo?.name) snapManNameMap.set(mk, mInfo.name);
+        if (!activeManSet.has(mk)) historicalManSet.add(mk);
+      });
+      Object.values(s.heroines || {}).forEach(hInfo => {
+        Object.keys(hInfo?.sides || {}).forEach(ak => {
+          if (ak !== 'pc' && !activeManSet.has(ak)) historicalManSet.add(ak);
+        });
+      });
+    });
+    const sortManIds = (arr) => [...arr].sort((a, b) => {
+      const na = parseInt(String(a).replace(/^man/, ''), 10);
+      const nb = parseInt(String(b).replace(/^man/, ''), 10);
+      if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+      return String(a).localeCompare(String(b));
+    });
+    const allTrendMen = [...activeMen, ...sortManIds(historicalManSet)];
+    const trendActorLabel = (aId) => {
+      if (aId === 'pc') return getChartActorDisplay('pc');
+      if (saveData?.men?.[aId]) return getChartActorDisplay(aId);
+      const histName = snapManNameMap.get(aId) || aId;
+      return `🚪 ${histName}`;
+    };
+    const trendActorColor = (aId, idx) => {
+      if (aId === 'pc') return '#a6e3a1';
+      if (activeManSet.has(aId)) return getChartActorColor(aId, activeManIndexMap);
+      return CHART_MAN_PALETTE[idx % CHART_MAN_PALETTE.length];
+    };
+
     const series = [];
     if (chartTrendMode === 'hero_aff' || chartTrendMode === 'hero_dev') {
       const prop = chartTrendMode === 'hero_aff' ? 'aff' : 'dev';
-      const candIds = ['pc', ...activeMen];
-      candIds.forEach(aId => {
+      const candIds = ['pc', ...allTrendMen];
+      candIds.forEach((aId, idx) => {
         const pts = displaySnaps.map(s => Number(s.heroines?.[chartTrendHero]?.sides?.[aId]?.[prop] ?? 0));
         if (aId === 'pc' || pts.some(v => v !== 0)) {
           series.push({
             id: aId,
-            label: getChartActorDisplay(aId),
-            color: getChartActorColor(aId, activeManIndexMap),
+            label: trendActorLabel(aId),
+            color: trendActorColor(aId, idx),
             pts
           });
         }
@@ -610,13 +670,16 @@ function renderChartsTimelineView(host, ctx) {
         });
       });
     } else if (chartTrendMode === 'men_hos') {
-      activeMen.forEach((mKey, i) => {
-        series.push({
-          id: mKey,
-          label: getChartActorDisplay(mKey),
-          color: CHART_MAN_PALETTE[i % CHART_MAN_PALETTE.length],
-          pts: displaySnaps.map(s => Number(s.men?.[mKey]?.avgHos ?? 0))
-        });
+      allTrendMen.forEach((mKey, i) => {
+        const pts = displaySnaps.map(s => Number(s.men?.[mKey]?.avgHos ?? 0));
+        if (activeManSet.has(mKey) || pts.some(v => v !== 0)) {
+          series.push({
+            id: mKey,
+            label: trendActorLabel(mKey),
+            color: trendActorColor(mKey, i),
+            pts
+          });
+        }
       });
     }
 
@@ -629,32 +692,56 @@ function renderChartsTimelineView(host, ctx) {
       const sLeg = document.createElement('div');
       sLeg.className = 'chart-legend chart-trend-legend';
 
+      const soloLocTip = L('ov.chart.trend_solo_tip');
+      const soloTipText = (soloLocTip && soloLocTip !== 'ov.chart.trend_solo_tip')
+        ? soloLocTip
+        : '僅顯示此線（再點一次還原全顯）';
+
       series.forEach(sr => {
         const isHidden = chartTrendHiddenKeys.has(hidKeyOf(sr.id));
+        const alreadySolo = series.length > 1 && visibleSeries.length === 1 && visibleSeries[0].id === sr.id;
         const item = document.createElement('span');
         item.className = `chart-leg-item is-interactive ${isHidden ? 'is-off' : ''}`;
+        item.style.cssText = 'display:inline-flex; align-items:center; gap:4px;';
         item.title = L('ov.chart.trend_leg_hint');
-        item.innerHTML = `<span class="chart-leg-dot" style="background:${sr.color};"></span>${chartEsc(sr.label)}`;
 
+        const dotEl = document.createElement('span');
+        dotEl.className = 'chart-leg-dot';
+        dotEl.style.background = sr.color;
+        const lblEl = document.createElement('span');
+        lblEl.textContent = sr.label;
+        item.append(dotEl, lblEl);
+
+        // 決策 1（B6B-BUG-01）：取消雙擊，改為單擊切換顯示 ＋ 旁附精簡 Solo 小鈕
         item.addEventListener('click', () => {
           const k = hidKeyOf(sr.id);
           if (chartTrendHiddenKeys.has(k)) chartTrendHiddenKeys.delete(k);
           else chartTrendHiddenKeys.add(k);
           rerender();
         });
-        item.addEventListener('dblclick', (ev) => {
-          ev.preventDefault();
-          const alreadySolo = visibleSeries.length === 1 && visibleSeries[0].id === sr.id;
-          if (alreadySolo) {
-            series.forEach(x => chartTrendHiddenKeys.delete(hidKeyOf(x.id)));
-          } else {
-            series.forEach(x => {
-              if (x.id === sr.id) chartTrendHiddenKeys.delete(hidKeyOf(x.id));
-              else chartTrendHiddenKeys.add(hidKeyOf(x.id));
-            });
-          }
-          rerender();
-        });
+
+        if (series.length > 1) {
+          const soloBtn = document.createElement('button');
+          soloBtn.type = 'button';
+          soloBtn.className = 'small-btn secondary';
+          soloBtn.style.cssText = `padding:0 4px; font-size:0.74em; line-height:1.25; margin-left:2px; border-radius:4px;${alreadySolo ? ' border-color:#f9e2af; color:#f9e2af; background:#f9e2af1a;' : ' opacity:0.75;'}`;
+          soloBtn.textContent = '🎯';
+          soloBtn.title = soloTipText;
+          soloBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (alreadySolo) {
+              series.forEach(x => chartTrendHiddenKeys.delete(hidKeyOf(x.id)));
+            } else {
+              series.forEach(x => {
+                if (x.id === sr.id) chartTrendHiddenKeys.delete(hidKeyOf(x.id));
+                else chartTrendHiddenKeys.add(hidKeyOf(x.id));
+              });
+            }
+            rerender();
+          });
+          item.appendChild(soloBtn);
+        }
+
         item.addEventListener('mouseenter', () => {
           if (isHidden) return;
           pathNodesById.forEach((pEl, id) => {
@@ -675,6 +762,7 @@ function renderChartsTimelineView(host, ctx) {
       legRight.style.cssText = 'margin-left:auto; display:inline-flex; align-items:center; gap:8px;';
       if (anyHidden) {
         const resetLegBtn = document.createElement('button');
+        resetLegBtn.type = 'button';
         resetLegBtn.className = 'small-btn secondary';
         resetLegBtn.style.padding = '1px 7px';
         resetLegBtn.textContent = L('ov.chart.trend_show_all');
@@ -843,11 +931,18 @@ function renderChartsTimelineView(host, ctx) {
         x: pL, y: pT, width: plotW, height: plotH,
         fill: 'transparent', style: 'cursor:crosshair;'
       });
+      // B6B-ENH-01：快取 lastHoverIdx，游標停於同格時僅更新座標不重組 Tooltip HTML
+      let lastHoverIdx = -1;
       hitRect.addEventListener('mousemove', (ev) => {
         const rect = tSvg.getBoundingClientRect();
         const svgX = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * tW;
         const ratio = Math.max(0, Math.min(1, (svgX - pL) / Math.max(1, plotW)));
         const idx = Math.round(ratio * (nPts - 1));
+        if (idx === lastHoverIdx) {
+          moveTip(ev);
+          return;
+        }
+        lastHoverIdx = idx;
         const cx = idxToX(idx);
 
         crossLayer.style.display = '';
@@ -867,7 +962,7 @@ function renderChartsTimelineView(host, ctx) {
             const dHtml = delta !== null && delta !== 0
               ? `<span style="color:${delta > 0 ? '#a6e3a1' : '#f38ba8'}; font-size:0.9em; margin-left:4px;">(${delta > 0 ? '+' : ''}${delta})</span>`
               : '';
-            return { v, html: `<div class="chart-tt-row"><span class="chart-leg-dot" style="background:${sr.color};"></span><span class="chart-tt-name">${chartEsc(sr.label)}</span><span class="chart-tt-val"><strong>${v}</strong>${dHtml}</span></div>` };
+            return { v, html: `<div class="chart-tt-row"><span class="chart-leg-dot" style="background:${sr.color};"></span><span class="chart-tt-name">${escapeHtml(sr.label)}</span><span class="chart-tt-val"><strong>${v}</strong>${dHtml}</span></div>` };
           })
           .sort((a, b) => b.v - a.v)
           .map(x => x.html)
@@ -882,6 +977,7 @@ function renderChartsTimelineView(host, ctx) {
         );
       });
       hitRect.addEventListener('mouseleave', () => {
+        lastHoverIdx = -1;
         crossLayer.style.display = 'none';
         hideTip();
       });
@@ -897,9 +993,21 @@ function renderChartsTimelineView(host, ctx) {
   // 3. ⚡ 跨檔顯著變動與可能成因報告（多存檔 >= 2 時自動展開）
   // ------------------------------------------
   if (displaySnaps.length >= 2) {
-    const rawIntervals = AnalyticsEngine.analyzeTrendCausality(displaySnaps);
-    const allFindings = rawIntervals.flatMap(iv => iv.findings);
-    const involvedHeroKeys = hKeys.filter(k => allFindings.some(f => f.hKey === k));
+    // B6B-ENH-01：依 displaySnaps 簽章快取 analyzeTrendCausality() 結果，切篩選／反序免重複重算
+    const snapSig = displaySnaps.map(s => (s.isCurrent ? `CUR:${JSON.stringify(s)}` : s.key)).join('||');
+    let rawIntervals = _chartCausalCache.sig === snapSig ? _chartCausalCache.intervals : null;
+    if (!rawIntervals) {
+      rawIntervals = AnalyticsEngine.analyzeTrendCausality(displaySnaps);
+      _chartCausalCache = { sig: snapSig, intervals: rawIntervals };
+    }
+
+    const matchCausalMode = (f) => {
+      if (chartCausalFilter === 'major') return f.severity === 'major';
+      if (chartCausalFilter === 'drugs') return f.hasDrug;
+      return true;
+    };
+    const modeFilteredFindings = rawIntervals.flatMap(iv => iv.findings.filter(matchCausalMode));
+    const involvedHeroKeys = hKeys.filter(k => modeFilteredFindings.some(f => f.hKey === k));
     if (chartCausalHeroFilter !== 'all' && !involvedHeroKeys.includes(chartCausalHeroFilter)) {
       chartCausalHeroFilter = 'all';
     }
@@ -921,6 +1029,7 @@ function renderChartsTimelineView(host, ctx) {
       { id: 'drugs', label: L('ov.chart.causal_f_drugs') }
     ].forEach(f => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = `ov-seg-btn ${chartCausalFilter === f.id ? 'active' : ''}`;
       b.textContent = f.label;
       b.onclick = () => { chartCausalFilter = f.id; rerender(); };
@@ -929,6 +1038,7 @@ function renderChartsTimelineView(host, ctx) {
     cRight.appendChild(cSeg);
 
     const ordBtn = document.createElement('button');
+    ordBtn.type = 'button';
     ordBtn.className = 'small-btn secondary';
     ordBtn.textContent = chartCausalReverse ? L('ov.chart.causal_ord_desc') : L('ov.chart.causal_ord_asc');
     ordBtn.onclick = () => { chartCausalReverse = !chartCausalReverse; rerender(); };
@@ -948,7 +1058,8 @@ function renderChartsTimelineView(host, ctx) {
       hBar.style.marginBottom = '10px';
       const allP = document.createElement('span');
       allP.className = `pill ${chartCausalHeroFilter === 'all' ? 'selected' : ''}`;
-      allP.textContent = L('ov.chart.eff_filter_all', { n: allFindings.length });
+      // B6B-BUG-08：「全部 ({n})」反映目前 chartCausalFilter 後之總筆數
+      allP.textContent = L('ov.chart.eff_filter_all', { n: modeFilteredFindings.length });
       allP.onclick = () => { chartCausalHeroFilter = 'all'; rerender(); };
       hBar.appendChild(allP);
 
@@ -964,9 +1075,7 @@ function renderChartsTimelineView(host, ctx) {
 
     const matchFinding = (f) => {
       if (chartCausalHeroFilter !== 'all' && f.hKey !== chartCausalHeroFilter) return false;
-      if (chartCausalFilter === 'major') return f.severity === 'major';
-      if (chartCausalFilter === 'drugs') return f.hasDrug;
-      return true;
+      return matchCausalMode(f);
     };
 
     const orderedIntervals = chartCausalReverse ? [...rawIntervals].reverse() : rawIntervals;
@@ -974,17 +1083,19 @@ function renderChartsTimelineView(host, ctx) {
       .map(iv => ({ ...iv, shownFindings: iv.findings.filter(matchFinding) }))
       .filter(iv => iv.shownFindings.length > 0 || (chartCausalFilter === 'drugs' && chartCausalHeroFilter === 'all' && iv.drugCount > 0));
 
+    // B6B-BUG-05：僅當角色存在於當前存檔且未離場時才可點擊跳轉
     const actorLinkHtml = (aId) => {
       if (!aId) return '';
       const disp = getChartActorDisplay(aId);
-      const isGone = aId !== 'pc' && Boolean(saveData.men?.[aId]?.gone);
       const jumpKey = aId === 'pc' ? 'pc' : `man:${aId}`;
-      return isGone
-        ? `<span style="color:#7f849c;">${chartEsc(disp)}</span>`
-        : `<span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(disp)}</span>`;
+      return isChartActorJumpable(aId)
+        ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(disp)}</span>`
+        : `<span style="color:#7f849c;">${escapeHtml(disp)}</span>`;
     };
     const heroLinkHtml = (hKey) => (
-      `<span class="char-link ${getHeroColorClass(hKey)}" onclick="jumpToCharacter('hero:${hKey}')">${chartEsc(getHeroineName(hKey, true))}</span>`
+      saveData?.heroines?.[hKey]
+        ? `<span class="char-link ${getHeroColorClass(hKey)}" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${escapeHtml(getHeroineName(hKey, true))}</span>`
+        : `<span style="color:#7f849c;">${escapeHtml(getHeroineName(hKey, true))}</span>`
     );
     const fmtDeltaHtml = (d) => {
       const col = d > 0 ? '#a6e3a1' : '#f38ba8';
@@ -1012,18 +1123,19 @@ function renderChartsTimelineView(host, ctx) {
         if (iv.drugCount > 0) {
           const tipLines = (iv.drugSummary || []).map(ds => {
             const dName = getChartDrugLabel(ds.drug, ds.via);
+            const viaSub = formatChartDrugViaLabel(ds.via);
             const tNames = ds.targets.map(id => saveData.heroines?.[id] ? getHeroineName(id, true) : getChartActorDisplay(id)).join('、');
-            return `<div>💊 <strong>${chartEsc(dName)} ×${ds.count}</strong>${tNames ? ` → ${chartEsc(tNames)}` : ''}</div>`;
+            return `<div>💊 <strong>${escapeHtml(dName)}${escapeHtml(viaSub)} ×${ds.count}</strong>${tNames ? ` → ${escapeHtml(tNames)}` : ''}</div>`;
           }).join('');
-          drugBadgeHtml = `<span class="mini-tag warn" data-ctip-title="${chartEsc(`${fromLbl} ➔ ${toLbl}`)}" data-ctip-badge="${chartEsc(L('ov.chart.causal_drug_badge', { n: iv.drugCount }))}" data-ctip-body="${chartEsc(tipLines)}">${L('ov.chart.causal_drug_badge', { n: iv.drugCount })}</span>`;
+          drugBadgeHtml = `<span class="mini-tag warn" data-ctip-title="${escapeHtml(`${fromLbl} ➔ ${toLbl}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.causal_drug_badge', { n: iv.drugCount }))}" data-ctip-body="${escapeHtml(tipLines)}">${L('ov.chart.causal_drug_badge', { n: iv.drugCount })}</span>`;
         }
 
         const iHead = document.createElement('div');
         iHead.className = 'chart-causal-head';
         iHead.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>${chartEsc(fromLbl)} ➔ ${chartEsc(toLbl)}</strong>
-            <span class="ov-val-muted" style="font-size:0.9em;">${chartEsc(iv.fromSnap.fileName)} → ${chartEsc(iv.toSnap.fileName)}</span>
+            <strong>${escapeHtml(fromLbl)} ➔ ${escapeHtml(toLbl)}</strong>
+            <span class="ov-val-muted" style="font-size:0.9em;">${escapeHtml(iv.fromSnap.fileName)} → ${escapeHtml(iv.toSnap.fileName)}</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             ${drugBadgeHtml}
@@ -1052,9 +1164,9 @@ function renderChartsTimelineView(host, ctx) {
             } else if (f.kind === 'lodge') {
               mainHtml = `🏠 ${heroLinkHtml(f.hKey)} ${L('ov.chart.causal_ev_lodge', { who: actorLinkHtml(f.actorId) })}`;
             } else if (f.kind === 'own_room') {
-              mainHtml = `🏠 ${heroLinkHtml(f.hKey)} ${L('ov.chart.causal_ev_own_room', { room: chartEsc(formatChartRoomShort(f.roomTo)) })}`;
+              mainHtml = `🏠 ${heroLinkHtml(f.hKey)} ${L('ov.chart.causal_ev_own_room', { room: escapeHtml(formatChartRoomShort(f.roomTo)) })}`;
             } else if (f.kind === 'talent_gain') {
-              const tNames = (f.talents || []).map(getChartTalentLabel).map(t => `<span class="mini-tag info">${chartEsc(t)}</span>`).join(' ');
+              const tNames = (f.talents || []).map(getChartTalentLabel).map(t => `<span class="mini-tag info">${escapeHtml(t)}</span>`).join(' ');
               mainHtml = `✨ ${heroLinkHtml(f.hKey)} ${L('ov.chart.causal_ev_talent')} ${tNames}`;
             } else if (f.kind === 'rel_shift') {
               const rFrom = REL_LABELS[f.relFrom] || f.relFrom;
@@ -1063,7 +1175,7 @@ function renderChartsTimelineView(host, ctx) {
               if (f.affDelta) extraNums.push(`${L('macro.lbl.aff')} ${fmtDeltaHtml(f.affDelta)}`);
               if (f.devDelta) extraNums.push(`${L('rel.dev')} ${fmtDeltaHtml(f.devDelta)}`);
               const exStr = extraNums.length > 0 ? ` <span class="ov-val-muted">(${extraNums.join(' · ')})</span>` : '';
-              mainHtml = `💞 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：<span class="rel-badge chart-rel-badge rel-${f.relFrom}">${chartEsc(rFrom)}</span> ➔ <span class="rel-badge chart-rel-badge rel-${f.relTo}">${chartEsc(rTo)}</span>${exStr}`;
+              mainHtml = `💞 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：<span class="rel-badge chart-rel-badge rel-${f.relFrom}">${escapeHtml(rFrom)}</span> ➔ <span class="rel-badge chart-rel-badge rel-${f.relTo}">${escapeHtml(rTo)}</span>${exStr}`;
             } else if (f.kind === 'aff_jump') {
               const devSub = f.devDelta >= 10 ? ` · ${L('rel.dev')} ${fmtDeltaHtml(f.devDelta)}` : '';
               mainHtml = `📈 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：${L('macro.lbl.aff')} ${f.affFrom} ➔ <strong>${f.affTo}</strong> (${fmtDeltaHtml(f.affDelta)})${devSub}`;
@@ -1092,7 +1204,7 @@ function renderChartsTimelineView(host, ctx) {
       causalCard.appendChild(listWrap);
     }
 
-    bindChartTimelineTips(causalCard, showTip, moveTip, hideTip);
+    bindChartTips(causalCard);
     host.appendChild(causalCard);
   }
 }

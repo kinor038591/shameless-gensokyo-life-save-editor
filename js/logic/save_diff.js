@@ -39,38 +39,35 @@ function getDiffActorName(id, objA, objB) {
 
 function getDiffSlotLabel(slot) {
   if (!slot) return '';
-  const k = `slot.${slot}`;
-  const t = L(k);
-  return (t && t !== k) ? t : slot;
+  const t = L(`slot.${slot}`);
+  return (t && t !== `slot.${slot}`) ? t : slot;
 }
 
 function getDiffRoomLabel(roomId) {
   if (!roomId) return L('common.none');
-  const k = `map.room.${roomId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : roomId;
+  const t = L(`map.room.${roomId}`);
+  return (t && t !== `map.room.${roomId}`) ? t : roomId;
 }
 
 function getDiffTalentLabel(tId) {
   if (!tId) return '';
-  for (const p of ['hero.talent.acq.', 'hero.talent.innate.', 'man.talent.']) {
-    const k = p + tId;
-    const t = L(k);
-    if (t && t !== k) return t;
-  }
+  const acq = L(`hero.talent.acq.${tId}`);
+  if (acq && acq !== `hero.talent.acq.${tId}`) return acq;
+  const inn = L(`hero.talent.innate.${tId}`);
+  if (inn && inn !== `hero.talent.innate.${tId}`) return inn;
+  const mt = L(`man.talent.${tId}`);
+  if (mt && mt !== `man.talent.${tId}`) return mt;
   return tId;
 }
 
 function getDiffItemLabel(itemId) {
-  const k = `item.${itemId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : itemId;
+  const t = L(`item.${itemId}`);
+  return (t && t !== `item.${itemId}`) ? t : itemId;
 }
 
 function getDiffUpgradeLabel(upId) {
-  const k = `upgrade.${upId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : upId;
+  const t = L(`upgrade.${upId}`);
+  return (t && t !== `upgrade.${upId}`) ? t : upId;
 }
 
 function getDiffEventLabel(kind) {
@@ -173,7 +170,7 @@ function buildPlayerDiffSummary(objA, objB) {
         detail: fmtNumDelta(trustA, trustB),
         jumpKey: 'pc',
         chars: ['pc'], delta: absD, isMajor: absD >= 5, isDailyResource: false,
-        revertSpec: { kind: 'path', tokens: ['pc', 'reputation', 'trust'], valA: trustA, valB: trustB }
+        revertSpec: { kind: 'path', tokens: ['pc', 'reputation', 'trust'], valA: objA.pc.reputation?.trust, valB: objB.pc.reputation?.trust }
       });
     }
 
@@ -330,19 +327,24 @@ function buildPlayerDiffSummary(objA, objB) {
     });
   });
 
-  // 女角同性親密度變化
+  // 女角同性親密度變化（B7B-BUG-11：缺鍵讀取 DEFAULT_HEROINE_INTIMACY；B7B-BUG-03：revertSpec 保留原始值防誤寫）
   for (let i = 0; i < hKeys.length; i++) {
     for (let j = i + 1; j < hKeys.length; j++) {
       const a = hKeys[i], b = hKeys[j];
-      const va = Number(objA?.intimacy?.[a]?.[b] ?? 50);
-      const vb = Number(objB?.intimacy?.[a]?.[b] ?? 50);
+      const defInt = (typeof getDefaultHeroineIntimacy === 'function')
+        ? getDefaultHeroineIntimacy(a, b)
+        : (typeof DEFAULT_HEROINE_INTIMACY !== 'undefined' ? (DEFAULT_HEROINE_INTIMACY[a]?.[b] ?? 50) : 50);
+      const rawA = objA?.intimacy?.[a]?.[b];
+      const rawB = objB?.intimacy?.[a]?.[b];
+      const va = Number(rawA ?? defInt);
+      const vb = Number(rawB ?? defInt);
       if (va !== vb) {
         groups.relations.push({
           badge: '👭', tone: vb > va ? 'good' : 'warn',
           title: `${getHeroineName(a, true)} ↔ ${getHeroineName(b, true)} · ${L('ov.samesex.hero_card')}`,
           detail: fmtNumDelta(va, vb),
           chars: [a, b], delta: Math.abs(vb - va), isMajor: false, isDailyResource: false,
-          revertSpec: { kind: 'intimacy', h1: a, h2: b, valA: va, valB: vb }
+          revertSpec: { kind: 'intimacy', h1: a, h2: b, valA: rawA, valB: rawB }
         });
       }
     }
@@ -363,7 +365,7 @@ function buildPlayerDiffSummary(objA, objB) {
           detail: fmtNumDelta(va, vb),
           jumpKey: `man:${a}`,
           chars: [a, b], delta: Math.abs(vb - va), isMajor: false, isDailyResource: false,
-          revertSpec: { kind: 'path', tokens: ['men', a, 'hostility', b], valA: va, valB: vb }
+          revertSpec: { kind: 'path', tokens: ['men', a, 'hostility', b], valA: objA.men[a].hostility?.[b], valB: objB.men[a].hostility?.[b] }
         });
       }
     }
@@ -440,37 +442,86 @@ function buildPlayerDiffSummary(objA, objB) {
       });
     }
 
+    // B7B-BUG-12：補齊 Save v52 全套懷孕旗標（conceived_day / raised_by / reveal / alone / forced / denied / puzzled / thought）
     const pA = hA.self?.pregnancy || {};
     const pB = hB.self?.pregnancy || {};
     const pNotes = [];
+    const yn = (v) => (v ? L('common.yes') : L('common.no'));
     if (Number(pA.days || 0) !== Number(pB.days || 0)) pNotes.push(`${L('tab1.hero.preg_days')} ${pA.days || 0}➔${pB.days || 0}`);
+    if (Number(pA.conceived_day || 0) !== Number(pB.conceived_day || 0)) pNotes.push(`${L('ov.chart.swim_ev_conceived')} D${pA.conceived_day || 0}➔D${pB.conceived_day || 0}`);
     if ((pA.by || '') !== (pB.by || '')) pNotes.push(`${L('tab1.hero.preg_by')} ${getDiffActorName(pA.by, objA, objB)}➔${getDiffActorName(pB.by, objA, objB)}`);
     if ((pA.believes || '') !== (pB.believes || '')) pNotes.push(`${L('tab1.hero.preg_believes')} ${getDiffActorName(pA.believes, objA, objB)}➔${getDiffActorName(pB.believes, objA, objB)}`);
-    if (Boolean(pA.known) !== Boolean(pB.known)) pNotes.push(`${L('hero.preg.known')} ${pA.known ? L('common.yes') : L('common.no')}➔${pB.known ? L('common.yes') : L('common.no')}`);
-    if (Boolean(pA.told) !== Boolean(pB.told)) pNotes.push(`${L('hero.preg.told')} ${pA.told ? L('common.yes') : L('common.no')}➔${pB.told ? L('common.yes') : L('common.no')}`);
+    if ((pA.raised_by || '') !== (pB.raised_by || '')) pNotes.push(`${L('tab1.hero.preg_raised_by')} ${getDiffActorName(pA.raised_by, objA, objB)}➔${getDiffActorName(pB.raised_by, objA, objB)}`);
+    if (Boolean(pA.known) !== Boolean(pB.known)) pNotes.push(`${L('hero.preg.known')} ${yn(pA.known)}➔${yn(pB.known)}`);
+    if (Boolean(pA.told) !== Boolean(pB.told)) pNotes.push(`${L('hero.preg.told')} ${yn(pA.told)}➔${yn(pB.told)}`);
+    if (Boolean(pA.reveal) !== Boolean(pB.reveal)) pNotes.push(`${L('hero.preg.reveal')} ${yn(pA.reveal)}➔${yn(pB.reveal)}`);
+    if (Boolean(pA.alone) !== Boolean(pB.alone)) pNotes.push(`${L('hero.preg.alone')} ${yn(pA.alone)}➔${yn(pB.alone)}`);
+    if (Boolean(pA.forced) !== Boolean(pB.forced)) pNotes.push(`${L('hero.preg.forced')} ${yn(pA.forced)}➔${yn(pB.forced)}`);
+    if (Boolean(pA.denied) !== Boolean(pB.denied)) pNotes.push(`${L('hero.preg.denied')} ${yn(pA.denied)}➔${yn(pB.denied)}`);
+    if (Boolean(pA.puzzled) !== Boolean(pB.puzzled)) pNotes.push(`${L('hero.preg.puzzled')} ${yn(pA.puzzled)}➔${yn(pB.puzzled)}`);
+    if (Boolean(pA.thought) !== Boolean(pB.thought)) pNotes.push(`${L('hero.preg.thought')} ${yn(pA.thought)}➔${yn(pB.thought)}`);
     if (pNotes.length > 0) {
       groups.body.push({
         badge: '🤰', tone: 'warn', risk: true,
         title: `${hName} · ${L('tab1.hero.lbl_preg')}`,
         detail: pNotes.join(' · '),
         jumpKey: `hero:${hKey}`,
-        chars: uniqChars(hKey, pA.by, pB.by, pA.believes, pB.believes), delta: null, isMajor: true, isDailyResource: false
+        chars: uniqChars(hKey, pA.by, pB.by, pA.believes, pB.believes, pA.raised_by, pB.raised_by), delta: null, isMajor: true, isDailyResource: false
       });
     }
 
+    // B7B-BUG-04：danger_log 改採多重集合簽章差集，雙向抓出新增、刪除與同長度覆寫
     const dlA = Array.isArray(hA.self?.danger_log) ? hA.self.danger_log : [];
     const dlB = Array.isArray(hB.self?.danger_log) ? hB.self.danger_log : [];
-    if (dlB.length > dlA.length) {
-      dlB.slice(dlA.length).forEach(entry => {
+    const dlSig = (e) => `${e?.day ?? ''}|${e?.actor ?? ''}|${e?.way ?? ''}|${e?.aware ? 1 : 0}|${e?.believed ?? ''}`;
+    const dlCountA = new Map();
+    dlA.forEach(e => {
+      if (!e) return;
+      const s = dlSig(e);
+      dlCountA.set(s, (dlCountA.get(s) || 0) + 1);
+    });
+    const dlCountB = new Map();
+    dlB.forEach(e => {
+      if (!e) return;
+      const s = dlSig(e);
+      dlCountB.set(s, (dlCountB.get(s) || 0) + 1);
+    });
+    const remCountA = new Map(dlCountA);
+    dlB.forEach(entry => {
+      if (!entry) return;
+      const s = dlSig(entry);
+      const left = remCountA.get(s) || 0;
+      if (left > 0) {
+        remCountA.set(s, left - 1);
+      } else {
         groups.body.push({
-          badge: '💧', tone: entry?.way === 'inside' ? 'warn' : 'info', risk: true,
+          badge: '💧', tone: entry.way === 'inside' ? 'warn' : 'info', risk: true,
           title: `${hName} · ${L('diff.sum.danger_add')}`,
-          detail: `Day ${entry?.day ?? '?'} · ${getDiffActorName(entry?.actor, objA, objB)} (${entry?.way || '-'})`,
+          detail: `Day ${entry.day ?? '?'} · ${getDiffActorName(entry.actor, objA, objB)} (${entry.way || '-'})`,
           jumpKey: `hero:${hKey}`,
-          chars: uniqChars(hKey, entry?.actor), delta: null, isMajor: true, isDailyResource: false
+          chars: uniqChars(hKey, entry.actor), delta: null, isMajor: true, isDailyResource: false
         });
-      });
-    }
+      }
+    });
+    const remCountB = new Map(dlCountB);
+    const dangerRemLoc = L('diff.sum.danger_rem');
+    const dangerRemTitle = (dangerRemLoc && dangerRemLoc !== 'diff.sum.danger_rem') ? dangerRemLoc : '移除危險期紀錄';
+    dlA.forEach(entry => {
+      if (!entry) return;
+      const s = dlSig(entry);
+      const left = remCountB.get(s) || 0;
+      if (left > 0) {
+        remCountB.set(s, left - 1);
+      } else {
+        groups.body.push({
+          badge: '💧', tone: 'good', risk: true,
+          title: `${hName} · ${dangerRemTitle}`,
+          detail: `- Day ${entry.day ?? '?'} · ${getDiffActorName(entry.actor, objA, objB)} (${entry.way || '-'})`,
+          jumpKey: `hero:${hKey}`,
+          chars: uniqChars(hKey, entry.actor), delta: null, isMajor: true, isDailyResource: false
+        });
+      }
+    });
 
     const tA = new Set((hA.talents || []).map(t => t?.id).filter(Boolean));
     const tB = new Set((hB.talents || []).map(t => t?.id).filter(Boolean));
@@ -587,7 +638,13 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
-  // 男角動態變化
+  // 男角動態變化（B7B-BUG-04 補移除偵測；B7B-BUG-12 補 affection.pc 與 left_manor）
+  const manRemLoc = L('diff.sum.man_removed');
+  const manRemTitle = (manRemLoc && manRemLoc !== 'diff.sum.man_removed') ? manRemLoc : '房客移除';
+  const leftManorLoc = L('man.field.left_manor');
+  const leftManorTitle = (leftManorLoc && leftManorLoc !== 'man.field.left_manor') ? leftManorLoc : '曾搬至長屋';
+  const pcDispName = getDiffActorName('pc', objA, objB);
+
   mKeys.forEach(mKey => {
     const mA = objA?.men?.[mKey];
     const mB = objB?.men?.[mKey];
@@ -599,6 +656,13 @@ function buildPlayerDiffSummary(objA, objB) {
       });
       return;
     }
+    if (mA && !mB) {
+      groups.behind.push({
+        badge: '🚪', tone: 'warn', title: manRemTitle, detail: `- ${mName} (${mKey})`,
+        chars: [mKey], delta: null, isMajor: true, isDailyResource: false
+      });
+      return;
+    }
     if (!mA || !mB) return;
     if (Boolean(mA.gone) !== Boolean(mB.gone)) {
       groups.behind.push({
@@ -606,6 +670,28 @@ function buildPlayerDiffSummary(objA, objB) {
         title: `${mName} · ${L('man.field.gone')}`,
         detail: `${mA.gone ? L('common.yes') : L('common.no')} ➔ ${mB.gone ? L('common.yes') : L('common.no')}`,
         chars: [mKey], delta: null, isMajor: true, isDailyResource: false
+      });
+    }
+    if (Boolean(mA.left_manor) !== Boolean(mB.left_manor)) {
+      groups.behind.push({
+        badge: '🛖', tone: 'info',
+        title: `${mName} · ${leftManorTitle}`,
+        detail: `${mA.left_manor ? L('common.yes') : L('common.no')} ➔ ${mB.left_manor ? L('common.yes') : L('common.no')}`,
+        jumpKey: `man:${mKey}`,
+        chars: [mKey], delta: null, isMajor: true, isDailyResource: false,
+        revertSpec: { kind: 'path', tokens: ['men', mKey, 'left_manor'], valA: mA.left_manor, valB: mB.left_manor }
+      });
+    }
+    const pcAffA = Number(mA.affection?.pc ?? 0);
+    const pcAffB = Number(mB.affection?.pc ?? 0);
+    if (pcAffA !== pcAffB) {
+      groups.relations.push({
+        badge: '👤', tone: pcAffB > pcAffA ? 'good' : 'warn',
+        title: `${mName} ➔ ${pcDispName} · ${L('macro.lbl.aff')}`,
+        detail: fmtNumDelta(pcAffA, pcAffB),
+        jumpKey: `man:${mKey}`,
+        chars: uniqChars(mKey, 'pc'), delta: Math.abs(pcAffB - pcAffA), isMajor: Math.abs(pcAffB - pcAffA) >= 15, isDailyResource: false,
+        revertSpec: { kind: 'path', tokens: ['men', mKey, 'affection', 'pc'], valA: mA.affection?.pc, valB: mB.affection?.pc }
       });
     }
     if (Boolean(mA.gave_up) !== Boolean(mB.gave_up)) {
@@ -641,7 +727,7 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
-  // 新增把柄情報 (knowledge)
+  // 把柄情報 (knowledge) 雙向比對（B7B-BUG-04：新增與移除皆報）
   const collectKnowledgeSigs = (root) => {
     const map = new Map();
     const scan = (holderId, arr) => {
@@ -669,16 +755,43 @@ function buildPlayerDiffSummary(objA, objB) {
       });
     }
   });
+  const intelRemLoc = L('diff.sum.intel_rem');
+  const intelRemTitle = (intelRemLoc && intelRemLoc !== 'diff.sum.intel_rem') ? intelRemLoc : '移除掌握情報';
+  kMapA.forEach(({ holderId, k }, sig) => {
+    if (!kMapB.has(sig)) {
+      groups.behind.push({
+        badge: '🕵️', tone: 'good',
+        title: `${intelRemTitle} · [${getDiffActorName(holderId, objA, objB)}]`,
+        detail: `- Day ${k.day ?? '?'} · ${getDiffActorName(k.actor, objA, objB)} → ${getDiffActorName(k.about, objA, objB)} [${getDiffEventLabel(k.kind)}] (${getDiffSourceLabel(k.source)})`,
+        chars: uniqChars(holderId, k.actor, k.about), delta: null, isMajor: true, isDailyResource: false
+      });
+    }
+  });
 
-  // 新增人里流言 (town_rumors)
+  // 人里流言 (town_rumors) 雙向比對（B7B-BUG-04：新增與移除皆報）
   const rumorSig = (r) => `${r?.day ?? ''}|${r?.actor ?? ''}|${r?.about ?? ''}|${r?.kind ?? ''}|${r?.place ?? ''}`;
-  const rSetA = new Set((objA?.flags?.town_rumors || []).map(rumorSig));
-  (objB?.flags?.town_rumors || []).forEach(r => {
+  const rArrA = Array.isArray(objA?.flags?.town_rumors) ? objA.flags.town_rumors : [];
+  const rArrB = Array.isArray(objB?.flags?.town_rumors) ? objB.flags.town_rumors : [];
+  const rSetA = new Set(rArrA.map(rumorSig));
+  const rSetB = new Set(rArrB.map(rumorSig));
+  rArrB.forEach(r => {
     if (r && !rSetA.has(rumorSig(r))) {
       groups.behind.push({
         badge: '🗣️', tone: 'info',
         title: L('diff.sum.rumor_add'),
         detail: `Day ${r.day ?? '?'} · ${getDiffActorName(r.actor, objA, objB)} & ${getDiffActorName(r.about, objA, objB)} [${getDiffEventLabel(r.kind)}]`,
+        chars: uniqChars(r.actor, r.about), delta: null, isMajor: true, isDailyResource: false
+      });
+    }
+  });
+  const rumorRemLoc = L('diff.sum.rumor_rem');
+  const rumorRemTitle = (rumorRemLoc && rumorRemLoc !== 'diff.sum.rumor_rem') ? rumorRemLoc : '移除人里流言';
+  rArrA.forEach(r => {
+    if (r && !rSetB.has(rumorSig(r))) {
+      groups.behind.push({
+        badge: '🗣️', tone: 'good',
+        title: rumorRemTitle,
+        detail: `- Day ${r.day ?? '?'} · ${getDiffActorName(r.actor, objA, objB)} & ${getDiffActorName(r.about, objA, objB)} [${getDiffEventLabel(r.kind)}]`,
         chars: uniqChars(r.actor, r.about), delta: null, isMajor: true, isDailyResource: false
       });
     }

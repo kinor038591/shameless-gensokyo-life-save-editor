@@ -143,21 +143,26 @@ function openPcTitlesModal() {
   openModal(L('modal.titles.title'), renderPcTitlesModal);
 }
 
-// 統一由語系字典讀取稱號名稱（缺鍵時退回內建 jpTitle）
+// 統一由語系字典讀取稱號名稱（缺鍵時退回內建 jpTitle；直呼 L(`titles.${tId}`) 對齊 i18n Studio v2.5）
 function getLocalizedTitleLabel(tId, jpTitle) {
-  const nameKey = `titles.${tId}`;
-  const loc = L(nameKey);
-  if (loc && loc !== nameKey) return loc;
+  const loc = L(`titles.${tId}`);
+  if (loc && loc !== `titles.${tId}`) return loc;
   return jpTitle || tId;
 }
 
-function getTitleTransTip(tId, jpTitle) {
+// B7A-BUG-11：讀取 titles.<id>.cond，若裝修稱號尚未補齊詞條時以 upgradeId 安全組裝提示
+function getTitleTransTip(tId, jpTitle, upgradeId = '') {
   const disp = getLocalizedTitleLabel(tId, jpTitle);
   const parts = [`${disp} (${tId})`];
   if (jpTitle && disp !== jpTitle) parts.push(jpTitle);
-  const condKey = `titles.${tId}.cond`;
-  const cond = L(condKey);
-  if (cond && cond !== condKey) parts.push(`${L('modal.titles.cond_prefix')}${cond}`);
+  const cond = L(`titles.${tId}.cond`);
+  if (cond && cond !== `titles.${tId}.cond`) {
+    parts.push(`${L('modal.titles.cond_prefix')}${cond}`);
+  } else if (upgradeId) {
+    const upLbl = L(`upgrade.${upgradeId}`);
+    const upName = (upLbl && upLbl !== `upgrade.${upgradeId}`) ? upLbl : upgradeId;
+    parts.push(`${L('modal.titles.cond_prefix')}${L('modal.titles.estate_bonus_tag')}（${upName}）`);
+  }
   return parts.join('｜');
 }
 
@@ -167,26 +172,25 @@ function getSkillEffText(skill) {
 
 // 統一由語系字典讀取心得等級名稱（缺鍵時退回內建 st.jp）
 function getSkillLevelDisplayName(skill, st) {
-  const lvKey = `kokoroe.${skill.id}.lv.${st.lv}`;
-  const loc = L(lvKey);
-  return (loc && loc !== lvKey) ? loc : st.jp;
+  const loc = L(`kokoroe.${skill.id}.lv.${st.lv}`);
+  return (loc && loc !== `kokoroe.${skill.id}.lv.${st.lv}`) ? loc : st.jp;
 }
 
 function renderPcTitlesModal(body) {
   if (!saveData?.pc) return;
-  if (!Array.isArray(saveData.titles_open)) saveData.titles_open = [];
-  if (!saveData.pc.title) saveData.pc.title = 'landlord';
-  if (!saveData.kokoroe_levels || typeof saveData.kokoroe_levels !== 'object') {
-    saveData.kokoroe_levels = {};
-  }
-  const levelsObj = saveData.kokoroe_levels;
+  const curTitlesOpen = Array.isArray(saveData.titles_open) ? saveData.titles_open : [];
+  const curEquippedTitle = saveData.pc.title || 'landlord';
+  const levelsObj = (saveData.kokoroe_levels && typeof saveData.kokoroe_levels === 'object')
+    ? saveData.kokoroe_levels
+    : {};
 
-  const openSet = new Set(saveData.titles_open);
+  const openSet = new Set(curTitlesOpen);
   const pts = getPcTitlePointsInfo(saveData);
   const isOver = pts.rem < 0;
 
   const setTitleUnlocked = (tId, unlock) => {
     if (tId === 'landlord') return;
+    if (!Array.isArray(saveData.titles_open)) saveData.titles_open = [];
     if (unlock) {
       if (!saveData.titles_open.includes(tId)) saveData.titles_open.push(tId);
     } else {
@@ -197,11 +201,14 @@ function renderPcTitlesModal(body) {
 
   const setSkillLevel = (skillId, lv) => {
     if (!skillId) return;
+    if (!saveData.kokoroe_levels || typeof saveData.kokoroe_levels !== 'object') {
+      saveData.kokoroe_levels = {};
+    }
     const n = Math.max(0, Number(lv) || 0);
     if (n === 0) {
-      delete levelsObj[skillId];
+      delete saveData.kokoroe_levels[skillId];
     } else {
-      levelsObj[skillId] = n;
+      saveData.kokoroe_levels[skillId] = n;
     }
   };
 
@@ -224,36 +231,37 @@ function renderPcTitlesModal(body) {
   const eqSel = document.createElement('select');
   eqSel.classList.add('w-sel-lg');
 
-  const availTitleIds = ['landlord', ...saveData.titles_open.filter(id => id && id !== 'landlord')];
-  if (saveData.pc.title && !availTitleIds.includes(saveData.pc.title)) {
-    availTitleIds.push(saveData.pc.title);
+  const availTitleIds = ['landlord', ...curTitlesOpen.filter(id => id && id !== 'landlord')];
+  if (curEquippedTitle && !availTitleIds.includes(curEquippedTitle)) {
+    availTitleIds.push(curEquippedTitle);
   }
   availTitleIds.forEach(tId => {
     const o = document.createElement('option');
     o.value = tId;
     const jp = KNOWN_TITLE_JP_MAP.get(tId);
-    const nameKey = `titles.${tId}`;
-    const locName = L(nameKey);
-    const hasLoc = Boolean(locName && locName !== nameKey);
+    const locName = L(`titles.${tId}`);
+    const hasLoc = Boolean(locName && locName !== `titles.${tId}`);
     o.textContent = hasLoc ? locName : (jp || L('common.raw_val', { val: tId }));
-    if (saveData.pc.title === tId) o.selected = true;
+    if (curEquippedTitle === tId) o.selected = true;
     eqSel.appendChild(o);
   });
   eqSel.onchange = (e) => {
     saveData.pc.title = e.target.value;
     notifyDataChanged();
   };
-  eqCtrl.appendChild(eqSel);
 
+  // B7A-BUG-06：復原鈕 ↺ 一律置於下拉選單左側並補齊 type="button"
   const initTitle = getInitialByPath(['pc', 'title']);
-  if (initTitle !== undefined && saveData.pc.title !== initTitle) {
+  if (initTitle !== undefined && curEquippedTitle !== initTitle) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L('common.revert_to', { val: initTitle });
     revBtn.textContent = '↺';
     revBtn.onclick = () => { saveData.pc.title = initTitle; notifyDataChanged(); };
     eqCtrl.appendChild(revBtn);
   }
+  eqCtrl.appendChild(eqSel);
   eqWrap.append(eqLbl, eqCtrl);
 
   // 右：點數餘額面板
@@ -274,6 +282,7 @@ function renderPcTitlesModal(body) {
   actRow.className = 'titles-quick-bar';
 
   const unlockAllBtn = document.createElement('button');
+  unlockAllBtn.type = 'button';
   unlockAllBtn.className = 'small-btn info-btn';
   unlockAllBtn.textContent = L('modal.titles.btn_unlock_all');
   unlockAllBtn.onclick = () => {
@@ -283,17 +292,20 @@ function renderPcTitlesModal(body) {
   };
 
   const maxAllBtn = document.createElement('button');
+  maxAllBtn.type = 'button';
   maxAllBtn.className = 'small-btn purple-btn';
   maxAllBtn.textContent = L('modal.titles.btn_max_all');
   maxAllBtn.title = L('modal.titles.max_all_tip');
   maxAllBtn.onclick = () => {
+    if (!saveData.kokoroe_levels || typeof saveData.kokoroe_levels !== 'object') saveData.kokoroe_levels = {};
     KOKOROE_SKILL_CATALOG.forEach(sk => {
-      levelsObj[sk.id] = sk.levels.length;
+      saveData.kokoroe_levels[sk.id] = sk.levels.length;
     });
     notifyDataChanged();
   };
 
   const resetLvBtn = document.createElement('button');
+  resetLvBtn.type = 'button';
   resetLvBtn.className = 'small-btn secondary';
   resetLvBtn.textContent = L('modal.titles.btn_reset_lv');
   resetLvBtn.onclick = () => {
@@ -302,6 +314,7 @@ function renderPcTitlesModal(body) {
   };
 
   const revertBtn = document.createElement('button');
+  revertBtn.type = 'button';
   revertBtn.className = 'small-btn secondary';
   revertBtn.textContent = L('modal.titles.btn_revert');
   revertBtn.onclick = () => {
@@ -315,9 +328,8 @@ function renderPcTitlesModal(body) {
   topCard.appendChild(actRow);
 
   // 點數來源說明條
-  const noteKey = 'modal.titles.v14_decoupled_note';
-  const noteText = L(noteKey);
-  if (noteText && noteText !== noteKey) {
+  const noteText = L('modal.titles.v14_decoupled_note');
+  if (noteText && noteText !== 'modal.titles.v14_decoupled_note') {
     const modeNote = document.createElement('div');
     modeNote.className = 'hint';
     modeNote.style.cssText = 'margin:10px 0 0 0;';
@@ -397,10 +409,12 @@ function renderPcTitlesModal(body) {
     return row;
   };
 
-  const buildCatCard = (catId, titleKey) => {
+  const buildCatCard = (catId, titleLabel) => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<h3>${L(titleKey)}</h3>`;
+    const h3 = document.createElement('h3');
+    h3.textContent = titleLabel;
+    card.appendChild(h3);
     const list = document.createElement('div');
     list.className = 'title-skill-list';
     KOKOROE_SKILL_CATALOG.filter(s => s.cat === catId).forEach(s => list.appendChild(buildSkillRow(s)));
@@ -410,13 +424,13 @@ function renderPcTitlesModal(body) {
 
   const leftCol = document.createElement('div');
   leftCol.className = 'titles-col';
-  leftCol.appendChild(buildCatCard('life', 'kokoroe.cat.life'));
-  leftCol.appendChild(buildCatCard('social', 'kokoroe.cat.social'));
+  leftCol.appendChild(buildCatCard('life', L('kokoroe.cat.life')));
+  leftCol.appendChild(buildCatCard('social', L('kokoroe.cat.social')));
 
   const rightCol = document.createElement('div');
   rightCol.className = 'titles-col';
-  rightCol.appendChild(buildCatCard('stealth', 'kokoroe.cat.stealth'));
-  rightCol.appendChild(buildCatCard('hypno', 'kokoroe.cat.hypno'));
+  rightCol.appendChild(buildCatCard('stealth', L('kokoroe.cat.stealth')));
+  rightCol.appendChild(buildCatCard('hypno', L('kokoroe.cat.hypno')));
 
   // 右欄下方：獨立「🏅 稱號解鎖（14 項：一般稱號 11 ＋ 屋敷裝修稱號 3）」
   const titlesCard = document.createElement('div');
@@ -434,6 +448,7 @@ function renderPcTitlesModal(body) {
     const isUnlocked = Boolean(item.isDefault) || openSet.has(item.id);
     const dispLabel = getLocalizedTitleLabel(item.id, item.jpTitle);
     const tBtn = document.createElement('button');
+    tBtn.type = 'button';
     tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
     tBtn.disabled = Boolean(item.isDefault);
     tBtn.textContent = item.isDefault
@@ -468,9 +483,10 @@ function renderPcTitlesModal(body) {
     row.className = `title-estate-row ${isUnlocked ? 'is-open' : ''}`;
 
     const tBtn = document.createElement('button');
+    tBtn.type = 'button';
     tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
     tBtn.textContent = `${isUnlocked ? '✓' : '🔒'} ${dispLabel}`;
-    tBtn.title = getTitleTransTip(item.id, item.jpTitle);
+    tBtn.title = getTitleTransTip(item.id, item.jpTitle, item.upgradeId);
     tBtn.onclick = () => {
       setTitleUnlocked(item.id, !isUnlocked);
       notifyDataChanged();
@@ -494,7 +510,7 @@ function renderPcTitlesModal(body) {
   body.appendChild(mainGrid);
 
   // --- 3. 存檔偵測到的未知稱號與未知心得（動態相容未來版本） ---
-  const unknownTitleIds = saveData.titles_open.filter(id => id && !KNOWN_TITLE_ID_SET.has(id));
+  const unknownTitleIds = curTitlesOpen.filter(id => id && !KNOWN_TITLE_ID_SET.has(id));
   const unknownSkillIds = Object.keys(levelsObj || {}).filter(id => id && !KNOWN_KOKOROE_ID_SET.has(id));
   const totalUnknown = unknownTitleIds.length + unknownSkillIds.length;
 
@@ -517,12 +533,14 @@ function renderPcTitlesModal(body) {
       kindTag.className = 'mini-tag info';
       kindTag.textContent = L('modal.titles.unknown_kind_title');
       const tBtn = document.createElement('button');
+      tBtn.type = 'button';
       tBtn.className = 'title-unlock-pill active';
       tBtn.textContent = `✓ ${uId}`;
       tBtn.onclick = () => { setTitleUnlocked(uId, false); notifyDataChanged(); };
       left.append(kindTag, tBtn);
 
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('modal.titles.unknown_del');
       delBtn.onclick = () => { setTitleUnlocked(uId, false); notifyDataChanged(); };
@@ -564,6 +582,7 @@ function renderPcTitlesModal(body) {
       };
 
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('modal.titles.unknown_del');
       delBtn.onclick = () => {

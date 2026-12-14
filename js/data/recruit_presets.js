@@ -146,7 +146,7 @@ const RECRUIT_ARCHETYPES = {
     growTalents: { grow_charm: 25, grow_skill: 25, grow_vitality: 25, grow_stealth: 25 },
     potentChance: 0.03,
     statOffsets: { charm: -12, skill: -12, vitality: -12, stealth: -8 },
-    openingPenalty: { money: 140, mood: 42, initiative: 3 }
+    openingPenalty: { money: 140, mood: 42 }
   }
 };
 
@@ -316,7 +316,7 @@ function pickRandomRecruitName(currentRecruits = []) {
   const used = new Set([
     saveData?.pc?.name,
     ...Object.values(saveData?.men || {}).map(m => m?.name),
-    ...(Array.isArray(currentRecruits) ? currentRecruits : []).map(r => r?.name)
+    ...(Array.isArray(currentRecruits) ? currentRecruits : []).map(r => (typeof r === 'string' ? r : r?.name))
   ].filter(Boolean));
 
   const available = pool.filter(n => !used.has(n));
@@ -339,7 +339,9 @@ function pickNextShuffleName(cand, currentRecruits = []) {
   const otherUsed = new Set([
     saveData?.pc?.name,
     ...Object.values(saveData?.men || {}).map(m => m?.name),
-    ...currentRecruits.filter(r => r !== cand).map(r => r?.name)
+    ...(Array.isArray(currentRecruits) ? currentRecruits : [])
+      .filter(r => r !== cand)
+      .map(r => (typeof r === 'string' ? r : r?.name))
   ].filter(Boolean));
 
   let seen = RECRUIT_SEEN_NAMES.get(cand);

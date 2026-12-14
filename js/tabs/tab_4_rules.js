@@ -4,20 +4,34 @@ function renderSysRulesEditor(area) {
   const grid = document.createElement('div');
   grid.className = 'grid';
 
+  const syncSaveTimeSummary = () => {
+    if (!saveData) return;
+    const d = Number(saveData.day) || 1;
+    const s = String(saveData.slot || 'early');
+    const slotZh = (typeof LANG_ZH_TW !== 'undefined' && LANG_ZH_TW[`slot.${s}`])
+      ? LANG_ZH_TW[`slot.${s}`]
+      : L(`slot.${s}`);
+    if (typeof saveData.summary === 'string' && /^第\d+[天日]/.test(saveData.summary)) {
+      const unit = /^第\d+日/.test(saveData.summary) ? '日' : '天';
+      saveData.summary = `第${d}${unit} ${slotZh}`;
+    } else if (saveData.summary !== undefined) {
+      saveData.summary = `第${d}天 ${slotZh}`;
+    }
+  };
+
   grid.appendChild(buildCard(L('tab4.rules.card_save_info'), [
     [L('tab4.rules.saved_at'), createInput(saveData, "saved_at", "text", null, null, true), null, false, "saved_at"],
-    [L('tab4.rules.version'), createInput(saveData, "version", "number", null, () => updateMetaBar(originalFileName), false, ["version"]), L('tab4.rules.version_tip'), false, "version"],
-    [L('tab4.rules.day'), createInput(saveData, "day", "number", null, () => updateMetaBar(originalFileName), false, ["day"]), null, false, "day"],
-    [L('tab4.rules.slot'), createInput(saveData, "slot", "text", "slot", null, false, ["slot"]), null, false, "slot"],
+    [L('tab4.rules.version'), createInput(saveData, "version", "number", null, null, false, ["version"]), L('tab4.rules.version_tip'), false, "version"],
+    [L('tab4.rules.day'), createInput(saveData, "day", "number", () => syncSaveTimeSummary(), false, ["day"]), null, false, "day"],
+    [L('tab4.rules.slot'), createInput(saveData, "slot", "text", "slot", () => syncSaveTimeSummary(), false, ["slot"]), null, false, "slot"],
     [L('tab4.rules.tick'), createInput(saveData, 'tick', 'number', null, null, false, ['tick']), L('tab4.rules.tick_tip'), false, 'tick'],
     [L('tab4.rules.rng_seed'), createInput(saveData, "rng_seed", "text", null, null, false, ["rng_seed"]), L('tab4.rules.rng_seed_tip'), false, "rng_seed"],
     [L('tab4.rules.rng_state'), createInput(saveData, "rng_state", "text", null, null, false, ["rng_state"]), L('tab4.rules.rng_state_tip'), false, "rng_state"]
   ], L('tab4.rules.save_info_hint')));
 
   if (saveData.rules) {
-    const v52RulesHintKey = 'tab4.rules.v52_removed_hint';
-    const v52RulesHintLoc = L(v52RulesHintKey);
-    const v52RulesHint = (v52RulesHintLoc && v52RulesHintLoc !== v52RulesHintKey)
+    const v52RulesHintLoc = L('tab4.rules.v52_removed_hint');
+    const v52RulesHint = (v52RulesHintLoc && v52RulesHintLoc !== 'tab4.rules.v52_removed_hint')
       ? v52RulesHintLoc
       : '💡 體驗版 ver 0.5（Save v52）已正式移除舊版無消耗行動／體力與檢定覆寫（ap_free / stamina_free / judge）規則欄位，目前僅保留難度與記憶寶珠有效天數。';
     grid.appendChild(buildCard(L('tab4.rules.card_rules'), [
@@ -85,6 +99,7 @@ function renderSysRulesEditor(area) {
     tag.className = 'mini-tag';
     tag.textContent = countText;
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'danger-btn';
     btn.textContent = L('tab4.rules.btn_clear');
     btn.disabled = disabled;

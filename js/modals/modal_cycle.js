@@ -151,7 +151,7 @@ function buildCycleCalibratorCard(isModal = false) {
 
   const hintDiv = document.createElement('div');
   hintDiv.className = 'hint';
-  hintDiv.innerHTML = L(isManual ? 'modal.cycle.hint_manual_html' : 'modal.cycle.hint_auto_html', { status: statusText });
+  hintDiv.innerHTML = isManual ? L('modal.cycle.hint_manual_html', { status: statusText }) : L('modal.cycle.hint_auto_html', { status: statusText });
   cycleCard.appendChild(hintDiv);
 
   const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
@@ -268,11 +268,28 @@ function buildCycleCalibratorCard(isModal = false) {
       rightGrp.appendChild(phaseBadge);
     }
 
-    // 排卵藥效快速開關（僅改寫 self.drugs，不動 pc.drug_log；懷孕期間鎖定為不可用）
+    // 排卵藥效快速開關（僅改寫 self.drugs，不動 pc.drug_log；B7A-BUG-10：懷孕若殘留 ovul 允許單向點擊清除後轉鎖定）
     const isPreg = (Number(h.self.pregnancy?.days) || 0) > 0 || Boolean(h.self.pregnancy?.by);
     const drugsArr = Array.isArray(h.self.drugs) ? h.self.drugs : [];
     const hasOvul = drugsArr.includes('ovul');
-    if (isPreg) {
+    if (isPreg && hasOvul) {
+      const clearOvulBtn = document.createElement('button');
+      clearOvulBtn.type = 'button';
+      clearOvulBtn.className = 'small-btn secondary';
+      clearOvulBtn.style.cssText = 'padding:2px 7px; font-size:0.82em; border-color:#fab387cc; color:#f5c2e7; background:#cba6f728;';
+      clearOvulBtn.textContent = '💊×';
+      const clearTipLoc = L('modal.cycle.ovul_preg_clear_tip');
+      clearOvulBtn.title = (clearTipLoc && clearTipLoc !== 'modal.cycle.ovul_preg_clear_tip')
+        ? clearTipLoc
+        : '⚠️ 此女角已懷孕但仍殘留排卵藥效（點擊可單向清除，清除後將恢復懷孕鎖定）';
+      clearOvulBtn.onclick = () => {
+        if (Array.isArray(h.self.drugs)) {
+          h.self.drugs = h.self.drugs.filter(d => d !== 'ovul');
+        }
+        notifyDataChanged();
+      };
+      rightGrp.appendChild(clearOvulBtn);
+    } else if (isPreg) {
       const lockWrap = document.createElement('span');
       lockWrap.style.cssText = 'display:inline-flex; cursor:not-allowed;';
       lockWrap.title = L('modal.cycle.ovul_preg_locked_tip');
@@ -292,7 +309,7 @@ function buildCycleCalibratorCard(isModal = false) {
         ? 'padding:2px 7px; font-size:0.82em; border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f722;'
         : 'padding:2px 7px; font-size:0.82em; opacity:0.42;';
       ovulBtn.textContent = '💊';
-      ovulBtn.title = L(hasOvul ? 'modal.cycle.ovul_on_tip' : 'modal.cycle.ovul_off_tip');
+      ovulBtn.title = hasOvul ? L('modal.cycle.ovul_on_tip') : L('modal.cycle.ovul_off_tip');
       ovulBtn.onclick = () => {
         if (!Array.isArray(h.self.drugs)) h.self.drugs = [];
         if (h.self.drugs.includes('ovul')) {

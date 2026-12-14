@@ -1,4 +1,4 @@
-// === 第一主分頁（Tab 0）：📊 狀態與關係總覽（v4.7：純 v0.14+ 結構，純唯讀門面＋批次編輯彈窗） ===
+// === 第一主分頁（Tab 0）：📊 狀態與關係總覽（v4.9.2：Trial ver 0.5 唯讀門面 ＋ 懶寫入批次編輯彈窗） ===
 
 const OV_REL_PREFS_KEY = 'sgl_editor_ov_rel_prefs_v1';
 const ovRelPrefs = (() => {
@@ -46,18 +46,25 @@ const DEFAULT_HEROINE_INTIMACY = {
   meiling: { reimu: 50, marisa: 30, sanae: 50, sakuya: 70, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50 }
 };
 
+function getDefaultHeroineIntimacy(a, b) {
+  return DEFAULT_HEROINE_INTIMACY[a]?.[b] ?? 50;
+}
+
+function getHeroineIntimacyVal(a, b, root = saveData) {
+  const raw = root?.intimacy?.[a]?.[b];
+  return raw !== undefined ? Number(raw) : getDefaultHeroineIntimacy(a, b);
+}
+
 function formatExReason(reason) {
   if (!reason) return '';
-  const key = `side.ex_reason.${reason}`;
-  const txt = L(key);
-  return (txt && txt !== key) ? txt : reason;
+  const txt = L(`side.ex_reason.${reason}`);
+  return (txt && txt !== `side.ex_reason.${reason}`) ? txt : reason;
 }
 
 function formatLoverHow(how, howDay = 0) {
   if (!how) return '';
-  const key = `side.how.${how}`;
-  const txt = L(key);
-  const label = (txt && txt !== key) ? txt : how;
+  const txt = L(`side.how.${how}`);
+  const label = (txt && txt !== `side.how.${how}`) ? txt : how;
   return Number(howDay) > 0 ? `${label} (D${howDay})` : label;
 }
 
@@ -67,44 +74,49 @@ function getHeroColorClass(hKey) {
 
 function getHeroNameLinkHtml(hKey, showResDot = true) {
   const hObj = saveData?.heroines?.[hKey];
-  const hShort = getHeroineName(hKey, true);
+  const hShort = escapeHtml(getHeroineName(hKey, true));
   const colorCls = getHeroColorClass(hKey);
   let resBadge = '';
   if (showResDot && hObj) {
+    // B5-BUG-06：own_rooms 與 lodge_with 改為獨立並列顯示，並存異常一目了然
     const ownRoom = saveData?.own_rooms?.[hKey];
     if (ownRoom) {
-      resBadge = ` <span class="ov-res-dot" title="${L('ov.rel.badge_res_tip')}">${L('ov.rel.badge_res')}</span>`;
-    } else if (hObj.lodge_with) {
+      resBadge += ` <span class="ov-res-dot" title="${escapeHtml(L('ov.rel.badge_res_tip'))}">${escapeHtml(L('ov.rel.badge_res'))}</span>`;
+    }
+    if (hObj.lodge_with) {
       const manName = saveData?.men?.[hObj.lodge_with]?.name || hObj.lodge_with;
-      resBadge = ` <span class="ov-res-dot lodge" title="${L('ov.rel.badge_lodge_tip', { man: manName })}">${L('ov.rel.badge_lodge')}</span>`;
+      resBadge += ` <span class="ov-res-dot lodge" title="${escapeHtml(L('ov.rel.badge_lodge_tip', { man: manName }))}">${escapeHtml(L('ov.rel.badge_lodge'))}</span>`;
     }
   }
-  return `<span class="char-link ${colorCls}" onclick="jumpToCharacter('hero:${hKey}')">${hShort}</span>${resBadge}`;
+  return `<span class="char-link ${colorCls}" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${hShort}</span>${resBadge}`;
 }
 
 function getRoomSightLabel(sightKey) {
   if (!sightKey) return '';
-  const k = `map.sight.${sightKey}`;
-  const t = L(k);
-  return (t && t !== k) ? t : sightKey;
+  const t = L(`map.sight.${sightKey}`);
+  return (t && t !== `map.sight.${sightKey}`) ? t : sightKey;
 }
 
 function formatRoomLocationMeta(roomId) {
   if (!roomId) return { zoneShort: '', roomTitle: '—', fullTip: '', sight: '', sightLabel: '', isLocked: false };
-  const roomKey = `map.room.${roomId}`;
-  const rawRoom = L(roomKey);
-  const roomTitle = (rawRoom && rawRoom !== roomKey) ? rawRoom : roomId;
+  const rawRoom = L(`map.room.${roomId}`);
+  const roomTitle = (rawRoom && rawRoom !== `map.room.${roomId}`) ? rawRoom : roomId;
 
+  // B5-ENH-01：直接複用 getRoomMetaById(roomId) 的 zoneId，省去雙層線性掃描
+  const rMeta = typeof getRoomMetaById === 'function' ? getRoomMetaById(roomId) : null;
   let zoneTitle = '';
   let zoneShort = '';
-  if (typeof MAP_ZONES_DEF !== 'undefined') {
+  const zId = rMeta?.zoneId || '';
+  if (zId) {
+    zoneShort = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(zId, false) : L(`map.zone.${zId}`);
+    zoneTitle = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(zId, true) : `${rMeta.zoneIcon ? rMeta.zoneIcon + ' ' : ''}${zoneShort}`;
+  } else if (typeof MAP_ZONES_DEF !== 'undefined') {
     const z = MAP_ZONES_DEF.find(item => item.rooms.some(r => r.id === roomId));
     if (z) {
       zoneShort = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(z.id, false) : L(`map.zone.${z.id}`);
       zoneTitle = typeof getMapZoneLabel === 'function' ? getMapZoneLabel(z.id, true) : `${z.icon ? z.icon + ' ' : ''}${zoneShort}`;
     }
   }
-  const rMeta = typeof getRoomMetaById === 'function' ? getRoomMetaById(roomId) : null;
   const sight = rMeta?.sight || '';
   const sightLabel = getRoomSightLabel(sight);
   const isLocked = Boolean(saveData?.locks?.[roomId]);
@@ -132,6 +144,7 @@ function createRoomJumpBtn(roomId) {
   }
   const meta = formatRoomLocationMeta(roomId);
   const btn = document.createElement('button');
+  btn.type = 'button';
   btn.className = 'ov-room-btn';
   if (meta.isLocked) {
     btn.style.borderColor = '#f38ba899';
@@ -139,8 +152,8 @@ function createRoomJumpBtn(roomId) {
   btn.title = `${meta.fullTip} — ${L('ov.status.open_map_tip')}`;
   const lockHtml = meta.isLocked ? ' <span style="color:#f38ba8;">🔒</span>' : '';
   btn.innerHTML = meta.zoneShort
-    ? `<span class="ov-zone-sub">${meta.zoneShort}</span> ${meta.roomTitle}${lockHtml}`
-    : `${meta.roomTitle}${lockHtml}`;
+    ? `<span class="ov-zone-sub">${escapeHtml(meta.zoneShort)}</span> ${escapeHtml(meta.roomTitle)}${lockHtml}`
+    : `${escapeHtml(meta.roomTitle)}${lockHtml}`;
   btn.onclick = () => openCharacterMapModal(roomId);
   return btn;
 }
@@ -276,19 +289,12 @@ function fitOverviewStickyWrap(wrapEl) {
   }
 }
 
-function getVisualDisplayWidth(str) {
-  let w = 0;
-  for (const ch of String(str || '')) {
-    w += ch.codePointAt(0) > 0xFF ? 2 : 1;
-  }
-  return w;
-}
-
 function formatCompactActorLabel(actorId) {
+  const measureWidth = (s) => (typeof calcVisualTextWidth === 'function' ? calcVisualTextWidth(s) : String(s || '').length);
   if (!actorId || actorId === 'unknown') return L('common.unclear');
   if (actorId === 'pc') {
     const full = saveData?.pc?.name || L('common.pc_default');
-    if (getVisualDisplayWidth(full) <= 10) return full;
+    if (measureWidth(full) <= 10) return full;
     return window.CURRENT_LANG_CODE === 'en' ? 'PC' : L('common.pc_default');
   }
   let full = '';
@@ -298,9 +304,9 @@ function formatCompactActorLabel(actorId) {
     const m = saveData?.men?.[actorId];
     full = m?.name || actorId;
   }
-  if (getVisualDisplayWidth(full) <= 10) return full;
+  if (measureWidth(full) <= 10) return full;
   const firstWord = String(full).trim().split(/\s+/)[0];
-  if (firstWord && firstWord !== full && firstWord.length <= 6 && getVisualDisplayWidth(firstWord) <= 10) {
+  if (firstWord && firstWord !== full && firstWord.length <= 6 && measureWidth(firstWord) <= 10) {
     return `${firstWord}…`;
   }
   const chars = Array.from(String(full).trim());
@@ -318,7 +324,7 @@ function formatCompactActorLabel(actorId) {
 function getOverviewHeroineStatusBadgeHtml(hObj) {
   const activeDrugs = Array.isArray(hObj?.self?.drugs) ? hObj.self.drugs : [];
   const hasOvul = activeDrugs.includes('ovul');
-  const ovulTip = L('ov.chart.rf_ovul').replace(/"/g, '&quot;');
+  const ovulTip = escapeHtml(L('ov.chart.rf_ovul'));
   const ovulHtml = hasOvul
     ? ` <span class="mini-tag" style="border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f720; padding:1px 5px;" title="${ovulTip}">💊</span>`
     : '';
@@ -352,7 +358,7 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
     const rem = calcHeroineDangerRemDays(hObj);
     if (rem === 0) {
       const dTip = L('ov.status.preg_danger_today_tip');
-      const safeDTip = dTip.replace(/"/g, '&quot;');
+      const safeDTip = escapeHtml(dTip);
       tipParts.push(dTip);
       earlyDangerHtml = ` <span class="mini-tag warn" style="padding:1px 5px;" title="${safeDTip}">🔥</span>`;
     } else if (rem !== null && rem > 0) {
@@ -360,8 +366,8 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
     }
   }
 
-  const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
-  const labelText = L('badge.preg', { days: pDays, father: shortBy });
+  const safeTip = escapeHtml(tipParts.join('｜'));
+  const labelText = escapeHtml(L('badge.preg', { days: pDays, father: shortBy }));
 
   return `<span class="mini-tag ov-preg-badge" title="${safeTip}">${labelText}</span>${earlyDangerHtml}${ovulHtml}`;
 }
@@ -436,10 +442,12 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
     const fullP = getShortActorLabel(pId);
     const shortP = formatCompactActorLabel(pId);
     const isPriv = Boolean(ctx.isPrivateRoom);
-    const tipParts = [L(isPriv ? 'ov.status.loc_alone_priv_tip' : 'ov.status.loc_alone_tip', { who: fullP })];
+    const tipParts = [isPriv
+      ? L('ov.status.loc_alone_priv_tip', { who: fullP })
+      : L('ov.status.loc_alone_tip', { who: fullP })];
     if (ctx.roomLocked) tipParts.push(L('ov.status.loc_locked_note'));
     tagNodes.push(makeTag(
-      L(isPriv ? 'ov.status.loc_alone_priv' : 'ov.status.loc_alone', { who: shortP }),
+      isPriv ? L('ov.status.loc_alone_priv', { who: shortP }) : L('ov.status.loc_alone', { who: shortP }),
       isPriv
         ? 'border-color:#f9e2af99; color:#f9e2af; background:#f9e2af14;'
         : 'border-color:#89b4fa66; color:#89dceb; background:#89b4fa12;',
@@ -461,7 +469,7 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
 function buildOverviewDrunkTagHtml(drunkLv) {
   const lv = Number(drunkLv) || 0;
   if (lv <= 0) return '';
-  const dTxt = DRUNK_STAGE_VALS.includes(lv) ? L(`drunk.${lv}`) : L('drunk.other', { val: lv });
+  const dTxt = escapeHtml(DRUNK_STAGE_VALS.includes(lv) ? L(`drunk.${lv}`) : L('drunk.other', { val: lv }));
   if (lv === 1) {
     return `<span class="mini-tag" style="border-color:#89dceb88; color:#89dceb; background:#89dceb14;">🍺 ${dTxt}</span>`;
   }
@@ -472,15 +480,16 @@ function buildOverviewDrunkTagHtml(drunkLv) {
 }
 
 function buildOverviewDrugTagHtml(drugId, labelText, tipText) {
-  const safeTip = String(tipText || '').replace(/"/g, '&quot;');
+  const safeTip = escapeHtml(tipText || '');
+  const safeLbl = escapeHtml(labelText || '');
   const titleAttr = safeTip ? ` title="${safeTip}"` : '';
   if (drugId === 'ovul') {
-    return `<span class="mini-tag" style="border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f720;"${titleAttr}>${labelText}</span>`;
+    return `<span class="mini-tag" style="border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f720;"${titleAttr}>${safeLbl}</span>`;
   }
   if (drugId === 'sleep' || drugId === 'sedative') {
-    return `<span class="mini-tag" style="border-color:#b4befe99; color:#b4befe; background:#b4befe1c;"${titleAttr}>${labelText}</span>`;
+    return `<span class="mini-tag" style="border-color:#b4befe99; color:#b4befe; background:#b4befe1c;"${titleAttr}>${safeLbl}</span>`;
   }
-  return `<span class="mini-tag" style="border-color:#cba6f7cc; color:#cba6f7; background:#cba6f726;"${titleAttr}>${labelText}</span>`;
+  return `<span class="mini-tag" style="border-color:#cba6f7cc; color:#cba6f7; background:#cba6f726;"${titleAttr}>${safeLbl}</span>`;
 }
 
 function buildOverviewIntelCell(holderType, holderKey, knowledgeArr) {
@@ -526,6 +535,7 @@ function renderRelMatrixOverview(area) {
     { id: 'm2f', label: L('ov.rel.base_m2f') }
   ].forEach(m => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = `ov-seg-btn ${ovRelPrefs.base === m.id ? 'active' : ''}`;
     b.textContent = m.label;
     b.onclick = () => { ovRelPrefs.base = m.id; saveOvRelPrefs(); renderEditor(); };
@@ -553,6 +563,7 @@ function renderRelMatrixOverview(area) {
 
   // (3) 危險日調整／手動校準入口
   const cycleBtn = document.createElement('button');
+  cycleBtn.type = 'button';
   cycleBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
   cycleBtn.textContent = isManualCycle ? L('tab1.rel_matrix.btn_anchor') : L('tab1.rel_matrix.btn_cal');
   cycleBtn.onclick = () => openCycleAnchorModal();
@@ -566,17 +577,17 @@ function renderRelMatrixOverview(area) {
   tbl.className = `rel-table ov-heat-table ov-rel-matrix-table${partnerColCount <= 3 ? ' is-few-cols' : ''}`;
 
   const showManHeaderBadges = ovRelPrefs.base === 'm2f' || ovRelPrefs.both;
-  let html = `<thead><tr><th>${L('tab1.rel_matrix.th_hero')}</th>`;
-  html += `<th><span class="char-link" onclick="jumpToCharacter('pc')">👤 ${saveData.pc?.name || L('common.pc_default')}</span></th>`;
+  let html = `<thead><tr><th>${escapeHtml(L('tab1.rel_matrix.th_hero'))}</th>`;
+  html += `<th><span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(saveData.pc?.name || L('common.pc_default'))}</span></th>`;
   manKeys.forEach(mKey => {
     const man = saveData.men[mKey];
     let manBadges = '';
     if (showManHeaderBadges) {
       const bList = [];
-      if (man.gave_up) bList.push(`<span class="mini-tag">${L('tab1.samesex.flag_gave_up')}</span>`);
+      if (man.gave_up) bList.push(`<span class="mini-tag">${escapeHtml(L('tab1.samesex.flag_gave_up'))}</span>`);
       if (bList.length > 0) manBadges = `<div class="mini-tag-list">${bList.join('')}</div>`;
     }
-    html += `<th><span class="char-link" onclick="jumpToCharacter('man:${mKey}')">🧑 ${man.name || mKey}</span>${manBadges}</th>`;
+    html += `<th><span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(mKey)}')">🧑 ${escapeHtml(man.name || mKey)}</span>${manBadges}</th>`;
   });
   html += `</tr></thead><tbody>`;
 
@@ -625,7 +636,7 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
     if (!sideObj) return `<td class="ov-heat-cell heat-rel-stranger">—</td>`;
     const meta = getF2MRelMeta(sideObj);
     const heatCls = isM2FBase ? 'heat-m2f-zero' : meta.heatCls;
-    const safeTip = String(meta.tip || '').replace(/"/g, '&quot;');
+    const safeTip = escapeHtml(meta.tip || '');
     const devHtml = (showDev && meta.dev > 0) ? `<div class="ov-dev-mini">💗 ${meta.dev}</div>` : '';
     let tagHtml = '';
     if (showFull && meta.tags.length > 0) {
@@ -655,7 +666,7 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   tipParts.push(`${L('ov.rel.both_m')}➔${L('ov.rel.both_f')} ${mAff}`);
   if (manObj.target === hKey) tipParts.push(L('ov.rel.tag_target'));
   if (tasteTipTxt) tipParts.push(tasteTipTxt);
-  const safeTip = tipParts.join('｜').replace(/"/g, '&quot;');
+  const safeTip = escapeHtml(tipParts.join('｜'));
 
   const relLblHtml = (!isM2FBase || showBoth) ? `<div class="ov-rel-lbl">${meta.label}</div>` : '';
   let numHtml = '';
@@ -677,7 +688,7 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
     const tLabel = tasteInfo.both
       ? L('ov.rel.tag_taste_both')
       : (tasteInfo.traitHit ? L('ov.rel.tag_taste_trait') : L('ov.rel.tag_taste_scene'));
-    const safeTasteTip = tasteTipTxt.replace(/"/g, '&quot;');
+    const safeTasteTip = escapeHtml(tasteTipTxt);
     extraTags.push(`<span class="mini-tag" style="${tStyle} ${tColor}" title="${safeTasteTip}">${tLabel}</span>`);
   }
   if (showFull && meta.tags.length > 0) {
@@ -713,27 +724,30 @@ function renderStatusBoardOverview(area) {
     const leftPart = document.createElement('div');
     leftPart.className = 'ov-pc-bar-items';
     leftPart.innerHTML = `
-      <span class="char-link" onclick="jumpToCharacter('pc')">👤 ${pc.name || L('common.pc_default')}</span>
-      <span class="mini-tag info">${L('stat.ap')}: <strong>${saveData.ap ?? 0}</strong></span>
-      <span class="mini-tag">${L('stat.stamina')}: <strong>${pc.stamina ?? 0}/${pc.stamina_max ?? 0}</strong></span>
-      <span class="mini-tag">${L('stat.money')}: <strong>${pc.money ?? 0}</strong></span>
-      <span class="mini-tag">${L('stat.condoms')}: <strong>${pc.condoms ?? 0}</strong></span>
+      <span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(pc.name || L('common.pc_default'))}</span>
+      <span class="mini-tag info">${escapeHtml(L('stat.ap'))}: <strong>${escapeHtml(saveData.ap ?? 0)}</strong></span>
+      <span class="mini-tag">${escapeHtml(L('stat.stamina'))}: <strong>${escapeHtml(pc.stamina ?? 0)}/${escapeHtml(pc.stamina_max ?? 0)}</strong></span>
+      <span class="mini-tag">${escapeHtml(L('stat.money'))}: <strong>${escapeHtml(pc.money ?? 0)}</strong></span>
+      <span class="mini-tag">${escapeHtml(L('stat.condoms'))}: <strong>${escapeHtml(pc.condoms ?? 0)}</strong></span>
     `;
     leftPart.appendChild(createRoomJumpBtn(pc.room));
     pcBar.appendChild(leftPart);
 
     const rightPart = document.createElement('div');
     rightPart.className = 'ov-pc-bar-items';
-    const pcDateN = Array.isArray(pc.date_plans) ? pc.date_plans.length : 0;
+    // B5-ENH-02：對齊男角表口徑，僅計算尚未赴約（!dp.met）之約會計畫
+    const pcDateN = Array.isArray(pc.date_plans) ? pc.date_plans.filter(dp => dp && !dp.met).length : 0;
     const pcIntelN = Array.isArray(pc.knowledge) ? pc.knowledge.length : 0;
 
     const dBtn = document.createElement('button');
+    dBtn.type = 'button';
     dBtn.className = pcDateN > 0 ? 'small-btn info-btn' : 'small-btn secondary';
     dBtn.textContent = L('btn.dates', { n: pcDateN });
     dBtn.onclick = () => openDatePlansModal('pc');
     rightPart.appendChild(dBtn);
 
     const iBtn = document.createElement('button');
+    iBtn.type = 'button';
     iBtn.className = pcIntelN > 0 ? 'small-btn info-btn' : 'small-btn secondary';
     iBtn.textContent = L('btn.intel', { n: pcIntelN });
     iBtn.onclick = () => openKnowledgeModal('pc');
@@ -750,8 +764,9 @@ function renderStatusBoardOverview(area) {
 
   const isManualCycle = typeof isCycleManualMode === 'function' && isCycleManualMode();
   const hHead = document.createElement('h3');
-  hHead.innerHTML = `<span>${L('ov.status.hero_title', { n: hKeys.length })}</span>`;
+  hHead.innerHTML = `<span>${escapeHtml(L('ov.status.hero_title', { n: hKeys.length }))}</span>`;
   const cycleBtn = document.createElement('button');
+  cycleBtn.type = 'button';
   cycleBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
   cycleBtn.textContent = isManualCycle ? L('tab1.rel_matrix.btn_anchor') : L('tab1.rel_matrix.btn_cal');
   cycleBtn.onclick = () => openCycleAnchorModal();
@@ -760,7 +775,7 @@ function renderStatusBoardOverview(area) {
 
   const hTbl = document.createElement('table');
   hTbl.className = 'rel-table ov-status-table';
-  const intelThTip = L('ov.status.th_intel_tip').replace(/"/g, '&quot;');
+  const intelThTip = escapeHtml(L('ov.status.th_intel_tip'));
   hTbl.innerHTML = `<thead><tr>
     <th>${L('ov.status.th_char')}</th>
     <th>${L('ov.status.th_cycle')}</th>
@@ -855,7 +870,7 @@ function renderStatusBoardOverview(area) {
     if (activeSelfFlags.length > 0 || isStrolling) {
       const flagChips = activeSelfFlags.map(f => `<span class="mini-tag info">${f.label}</span>`);
       if (isStrolling) {
-        const stTip = L('ov.status.night_stroll_tip').replace(/"/g, '&quot;');
+        const stTip = escapeHtml(L('ov.status.night_stroll_tip'));
         flagChips.push(`<span class="mini-tag warn" title="${stTip}">${L('ov.status.night_stroll')}</span>`);
       }
       tdFlags.innerHTML = `<div class="mini-tag-list">${flagChips.join('')}</div>`;
@@ -943,11 +958,18 @@ function renderStatusBoardOverview(area) {
     return;
   }
 
+  // B5-ENH-04：直呼 L(`man.axes.<axis>.${val}`) 供 i18n Studio v2.5 靜態偵測
   const fmtManAxis = (axis, val) => {
     if (!val) return '';
-    const k = `man.axes.${axis}.${val}`;
-    const t = L(k);
-    return (t && t !== k) ? t : val;
+    if (axis === 'taste_trait') {
+      const t = L(`man.axes.taste_trait.${val}`);
+      return (t && t !== `man.axes.taste_trait.${val}`) ? t : val;
+    }
+    if (axis === 'taste_scene') {
+      const t = L(`man.axes.taste_scene.${val}`);
+      return (t && t !== `man.axes.taste_scene.${val}`) ? t : val;
+    }
+    return val;
   };
 
   const mTbl = document.createElement('table');
@@ -975,13 +997,13 @@ function renderStatusBoardOverview(area) {
     const tScene = fmtManAxis('taste_scene', m.axes?.taste_scene);
     const tasteList = [tTrait, tScene].filter(Boolean);
     const nameTipTxt = tasteList.length > 0
-      ? (L('man.axes.taste_trait') + ' / ' + L('man.axes.taste_scene') + '：' + tasteList.join(' · ')).replace(/"/g, '&quot;')
+      ? escapeHtml(L('man.axes.taste_trait') + ' / ' + L('man.axes.taste_scene') + '：' + tasteList.join(' · '))
       : '';
     const nameTipAttr = nameTipTxt ? ` title="${nameTipTxt}"` : '';
 
     // 1. 角色
     const tdName = document.createElement('td');
-    tdName.innerHTML = `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('man:${mKey}')">🧑 ${m.name || mKey}</span>`;
+    tdName.innerHTML = `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('man:${escapeHtml(mKey)}')">🧑 ${escapeHtml(m.name || mKey)}</span>`;
     tr.appendChild(tdName);
 
     // 2. 所在位置（含即時親密／約會／兩人獨處提示）
@@ -989,11 +1011,16 @@ function renderStatusBoardOverview(area) {
     tdRoom.appendChild(buildOverviewRoomWithLiveTags(mKey, m.room, liveWorld));
     tr.appendChild(tdRoom);
 
-    // 3. 偏好 / 目標（折衷精簡版：常駐顯示 🎯 目標與 ★ 雙命中，其餘單命中收合為精簡膠囊）
+    // 3. 偏好 / 目標（B5-BUG-06：僅於 saveData.heroines?.[m.target] 存在時掛載點擊跳轉）
     const tdTaste = document.createElement('td');
-    const tgtHtml = m.target
-      ? `<div style="margin-bottom:3px;"><span class="${getHeroColorClass(m.target)}" style="cursor:pointer; font-weight:bold;" onclick="jumpToCharacter('hero:${m.target}')">🎯 ${getHeroineName(m.target, true)}</span></div>`
-      : '';
+    let tgtHtml = '';
+    if (m.target) {
+      const hasValidTgt = Boolean(saveData.heroines?.[m.target]);
+      const tgtDisp = escapeHtml(getHeroineName(m.target, true));
+      tgtHtml = hasValidTgt
+        ? `<div style="margin-bottom:3px;"><span class="${getHeroColorClass(m.target)}" style="cursor:pointer; font-weight:bold;" onclick="jumpToCharacter('hero:${escapeHtml(m.target)}')">🎯 ${tgtDisp}</span></div>`
+        : `<div style="margin-bottom:3px;"><span class="ov-val-muted" title="${escapeHtml(m.target)}">🎯 ${tgtDisp}</span></div>`;
+    }
     let matchHtml = '';
     if (typeof getManTasteMatchedHeroines === 'function') {
       const matches = getManTasteMatchedHeroines(mKey);
@@ -1004,25 +1031,26 @@ function renderStatusBoardOverview(area) {
         const needFold = singleList.length > 0 && (bothList.length > 0 || singleList.length > 3);
         const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
         const renderChip = (it) => {
-          const tip = formatTasteMatchTooltip(it).replace(/"/g, '&quot;');
+          const tip = escapeHtml(formatTasteMatchTooltip(it));
           const bStyle = typeof getTasteChipStyle === 'function'
             ? getTasteChipStyle(it, false)
             : (it.both ? 'border-color:#f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border-color:#45475a; background:#181825;');
-          return `<span class="mini-tag ${getHeroColorClass(it.hKey)}" style="cursor:pointer; ${bStyle}" title="${tip}" onclick="jumpToCharacter('hero:${it.hKey}')">${it.both ? '★' : ''}${getHeroineName(it.hKey, true)}</span>`;
+          return `<span class="mini-tag ${getHeroColorClass(it.hKey)}" style="cursor:pointer; ${bStyle}" title="${tip}" onclick="jumpToCharacter('hero:${escapeHtml(it.hKey)}')">${it.both ? '★' : ''}${escapeHtml(getHeroineName(it.hKey, true))}</span>`;
         };
-        const singleTip = singleList.map(it => `${getHeroineName(it.hKey, true)} (${formatTasteMatchTooltip(it)})`).join('\n').replace(/"/g, '&quot;');
+        const singleTip = escapeHtml(singleList.map(it => `${getHeroineName(it.hKey, true)} (${formatTasteMatchTooltip(it)})`).join('\n'));
+        const safeTasteIconTip = escapeHtml(L('ov.status.taste_match_tip'));
 
         if (!isExpanded) {
           const bothChips = bothList.map(renderChip).join('');
           const moreLbl = bothList.length > 0 ? `+${singleList.length} ▸` : `${singleList.length} ▸`;
-          const moreChip = `<span class="mini-tag" style="cursor:pointer; border-color:#f5c2e766; color:#f5c2e7; background:#f5c2e712;" title="${singleTip}" onclick="UI_FOLD_STATE['${foldKey}']=true; renderEditor();">${moreLbl}</span>`;
-          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${L('ov.status.taste_match_tip')}">💘</span>${bothChips}${moreChip}</div>`;
+          const moreChip = `<span class="mini-tag" style="cursor:pointer; border-color:#f5c2e766; color:#f5c2e7; background:#f5c2e712;" title="${singleTip}" onclick="UI_FOLD_STATE['${escapeHtml(foldKey)}']=true; renderEditor();">${moreLbl}</span>`;
+          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${safeTasteIconTip}">💘</span>${bothChips}${moreChip}</div>`;
         } else {
           const chips = matches.map(renderChip).join('');
           const collapseBtn = needFold
-            ? `<span class="mini-tag" style="cursor:pointer; border-color:#585b70; color:#a6adc8;" onclick="UI_FOLD_STATE['${foldKey}']=false; renderEditor();">▴</span>`
+            ? `<span class="mini-tag" style="cursor:pointer; border-color:#585b70; color:#a6adc8;" onclick="UI_FOLD_STATE['${escapeHtml(foldKey)}']=false; renderEditor();">▴</span>`
             : '';
-          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${L('ov.status.taste_match_tip')}">💘</span>${chips}${collapseBtn}</div>`;
+          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${safeTasteIconTip}">💘</span>${chips}${collapseBtn}</div>`;
         }
       }
     }
@@ -1156,9 +1184,10 @@ function renderSameSexOverview(area) {
   h3.style.marginBottom = '0';
   h3.style.borderBottom = 'none';
   h3.style.paddingBottom = '0';
-  h3.innerHTML = `<span>${L('ov.samesex.title')}</span>`;
+  h3.innerHTML = `<span>${escapeHtml(L('ov.samesex.title'))}</span>`;
 
   const batchBtn = document.createElement('button');
+  batchBtn.type = 'button';
   batchBtn.className = 'small-btn info-btn';
   batchBtn.textContent = L('ov.samesex.btn_batch');
   batchBtn.onclick = () => openSameSexBatchEditModal();
@@ -1169,17 +1198,17 @@ function renderSameSexOverview(area) {
   const grid = document.createElement('div');
   grid.className = `ov-samesex-grid${hKeys.length > 6 ? ' is-stacked' : ''}`;
 
-  // --- 女角 N×N 親密度熱力表（缺鍵時仍以預設值 50 唯讀呈現） ---
+  // --- 女角 N×N 親密度熱力表（B5-BUG-05：缺鍵統一讀取 DEFAULT_HEROINE_INTIMACY 唯讀呈現） ---
   if (hKeys.length > 0) {
     const hCard = document.createElement('div');
     hCard.className = 'card';
-    hCard.innerHTML = `<h3>${L('ov.samesex.hero_card')}</h3>`;
+    hCard.innerHTML = `<h3>${escapeHtml(L('ov.samesex.hero_card'))}</h3>`;
 
     const tbl = document.createElement('table');
     tbl.className = 'rel-table ov-heat-table';
-    let html = `<thead><tr><th>${L('tab1.rel_matrix.th_hero')}</th>`;
+    let html = `<thead><tr><th>${escapeHtml(L('tab1.rel_matrix.th_hero'))}</th>`;
     hKeys.forEach(k => {
-      html += `<th><span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${k}')">${getHeroineName(k, true)}</span></th>`;
+      html += `<th><span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${escapeHtml(k)}')">${escapeHtml(getHeroineName(k, true))}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
@@ -1189,9 +1218,9 @@ function renderSameSexOverview(area) {
         if (rKey === cKey) {
           html += `<td class="ov-val-muted">—</td>`;
         } else {
-          const val = Number(saveData.intimacy?.[rKey]?.[cKey] ?? 50);
+          const val = getHeroineIntimacyVal(rKey, cKey);
           const tier = getIntimacyTier(val);
-          html += `<td class="ov-heat-cell ${tier.cls}"><div class="ov-big-num">${val}</div><div class="ov-sub-lbl">${tier.label}</div></td>`;
+          html += `<td class="ov-heat-cell ${tier.cls}"><div class="ov-big-num">${val}</div><div class="ov-sub-lbl">${escapeHtml(tier.label)}</div></td>`;
         }
       });
       html += `</tr>`;
@@ -1208,7 +1237,7 @@ function renderSameSexOverview(area) {
   // --- 現存房客心情、對主角好感與彼此敵對熱力表 ---
   const mCard = document.createElement('div');
   mCard.className = 'card';
-  mCard.innerHTML = `<h3>${L('ov.samesex.men_card')}</h3>`;
+  mCard.innerHTML = `<h3>${escapeHtml(L('ov.samesex.men_card'))}</h3>`;
 
   if (manKeys.length === 0) {
     const emptyEl = document.createElement('div');
@@ -1220,11 +1249,11 @@ function renderSameSexOverview(area) {
     tbl.className = 'rel-table ov-heat-table';
     const pcName = saveData.pc?.name || L('common.pc_default');
     let html = `<thead><tr>
-      <th>${L('tab1.samesex.th_man')}</th>
-      <th>${L('tab1.samesex.th_mood')}</th>
-      <th>${L('tab1.samesex.th_aff_pc', { name: pcName })}</th>`;
+      <th>${escapeHtml(L('tab1.samesex.th_man'))}</th>
+      <th>${escapeHtml(L('tab1.samesex.th_mood'))}</th>
+      <th>${escapeHtml(L('tab1.samesex.th_aff_pc', { name: pcName }))}</th>`;
     manKeys.forEach(mKey => {
-      html += `<th>${L('tab1.samesex.th_hos', { name: saveData.men[mKey].name || mKey })}</th>`;
+      html += `<th>${escapeHtml(L('tab1.samesex.th_hos', { name: saveData.men[mKey].name || mKey }))}</th>`;
     });
     html += `</tr></thead><tbody>`;
 
@@ -1235,16 +1264,14 @@ function renderSameSexOverview(area) {
       const moodCls = moodVal < 40
         ? 'ov-val-danger'
         : (moodVal <= 45 ? 'ov-val-warn' : '');
+      // B5-ENH-01：直接沿用 style.css 定義之 .heat-m2f-neg-deep / .heat-m2f-neg，移除冗餘 inline style
       const pcHeat = getManAffHeatClass(pcAff);
       const pcTier = typeof getManToPcAffTier === 'function' ? getManToPcAffTier(pcAff) : null;
-      const pcNegStyle = pcAff <= -40
-        ? ' style="background:rgba(243,139,168,0.22); color:#f38ba8;"'
-        : (pcAff < 0 ? ' style="background:rgba(250,179,135,0.18); color:#fab387;"' : '');
-      const pcLblHtml = pcTier ? `<div class="ov-rel-lbl">${pcTier.label}</div>` : '';
+      const pcLblHtml = pcTier ? `<div class="ov-rel-lbl">${escapeHtml(pcTier.label)}</div>` : '';
 
-      html += `<tr><td class="ov-row-head"><span class="char-link" onclick="jumpToCharacter('man:${rKey}')">🧑 ${man.name || rKey}</span></td>`;
+      html += `<tr><td class="ov-row-head"><span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(rKey)}')">🧑 ${escapeHtml(man.name || rKey)}</span></td>`;
       html += `<td class="${moodCls}"><strong>${moodVal}</strong></td>`;
-      html += `<td class="ov-heat-cell ${pcHeat}"${pcNegStyle}>${pcLblHtml}<div class="ov-big-num">${pcAff}</div></td>`;
+      html += `<td class="ov-heat-cell ${pcHeat}">${pcLblHtml}<div class="ov-big-num">${pcAff}</div></td>`;
 
       manKeys.forEach(cKey => {
         if (rKey === cKey) {
@@ -1270,7 +1297,7 @@ function renderSameSexOverview(area) {
 }
 
 // ==========================================
-// 彈窗：同性親密度與男角敵對「批次編輯」
+// 彈窗：同性親密度與男角敵對「批次編輯」（B5-BUG-05：零靜默寫入代理模式）
 // ==========================================
 function openSameSexBatchEditModal() {
   openModal(L('ov.samesex.modal_title'), renderSameSexBatchEditModal);
@@ -1285,25 +1312,26 @@ function renderSameSexBatchEditModal(body) {
   hint.textContent = L('ov.samesex.modal_hint');
   body.appendChild(hint);
 
-  // --- 上半部：女角親密度 6×6 批次編輯（僅保留：遊戲開局預設 / 還原存檔） ---
-  if (!saveData.intimacy) saveData.intimacy = {};
+  // --- 上半部：女角親密度 N×N 批次編輯（純開啟關閉 0 鍵寫入） ---
   const hCard = document.createElement('div');
   hCard.className = 'card compare-wrap';
   hCard.style.marginBottom = '14px';
 
   const hHead = document.createElement('h3');
-  hHead.innerHTML = `<span>${L('tab1.samesex.hero_title')}</span>`;
+  hHead.innerHTML = `<span>${escapeHtml(L('tab1.samesex.hero_title'))}</span>`;
   const hBtns = document.createElement('div');
   hBtns.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
   const btnDefInt = document.createElement('button');
+  btnDefInt.type = 'button';
   btnDefInt.className = 'small-btn secondary';
   btnDefInt.textContent = L('ov.samesex.btn_hero_default');
   btnDefInt.onclick = () => {
+    if (!saveData.intimacy || typeof saveData.intimacy !== 'object') saveData.intimacy = {};
     hKeys.forEach(r => {
       if (!saveData.intimacy[r]) saveData.intimacy[r] = {};
       hKeys.forEach(c => {
-        if (r !== c) saveData.intimacy[r][c] = DEFAULT_HEROINE_INTIMACY[r]?.[c] ?? 50;
+        if (r !== c) saveData.intimacy[r][c] = getDefaultHeroineIntimacy(r, c);
       });
     });
     notifyDataChanged();
@@ -1311,13 +1339,16 @@ function renderSameSexBatchEditModal(body) {
   hBtns.appendChild(btnDefInt);
 
   const btnRevInt = document.createElement('button');
+  btnRevInt.type = 'button';
   btnRevInt.className = 'small-btn secondary';
   btnRevInt.textContent = L('ov.samesex.btn_revert_save');
   btnRevInt.onclick = () => {
     if (initialSaveData?.intimacy) {
       saveData.intimacy = structuredClone(initialSaveData.intimacy);
-      notifyDataChanged();
+    } else {
+      delete saveData.intimacy;
     }
+    notifyDataChanged();
   };
   hBtns.appendChild(btnRevInt);
 
@@ -1326,8 +1357,8 @@ function renderSameSexBatchEditModal(body) {
 
   const tbl2 = document.createElement('table');
   tbl2.className = 'rel-table';
-  let th2 = `<thead><tr><th>${L('tab1.rel_matrix.th_hero')}</th>`;
-  hKeys.forEach(k => th2 += `<th class="${getHeroColorClass(k)}">🎀 ${getHeroineName(k, true)}</th>`);
+  let th2 = `<thead><tr><th>${escapeHtml(L('tab1.rel_matrix.th_hero'))}</th>`;
+  hKeys.forEach(k => th2 += `<th class="${getHeroColorClass(k)}">🎀 ${escapeHtml(getHeroineName(k, true))}</th>`);
   th2 += `</tr></thead>`;
   tbl2.innerHTML = th2;
 
@@ -1335,7 +1366,7 @@ function renderSameSexBatchEditModal(body) {
   hKeys.forEach(rKey => {
     const tr = document.createElement('tr');
     const tdName = document.createElement('td');
-    tdName.innerHTML = `<strong class="${getHeroColorClass(rKey)}">🎀 ${getHeroineName(rKey, true)}</strong>`;
+    tdName.innerHTML = `<strong class="${getHeroColorClass(rKey)}">🎀 ${escapeHtml(getHeroineName(rKey, true))}</strong>`;
     tr.appendChild(tdName);
 
     hKeys.forEach(cKey => {
@@ -1344,14 +1375,42 @@ function renderSameSexBatchEditModal(body) {
         td.textContent = '—';
         td.style.color = '#585b70';
       } else {
-        if (!saveData.intimacy[rKey]) saveData.intimacy[rKey] = {};
-        if (saveData.intimacy[rKey][cKey] === undefined) saveData.intimacy[rKey][cKey] = 50;
+        const defVal = getDefaultHeroineIntimacy(rKey, cKey);
+        const hasCur = saveData.intimacy?.[rKey]?.[cKey] !== undefined;
+        const curVal = hasCur ? Number(saveData.intimacy[rKey][cKey]) : defVal;
+        const hadInit = initialSaveData?.intimacy?.[rKey]?.[cKey] !== undefined;
+        const proxyObj = { [cKey]: curVal };
 
-        const inpCtrl = createInput(saveData.intimacy[rKey], cKey, 'number', null, (num) => {
+        const inpCtrl = createInput(proxyObj, cKey, 'number', null, (num) => {
+          const n = Number(num) || 0;
+          if (!saveData.intimacy || typeof saveData.intimacy !== 'object') saveData.intimacy = {};
+          if (!saveData.intimacy[rKey]) saveData.intimacy[rKey] = {};
           if (!saveData.intimacy[cKey]) saveData.intimacy[cKey] = {};
-          saveData.intimacy[cKey][rKey] = num;
-        }, false, ['intimacy', rKey, cKey]);
-        inpCtrl.querySelector('input').classList.add('w-num-sm');
+          saveData.intimacy[rKey][cKey] = n;
+          saveData.intimacy[cKey][rKey] = n;
+        }, false, hadInit ? ['intimacy', rKey, cKey] : null);
+
+        const rawInp = inpCtrl.querySelector('input');
+        if (rawInp) rawInp.classList.add('w-num-sm');
+        if (!hadInit && hasCur && curVal !== defVal) {
+          if (rawInp) rawInp.classList.add('is-changed');
+          const revBtn = document.createElement('button');
+          revBtn.type = 'button';
+          revBtn.className = 'revert-btn';
+          revBtn.textContent = '↺';
+          revBtn.title = L('common.revert_to', { val: defVal });
+          revBtn.onclick = () => {
+            if (saveData.intimacy?.[rKey]) delete saveData.intimacy[rKey][cKey];
+            if (saveData.intimacy?.[cKey]) delete saveData.intimacy[cKey][rKey];
+            if (saveData.intimacy?.[rKey] && Object.keys(saveData.intimacy[rKey]).length === 0) delete saveData.intimacy[rKey];
+            if (saveData.intimacy?.[cKey] && Object.keys(saveData.intimacy[cKey]).length === 0) delete saveData.intimacy[cKey];
+            if (saveData.intimacy && Object.keys(saveData.intimacy).length === 0 && !initialSaveData?.intimacy) {
+              delete saveData.intimacy;
+            }
+            notifyDataChanged();
+          };
+          inpCtrl.insertBefore(revBtn, inpCtrl.firstChild);
+        }
         td.appendChild(inpCtrl);
       }
       tr.appendChild(td);
@@ -1362,17 +1421,18 @@ function renderSameSexBatchEditModal(body) {
   hCard.appendChild(tbl2);
   body.appendChild(hCard);
 
-  // --- 下半部：同居人對主角好感與敵對批次編輯（僅保留：敵對清 0 / 對主角滿 100 / 還原存檔） ---
+  // --- 下半部：同居人對主角好感與敵對批次編輯（代理懶寫入，純開啟關閉 0 鍵寫入） ---
   if (manKeys.length > 0) {
     const mCard = document.createElement('div');
     mCard.className = 'card compare-wrap';
 
     const mHead = document.createElement('h3');
-    mHead.innerHTML = `<span>${L('ov.samesex.men_card')}</span>`;
+    mHead.innerHTML = `<span>${escapeHtml(L('ov.samesex.men_card'))}</span>`;
     const mBtns = document.createElement('div');
     mBtns.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
     const btnHosZero = document.createElement('button');
+    btnHosZero.type = 'button';
     btnHosZero.className = 'small-btn secondary';
     btnHosZero.textContent = L('ov.samesex.btn_hos_zero');
     btnHosZero.onclick = () => {
@@ -1386,6 +1446,7 @@ function renderSameSexBatchEditModal(body) {
     mBtns.appendChild(btnHosZero);
 
     const btnPcMax = document.createElement('button');
+    btnPcMax.type = 'button';
     btnPcMax.className = 'small-btn green-btn';
     btnPcMax.textContent = L('ov.samesex.btn_pc_max');
     btnPcMax.onclick = () => {
@@ -1399,17 +1460,27 @@ function renderSameSexBatchEditModal(body) {
     mBtns.appendChild(btnPcMax);
 
     const btnRevMen = document.createElement('button');
+    btnRevMen.type = 'button';
     btnRevMen.className = 'small-btn secondary';
     btnRevMen.textContent = L('ov.samesex.btn_revert_save');
     btnRevMen.onclick = () => {
       manKeys.forEach(r => {
         const man = saveData.men[r];
         const origMan = initialSaveData?.men?.[r];
-        if (!man.affection) man.affection = {};
-        if (!man.hostility) man.hostility = {};
-        man.affection.pc = origMan?.affection?.pc ?? 0;
+        if (origMan?.affection && Object.prototype.hasOwnProperty.call(origMan.affection, 'pc')) {
+          if (!man.affection) man.affection = {};
+          man.affection.pc = origMan.affection.pc;
+        } else if (man.affection && Object.prototype.hasOwnProperty.call(man.affection, 'pc')) {
+          delete man.affection.pc;
+        }
         manKeys.forEach(c => {
-          if (r !== c) man.hostility[c] = origMan?.hostility?.[c] ?? 0;
+          if (r === c) return;
+          if (origMan?.hostility && Object.prototype.hasOwnProperty.call(origMan.hostility, c)) {
+            if (!man.hostility) man.hostility = {};
+            man.hostility[c] = origMan.hostility[c];
+          } else if (man.hostility && Object.prototype.hasOwnProperty.call(man.hostility, c)) {
+            delete man.hostility[c];
+          }
         });
       });
       notifyDataChanged();
@@ -1423,10 +1494,10 @@ function renderSameSexBatchEditModal(body) {
     tbl.className = 'rel-table';
     const pcName = saveData.pc?.name || L('common.pc_default');
     let thM = `<thead><tr>
-      <th>${L('tab1.samesex.th_man')}</th>
-      <th title="${L('common.param_prefix', { param: 'affection.pc' })}">${L('tab1.samesex.th_aff_pc', { name: pcName })}</th>`;
+      <th>${escapeHtml(L('tab1.samesex.th_man'))}</th>
+      <th title="${escapeHtml(L('common.param_prefix', { param: 'affection.pc' }))}">${escapeHtml(L('tab1.samesex.th_aff_pc', { name: pcName }))}</th>`;
     manKeys.forEach(mKey => {
-      thM += `<th title="${L('common.param_prefix', { param: `hostility.${mKey}` })}">${L('tab1.samesex.th_hos', { name: saveData.men[mKey].name || mKey })}</th>`;
+      thM += `<th title="${escapeHtml(L('common.param_prefix', { param: `hostility.${mKey}` }))}">${escapeHtml(L('tab1.samesex.th_hos', { name: saveData.men[mKey].name || mKey }))}</th>`;
     });
     thM += `</tr></thead>`;
     tbl.innerHTML = thM;
@@ -1434,18 +1505,37 @@ function renderSameSexBatchEditModal(body) {
     const tbody = document.createElement('tbody');
     manKeys.forEach(rKey => {
       const man = saveData.men[rKey];
-      if (!man.affection) man.affection = {};
-      if (man.affection.pc === undefined) man.affection.pc = 0;
-      if (!man.hostility) man.hostility = {};
 
       const tr = document.createElement('tr');
       const tdName = document.createElement('td');
-      tdName.innerHTML = `<strong>🧑 ${man.name || rKey}</strong>`;
+      tdName.innerHTML = `<strong>🧑 ${escapeHtml(man.name || rKey)}</strong>`;
       tr.appendChild(tdName);
 
       const tdPcAff = document.createElement('td');
-      const pcCtrl = createInput(man.affection, 'pc', 'number', null, null, false, ['men', rKey, 'affection', 'pc']);
-      pcCtrl.querySelector('input').classList.add('w-num-sm');
+      const hasCurPcAff = man.affection?.pc !== undefined;
+      const curPcAff = hasCurPcAff ? Number(man.affection.pc) : 0;
+      const hadInitPcAff = initialSaveData?.men?.[rKey]?.affection?.pc !== undefined;
+      const pcProxy = { pc: curPcAff };
+      const pcCtrl = createInput(pcProxy, 'pc', 'number', null, (num) => {
+        const n = Number(num) || 0;
+        if (!man.affection || typeof man.affection !== 'object') man.affection = {};
+        man.affection.pc = n;
+      }, false, hadInitPcAff ? ['men', rKey, 'affection', 'pc'] : null);
+      const pcRawInp = pcCtrl.querySelector('input');
+      if (pcRawInp) pcRawInp.classList.add('w-num-sm');
+      if (!hadInitPcAff && hasCurPcAff && curPcAff !== 0) {
+        if (pcRawInp) pcRawInp.classList.add('is-changed');
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'revert-btn';
+        revBtn.textContent = '↺';
+        revBtn.title = L('common.revert_to', { val: 0 });
+        revBtn.onclick = () => {
+          if (man.affection) delete man.affection.pc;
+          notifyDataChanged();
+        };
+        pcCtrl.insertBefore(revBtn, pcCtrl.firstChild);
+      }
       tdPcAff.appendChild(pcCtrl);
       tr.appendChild(tdPcAff);
 
@@ -1455,9 +1545,30 @@ function renderSameSexBatchEditModal(body) {
           tdHos.textContent = '—';
           tdHos.style.color = '#585b70';
         } else {
-          if (man.hostility[cKey] === undefined) man.hostility[cKey] = 0;
-          const hosCtrl = createInput(man.hostility, cKey, 'number', null, null, false, ['men', rKey, 'hostility', cKey]);
-          hosCtrl.querySelector('input').classList.add('w-num-sm');
+          const hasCurHos = man.hostility?.[cKey] !== undefined;
+          const curHos = hasCurHos ? Number(man.hostility[cKey]) : 0;
+          const hadInitHos = initialSaveData?.men?.[rKey]?.hostility?.[cKey] !== undefined;
+          const hosProxy = { [cKey]: curHos };
+          const hosCtrl = createInput(hosProxy, cKey, 'number', null, (num) => {
+            const n = Number(num) || 0;
+            if (!man.hostility || typeof man.hostility !== 'object') man.hostility = {};
+            man.hostility[cKey] = n;
+          }, false, hadInitHos ? ['men', rKey, 'hostility', cKey] : null);
+          const hosRawInp = hosCtrl.querySelector('input');
+          if (hosRawInp) hosRawInp.classList.add('w-num-sm');
+          if (!hadInitHos && hasCurHos && curHos !== 0) {
+            if (hosRawInp) hosRawInp.classList.add('is-changed');
+            const revBtn = document.createElement('button');
+            revBtn.type = 'button';
+            revBtn.className = 'revert-btn';
+            revBtn.textContent = '↺';
+            revBtn.title = L('common.revert_to', { val: 0 });
+            revBtn.onclick = () => {
+              if (man.hostility) delete man.hostility[cKey];
+              notifyDataChanged();
+            };
+            hosCtrl.insertBefore(revBtn, hosCtrl.firstChild);
+          }
           tdHos.appendChild(hosCtrl);
         }
         tr.appendChild(tdHos);

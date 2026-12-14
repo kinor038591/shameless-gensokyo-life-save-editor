@@ -1,26 +1,10 @@
-// === Tab 0-5 視角 2：🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕與致孕風險・部位開發矩陣・暗面追兇歸因） ===
+// === Tab 0-5 視角 2：🤰 血統、風險與暗面（v4.9.2：懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因） ===
 // 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_0_charts.js 提供的共用輔助函式。
 
 let chartDangerScope = '7d';        // '7d' (近 7 日 / 受孕窗口) | 'all' (全生涯累計)
 let chartDangerView = 'actors';     // 'actors' (男方避孕習慣) | 'pairs_logged' (既有危險日紀錄) | 'pairs_potential' (全場潛在高危預警)
-let chartDangerWhitelistOnly = true;// true (僅含體驗版已開放親密之白名單女角) | false (檢視全體女角)
-let chartPartsWhitelistOnly = true; // true (部位開發矩陣僅含體驗版可親密白名單或已有實績女角)
 let chartPartsSortKey = 'default';  // 'default' | 'mouth' | 'breast' | 'pussy' | 'total' | 'sens'
 let chartPartsSortDir = 'desc';     // 'desc' | 'asc'
-
-function bindChartBodyTips(rootEl, showTip, moveTip, hideTip) {
-  rootEl.querySelectorAll('[data-ctip-body]').forEach(el => {
-    if (!el.classList.contains('char-link')) el.style.cursor = 'help';
-    el.addEventListener('mouseenter', (ev) => {
-      const title = el.getAttribute('data-ctip-title') || '';
-      const badge = el.getAttribute('data-ctip-badge') || '';
-      const body = el.getAttribute('data-ctip-body') || '';
-      showTip(ev, title, badge, body);
-    });
-    el.addEventListener('mousemove', moveTip);
-    el.addEventListener('mouseleave', hideTip);
-  });
-}
 
 function formatChartDangerLogSummary(logs) {
   if (!Array.isArray(logs) || logs.length === 0) return '';
@@ -44,12 +28,13 @@ function formatChartDangerLogSummary(logs) {
 }
 
 function renderChartsBodyView(host, ctx) {
-  const { data, showTip, moveTip, hideTip, rerender } = ctx;
+  const { data, pairCache, rerender } = ctx;
   const { hKeys } = data;
+  const wlOnly = typeof getChartWhitelistOnly === 'function' ? getChartWhitelistOnly() : true;
   const blood = data.bloodline || AnalyticsEngine.analyzePregnancyAndBloodline(saveData);
-  const danger = AnalyticsEngine.analyzeDangerBehavior(saveData, { scope: chartDangerScope, whitelistOnly: chartDangerWhitelistOnly });
+  const danger = AnalyticsEngine.analyzeDangerBehavior(saveData, { scope: chartDangerScope, whitelistOnly: wlOnly });
   const partsData = AnalyticsEngine.analyzeBodyParts(saveData);
-  const darkData = AnalyticsEngine.analyzeDarkSides(saveData);
+  const darkData = AnalyticsEngine.analyzeDarkSides(saveData, { pairCache });
 
   // ------------------------------------------
   // 1. 🤰 懷孕預測與子嗣血統戰報
@@ -104,28 +89,28 @@ function renderChartsBodyView(host, ctx) {
       }[info.predictionStatus] || { cls: 'is-muted', lbl: L('ov.chart.preg_unaware'), tip: '' };
 
       const evLines = [];
-      if (statusMeta.tip) evLines.push(`<div>${chartEsc(statusMeta.tip)}</div>`);
+      if (statusMeta.tip) evLines.push(`<div>${escapeHtml(statusMeta.tip)}</div>`);
       if (info.primaryWindowLogs.length > 0) {
-        evLines.push(`<div style="margin-top:4px; color:#a6e3a1;">${chartEsc(L('ov.chart.preg_ev_primary'))}：${chartEsc(formatChartDangerLogSummary(info.primaryWindowLogs))}</div>`);
+        evLines.push(`<div style="margin-top:4px; color:#a6e3a1;">${escapeHtml(L('ov.chart.preg_ev_primary'))}：${escapeHtml(formatChartDangerLogSummary(info.primaryWindowLogs))}</div>`);
       }
       if (info.secondaryWindowLogs.length > 0) {
-        evLines.push(`<div style="margin-top:3px; color:#89dceb;">${chartEsc(L('ov.chart.preg_ev_secondary'))}：${chartEsc(formatChartDangerLogSummary(info.secondaryWindowLogs))}</div>`);
+        evLines.push(`<div style="margin-top:3px; color:#89dceb;">${escapeHtml(L('ov.chart.preg_ev_secondary'))}：${escapeHtml(formatChartDangerLogSummary(info.secondaryWindowLogs))}</div>`);
       }
       if (info.unawareWindowLogs.length > 0) {
-        evLines.push(`<div style="margin-top:3px; color:#f38ba8;">${chartEsc(L('ov.chart.preg_ev_unaware'))}：${chartEsc(formatChartDangerLogSummary(info.unawareWindowLogs))}</div>`);
+        evLines.push(`<div style="margin-top:3px; color:#f38ba8;">${escapeHtml(L('ov.chart.preg_ev_unaware'))}：${escapeHtml(formatChartDangerLogSummary(info.unawareWindowLogs))}</div>`);
       }
 
       const head = document.createElement('div');
       head.className = 'chart-preg-head';
       head.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${chartEsc(hName)}</span>
-          <span class="mini-tag">${chartEsc(fertLbl)}</span>
-          ${hasMilk ? `<span class="mini-tag">${chartEsc(L('hero.talent.acq.milk'))}</span>` : ''}
-          ${info.ovulAssisted ? `<span class="chart-drug-tag" data-ctip-title="${chartEsc(L('ov.chart.preg_ovul_tag'))}" data-ctip-body="${chartEsc(L('ov.chart.preg_ovul_tip'))}">${chartEsc(L('ov.chart.preg_ovul_tag'))}</span>` : ''}
-          ${info.hasAphro ? `<span class="chart-drug-tag is-aphro">${chartEsc(L('ov.chart.rf_aphro'))}</span>` : ''}
+          <span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${escapeHtml(hName)}</span>
+          <span class="mini-tag">${escapeHtml(fertLbl)}</span>
+          ${hasMilk ? `<span class="mini-tag">${escapeHtml(L('hero.talent.acq.milk'))}</span>` : ''}
+          ${info.ovulAssisted ? `<span class="chart-drug-tag" data-ctip-title="${escapeHtml(L('ov.chart.preg_ovul_tag'))}" data-ctip-body="${escapeHtml(L('ov.chart.preg_ovul_tip'))}">${escapeHtml(L('ov.chart.preg_ovul_tag'))}</span>` : ''}
+          ${info.hasAphro ? `<span class="chart-drug-tag is-aphro">${escapeHtml(L('ov.chart.rf_aphro'))}</span>` : ''}
         </div>
-        <span class="chart-preg-status ${statusMeta.cls}" data-ctip-title="${chartEsc(`${hName}｜${statusMeta.lbl}`)}" data-ctip-badge="Day ${info.conceivedDay || '?'}" data-ctip-body="${chartEsc(evLines.join(''))}">${chartEsc(statusMeta.lbl)}</span>
+        <span class="chart-preg-status ${statusMeta.cls}" data-ctip-title="${escapeHtml(`${hName}｜${statusMeta.lbl}`)}" data-ctip-badge="Day ${info.conceivedDay || '?'}" data-ctip-body="${escapeHtml(evLines.join(''))}">${escapeHtml(statusMeta.lbl)}</span>
       `;
       box.appendChild(head);
 
@@ -152,7 +137,7 @@ function renderChartsBodyView(host, ctx) {
       if (info.known) {
         const belDisp = info.believes ? getChartActorDisplay(info.believes) : L('common.unknown');
         const belCol = info.predictionStatus === 'known_mismatch' ? '#f38ba8' : '#a6e3a1';
-        secondLine = `<div>${L('tab1.hero.preg_believes')}：<strong style="color:${belCol};">${chartEsc(belDisp)}</strong></div>`;
+        secondLine = `<div>${L('tab1.hero.preg_believes')}：<strong style="color:${belCol};">${escapeHtml(belDisp)}</strong></div>`;
       } else {
         const primNames = info.predictedPrimary.map(a => getChartActorDisplay(a));
         const secNames = info.predictedSecondary.map(a => getChartActorDisplay(a));
@@ -162,26 +147,26 @@ function renderChartsBodyView(host, ctx) {
         const predCol = (info.predictionStatus === 'likely_mismatch' || info.predictionStatus === 'likely_unknown')
           ? '#f38ba8'
           : (info.predictionStatus === 'likely_match' ? '#a6e3a1' : '#f9e2af');
-        secondLine = `<div>${L('ov.chart.preg_pred_lbl')}：<strong style="color:${predCol};">${chartEsc(predMain)}</strong></div>`;
+        secondLine = `<div>${L('ov.chart.preg_pred_lbl')}：<strong style="color:${predCol};">${escapeHtml(predMain)}</strong></div>`;
         if (primNames.length > 0 && secNames.length > 0) {
-          secondLine += `<div class="chart-eff-sub">${L('ov.chart.preg_pred_sec_lbl')}：${chartEsc(secNames.join(' / '))}</div>`;
+          secondLine += `<div class="chart-eff-sub">${L('ov.chart.preg_pred_sec_lbl')}：${escapeHtml(secNames.join(' / '))}</div>`;
         }
       }
 
-      const rawPreg = h.self?.pregnancy || {};
-      const candList = Array.isArray(rawPreg.candidates) ? rawPreg.candidates.filter(Boolean) : [];
+      // B6B-BUG-10：直接消費 AnalyticsEngine 輸出之 info（含 candidates/reveal/told/denied/alone/puzzled/thought），不繞回直讀存檔
+      const candList = Array.isArray(info.candidates) ? info.candidates.filter(Boolean) : [];
       const candLine = (info.known && candList.length > 0 && (!info.believes || info.believes === 'unknown'))
-        ? `<div class="chart-eff-sub">${L('ov.chart.preg_candidates_lbl')}：${chartEsc(candList.map(a => getChartActorDisplay(a)).join(' / '))}</div>`
+        ? `<div class="chart-eff-sub">${L('ov.chart.preg_candidates_lbl')}：${escapeHtml(candList.map(a => getChartActorDisplay(a)).join(' / '))}</div>`
         : '';
       const unawLine = info.unawareWindowLogs.length > 0
-        ? `<div class="chart-eff-sub" style="color:#f38ba8;">${L('ov.chart.preg_unaw_note', { n: info.unawareWindowLogs.length, list: formatChartDangerLogSummary(info.unawareWindowLogs) })}</div>`
+        ? `<div class="chart-eff-sub" style="color:#f38ba8;">${escapeHtml(L('ov.chart.preg_unaw_note', { n: info.unawareWindowLogs.length, list: formatChartDangerLogSummary(info.unawareWindowLogs) }))}</div>`
         : '';
 
       fathers.innerHTML = `
-        <div>${L('tab1.hero.preg_by')}：<strong>${chartEsc(byDisp)}</strong></div>
+        <div>${L('tab1.hero.preg_by')}：<strong>${escapeHtml(byDisp)}</strong></div>
         ${secondLine}
         ${candLine}
-        ${info.raisedBy ? `<div>${L('tab1.hero.preg_raised_by')}：<strong>${chartEsc(getChartActorDisplay(info.raisedBy))}</strong></div>` : ''}
+        ${info.raisedBy ? `<div>${L('tab1.hero.preg_raised_by')}：<strong>${escapeHtml(getChartActorDisplay(info.raisedBy))}</strong></div>` : ''}
         ${unawLine}
       `;
       box.appendChild(fathers);
@@ -189,11 +174,12 @@ function renderChartsBodyView(host, ctx) {
       const flagBits = [];
       if (!info.known) flagBits.push(`<span class="mini-tag">${L('ov.chart.preg_unaware')}</span>`);
       if (info.known) flagBits.push(`<span class="mini-tag info">${L('hero.preg.known')}</span>`);
-      if (rawPreg.reveal) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.reveal')}</span>`);
-      if (rawPreg.told) flagBits.push(`<span class="mini-tag info">${L('hero.preg.told')}</span>`);
-      if (rawPreg.denied) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.denied')}</span>`);
-      if (rawPreg.alone) flagBits.push(`<span class="mini-tag warn" title="${chartEsc(L('hero.preg.alone.tip'))}">${L('hero.preg.alone')}</span>`);
-      if (rawPreg.puzzled) flagBits.push(`<span class="mini-tag">${L('hero.preg.puzzled')}</span>`);
+      if (info.reveal) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.reveal')}</span>`);
+      if (info.told) flagBits.push(`<span class="mini-tag info">${L('hero.preg.told')}</span>`);
+      if (info.thought) flagBits.push(`<span class="mini-tag info">${L('hero.preg.thought')}</span>`);
+      if (info.denied) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.denied')}</span>`);
+      if (info.alone) flagBits.push(`<span class="mini-tag warn" data-ctip-title="${escapeHtml(L('hero.preg.alone'))}" data-ctip-body="${escapeHtml(L('hero.preg.alone.tip'))}">${L('hero.preg.alone')}</span>`);
+      if (info.puzzled) flagBits.push(`<span class="mini-tag">${L('hero.preg.puzzled')}</span>`);
       if (info.forced) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.forced')}</span>`);
       if (info.childrenCount > 0) flagBits.push(`<span class="mini-tag">${L('ov.chart.preg_children_n', { n: info.childrenCount })}</span>`);
       if (info.pregEnded > 0) flagBits.push(`<span class="mini-tag">${L('ov.chart.swim_preg_ended_n', { n: info.pregEnded })}</span>`);
@@ -214,8 +200,8 @@ function renderChartsBodyView(host, ctx) {
 
   const fmtHeroDrugChips = (info) => {
     const dBits = [];
-    if (info?.hasOvul) dBits.push(`<span class="chart-drug-tag">${chartEsc(L('ov.chart.rf_ovul'))}</span>`);
-    if (info?.hasAphro) dBits.push(`<span class="chart-drug-tag is-aphro">${chartEsc(L('ov.chart.rf_aphro'))}</span>`);
+    if (info?.hasOvul) dBits.push(`<span class="chart-drug-tag">${escapeHtml(L('ov.chart.rf_ovul'))}</span>`);
+    if (info?.hasAphro) dBits.push(`<span class="chart-drug-tag is-aphro">${escapeHtml(L('ov.chart.rf_aphro'))}</span>`);
     return dBits.length > 0 ? ` ${dBits.join(' ')}` : '';
   };
 
@@ -226,7 +212,7 @@ function renderChartsBodyView(host, ctx) {
     const items = blood.atRiskHeroines.map(info => {
       const hName = getHeroineName(info.hKey, true);
       const sumTxt = formatChartDangerLogSummary(info.recent7dInsideLogs);
-      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${chartEsc(hName)}</span>${fmtHeroDrugChips(info)}：${chartEsc(sumTxt)}</span>`;
+      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${escapeHtml(hName)}</span>${fmtHeroDrugChips(info)}：${escapeHtml(sumTxt)}</span>`;
     }).join('');
     riskStrip.innerHTML = `<strong>${L('ov.chart.preg_at_risk_lbl')}</strong><div class="chart-risk-list">${items}</div>`;
     pregCard.appendChild(riskStrip);
@@ -238,7 +224,7 @@ function renderChartsBodyView(host, ctx) {
     drugStrip.className = 'chart-preg-risk-strip is-drug';
     const items = blood.druggedCalmHeroines.map(info => {
       const hName = getHeroineName(info.hKey, true);
-      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${chartEsc(hName)}</span>${fmtHeroDrugChips(info)}</span>`;
+      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${escapeHtml(hName)}</span>${fmtHeroDrugChips(info)}</span>`;
     }).join('');
     drugStrip.innerHTML = `<strong>${L('ov.chart.preg_drugged_lbl')}</strong><div class="chart-risk-list">${items}</div>`;
     pregCard.appendChild(drugStrip);
@@ -252,7 +238,7 @@ function renderChartsBodyView(host, ctx) {
   if (calmHeroines.length > 0) {
     const calmRow = document.createElement('div');
     calmRow.className = 'chart-preg-calm-row';
-    const names = calmHeroines.map(k => `<span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${k}')">${chartEsc(getHeroineName(k, true))}</span>`).join('、');
+    const names = calmHeroines.map(k => `<span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${k}')">${escapeHtml(getHeroineName(k, true))}</span>`).join('、');
     calmRow.innerHTML = `${L('ov.chart.preg_calm_summary', { n: calmHeroines.length })}：${names}`;
     pregCard.appendChild(calmRow);
   }
@@ -277,11 +263,10 @@ function renderChartsBodyView(host, ctx) {
     cList.className = 'chart-blood-list';
     fatherEntries.forEach(([fId, kids]) => {
       const fDisp = fId === 'unknown' ? L('common.unknown') : getChartActorDisplay(fId);
-      const isGone = fId !== 'pc' && fId !== 'unknown' && Boolean(saveData.men?.[fId]?.gone);
       const jumpKey = fId === 'pc' ? 'pc' : `man:${fId}`;
-      const fHtml = (fId === 'unknown' || isGone)
-        ? `<strong>${chartEsc(fDisp)}</strong>`
-        : `<span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(fDisp)}</span>`;
+      const fHtml = (fId !== 'unknown' && isChartActorJumpable(fId))
+        ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(fDisp)}</span>`
+        : `<strong>${escapeHtml(fDisp)}</strong>`;
 
       const kidChips = kids
         .sort((a, b) => a.day - b.day)
@@ -290,7 +275,7 @@ function renderChartsBodyView(host, ctx) {
           const raisedNote = (k.raisedBy && k.raisedBy !== fId)
             ? ` · ${L('ov.chart.blood_raised_by', { who: getShortActorLabel(k.raisedBy) })}`
             : '';
-          return `<span class="mini-tag ${getHeroColorClass(k.hKey)}">${chartEsc(mName)} D${k.day || '?'}${chartEsc(raisedNote)}</span>`;
+          return `<span class="mini-tag ${getHeroColorClass(k.hKey)}">${escapeHtml(mName)} D${k.day || '?'}${escapeHtml(raisedNote)}</span>`;
         })
         .join('');
 
@@ -308,7 +293,7 @@ function renderChartsBodyView(host, ctx) {
     bloodBar.appendChild(cList);
   }
   pregCard.appendChild(bloodBar);
-  bindChartBodyTips(pregCard, showTip, moveTip, hideTip);
+  bindChartTips(pregCard);
   host.appendChild(pregCard);
 
   // ------------------------------------------
@@ -337,6 +322,7 @@ function renderChartsBodyView(host, ctx) {
     { id: 'pairs_potential', label: L('ov.chart.danger_pm_potential') }
   ].forEach(v => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = `ov-seg-btn ${chartDangerView === v.id ? 'active' : ''}`;
     b.textContent = v.label;
     b.onclick = () => { chartDangerView = v.id; rerender(); };
@@ -354,11 +340,11 @@ function renderChartsBodyView(host, ctx) {
     const wlWrap = document.createElement('label');
     wlWrap.className = 'graph-inline-check';
     wlWrap.setAttribute('data-ctip-title', L('ov.chart.danger_wl_toggle'));
-    wlWrap.setAttribute('data-ctip-body', L('ov.chart.danger_wl_tip', { names: wlNames }));
+    wlWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.danger_wl_tip', { names: wlNames })));
     const wlChk = document.createElement('input');
     wlChk.type = 'checkbox';
-    wlChk.checked = chartDangerWhitelistOnly;
-    wlChk.onchange = (e) => { chartDangerWhitelistOnly = e.target.checked; rerender(); };
+    wlChk.checked = wlOnly;
+    wlChk.onchange = (e) => { setChartWhitelistOnly(e.target.checked); rerender(); };
     wlWrap.appendChild(wlChk);
     wlWrap.appendChild(document.createTextNode(L('ov.chart.danger_wl_toggle')));
     potRight.appendChild(wlWrap);
@@ -376,6 +362,7 @@ function renderChartsBodyView(host, ctx) {
       { id: 'all', label: L('ov.chart.danger_scope_all') }
     ].forEach(sc => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = `ov-seg-btn ${chartDangerScope === sc.id ? 'active' : ''}`;
       b.textContent = sc.label;
       b.onclick = () => { chartDangerScope = sc.id; rerender(); };
@@ -408,14 +395,13 @@ function renderChartsBodyView(host, ctx) {
       danger.actorProfiles.forEach(ap => {
         const tr = document.createElement('tr');
         const aDisp = getChartActorDisplay(ap.actorId);
-        const isGone = ap.actorId !== 'pc' && Boolean(saveData.men?.[ap.actorId]?.gone);
         const jumpKey = ap.actorId === 'pc' ? 'pc' : `man:${ap.actorId}`;
-        const nameHtml = isGone
-          ? `<span style="color:#7f849c;">${chartEsc(aDisp)}</span>`
-          : `<span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(aDisp)}</span>`;
+        const nameHtml = isChartActorJumpable(ap.actorId)
+          ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(aDisp)}</span>`
+          : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
 
         const potentTag = ap.potent
-          ? ` <span class="mini-tag warn" data-ctip-title="${chartEsc(L('man.talent.potent'))}" data-ctip-body="${chartEsc(L('man.talent.potent.desc'))}">${chartEsc(L('man.talent.potent'))}</span>`
+          ? ` <span class="mini-tag warn" data-ctip-title="${escapeHtml(L('man.talent.potent'))}" data-ctip-body="${escapeHtml(L('man.talent.potent.desc'))}">${escapeHtml(L('man.talent.potent'))}</span>`
           : '';
 
         // 無套內射明細（顯示對誰幾次、標出無意識與非戀人）
@@ -429,7 +415,7 @@ function renderChartsBodyView(host, ctx) {
             if (it.isNonLover) extras.push(L('ov.chart.danger_nonlover_short'));
             const exStr = extras.length > 0 ? ` (${extras.join('·')})` : '';
             const cls = (it.unaware > 0 || it.isNonLover) ? 'warn' : '';
-            return `<span class="mini-tag ${cls} ${getHeroColorClass(it.hKey)}">${chartEsc(hName)} ×${it.count}${chartEsc(exStr)}</span>`;
+            return `<span class="mini-tag ${cls} ${getHeroColorClass(it.hKey)}">${escapeHtml(hName)} ×${it.count}${escapeHtml(exStr)}</span>`;
           }).join('');
           insideHtml = `<strong style="color:#f38ba8;">${ap.inside}</strong> <span class="ov-val-muted">(${Math.round(ap.insideRate * 100)}%)</span><div class="mini-tag-list" style="justify-content:flex-start; margin-top:4px;">${chips}</div>`;
         }
@@ -440,16 +426,16 @@ function renderChartsBodyView(host, ctx) {
             .sort((a, b) => b[1] - a[1])
             .map(([hk, n]) => `${getHeroineName(hk, true)} ×${n}`)
             .join(' · ');
-          return `<strong style="color:${col};">${cnt}</strong><div class="chart-eff-sub">${chartEsc(sub)}</div>`;
+          return `<strong style="color:${col};">${cnt}</strong><div class="chart-eff-sub">${escapeHtml(sub)}</div>`;
         };
 
         // 行為風險判讀標籤
         const pTags = [];
-        const tagKey = `ov.chart.danger_tag_${ap.behaviorTag}`;
-        const tagTipKey = `ov.chart.danger_tag_${ap.behaviorTag}_tip`;
+        const tagLbl = L(`ov.chart.danger_tag_${ap.behaviorTag}`);
+        const tagTip = L(`ov.chart.danger_tag_${ap.behaviorTag}_tip`);
         const isWarnTag = ap.behaviorTag === 'unaware_risk' || ap.behaviorTag === 'nonlover_risk' || ap.behaviorTag === 'raw_inside';
         const isOkTag = ap.behaviorTag === 'condom_pref' || ap.behaviorTag === 'pullout_pref' || ap.behaviorTag === 'cautious';
-        pTags.push(`<span class="chart-preg-status ${isWarnTag ? 'is-warn' : (isOkTag ? 'is-ok' : 'is-info')}" data-ctip-title="${chartEsc(L(tagKey))}" data-ctip-body="${chartEsc(L(tagTipKey))}">${chartEsc(L(tagKey))}</span>`);
+        pTags.push(`<span class="chart-preg-status ${isWarnTag ? 'is-warn' : (isOkTag ? 'is-ok' : 'is-info')}" data-ctip-title="${escapeHtml(tagLbl)}" data-ctip-body="${escapeHtml(tagTip)}">${escapeHtml(tagLbl)}</span>`);
 
         if (ap.unawareInside > 0) {
           pTags.push(`<span class="chart-noncon-tag">${L('ov.chart.danger_unaw_badge', { u: ap.unawareInside })}</span>`);
@@ -458,7 +444,7 @@ function renderChartsBodyView(host, ctx) {
           pTags.push(`<span class="mini-tag warn">${L('ov.chart.dark_holed_fmt', { n: ap.holedRecent })}</span>`);
         }
         if (ap.outsidePromisedTotal > 0) {
-          pTags.push(`<span class="mini-tag" data-ctip-title="${chartEsc(L('ov.chart.dark_outside_prom'))}" data-ctip-body="${chartEsc(L('ov.chart.dark_outside_prom_tip'))}">${L('ov.chart.dark_outside_prom_n', { n: ap.outsidePromisedTotal })}</span>`);
+          pTags.push(`<span class="mini-tag" data-ctip-title="${escapeHtml(L('ov.chart.dark_outside_prom'))}" data-ctip-body="${escapeHtml(L('ov.chart.dark_outside_prom_tip'))}">${L('ov.chart.dark_outside_prom_n', { n: ap.outsidePromisedTotal })}</span>`);
         }
 
         tr.innerHTML = `
@@ -483,10 +469,10 @@ function renderChartsBodyView(host, ctx) {
       const potHint = document.createElement('div');
       potHint.className = 'chart-pair-subhint';
       const excl = danger.excludedLockedHeroines || [];
-      let hintHtml = `<div>${chartEsc(L('ov.chart.danger_potential_hint'))}</div>`;
-      if (chartDangerWhitelistOnly && excl.length > 0) {
+      let hintHtml = `<div>${escapeHtml(L('ov.chart.danger_potential_hint'))}</div>`;
+      if (wlOnly && excl.length > 0) {
         const exclNames = excl.map(k => getHeroineName(k, true)).join('、');
-        hintHtml += `<div class="ov-val-muted" style="margin-top:3px;">${chartEsc(L('ov.chart.danger_wl_excluded', { n: excl.length, names: exclNames }))}</div>`;
+        hintHtml += `<div class="ov-val-muted" style="margin-top:3px;">${escapeHtml(L('ov.chart.danger_wl_excluded', { n: excl.length, names: exclNames }))}</div>`;
       }
       potHint.innerHTML = hintHtml;
       dangerCard.appendChild(potHint);
@@ -496,7 +482,7 @@ function renderChartsBodyView(host, ctx) {
       const emptyEl = document.createElement('div');
       emptyEl.className = 'ov-val-muted';
       emptyEl.style.cssText = 'font-size:max(13px,0.82rem); padding:8px 4px;';
-      emptyEl.textContent = L(isPotMode ? 'ov.chart.danger_potential_empty' : 'ov.chart.no_record');
+      emptyEl.textContent = isPotMode ? L('ov.chart.danger_potential_empty') : L('ov.chart.no_record');
       dangerCard.appendChild(emptyEl);
     } else {
       const tbl = document.createElement('table');
@@ -505,65 +491,66 @@ function renderChartsBodyView(host, ctx) {
         <th>${L('ov.status.th_char')}</th>
         <th>${L('tab3.sex.th_actor')}</th>
         <th>${L('ov.chart.danger_pair_th_cond')}</th>
-        <th>${L(isPotMode ? 'ov.chart.danger_pair_th_state' : 'ov.chart.danger_pair_th_ways')}</th>
+        <th>${isPotMode ? L('ov.chart.danger_pair_th_state') : L('ov.chart.danger_pair_th_ways')}</th>
         <th>${L('ov.chart.danger_pair_th_tier')}</th>
       </tr></thead>`;
       const tbody = document.createElement('tbody');
 
-      const fmtFactorText = (f) => {
-        const k = `ov.chart.rf_${f.code}`;
-        return f.params ? L(k, f.params) : L(k);
-      };
+      const fmtFactorText = (f) => (
+        f.params ? L(`ov.chart.rf_${f.code}`, f.params) : L(`ov.chart.rf_${f.code}`)
+      );
 
       const buildRiskTipBody = (pr) => {
         const pos = (pr.factors || []).filter(f => f.polarity === 'pos');
         const neg = (pr.factors || []).filter(f => f.polarity === 'neg');
         const parts = [];
         if (pos.length > 0) {
-          parts.push(`<div><strong style="color:#f38ba8;">▲ ${chartEsc(L('ov.chart.danger_tip_pos'))}：</strong>${pos.map(f => chartEsc(fmtFactorText(f))).join(' · ')}</div>`);
+          parts.push(`<div><strong style="color:#f38ba8;">▲ ${escapeHtml(L('ov.chart.danger_tip_pos'))}：</strong>${pos.map(f => escapeHtml(fmtFactorText(f))).join(' · ')}</div>`);
         }
         if (neg.length > 0) {
-          parts.push(`<div style="margin-top:3px;"><strong style="color:#a6e3a1;">▼ ${chartEsc(L('ov.chart.danger_tip_neg'))}：</strong>${neg.map(f => chartEsc(fmtFactorText(f))).join(' · ')}</div>`);
+          parts.push(`<div style="margin-top:3px;"><strong style="color:#a6e3a1;">▼ ${escapeHtml(L('ov.chart.danger_tip_neg'))}：</strong>${neg.map(f => escapeHtml(fmtFactorText(f))).join(' · ')}</div>`);
         }
-        parts.push(`<div class="ov-val-muted" style="margin-top:4px;">${chartEsc(L('ov.chart.danger_tip_basis'))}</div>`);
+        parts.push(`<div class="ov-val-muted" style="margin-top:4px;">${escapeHtml(L('ov.chart.danger_tip_basis'))}</div>`);
         return parts.join('');
+      };
+
+      // B6B-BUG-09：由引擎 pr.factors 直接驅動條件膠囊（單一事實來源，同步呈現 chastity_easy/drunk/lust_high/body_approach/ply_drink/holed 等全部因子）
+      const renderFactorChip = (f) => {
+        const txt = escapeHtml(fmtFactorText(f));
+        if (f.code === 'aphro') return `<span class="chart-drug-tag is-aphro">${txt}</span>`;
+        if (f.code === 'ovul' || f.code === 'sleep_drug') return `<span class="chart-drug-tag">${txt}</span>`;
+        if (f.code === 'night_raid' || f.code === 'unaware_in') return `<span class="chart-noncon-tag">${txt}</span>`;
+        if (f.polarity === 'neg') return `<span class="chart-buf-tag">${txt}</span>`;
+        if (f.code === 'dev_mid' || f.code === 'aff_high' || f.code === 'body_approach') {
+          return `<span class="mini-tag info">${txt}</span>`;
+        }
+        return `<span class="mini-tag warn">${txt}</span>`;
       };
 
       pairList.forEach(pr => {
         const tr = document.createElement('tr');
         const hName = getHeroineName(pr.hKey, true);
         const aDisp = getChartActorDisplay(pr.actorId);
-        const isGone = pr.actorId !== 'pc' && Boolean(saveData.men?.[pr.actorId]?.gone);
         const jumpKey = pr.actorId === 'pc' ? 'pc' : `man:${pr.actorId}`;
-        const actorHtml = isGone
-          ? `<span style="color:#7f849c;">${chartEsc(aDisp)}</span>`
-          : `<span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(aDisp)}</span>`;
+        const actorHtml = isChartActorJumpable(pr.actorId)
+          ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(aDisp)}</span>`
+          : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
 
-        const relLbl = REL_LABELS[pr.relation] || pr.relation;
+        // B6B-BUG-09：補齊 hate_deep / hate_mild 雙階顯示
+        const relLbl = pr.relation === 'hate'
+          ? (pr.affection <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild'))
+          : (REL_LABELS[pr.relation] || pr.relation);
         const fertLbl = L(`hero.field.fertility.${pr.fertility}`);
 
-        // 條件與因子膠囊（受孕度、用藥、女方防線、男方越界／緩衝）
         const condChips = [
-          `<span class="mini-tag ${pr.fertility === 'certain' || pr.fertility === 'high' ? 'warn' : ''}">${L('hero.field.fertility')}：${chartEsc(fertLbl)}</span>`
+          `<span class="mini-tag ${pr.fertility === 'certain' || pr.fertility === 'high' ? 'warn' : ''}">${L('hero.field.fertility')}：${escapeHtml(fertLbl)}</span>`
         ];
-        if (pr.hasOvul) condChips.push(`<span class="chart-drug-tag">${chartEsc(L('ov.chart.rf_ovul'))}</span>`);
-        if (pr.hasAphro) condChips.push(`<span class="chart-drug-tag is-aphro">${chartEsc(L('ov.chart.rf_aphro'))}</span>`);
-        if (pr.sleepDrug) condChips.push(`<span class="chart-drug-tag">${chartEsc(L('ov.chart.rf_sleep_drug'))}</span>`);
-        if (pr.dev >= 80) condChips.push(`<span class="mini-tag warn">${chartEsc(L('ov.chart.rf_dev_full'))}</span>`);
-        else if (pr.dev >= 50) condChips.push(`<span class="mini-tag info">${chartEsc(L('ov.chart.rf_dev_mid'))}</span>`);
-        if (pr.hasCreampieLover) condChips.push(`<span class="mini-tag warn">${chartEsc(L('ov.chart.rf_creampie_lover'))}</span>`);
-        if (pr.hasDangerHeat) condChips.push(`<span class="mini-tag warn">${chartEsc(L('ov.chart.rf_danger_heat'))}</span>`);
-        if (pr.potent) condChips.push(`<span class="mini-tag warn">${chartEsc(L('man.talent.potent'))}</span>`);
-        if (!pr.isPc && pr.roughness === 'rough') condChips.push(`<span class="mini-tag warn">${chartEsc(L('ov.chart.rf_rough'))}</span>`);
-        if (!pr.isPc && pr.hasNightRaid) condChips.push(`<span class="chart-noncon-tag">${chartEsc(L('ov.chart.rf_night_raid'))}</span>`);
-        if (!pr.isPc && pr.roughness === 'gentle') condChips.push(`<span class="chart-buf-tag">${chartEsc(L('ov.chart.rf_gentle'))}</span>`);
-        if (pr.chastity === 'lover_only' && pr.isNonLover && pr.dev < 50 && !pr.sleepDrug) {
-          condChips.push(`<span class="chart-buf-tag">${chartEsc(L('ov.chart.rf_chastity_guard'))}</span>`);
-        }
-        if (pr.isNonLover && (pr.inside > 0 || isPotMode)) {
-          condChips.push(`<span class="mini-tag warn">${chartEsc(L('ov.chart.danger_nonlover_short'))}</span>`);
-        }
-        if (pr.isPregByThis) condChips.push(`<span class="mini-tag info">${chartEsc(L('ov.chart.danger_already_preg'))}</span>`);
+        const skipFactorCodes = new Set(['fert_certain', 'fert_high', 'raw_in', 'unaware_in', 'outside_only', 'condom_only']);
+        (pr.factors || []).forEach(f => {
+          if (skipFactorCodes.has(f.code)) return;
+          condChips.push(renderFactorChip(f));
+        });
+        if (pr.isPregByThis) condChips.push(`<span class="mini-tag info">${escapeHtml(L('ov.chart.danger_already_preg'))}</span>`);
 
         const wayBits = [];
         if (pr.inside > 0) wayBits.push(`<strong style="color:#f38ba8;">${L('ov.chart.danger_w_in', { n: pr.inside })}</strong>`);
@@ -576,7 +563,7 @@ function renderChartsBodyView(host, ctx) {
           const statLine = `<div class="chart-eff-sub">${L('rel.dev')} <strong>${pr.dev}</strong> · ${L('macro.lbl.aff')} <strong>${pr.affection}</strong>${pr.lust >= 60 ? ` · ${L('stat.lust')} <strong>${pr.lust}</strong>` : ''}</div>`;
           fourthColHtml = wayBits.length > 0
             ? `${wayBits.join(' · ')}${statLine}`
-            : `<span class="mini-tag info">${chartEsc(L('ov.chart.danger_no_log_prewarn'))}</span>${statLine}`;
+            : `<span class="mini-tag info">${escapeHtml(L('ov.chart.danger_no_log_prewarn'))}</span>${statLine}`;
         }
 
         const tierMap = {
@@ -588,23 +575,23 @@ function renderChartsBodyView(host, ctx) {
         };
         const tm = tierMap[pr.riskTier] || tierMap.low;
         const tipAttr = pr.riskTier !== 'off'
-          ? ` data-ctip-title="${chartEsc(`${hName} × ${aDisp}`)}" data-ctip-badge="${chartEsc(tm.lbl)}" data-ctip-body="${chartEsc(buildRiskTipBody(pr))}"`
+          ? ` data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(tm.lbl)}" data-ctip-body="${escapeHtml(buildRiskTipBody(pr))}"`
           : '';
 
         tr.innerHTML = `
           <td>
-            <span class="char-link ${getHeroColorClass(pr.hKey)}" onclick="jumpToCharacter('hero:${pr.hKey}')">${chartEsc(hName)}</span>
-            ${pr.isNonWhitelist ? `<div style="margin-top:3px;"><span class="mini-tag" style="opacity:0.78;" data-ctip-title="${chartEsc(L('ov.chart.danger_wl_non_badge'))}" data-ctip-body="${chartEsc(L('ov.chart.danger_wl_non_tip'))}">${chartEsc(L('ov.chart.danger_wl_non_badge'))}</span></div>` : ''}
+            <span class="char-link ${getHeroColorClass(pr.hKey)}" onclick="jumpToCharacter('hero:${pr.hKey}')">${escapeHtml(hName)}</span>
+            ${pr.isNonWhitelist ? `<div style="margin-top:3px;"><span class="mini-tag" style="opacity:0.78;" data-ctip-title="${escapeHtml(L('ov.chart.danger_wl_non_badge'))}" data-ctip-body="${escapeHtml(L('ov.chart.danger_wl_non_tip'))}">${escapeHtml(L('ov.chart.danger_wl_non_badge'))}</span></div>` : ''}
           </td>
           <td>
             <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;">
               ${actorHtml}
-              <span class="rel-badge chart-rel-badge rel-${pr.relation}">${chartEsc(relLbl)}</span>
+              <span class="rel-badge chart-rel-badge rel-${pr.relation}">${escapeHtml(relLbl)}</span>
             </div>
           </td>
           <td><div class="mini-tag-list" style="justify-content:flex-start;">${condChips.join('')}</div></td>
           <td style="font-variant-numeric:tabular-nums;">${fourthColHtml}</td>
-          <td><span class="chart-preg-status ${tm.cls}"${tipAttr}>${chartEsc(tm.lbl)}</span></td>
+          <td><span class="chart-preg-status ${tm.cls}"${tipAttr}>${escapeHtml(tm.lbl)}</span></td>
         `;
         tbody.appendChild(tr);
       });
@@ -612,7 +599,7 @@ function renderChartsBodyView(host, ctx) {
       dangerCard.appendChild(tbl);
     }
   }
-  bindChartBodyTips(dangerCard, showTip, moveTip, hideTip);
+  bindChartTips(dangerCard);
   host.appendChild(dangerCard);
 
   // ------------------------------------------
@@ -633,11 +620,11 @@ function renderChartsBodyView(host, ctx) {
   const ptWlWrap = document.createElement('label');
   ptWlWrap.className = 'graph-inline-check';
   ptWlWrap.setAttribute('data-ctip-title', L('ov.chart.danger_wl_toggle'));
-  ptWlWrap.setAttribute('data-ctip-body', L('ov.chart.danger_wl_tip', { names: ptWlNames }));
+  ptWlWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.danger_wl_tip', { names: ptWlNames })));
   const ptWlChk = document.createElement('input');
   ptWlChk.type = 'checkbox';
-  ptWlChk.checked = chartPartsWhitelistOnly;
-  ptWlChk.onchange = (e) => { chartPartsWhitelistOnly = e.target.checked; rerender(); };
+  ptWlChk.checked = wlOnly;
+  ptWlChk.onchange = (e) => { setChartWhitelistOnly(e.target.checked); rerender(); };
   ptWlWrap.appendChild(ptWlChk);
   ptWlWrap.appendChild(document.createTextNode(L('ov.chart.danger_wl_toggle')));
   ptSortWrap.appendChild(ptWlWrap);
@@ -650,13 +637,14 @@ function renderChartsBodyView(host, ctx) {
 
   if (chartPartsSortKey !== 'default') {
     const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
     resetBtn.className = 'secondary small-btn';
     resetBtn.textContent = L('ov.chart.parts_sort_reset');
     resetBtn.onclick = () => { chartPartsSortKey = 'default'; chartPartsSortDir = 'desc'; rerender(); };
     ptSortWrap.appendChild(resetBtn);
   }
   ptHead.appendChild(ptSortWrap);
-  bindChartBodyTips(ptHead, showTip, moveTip, hideTip);
+  bindChartTips(ptHead);
   partsCard.appendChild(ptHead);
 
   const togglePartSort = (key) => {
@@ -671,14 +659,14 @@ function renderChartsBodyView(host, ctx) {
 
   const partsExcluded = [];
   const visiblePartsRows = (partsData.rows || []).filter(r => {
-    if (!chartPartsWhitelistOnly) return true;
+    if (!wlOnly) return true;
     const hasAct = Object.values(r.acts || {}).some(v => (Number(v) || 0) > 0);
     if (ptWlArr.includes(r.hKey) || r.total > 0 || hasAct) return true;
     partsExcluded.push(r.hKey);
     return false;
   });
 
-  if (chartPartsWhitelistOnly && partsExcluded.length > 0) {
+  if (wlOnly && partsExcluded.length > 0) {
     const ptExclHint = document.createElement('div');
     ptExclHint.className = 'hint ov-val-muted';
     ptExclHint.style.marginBottom = '8px';
@@ -707,7 +695,7 @@ function renderChartsBodyView(host, ctx) {
   const makeSortTh = (key, label) => {
     const active = chartPartsSortKey === key;
     const ind = active ? (chartPartsSortDir === 'desc' ? ' ▼' : ' ▲') : '';
-    return `<th class="is-sortable ${active ? 'is-sort-active' : ''}" data-psort="${key}">${chartEsc(label)}${ind}</th>`;
+    return `<th class="is-sortable ${active ? 'is-sort-active' : ''}" data-psort="${key}">${escapeHtml(label)}${ind}</th>`;
   };
 
   const ptThead = document.createElement('thead');
@@ -729,7 +717,7 @@ function renderChartsBodyView(host, ctx) {
     const pct = Math.min(100, Math.max(0, lv));
     const numCls = lv === 0 ? 'ov-val-muted' : (isLead ? 'chart-part-lead' : '');
     const star = isSens
-      ? `<span class="chart-sens-star" data-ctip-title="${chartEsc(L('tab1.hero.parts_sens_lbl'))}" data-ctip-body="${chartEsc(L('ov.chart.parts_sens_star_tip'))}">★</span>`
+      ? `<span class="chart-sens-star" data-ctip-title="${escapeHtml(L('tab1.hero.parts_sens_lbl'))}" data-ctip-body="${escapeHtml(L('ov.chart.parts_sens_star_tip'))}">★</span>`
       : '';
     return `
       <div class="chart-part-bar-cell">
@@ -747,14 +735,19 @@ function renderChartsBodyView(host, ctx) {
     const tr = document.createElement('tr');
     const hName = getHeroineName(r.hKey, true);
 
+    // B6B-BUG-04：補齊 Trial ver 0.5 新增之 very_sensitive（超敏感）與 dull（遲鈍）敏感體質標籤
     let traitTag = '';
-    if (r.sensitivityTrait === 'sensitive') {
-      traitTag = `<span class="mini-tag" style="color:#f5c2e7; border-color:#f5c2e755;" data-ctip-title="${chartEsc(L('hero.traits.sensitivity'))}" data-ctip-body="${chartEsc(L('hero.traits.sensitivity.sensitive.desc'))}">${chartEsc(L('ov.chart.parts_trait_sens'))}</span>`;
+    if (r.sensitivityTrait === 'very_sensitive') {
+      traitTag = `<span class="mini-tag" style="color:#ff5c93; border-color:#ff5c93aa; background:#ff5c9318; font-weight:600;" data-ctip-title="${escapeHtml(L('hero.traits.sensitivity'))}" data-ctip-body="${escapeHtml(L('hero.traits.sensitivity.very_sensitive.desc'))}">${escapeHtml(L('hero.traits.sensitivity.very_sensitive'))}</span>`;
+    } else if (r.sensitivityTrait === 'sensitive') {
+      traitTag = `<span class="mini-tag" style="color:#f5c2e7; border-color:#f5c2e755;" data-ctip-title="${escapeHtml(L('hero.traits.sensitivity'))}" data-ctip-body="${escapeHtml(L('hero.traits.sensitivity.sensitive.desc'))}">${escapeHtml(L('ov.chart.parts_trait_sens'))}</span>`;
     } else if (r.sensitivityTrait === 'slightly_dull') {
-      traitTag = `<span class="mini-tag" data-ctip-title="${chartEsc(L('hero.traits.sensitivity'))}" data-ctip-body="${chartEsc(L('hero.traits.sensitivity.slightly_dull.desc'))}">${chartEsc(L('ov.chart.parts_trait_dull'))}</span>`;
+      traitTag = `<span class="mini-tag" data-ctip-title="${escapeHtml(L('hero.traits.sensitivity'))}" data-ctip-body="${escapeHtml(L('hero.traits.sensitivity.slightly_dull.desc'))}">${escapeHtml(L('ov.chart.parts_trait_dull'))}</span>`;
+    } else if (r.sensitivityTrait === 'dull') {
+      traitTag = `<span class="mini-tag" style="color:#9399b2; border-color:#585b7088;" data-ctip-title="${escapeHtml(L('hero.traits.sensitivity'))}" data-ctip-body="${escapeHtml(L('hero.traits.sensitivity.dull.desc'))}">${escapeHtml(L('hero.traits.sensitivity.dull'))}</span>`;
     }
     const leanTag = r.bodyLean
-      ? `<span class="mini-tag warn">${L('ov.status.alert_lean', { who: getShortActorLabel(r.bodyLean) })}</span>`
+      ? `<span class="mini-tag warn">${escapeHtml(L('ov.status.alert_lean', { who: getShortActorLabel(r.bodyLean) }))}</span>`
       : '';
 
     const actEntries = Object.entries(r.acts || {})
@@ -763,7 +756,7 @@ function renderChartsBodyView(host, ctx) {
 
     const actLblOf = (ak) => (typeof resolveChartActLabel === 'function' ? resolveChartActLabel(ak) : getChartActLabel(ak));
     const actsHtml = actEntries.length > 0
-      ? `<div class="chart-act-list">${actEntries.map(([ak, av]) => `<span class="chart-act-chip">${chartEsc(actLblOf(ak))} <strong>${av}</strong></span>`).join('')}</div>`
+      ? `<div class="chart-act-list">${actEntries.map(([ak, av]) => `<span class="chart-act-chip">${escapeHtml(actLblOf(ak))} <strong>${av}</strong></span>`).join('')}</div>`
       : `<span class="ov-val-muted">—</span>`;
 
     const sensBadges = [];
@@ -771,13 +764,13 @@ function renderChartsBodyView(host, ctx) {
     if (r.sensBreast) sensBadges.push(L('ov.chart.part_b'));
     if (r.sensPussy) sensBadges.push(L('ov.chart.part_p'));
     const sensHtml = sensBadges.length > 0
-      ? `<strong style="color:#f9e2af;">${r.sensCount}/3</strong><div class="chart-eff-sub">${chartEsc(sensBadges.join(' · '))}</div>`
+      ? `<strong style="color:#f9e2af;">${r.sensCount}/3</strong><div class="chart-eff-sub">${escapeHtml(sensBadges.join(' · '))}</div>`
       : `<span class="ov-val-muted">0/3</span>`;
 
     tr.innerHTML = `
       <td style="text-align:left; padding-left:10px;">
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-          <span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${chartEsc(hName)}</span>
+          <span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${escapeHtml(hName)}</span>
           ${traitTag}${leanTag}
         </div>
       </td>
@@ -793,7 +786,7 @@ function renderChartsBodyView(host, ctx) {
     ptTbody.appendChild(tr);
   });
   ptTbl.appendChild(ptTbody);
-  bindChartBodyTips(ptTbl, showTip, moveTip, hideTip);
+  bindChartTips(ptTbl);
   partsCard.appendChild(ptTbl);
   host.appendChild(partsCard);
 
@@ -818,11 +811,10 @@ function renderChartsBodyView(host, ctx) {
 
   const actorLinkHtml = (aId) => {
     const disp = getChartActorDisplay(aId);
-    const isGone = aId !== 'pc' && Boolean(saveData.men?.[aId]?.gone);
     const jumpKey = aId === 'pc' ? 'pc' : `man:${aId}`;
-    return isGone
-      ? `<span style="color:#7f849c;">${chartEsc(disp)}</span>`
-      : `<span class="char-link" onclick="jumpToCharacter('${jumpKey}')">${chartEsc(disp)}</span>`;
+    return isChartActorJumpable(aId)
+      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(disp)}</span>`
+      : `<span style="color:#7f849c;">${escapeHtml(disp)}</span>`;
   };
 
   if (darkData.rows.length === 0) {
@@ -862,8 +854,8 @@ function renderChartsBodyView(host, ctx) {
           if (a.creampieGap > 0) gaps.push(L('ov.chart.dark_gap_cr', { n: a.creampieGap }));
           if (a.orgasmsGap > 0) gaps.push(L('ov.chart.dark_gap_org', { n: a.orgasmsGap }));
           if (a.togetherGap > 0) gaps.push(L('ov.chart.dark_gap_tog', { n: a.togetherGap }));
-          const gapLine = gaps.length > 0 ? `<div class="chart-eff-sub">${L('ov.chart.dark_gap_prefix')}：${chartEsc(gaps.join(' · '))}</div>` : '';
-          return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} <span class="chart-noncon-tag">${chartEsc(how.join(' · ') || L('ov.chart.nc_unaware', { n: a.unawareTotal }))}</span>${gapLine}</div>`;
+          const gapLine = gaps.length > 0 ? `<div class="chart-eff-sub">${L('ov.chart.dark_gap_prefix')}：${escapeHtml(gaps.join(' · '))}</div>` : '';
+          return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} <span class="chart-noncon-tag">${escapeHtml(how.join(' · ') || L('ov.chart.nc_unaware', { n: a.unawareTotal }))}</span>${gapLine}</div>`;
         }).join('');
         unawHtml = `<div class="chart-dark-cell-head">${scopeBadge}</div>${items}`;
       }
@@ -877,7 +869,7 @@ function renderChartsBodyView(host, ctx) {
         const items = r.forcedAndCoerced.actors.map(a => {
           const bits = [];
           if (a.forced > 0) bits.push(`<span class="mini-tag warn">${L('ov.chart.nc_forced', { n: a.forced })}</span>`);
-          if (a.isCoerced || a.isSubmit) bits.push(`<span class="rel-badge chart-rel-badge rel-${a.relation}">${chartEsc(REL_LABELS[a.relation] || a.relation)}</span>`);
+          if (a.isCoerced || a.isSubmit) bits.push(`<span class="rel-badge chart-rel-badge rel-${a.relation}">${escapeHtml(REL_LABELS[a.relation] || a.relation)}</span>`);
           return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} ${bits.join(' ')}</div>`;
         }).join('');
         forcedHtml = `<div class="chart-dark-cell-head">${scopeBadge}</div>${items}`;
@@ -901,7 +893,7 @@ function renderChartsBodyView(host, ctx) {
         const items = r.paidAndDeception.actors.map(a => {
           const tags = [];
           if (a.paid > 0) tags.push(`<span class="mini-tag">${L('ov.chart.dark_paid_fmt', { n: a.paid })}</span>`);
-          if (a.outsidePromised > 0) tags.push(`<span class="mini-tag" data-ctip-title="${chartEsc(L('ov.chart.dark_outside_prom'))}" data-ctip-body="${chartEsc(L('ov.chart.dark_outside_prom_tip'))}">${L('ov.chart.dark_outside_prom_n', { n: a.outsidePromised })}</span>`);
+          if (a.outsidePromised > 0) tags.push(`<span class="mini-tag" data-ctip-title="${escapeHtml(L('ov.chart.dark_outside_prom'))}" data-ctip-body="${escapeHtml(L('ov.chart.dark_outside_prom_tip'))}">${L('ov.chart.dark_outside_prom_n', { n: a.outsidePromised })}</span>`);
           if (a.holedRecent > 0) tags.push(`<span class="mini-tag warn">${L('ov.chart.dark_holed_fmt', { n: a.holedRecent })}</span>`);
           return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} ${tags.join(' ')}</div>`;
         }).join('');
@@ -909,7 +901,7 @@ function renderChartsBodyView(host, ctx) {
       }
 
       tr.innerHTML = `
-        <td><span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${chartEsc(hName)}</span></td>
+        <td><span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${escapeHtml(hName)}</span></td>
         <td style="text-align:left; vertical-align:top;">${unawHtml}</td>
         <td style="text-align:left; vertical-align:top;">${forcedHtml}</td>
         <td style="text-align:left; vertical-align:top;">${cheatHtml}</td>
@@ -918,7 +910,7 @@ function renderChartsBodyView(host, ctx) {
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
-    bindChartBodyTips(tbl, showTip, moveTip, hideTip);
+    bindChartTips(tbl);
     darkCard.appendChild(tbl);
   }
   host.appendChild(darkCard);

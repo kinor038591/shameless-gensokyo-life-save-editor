@@ -1,4 +1,4 @@
-// === 第三主分頁：🎛️ 角色人設與招募設計（v4.9：Trial ver 0.5 / 12 女角 19 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
+// === 第三主分頁：🎛️ 角色人設與招募設計（v4.9.2：Trial ver 0.5 / 12 女角 19 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
 
 // 對齊遊戲實機視覺分類與排序：先天・個性・素質 (14) ＋ 跨池開局 (motherly) ＋ 先天・性愛素質 (5)
 const HERO_INNATE_GENERAL_ORDER = [
@@ -14,11 +14,6 @@ function getHeroDesignSensTalents() {
   if (typeof ACQUIRED_HEROINE_TALENTS === 'undefined') return [];
   const specMap = new Map(ACQUIRED_HEROINE_TALENTS.map(t => [t.id, t]));
   return HERO_DESIGN_SENS_ORDER.map(id => specMap.get(id)).filter(Boolean);
-}
-
-function _designText(key, fallback) {
-  const txt = L(key);
-  return (txt && txt !== key) ? txt : fallback;
 }
 
 function getOrderedInnateHeroTalents() {
@@ -74,8 +69,8 @@ function attachCompareScrollControls(area, wrap, targetSlot = null) {
 }
 
 // 動態軸膠囊：若存檔含有尚未收錄的新軸值，自動補掛虛線膠囊避免遺失或誤覆蓋
-function createAxisPillGroup(axesObj, prop, optionKey, initPath) {
-  const wrap = createPillGroup(axesObj, prop, optionKey, null, initPath);
+function createAxisPillGroup(axesObj, prop, optionKey, initPath, onSelectCallback = null) {
+  const wrap = createPillGroup(axesObj, prop, optionKey, onSelectCallback, initPath);
   const curVal = axesObj?.[prop];
   const opts = PILL_OPTIONS[optionKey] || [];
   if (curVal && !opts.some(o => o.val === curVal)) {
@@ -106,21 +101,46 @@ function getMenTalentsWithDetected(menObjects) {
 
 function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
   if (!Array.isArray(holderObj.talents)) holderObj.talents = [];
-  const isOn = holderObj.talents.some(x => x.id === talentSpec.id);
+  const isOn = holderObj.talents.some(x => x?.id === talentSpec.id);
+  const initTalents = initPath ? getInitialByPath(initPath) : undefined;
+  const initObj = Array.isArray(initTalents) ? initTalents.find(x => x?.id === talentSpec.id) : null;
+  const wasOn = Boolean(initObj);
+  const isChanged = Boolean(initPath && initTalents !== undefined && isOn !== wasOn);
+
   const btn = document.createElement('span');
-  btn.className = `talent-toggle ${isOn ? 'active' : ''}`;
+  btn.className = `talent-toggle ${isOn ? 'active' : ''}${isChanged ? ' is-changed' : ''}`;
   btn.textContent = isOn ? L('tab2.talent.on') : L('tab2.talent.off');
-  if (talentSpec.desc) btn.title = `${talentSpec.label}：${talentSpec.desc}`;
+  const descPart = talentSpec.desc ? `${talentSpec.label}：${talentSpec.desc}` : talentSpec.label;
+  const chgPart = isChanged ? ` ${L('tab2.hero_matrix.talent_changed_tip')}` : '';
+  btn.title = `${descPart}${chgPart}`;
   if (initPath) btn.dataset.path = `${initPath.join(".")}.${talentSpec.id}`;
   btn.onclick = () => {
     if (isOn) {
-      holderObj.talents = holderObj.talents.filter(x => x.id !== talentSpec.id);
+      holderObj.talents = holderObj.talents.filter(x => x?.id !== talentSpec.id);
     } else {
-      holderObj.talents.push({ arg: "", day: 0, id: talentSpec.id });
+      holderObj.talents.push({ arg: initObj?.arg ? String(initObj.arg) : "", day: 0, id: talentSpec.id });
     }
     notifyDataChanged();
   };
-  return btn;
+
+  if (!isChanged) return btn;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  wrap.style.justifyContent = 'center';
+  const revBtn = document.createElement('button');
+  revBtn.type = 'button';
+  revBtn.className = 'revert-btn';
+  revBtn.textContent = '↺';
+  revBtn.title = L('common.revert_to', { val: wasOn ? L('tab2.talent.on') : L('tab2.talent.off') });
+  revBtn.onclick = (e) => {
+    e.stopPropagation();
+    holderObj.talents = holderObj.talents.filter(x => x?.id !== talentSpec.id);
+    if (wasOn && initObj) holderObj.talents.push(structuredClone(initObj));
+    notifyDataChanged();
+  };
+  wrap.append(revBtn, btn);
+  return wrap;
 }
 
 // ==========================================
@@ -134,12 +154,16 @@ function renderSingleHeroineDesignModal(body, hKey) {
 
   const topBar = document.createElement('div');
   topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
-  topBar.innerHTML = `<span style="font-size:0.84em; color:#89dceb;">${L('tab2.hero_modal.hint', { name: getHeroineName(hKey) })}</span>`;
+  const heroHintSpan = document.createElement('span');
+  heroHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
+  heroHintSpan.textContent = L('tab2.hero_modal.hint', { name: getHeroineName(hKey) });
+  topBar.appendChild(heroHintSpan);
 
   const btnGroup = document.createElement('div');
   btnGroup.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
   const bpBtn = document.createElement('button');
+  bpBtn.type = 'button';
   bpBtn.className = 'small-btn secondary';
   bpBtn.textContent = L('bp.btn_open_modal');
   bpBtn.onclick = () => openBlueprintModal({
@@ -152,10 +176,12 @@ function renderSingleHeroineDesignModal(body, hKey) {
   btnGroup.appendChild(bpBtn);
 
   const jumpAllBtn = document.createElement('button');
+  jumpAllBtn.type = 'button';
   jumpAllBtn.className = 'small-btn secondary';
   jumpAllBtn.textContent = L('tab2.hero_modal.btn_all');
   jumpAllBtn.onclick = () => {
-    closeModal();
+    if (typeof closeAllModals === 'function') closeAllModals();
+    else closeModal();
     switchSection('compare', 'hero_matrix');
   };
   btnGroup.appendChild(jumpAllBtn);
@@ -184,8 +210,9 @@ function renderSingleHeroineDesignModal(body, hKey) {
   const servesSpec = allInnateOrdered.find(t => t.id === 'serves');
   const toggleInnateSpecs = allInnateOrdered.filter(t => t.id !== 'serves');
   const sensTalentSpecs = getHeroDesignSensTalents();
+  // B4-BUG-02：單角設計彈窗與全女角設計總表一致，先天與開局敏感素質固定寫入 day: 0
   const talentCardRows = [
-    [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", toggleInnateSpecs, ["heroines", hKey, "talents"]), null, true, "talents"]
+    [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", toggleInnateSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }), null, true, "talents"]
   ];
   if (servesSpec) {
     talentCardRows.push([
@@ -199,7 +226,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
   if (sensTalentSpecs.length > 0) {
     talentCardRows.push([
       L('tab1.hero.parts_sens_lbl'),
-      createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"]),
+      createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }),
       L('tab1.hero.parts_tip'),
       true,
       "talents"
@@ -221,14 +248,18 @@ function renderSingleManDesignModal(body, mKey) {
 
   const topBar = document.createElement('div');
   topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
-  topBar.innerHTML = `<span style="font-size:0.84em; color:#89dceb;">${L('tab2.man_modal.hint', { name: m.name || mKey })}</span>`;
+  const manHintSpan = document.createElement('span');
+  manHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
+  manHintSpan.textContent = L('tab2.man_modal.hint', { name: m.name || mKey });
+  topBar.appendChild(manHintSpan);
 
   const btnGroup = document.createElement('div');
   btnGroup.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
   const bpBtn = document.createElement('button');
+  bpBtn.type = 'button';
   bpBtn.className = 'small-btn purple-btn';
-  bpBtn.textContent = _designText('bp.btn_open_man_modal', '📋 範本 / 重骰');
+  bpBtn.textContent = L('bp.btn_open_man_modal');
   bpBtn.onclick = () => openBlueprintModal({
     type: 'man',
     title: L('bp.man_modal_title', { name: m.name || mKey }),
@@ -240,10 +271,12 @@ function renderSingleManDesignModal(body, mKey) {
   btnGroup.appendChild(bpBtn);
 
   const jumpAllBtn = document.createElement('button');
+  jumpAllBtn.type = 'button';
   jumpAllBtn.className = 'small-btn secondary';
   jumpAllBtn.textContent = L('tab2.man_modal.btn_all');
   jumpAllBtn.onclick = () => {
-    closeModal();
+    if (typeof closeAllModals === 'function') closeAllModals();
+    else closeModal();
     switchSection('compare', 'men_matrix');
   };
   btnGroup.appendChild(jumpAllBtn);
@@ -333,12 +366,18 @@ function renderMenCompareMatrix(area) {
     const th = document.createElement('th');
     const linkDiv = document.createElement('div');
     linkDiv.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;';
-    linkDiv.innerHTML = `<span class="char-link" title="${L('tab2.jump_char_tip')}" onclick="jumpToCharacter('man:${mKey}')">${mKey} ↗</span>`;
+    const manLink = document.createElement('span');
+    manLink.className = 'char-link';
+    manLink.title = L('tab2.jump_char_tip');
+    manLink.textContent = `${mKey} ↗`;
+    manLink.onclick = () => jumpToCharacter(`man:${mKey}`);
+    linkDiv.appendChild(manLink);
 
     const bpBtn = document.createElement('button');
+    bpBtn.type = 'button';
     bpBtn.className = 'small-btn secondary';
     bpBtn.style.cssText = 'padding:2px 6px; font-size:0.78em;';
-    bpBtn.textContent = _designText('bp.btn_open_man_modal', '📋 範本 / 重骰');
+    bpBtn.textContent = L('bp.btn_open_man_modal');
     bpBtn.onclick = () => openBlueprintModal({
       type: 'man',
       title: L('bp.man_modal_title', { name: man.name || mKey }),
@@ -392,16 +431,45 @@ function renderMenCompareMatrix(area) {
       [L('stat.vitality'), 'vitality'],
       [L('stat.stealth'), 'stealth']
     ].forEach(([lbl, prop]) => {
+      const curVal = Number(m[prop] ?? 0);
+      const initVal = getInitialByPath(['men', k, prop]);
+      const isChanged = initVal !== undefined && curVal !== Number(initVal);
+
       const item = document.createElement('div');
-      item.className = 'mini-stat-box';
+      item.className = `mini-stat-box${isChanged ? ' is-changed' : ''}`;
       item.dataset.path = `men.${k}.${prop}`;
       item.title = L('common.param_prefix', { param: prop });
-      item.innerHTML = `<span>${lbl}</span>`;
+
+      const lblSpan = document.createElement('span');
+      lblSpan.textContent = lbl;
+      item.appendChild(lblSpan);
+
+      const ctrlRow = document.createElement('div');
+      ctrlRow.className = 'ctrl-wrap';
+      ctrlRow.style.cssText = 'justify-content:center; gap:3px; width:100%;';
+
+      if (isChanged) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'revert-btn';
+        revBtn.textContent = '↺';
+        revBtn.title = L('common.revert_to', { val: initVal });
+        revBtn.onclick = (e) => {
+          e.stopPropagation();
+          m[prop] = Number(initVal);
+          notifyDataChanged();
+        };
+        ctrlRow.appendChild(revBtn);
+      }
+
       const inp = document.createElement('input');
       inp.type = 'number';
-      inp.value = m[prop] ?? 0;
+      inp.value = curVal;
+      if (isChanged) inp.classList.add('is-changed');
       inp.onchange = (e) => { m[prop] = Number(e.target.value); notifyDataChanged(); };
-      item.appendChild(inp);
+      ctrlRow.appendChild(inp);
+
+      item.appendChild(ctrlRow);
       box.appendChild(item);
     });
     return box;
@@ -454,6 +522,11 @@ const HERO_TRAIT_SPECS = [
 ];
 
 let heroMatrixSortState = { stack: [], saveRef: null };
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    heroMatrixSortState = { stack: [], saveRef: null };
+  });
+}
 
 function toggleHeroMatrixSort(colId) {
   if (heroMatrixSortState.saveRef !== saveData) {
@@ -625,10 +698,12 @@ function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = 
   if (!hasServes) optNone.selected = true;
   sel.appendChild(optNone);
 
+  // B4-BUG-10：異常空 arg 使用哨兵值 __raw_empty__，確保切換回「無 ("")」必定觸發 onchange 清除
+  const RAW_EMPTY_SENTINEL = '__raw_empty__';
   const heroChoices = getAllHeroineKeys().filter(k => k !== hKey);
   if (hasServes && (!curArg || !heroChoices.includes(curArg))) {
     const rawOpt = document.createElement('option');
-    rawOpt.value = curArg;
+    rawOpt.value = curArg ? curArg : RAW_EMPTY_SENTINEL;
     rawOpt.textContent = curArg ? L('common.raw_val', { val: curArg }) : L('common.raw_val', { val: '(empty)' });
     rawOpt.selected = true;
     sel.appendChild(rawOpt);
@@ -646,11 +721,12 @@ function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = 
     ? formatTalentDisplayLabel(curObj, talentSpec.label)
     : `${talentSpec.label}（${L('common.none')}）`;
   const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
-  const chgPart = isChanged ? ` ${_designText('tab2.hero_matrix.talent_changed_tip', '（與存檔初始值不同）')}` : '';
+  const chgPart = isChanged ? ` ${L('tab2.hero_matrix.talent_changed_tip')}` : '';
   sel.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
 
   sel.onchange = (e) => {
     const nextVal = e.target.value;
+    if (nextVal === RAW_EMPTY_SENTINEL) return;
     if (!nextVal) {
       hObj.talents = hObj.talents.filter(x => x?.id !== 'serves');
     } else {
@@ -705,7 +781,7 @@ function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
     ? formatTalentDisplayLabel(curObj, talentSpec.label)
     : talentSpec.label;
   const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
-  const chgPart = isChanged ? ` ${_designText('tab2.hero_matrix.talent_changed_tip', '（與存檔初始值不同）')}` : '';
+  const chgPart = isChanged ? ` ${L('tab2.hero_matrix.talent_changed_tip')}` : '';
   btn.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
 
   btn.onclick = () => {
@@ -756,8 +832,8 @@ function renderHeroCompareMatrix(area) {
     });
   }
 
-  const sortTip = _designText('tab2.hero_matrix.sort_tip', '點擊依此欄高低暫時排序（降冪 ➔ 升冪 ➔ 還原）');
-  const fullModalTip = _designText('tab2.hero_matrix.btn_full_modal_tip', '開啟單一女角完整展開設計視窗');
+  const sortTip = L('tab2.hero_matrix.sort_tip');
+  const fullModalTip = L('tab2.hero_matrix.btn_full_modal_tip');
 
   // --- 表 1 頂部控制列（標題提示 ＋ 多層排序鏈膠囊 ＋ 還原排序鈕 ＋ 捲動控制） ---
   const topBar = document.createElement('div');
@@ -765,7 +841,7 @@ function renderHeroCompareMatrix(area) {
 
   const hintDiv = document.createElement('div');
   hintDiv.className = 'men-matrix-topbar-hint';
-  hintDiv.innerHTML = `<strong style="color:var(--accent-peach); margin-right:8px;">${_designText('tab2.hero_matrix.title_traits', '🧠 九大個性維度與受孕體質')}</strong>${_designText('tab2.hero_matrix.hint_scale', '💡 刻度條由左至右對應各維度階級，點擊任一格直接切換、懸停檢視各階完整名稱；點擊欄標題可暫時依高低排序。')}`;
+  hintDiv.innerHTML = `<strong style="color:var(--accent-peach); margin-right:8px;">${L('tab2.hero_matrix.title_traits')}</strong>${L('tab2.hero_matrix.hint_scale')}`;
 
   const topActions = document.createElement('div');
   topActions.className = 'men-matrix-topbar-actions';
@@ -801,7 +877,7 @@ function renderHeroCompareMatrix(area) {
     const resetSortBtn = document.createElement('button');
     resetSortBtn.type = 'button';
     resetSortBtn.className = 'small-btn info-btn';
-    resetSortBtn.textContent = _designText('tab2.hero_matrix.btn_reset_sort', '↺ 還原原序');
+    resetSortBtn.textContent = L('tab2.hero_matrix.btn_reset_sort');
     resetSortBtn.onclick = () => {
       heroMatrixSortState = { stack: [], saveRef: saveData };
       renderEditor();
@@ -826,7 +902,7 @@ function renderHeroCompareMatrix(area) {
   const thead1 = document.createElement('thead');
   const trHead1 = document.createElement('tr');
   const thCorner1 = document.createElement('th');
-  thCorner1.textContent = _designText('tab2.hero_matrix.th_hero_traits', '女主角 ＼ 個性維度');
+  thCorner1.textContent = L('tab2.hero_matrix.th_hero_traits');
   trHead1.appendChild(thCorner1);
 
   HERO_TRAIT_SPECS.forEach(spec => {
@@ -952,7 +1028,7 @@ function renderHeroCompareMatrix(area) {
   const thead2 = document.createElement('thead');
   const trHead2 = document.createElement('tr');
   const thCorner2 = document.createElement('th');
-  thCorner2.textContent = _designText('tab2.hero_matrix.th_hero_talents', '女主角 ＼ 先天素質');
+  thCorner2.textContent = L('tab2.hero_matrix.th_hero_talents');
   trHead2.appendChild(thCorner2);
 
   allDesignTalents.forEach(t => {

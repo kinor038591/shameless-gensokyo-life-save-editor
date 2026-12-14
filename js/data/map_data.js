@@ -243,3 +243,15 @@ function getRoomMetaById(roomId) {
 function isRoomLockable(roomId) {
   return Boolean(MAP_ROOM_META_BY_ID[roomId]?.lockable);
 }
+
+// 單一事實來源：衍生區域順序、區域圖示與宅邸／長屋睡房 ID（供 constants.js / game_logic.js / tab_4_map.js 共用）
+const MAP_ZONE_DISPLAY_ORDER = [
+  'house', 'nagaya', 'village', 'shrine', 'scarlet', 'mountain', 'forest', 'mayohiga'
+];
+
+const MAP_ZONE_ICONS = Object.fromEntries(
+  MAP_ZONES_DEF.map(z => [z.id, z.icon || ''])
+);
+
+const MANSION_GUEST_ROOM_IDS = ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
+const NAGAYA_ROOM_IDS = ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];

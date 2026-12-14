@@ -31,11 +31,10 @@ function createDrunkSelect(targetObj, propName, initPath) {
     notifyDataChanged();
   };
 
-  wrap.appendChild(sel);
-
   const initVal = initPath ? getInitialByPath(initPath) : undefined;
   if (initPath && initVal !== undefined && Number(curVal) !== Number(initVal)) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L("common.revert_to", { val: initVal });
     revBtn.textContent = '↺';
@@ -45,6 +44,8 @@ function createDrunkSelect(targetObj, propName, initPath) {
     };
     wrap.appendChild(revBtn);
   }
+
+  wrap.appendChild(sel);
 
   return wrap;
 }
@@ -76,7 +77,7 @@ function getHeroineStatusBadgeHtml(h) {
   if (!h || !h.self) return "";
   const pregDays = Number(h.self.pregnancy?.days) || 0;
   if (pregDays > 0 || h.self.pregnancy?.by) {
-    const fatherShort = getHeroineShortActorName(h.self.pregnancy?.by);
+    const fatherShort = escapeHtml(getHeroineShortActorName(h.self.pregnancy?.by));
     return `<span class="mini-tag warn">${L("badge.preg", { days: pregDays, father: fatherShort })}</span>`;
   }
   const rem = calcHeroineDangerRemDays(h);
@@ -93,7 +94,7 @@ const UI_FOLD_STATE = {};
 function calcVisualTextWidth(str) {
   let w = 0;
   for (const ch of String(str || '')) {
-    w += ch.charCodeAt(0) > 0x024F ? 2 : 1;
+    w += (ch.codePointAt(0) || 0) > 0xFF ? 2 : 1;
   }
   return w;
 }
@@ -106,24 +107,21 @@ function refreshFoldableView() {
   }
 }
 
-// 類型一：多選標記摺疊按鈕（方案 A：依視覺字寬動態決定顯示項數）
-function createFoldableFlagPills({
-  targetObj,
-  flagSpecs,
-  initPath,
+// 共用視覺字寬摺疊摘要按鈕（供多選標記與多選素質摺疊元件共用）
+function buildFoldableSummaryButton({
+  activeLabels = [],
   stateKey,
   emptyLabel = null,
   tooltip = '',
-  onToggle = null,
   maxVisualWidth = 18
 }) {
   const isOpen = Boolean(UI_FOLD_STATE[stateKey]);
-  const activeLabels = flagSpecs.filter(f => Boolean(targetObj?.[f.prop])).map(f => f.label);
   const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
   const sepW = 2;
   const arrow = isOpen ? '▾' : '▸';
 
   const btn = document.createElement('button');
+  btn.type = 'button';
   btn.className = 'small-btn secondary';
 
   if (activeLabels.length > 0) {
@@ -158,6 +156,29 @@ function createFoldableFlagPills({
     refreshFoldableView();
   };
 
+  return { btn, isOpen };
+}
+
+// 類型一：多選標記摺疊按鈕（方案 A：依視覺字寬動態決定顯示項數）
+function createFoldableFlagPills({
+  targetObj,
+  flagSpecs,
+  initPath,
+  stateKey,
+  emptyLabel = null,
+  tooltip = '',
+  onToggle = null,
+  maxVisualWidth = 18
+}) {
+  const activeLabels = flagSpecs.filter(f => Boolean(targetObj?.[f.prop])).map(f => f.label);
+  const { btn, isOpen } = buildFoldableSummaryButton({
+    activeLabels,
+    stateKey,
+    emptyLabel,
+    tooltip,
+    maxVisualWidth
+  });
+
   let detailBox = null;
   if (isOpen) {
     detailBox = document.createElement('div');
@@ -179,6 +200,7 @@ function createFoldableSummaryBtn({
   const isOpen = Boolean(UI_FOLD_STATE[stateKey]);
   const arrow = isOpen ? '▾' : '▸';
   const btn = document.createElement('button');
+  btn.type = 'button';
   btn.className = 'small-btn secondary';
   if (style) btn.style.cssText = style;
   if (labelHtml !== null) {
@@ -195,12 +217,15 @@ function createFoldableSummaryBtn({
   return { btn, isOpen };
 }
 
-// 子集合素質切換膠囊（復原鈕僅還原 itemSpecs 範圍內的素質，不影響其他素質）
-function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath) {
+// 子集合素質切換膠囊（復原鈕僅還原 itemSpecs 範圍內的素質；opts.defaultDay 可鎖定開局 day: 0）
+function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath, opts = null) {
   if (!Array.isArray(arrOwner[arrProp])) arrOwner[arrProp] = [];
   const arr = arrOwner[arrProp];
   const initArr = initPath ? (getInitialByPath(initPath) || []) : [];
   const scopedIds = new Set(itemSpecs.map(s => s.id));
+  const defaultDay = (typeof opts === 'number')
+    ? opts
+    : (opts && typeof opts.defaultDay === 'number' ? opts.defaultDay : null);
 
   const wrap = document.createElement('div');
   wrap.className = 'pill-group';
@@ -212,10 +237,14 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath) {
   itemSpecs.forEach(({ id, label, desc }) => {
     const isOn = hasId(arr, id);
     const wasOn = hasId(initArr, id);
-    if (isOn !== wasOn) changed = true;
-
     const curObj = arr.find(x => x?.id === id);
     const initObj = initArr.find(x => x?.id === id);
+    if (isOn !== wasOn) {
+      changed = true;
+    } else if (isOn && String(curObj?.arg ?? '') !== String(initObj?.arg ?? '')) {
+      changed = true;
+    }
+
     const dispLabel = (curObj?.arg && typeof formatTalentDisplayLabel === 'function')
       ? formatTalentDisplayLabel(curObj, label)
       : label;
@@ -232,7 +261,8 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath) {
         const nextArg = (initObj && initObj.arg)
           ? initObj.arg
           : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(id, heroKey) : "");
-        arr.push({ arg: nextArg, day: saveData.day || 0, id });
+        const nextDay = (defaultDay !== null) ? defaultDay : (saveData?.day || 0);
+        arr.push({ arg: nextArg, day: nextDay, id });
       }
       notifyDataChanged();
     };
@@ -241,6 +271,7 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath) {
 
   if (changed && initPath) {
     const revBtn = document.createElement('button');
+    revBtn.type = 'button';
     revBtn.className = 'revert-btn';
     revBtn.title = L("common.revert_group");
     revBtn.textContent = '↺';
@@ -265,11 +296,11 @@ function createFoldableTalentPills({
   stateKey,
   emptyLabel = null,
   tooltip = '',
-  maxVisualWidth = 18
+  maxVisualWidth = 18,
+  defaultDay = null
 }) {
   if (!Array.isArray(targetObj[prop])) targetObj[prop] = [];
   const arr = targetObj[prop];
-  const isOpen = Boolean(UI_FOLD_STATE[stateKey]);
   const activeLabels = itemSpecs
     .map(s => {
       const found = arr.find(x => x?.id === s.id);
@@ -279,51 +310,89 @@ function createFoldableTalentPills({
         : s.label;
     })
     .filter(Boolean);
-  const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
-  const sepW = 2;
-  const arrow = isOpen ? '▾' : '▸';
 
-  const btn = document.createElement('button');
-  btn.className = 'small-btn secondary';
-
-  if (activeLabels.length > 0) {
-    const shown = [];
-    let usedW = 0;
-    for (let i = 0; i < activeLabels.length; i++) {
-      const lbl = activeLabels[i];
-      const lw = calcVisualTextWidth(lbl);
-      const reserveMoreW = (i < activeLabels.length - 1) ? 4 : 0;
-      const addW = (shown.length > 0 ? sepW : 0) + lw;
-      if (shown.length === 0 || usedW + addW + reserveMoreW <= maxVisualWidth) {
-        shown.push(lbl);
-        usedW += addW;
-      } else {
-        break;
-      }
-    }
-    const rest = activeLabels.length - shown.length;
-    const summary = rest > 0 ? `${shown.join(sep)} +${rest}` : shown.join(sep);
-    btn.style.cssText = 'border:1px solid #f9e2af; color:#f9e2af; background:#f9e2af22; font-weight:bold; max-width:210px; overflow:hidden; text-overflow:ellipsis;';
-    btn.textContent = `${summary} ${arrow}`;
-    btn.title = activeLabels.join(sep);
-  } else {
-    const baseEmpty = String(emptyLabel || L('tab1.hero.btn_none_fold')).replace(/\s*[▸▾]\s*$/, '');
-    btn.style.cssText = 'border:1px solid #45475a; color:#a6adc8; font-weight:normal;';
-    btn.textContent = `${baseEmpty} ${arrow}`;
-    if (tooltip) btn.title = tooltip;
-  }
-
-  btn.onclick = () => {
-    UI_FOLD_STATE[stateKey] = !UI_FOLD_STATE[stateKey];
-    refreshFoldableView();
-  };
+  const { btn, isOpen } = buildFoldableSummaryButton({
+    activeLabels,
+    stateKey,
+    emptyLabel,
+    tooltip,
+    maxVisualWidth
+  });
 
   let detailBox = null;
   if (isOpen) {
     detailBox = document.createElement('div');
     detailBox.className = 'inline-collapse-body';
-    detailBox.appendChild(createScopedTalentPills(targetObj, prop, itemSpecs, initPath));
+    const scopedOpts = (typeof defaultDay === 'number') ? { defaultDay } : null;
+    detailBox.appendChild(createScopedTalentPills(targetObj, prop, itemSpecs, initPath, scopedOpts));
   }
 
   return { btn, detailBox, isOpen };
+}
+
+// 房客偏好命中女角預覽膠囊（自 game_logic.js 移入 UI 層，維持邏輯層 100% 零 DOM）
+function buildManTastePreviewEl(axesObj, opts = {}) {
+  const isCompact = Boolean(opts?.compact);
+  const wrap = document.createElement('div');
+  wrap.style.cssText = isCompact
+    ? 'display:flex; flex-wrap:wrap; gap:3px; align-items:center; justify-content:center; max-width:228px; margin:0 auto;'
+    : 'display:flex; flex-wrap:wrap; gap:4px; align-items:center;';
+  if (!saveData?.heroines || !axesObj) {
+    const emptyEl = document.createElement('span');
+    emptyEl.className = 'ov-val-muted';
+    emptyEl.textContent = '—';
+    wrap.appendChild(emptyEl);
+    return wrap;
+  }
+  const fakeMan = { axes: axesObj };
+  const isLonelyScene = axesObj.taste_scene === 'lonely';
+  const direct = [];
+  const potential = [];
+
+  getAllHeroineKeys().forEach(hKey => {
+    const h = saveData.heroines[hKey];
+    if (!h) return;
+    const info = evalManTasteMatchForHeroine(fakeMan, h);
+    const loneTrait = h.traits?.loneliness;
+    const isEasyLonely = isLonelyScene && !info.sceneHit && (loneTrait === 'needy' || loneTrait === 'lonely');
+    if (info.matched) {
+      direct.push({ hKey, info, isEasyLonely });
+    } else if (isEasyLonely) {
+      potential.push({ hKey, info, loneTrait });
+    }
+  });
+
+  // 排序：雙命中(2) > 僅性格(1) > 僅狀況(0)
+  const rankOf = (it) => it.info.both ? 2 : (it.info.traitHit ? 1 : 0);
+  direct.sort((a, b) => rankOf(b) - rankOf(a));
+
+  if (direct.length === 0 && potential.length === 0) {
+    const emptyEl = document.createElement('span');
+    emptyEl.className = 'ov-val-muted';
+    emptyEl.textContent = '—';
+    wrap.appendChild(emptyEl);
+    return wrap;
+  }
+
+  direct.forEach(({ hKey, info, isEasyLonely }) => {
+    const sp = document.createElement('span');
+    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
+    sp.style.cssText = getTasteChipStyle(info, false);
+    sp.textContent = `${info.both ? '★' : ''}${getHeroineName(hKey, true)}`;
+    const tipParts = [formatTasteMatchTooltip(info)];
+    if (isEasyLonely) tipParts.push(L('tab2.man_modal.taste_potential_lonely'));
+    sp.title = tipParts.filter(Boolean).join('｜');
+    wrap.appendChild(sp);
+  });
+
+  potential.forEach(({ hKey }) => {
+    const sp = document.createElement('span');
+    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
+    sp.style.cssText = getTasteChipStyle(null, true);
+    sp.textContent = getHeroineName(hKey, true);
+    sp.title = L('tab2.man_modal.taste_potential_lonely');
+    wrap.appendChild(sp);
+  });
+
+  return wrap;
 }

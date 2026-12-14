@@ -21,12 +21,23 @@ function openIntelHubForHolder(holderId = "ALL") {
 }
 let dialogueRules = [{ logic: "AND", kw: "" }];
 
+// B7B-BUG-05：換檔與全部復原時自動重置經歷稽核篩選與台詞搜尋條件
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    auditHeroineKey = "reimu";
+    auditLogMode = "all";
+    timelineFilters = { char: "ALL", type: "ALL", sort: "day_asc" };
+    intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc" };
+    dialogueRules = [{ logic: "AND", kw: "" }];
+  });
+}
+
 function formatHistoryRoomDisplay(rec) {
   if (!rec) return L('common.unknown');
   const roomId = rec.room || '';
   const customName = rec.room_name || rec.place_name || '';
-  const roomKey = roomId ? `map.room.${roomId}` : '';
-  const localized = (roomKey && L(roomKey) !== roomKey) ? L(roomKey) : '';
+  const rawLoc = roomId ? L(`map.room.${roomId}`) : '';
+  const localized = (roomId && rawLoc && rawLoc !== `map.room.${roomId}`) ? rawLoc : '';
   if (customName && localized && customName !== localized) return `${customName} (${localized})`;
   if (customName) return roomId ? `${customName} (${roomId})` : customName;
   if (localized) return `${localized} (${roomId})`;
@@ -80,33 +91,44 @@ function renderSexDetailAuditor(area) {
 
   const hKey = auditHeroineKey;
   const h = saveData.heroines[hKey];
-  if (!h.self) h.self = {};
-  if (!h.self.pregnancy) h.self.pregnancy = { days: 0, by: "", believes: "" };
-  if (!h.self.sexlog) h.self.sexlog = { all: {}, aware: {} };
-  if (!h.self.sexlog.all) h.self.sexlog.all = {};
-  if (!h.self.sexlog.aware) h.self.sexlog.aware = {};
+  // B7B-BUG-08：純瀏覽唯讀回退，不預先建立空的 pregnancy / sexlog 結構汙染存檔
+  const hSelf = h.self || {};
+  const ensureSexlogTrack = (track) => {
+    if (!h.self || typeof h.self !== 'object') h.self = {};
+    if (!h.self.sexlog || typeof h.self.sexlog !== 'object') h.self.sexlog = {};
+    if (!h.self.sexlog[track] || typeof h.self.sexlog[track] !== 'object') h.self.sexlog[track] = {};
+    return h.self.sexlog[track];
+  };
 
   // 區塊 1：輕量危險期性行為紀錄 (self.danger_log) 檢視與單筆刪除
-  const dLogs = Array.isArray(h.self.danger_log) ? h.self.danger_log : [];
+  const dLogs = Array.isArray(hSelf.danger_log) ? hSelf.danger_log : [];
   const dlogCard = document.createElement('div');
   dlogCard.className = 'card';
   dlogCard.style.cssText = 'margin-bottom:14px; padding:10px 14px;';
 
   const dBox = document.createElement('div');
   dBox.style.cssText = 'font-size:0.82em; display:flex; align-items:center; flex-wrap:wrap; gap:6px;';
-  dBox.innerHTML = `<strong style="color:#89dceb;">${L('modal.ev.dlog_header', { n: dLogs.length })}</strong>`;
+  const dTitle = document.createElement('strong');
+  dTitle.style.color = '#89dceb';
+  dTitle.textContent = L('modal.ev.dlog_header', { n: dLogs.length });
+  dBox.appendChild(dTitle);
+
   if (dLogs.length === 0) {
-    dBox.innerHTML += `<span style="color:#7f849c;">${L('modal.ev.dlog_empty')}</span>`;
+    // B7B-BUG-01：改用 createElement + appendChild，避免重序列化容器
+    const emptyDlog = document.createElement('span');
+    emptyDlog.style.color = '#7f849c';
+    emptyDlog.textContent = L('modal.ev.dlog_empty');
+    dBox.appendChild(emptyDlog);
   } else {
     dLogs.forEach((dl, idx) => {
       const chip = document.createElement('span');
       chip.className = 'mini-tag';
       chip.style.padding = '3px 7px';
       chip.innerHTML = L('modal.ev.dlog_chip', {
-        day: dl.day,
-        actor: getActorDisplayName(dl.actor),
-        way: dl.way,
-        aware: dl.aware ? L('common.yes') : L('common.no')
+        day: escapeHtml(dl.day),
+        actor: escapeHtml(getActorDisplayName(dl.actor)),
+        way: escapeHtml(dl.way),
+        aware: escapeHtml(dl.aware ? L('common.yes') : L('common.no'))
       });
       const xBtn = document.createElement('span');
       xBtn.textContent = '✕';
@@ -126,13 +148,16 @@ function renderSexDetailAuditor(area) {
   statCard.style.marginBottom = '14px';
 
   const statHead = document.createElement('h3');
-  statHead.innerHTML = `<span>${L('tab3.sex.ledger_title', { name: getHeroineName(hKey, true) })}</span>`;
+  const statHeadSpan = document.createElement('span');
+  statHeadSpan.textContent = L('tab3.sex.ledger_title', { name: getHeroineName(hKey, true) });
+  statHead.appendChild(statHeadSpan);
 
   const statRightBtns = document.createElement('div');
   statRightBtns.style.cssText = 'display:flex; gap:8px; align-items:center;';
 
   if (!sexLedgerCollapsed) {
     const wipeAllBtn = document.createElement('button');
+    wipeAllBtn.type = 'button';
     wipeAllBtn.className = 'danger-btn';
     wipeAllBtn.textContent = L('tab3.sex.btn_wipe_all');
     wipeAllBtn.onclick = () => {
@@ -145,6 +170,7 @@ function renderSexDetailAuditor(area) {
   }
 
   const ledgerToggleBtn = document.createElement('button');
+  ledgerToggleBtn.type = 'button';
   ledgerToggleBtn.className = 'small-btn secondary';
   ledgerToggleBtn.textContent = sexLedgerCollapsed ? L('tab3.btn_expand') : L('tab3.btn_collapse');
   ledgerToggleBtn.onclick = () => { sexLedgerCollapsed = !sexLedgerCollapsed; renderEditor(); };
@@ -181,7 +207,7 @@ function renderSexDetailAuditor(area) {
       const aName = aKey === 'pc' ? `👤 ${saveData.pc?.name || L('common.pc_default')}` : `🧑 ${saveData.men?.[aKey]?.name || aKey}`;
 
       const tdName = document.createElement('td');
-      tdName.innerHTML = `<strong>${aName}</strong>`;
+      tdName.innerHTML = `<strong>${escapeHtml(aName)}</strong>`;
       tr.appendChild(tdName);
 
       const tdKiss = document.createElement('td');
@@ -196,18 +222,72 @@ function renderSexDetailAuditor(area) {
         return td;
       };
 
+      const makeLazySideNum = (prop) => {
+        const td = document.createElement('td');
+        const hasCur = Object.prototype.hasOwnProperty.call(side, prop);
+        const curV = hasCur ? Number(side[prop]) : 0;
+        const initPath = ["heroines", hKey, "sides", aKey, prop];
+        const initV = getInitialByPath(initPath);
+        const hadInit = initV !== undefined;
+        const proxyObj = { [prop]: curV };
+        const c = createInput(proxyObj, prop, "number", null, (nextV) => {
+          const n = Number(nextV) || 0;
+          if (!hadInit && n === 0) delete side[prop];
+          else side[prop] = n;
+        }, false, hadInit ? initPath : null);
+        const rawInp = c.querySelector('input');
+        if (rawInp) rawInp.classList.add('w-num-sm');
+        if (!hadInit && hasCur && curV !== 0) {
+          const revBtn = document.createElement('button');
+          revBtn.type = 'button';
+          revBtn.className = 'revert-btn';
+          revBtn.textContent = '↺';
+          revBtn.title = L('common.revert_to', { val: 0 });
+          revBtn.onclick = () => { delete side[prop]; notifyDataChanged(); };
+          c.insertBefore(revBtn, c.firstChild);
+        }
+        td.appendChild(c);
+        return td;
+      };
+
+      // B7B-BUG-02：守住表裏落差 — 修改 sex_count / creampie_count 僅更新 all 軌與 pairs[aKey].n，僅原表裏相等時連動 aware
       tr.appendChild(makeNum("sex_count", (num) => {
-        ["all", "aware"].forEach(m => {
-          if (!h.self.sexlog[m].partners) h.self.sexlog[m].partners = {};
-          if (num > 0) h.self.sexlog[m].partners[aKey] = num;
-          else delete h.self.sexlog[m].partners[aKey];
-        });
+        const n = Math.max(0, Number(num) || 0);
+        const allTrack = ensureSexlogTrack("all");
+        const awareTrack = h.self?.sexlog?.aware || null;
+        const prevAllSex = Number(allTrack.pairs?.[aKey]?.n?.sex ?? allTrack.partners?.[aKey] ?? 0);
+        const prevAwareSex = Number(awareTrack?.pairs?.[aKey]?.n?.sex ?? awareTrack?.partners?.[aKey] ?? 0);
+        const wasSynced = prevAwareSex === prevAllSex;
+
+        if (!allTrack.partners) allTrack.partners = {};
+        if (n > 0) allTrack.partners[aKey] = n;
+        else delete allTrack.partners[aKey];
+        if (allTrack.pairs?.[aKey]?.n) allTrack.pairs[aKey].n.sex = n;
+
+        if (awareTrack && (wasSynced || n < prevAwareSex)) {
+          const nextAware = wasSynced ? n : Math.min(prevAwareSex, n);
+          if (!awareTrack.partners) awareTrack.partners = {};
+          if (nextAware > 0) awareTrack.partners[aKey] = nextAware;
+          else delete awareTrack.partners[aKey];
+          if (awareTrack.pairs?.[aKey]?.n) awareTrack.pairs[aKey].n.sex = nextAware;
+        }
         recalcSexTotals(hKey);
       }));
-      if (side.unaware_sex_count === undefined) side.unaware_sex_count = 0;
-      tr.appendChild(makeNum("unaware_sex_count", null));
+      tr.appendChild(makeLazySideNum("unaware_sex_count"));
       tr.appendChild(makeNum("consensual_count", null));
-      tr.appendChild(makeNum("creampie_count", () => recalcSexTotals(hKey)));
+      tr.appendChild(makeNum("creampie_count", (num) => {
+        const n = Math.max(0, Number(num) || 0);
+        const allPairN = h.self?.sexlog?.all?.pairs?.[aKey]?.n;
+        const awarePairN = h.self?.sexlog?.aware?.pairs?.[aKey]?.n;
+        const prevAllCr = Number(allPairN?.creampie ?? 0);
+        const prevAwareCr = Number(awarePairN?.creampie ?? 0);
+        const wasSynced = prevAwareCr === prevAllCr;
+        if (allPairN) allPairN.creampie = n;
+        if (awarePairN && (wasSynced || n < prevAwareCr)) {
+          awarePairN.creampie = wasSynced ? n : Math.min(prevAwareCr, n);
+        }
+        recalcSexTotals(hKey);
+      }));
       tr.appendChild(makeNum("cheat_count", null));
       tr.appendChild(makeNum("max_satisfaction", null));
 
@@ -215,11 +295,13 @@ function renderSexDetailAuditor(area) {
       tdAct.style.cssText = 'display:flex; gap:4px; justify-content:center; flex-wrap:wrap;';
 
       const bBoth = document.createElement('button');
+      bBoth.type = 'button';
       bBoth.className = 'danger-btn';
       bBoth.textContent = L('tab3.sex.btn_wipe_both');
       bBoth.onclick = () => { wipeHeroineHistoryScoped(hKey, aKey, "both"); notifyDataChanged(); };
 
       const bAwareOnly = document.createElement('button');
+      bAwareOnly.type = 'button';
       bAwareOnly.className = 'small-btn secondary';
       bAwareOnly.style.cssText = 'padding:2px 6px; font-size:0.75em;';
       bAwareOnly.textContent = L('tab3.sex.btn_wipe_aware');
@@ -259,7 +341,7 @@ function renderSexDetailAuditor(area) {
   detailCard.appendChild(dHead);
 
   // 初吻／初體驗紀錄摘要（對照 all / aware 模式與記錄當下地點）
-  const curLogObj = h.self.sexlog?.[auditLogMode] || {};
+  const curLogObj = hSelf.sexlog?.[auditLogMode] || {};
   const fkRec = curLogObj.first_kiss;
   const fsRec = curLogObj.first_sex;
   if ((fkRec && fkRec.actor) || (fsRec && fsRec.actor)) {
@@ -274,7 +356,7 @@ function renderSexDetailAuditor(area) {
       if (recObj.drunk) flags.push(L('tab3.sex.flag_drunk'));
       if (recObj.forced) flags.push(L('tab3.sex.flag_forced'));
       const flagSuffix = flags.length > 0 ? ` [${flags.join('/')}]` : '';
-      box.innerHTML = `<strong style="color:#f5c2e7;">${lbl}</strong><span class="badge-day">Day ${recObj.day ?? '?'}</span><span>${getActorDisplayName(recObj.actor)}</span><span class="mini-tag">📍 ${locTxt}</span>${flagSuffix ? `<span class="mini-tag warn">${flagSuffix.trim()}</span>` : ''}`;
+      box.innerHTML = `<strong style="color:#f5c2e7;">${escapeHtml(lbl)}</strong><span class="badge-day">Day ${escapeHtml(recObj.day ?? '?')}</span><span>${escapeHtml(getActorDisplayName(recObj.actor))}</span><span class="mini-tag">📍 ${escapeHtml(locTxt)}</span>${flagSuffix ? `<span class="mini-tag warn">${escapeHtml(flagSuffix.trim())}</span>` : ''}`;
       return box;
     };
     if (fkRec && fkRec.actor) firstBar.appendChild(buildFirstItem(L('tab3.sex.first_kiss_lbl'), fkRec));
@@ -284,6 +366,10 @@ function renderSexDetailAuditor(area) {
 
   const pairsObj = curLogObj.pairs || {};
   const pairActors = Object.keys(pairsObj);
+  const delRecTipLoc = L('tab3.sex.del_rec_tip');
+  const delRecTip = (delRecTipLoc && delRecTipLoc !== 'tab3.sex.del_rec_tip')
+    ? delRecTipLoc
+    : '僅刪除此筆近期快照，不會連動修改累計親密總次數';
 
   if (pairActors.length === 0) {
     const empty = document.createElement('div');
@@ -295,6 +381,10 @@ function renderSexDetailAuditor(area) {
       const pEntry = pairsObj[aKey];
       const recList = Array.isArray(pEntry?.recent) ? pEntry.recent : [];
       if (recList.length === 0) return;
+
+      // B7B-BUG-09：刪除單筆 recent 後若陣列長度與初始檔不符，停用索引 initPath 對照防錯位復原
+      const initRecList = getInitialByPath(["heroines", hKey, "self", "sexlog", auditLogMode, "pairs", aKey, "recent"]);
+      const recIndexAligned = Array.isArray(initRecList) && initRecList.length === recList.length;
 
       const subTitle = document.createElement('div');
       subTitle.style.cssText = 'font-weight:bold; color:#fab387; margin:12px 0 6px 0; font-size:0.9em;';
@@ -312,11 +402,13 @@ function renderSexDetailAuditor(area) {
           rel: rec.relation || '-',
           inv: rec.invited === 'her' ? L('tab3.sex.inv_her') : L('tab3.sex.inv_him')
         });
-        topRow.innerHTML = `<span><span class="badge-day">${L('tab3.day_slot', { day: rec.day, slot: rec.slot })}</span> ${metaStr}</span>`;
+        topRow.innerHTML = `<span><span class="badge-day">${escapeHtml(L('tab3.day_slot', { day: rec.day, slot: rec.slot }))}</span> ${escapeHtml(metaStr)}</span>`;
 
         const delRecBtn = document.createElement('button');
+        delRecBtn.type = 'button';
         delRecBtn.className = 'danger-btn';
         delRecBtn.textContent = L('tab3.sex.btn_del_rec');
+        delRecBtn.title = delRecTip;
         delRecBtn.onclick = () => { recList.splice(rIdx, 1); notifyDataChanged(); };
         topRow.appendChild(delRecBtn);
         box.appendChild(topRow);
@@ -332,7 +424,11 @@ function renderSexDetailAuditor(area) {
           { prop: "hypno", label: L('tab3.sex.flag_hypno'), tooltip: L('common.param_prefix', { param: 'hypno' }) },
           { prop: "paid", label: L('tab3.sex.flag_paid'), tooltip: L('common.param_prefix', { param: 'paid' }) }
         ];
-        box.appendChild(createMultiTogglePills(rec, flagSpecs, ["heroines", hKey, "self", "sexlog", auditLogMode, "pairs", aKey, "recent", String(rIdx)]));
+        box.appendChild(createMultiTogglePills(
+          rec,
+          flagSpecs,
+          recIndexAligned ? ["heroines", hKey, "self", "sexlog", auditLogMode, "pairs", aKey, "recent", String(rIdx)] : null
+        ));
 
         const numGrid = document.createElement('div');
         numGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-top:2px;';
@@ -399,12 +495,12 @@ function renderIntelEditor(area) {
     });
   };
 
-  if (saveData.pc?.knowledge) addEntries("pc", `👤 ${saveData.pc.name}`, saveData.pc.knowledge);
+  if (saveData.pc?.knowledge) addEntries("pc", `👤 ${saveData.pc.name || L('common.pc_default')}`, saveData.pc.knowledge);
   getAllHeroineKeys().forEach(hKey => {
     if (saveData.heroines?.[hKey]?.knowledge) addEntries(hKey, `🎀 ${getHeroineName(hKey, true)}`, saveData.heroines[hKey].knowledge);
   });
   Object.keys(saveData.men || {}).forEach(mKey => {
-    if (saveData.men[mKey]?.knowledge) addEntries(mKey, `🧑 ${saveData.men[mKey].name}`, saveData.men[mKey].knowledge);
+    if (saveData.men[mKey]?.knowledge) addEntries(mKey, `🧑 ${saveData.men[mKey].name || mKey}`, saveData.men[mKey].knowledge);
   });
 
   // 防呆：切換存檔或刪光資料後，若原篩選值已不存在則自動回退為 ALL
@@ -466,14 +562,15 @@ function renderIntelEditor(area) {
     const kindLbl = SPECIAL_EVENT_LABELS[item.kind] || item.kind;
     const srcLbl = SOURCE_LABELS[item.source] || item.source;
     row.innerHTML = `<div>${L('tab3.intel.row_html', {
-      day: item.day,
-      holder: hLabel,
-      actor: getActorDisplayName(item.actor),
-      about: getActorDisplayName(item.about),
-      kind: kindLbl,
-      src: srcLbl
+      day: escapeHtml(item.day),
+      holder: escapeHtml(hLabel),
+      actor: escapeHtml(getActorDisplayName(item.actor)),
+      about: escapeHtml(getActorDisplayName(item.about)),
+      kind: escapeHtml(kindLbl),
+      src: escapeHtml(srcLbl)
     })}</div>`;
     const del = document.createElement('button');
+    del.type = 'button';
     del.className = 'danger-btn'; del.textContent = L('tab3.btn_delete');
     del.onclick = () => { arr.splice(idx, 1); notifyDataChanged(); };
     row.appendChild(del);
@@ -494,13 +591,14 @@ function renderIntelEditor(area) {
     row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.83em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
     const kindLbl = SPECIAL_EVENT_LABELS[r.kind] || r.kind;
     row.innerHTML = `<div>${L('tab3.rumor.row_html', {
-      day: r.day,
-      actor: getActorDisplayName(r.actor),
-      about: getActorDisplayName(r.about),
-      kind: kindLbl,
-      power: r.power
+      day: escapeHtml(r.day),
+      actor: escapeHtml(getActorDisplayName(r.actor)),
+      about: escapeHtml(getActorDisplayName(r.about)),
+      kind: escapeHtml(kindLbl),
+      power: escapeHtml(r.power)
     })}</div>`;
     const del = document.createElement('button');
+    del.type = 'button';
     del.className = 'danger-btn'; del.textContent = L('tab3.btn_delete');
     del.onclick = () => { rumors.splice(idx, 1); notifyDataChanged(); };
     row.appendChild(del);
@@ -516,17 +614,18 @@ function renderIntelEditor(area) {
 // ==========================================
 function renderDrugLogEditor(area) {
   if (!saveData.pc) return;
-  if (!Array.isArray(saveData.pc.drug_log)) saveData.pc.drug_log = [];
-  const logs = saveData.pc.drug_log;
+  // B7B-BUG-08：唯讀回退空陣列，純瀏覽不建立 pc.drug_log
+  const logs = Array.isArray(saveData.pc.drug_log) ? saveData.pc.drug_log : [];
 
   const card = document.createElement('div');
   card.className = 'card';
 
   const h3 = document.createElement('h3');
-  h3.innerHTML = `<span>${L('tab3.drug.title', { n: logs.length })}</span>`;
+  h3.innerHTML = `<span>${escapeHtml(L('tab3.drug.title', { n: logs.length }))}</span>`;
 
   if (logs.length > 0) {
     const clrBtn = document.createElement('button');
+    clrBtn.type = 'button';
     clrBtn.className = 'danger-btn';
     clrBtn.textContent = L('tab3.drug.btn_clear');
     clrBtn.onclick = () => {
@@ -560,12 +659,13 @@ function renderDrugLogEditor(area) {
       };
       const viaLbl = viaMap[item.via] || (item.via || L('tab3.drug.via_direct'));
       row.innerHTML = `<div>${L('tab3.drug.row_html', {
-        daySlot: L('tab3.day_slot', { day: item.day ?? '?', slot: item.slot ?? '?' }),
-        actor: getActorDisplayName(item.id),
-        drug: dLbl,
-        via: viaLbl
+        daySlot: escapeHtml(L('tab3.day_slot', { day: item.day ?? '?', slot: item.slot ?? '?' })),
+        actor: escapeHtml(getActorDisplayName(item.id)),
+        drug: escapeHtml(dLbl),
+        via: escapeHtml(viaLbl)
       })}</div>`;
       const del = document.createElement('button');
+      del.type = 'button';
       del.className = 'danger-btn'; del.textContent = L('tab3.btn_delete');
       del.onclick = () => { logs.splice(idx, 1); notifyDataChanged(); };
       row.appendChild(del);
@@ -593,7 +693,7 @@ function renderTimelineEditor(area) {
     Object.entries(saveData.ends).forEach(([endKey, info]) => {
       const realIds = endKey.split(/[:.]/).filter(isReal);
       realIds.forEach(regChar);
-      events.push({ day: info.day || 0, type: "end", chars: realIds, text: L('tab3.tl.ev_end', { key: endKey }) });
+      events.push({ day: info.day || 0, type: "end", chars: realIds, text: L('tab3.tl.ev_end', { key: escapeHtml(endKey) }) });
     });
   }
   getAllHeroineKeys().forEach(hKey => {
@@ -603,20 +703,25 @@ function renderTimelineEditor(area) {
     const fk = h.self?.sexlog?.all?.first_kiss;
     if (fk && fk.day) {
       [hKey, fk.actor].forEach(regChar);
-      const fkLoc = (fk.room || fk.room_name) ? ` <span style="color:var(--text-muted); font-size:0.9em;">(📍 ${formatHistoryRoomDisplay(fk)})</span>` : '';
-      events.push({ day: fk.day, type: "kiss", chars: [hKey, fk.actor], text: L('tab3.tl.ev_kiss', { name: hName, actor: getActorDisplayName(fk.actor) }) + fkLoc });
+      const fkLoc = (fk.room || fk.room_name) ? ` <span style="color:var(--text-muted); font-size:0.9em;">(📍 ${escapeHtml(formatHistoryRoomDisplay(fk))})</span>` : '';
+      events.push({ day: fk.day, type: "kiss", chars: [hKey, fk.actor], text: L('tab3.tl.ev_kiss', { name: escapeHtml(hName), actor: escapeHtml(getActorDisplayName(fk.actor)) }) + fkLoc });
     }
     const fs = h.self?.sexlog?.all?.first_sex;
     if (fs && fs.day) {
       [hKey, fs.actor].forEach(regChar);
-      const fsLoc = (fs.room || fs.room_name) ? ` <span style="color:var(--text-muted); font-size:0.9em;">(📍 ${formatHistoryRoomDisplay(fs)})</span>` : '';
-      events.push({ day: fs.day, type: "sex", chars: [hKey, fs.actor], text: L('tab3.tl.ev_sex', { name: hName, actor: getActorDisplayName(fs.actor) }) + fsLoc });
+      const fsLoc = (fs.room || fs.room_name) ? ` <span style="color:var(--text-muted); font-size:0.9em;">(📍 ${escapeHtml(formatHistoryRoomDisplay(fs))})</span>` : '';
+      events.push({ day: fs.day, type: "sex", chars: [hKey, fs.actor], text: L('tab3.tl.ev_sex', { name: escapeHtml(hName), actor: escapeHtml(getActorDisplayName(fs.actor)) }) + fsLoc });
     }
     (h.self?.children || []).forEach(c => {
       [hKey, c.father].forEach(regChar);
-      events.push({ day: c.day, type: "child", chars: [hKey, c.father], text: L('tab3.tl.ev_child', { name: hName, actor: getActorDisplayName(c.father) }) });
+      events.push({ day: c.day, type: "child", chars: [hKey, c.father], text: L('tab3.tl.ev_child', { name: escapeHtml(hName), actor: escapeHtml(getActorDisplayName(c.father)) }) });
     });
   });
+
+  // B7B-BUG-05：換檔後若原篩選角色不存在，自動回退 ALL 防空白卡死
+  if (timelineFilters.char !== "ALL" && !charSet.has(timelineFilters.char)) {
+    timelineFilters.char = "ALL";
+  }
 
   const fGrid = document.createElement('div');
   fGrid.style.cssText = 'display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;';
@@ -688,6 +793,7 @@ function renderDialogueEditor(area) {
   btnBar.style.cssText = 'display:flex; gap:8px; align-items:center;';
 
   const addRuleBtn = document.createElement('button');
+  addRuleBtn.type = 'button';
   addRuleBtn.className = 'small-btn';
   addRuleBtn.textContent = L('tab3.dlg.btn_add_rule');
   addRuleBtn.onclick = () => { dialogueRules.push({ logic: "OR", kw: "" }); renderEditor(); };
@@ -695,6 +801,7 @@ function renderDialogueEditor(area) {
 
   if (allEntries.length > 0) {
     const clearTextBtn = document.createElement('button');
+    clearTextBtn.type = 'button';
     clearTextBtn.className = 'danger-btn';
     clearTextBtn.textContent = L('tab3.dlg.btn_clear');
     clearTextBtn.title = L('tab3.dlg.clear_tip');
@@ -740,6 +847,7 @@ function renderDialogueEditor(area) {
     row.appendChild(kwInp);
     if (dialogueRules.length > 1) {
       const delBtn = document.createElement('button');
+      delBtn.type = 'button';
       delBtn.className = 'danger-btn'; delBtn.textContent = '✕';
       delBtn.onclick = () => { dialogueRules.splice(idx, 1); renderEditor(); };
       row.appendChild(delBtn);
@@ -753,23 +861,53 @@ function renderDialogueEditor(area) {
 
   const renderList = () => {
     dList.innerHTML = '';
-    const activeRules = dialogueRules.filter(r => r.kw.trim() !== "");
+    // B7B-BUG-10：大小寫不敏感搜尋 ＋ 空態提示 ＋ 超過 150 筆截斷提示；B7B-BUG-07：以 textContent 安全顯示台詞原字
+    const activeRules = dialogueRules
+      .map(r => ({ logic: r.logic, kw: r.kw.trim().toLowerCase() }))
+      .filter(r => r.kw !== "");
     const andRules = activeRules.filter(r => r.logic === "AND");
     const orRules = activeRules.filter(r => r.logic === "OR");
     const notRules = activeRules.filter(r => r.logic === "NOT");
 
     let matched = allEntries.filter(item => {
-      for (const r of andRules) { if (!item.line.includes(r.kw)) return false; }
-      for (const r of notRules) { if (item.line.includes(r.kw)) return false; }
-      if (orRules.length > 0 && !orRules.some(r => item.line.includes(r.kw))) return false;
+      const low = item.line.toLowerCase();
+      for (const r of andRules) { if (!low.includes(r.kw)) return false; }
+      for (const r of notRules) { if (low.includes(r.kw)) return false; }
+      if (orRules.length > 0 && !orRules.some(r => low.includes(r.kw))) return false;
       return true;
     });
     matched.sort((a, b) => b.day - a.day);
 
-    matched.slice(0, 150).forEach(item => {
+    if (matched.length === 0) {
+      const emp = document.createElement('div');
+      emp.style.color = '#7f849c';
+      const empLoc = L('tab3.dlg.empty');
+      emp.textContent = (empLoc && empLoc !== 'tab3.dlg.empty') ? empLoc : '目前搜尋條件下沒有符合的已觸發台詞。';
+      dList.appendChild(emp);
+      return;
+    }
+
+    const MAX_SHOW = 150;
+    if (matched.length > MAX_SHOW) {
+      const truncHint = document.createElement('div');
+      truncHint.className = 'hint';
+      truncHint.style.margin = '0 0 4px 0';
+      const trLoc = L('tab3.dlg.truncated', { shown: MAX_SHOW, total: matched.length });
+      truncHint.textContent = (trLoc && trLoc !== 'tab3.dlg.truncated')
+        ? trLoc
+        : `僅顯示最新 ${MAX_SHOW} / 共 ${matched.length} 筆符合台詞，請增加關鍵字縮小範圍。`;
+      dList.appendChild(truncHint);
+    }
+
+    matched.slice(0, MAX_SHOW).forEach(item => {
       const row = document.createElement('div');
       row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.83em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
-      row.innerHTML = `<div>${item.line}</div><span class="badge-day">Day ${item.day}</span>`;
+      const lineDiv = document.createElement('div');
+      lineDiv.textContent = item.line;
+      const dayBadge = document.createElement('span');
+      dayBadge.className = 'badge-day';
+      dayBadge.textContent = `Day ${item.day}`;
+      row.append(lineDiv, dayBadge);
       dList.appendChild(row);
     });
   };

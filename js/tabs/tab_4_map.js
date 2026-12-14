@@ -161,6 +161,7 @@ function buildModalScaledZoneCard(z, allChars, onSwitchToWorld) {
     const footer = document.createElement('div');
     footer.className = 'zone-footer-bar';
     const toWorldBtn = document.createElement('button');
+    toWorldBtn.type = 'button';
     toWorldBtn.className = 'small-btn info-btn';
     toWorldBtn.textContent = L('tab4.map.btn_to_world');
     toWorldBtn.onclick = onSwitchToWorld;
@@ -189,6 +190,7 @@ function renderFullWorldMapPage(area) {
   colSeg.className = 'ov-seg-group';
   [2, 3, 4].forEach(nCols => {
     const colBtn = document.createElement('button');
+    colBtn.type = 'button';
     colBtn.className = `ov-seg-btn ${worldZoneColsCount === nCols ? 'active' : ''}`;
     colBtn.textContent = L('tab4.map.cols_btn', { n: nCols });
     colBtn.onclick = () => {
@@ -215,6 +217,7 @@ function renderFullWorldMapPage(area) {
   }
 
   const resMgrBtn = document.createElement('button');
+  resMgrBtn.type = 'button';
   resMgrBtn.className = 'small-btn purple-btn';
   resMgrBtn.textContent = L('tab4.map.btn_residents');
   resMgrBtn.onclick = () => openModal(L('tab4.map.modal_residents_title'), renderResidentsManagerModal);
@@ -233,7 +236,7 @@ function renderFullWorldMapPage(area) {
   const canvas = buildWorldOverviewCanvas(allChars, null, (zoneId) => {
     const targetCard = area.querySelector(`[data-zone-box-id="${zoneId}"]`);
     if (targetCard) {
-      targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetCard.scrollIntoView({ behavior: 'auto', block: 'center' });
       targetCard.classList.remove('jump-highlight');
       void targetCard.offsetWidth;
       targetCard.classList.add('jump-highlight');
@@ -269,6 +272,7 @@ function renderCharacterMapModalContent(container) {
   topCtrl.innerHTML = `<span style="font-size:0.82em; color:#89dceb;">${modalMapMode === 'zone' ? L('tab4.map.modal_hint_zone') : L('tab4.map.modal_hint_world')}</span>`;
 
   const resMgrBtn = document.createElement('button');
+  resMgrBtn.type = 'button';
   resMgrBtn.className = 'small-btn purple-btn';
   resMgrBtn.textContent = L('tab4.map.btn_residents');
   resMgrBtn.onclick = () => openModal(L('tab4.map.modal_residents_title'), renderResidentsManagerModal);
@@ -322,7 +326,7 @@ function buildRoomTileElement(rm, allChars) {
 
   const head = document.createElement('div');
   head.className = 'room-tile-head';
-  head.innerHTML = `<strong>${rmTitle} ${badges.join('')}</strong>`;
+  head.innerHTML = `<strong>${escapeHtml(rmTitle)} ${escapeHtml(badges.join(''))}</strong>`;
 
   if (isLockable || isLocked || rm.isSleepRoom) {
     const headBtns = document.createElement('span');
@@ -460,20 +464,12 @@ function buildRoomTileElement(rm, allChars) {
   return tile;
 }
 
-function _mapText(key, fallback, vars = null) {
-  const txt = L(key, vars || undefined);
-  if (txt && txt !== key) return txt;
-  let out = fallback;
-  if (vars && typeof out === 'string') {
-    Object.entries(vars).forEach(([k, v]) => {
-      out = out.replaceAll(`{${k}}`, String(v));
-    });
-  }
-  return out;
-}
-
-const HOUSE_VACANT_ROOMS = ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
-const NAGAYA_VACANT_ROOMS = ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
+const HOUSE_VACANT_ROOMS = (typeof MANSION_GUEST_ROOM_IDS !== 'undefined' && Array.isArray(MANSION_GUEST_ROOM_IDS))
+  ? [...MANSION_GUEST_ROOM_IDS]
+  : ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
+const NAGAYA_VACANT_ROOMS = (typeof NAGAYA_ROOM_IDS !== 'undefined' && Array.isArray(NAGAYA_ROOM_IDS))
+  ? [...NAGAYA_ROOM_IDS]
+  : ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
 
 function buildPermanentRoomOccupantsMap() {
   const map = new Map();
@@ -493,7 +489,7 @@ function buildPermanentRoomOccupantsMap() {
   return map;
 }
 
-function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, onChange, onRevert }) {
+function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, includePcRoom = true, onChange, onRevert }) {
   const wrap = document.createElement('div');
   wrap.className = 'ctrl-wrap';
 
@@ -531,6 +527,9 @@ function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, onChange
   if (normCur === '') optEmpty.selected = true;
   sel.appendChild(optEmpty);
 
+  const houseRoomIds = includePcRoom ? ['room_pc', ...HOUSE_VACANT_ROOMS] : [...HOUSE_VACANT_ROOMS];
+  const validOptSet = new Set(['', ...houseRoomIds, ...NAGAYA_VACANT_ROOMS]);
+
   const appendGrp = (grpLabel, roomIds) => {
     const og = document.createElement('optgroup');
     og.label = grpLabel;
@@ -546,14 +545,14 @@ function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, onChange
 
   appendGrp(
     typeof getMapZoneLabel === 'function' ? getMapZoneLabel('house', true) : L('map.zone.house'),
-    ['room_pc', ...HOUSE_VACANT_ROOMS]
+    houseRoomIds
   );
   appendGrp(
     typeof getMapZoneLabel === 'function' ? getMapZoneLabel('nagaya', true) : L('map.zone.nagaya'),
     NAGAYA_VACANT_ROOMS
   );
 
-  if (normCur && !labelByVal.has(normCur)) {
+  if (normCur && !validOptSet.has(normCur)) {
     const rawOpt = document.createElement('option');
     rawOpt.value = normCur;
     rawOpt.textContent = L('common.raw_val', { val: normCur });
@@ -564,6 +563,18 @@ function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, onChange
   sel.onchange = (e) => onChange(e.target.value);
   wrap.appendChild(sel);
   return wrap;
+}
+
+function _confirmClearManLodgers(mKey, manName) {
+  const lodgers = getAllHeroineKeys().filter(hk => saveData?.heroines?.[hk]?.lodge_with === mKey);
+  if (lodgers.length === 0) return { hasLodgers: false, confirmed: true };
+  const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+  const names = lodgers.map(hk => getHeroineName(hk, true)).join(sep);
+  const loc = L('tab4.map.confirm_unset_unlodge', { man: manName, names });
+  const msg = (loc && loc !== 'tab4.map.confirm_unset_unlodge')
+    ? loc
+    : `房客【${manName}】目前有同居女角（${names}）。解除睡房將一併解除她們的同居狀態，確定要繼續嗎？`;
+  return { hasLodgers: true, confirmed: confirm(msg) };
 }
 
 function renderSingleRoomResidentsModal(body, rm) {
@@ -586,15 +597,21 @@ function renderSingleRoomResidentsModal(body, rm) {
       count++;
       const row = document.createElement('div');
       row.className = 'item-row';
-      row.innerHTML = `<span>${L('tab4.map.hero_res_since', { name: getHeroineName(hKey), day: saveData.heroines[hKey]?.resident_since ?? '?' })}</span>`;
+      row.innerHTML = `<span>${L('tab4.map.hero_res_since', { name: escapeHtml(getHeroineName(hKey)), day: escapeHtml(saveData.heroines[hKey]?.resident_since ?? '?') })}</span>`;
       const outBtn = document.createElement('button');
+      outBtn.type = 'button';
       outBtn.className = 'danger-btn';
       outBtn.textContent = L('tab4.map.btn_checkout');
       outBtn.onclick = () => {
-        delete saveData.own_rooms[hKey];
-        if (saveData.heroines[hKey]) {
-          saveData.heroines[hKey].resident_since = -1;
-          saveData.heroines[hKey].resident_reason = "";
+        if (typeof checkoutHeroineRoom === 'function') {
+          checkoutHeroineRoom(hKey);
+        } else {
+          delete saveData.own_rooms[hKey];
+          if (saveData.heroines[hKey]) {
+            saveData.heroines[hKey].resident_since = -1;
+            saveData.heroines[hKey].resident_reason = "";
+          }
+          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
         }
         notifyDataChanged();
       };
@@ -609,11 +626,22 @@ function renderSingleRoomResidentsModal(body, rm) {
       count++;
       const row = document.createElement('div');
       row.className = 'item-row';
-      row.innerHTML = `<span>${L('tab4.map.man_res_lbl', { name: mObj.name || mKey })}</span>`;
+      row.innerHTML = `<span>${L('tab4.map.man_res_lbl', { name: escapeHtml(mObj.name || mKey) })}</span>`;
       const outBtn = document.createElement('button');
+      outBtn.type = 'button';
       outBtn.className = 'danger-btn';
       outBtn.textContent = L('tab4.map.btn_unset_room');
-      outBtn.onclick = () => { mObj.own_room = ""; notifyDataChanged(); };
+      outBtn.onclick = () => {
+        const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
+        if (!chk.confirmed) return;
+        if (typeof moveManRoom === 'function') {
+          moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });
+        } else {
+          mObj.own_room = "";
+          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+        }
+        notifyDataChanged();
+      };
       row.appendChild(outBtn);
       curBox.appendChild(row);
     }
@@ -629,11 +657,19 @@ function renderSingleRoomResidentsModal(body, rm) {
         const mObj = saveData.men[hObj.lodge_with];
         const row = document.createElement('div');
         row.className = 'item-row';
-        row.innerHTML = `<span>${L('tab4.map.hero_lodge_lbl', { name: getHeroineName(hKey), man: mObj?.name || hObj.lodge_with })}</span>`;
+        row.innerHTML = `<span>${L('tab4.map.hero_lodge_lbl', { name: escapeHtml(getHeroineName(hKey)), man: escapeHtml(mObj?.name || hObj.lodge_with) })}</span>`;
         const unlodgeBtn = document.createElement('button');
+        unlodgeBtn.type = 'button';
         unlodgeBtn.className = 'danger-btn';
         unlodgeBtn.textContent = L('tab4.map.btn_unlodge');
-        unlodgeBtn.onclick = () => { hObj.lodge_with = ""; notifyDataChanged(); };
+        unlodgeBtn.onclick = () => {
+          hObj.lodge_with = "";
+          if (!saveData.own_rooms?.[hKey]) {
+            hObj.resident_since = -1;
+            hObj.resident_reason = "";
+          }
+          notifyDataChanged();
+        };
         row.appendChild(unlodgeBtn);
         curBox.appendChild(row);
       }
@@ -641,7 +677,10 @@ function renderSingleRoomResidentsModal(body, rm) {
   }
 
   if (count === 0) {
-    curBox.innerHTML = `<div style="color:#7f849c; font-size:0.85em;">${L('tab4.map.room_empty')}</div>`;
+    const emptyEl = document.createElement('div');
+    emptyEl.style.cssText = 'color:#7f849c; font-size:0.85em;';
+    emptyEl.textContent = L('tab4.map.room_empty');
+    curBox.appendChild(emptyEl);
   }
   modalWrap.appendChild(curBox);
 
@@ -661,21 +700,25 @@ function renderSingleRoomResidentsModal(body, rm) {
     });
     sel.appendChild(ogH);
   }
-  const manOpts = getActiveManKeys().filter(mKey => saveData.men[mKey]?.own_room !== rm.id);
-  if (manOpts.length > 0) {
-    const ogM = document.createElement('optgroup');
-    ogM.label = L('tab4.map.grp_man');
-    manOpts.forEach(mKey => {
-      const mObj = saveData.men[mKey];
-      const o = document.createElement('option');
-      o.value = `man:${mKey}`;
-      o.textContent = `🧑 ${mObj.name || mKey}`;
-      ogM.appendChild(o);
-    });
-    sel.appendChild(ogM);
+  // B2-BUG-04：room_pc 僅限女角與主角同居，禁止指派男房客
+  if (rm.id !== 'room_pc') {
+    const manOpts = getActiveManKeys().filter(mKey => saveData.men[mKey]?.own_room !== rm.id);
+    if (manOpts.length > 0) {
+      const ogM = document.createElement('optgroup');
+      ogM.label = L('tab4.map.grp_man');
+      manOpts.forEach(mKey => {
+        const mObj = saveData.men[mKey];
+        const o = document.createElement('option');
+        o.value = `man:${mKey}`;
+        o.textContent = `🧑 ${mObj.name || mKey}`;
+        ogM.appendChild(o);
+      });
+      sel.appendChild(ogM);
+    }
   }
 
   const addBtn = document.createElement('button');
+  addBtn.type = 'button';
   addBtn.className = 'small-btn green-btn';
   addBtn.textContent = L('tab4.map.btn_assign');
   addBtn.onclick = () => {
@@ -683,15 +726,24 @@ function renderSingleRoomResidentsModal(body, rm) {
     if (!val) return;
     const [type, id] = val.split(':');
     if (type === 'hero') {
-      saveData.own_rooms[id] = rm.id;
-      if (saveData.heroines[id].resident_since === undefined || saveData.heroines[id].resident_since < 0) {
-        saveData.heroines[id].resident_since = Number(saveData.day) || 1;
-        saveData.heroines[id].resident_reason = "invited";
+      if (typeof assignHeroineRoom === 'function') {
+        assignHeroineRoom(id, rm.id, { reason: 'invited' });
+      } else {
+        saveData.own_rooms[id] = rm.id;
+        if (saveData.heroines[id].resident_since === undefined || saveData.heroines[id].resident_since < 0) {
+          saveData.heroines[id].resident_since = Number(saveData.day) || 1;
+          saveData.heroines[id].resident_reason = "invited";
+        }
+        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
       }
     } else if (type === 'man') {
-      saveData.men[id].own_room = rm.id;
+      if (typeof moveManRoom === 'function') {
+        moveManRoom(id, rm.id, { markLeftManor: null, moveCurrentRoom: 'if_same' });
+      } else {
+        saveData.men[id].own_room = rm.id;
+        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+      }
     }
-    if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
     notifyDataChanged();
   };
 
@@ -710,18 +762,23 @@ function renderResidentsManagerModal(body) {
 
   const houseUsed = HOUSE_VACANT_ROOMS.filter(r => (occMap.get(r)?.length || 0) > 0).length;
   const nagayaUsed = NAGAYA_VACANT_ROOMS.filter(r => (occMap.get(r)?.length || 0) > 0).length;
-  const pcCohabCount = hKeys.filter(k => saveData.own_rooms[k] === 'room_pc').length;
-  const manLodgeCount = hKeys.filter(k => Boolean(saveData.heroines[k]?.lodge_with)).length;
+
+  // B2-BUG-07：以 Set 去重計算同居女角人數（涵蓋主角房、女角同房、lodge_with 與與房客自然同房）
   const heroRoomCounts = new Map();
   hKeys.forEach(k => {
     const r = saveData.own_rooms[k];
     if (r && r !== 'room_pc') heroRoomCounts.set(r, (heroRoomCounts.get(r) || 0) + 1);
   });
-  const heroSharedCount = hKeys.filter(k => {
+  const manOwnRooms = new Set(manKeys.map(mk => saveData.men?.[mk]?.own_room).filter(Boolean));
+  const cohabHeroSet = new Set();
+  hKeys.forEach(k => {
     const r = saveData.own_rooms[k];
-    return r && r !== 'room_pc' && (heroRoomCounts.get(r) || 0) >= 2;
-  }).length;
-  const totalCohab = pcCohabCount + manLodgeCount + heroSharedCount;
+    if (r === 'room_pc') cohabHeroSet.add(k);
+    if (saveData.heroines[k]?.lodge_with) cohabHeroSet.add(k);
+    if (r && r !== 'room_pc' && (heroRoomCounts.get(r) || 0) >= 2) cohabHeroSet.add(k);
+    if (r && r !== 'room_pc' && manOwnRooms.has(r)) cohabHeroSet.add(k);
+  });
+  const totalCohab = cohabHeroSet.size;
 
   const wrap = document.createElement('div');
   wrap.className = 'housing-modal-body';
@@ -730,10 +787,10 @@ function renderResidentsManagerModal(body) {
   const summaryBar = document.createElement('div');
   summaryBar.className = 'housing-summary-bar';
   summaryBar.innerHTML = `
-    <span class="mini-tag ${houseUsed < HOUSE_VACANT_ROOMS.length ? 'info' : 'warn'}">${_mapText('tab4.map.mgr_stat_house', '🏠 宅邸已用 {used}/{total}（空 {free}）', { used: houseUsed, total: HOUSE_VACANT_ROOMS.length, free: HOUSE_VACANT_ROOMS.length - houseUsed })}</span>
-    <span class="mini-tag ${nagayaUsed < NAGAYA_VACANT_ROOMS.length ? 'info' : 'warn'}">${_mapText('tab4.map.mgr_stat_nagaya', '🛖 長屋已用 {used}/{total}（空 {free}）', { used: nagayaUsed, total: NAGAYA_VACANT_ROOMS.length, free: NAGAYA_VACANT_ROOMS.length - nagayaUsed })}</span>
-    <span class="mini-tag ${totalCohab > 0 ? 'warn' : ''}">${_mapText('tab4.map.mgr_stat_cohab', '💞 同居中：{n} 人', { n: totalCohab })}</span>
-    <span class="housing-summary-tip">${_mapText('tab4.map.mgr_summary_tip', '下拉選單括號內為該房現有住戶；女角互選同房即為女角同居。')}</span>
+    <span class="mini-tag ${houseUsed < HOUSE_VACANT_ROOMS.length ? 'info' : 'warn'}">${L('tab4.map.mgr_stat_house', { used: houseUsed, total: HOUSE_VACANT_ROOMS.length, free: HOUSE_VACANT_ROOMS.length - houseUsed })}</span>
+    <span class="mini-tag ${nagayaUsed < NAGAYA_VACANT_ROOMS.length ? 'info' : 'warn'}">${L('tab4.map.mgr_stat_nagaya', { used: nagayaUsed, total: NAGAYA_VACANT_ROOMS.length, free: NAGAYA_VACANT_ROOMS.length - nagayaUsed })}</span>
+    <span class="mini-tag ${totalCohab > 0 ? 'warn' : ''}">${L('tab4.map.mgr_stat_cohab', { n: totalCohab })}</span>
+    <span class="housing-summary-tip">${L('tab4.map.mgr_summary_tip')}</span>
   `;
   wrap.appendChild(summaryBar);
 
@@ -742,7 +799,7 @@ function renderResidentsManagerModal(body) {
   // =========================================================
   const hCard = document.createElement('div');
   hCard.className = 'card housing-section-card';
-  hCard.innerHTML = `<h3><span>${_mapText('tab4.map.mgr_sec_hero', '🎀 女主角住處與同居（{n} 人）', { n: hKeys.length })}</span></h3>`;
+  hCard.innerHTML = `<h3><span>${L('tab4.map.mgr_sec_hero', { n: hKeys.length })}</span></h3>`;
 
   const hTblWrap = document.createElement('div');
   hTblWrap.className = 'housing-table-wrap';
@@ -750,9 +807,9 @@ function renderResidentsManagerModal(body) {
   hTbl.className = 'rel-table housing-table';
   hTbl.innerHTML = `<thead><tr>
     <th>${L('tab4.map.th_char')}</th>
-    <th>${_mapText('tab4.map.th_status', '目前狀態')}</th>
-    <th title="${L('common.param_prefix', { param: 'own_rooms' })}">${L('tab4.map.th_own_room')}</th>
-    <th>${_mapText('tab4.map.th_action', '操作')}</th>
+    <th>${L('tab4.map.th_status')}</th>
+    <th title="${escapeHtml(L('common.param_prefix', { param: 'own_rooms' }))}">${L('tab4.map.th_own_room')}</th>
+    <th>${L('tab4.map.th_action')}</th>
   </tr></thead>`;
 
   const hTbody = document.createElement('tbody');
@@ -764,31 +821,40 @@ function renderResidentsManagerModal(body) {
 
     const tr = document.createElement('tr');
 
-    // 1. 角色名
+    // 1. 角色名（雙層彈窗時呼叫 closeAllModals 一次全關防遮擋）
     const tdName = document.createElement('td');
     tdName.className = 'housing-char-cell';
     const link = document.createElement('span');
     link.className = `char-link ${colorCls}`.trim();
     link.textContent = `🎀 ${getHeroineName(hKey, true)}`;
     link.title = getHeroineName(hKey);
-    link.onclick = () => { closeModal(); jumpToCharacter(`hero:${hKey}`); };
+    link.onclick = () => { closeAllModals(); jumpToCharacter(`hero:${hKey}`); };
     tdName.appendChild(link);
     tr.appendChild(tdName);
 
-    // 2. 目前狀態（清楚辨識三種同居／獨住／自宅）
+    // 2. 目前狀態（清楚辨識同居／自然同房／獨住／自宅）
     const tdStatus = document.createElement('td');
     tdStatus.className = 'housing-status-cell';
     const badges = [];
     if (curRoom === 'room_pc') {
-      badges.push(`<span class="mini-tag housing-badge-pc">${_mapText('tab4.map.status_pc_cohab', '💕 與主角同居')}</span>`);
+      badges.push(`<span class="mini-tag housing-badge-pc">${L('tab4.map.status_pc_cohab')}</span>`);
     } else if (curRoom) {
       const roommates = hKeys.filter(ok => ok !== hKey && saveData.own_rooms[ok] === curRoom).map(ok => getHeroineName(ok, true));
+      const sameRoomMen = manKeys.filter(mk => saveData.men?.[mk]?.own_room === curRoom).map(mk => saveData.men[mk].name || mk);
       if (roommates.length > 0) {
-        badges.push(`<span class="mini-tag housing-badge-hero">${_mapText('tab4.map.status_hero_cohab', '👭 與【{names}】同居', { names: roommates.join(sep) })}</span>`);
-      } else {
+        badges.push(`<span class="mini-tag housing-badge-hero">${L('tab4.map.status_hero_cohab', { names: escapeHtml(roommates.join(sep)) })}</span>`);
+      }
+      if (sameRoomMen.length > 0) {
+        const manCohabLoc = L('tab4.map.status_man_cohab', { names: escapeHtml(sameRoomMen.join(sep)) });
+        const manCohabTxt = (manCohabLoc && manCohabLoc !== 'tab4.map.status_man_cohab')
+          ? manCohabLoc
+          : `🧑 與【${escapeHtml(sameRoomMen.join(sep))}】同房`;
+        badges.push(`<span class="mini-tag warn">${manCohabTxt}</span>`);
+      }
+      if (roommates.length === 0 && sameRoomMen.length === 0) {
         const sinceDay = Number(h.resident_since);
         const dayStr = sinceDay > 0 ? ` D${sinceDay}` : '';
-        badges.push(`<span class="mini-tag info">${_mapText('tab4.map.status_resident', '🏠 入住中')}${dayStr}</span>`);
+        badges.push(`<span class="mini-tag info">${L('tab4.map.status_resident')}${dayStr}</span>`);
       }
     }
     if (h.lodge_with) {
@@ -796,8 +862,8 @@ function renderResidentsManagerModal(body) {
       const manName = mObj?.name || h.lodge_with;
       const mRoomId = mObj?.own_room || '';
       const mRoomLbl = mRoomId ? (VERIFIED_OPTIONS.permanent_room.find(o => o.val === mRoomId)?.label || mRoomId) : '';
-      const tipAttr = mRoomLbl ? ` title="${mRoomLbl}"` : '';
-      badges.push(`<span class="mini-tag warn"${tipAttr}>${_mapText('tab4.map.status_man_lodge', '🧑 與【{man}】同居', { man: manName })}</span>`);
+      const tipAttr = mRoomLbl ? ` title="${escapeHtml(mRoomLbl)}"` : '';
+      badges.push(`<span class="mini-tag warn"${tipAttr}>${L('tab4.map.status_man_lodge', { man: escapeHtml(manName) })}</span>`);
     }
     if (badges.length === 0) {
       const homeId = (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined') ? HERO_DEFAULT_HOME_ROOMS[hKey] : '';
@@ -805,11 +871,11 @@ function renderResidentsManagerModal(body) {
         const homeRoomName = L(`map.room.${homeId}`);
         const homeMeta = typeof getRoomMetaById === 'function' ? getRoomMetaById(homeId) : null;
         const zoneLbl = homeMeta ? L(`map.zone.${homeMeta.zoneId}`) : '';
-        const tipTxt = zoneLbl ? `${homeMeta.zoneIcon || ''} ${zoneLbl} · ${homeRoomName}`.trim().replace(/"/g, '&quot;') : '';
-        const tipAttr = tipTxt ? ` title="${tipTxt}"` : '';
-        tdStatus.innerHTML = `<span class="ov-val-muted"${tipAttr}>${_mapText('tab4.map.status_home_room', '自宅（{room}）', { room: homeRoomName })}</span>`;
+        const tipTxt = zoneLbl ? `${homeMeta.zoneIcon || ''} ${zoneLbl} · ${homeRoomName}`.trim() : '';
+        const tipAttr = tipTxt ? ` title="${escapeHtml(tipTxt)}"` : '';
+        tdStatus.innerHTML = `<span class="ov-val-muted"${tipAttr}>${L('tab4.map.status_home_room', { room: escapeHtml(homeRoomName) })}</span>`;
       } else {
-        tdStatus.innerHTML = `<span class="ov-val-muted">${_mapText('tab4.map.status_outside', '— 住自宅')}</span>`;
+        tdStatus.innerHTML = `<span class="ov-val-muted">${L('tab4.map.status_outside')}</span>`;
       }
     } else {
       tdStatus.innerHTML = `<div class="mini-tag-list" style="margin-top:0;">${badges.join('')}</div>`;
@@ -823,18 +889,28 @@ function renderResidentsManagerModal(body) {
       initVal: initialSaveData ? initRoom : undefined,
       selfTag: `hero:${hKey}`,
       occMap,
+      includePcRoom: true,
       onChange: (val) => {
         if (val) {
-          saveData.own_rooms[hKey] = val;
-          if (h.resident_since === undefined || h.resident_since < 0) {
-            h.resident_since = Number(saveData.day) || 1;
-            h.resident_reason = "invited";
+          if (typeof assignHeroineRoom === 'function') {
+            assignHeroineRoom(hKey, val, { reason: 'invited' });
+          } else {
+            saveData.own_rooms[hKey] = val;
+            if (h.resident_since === undefined || h.resident_since < 0) {
+              h.resident_since = Number(saveData.day) || 1;
+              h.resident_reason = "invited";
+            }
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
           }
-          if (typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
         } else {
-          delete saveData.own_rooms[hKey];
-          h.resident_since = -1;
-          h.resident_reason = "";
+          if (typeof checkoutHeroineRoom === 'function') {
+            checkoutHeroineRoom(hKey);
+          } else {
+            delete saveData.own_rooms[hKey];
+            h.resident_since = -1;
+            h.resident_reason = "";
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+          }
         }
         notifyDataChanged();
       },
@@ -848,6 +924,7 @@ function renderResidentsManagerModal(body) {
           h.resident_since = initialSaveData.heroines[hKey].resident_since ?? -1;
           h.resident_reason = initialSaveData.heroines[hKey].resident_reason ?? "";
         }
+        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
         notifyDataChanged();
       }
     }));
@@ -862,7 +939,14 @@ function renderResidentsManagerModal(body) {
       unlodgeBtn.type = 'button';
       unlodgeBtn.className = 'danger-btn';
       unlodgeBtn.textContent = L('tab4.map.btn_unlodge');
-      unlodgeBtn.onclick = () => { h.lodge_with = ""; notifyDataChanged(); };
+      unlodgeBtn.onclick = () => {
+        h.lodge_with = "";
+        if (!saveData.own_rooms?.[hKey]) {
+          h.resident_since = -1;
+          h.resident_reason = "";
+        }
+        notifyDataChanged();
+      };
       actWrap.appendChild(unlodgeBtn);
     }
     if (curRoom) {
@@ -871,9 +955,14 @@ function renderResidentsManagerModal(body) {
       outBtn.className = 'danger-btn';
       outBtn.textContent = L('tab4.map.btn_checkout');
       outBtn.onclick = () => {
-        delete saveData.own_rooms[hKey];
-        h.resident_since = -1;
-        h.resident_reason = "";
+        if (typeof checkoutHeroineRoom === 'function') {
+          checkoutHeroineRoom(hKey);
+        } else {
+          delete saveData.own_rooms[hKey];
+          h.resident_since = -1;
+          h.resident_reason = "";
+          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+        }
         notifyDataChanged();
       };
       actWrap.appendChild(outBtn);
@@ -893,14 +982,22 @@ function renderResidentsManagerModal(body) {
   wrap.appendChild(hCard);
 
   // =========================================================
-  // 區塊 2：現存房客睡房管理
+  // 區塊 2：現存房客睡房管理（含搬至長屋 ⇄ 邀回宅邸、自然同房標示）
   // =========================================================
   const mCard = document.createElement('div');
   mCard.className = 'card housing-section-card';
-  mCard.innerHTML = `<h3><span>${_mapText('tab4.map.mgr_sec_man', '🧑 現存房客睡房（{n} 人）', { n: manKeys.length })}</span></h3>`;
+  const mTitle = document.createElement('h3');
+  const mTitleSpan = document.createElement('span');
+  mTitleSpan.textContent = L('tab4.map.mgr_sec_man', { n: manKeys.length });
+  mTitle.appendChild(mTitleSpan);
+  mCard.appendChild(mTitle);
 
   if (manKeys.length === 0) {
-    mCard.innerHTML += `<div style="color:#7f849c; font-size:0.86em;">${L('tab2.men_matrix.empty')}</div>`;
+    // B2-BUG-08：改用 createElement + appendChild 追加空態提示
+    const emptyManDiv = document.createElement('div');
+    emptyManDiv.style.cssText = 'color:#7f849c; font-size:0.86em;';
+    emptyManDiv.textContent = L('tab2.men_matrix.empty');
+    mCard.appendChild(emptyManDiv);
   } else {
     const mTblWrap = document.createElement('div');
     mTblWrap.className = 'housing-table-wrap';
@@ -908,9 +1005,9 @@ function renderResidentsManagerModal(body) {
     mTbl.className = 'rel-table housing-table';
     mTbl.innerHTML = `<thead><tr>
       <th>${L('tab4.map.th_char')}</th>
-      <th>${_mapText('tab4.map.th_lodgers', '同居女角')}</th>
-      <th title="${L('common.param_prefix', { param: 'men.*.own_room' })}">${L('tab4.map.th_own_room')}</th>
-      <th>${_mapText('tab4.map.th_action', '操作')}</th>
+      <th>${L('tab4.map.th_lodgers')}</th>
+      <th title="${escapeHtml(L('common.param_prefix', { param: 'men.*.own_room' }))}">${L('tab4.map.th_own_room')}</th>
+      <th>${L('tab4.map.th_action')}</th>
     </tr></thead>`;
 
     const mTbody = document.createElement('tbody');
@@ -919,6 +1016,9 @@ function renderResidentsManagerModal(body) {
       const curRoom = mObj.own_room || '';
       const initRoom = initialSaveData?.men?.[mKey]?.own_room ?? '';
       const lodgers = hKeys.filter(hk => saveData.heroines[hk]?.lodge_with === mKey);
+      const sameRoomHeroines = curRoom
+        ? hKeys.filter(hk => saveData.own_rooms[hk] === curRoom && saveData.heroines[hk]?.lodge_with !== mKey)
+        : [];
 
       const tr = document.createElement('tr');
 
@@ -927,14 +1027,21 @@ function renderResidentsManagerModal(body) {
       const link = document.createElement('span');
       link.className = 'char-link';
       link.textContent = `🧑 ${mObj.name || mKey}`;
-      link.onclick = () => { closeModal(); jumpToCharacter(`man:${mKey}`); };
+      link.onclick = () => { closeAllModals(); jumpToCharacter(`man:${mKey}`); };
       tdName.appendChild(link);
       tr.appendChild(tdName);
 
       const tdLodgers = document.createElement('td');
       tdLodgers.className = 'housing-status-cell';
-      if (lodgers.length > 0) {
-        tdLodgers.innerHTML = `<div class="mini-tag-list" style="margin-top:0;">${lodgers.map(hk => `<span class="mini-tag warn">💕 ${getHeroineName(hk, true)}</span>`).join('')}</div>`;
+      const cohabChips = [];
+      lodgers.forEach(hk => {
+        cohabChips.push(`<span class="mini-tag warn">💕 ${escapeHtml(getHeroineName(hk, true))}</span>`);
+      });
+      sameRoomHeroines.forEach(hk => {
+        cohabChips.push(`<span class="mini-tag info">🏠 ${escapeHtml(getHeroineName(hk, true))}</span>`);
+      });
+      if (cohabChips.length > 0) {
+        tdLodgers.innerHTML = `<div class="mini-tag-list" style="margin-top:0;">${cohabChips.join('')}</div>`;
       } else {
         tdLodgers.innerHTML = '<span class="ov-val-muted">—</span>';
       }
@@ -946,28 +1053,121 @@ function renderResidentsManagerModal(body) {
         initVal: initialSaveData?.men?.[mKey] ? initRoom : undefined,
         selfTag: `man:${mKey}`,
         occMap,
+        includePcRoom: false,
         onChange: (val) => {
-          mObj.own_room = val;
-          if (val && typeof syncFullHouseTitle === 'function') syncFullHouseTitle(saveData);
+          if (!val) {
+            const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
+            if (!chk.confirmed) {
+              notifyDataChanged();
+              return;
+            }
+            if (typeof moveManRoom === 'function') {
+              moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });
+            } else {
+              mObj.own_room = '';
+              if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+            }
+          } else if (typeof moveManRoom === 'function') {
+            moveManRoom(mKey, val, { markLeftManor: null, moveCurrentRoom: 'if_same' });
+          } else {
+            mObj.own_room = val;
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+          }
           notifyDataChanged();
         },
         onRevert: () => {
           mObj.own_room = initRoom;
+          const initMan = initialSaveData?.men?.[mKey];
+          if (initMan) {
+            if (Object.prototype.hasOwnProperty.call(initMan, 'left_manor')) {
+              mObj.left_manor = initMan.left_manor;
+            } else {
+              delete mObj.left_manor;
+            }
+            if (initMan.since_day !== undefined) mObj.since_day = initMan.since_day;
+          }
+          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
           notifyDataChanged();
         }
       }));
       tr.appendChild(tdSel);
 
       const tdAct = document.createElement('td');
+      const actWrap = document.createElement('div');
+      actWrap.className = 'housing-act-wrap';
+
+      if (HOUSE_VACANT_ROOMS.includes(curRoom)) {
+        const moveNagayaBtn = document.createElement('button');
+        moveNagayaBtn.type = 'button';
+        moveNagayaBtn.className = 'small-btn secondary';
+        const nagayaLoc = L('tab4.map.btn_move_nagaya');
+        moveNagayaBtn.textContent = (nagayaLoc && nagayaLoc !== 'tab4.map.btn_move_nagaya') ? nagayaLoc : '🛖 搬至長屋';
+        const nagayaTipLoc = L('tab4.map.btn_move_nagaya_tip');
+        moveNagayaBtn.title = (nagayaTipLoc && nagayaTipLoc !== 'tab4.map.btn_move_nagaya_tip')
+          ? nagayaTipLoc
+          : '將房客遷至長屋空房（寫入 left_manor 與當日 since_day；同房女角保留原宅邸房間）';
+        moveNagayaBtn.onclick = () => {
+          const targetNagaya = NAGAYA_VACANT_ROOMS.find(r => !occMap.has(r)) || NAGAYA_VACANT_ROOMS[0];
+          if (typeof moveManRoom === 'function') {
+            moveManRoom(mKey, targetNagaya, { markLeftManor: true, moveCurrentRoom: true });
+          } else {
+            mObj.own_room = targetNagaya;
+            mObj.room = targetNagaya;
+            mObj.left_manor = true;
+            mObj.since_day = Number(saveData.day) || 1;
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+          }
+          notifyDataChanged();
+        };
+        actWrap.appendChild(moveNagayaBtn);
+      } else if (NAGAYA_VACANT_ROOMS.includes(curRoom)) {
+        const inviteMansionBtn = document.createElement('button');
+        inviteMansionBtn.type = 'button';
+        inviteMansionBtn.className = 'small-btn info-btn';
+        const invLoc = L('tab4.map.btn_invite_mansion');
+        inviteMansionBtn.textContent = (invLoc && invLoc !== 'tab4.map.btn_invite_mansion') ? invLoc : '🏠 邀回宅邸';
+        const invTipLoc = L('tab4.map.btn_invite_mansion_tip');
+        inviteMansionBtn.title = (invTipLoc && invTipLoc !== 'tab4.map.btn_invite_mansion_tip')
+          ? invTipLoc
+          : '邀請長屋房客回宅邸客房（保留 left_manor 與 since_day，滿 5 房自動同步稱號）';
+        inviteMansionBtn.onclick = () => {
+          const targetMansion = HOUSE_VACANT_ROOMS.find(r => !occMap.has(r))
+            || HOUSE_VACANT_ROOMS.find(r => !(occMap.get(r) || []).some(o => o.id.startsWith('man:')))
+            || HOUSE_VACANT_ROOMS[0];
+          if (typeof moveManRoom === 'function') {
+            moveManRoom(mKey, targetMansion, { markLeftManor: false, moveCurrentRoom: false });
+          } else {
+            mObj.own_room = targetMansion;
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+          }
+          notifyDataChanged();
+        };
+        actWrap.appendChild(inviteMansionBtn);
+      }
+
       if (curRoom) {
         const outBtn = document.createElement('button');
         outBtn.type = 'button';
         outBtn.className = 'danger-btn';
         outBtn.textContent = L('tab4.map.btn_unset_room');
-        outBtn.onclick = () => { mObj.own_room = ""; notifyDataChanged(); };
-        tdAct.appendChild(outBtn);
-      } else {
+        outBtn.onclick = () => {
+          const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
+          if (!chk.confirmed) return;
+          if (typeof moveManRoom === 'function') {
+            moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });
+          } else {
+            mObj.own_room = "";
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+          }
+          notifyDataChanged();
+        };
+        actWrap.appendChild(outBtn);
+      }
+
+      if (actWrap.children.length === 0) {
         tdAct.innerHTML = '<span class="ov-val-muted">—</span>';
+      } else {
+        tdAct.appendChild(actWrap);
       }
       tr.appendChild(tdAct);
 

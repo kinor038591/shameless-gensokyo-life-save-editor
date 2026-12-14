@@ -1,7 +1,7 @@
 # ShamelessGensokyoLife Save Editor — 多語言實機原文核對清單 (I18N_CHECKLIST)
 
-- **產生時間**：2026-12-13 12:22:18
-- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **506** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 21 條，計分語系已確認 **387 / 506 (76%)**）
+- **產生時間**：2026-12-14 20:50:02
+- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **510** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 22 條，計分語系已確認 **387 / 510 (76%)**）
 - **`[x]` 計分語系**：日本語 (`ja`)、English (`en`)、简体中文 (`zh_cn`)、한국어 (`ko`)
 - **標記說明**：`[x]` 代表計分語系皆為 `[ORIG]`（或 `[UI]`）；`[OCR]` 為實機擷取待驗錯；`[HOLD]` 為遊戲相關但目前難觀測原文；`[TEMP]` 為暫譯待核對；`(缺)` 為尚未填寫。
 
@@ -11,11 +11,11 @@
 
 | 語系 | 已填入譯文 | S 級必原文實機確認 | ORIG / UI / OCR / HOLD / TEMP |
 | :--- | :---: | :---: | :---: |
-| 繁體中文 (`zh_tw`) | 2307/2307 (100%) | 0/335 (0%) | 0 / 2307 / 0 / 0 / 0 |
-| 日本語 (`ja`) | 2307/2307 (100%) | 333/335 (99%) | 440 / 545 / 0 / 21 / 1301 |
-| English (`en`) | 2307/2307 (100%) | 330/335 (99%) | 416 / 545 / 0 / 21 / 1325 |
-| 简体中文 (`zh_cn`) | 2307/2307 (100%) | 330/335 (99%) | 445 / 557 / 0 / 0 / 1305 |
-| 한국어 (`ko`) | 2307/2307 (100%) | 329/335 (98%) | 425 / 545 / 1 / 21 / 1315 |
+| 繁體中文 (`zh_tw`) | 2356/2356 (100%) | 0/335 (0%) | 0 / 2356 / 0 / 0 / 0 |
+| 日本語 (`ja`) | 2356/2356 (100%) | 333/335 (99%) | 440 / 545 / 0 / 22 / 1349 |
+| English (`en`) | 2356/2356 (100%) | 330/335 (99%) | 416 / 545 / 0 / 22 / 1373 |
+| 简体中文 (`zh_cn`) | 2356/2356 (100%) | 330/335 (99%) | 445 / 557 / 0 / 1 / 1353 |
+| 한국어 (`ko`) | 2356/2356 (100%) | 329/335 (98%) | 425 / 545 / 1 / 22 / 1363 |
 
 ## 🎮 遊戲實機
 
@@ -38,7 +38,7 @@
 | [ ] | `stat.hypno` | A | 催眠狀態 `[UI]` | 催眠状態 `[TEMP]` | Hypnotized `[TEMP]` | 催眠状态 `[TEMP]` | 최면 상태 `[TEMP]` |
 | [ ] | `stat.sleep_drug` | A | 安眠藥效中 `[UI]` | 睡眠薬効果中 `[TEMP]` | Sleeping Pill Active `[TEMP]` | 安眠药效中 `[TEMP]` | 수면제 약효 중 `[TEMP]` |
 
-### 主角稱號與解鎖條件 (titles) `game_titles`（14 / 26）
+### 主角稱號與解鎖條件 (titles) `game_titles`（14 / 29）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -68,6 +68,9 @@
 | [x] | `titles.famous_house` | S | 遠近聞名的宅邸之主 `[UI]` | 名の通った屋敷の主 | Master of a Famous Mansion | 远近闻名的宅邸之主 | 이름난 저택의 주인 |
 | [x] | `titles.elegant_landlord` | S | 風雅的房東 `[UI]` | 風流な大家 | Refined Landlord | 风雅的房东 | 풍류를 아는 집주인 |
 | [ ] | `titles.hypno.cond` | A | 催眠裝置達到階段6 `[UI]` | 催眠装置が段階6に届く | Hypnosis device reaches Stage 6 `[TEMP]` | 催眠装置达到阶段6 | 최면 장치를 6단계까지 올리기 |
+| [ ] | `titles.nouveau_landlord.cond` | A | 購入屋敷裝修「金像」（信用 A） `[UI]` | 屋敷改装「金の像」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Gold Statue' (Trust Rank A) `[TEMP]` | 购入屋敷装修「金像」（信用 A） `[TEMP]` | 저택 개조 「황금상」(신용 A) 구매 `[TEMP]` |
+| [ ] | `titles.famous_house.cond` | A | 購入屋敷裝修「招牌」（信用 A） `[UI]` | 屋敷改装「立派な看板」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Signboard' (Trust Rank A) `[TEMP]` | 购入屋敷装修「招牌」（信用 A） `[TEMP]` | 저택 개조 「간판」(신용 A) 구매 `[TEMP]` |
+| [ ] | `titles.elegant_landlord.cond` | A | 購入屋敷裝修「錦鯉池」（信用 A） `[UI]` | 屋敷改装「錦鯉の池」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Koi Pond' (Trust Rank A) `[TEMP]` | 购入屋敷装修「锦鲤池」（信用 A） `[TEMP]` | 저택 개조 「비단잉어 연못」(신용 A) 구매 `[TEMP]` |
 
 ### 主角心得技能樹 (kokoroe) `game_kokoroe`（46 / 46）
 
@@ -381,7 +384,7 @@
 | [x] | `man.talent.grow_skill` | S | 靈巧 `[UI]` | 器用 | Dexterous | 灵巧 | 손재주 |
 | [x] | `man.talent.potent` | S | 精力強 `[UI]` | 精が強い | Potent | 精力强 | 정력이 강함 |
 
-### 雙向關係與途徑 (side / rel) `game_relations`（11 / 15）
+### 雙向關係與途徑 (side / rel) `game_relations`（11 / 16）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -400,6 +403,7 @@
 | [x] | `side.rel.hate` | S | 反感 / 討厭 `[UI]` | 苦手 / 嫌い | Wary / Dislike | 反感 / 讨厌 | 껄끄러워함 / 싫어함 |
 | [x] | `side.rel.coerced` | S | 被威脅中 `[UI]` | 脅迫中 | Blackmailed | 被威胁中 | 협박 중 |
 | [x] | `side.rel.submit` | S | 順從 `[UI]` | 服従 | Submission | 顺从 | 복종 |
+| [ ] ⏳ | `side.ex_reason.faded` | A | 不了了之 `[UI]` | 自然消滅 `[HOLD]` | Faded Away `[HOLD]` | 不了了之 `[HOLD]` | 흐지부지됨 `[HOLD]` |
 
 ### 隨身道具與禮物 (item) `game_items`（34 / 34）
 

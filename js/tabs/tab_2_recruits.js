@@ -5,6 +5,24 @@ let selectedRosterId = '';
 
 const RECRUIT_ROSTER_STORAGE_KEY = 'sgl_editor_recruit_rosters';
 const RECRUIT_CUSTOMIZED_META = new WeakMap();
+const RECRUIT_INIT_IDX_META = new WeakMap();
+let _recruitsInitBoundSaveRef = null;
+
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    _recruitsInitBoundSaveRef = null;
+  });
+}
+
+// B4-BUG-08：僅在實際新增／載入候選人時才建立 saveData.flags.recruits，避免純瀏覽汙染乾淨 Save v52 存檔
+function ensureRecruitsList() {
+  if (!saveData.flags || typeof saveData.flags !== 'object') saveData.flags = {};
+  if (!saveData.flags.recruits || typeof saveData.flags.recruits !== 'object') {
+    saveData.flags.recruits = { day: Number(saveData.day) || 1, men: [] };
+  }
+  if (!Array.isArray(saveData.flags.recruits.men)) saveData.flags.recruits.men = [];
+  return saveData.flags.recruits.men;
+}
 
 function loadRecruitRosters() {
   try {
@@ -57,8 +75,9 @@ function sanitizeRecruitCandidateV14(raw) {
   return clone;
 }
 
-function applyRosterToRecruits(roster, mode, recList) {
+function applyRosterToRecruits(roster, mode) {
   if (!roster || !Array.isArray(roster.members) || roster.members.length === 0) return;
+  const recList = ensureRecruitsList();
 
   const baseUsed = new Set([
     saveData?.pc?.name,
@@ -109,10 +128,20 @@ function applyRosterToRecruits(roster, mode, recList) {
 }
 
 function renderRecruitsEditor(area) {
-  if (!saveData.flags) saveData.flags = {};
-  if (!saveData.flags.recruits) saveData.flags.recruits = { day: saveData.day || 1, men: [] };
-  if (!Array.isArray(saveData.flags.recruits.men)) saveData.flags.recruits.men = [];
-  const recList = saveData.flags.recruits.men;
+  // B4-BUG-08：唯讀讀取，不在純瀏覽時寫入 flags.recruits
+  const hasRecruitsArr = Array.isArray(saveData.flags?.recruits?.men);
+  const recList = hasRecruitsArr ? saveData.flags.recruits.men : [];
+  const initRecList = Array.isArray(initialSaveData?.flags?.recruits?.men) ? initialSaveData.flags.recruits.men : null;
+  if (_recruitsInitBoundSaveRef !== saveData) {
+    if (hasRecruitsArr && initRecList) {
+      recList.forEach((c, i) => {
+        if (c && typeof c === 'object' && i < initRecList.length) {
+          RECRUIT_INIT_IDX_META.set(c, i);
+        }
+      });
+    }
+    _recruitsInitBoundSaveRef = saveData;
+  }
 
   const availArchKeys = (typeof getAvailableRecruitArchetypeKeys === 'function')
     ? getAvailableRecruitArchetypeKeys()
@@ -157,12 +186,14 @@ function renderRecruitsEditor(area) {
   ctrlBar.appendChild(modeSel);
 
   const addBtn = document.createElement('button');
+  addBtn.type = 'button';
   addBtn.textContent = L('tab2.recruits.btn_add');
   addBtn.onclick = () => {
+    const targetList = ensureRecruitsList();
     const newProfile = generateRecruitProfile(recruitGenMode, {
-      name: pickRandomRecruitName(recList)
+      name: pickRandomRecruitName(targetList)
     });
-    recList.push(newProfile);
+    targetList.push(newProfile);
     notifyDataChanged();
   };
   ctrlBar.appendChild(addBtn);
@@ -185,6 +216,7 @@ function renderRecruitsEditor(area) {
   rosterNameInp.style.cssText = 'width:170px; padding:5px 8px;';
 
   const saveRosterBtn = document.createElement('button');
+  saveRosterBtn.type = 'button';
   saveRosterBtn.className = 'small-btn secondary';
   saveRosterBtn.textContent = L('tab2.recruits.roster_save');
   saveRosterBtn.onclick = () => {
@@ -244,18 +276,21 @@ function renderRecruitsEditor(area) {
   const getSelectedRoster = () => loadRecruitRosters().find(r => r.id === selectedRosterId);
 
   const loadRosterBtn = document.createElement('button');
+  loadRosterBtn.type = 'button';
   loadRosterBtn.className = 'small-btn secondary';
   loadRosterBtn.textContent = L('tab2.recruits.roster_load');
   loadRosterBtn.disabled = rosters.length === 0;
-  loadRosterBtn.onclick = () => applyRosterToRecruits(getSelectedRoster(), 'replace', recList);
+  loadRosterBtn.onclick = () => applyRosterToRecruits(getSelectedRoster(), 'replace');
 
   const appendRosterBtn = document.createElement('button');
+  appendRosterBtn.type = 'button';
   appendRosterBtn.className = 'small-btn secondary';
   appendRosterBtn.textContent = L('tab2.recruits.roster_append');
   appendRosterBtn.disabled = rosters.length === 0;
-  appendRosterBtn.onclick = () => applyRosterToRecruits(getSelectedRoster(), 'append', recList);
+  appendRosterBtn.onclick = () => applyRosterToRecruits(getSelectedRoster(), 'append');
 
   const delRosterBtn = document.createElement('button');
+  delRosterBtn.type = 'button';
   delRosterBtn.className = 'danger-btn';
   delRosterBtn.style.padding = '5px 10px';
   delRosterBtn.textContent = L('tab2.recruits.roster_del');
@@ -284,12 +319,14 @@ function renderRecruitsEditor(area) {
   sepBackup.textContent = '|';
 
   const expAllBtn = document.createElement('button');
+  expAllBtn.type = 'button';
   expAllBtn.className = 'small-btn secondary';
   expAllBtn.textContent = L('bp.btn_export_all');
   expAllBtn.title = L('bp.btn_export_all_tip');
   expAllBtn.onclick = () => exportAllBlueprintsJSON();
 
   const impAllBtn = document.createElement('button');
+  impAllBtn.type = 'button';
   impAllBtn.className = 'small-btn secondary';
   impAllBtn.textContent = L('bp.btn_import_all');
   impAllBtn.title = L('bp.btn_import_all_tip');
@@ -314,6 +351,7 @@ function renderRecruitsEditor(area) {
     }
 
     const rerollBtn = document.createElement('button');
+    rerollBtn.type = 'button';
     rerollBtn.className = 'small-btn secondary';
     rerollBtn.textContent = L('tab2.recruits.btn_reroll');
     rerollBtn.title = L('tab2.recruits.btn_reroll_tip');
@@ -326,11 +364,13 @@ function renderRecruitsEditor(area) {
     };
 
     const delBtn = document.createElement('button');
+    delBtn.type = 'button';
     delBtn.className = 'danger-btn';
     delBtn.textContent = L('tab2.recruits.btn_remove');
     delBtn.onclick = () => { recList.splice(idx, 1); notifyDataChanged(); };
 
     const bpBtn = document.createElement('button');
+    bpBtn.type = 'button';
     bpBtn.className = 'small-btn secondary';
     bpBtn.textContent = L('bp.btn_open_modal');
     bpBtn.onclick = () => openBlueprintModal({
@@ -342,7 +382,15 @@ function renderRecruitsEditor(area) {
       isRecruit: true
     });
 
-    const baseP = ["flags", "recruits", "men", String(idx)];
+    // B4-BUG-09：僅在陣列長度未變且候選人物件仍位於初始索引時掛載 initPath，防止刪除後跨位誤復原
+    const canBindInitPath = Boolean(
+      initRecList &&
+      initRecList.length === recList.length &&
+      RECRUIT_INIT_IDX_META.get(cand) === idx
+    );
+    const baseP = canBindInitPath ? ["flags", "recruits", "men", String(idx)] : null;
+    const subPath = (...parts) => (baseP ? [...baseP, ...parts] : null);
+
     const activeRecKeys = (typeof RECRUIT_TALENT_KEYS !== 'undefined') ? RECRUIT_TALENT_KEYS : [];
     const recruitTalentSpecs = VERIFIED_MEN_TALENTS
       .filter(t => activeRecKeys.includes(t.id) || Boolean(cand[t.id]))
@@ -353,7 +401,7 @@ function renderRecruitsEditor(area) {
     const nameWrap = document.createElement('div');
     nameWrap.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
 
-    const nameInp = createInput(cand, "name", "text", null, null, false, [...baseP, "name"]);
+    const nameInp = createInput(cand, "name", "text", null, null, false, subPath("name"));
     if (collisions.length > 0) {
       const rawInp = nameInp.tagName === 'INPUT' ? nameInp : nameInp.querySelector('input');
       if (rawInp) rawInp.style.borderColor = '#fab387';
@@ -361,6 +409,7 @@ function renderRecruitsEditor(area) {
     nameWrap.appendChild(nameInp);
 
     const nameDiceBtn = document.createElement('button');
+    nameDiceBtn.type = 'button';
     nameDiceBtn.className = 'small-btn secondary';
     nameDiceBtn.style.padding = '4px 8px';
     nameDiceBtn.textContent = '🎲';
@@ -379,36 +428,44 @@ function renderRecruitsEditor(area) {
       nameWrap.appendChild(dupBadge);
     }
 
-    const mkAxis = (obj, prop, optKey, path) => (typeof createAxisPillGroup === 'function')
-      ? createAxisPillGroup(obj, prop, optKey, path)
-      : createPillGroup(obj, prop, optKey, null, path);
+    // B4-BUG-09：僅於控制項實際變更值時標記為「已自訂」，重複點擊已選中膠囊不誤標
+    const makeTrackedSelect = (obj, prop) => {
+      let prevVal = obj?.[prop];
+      return (nextVal) => {
+        if (nextVal !== prevVal) {
+          prevVal = nextVal;
+          RECRUIT_CUSTOMIZED_META.set(cand, true);
+        }
+      };
+    };
+
+    const mkAxis = (obj, prop, optKey, path) => {
+      const onSel = makeTrackedSelect(obj, prop);
+      return (typeof createAxisPillGroup === 'function')
+        ? createAxisPillGroup(obj, prop, optKey, path, onSel)
+        : createPillGroup(obj, prop, optKey, onSel, path);
+    };
 
     const axesRows = [
-      [L('man.axes.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", [...baseP, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
-      [L('man.axes.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", [...baseP, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
+      [L('man.axes.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", subPath("axes", "taste_trait")), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
+      [L('man.axes.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", subPath("axes", "taste_scene")), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
       ...(typeof buildManTastePreviewEl === 'function' ? [[L('tab2.man_modal.lbl_taste_preview'), buildManTastePreviewEl(cand.axes), L('tab2.man_modal.tip_taste_preview'), true]] : []),
-      [L('man.axes.approach'), mkAxis(cand.axes, "approach", "m_approach", [...baseP, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
-      [L('man.axes.keep'), mkAxis(cand.axes, "keep", "m_keep", [...baseP, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
-      [L('man.axes.stance'), mkAxis(cand.axes, "stance", "m_stance", [...baseP, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],
-      [L('man.axes.roughness'), mkAxis(cand.axes, "roughness", "roughness", [...baseP, "axes", "roughness"]), L('man.axes.roughness.tip'), true, "axes.roughness"]
+      [L('man.axes.approach'), mkAxis(cand.axes, "approach", "m_approach", subPath("axes", "approach")), L('man.axes.approach.tip'), true, "axes.approach"],
+      [L('man.axes.keep'), mkAxis(cand.axes, "keep", "m_keep", subPath("axes", "keep")), L('man.axes.keep.tip'), true, "axes.keep"],
+      [L('man.axes.stance'), mkAxis(cand.axes, "stance", "m_stance", subPath("axes", "stance")), L('man.axes.stance.tip'), true, "axes.stance"],
+      [L('man.axes.roughness'), mkAxis(cand.axes, "roughness", "roughness", subPath("axes", "roughness")), L('man.axes.roughness.tip'), true, "axes.roughness"]
     ];
 
-    const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name }), [
+    // buildCard() 內部使用 h3.textContent，直接傳入純文字即可防注入且不雙重跳脫
+    const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name || '' }), [
       [L('stat.name'), nameWrap, null, false, "name"],
-      [L('man.field.pattern'), mkAxis(cand, "pattern", "pattern", [...baseP, "pattern"]), L('man.field.pattern.tip'), true, "pattern"],
-      [L('man.field.power'), createPillGroup(cand, "power", "power", null, [...baseP, "power"]), L('man.field.power.tip'), true, "power"],
-      [L('man.field.size'), createPillGroup(cand, "size", "size", null, [...baseP, "size"]), L('man.field.size.tip'), true, "size"],
-      [L('man.field.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", null, [...baseP, "cum_speed"]), L('man.field.cum_speed.tip'), true, "cum_speed"],
+      [L('man.field.pattern'), mkAxis(cand, "pattern", "pattern", subPath("pattern")), L('man.field.pattern.tip'), true, "pattern"],
+      [L('man.field.power'), createPillGroup(cand, "power", "power", makeTrackedSelect(cand, "power"), subPath("power")), L('man.field.power.tip'), true, "power"],
+      [L('man.field.size'), createPillGroup(cand, "size", "size", makeTrackedSelect(cand, "size"), subPath("size")), L('man.field.size.tip'), true, "size"],
+      [L('man.field.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", makeTrackedSelect(cand, "cum_speed"), subPath("cum_speed")), L('man.field.cum_speed.tip'), true, "cum_speed"],
       ...axesRows,
-      [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP), null, true, "talents"]
+      [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP, () => { RECRUIT_CUSTOMIZED_META.set(cand, true); }), null, true, "talents"]
     ]);
-
-    // 偵測手動修改任一膠囊時標記為自訂
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.pill')) {
-        RECRUIT_CUSTOMIZED_META.set(cand, true);
-      }
-    }, true);
 
     const rolledKey = typeof RECRUIT_ARCHETYPE_META !== 'undefined' ? RECRUIT_ARCHETYPE_META.get(cand) : null;
     const isCustomized = RECRUIT_CUSTOMIZED_META.get(cand);

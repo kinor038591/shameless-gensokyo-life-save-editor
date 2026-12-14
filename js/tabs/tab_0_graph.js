@@ -1,4 +1,4 @@
-// === 第一主分頁（子分頁 4）：🕸️ 視覺化關係網（v4.7：純 v0.14+ 結構，純 SVG 動態幾何排版） ===
+// === 第一主分頁（子分頁 4）：🕸️ 視覺化關係網（v4.9.2：純 SVG 動態幾何排版，單擊聚焦 ＋ 底部卡片編輯） ===
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -12,6 +12,12 @@ const graphLayers = {
   body_lean: false,
   dev: false
 };
+
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    graphFocusedNodeId = null;
+  });
+}
 
 const GRAPH_HERO_COLORS = {
   reimu: '#f38ba8',
@@ -32,7 +38,14 @@ const GRAPH_FALLBACK_PALETTE = ['#f5c2e7', '#fab387', '#cba6f7', '#94e2d5', '#f2
 if (!window._graphEscBound) {
   window._graphEscBound = true;
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && currentSection === 'overview' && currentSubTab === 'rel_graph' && graphFocusedNodeId) {
+    if (e.key !== 'Escape') return;
+    // B5-BUG-03：開啟彈窗或 Aa 設定浮層時，不穿透清除關係網聚焦
+    if (typeof activeModalRenderer === 'function' && activeModalRenderer) return;
+    const modalOv = document.getElementById('globalModalOverlay');
+    if (modalOv && modalOv.style.display !== 'none') return;
+    const prefsPop = document.getElementById('uiPrefsPopover');
+    if (prefsPop && prefsPop.style.display !== 'none') return;
+    if (currentSection === 'overview' && currentSubTab === 'rel_graph' && graphFocusedNodeId) {
       graphFocusedNodeId = null;
       if (typeof renderEditor === 'function') renderEditor();
     }
@@ -57,18 +70,15 @@ function getNodeMonogram(name, id) {
   if (/^[\x00-\x7F]+$/.test(clean)) {
     return clean.slice(0, 2);
   }
-  return clean.slice(0, 1);
+  // B5-BUG-08：使用 Array.from 依 Unicode 碼點切字，避免 Emoji 代理對截斷亂碼
+  return Array.from(clean).slice(0, 1).join('');
 }
 
 // ==========================================
 // 1. 節點收集與動態幾何座標計算
 // ==========================================
 function buildGraphNodes() {
-  const hKeys = getAllHeroineKeys().filter(k => saveData?.heroines?.[k]);
-  // 若未來正式版新增未列於 HEROINE_NAMES 的女角，自動納入
-  Object.keys(saveData?.heroines || {}).forEach(k => {
-    if (!hKeys.includes(k)) hKeys.push(k);
-  });
+  const hKeys = getAllHeroineKeys().filter(k => Boolean(saveData?.heroines?.[k]));
   const manKeys = getActiveManKeys();
   const pc = saveData?.pc;
 
@@ -242,9 +252,9 @@ function buildGraphEdges(nodeMap) {
   const isHeroPoly = graphLayoutMode === 'hero_poly';
   const isManPoly = graphLayoutMode === 'man_poly';
   const effLayers = isHeroPoly
-    ? { romance: false, social: true, past: false, hostility: false, body_lean: false }
+    ? { romance: false, social: true, past: false, hostility: false, body_lean: false, dev: false }
     : isManPoly
-      ? { romance: false, social: false, past: false, hostility: true, body_lean: false }
+      ? { romance: false, social: false, past: false, hostility: true, body_lean: false, dev: false }
       : { ...graphLayers, hostility: false };
 
   // --- A. 女角 × 男方（主角／男角）連線 ---
@@ -407,7 +417,7 @@ function buildGraphEdges(nodeMap) {
       for (let j = i + 1; j < hKeys.length; j++) {
         const a = hKeys[i];
         const b = hKeys[j];
-        const val = Number(saveData.intimacy?.[a]?.[b] ?? 50);
+        const val = typeof getHeroineIntimacyVal === 'function' ? getHeroineIntimacyVal(a, b) : Number(saveData.intimacy?.[a]?.[b] ?? (typeof DEFAULT_HEROINE_INTIMACY !== 'undefined' ? DEFAULT_HEROINE_INTIMACY[a]?.[b] : undefined) ?? 50);
         const nameA = getHeroineName(a, true);
         const nameB = getHeroineName(b, true);
 
@@ -444,7 +454,7 @@ function buildGraphEdges(nodeMap) {
     const fName = getHeroineName(fId, true);
     hKeys.forEach(other => {
       if (other === fId) return;
-      const val = Number(saveData.intimacy?.[fId]?.[other] ?? 50);
+      const val = typeof getHeroineIntimacyVal === 'function' ? getHeroineIntimacyVal(fId, other) : Number(saveData.intimacy?.[fId]?.[other] ?? (typeof DEFAULT_HEROINE_INTIMACY !== 'undefined' ? DEFAULT_HEROINE_INTIMACY[fId]?.[other] : undefined) ?? 50);
       if (val < 80 && val >= 20) return;
       const oName = getHeroineName(other, true);
       if (val >= 80) {
@@ -565,7 +575,9 @@ function buildGraphEdges(nodeMap) {
       const aff = Number(saveData.men?.[mKey]?.affection?.pc ?? 0);
       if (showM2PcInFocus && aff >= 0) return;
       if (aff === 0) return;
-      const mName = saveData.men[mKey]?.name || mKey;
+      const mObj = saveData.men[mKey];
+      const mName = mObj?.name || mKey;
+      const mMood = Number(mObj?.mood ?? 50);
       const isDeepNeg = aff <= -40;
       const isNeg = aff < 0;
       const tier = typeof getManToPcAffTier === 'function' ? getManToPcAffTier(aff) : null;
@@ -583,7 +595,7 @@ function buildGraphEdges(nodeMap) {
         arrowEnd: isDeepNeg ? 'red' : (isNeg ? 'orange' : (aff >= 50 ? 'cyan' : 'muted')),
         title: `${mName} ➔ ${pcName}`,
         badgeText: `${L('tab1.samesex.th_aff_pc', { name: pcName })} ${aff}${tierTxt}`,
-        detail: `men.${mKey}.affection.pc = ${aff}`
+        detail: `${mName} ➔ ${pcName}｜${L('macro.lbl.aff')} ${aff}${tierTxt}｜${L('ov.status.th_mood')} ${mMood}`
       });
     });
   }
@@ -734,7 +746,8 @@ function buildDynamicGraphLegend(edges = []) {
     );
     if (graphIncludePcInMen) {
       items.push(
-        { color: '#89dceb', w: 2.0, arrow: true, label: L('ov.graph.leg_m2pc') },
+        { color: '#9399b2', w: 1.6, arrow: true, label: `${L('ov.graph.leg_m2pc')} (1–49)` },
+        { color: '#89dceb', w: 2.2, arrow: true, label: `${L('ov.graph.leg_m2pc')} (≥50)` },
         { color: '#fab387', w: 1.8, shape: 'zigzag', dash: '6 3', arrow: true, label: L('ov.graph.leg_m2pc_wary') },
         { color: '#ff5c77', w: 2.3, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_m2pc_hate') }
       );
@@ -792,7 +805,7 @@ function buildDynamicGraphLegend(edges = []) {
   items.forEach(spec => {
     const sp = document.createElement('span');
     sp.className = 'graph-leg-item';
-    sp.innerHTML = `${makeSvgIcon(spec)}<span>${spec.label}</span>`;
+    sp.innerHTML = `${makeSvgIcon(spec)}<span>${escapeHtml(spec.label)}</span>`;
     legend.appendChild(sp);
   });
   return legend;
@@ -812,8 +825,8 @@ function renderRelGraphOverview(area) {
 
   const showTooltip = (ev, title, badgeText, detail) => {
     tooltip.innerHTML = `
-      <div class="graph-tt-head"><strong>${title}</strong><span class="mini-tag info">${badgeText}</span></div>
-      <div class="graph-tt-body">${detail}</div>
+      <div class="graph-tt-head"><strong>${escapeHtml(title)}</strong><span class="mini-tag info">${escapeHtml(badgeText)}</span></div>
+      <div class="graph-tt-body">${escapeHtml(detail)}</div>
     `;
     tooltip.style.display = 'block';
     moveTooltip(ev);
@@ -848,7 +861,9 @@ function renderRelGraphOverview(area) {
     card.className = 'card';
 
     const h3 = document.createElement('h3');
-    h3.innerHTML = `<span>${L('ov.graph.title')}</span>`;
+    const h3Span = document.createElement('span');
+    h3Span.textContent = L('ov.graph.title');
+    h3.appendChild(h3Span);
 
     // 右上版面切換群組
     const layoutSeg = document.createElement('div');
@@ -860,6 +875,7 @@ function renderRelGraphOverview(area) {
       { id: 'man_poly',  label: L('ov.graph.layout_man_poly') }
     ].forEach(m => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = `ov-seg-btn ${graphLayoutMode === m.id ? 'active' : ''}`;
       b.textContent = m.label;
       b.onclick = () => {
@@ -920,6 +936,7 @@ function renderRelGraphOverview(area) {
 
     if (graphFocusedNodeId) {
       const clrFocusBtn = document.createElement('button');
+      clrFocusBtn.type = 'button';
       clrFocusBtn.className = 'small-btn secondary';
       clrFocusBtn.textContent = L('ov.graph.btn_clear_focus');
       clrFocusBtn.onclick = () => { graphFocusedNodeId = null; rerender(); };
@@ -943,7 +960,10 @@ function renderRelGraphOverview(area) {
     stageWrap.className = 'graph-stage-wrap';
 
     if (nodes.length === 0) {
-      stageWrap.innerHTML = `<div style="padding:40px; text-align:center; color:#7f849c;">${L('ov.samesex.men_empty')}</div>`;
+      const emptyStageDiv = document.createElement('div');
+      emptyStageDiv.style.cssText = 'padding:40px; text-align:center; color:#7f849c;';
+      emptyStageDiv.textContent = L('ov.samesex.men_empty');
+      stageWrap.appendChild(emptyStageDiv);
       card.appendChild(stageWrap);
       host.appendChild(card);
       return;
@@ -1140,12 +1160,12 @@ function renderRelGraphOverview(area) {
         'stroke-width': isFocused ? 3.5 : 2.5
       }));
 
-      // 中心縮寫字
+      // 中心縮寫字（依 Unicode 碼點數決定字級，避免 Emoji 被縮字）
       const monoTxt = svgEl('text', {
         x: 0, y: 6,
         'text-anchor': 'middle',
         fill: nd.color,
-        'font-size': nd.mono.length > 1 ? 14 : 17,
+        'font-size': Array.from(nd.mono).length > 1 ? 14 : 17,
         'font-weight': 'bold'
       });
       monoTxt.textContent = nd.mono;
@@ -1171,25 +1191,42 @@ function renderRelGraphOverview(area) {
         gNode.appendChild(pTx);
       }
 
-      // 左下角入住／同居微角標
+      // B5-BUG-06：入住 (own_rooms) 與同居 (lodge_with) 角標支援並存不互遮（並存時分列左下／右下）
       if (nd.type === 'heroine' && (nd.isRes || nd.isLodge)) {
-        const bx = -nodeRadius * 0.74;
-        const by = nodeRadius * 0.68;
-        const bCol = nd.isRes ? '#a6e3a1' : '#f5c2e7';
-        gNode.appendChild(svgEl('circle', { cx: bx, cy: by, r: 8.5, fill: '#181825', stroke: bCol, 'stroke-width': 1.2 }));
-        const bTx = svgEl('text', { x: bx, y: by + 3.2, 'text-anchor': 'middle', fill: bCol, 'font-size': 9, 'font-weight': 'bold' });
-        bTx.textContent = nd.isRes ? L('ov.rel.badge_res').slice(0, 1) : L('ov.rel.badge_lodge').slice(0, 1);
-        gNode.appendChild(bTx);
+        const appendHeroCornerBadge = (bx, by, bCol, textStr, tipText) => {
+          const bg = svgEl('g');
+          if (tipText) {
+            const tEl = svgEl('title');
+            tEl.textContent = tipText;
+            bg.appendChild(tEl);
+          }
+          bg.appendChild(svgEl('circle', { cx: bx, cy: by, r: 8.5, fill: '#181825', stroke: bCol, 'stroke-width': 1.2 }));
+          const bTx = svgEl('text', { x: bx, y: by + 3.2, 'text-anchor': 'middle', fill: bCol, 'font-size': 9, 'font-weight': 'bold' });
+          bTx.textContent = Array.from(String(textStr || '')).slice(0, 1).join('');
+          bg.appendChild(bTx);
+          gNode.appendChild(bg);
+        };
+        if (nd.isRes) {
+          appendHeroCornerBadge(
+            -nodeRadius * 0.74, nodeRadius * 0.68, '#a6e3a1',
+            L('ov.rel.badge_res'), L('ov.rel.badge_res_tip')
+          );
+        }
+        if (nd.isLodge) {
+          const lodgeManName = saveData?.men?.[nd.lodgeWith]?.name || nd.lodgeWith;
+          appendHeroCornerBadge(
+            nd.isRes ? nodeRadius * 0.74 : -nodeRadius * 0.74,
+            nodeRadius * 0.68, '#f5c2e7',
+            L('ov.rel.badge_lodge'), L('ov.rel.badge_lodge_tip', { man: lodgeManName })
+          );
+        }
       }
 
+      // 決策 1（B5-BUG-02）：取消雙擊跳轉，維持單擊即時聚焦 ＋ 底部聚焦卡「前往編輯此角色」鈕跳轉
       gNode.addEventListener('click', (ev) => {
         ev.stopPropagation();
         graphFocusedNodeId = (graphFocusedNodeId === nd.id) ? null : nd.id;
         rerender();
-      });
-      gNode.addEventListener('dblclick', (ev) => {
-        ev.stopPropagation();
-        jumpToCharacter(nd.jumpKey);
       });
 
       nodeLayer.appendChild(gNode);
@@ -1220,18 +1257,22 @@ function renderRelGraphOverview(area) {
       fCard.className = 'card graph-focus-card';
 
       const fh = document.createElement('h3');
-      fh.innerHTML = `<span>${L('ov.graph.focus_title', { name: fNode.name, n: relEdges.length })}</span>`;
+      const fhSpan = document.createElement('span');
+      fhSpan.textContent = L('ov.graph.focus_title', { name: fNode.name, n: relEdges.length });
+      fh.appendChild(fhSpan);
 
       const fBtns = document.createElement('div');
       fBtns.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
       const jumpBtn = document.createElement('button');
+      jumpBtn.type = 'button';
       jumpBtn.className = 'small-btn green-btn';
       jumpBtn.textContent = L('ov.graph.btn_edit_char');
       jumpBtn.onclick = () => jumpToCharacter(fNode.jumpKey);
       fBtns.appendChild(jumpBtn);
 
       const closeFocusBtn = document.createElement('button');
+      closeFocusBtn.type = 'button';
       closeFocusBtn.className = 'small-btn secondary';
       closeFocusBtn.textContent = L('ov.graph.btn_clear_focus');
       closeFocusBtn.onclick = () => { graphFocusedNodeId = null; rerender(); };
@@ -1241,7 +1282,11 @@ function renderRelGraphOverview(area) {
       fCard.appendChild(fh);
 
       if (relEdges.length === 0) {
-        fCard.innerHTML += `<div style="color:#7f849c; font-size:0.84em;">${L('ov.graph.focus_empty')}</div>`;
+        // B5-BUG-01：以 createElement + appendChild 追加空態提示，保留上方兩顆按鈕事件監聽器
+        const emptyFocusEl = document.createElement('div');
+        emptyFocusEl.style.cssText = 'color:#7f849c; font-size:0.84em;';
+        emptyFocusEl.textContent = L('ov.graph.focus_empty');
+        fCard.appendChild(emptyFocusEl);
       } else {
         const list = document.createElement('div');
         list.className = 'graph-focus-list';

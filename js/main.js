@@ -1,4 +1,47 @@
-// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9) ===
+// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9.2) ===
+
+const EDITOR_VERSION = 'v4.9.2';
+
+const CONTENT_MEN_PATTERN_LABELS = {
+  zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
+  ja: { chara: 'チャラ男', femboy: '男の娘', naive: '純朴な男', pushy: '強引な男' },
+  en: { chara: 'Playboy', femboy: 'Femboy', naive: 'Earnest guy', pushy: 'Pushy guy' },
+  ko: { chara: '날라리 남자', femboy: '여자 같은 남자', naive: '순박한 남자', pushy: '막무가내 남자' }
+};
+
+function detectSaveContentLang(content) {
+  const house = content?.areas?.house;
+  const forest = content?.areas?.forest;
+  if (house === '屋敷' || forest === '魔法の森') return 'ja';
+  if (house === 'Mansion' || forest === 'Forest of Magic') return 'en';
+  if (house === '저택' || forest === '마법의 숲') return 'ko';
+  if (house === '宅邸' || forest === '魔法森林') return 'zh_cn';
+  const uiLang = window.CURRENT_LANG_CODE;
+  if (uiLang && CONTENT_MEN_PATTERN_LABELS[uiLang]) return uiLang;
+  return 'ja';
+}
+
+function syncSaveContentMen(root = saveData) {
+  if (!root || typeof root !== 'object' || !root.content || typeof root.content !== 'object' || Array.isArray(root.content)) {
+    return;
+  }
+  const menObj = root.men;
+  if (!menObj || typeof menObj !== 'object') return;
+
+  const lang = detectSaveContentLang(root.content);
+  const labels = CONTENT_MEN_PATTERN_LABELS[lang] || CONTENT_MEN_PATTERN_LABELS.ja;
+
+  if (!root.content.men || typeof root.content.men !== 'object' || Array.isArray(root.content.men)) {
+    root.content.men = {};
+  }
+
+  Object.values(menObj).forEach(m => {
+    const pat = m?.pattern;
+    if (typeof pat === 'string' && pat && !(pat in root.content.men) && labels[pat]) {
+      root.content.men[pat] = labels[pat];
+    }
+  });
+}
 
 const fileInput = document.getElementById('fileInput');
 const exportGroup = document.getElementById('exportGroup');
@@ -88,9 +131,8 @@ function applyUiDisplayPrefs(prefs) {
 
   const tagEl = document.getElementById('uiPrefsBtnTag');
   if (tagEl) {
-    const k = `ui.prefs.scale.${prefs.scale}`;
-    const lbl = L(k);
-    tagEl.textContent = (lbl && lbl !== k) ? lbl : (UI_SCALE_FALLBACK_LABELS[prefs.scale] || prefs.scale);
+    const lbl = L(`ui.prefs.scale.${prefs.scale}`);
+    tagEl.textContent = (lbl && lbl !== `ui.prefs.scale.${prefs.scale}`) ? lbl : (UI_SCALE_FALLBACK_LABELS[prefs.scale] || prefs.scale);
   }
 
   document.querySelectorAll('#uiScaleSeg .ui-prefs-opt').forEach(b => {
@@ -197,9 +239,8 @@ if (!saveData && typeof renderWelcomeScreen === 'function') {
 
 // --- 版本相容提醒條（version < 52 舊版封存引導 ／ version > MAX_VERIFIED_SAVE_VERSION 高版本提醒） ---
 function buildLegacyVersionWarnHtml(ver, minVer, url, v013Url) {
-  const key = 'ver.legacy_warn_html';
-  const loc = L(key, { ver, minVer, url, v013Url });
-  if (loc && loc !== key) return loc;
+  const loc = L('ver.legacy_warn_html', { ver, minVer, url, v013Url });
+  if (loc && loc !== 'ver.legacy_warn_html') return loc;
 
   const linkV14 = `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.8.1 Release</a>`;
   const linkV13 = `<a href="${v013Url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.5.1 Release</a>`;
@@ -248,6 +289,7 @@ function updateVersionWarnBanner() {
   }
 
   const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
   closeBtn.className = 'small-btn secondary';
   closeBtn.textContent = '✕';
   closeBtn.title = L('common.close');
@@ -259,14 +301,37 @@ function updateVersionWarnBanner() {
   bar.style.display = 'flex';
 }
 
+function isValidMainSaveObject(obj) {
+  return Boolean(
+    obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    obj.pc && typeof obj.pc === 'object' && !Array.isArray(obj.pc) &&
+    obj.heroines && typeof obj.heroines === 'object' && !Array.isArray(obj.heroines)
+  );
+}
+
+function showInvalidSaveAlert(fileName) {
+  const loc = L('msg.invalid_save_json', { name: fileName });
+  alert((loc && loc !== 'msg.invalid_save_json')
+    ? loc
+    : `「${fileName}」不是有效的遊戲主存檔（缺少 pc 或 heroines 結構），已保留目前編輯進度。`);
+}
+
 function handleFile(file) {
   if (!file) return;
   const reader = new FileReader();
+  reader.onerror = () => {
+    alert(L("msg.json_parse_err", { err: reader.error?.message || "File read error" }));
+  };
   reader.onload = (ev) => {
     try {
       const parsed = JSON.parse(ev.target.result);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        showInvalidSaveAlert(file.name);
+        return;
+      }
 
       if (!parsed.heroines && typeof loadExternalOrbJson === 'function' && loadExternalOrbJson(parsed, file.name)) {
+        if (typeof closeAllModals === 'function') closeAllModals(true);
         if (!saveData) {
           saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
           initialSaveData = structuredClone(saveData);
@@ -277,6 +342,14 @@ function handleFile(file) {
         switchSection('collection', 'orbs_mgr');
         return;
       }
+
+      if (!isValidMainSaveObject(parsed)) {
+        showInvalidSaveAlert(file.name);
+        return;
+      }
+
+      if (typeof closeAllModals === 'function') closeAllModals(true);
+      if (typeof resetSessionUiState === 'function') resetSessionUiState();
 
       originalFileName = file.name;
       saveData = parsed;
@@ -315,14 +388,28 @@ document.body.addEventListener('drop', (e) => {
 revertAllBtn.addEventListener('click', () => {
   if (!initialSaveData) return;
   if (confirm(L("msg.confirm_revert_all"))) {
+    if (typeof closeAllModals === 'function') closeAllModals(true);
     saveData = structuredClone(initialSaveData);
     if (typeof resetMacroUndo === 'function') resetMacroUndo();
+    if (typeof resetSessionUiState === 'function') resetSessionUiState();
+    if (currentSection === 'dynamic') {
+      const isValidCurrent =
+        currentSubTab === 'pc' ||
+        currentSubTab === 'macros' ||
+        (currentSubTab.startsWith('hero:') && Boolean(saveData.heroines?.[currentSubTab.split(':')[1]])) ||
+        (currentSubTab.startsWith('man:') && Boolean(saveData.men?.[currentSubTab.split(':')[1]]) && !saveData.men[currentSubTab.split(':')[1]].gone);
+      if (!isValidCurrent) {
+        currentSubTab = getValidLastDynamicSubTab();
+        lastDynamicSubTab = currentSubTab;
+      }
+    }
     notifyDataChanged();
   }
 });
 
 exportBtn.addEventListener('click', () => {
   if (!saveData) return;
+  syncSaveContentMen(saveData);
   const outName = (exportFileNameInput.value || '').trim() || originalFileName;
   const blob = new Blob([JSON.stringify(saveData, null, "\t")], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -340,15 +427,17 @@ function compareManKeys(a, b) {
   return String(a).localeCompare(String(b));
 }
 
-function getActiveManKeys() {
-  return Object.keys(saveData?.men || {})
-    .filter(k => !saveData.men[k]?.gone)
+function getActiveManKeys(root = saveData) {
+  const r = root || saveData;
+  return Object.keys(r?.men || {})
+    .filter(k => r.men[k] && !r.men[k].gone)
     .sort(compareManKeys);
 }
 
-function getGoneManKeys() {
-  return Object.keys(saveData?.men || {})
-    .filter(k => Boolean(saveData.men[k]?.gone))
+function getGoneManKeys(root = saveData) {
+  const r = root || saveData;
+  return Object.keys(r?.men || {})
+    .filter(k => Boolean(r.men[k]?.gone))
     .sort(compareManKeys);
 }
 
@@ -475,6 +564,7 @@ function renderSubNav() {
 
   items.forEach(item => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = `sub-btn ${item.extraClass || ''} ${!item.isAction && currentSubTab === item.id ? 'active' : ''}`;
     if (item.alignRight) btn.style.marginLeft = 'auto';
     btn.textContent = item.label;

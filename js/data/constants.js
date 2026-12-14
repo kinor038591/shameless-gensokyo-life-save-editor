@@ -69,22 +69,10 @@ const PILL_OPTIONS = {
   h_shyness: _buildPills("hero.traits.shyness", ["shy", "normal", "bold"])
 };
 
-// 幻想鄉 8 大區域裝飾圖示（與 map.zone.* 純文字名詞分離，避免汙染純淨版術語表與 AI 自動命中）
-const MAP_ZONE_ICONS = {
-  forest: '🌲',
-  mountain: '⛰️',
-  mayohiga: '🏯',
-  house: '🏠',
-  scarlet: '🏰',
-  nagaya: '🛖',
-  shrine: '⛩️',
-  village: '🏮'
-};
-
+// 幻想鄉 8 大區域標籤（裝飾圖示由 map_data.js 的 MAP_ZONE_ICONS 單一來源提供）
 function getMapZoneLabel(zoneId, withIcon = true) {
-  const key = `map.zone.${zoneId}`;
-  const rawName = (typeof L === 'function' ? L(key) : _T(key));
-  const icon = MAP_ZONE_ICONS[zoneId] || '';
+  const rawName = (typeof L === 'function' ? L(`map.zone.${zoneId}`) : _T(`map.zone.${zoneId}`));
+  const icon = (typeof MAP_ZONE_ICONS !== 'undefined' && MAP_ZONE_ICONS[zoneId]) || '';
   if (!withIcon) {
     return (icon && rawName.startsWith(`${icon} `)) ? rawName.slice(icon.length + 1) : rawName;
   }
@@ -92,21 +80,23 @@ function getMapZoneLabel(zoneId, withIcon = true) {
   return `${icon} ${rawName}`;
 }
 
-const _MAP_LOCATION_PAIRS = [
-  ["house", "living"], ["house", "corridor"], ["house", "shower"], ["house", "room_pc"],
-  ["house", "room_1"], ["house", "room_2"], ["house", "room_3"], ["house", "room_4"], ["house", "room_5"],
-  ["nagaya", "nagaya_gate"], ["nagaya", "nagaya_living"],
-  ["nagaya", "nagaya_room_1"], ["nagaya", "nagaya_room_2"], ["nagaya", "nagaya_room_3"], ["nagaya", "nagaya_room_4"], ["nagaya", "nagaya_room_5"],
-  ["village", "village_school"], ["village", "village_market"], ["village", "village_backshop"],
-  ["village", "village_street"], ["village", "village_agency"], ["village", "village_bamboo"],
-  ["village", "village_keine"], ["village", "village_mokou"], ["village", "village_inn"],
-  ["shrine", "shrine_grounds"], ["shrine", "shrine_hall"], ["shrine", "shrine_woods"], ["shrine", "shrine_reimu"], ["shrine", "shrine_kasen"],
-  ["scarlet", "scarlet_library"], ["scarlet", "scarlet_hall"], ["scarlet", "scarlet_sakuya"],
-  ["scarlet", "scarlet_meiling"], ["scarlet", "scarlet_gate"], ["scarlet", "scarlet_lake"],
-  ["mountain", "mountain_trail"], ["mountain", "mountain_river"], ["mountain", "mountain_moriya"], ["mountain", "mountain_sanae"], ["mountain", "mountain_nitori"],
-  ["forest", "forest_path"], ["forest", "forest_mushroom"], ["forest", "forest_marisa"], ["forest", "forest_alice"],
-  ["mayohiga", "mayohiga_garden"], ["mayohiga", "mayohiga_engawa"], ["mayohiga", "mayohiga_yukari"], ["mayohiga", "mayohiga_ran"]
-];
+// 由 map_data.js 的 MAP_ZONES_DEF 單一來源動態衍生 8 區 49 房清單
+const _MAP_LOCATION_PAIRS = (() => {
+  if (typeof MAP_ZONES_DEF === 'undefined' || !Array.isArray(MAP_ZONES_DEF)) return [];
+  const zoneById = Object.fromEntries(MAP_ZONES_DEF.map(z => [z.id, z]));
+  const orderedIds = (typeof MAP_ZONE_DISPLAY_ORDER !== 'undefined' && Array.isArray(MAP_ZONE_DISPLAY_ORDER))
+    ? [...MAP_ZONE_DISPLAY_ORDER, ...MAP_ZONES_DEF.map(z => z.id).filter(id => !MAP_ZONE_DISPLAY_ORDER.includes(id))]
+    : MAP_ZONES_DEF.map(z => z.id);
+  const pairs = [];
+  orderedIds.forEach(zId => {
+    const z = zoneById[zId];
+    if (!z || !Array.isArray(z.rooms)) return;
+    z.rooms.forEach(r => {
+      if (r?.id) pairs.push([z.id, r.id]);
+    });
+  });
+  return pairs;
+})();
 
 // 12 位女角姓名單一來源（對齊遊戲實機關係圖排序，VERIFIED_OPTIONS.target_heroine 直接共用）
 const HEROINE_IDS = [
@@ -129,7 +119,6 @@ const REL_LABELS = _buildDict("side.rel", [
 
 const VERIFIED_OPTIONS = {
   slot: _buildOpts("slot", ["early", "morning", "noon", "evening", "night", "late"]),
-  judge: _buildOpts("rule.judge", ["difficulty", "auto_success", "auto_fail"]),
   difficulty: _buildOpts("rule.difficulty", ["easy", "normal", "hard"]),
   fertility: PILL_OPTIONS.fertility.map(o => ({ val: o.val, label: o.label })),
   lend_level: _buildOpts("side.field.lend_level", ["all", "condom", "mouth", "none"]),
@@ -190,7 +179,7 @@ const ACQUIRED_HEROINE_TALENTS = _buildTalents("hero.talent.acq", [
 ]);
 
 // 允許女角開局範本持有但歸屬於後天／敏感池的跨池素質（供設計表與藍圖去重並保留開局設定）
-const CROSS_POOL_INNATE_TALENT_IDS = ["motherly", "sensitive_breast", "sensitive_pussy"];
+const CROSS_POOL_INNATE_TALENT_IDS = ["motherly", "sensitive_mouth", "sensitive_breast", "sensitive_pussy"];
 const CROSS_POOL_INNATE_TALENT_SET = new Set(CROSS_POOL_INNATE_TALENT_IDS);
 
 // 具 arg 參數之素質預設對應表（例：八雲藍 serves 預設 arg: "yukari"）
@@ -201,9 +190,22 @@ const HEROINE_TALENT_DEFAULT_ARGS = {
 function getDefaultTalentArg(talentId, heroKey = "") {
   const rule = HEROINE_TALENT_DEFAULT_ARGS[talentId];
   if (!rule) return "";
-  if (typeof rule === "string") return rule;
-  if (heroKey && Object.prototype.hasOwnProperty.call(rule, heroKey)) return rule[heroKey];
-  return rule._default || "";
+  let resolved = "";
+  if (typeof rule === "string") {
+    resolved = rule;
+  } else if (heroKey && Object.prototype.hasOwnProperty.call(rule, heroKey)) {
+    resolved = rule[heroKey];
+  } else {
+    resolved = rule._default || "";
+  }
+  // 防呆：serves 不可指定本人為侍奉對象（如八雲紫套用範本時自動避開自己）
+  if (talentId === "serves" && heroKey && resolved === heroKey) {
+    const pool = (typeof getAllHeroineKeys === "function" && typeof saveData !== "undefined" && saveData?.heroines)
+      ? getAllHeroineKeys(saveData)
+      : HEROINE_IDS;
+    resolved = pool.find(k => k !== heroKey) || "";
+  }
+  return resolved;
 }
 
 function formatTalentDisplayLabel(talentObjOrId, specOrLabel = null) {
@@ -284,21 +286,14 @@ const HEROINE_FAVORITE_GIFTS = {
   meiling: ["manju", "flowers"]
 };
 
-// 各禮物對應的喜愛女主角（供道具懸停提示使用，與 HEROINE_FAVORITE_GIFTS 雙向一致）
-const GIFT_FAVORITE_HEROINES = {
-  yokan: ["reimu"],
-  tea: ["reimu", "ran", "keine"],
-  mushroom: ["marisa"],
-  book: ["marisa", "keine"],
-  manju: ["sanae", "kasen", "meiling"],
-  ribbon: ["sanae", "sakuya"],
-  black_tea: ["sakuya", "yukari", "alice"],
-  flowers: ["meiling"],
-  fine_sake: ["yukari", "mokou"],
-  aburaage: ["ran"],
-  cloth: ["alice"],
-  peach: ["kasen"],
-  bamboo_shoot: ["mokou"],
-  cucumber: ["nitori"],
-  gear: ["nitori"]
-};
+// 各禮物對應的喜愛女主角（由 HEROINE_FAVORITE_GIFTS 自動反推，維持單一事實來源）
+const GIFT_FAVORITE_HEROINES = (() => {
+  const rev = {};
+  Object.entries(HEROINE_FAVORITE_GIFTS).forEach(([hKey, gifts]) => {
+    (gifts || []).forEach(gId => {
+      if (!rev[gId]) rev[gId] = [];
+      if (!rev[gId].includes(hKey)) rev[gId].push(hKey);
+    });
+  });
+  return rev;
+})();

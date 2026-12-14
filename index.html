@@ -2,6 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
+<meta name="app-version" content="v4.9.2">
 <title>放蕩幻想鄉生活 — Save Editor</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,8 +21,8 @@
 
   <div id="exportGroup" class="export-group" style="display:none;">
     <input type="text" id="exportFileName" class="filename-input" data-i18n-title="app.export_filename_tip">
-    <button id="exportBtn" data-i18n="app.export_save">💾 匯出存檔</button>
-    <button id="revertAllBtn" class="small-btn secondary" data-i18n="app.revert_all">↺ 全部復原</button>
+    <button type="button" id="exportBtn" data-i18n="app.export_save">💾 匯出存檔</button>
+    <button type="button" id="revertAllBtn" class="small-btn secondary" data-i18n="app.revert_all">↺ 全部復原</button>
   </div>
 
   <select id="langSelect" style="width:auto; padding:5px 10px; margin-left:4px; background:#313244; color:#f9e2af; border:1px solid #89b4fa; border-radius:6px; font-weight:bold; cursor:pointer;" title="Language / 語言 / 言語">
@@ -74,7 +75,7 @@
   <div class="modal-window">
     <div class="modal-header">
       <strong id="globalModalTitle" data-i18n="common.modal_title_default">視窗標題</strong>
-      <button class="small-btn secondary" onclick="closeModal()" data-i18n="common.close">✕ 關閉</button>
+      <button type="button" class="small-btn secondary" onclick="closeModal()" data-i18n="common.close">✕ 關閉</button>
     </div>
     <div id="globalModalBody" class="modal-body"></div>
   </div>
@@ -101,9 +102,9 @@
 <script src="js/data/lang_en.js"></script>
 <script src="js/data/lang_ko.js"></script>
 <script src="js/data/lang_loader.js"></script>
+<script src="js/data/map_data.js"></script>
 <script src="js/data/constants.js"></script>
 <script src="js/data/recruit_presets.js"></script>
-<script src="js/data/map_data.js"></script>
 
 <!-- 2. 核心與輔助層 -->
 <script src="js/core/core.js"></script>
@@ -123,6 +124,7 @@
 <script src="js/modals/modal_dates.js"></script>
 <script src="js/modals/modal_advanced.js"></script>
 <script src="js/modals/modal_man_manage.js"></script>
+<script src="js/modals/modal_blueprint.js"></script>
 <script src="js/modals/modal_help.js"></script>
 
 <!-- 5. 六大主分頁層 -->

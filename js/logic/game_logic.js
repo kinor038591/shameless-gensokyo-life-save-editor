@@ -36,6 +36,29 @@ function getAllHeroineKeys(root = saveData) {
   return keys;
 }
 
+function _compareManKeysLogic(a, b) {
+  const na = parseInt(String(a).replace(/\D+/g, ''), 10);
+  const nb = parseInt(String(b).replace(/\D+/g, ''), 10);
+  if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+  return String(a).localeCompare(String(b));
+}
+
+function getActiveManKeys(root = saveData) {
+  const r = root || saveData;
+  const cmp = (typeof compareManKeys === 'function') ? compareManKeys : _compareManKeysLogic;
+  return Object.keys(r?.men || {})
+    .filter(k => r.men[k] && !r.men[k].gone)
+    .sort(cmp);
+}
+
+function getGoneManKeys(root = saveData) {
+  const r = root || saveData;
+  const cmp = (typeof compareManKeys === 'function') ? compareManKeys : _compareManKeysLogic;
+  return Object.keys(r?.men || {})
+    .filter(k => Boolean(r.men[k]?.gone))
+    .sort(cmp);
+}
+
 // 1. 危險日公式（實測驗證：daysLeft = 3 - ((day + cycle_phase) % 4)）
 // 預設為自動推算模式；手動校準僅存於當次記憶體，載入新存檔時自動歸回預設自動模式
 const DEFAULT_DANGER_CYCLE_TARGET = 3;
@@ -100,9 +123,8 @@ function calcPhaseFromDangerRemDays(remDays) {
 // 1.12 戰況動作鍵名解析（優先查 lang_*.js 的 ov.chart.act_{key}，確保 oral / cunni / paizuri 等新舊鍵皆正確本地化）
 function resolveChartActLabel(actKey) {
   if (!actKey) return '';
-  const k = `ov.chart.act_${actKey}`;
-  const t = L(k);
-  if (t && t !== k) return t;
+  const t = L(`ov.chart.act_${actKey}`);
+  if (t && t !== `ov.chart.act_${actKey}`) return t;
   if (typeof getChartActLabel === 'function') return getChartActLabel(actKey);
   return actKey;
 }
@@ -130,9 +152,8 @@ function isHeroineNightStrolling(h) {
 // 1.16 共用藥物名稱解析（供總覽、戰況、進階等分頁統一顯示 self.drugs / 男角藥效）
 function getDrugDisplayLabel(drugId) {
   if (!drugId) return '';
-  const k = `item.${drugId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : String(drugId);
+  const t = L(`item.${drugId}`);
+  return (t && t !== `item.${drugId}`) ? t : String(drugId);
 }
 
 // 1.17 共用即時狀態與位置互動引擎（統一供 Tab 0 狀態總覽、Tab 4 地圖與其他分頁複用）
@@ -190,11 +211,11 @@ function collectLiveWorldStatus(root = null) {
   if (r?.pc) {
     regChar('pc', 'pc', r.pc.name || L('common.pc_default'), r.pc);
   }
-  getAllHeroineKeys().forEach(hKey => {
+  getAllHeroineKeys(r).forEach(hKey => {
     const h = r?.heroines?.[hKey];
     if (h) regChar(hKey, 'heroine', getHeroineName(hKey, true), h);
   });
-  getActiveManKeys().forEach(mKey => {
+  getActiveManKeys(r).forEach(mKey => {
     const m = r?.men?.[mKey];
     if (m) regChar(mKey, 'man', m.name || mKey, m);
   });
@@ -347,12 +368,12 @@ function formatTasteMatchTooltip(info) {
   if (!info) return '';
   const parts = [];
   if (info.traitHit && info.traitKey) {
-    const k = `man.axes.taste_trait.${info.traitKey}`;
-    parts.push(`✓ ${L(k) || info.traitKey}`);
+    const lbl = L(`man.axes.taste_trait.${info.traitKey}`);
+    parts.push(`✓ ${(lbl && lbl !== `man.axes.taste_trait.${info.traitKey}`) ? lbl : info.traitKey}`);
   }
   if (info.sceneHit && info.sceneKey) {
-    const k = `man.axes.taste_scene.${info.sceneKey}`;
-    parts.push(`✓ ${L(k) || info.sceneKey}`);
+    const lbl = L(`man.axes.taste_scene.${info.sceneKey}`);
+    parts.push(`✓ ${(lbl && lbl !== `man.axes.taste_scene.${info.sceneKey}`) ? lbl : info.sceneKey}`);
   }
   if (info.both) {
     parts.unshift(L('tab1.hero.taste_both_tag'));
@@ -374,70 +395,14 @@ function getTasteChipStyle(info, isPotential = false) {
   return 'border:1px dashed #89b4fa99; background:#181825;';
 }
 
-function buildManTastePreviewEl(axesObj, opts = {}) {
-  const isCompact = Boolean(opts?.compact);
-  const wrap = document.createElement('div');
-  wrap.style.cssText = isCompact
-    ? 'display:flex; flex-wrap:wrap; gap:3px; align-items:center; justify-content:center; max-width:228px; margin:0 auto;'
-    : 'display:flex; flex-wrap:wrap; gap:4px; align-items:center;';
-  if (!saveData?.heroines || !axesObj) {
-    wrap.innerHTML = '<span class="ov-val-muted">—</span>';
-    return wrap;
-  }
-  const fakeMan = { axes: axesObj };
-  const isLonelyScene = axesObj.taste_scene === 'lonely';
-  const direct = [];
-  const potential = [];
-
-  getAllHeroineKeys().forEach(hKey => {
-    const h = saveData.heroines[hKey];
-    if (!h) return;
-    const info = evalManTasteMatchForHeroine(fakeMan, h);
-    const loneTrait = h.traits?.loneliness;
-    const isEasyLonely = isLonelyScene && !info.sceneHit && (loneTrait === 'needy' || loneTrait === 'lonely');
-    if (info.matched) {
-      direct.push({ hKey, info, isEasyLonely });
-    } else if (isEasyLonely) {
-      potential.push({ hKey, info, loneTrait });
-    }
-  });
-
-  // 排序：雙命中(2) > 僅性格(1) > 僅狀況(0)
-  const rankOf = (it) => it.info.both ? 2 : (it.info.traitHit ? 1 : 0);
-  direct.sort((a, b) => rankOf(b) - rankOf(a));
-
-  if (direct.length === 0 && potential.length === 0) {
-    wrap.innerHTML = '<span class="ov-val-muted">—</span>';
-    return wrap;
-  }
-
-  direct.forEach(({ hKey, info, isEasyLonely }) => {
-    const sp = document.createElement('span');
-    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
-    sp.style.cssText = getTasteChipStyle(info, false);
-    sp.textContent = `${info.both ? '★' : ''}${getHeroineName(hKey, true)}`;
-    const tipParts = [formatTasteMatchTooltip(info)];
-    if (isEasyLonely) tipParts.push(L('tab2.man_modal.taste_potential_lonely'));
-    sp.title = tipParts.filter(Boolean).join('｜');
-    wrap.appendChild(sp);
-  });
-
-  potential.forEach(({ hKey }) => {
-    const sp = document.createElement('span');
-    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
-    sp.style.cssText = getTasteChipStyle(null, true);
-    sp.textContent = getHeroineName(hKey, true);
-    sp.title = L('tab2.man_modal.taste_potential_lonely');
-    wrap.appendChild(sp);
-  });
-
-  return wrap;
-}
-
 // 1.5 宅邸滿房／屋敷裝修自動解鎖稱號（不寫入 title_unread，避免遊戲內跳紅點）與心得點數統計
-const MANSION_SINGLE_ROOMS = ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
-const MANSION_ROOMS_REV = ['room_5', 'room_4', 'room_3', 'room_2', 'room_1'];
-const NAGAYA_SINGLE_ROOMS = ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
+const MANSION_SINGLE_ROOMS = (typeof MANSION_GUEST_ROOM_IDS !== 'undefined' && Array.isArray(MANSION_GUEST_ROOM_IDS))
+  ? [...MANSION_GUEST_ROOM_IDS]
+  : ['room_1', 'room_2', 'room_3', 'room_4', 'room_5'];
+const MANSION_ROOMS_REV = [...MANSION_SINGLE_ROOMS].reverse();
+const NAGAYA_SINGLE_ROOMS = (typeof NAGAYA_ROOM_IDS !== 'undefined' && Array.isArray(NAGAYA_ROOM_IDS))
+  ? [...NAGAYA_ROOM_IDS]
+  : ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
 const MAX_ACTIVE_MEN_CAP = 5;
 
 const HEROINE_DEFAULT_NEW_MAN_SIDE = {
@@ -594,10 +559,11 @@ function getRoomOccupantInfo(roomId, excludeManKey = '', root = saveData) {
 }
 
 // 統一同步或安全撤回因本次編輯觸發的滿 5 房稱號 (good_landlord)
-function reconcileFullHouseTitle(root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)) {
+function reconcileFullHouseTitle(root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null), opts = null) {
   if (!root) return false;
   if (isMansionFull(root)) {
-    return syncFullHouseTitle(root);
+    const incrementExisting = Boolean(opts && opts.wasFull === false);
+    return syncFullHouseTitle(root, { incrementExisting });
   }
   const hadGoodLandlord = Array.isArray(initRoot?.titles_open) && initRoot.titles_open.includes('good_landlord');
   if (!hadGoodLandlord) {
@@ -610,6 +576,288 @@ function reconcileFullHouseTitle(root = saveData, initRoot = (typeof initialSave
     }
   }
   return false;
+}
+
+// === 共用住房與房客狀態轉移指令層（B2-ARCH-01：單一寫入入口，對齊 save_22 -> 23 -> 24 / 25 實測） ===
+
+// 指令 1：女角入住／調整宅邸或長屋房間（支援自然與房客同享 own_rooms；自動維護 resident_since / reason 與滿房稱號）
+function assignHeroineRoom(hKey, roomId, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null),
+  reason = 'invited',
+  forceReason = false,
+  clearLodgeWith = true,
+  moveCurrentRoom = false
+} = {}) {
+  const h = root?.heroines?.[hKey];
+  if (!h || !roomId) return { ok: false, reason: 'invalid_args' };
+  const validRooms = ['room_pc', ...MANSION_SINGLE_ROOMS, ...NAGAYA_SINGLE_ROOMS];
+  if (!validRooms.includes(roomId)) return { ok: false, reason: 'invalid_room' };
+
+  const wasFull = isMansionFull(root);
+  const curDay = Number(root.day) || 1;
+  if (!root.own_rooms || typeof root.own_rooms !== 'object') root.own_rooms = {};
+  const prevRoom = root.own_rooms[hKey] || '';
+  root.own_rooms[hKey] = roomId;
+
+  if (h.resident_since === undefined || h.resident_since < 0) {
+    h.resident_since = curDay;
+  }
+  if (forceReason || !h.resident_reason) {
+    h.resident_reason = reason;
+  }
+
+  let clearedLodgeWith = '';
+  if (clearLodgeWith && h.lodge_with) {
+    clearedLodgeWith = h.lodge_with;
+    h.lodge_with = '';
+  }
+  if (moveCurrentRoom) {
+    h.room = roomId;
+  }
+
+  reconcileFullHouseTitle(root, initRoot, { wasFull });
+  return { ok: true, hKey, prevRoom, roomId, clearedLodgeWith };
+}
+
+// 指令 2：女角退房（移除 own_rooms、視需要清 lodge_with、自動撤回本次誤觸之滿房稱號）
+function checkoutHeroineRoom(hKey, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null),
+  clearLodgeWith = false,
+  moveToHome = false
+} = {}) {
+  const h = root?.heroines?.[hKey];
+  if (!h) return { ok: false, reason: 'invalid_heroine' };
+
+  const prevRoom = root.own_rooms?.[hKey] || '';
+  if (root.own_rooms && Object.prototype.hasOwnProperty.call(root.own_rooms, hKey)) {
+    delete root.own_rooms[hKey];
+  }
+  let clearedLodgeWith = '';
+  if (clearLodgeWith && h.lodge_with) {
+    clearedLodgeWith = h.lodge_with;
+    h.lodge_with = '';
+  }
+  if (!h.lodge_with) {
+    h.resident_since = -1;
+    h.resident_reason = '';
+  }
+  if (moveToHome) {
+    const homeId = (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined' && HERO_DEFAULT_HOME_ROOMS[hKey]) || h.home_room || '';
+    if (homeId) h.room = homeId;
+  }
+
+  reconcileFullHouseTitle(root, initRoot);
+  return { ok: true, hKey, prevRoom, clearedLodgeWith };
+}
+
+// 指令 3：房客換房／搬至長屋 ⇄ 邀回宅邸（嚴禁配入 room_pc；完全對齊 save_22 -> 23 -> 25 實測鍵位）
+function moveManRoom(mKey, roomId, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null),
+  markLeftManor = null,
+  moveCurrentRoom = null,
+  clearLodgeHeroines = false
+} = {}) {
+  const man = root?.men?.[mKey];
+  if (!man || man.gone) return { ok: false, reason: 'invalid_man' };
+  if (roomId === 'room_pc') return { ok: false, reason: 'pc_room_forbidden' };
+
+  const targetRoom = String(roomId || '');
+  const validRooms = [...MANSION_SINGLE_ROOMS, ...NAGAYA_SINGLE_ROOMS];
+  if (targetRoom && !validRooms.includes(targetRoom)) {
+    return { ok: false, reason: 'invalid_room' };
+  }
+
+  const wasFull = isMansionFull(root);
+  const curDay = Number(root.day) || 1;
+  const prevRoom = man.own_room || '';
+  const isTargetNagaya = NAGAYA_SINGLE_ROOMS.includes(targetRoom);
+  const isTargetMansion = MANSION_SINGLE_ROOMS.includes(targetRoom);
+  const isFromMansion = MANSION_SINGLE_ROOMS.includes(prevRoom);
+  const isFromNagaya = NAGAYA_SINGLE_ROOMS.includes(prevRoom);
+  const isMovingToNagaya = isTargetNagaya && (markLeftManor === true || (markLeftManor === null && isFromMansion));
+
+  man.own_room = targetRoom;
+
+  const clearedLodgeHeroines = [];
+  if (isMovingToNagaya) {
+    // 實測 save_22 -> 23：搬至長屋寫入 own_room / room / left_manor: true / since_day；同房女角 own_rooms 維持不動
+    man.left_manor = true;
+    man.since_day = curDay;
+    if (moveCurrentRoom !== false) {
+      man.room = targetRoom;
+      if (root.sightings && typeof root.sightings === 'object' && Object.prototype.hasOwnProperty.call(root.sightings, mKey)) {
+        root.sightings[mKey] = targetRoom;
+      }
+    }
+  } else if (isTargetMansion) {
+    // 實測 save_23 -> 25：邀回宅邸僅更新 own_room（left_manor 維持 true 不清除、since_day 不變）
+    if (moveCurrentRoom === true || (moveCurrentRoom === 'if_same' && (!man.room || man.room === prevRoom))) {
+      man.room = targetRoom;
+    }
+  } else if (isTargetNagaya) {
+    if (moveCurrentRoom === true || (moveCurrentRoom === 'if_same' && (!man.room || man.room === prevRoom))) {
+      man.room = targetRoom;
+    }
+  } else if (!targetRoom && clearLodgeHeroines) {
+    getAllHeroineKeys(root).forEach(hKey => {
+      const h = root.heroines?.[hKey];
+      if (h && h.lodge_with === mKey) {
+        h.lodge_with = '';
+        clearedLodgeHeroines.push(hKey);
+      }
+    });
+  }
+
+  reconcileFullHouseTitle(root, initRoot, { wasFull });
+  return {
+    ok: true,
+    mKey,
+    name: man.name || mKey,
+    prevRoom,
+    roomId: targetRoom,
+    movedToNagaya: isMovingToNagaya,
+    invitedToMansion: isTargetMansion && isFromNagaya,
+    clearedLodgeHeroines
+  };
+}
+
+// 預檢「請出幻想鄉」對全員之影響（供 Wave 3 第 10 組劇本差異預覽與執行共用）
+function inspectManDepartureImpact(mKey, root = saveData) {
+  const man = root?.men?.[mKey];
+  if (!man) return { ok: false, reason: 'not_found' };
+  if (man.gone) return { ok: false, reason: 'already_gone' };
+
+  const prevRoom = man.own_room || '';
+  const clearedHostilityFrom = [];
+  Object.entries(root.men || {}).forEach(([oKey, oMan]) => {
+    if (oKey !== mKey && oMan && oMan.hostility && Object.prototype.hasOwnProperty.call(oMan.hostility, mKey)) {
+      clearedHostilityFrom.push(oKey);
+    }
+  });
+
+  const loverHeroines = [];
+  const conservativeRelations = [];
+  const lodgeHeroines = [];
+  const keptOwnRoomHeroines = [];
+
+  getAllHeroineKeys(root).forEach(hKey => {
+    const h = root.heroines?.[hKey];
+    if (!h) return;
+    const side = h.sides?.[mKey];
+    if (side?.relation === 'lover') {
+      loverHeroines.push({
+        hKey,
+        sexCount: Number(side.sex_count) || 0,
+        prevRelSexBase: Number(side.rel_sex_base) || 0
+      });
+    } else if (side?.relation === 'wavering' || side?.relation === 'quarrel') {
+      conservativeRelations.push({ hKey, relation: side.relation });
+    }
+    if (h.lodge_with === mKey) {
+      lodgeHeroines.push(hKey);
+    }
+    if (prevRoom && root.own_rooms?.[hKey] === prevRoom) {
+      keptOwnRoomHeroines.push({ hKey, roomId: prevRoom });
+    }
+  });
+
+  return {
+    ok: true,
+    mKey,
+    name: man.name || mKey,
+    prevRoom,
+    prevCurrentRoom: man.room || '',
+    prevTarget: man.target || '',
+    clearedHostilityFrom,
+    loverHeroines,
+    conservativeRelations,
+    lodgeHeroines,
+    keptOwnRoomHeroines,
+    wasCompanion: root.pc?.companion === mKey
+  };
+}
+
+// 指令 4：房客請出幻想鄉（對齊 save_23 -> 24 實測：gone: true、清空房/目標、刪他男敵對、原戀人轉 ex/faded + reclaim: 5）
+function departManFromGensokyo(mKey, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const impact = inspectManDepartureImpact(mKey, root);
+  if (!impact.ok) return impact;
+
+  const man = root.men[mKey];
+  const curDay = Number(root.day) || 1;
+
+  man.gone = true;
+  man.own_room = '';
+  man.room = '';
+  man.target = '';
+
+  impact.clearedHostilityFrom.forEach(oKey => {
+    if (root.men?.[oKey]?.hostility) {
+      delete root.men[oKey].hostility[mKey];
+    }
+  });
+
+  const convertedLovers = [];
+  const reclaimedHeroines = [];
+  impact.loverHeroines.forEach(({ hKey, sexCount }) => {
+    const side = root.heroines?.[hKey]?.sides?.[mKey];
+    if (!side) return;
+    side.relation = 'ex';
+    side.ex_reason = 'faded';
+    side.since_day = curDay;
+    side.rel_sex_base = sexCount;
+    side.keep_man = '';
+    if (!man.reclaim || typeof man.reclaim !== 'object') man.reclaim = {};
+    man.reclaim[hKey] = 5;
+    convertedLovers.push(hKey);
+    reclaimedHeroines.push(hKey);
+  });
+
+  const clearedLodgeHeroines = [];
+  impact.lodgeHeroines.forEach(hKey => {
+    const h = root.heroines?.[hKey];
+    if (h && h.lodge_with === mKey) {
+      h.lodge_with = '';
+      clearedLodgeHeroines.push(hKey);
+    }
+  });
+
+  if (root.pc?.companion === mKey) {
+    root.pc.companion = '';
+  }
+
+  reconcileFullHouseTitle(root, initRoot);
+
+  const routeSync = { changed: false, nextSubTab: null };
+  if (root === saveData) {
+    if (typeof currentSubTab === 'string' && currentSubTab === `man:${mKey}`) {
+      currentSubTab = 'pc';
+      routeSync.changed = true;
+      routeSync.nextSubTab = 'pc';
+    }
+    if (typeof lastDynamicSubTab === 'string' && lastDynamicSubTab === `man:${mKey}`) {
+      lastDynamicSubTab = 'pc';
+    }
+  }
+
+  return {
+    ok: true,
+    mKey,
+    name: impact.name,
+    prevRoom: impact.prevRoom,
+    convertedLovers,
+    reclaimedHeroines,
+    clearedHostilityFrom: impact.clearedHostilityFrom,
+    clearedLodgeHeroines,
+    keptOwnRoomHeroines: impact.keptOwnRoomHeroines,
+    conservativeRelations: impact.conservativeRelations,
+    routeSync
+  };
 }
 
 // [實驗] 變更本次新增房客的入住房間（同步更新若仍留於原房之即時位置與滿房稱號）
@@ -809,15 +1057,29 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
           if (c.raised_by) c.raised_by = remapStr(c.raised_by);
         });
       }
+      if (s.pregnancy?.candidates) {
+        if (Array.isArray(s.pregnancy.candidates)) {
+          remapStrArr(s.pregnancy.candidates);
+        } else if (typeof s.pregnancy.candidates === 'object') {
+          _remapObjectKeysTwoPhase(s.pregnancy.candidates, idMap, false);
+        }
+      }
       ['all', 'aware'].forEach(mode => {
         const sl = s.sexlog?.[mode];
         if (!sl || typeof sl !== 'object') return;
         _remapObjectKeysTwoPhase(sl.partners, idMap, false);
         _remapObjectKeysTwoPhase(sl.by_actor, idMap, false);
+        if (sl.kisses && typeof sl.kisses === 'object') {
+          _remapObjectKeysTwoPhase(sl.kisses, idMap, false);
+          Object.values(sl.kisses).forEach(ko => {
+            if (ko && typeof ko === 'object' && ko.actor) ko.actor = remapStr(ko.actor);
+          });
+        }
         if (sl.pairs && typeof sl.pairs === 'object') {
           _remapObjectKeysTwoPhase(sl.pairs, idMap, false);
           Object.values(sl.pairs).forEach(pair => {
             if (!pair || typeof pair !== 'object') return;
+            if (pair.first_sex?.actor) pair.first_sex.actor = remapStr(pair.first_sex.actor);
             if (pair.best?.actor) pair.best.actor = remapStr(pair.best.actor);
             if (Array.isArray(pair.recent)) {
               pair.recent.forEach(rec => { if (rec?.actor) rec.actor = remapStr(rec.actor); });
@@ -831,6 +1093,22 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
       });
     }
 
+    if (hObj.man_follow && typeof hObj.man_follow === 'object' && hObj.man_follow.man) {
+      hObj.man_follow.man = remapStr(hObj.man_follow.man);
+    } else if (typeof hObj.man_follow === 'string') {
+      hObj.man_follow = remapStr(hObj.man_follow);
+    }
+    if (typeof hObj.called_man === 'string') {
+      hObj.called_man = remapStr(hObj.called_man);
+    } else if (hObj.called_man && typeof hObj.called_man === 'object' && hObj.called_man.man) {
+      hObj.called_man.man = remapStr(hObj.called_man.man);
+    }
+    if (hObj.sent_to_man && typeof hObj.sent_to_man === 'object' && hObj.sent_to_man.man) {
+      hObj.sent_to_man.man = remapStr(hObj.sent_to_man.man);
+    } else if (typeof hObj.sent_to_man === 'string') {
+      hObj.sent_to_man = remapStr(hObj.sent_to_man);
+    }
+
     remapKnowledgeArr(hObj.knowledge);
     if (Array.isArray(hObj.date_plans)) {
       hObj.date_plans.forEach(dp => { if (dp?.with) dp.with = remapStr(dp.with); });
@@ -840,7 +1118,7 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
     }
   });
 
-  // 3. 主角情報、同行、用藥、約會、照片與人里流言、地圖寶珠
+  // 3. 主角情報、同行、用藥、約會、照片與人里流言、即時互動、目擊、道具旗標、地圖寶珠
   if (root.pc && typeof root.pc === 'object') {
     if (root.pc.companion) root.pc.companion = remapStr(root.pc.companion);
     remapKnowledgeArr(root.pc.knowledge);
@@ -850,6 +1128,7 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
     if (Array.isArray(root.pc.drug_log)) {
       root.pc.drug_log.forEach(dl => {
         if (!dl || typeof dl !== 'object') return;
+        if (dl.id) dl.id = remapStr(dl.id);
         if (dl.target) dl.target = remapStr(dl.target);
         if (dl.actor) dl.actor = remapStr(dl.actor);
         if (dl.who) dl.who = remapStr(dl.who);
@@ -864,6 +1143,36 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
           if (p.about) p.about = remapStr(p.about);
         });
       }
+    });
+  }
+
+  if (root.ongoing_sex && typeof root.ongoing_sex === 'object') {
+    _remapObjectKeysTwoPhase(root.ongoing_sex, idMap, false);
+    Object.values(root.ongoing_sex).forEach(entry => {
+      if (!entry || typeof entry !== 'object') return;
+      if (entry.actor) entry.actor = remapStr(entry.actor);
+      if (entry.man) entry.man = remapStr(entry.man);
+      if (entry.id) entry.id = remapStr(entry.id);
+    });
+  }
+
+  if (root.sightings && typeof root.sightings === 'object') {
+    _remapObjectKeysTwoPhase(root.sightings, idMap, false);
+  }
+
+  if (root.flags?.used_condoms && typeof root.flags.used_condoms === 'object') {
+    Object.values(root.flags.used_condoms).forEach(uc => {
+      if (uc && typeof uc === 'object' && uc.actor) uc.actor = remapStr(uc.actor);
+    });
+  }
+
+  if (root.flags?.incense && typeof root.flags.incense === 'object') {
+    Object.values(root.flags.incense).forEach(inc => {
+      if (!inc || typeof inc !== 'object') return;
+      if (Array.isArray(inc.dosed)) remapStrArr(inc.dosed);
+      else if (inc.dosed && typeof inc.dosed === 'object') _remapObjectKeysTwoPhase(inc.dosed, idMap, false);
+      if (Array.isArray(inc.hit)) remapStrArr(inc.hit);
+      else if (inc.hit && typeof inc.hit === 'object') _remapObjectKeysTwoPhase(inc.hit, idMap, false);
     });
   }
 
@@ -892,20 +1201,30 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
   const origSeq = Number(initRoot?.men_seq) || 0;
   root.men_seq = Math.max(origSeq, maxRem);
 
-  // 5. 同步編輯器狀態與範本預覽快取鍵
-  if (typeof currentSubTab === 'string' && currentSubTab.startsWith('man:')) {
-    const curId = currentSubTab.slice(4);
-    if (idMap[curId]) currentSubTab = `man:${idMap[curId]}`;
-  }
-  if (typeof lastSubTabBySection === 'object' && lastSubTabBySection?.dynamic?.startsWith('man:')) {
-    const dynId = lastSubTabBySection.dynamic.slice(4);
-    if (idMap[dynId]) lastSubTabBySection.dynamic = `man:${idMap[dynId]}`;
+  // 5. 同步編輯器狀態與範本預覽快取鍵（同步 currentSubTab 與 lastDynamicSubTab，並回傳 routeSync）
+  const routeSync = { changed: false, nextSubTab: null, nextLastDynamicSubTab: null };
+  if (root === saveData) {
+    if (typeof currentSubTab === 'string' && currentSubTab.startsWith('man:')) {
+      const curId = currentSubTab.slice(4);
+      if (idMap[curId]) {
+        currentSubTab = `man:${idMap[curId]}`;
+        routeSync.changed = true;
+        routeSync.nextSubTab = currentSubTab;
+      }
+    }
+    if (typeof lastDynamicSubTab === 'string' && lastDynamicSubTab.startsWith('man:')) {
+      const dynId = lastDynamicSubTab.slice(4);
+      if (idMap[dynId]) {
+        lastDynamicSubTab = `man:${idMap[dynId]}`;
+        routeSync.nextLastDynamicSubTab = lastDynamicSubTab;
+      }
+    }
   }
   if (typeof remapBlueprintManCacheKeys === 'function') {
     remapBlueprintManCacheKeys(idMap);
   }
 
-  return { ok: true, count: oldKeys.length, idMap, menSeq: root.men_seq };
+  return { ok: true, count: oldKeys.length, idMap, menSeq: root.men_seq, routeSync };
 }
 
 // [實驗] 直接於存檔新增同居房客（補入最小可用空缺號、自動配房 room_5→room_1 滿轉長屋 1→5、標準開局面板）
@@ -1114,7 +1433,7 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
 
   delete root.men[mKey];
 
-  // 清除所有女角中指向該房客的關係、暫存事件與情報
+  // 清除所有女角中指向該房客的關係、暫存事件、性交紀錄、跟隨呼叫與情報
   getAllHeroineKeys(root).forEach(hKey => {
     const hObj = root.heroines?.[hKey];
     if (!hObj) return;
@@ -1123,20 +1442,81 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
       delete root.flags.start_relations[hKey][mKey];
     }
     if (hObj.lodge_with === mKey) hObj.lodge_with = '';
-    if (hObj.self?.body_lean === mKey) hObj.self.body_lean = '';
-    if (hObj.self?.mark?.by === mKey) {
-      hObj.self.mark = {};
-      hObj.self.mark_seen = false;
+    if (hObj.man_follow && typeof hObj.man_follow === 'object' && hObj.man_follow.man === mKey) {
+      delete hObj.man_follow;
+    } else if (hObj.man_follow === mKey) {
+      hObj.man_follow = '';
     }
-    if (hObj.self?.report_due?.man === mKey) delete hObj.self.report_due;
-    if (hObj.self?.pregnancy) {
-      if (hObj.self.pregnancy.by === mKey) hObj.self.pregnancy.by = '';
-      if (hObj.self.pregnancy.believes === mKey) hObj.self.pregnancy.believes = '';
-      if (hObj.self.pregnancy.raised_by === mKey) hObj.self.pregnancy.raised_by = '';
+    if (hObj.called_man === mKey) {
+      hObj.called_man = '';
+    } else if (hObj.called_man && typeof hObj.called_man === 'object' && hObj.called_man.man === mKey) {
+      delete hObj.called_man;
     }
-    Object.values(hObj.sides || {}).forEach(s => {
-      if (s && s.waver_to === mKey) s.waver_to = '';
+    if (hObj.sent_to_man && typeof hObj.sent_to_man === 'object' && hObj.sent_to_man.man === mKey) {
+      delete hObj.sent_to_man;
+    } else if (hObj.sent_to_man === mKey) {
+      hObj.sent_to_man = '';
+    }
+
+    if (hObj.self && typeof hObj.self === 'object') {
+      const s = hObj.self;
+      if (s.body_lean === mKey) s.body_lean = '';
+      if (s.first_partner === mKey) s.first_partner = '';
+      if (s.mark?.by === mKey) {
+        s.mark = {};
+        s.mark_seen = false;
+      }
+      if (s.report_due?.man === mKey || s.report_due?.actor === mKey) delete s.report_due;
+      if (s.last_sex?.actor === mKey) s.last_sex = {};
+      if (s.cum_left && mKey in s.cum_left) delete s.cum_left[mKey];
+      if (Array.isArray(s.danger_log)) {
+        s.danger_log = s.danger_log.filter(d => d?.actor !== mKey);
+      }
+      if (s.pregnancy) {
+        if (s.pregnancy.by === mKey) s.pregnancy.by = '';
+        if (s.pregnancy.believes === mKey) s.pregnancy.believes = '';
+        if (s.pregnancy.raised_by === mKey) s.pregnancy.raised_by = '';
+        if (Array.isArray(s.pregnancy.candidates)) {
+          s.pregnancy.candidates = s.pregnancy.candidates.filter(c => c !== mKey);
+        } else if (s.pregnancy.candidates && typeof s.pregnancy.candidates === 'object') {
+          delete s.pregnancy.candidates[mKey];
+        }
+      }
+      ['all', 'aware'].forEach(mode => {
+        const sl = s.sexlog?.[mode];
+        if (!sl || typeof sl !== 'object') return;
+        if (sl.partners) delete sl.partners[mKey];
+        if (sl.by_actor) delete sl.by_actor[mKey];
+        if (sl.pairs) delete sl.pairs[mKey];
+        if (sl.kisses && typeof sl.kisses === 'object') {
+          delete sl.kisses[mKey];
+          Object.keys(sl.kisses).forEach(k => {
+            if (sl.kisses[k]?.actor === mKey) delete sl.kisses[k];
+          });
+        }
+        if (sl.first_kiss?.actor === mKey) sl.first_kiss = {};
+        if (sl.first_sex?.actor === mKey) sl.first_sex = {};
+        if (sl.best?.actor === mKey) sl.best = {};
+        if (sl.recent?.actor === mKey) sl.recent = {};
+      });
+    }
+
+    Object.values(hObj.sides || {}).forEach(side => {
+      if (!side || typeof side !== 'object') return;
+      if (side.waver_to === mKey) side.waver_to = '';
+      if (side.explain_other === mKey) side.explain_other = '';
+      if (side.remark_other === mKey) side.remark_other = '';
+      if (side.told_seen === mKey) side.told_seen = '';
+      if (side.confront === mKey) side.confront = '';
+      if (Array.isArray(side.trio_with)) side.trio_with = side.trio_with.filter(x => x !== mKey);
+      if (Array.isArray(side.accepted)) side.accepted = side.accepted.filter(x => x !== mKey);
+      if (side.accept_how && mKey in side.accept_how) delete side.accept_how[mKey];
+      if (side.man_ok && mKey in side.man_ok) delete side.man_ok[mKey];
+      if (side.suspect && mKey in side.suspect) delete side.suspect[mKey];
     });
+    if (Array.isArray(hObj.date_plans)) {
+      hObj.date_plans = hObj.date_plans.filter(dp => dp?.with !== mKey);
+    }
     if (Array.isArray(hObj.knowledge)) {
       hObj.knowledge = hObj.knowledge.filter(item => item?.actor !== mKey && item?.about !== mKey);
     }
@@ -1151,10 +1531,52 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
     }
   });
 
-  if (Array.isArray(root.pc?.knowledge)) {
-    root.pc.knowledge = root.pc.knowledge.filter(item => item?.actor !== mKey && item?.about !== mKey);
+  // 清除主角情報、同行、用藥歷史與約會
+  if (root.pc && typeof root.pc === 'object') {
+    if (Array.isArray(root.pc.knowledge)) {
+      root.pc.knowledge = root.pc.knowledge.filter(item => item?.actor !== mKey && item?.about !== mKey);
+    }
+    if (root.pc.companion === mKey) root.pc.companion = '';
+    if (Array.isArray(root.pc.date_plans)) {
+      root.pc.date_plans = root.pc.date_plans.filter(dp => dp?.with !== mKey);
+    }
+    if (Array.isArray(root.pc.drug_log)) {
+      root.pc.drug_log = root.pc.drug_log.filter(dl =>
+        dl?.id !== mKey && dl?.target !== mKey && dl?.actor !== mKey && dl?.who !== mKey
+      );
+    }
   }
-  if (root.pc?.companion === mKey) root.pc.companion = '';
+
+  // 清除即時親密互動、目擊、使用保險套、薰香與人里流言
+  if (root.ongoing_sex && typeof root.ongoing_sex === 'object') {
+    delete root.ongoing_sex[mKey];
+    Object.keys(root.ongoing_sex).forEach(k => {
+      const entry = root.ongoing_sex[k];
+      if (entry && (entry.actor === mKey || entry.man === mKey || entry.id === mKey)) {
+        delete root.ongoing_sex[k];
+      }
+    });
+  }
+  if (root.sightings && typeof root.sightings === 'object') {
+    delete root.sightings[mKey];
+  }
+  if (root.flags?.used_condoms && typeof root.flags.used_condoms === 'object') {
+    Object.keys(root.flags.used_condoms).forEach(rKey => {
+      if (root.flags.used_condoms[rKey]?.actor === mKey) delete root.flags.used_condoms[rKey];
+    });
+  }
+  if (root.flags?.incense && typeof root.flags.incense === 'object') {
+    Object.values(root.flags.incense).forEach(inc => {
+      if (!inc || typeof inc !== 'object') return;
+      if (Array.isArray(inc.dosed)) inc.dosed = inc.dosed.filter(x => x !== mKey);
+      else if (inc.dosed && typeof inc.dosed === 'object') delete inc.dosed[mKey];
+      if (Array.isArray(inc.hit)) inc.hit = inc.hit.filter(x => x !== mKey);
+      else if (inc.hit && typeof inc.hit === 'object') delete inc.hit[mKey];
+    });
+  }
+  if (Array.isArray(root.flags?.town_rumors)) {
+    root.flags.town_rumors = root.flags.town_rumors.filter(r => r?.actor !== mKey && r?.about !== mKey);
+  }
 
   // 安全回退 men_seq（不低於原存檔值或剩餘最大編號）
   let maxRem = 0;
@@ -1168,12 +1590,26 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
   // 若本次新增恰好觸發滿房稱號且原存檔原本沒有，刪除後若已不滿房則同步撤回
   reconcileFullHouseTitle(root, initRoot);
 
-  // 若目前停留於已刪除房客的子分頁，自動切回主角頁防白屏
-  if (typeof currentSubTab === 'string' && currentSubTab === `man:${mKey}`) {
-    currentSubTab = 'pc';
+  // 清除該房客之範本預覽快取（若有註冊清理鉤子）
+  if (typeof clearBlueprintManCacheKey === 'function') {
+    clearBlueprintManCacheKey(mKey);
   }
 
-  return { ok: true, manKey: mKey, name: removedName, roomId: removedRoom, menSeq: root.men_seq };
+  // 若目前停留於已刪除房客的子分頁，同步切回主角頁防白屏並回傳 routeSync
+  const routeSync = { changed: false, nextSubTab: null, nextLastDynamicSubTab: null };
+  if (root === saveData) {
+    if (typeof currentSubTab === 'string' && currentSubTab === `man:${mKey}`) {
+      currentSubTab = 'pc';
+      routeSync.changed = true;
+      routeSync.nextSubTab = 'pc';
+    }
+    if (typeof lastDynamicSubTab === 'string' && lastDynamicSubTab === `man:${mKey}`) {
+      lastDynamicSubTab = 'pc';
+      routeSync.nextLastDynamicSubTab = 'pc';
+    }
+  }
+
+  return { ok: true, manKey: mKey, name: removedName, roomId: removedRoom, menSeq: root.men_seq, routeSync };
 }
 
 const ESTATE_UPGRADE_TITLE_MAP = {
@@ -1194,7 +1630,7 @@ function isMansionFull(root = saveData) {
   return MANSION_SINGLE_ROOMS.every(r => used.has(r));
 }
 
-function syncFullHouseTitle(root = saveData) {
+function syncFullHouseTitle(root = saveData, opts = null) {
   if (!root || !isMansionFull(root)) return false;
   let unlockedNow = false;
   if (!Array.isArray(root.titles_open)) root.titles_open = [];
@@ -1203,9 +1639,12 @@ function syncFullHouseTitle(root = saveData) {
     unlockedNow = true;
   }
   if (!root.run_records || typeof root.run_records !== 'object') root.run_records = {};
+  const loopNum = Number(root.flags?.loop) || 1;
   if (!root.run_records.house_full) {
-    const loopNum = Number(root.flags?.loop) || 1;
     root.run_records.house_full = { count: 1, first_loop: loopNum, last_loop: loopNum };
+  } else if (opts?.incrementExisting) {
+    root.run_records.house_full.count = (Number(root.run_records.house_full.count) || 0) + 1;
+    root.run_records.house_full.last_loop = loopNum;
   }
   return unlockedNow;
 }
@@ -1257,9 +1696,11 @@ function syncPublicLoverKnowledge(hKey, actorKey, isPublic) {
   Object.entries(saveData.men || {}).forEach(([k, obj]) => holders.push({ id: k, obj }));
 
   holders.forEach(({ id, obj }) => {
-    if (!Array.isArray(obj.knowledge)) obj.knowledge = [];
+    if (!obj || typeof obj !== 'object') return;
     if (isPublic) {
+      if (obj.gone) return;
       if (id === hKey || id === actorKey) return;
+      if (!Array.isArray(obj.knowledge)) obj.knowledge = [];
       if (!obj.knowledge.some(isTargetEntry)) {
         obj.knowledge.push({
           about: hKey,
@@ -1270,7 +1711,7 @@ function syncPublicLoverKnowledge(hKey, actorKey, isPublic) {
           source: "public"
         });
       }
-    } else {
+    } else if (Array.isArray(obj.knowledge)) {
       obj.knowledge = obj.knowledge.filter(item => !isTargetEntry(item));
     }
   });
@@ -1283,7 +1724,8 @@ function syncPregnancyEvidenceChain(hKey, targetActor) {
   const cDay = h.self.pregnancy?.conceived_day || saveData.day || 1;
 
   if (!Array.isArray(h.self.danger_log)) h.self.danger_log = [];
-  h.self.danger_log = h.self.danger_log.filter(d => d.actor === targetActor && d.way !== "inside");
+  // B2-BUG-01：保留所有其他對象紀錄，僅移除同對象既有 inside 條目後重新補入
+  h.self.danger_log = h.self.danger_log.filter(d => !(d && d.actor === targetActor && d.way === "inside"));
   h.self.danger_log.push({
     actor: targetActor,
     aware: true,
@@ -1324,6 +1766,7 @@ function wipeHeroineHistoryScoped(hKey, targetActor, scope = "both") {
     if (awareObj) {
       if (awareObj.partners) delete awareObj.partners[aKey];
       if (awareObj.pairs) delete awareObj.pairs[aKey];
+      if (awareObj.kisses) delete awareObj.kisses[aKey];
       if (awareObj.first_kiss?.actor === aKey) awareObj.first_kiss = {};
       if (awareObj.first_sex?.actor === aKey) awareObj.first_sex = {};
       if (awareObj.best?.actor === aKey) awareObj.best = {};
@@ -1332,7 +1775,7 @@ function wipeHeroineHistoryScoped(hKey, targetActor, scope = "both") {
 
     if (scope === "aware_only") {
       if (Array.isArray(h.self?.danger_log)) {
-        h.self.danger_log.forEach(d => { if (d.actor === aKey) d.aware = false; });
+        h.self.danger_log.forEach(d => { if (d && d.actor === aKey) d.aware = false; });
       }
       return;
     }
@@ -1351,6 +1794,7 @@ function wipeHeroineHistoryScoped(hKey, targetActor, scope = "both") {
     if (allObj) {
       if (allObj.partners) delete allObj.partners[aKey];
       if (allObj.pairs) delete allObj.pairs[aKey];
+      if (allObj.kisses) delete allObj.kisses[aKey];
       if (allObj.first_kiss?.actor === aKey) allObj.first_kiss = {};
       if (allObj.first_sex?.actor === aKey) allObj.first_sex = {};
       if (allObj.best?.actor === aKey) allObj.best = {};
@@ -1359,56 +1803,135 @@ function wipeHeroineHistoryScoped(hKey, targetActor, scope = "both") {
 
     if (aKey !== 'pc' && saveData.men?.[aKey]) {
       const man = saveData.men[aKey];
-      if (Array.isArray(man.recent_log)) man.recent_log = man.recent_log.filter(item => item.heroine !== hKey);
+      if (Array.isArray(man.recent_log)) man.recent_log = man.recent_log.filter(item => item?.heroine !== hKey);
       if (man.sexlog) {
         if (man.sexlog.partners) delete man.sexlog.partners[hKey];
         if (man.sexlog.pairs) delete man.sexlog.pairs[hKey];
+        if (man.sexlog.kisses) delete man.sexlog.kisses[hKey];
         if (man.sexlog.first_kiss?.heroine === hKey) man.sexlog.first_kiss = {};
         if (man.sexlog.first_sex?.heroine === hKey) man.sexlog.first_sex = {};
         if (man.sexlog.best?.heroine === hKey) man.sexlog.best = {};
         if (man.sexlog.recent?.heroine === hKey) man.sexlog.recent = {};
       }
     } else if (aKey === 'pc' && Array.isArray(saveData.pc?.recent_log)) {
-      saveData.pc.recent_log = saveData.pc.recent_log.filter(item => item.heroine !== hKey);
+      saveData.pc.recent_log = saveData.pc.recent_log.filter(item => item?.heroine !== hKey);
     }
 
     if (h.self?.cum_left) delete h.self.cum_left[aKey];
     if (h.self?.mark?.by === aKey) { h.self.mark = {}; h.self.mark_seen = false; }
-    if (Array.isArray(h.self?.danger_log)) h.self.danger_log = h.self.danger_log.filter(d => d.actor !== aKey);
+    if (Array.isArray(h.self?.danger_log)) h.self.danger_log = h.self.danger_log.filter(d => d?.actor !== aKey);
     if (h.self?.last_sex?.actor === aKey) h.self.last_sex = {};
   });
 
-  if (scope === "both" && (targetActor === "ALL" || h.self?.first_partner === targetActor)) {
-    h.self.first_partner = "";
-    if (h.self?.parts) { h.self.parts.mouth = 0; h.self.parts.breast = 0; h.self.parts.pussy = 0; }
+  if (scope === "both") {
+    let remTotalSex = 0;
+    Object.values(h.sides || {}).forEach(s => { remTotalSex += Number(s?.sex_count) || 0; });
+    if (targetActor === "ALL" || remTotalSex === 0) {
+      if (h.self) h.self.first_partner = "";
+      if (h.self?.parts) { h.self.parts.mouth = 0; h.self.parts.breast = 0; h.self.parts.pussy = 0; }
+    } else if (h.self?.first_partner === targetActor) {
+      // B2-BUG-02：仍有其他對象經驗時保留部位開發度，僅重算 first_partner
+      const allObj = h.self?.sexlog?.all;
+      let nextFirst = allObj?.first_sex?.actor || "";
+      if (!nextFirst && allObj?.pairs) {
+        let bestDay = Infinity;
+        Object.entries(allObj.pairs).forEach(([ak, pair]) => {
+          const d = Number(pair?.first_sex?.day);
+          if (Number.isFinite(d) && d > 0 && d < bestDay) {
+            bestDay = d;
+            nextFirst = ak;
+          }
+        });
+      }
+      if (!nextFirst) {
+        const foundEntry = Object.entries(h.sides || {}).find(([, s]) => (Number(s?.sex_count) || 0) > 0);
+        nextFirst = foundEntry ? foundEntry[0] : "";
+      }
+      h.self.first_partner = nextFirst;
+    }
   }
 
-  recalcSexTotals(hKey);
+  recalcSexTotals(hKey, { scope });
 }
 
-function recalcSexTotals(hKey) {
+function recalcSexTotals(hKey, opts = null) {
   const h = saveData.heroines?.[hKey];
   if (!h || !h.sides) return;
-  let totalSex = 0, totalCreampie = 0;
+
+  let totalSexAll = 0;
+  let totalCreampieAll = 0;
   Object.values(h.sides).forEach(s => {
-    totalSex += Number(s.sex_count) || 0;
-    totalCreampie += Number(s.creampie_count) || 0;
+    totalSexAll += Number(s?.sex_count) || 0;
+    totalCreampieAll += Number(s?.creampie_count) || 0;
   });
 
-  ["all", "aware"].forEach(mode => {
-    const nObj = h.self?.sexlog?.[mode]?.n;
-    if (nObj) {
-      nObj.sex = totalSex;
-      nObj.creampie = totalCreampie;
-      if (totalSex === 0) {
-        nObj.orgasms = 0; nObj.cheat = 0; nObj.together = 0;
-        nObj.climax_fast = 0; nObj.climax_slow = 0;
-        h.self.sexlog[mode].acts = {};
+  // 1) 裏層（all）：依各對象 sides 加總
+  const allObj = h.self?.sexlog?.all;
+  if (allObj?.n) {
+    allObj.n.sex = totalSexAll;
+    allObj.n.creampie = totalCreampieAll;
+    if (totalSexAll === 0) {
+      allObj.n.orgasms = 0;
+      allObj.n.cheat = 0;
+      allObj.n.together = 0;
+      allObj.n.climax_fast = 0;
+      allObj.n.climax_slow = 0;
+      allObj.n.creampie_wanted = 0;
+      allObj.acts = {};
+    }
+  }
+
+  // 2) 表層（aware）：獨立依 aware.partners / aware.pairs 重算，絕不把 all 覆蓋進 aware（修復 B2-BUG-02）
+  const awareObj = h.self?.sexlog?.aware;
+  if (awareObj?.n) {
+    const awarePartners = (awareObj.partners && typeof awareObj.partners === 'object') ? awareObj.partners : {};
+    const awarePairs = (awareObj.pairs && typeof awareObj.pairs === 'object') ? awareObj.pairs : {};
+    const awareActorKeys = new Set([...Object.keys(awarePartners), ...Object.keys(awarePairs)]);
+
+    let awareSex = 0;
+    awareActorKeys.forEach(ak => {
+      if (Object.prototype.hasOwnProperty.call(awarePartners, ak)) {
+        awareSex += Number(awarePartners[ak]) || 0;
+      } else {
+        awareSex += Number(awarePairs[ak]?.n?.sex) || 0;
+      }
+    });
+    if (awareSex > totalSexAll) awareSex = totalSexAll;
+    awareObj.n.sex = awareSex;
+
+    if (awareSex === 0) {
+      awareObj.n.creampie = 0;
+      awareObj.n.creampie_wanted = 0;
+      awareObj.n.orgasms = 0;
+      awareObj.n.cheat = 0;
+      awareObj.n.together = 0;
+      awareObj.n.climax_fast = 0;
+      awareObj.n.climax_slow = 0;
+      awareObj.acts = {};
+    } else {
+      const pairEntries = Object.values(awarePairs).filter(p => p && p.n && typeof p.n === 'object');
+      if (pairEntries.length > 0) {
+        const sumField = (field) => pairEntries.reduce((acc, p) => acc + (Number(p.n[field]) || 0), 0);
+        awareObj.n.creampie = Math.min(sumField('creampie'), totalCreampieAll);
+        if (opts?.scope === 'aware_only' || opts?.scope === 'both') {
+          awareObj.n.orgasms = sumField('orgasms');
+          awareObj.n.cheat = sumField('cheat');
+          awareObj.n.together = sumField('together');
+          awareObj.n.climax_fast = sumField('climax_fast');
+          awareObj.n.climax_slow = sumField('climax_slow');
+          if ('creampie_wanted' in awareObj.n) awareObj.n.creampie_wanted = sumField('creampie_wanted');
+        }
+      } else {
+        awareObj.n.creampie = Math.min(Number(awareObj.n.creampie) || 0, totalCreampieAll);
       }
     }
-  });
+  }
+
   if (h.talent_counts) {
-    h.talent_counts.creampies = totalCreampie;
-    if (totalSex === 0) { h.talent_counts.orgasms = 0; h.talent_counts.cheats = 0; }
+    h.talent_counts.creampies = totalCreampieAll;
+    if (totalSexAll === 0) {
+      h.talent_counts.orgasms = 0;
+      h.talent_counts.cheats = 0;
+    }
   }
 }

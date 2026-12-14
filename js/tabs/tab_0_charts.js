@@ -1,4 +1,4 @@
-// === 第一主分頁（子分頁 5）：🏆 戰況排行與趨勢（薄殼入口：3 段專精視角切換 ＋ 表／裏紀錄模式 ＋ 共用輔助） ===
+// === 第一主分頁（子分頁 5）：🏆 戰況排行與趨勢（v4.9.2：3 段專精視角切換 ＋ 表／裏模式 ＋ 共用白名單與懸停引擎） ===
 // 子視角模組：
 //   1. tab_0_charts_rivalry.js  — ⚔️ 競爭與節奏（女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0）
 //   2. tab_0_charts_body.js     — 🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因）
@@ -9,10 +9,20 @@ const CHART_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, 
 
 let chartActiveView = 'rivalry';      // 'rivalry' | 'body' | 'timeline'
 let chartRecordMode = 'voluntary';    // 'voluntary' (表：主觀意願) | 'all' (裏：全部實績)
+let chartWhitelistOnly = true;        // 決策 6b：三處體驗版白名單開關共用單一狀態
 
 let chartHeroMetric = 'sex';          // 'sex' | 'creampie' | 'orgasms' | 'faints' | 'dates'
 let chartArenaSort = 'sex';           // 'sex' | 'avg_org' | 'orgasms' | 'sat' | 'cheat'
 let chartIncludeGoneMen = false;
+let _activeChartTipHandlers = null;
+
+function getChartWhitelistOnly() {
+  return chartWhitelistOnly;
+}
+
+function setChartWhitelistOnly(val) {
+  chartWhitelistOnly = Boolean(val);
+}
 
 const CHART_HERO_COLORS = {
   reimu: '#f38ba8',
@@ -39,20 +49,42 @@ function chartSvgEl(tag, attrs = {}) {
   return el;
 }
 
+// B6B-ENH-02：轉呼 Wave 1 共用 escapeHtml()（保留相容別名供子模組無縫對接）
 function chartEsc(str) {
+  if (typeof escapeHtml === 'function') return escapeHtml(str);
   return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function getChartHeroKeys(root = saveData) {
-  const keys = getAllHeroineKeys().filter(k => root?.heroines?.[k]);
-  Object.keys(root?.heroines || {}).forEach(k => {
-    if (!keys.includes(k)) keys.push(k);
+// B6B-BUG-05：統一判定男方對象是否可於當前存檔點擊跳轉
+function isChartActorJumpable(actorId) {
+  if (!actorId) return false;
+  if (actorId === 'pc') return true;
+  return Boolean(saveData?.men?.[actorId]) && !saveData.men[actorId].gone;
+}
+
+// B6B-ENH-02：三視角共用自訂懸停綁定（支援單參 bindChartTips(rootEl) 或四參傳入）
+function bindChartTips(rootEl, showTip = null, moveTip = null, hideTip = null) {
+  if (!rootEl) return;
+  const sTip = showTip || _activeChartTipHandlers?.showTip;
+  const mTip = moveTip || _activeChartTipHandlers?.moveTip;
+  const hTip = hideTip || _activeChartTipHandlers?.hideTip;
+  if (!sTip || !mTip || !hTip) return;
+  rootEl.querySelectorAll('[data-ctip-body]').forEach(el => {
+    if (!el.classList.contains('char-link')) el.style.cursor = 'help';
+    el.addEventListener('mouseenter', (ev) => {
+      const title = el.getAttribute('data-ctip-title') || '';
+      const badge = el.getAttribute('data-ctip-badge') || '';
+      const body = el.getAttribute('data-ctip-body') || '';
+      sTip(ev, title, badge, body);
+    });
+    el.addEventListener('mousemove', mTip);
+    el.addEventListener('mouseleave', hTip);
   });
-  return keys;
 }
 
 function getChartHeroColor(hKey, idx = 0) {
@@ -75,77 +107,63 @@ function getChartActorDisplay(actorId) {
   return actorId;
 }
 
+// B6B-ENH-03：直呼 L(`prefix.${x}`) 對齊 i18n Studio v2.5 靜態偵測
 function getChartTalentLabel(tId) {
-  const acqKey = `hero.talent.acq.${tId}`;
-  const acqTxt = L(acqKey);
-  if (acqTxt && acqTxt !== acqKey) return acqTxt;
-  const innKey = `hero.talent.innate.${tId}`;
-  const innTxt = L(innKey);
-  if (innTxt && innTxt !== innKey) return innTxt;
+  if (!tId) return '';
+  const acqTxt = L(`hero.talent.acq.${tId}`);
+  if (acqTxt && acqTxt !== `hero.talent.acq.${tId}`) return acqTxt;
+  const innTxt = L(`hero.talent.innate.${tId}`);
+  if (innTxt && innTxt !== `hero.talent.innate.${tId}`) return innTxt;
   return tId;
 }
 
+// B6B-BUG-10：對齊 game_logic.js 之 resolveChartActLabel 並補入 oral（避免與 resolveChartActLabel 互相遞迴）
 function getChartActLabel(actKey) {
-  const map = {
-    missionary: 'ov.chart.act_missionary',
-    cowgirl: 'ov.chart.act_cowgirl',
-    doggy: 'ov.chart.act_doggy',
-    breast: 'ov.chart.act_breast',
-    finger: 'ov.chart.act_finger',
-    cunni: 'ov.chart.act_cunni',
-    blowjob: 'ov.chart.act_blowjob',
-    paizuri: 'ov.chart.act_paizuri',
-    handjob: 'ov.chart.act_handjob',
-    kiss: 'ov.chart.act_kiss'
-  };
-  const i18nKey = map[actKey];
-  if (i18nKey) {
-    const t = L(i18nKey);
-    if (t && t !== i18nKey) return t;
+  if (!actKey) return '';
+  const txt = L(`ov.chart.act_${actKey}`);
+  if (txt && txt !== `ov.chart.act_${actKey}`) return txt;
+  if (actKey === 'oral') {
+    const bj = L('ov.chart.act_blowjob');
+    if (bj && bj !== 'ov.chart.act_blowjob') return bj;
   }
   return actKey;
 }
 
 function getChartSlotShort(slot) {
   if (!slot) return '';
-  const k = `slot.${slot}`;
-  const t = L(k);
-  return (t && t !== k) ? t : slot;
+  const t = L(`slot.${slot}`);
+  return (t && t !== `slot.${slot}`) ? t : slot;
 }
 
+// B6B-ENH-03：複用 game_logic.js 之 getDrugDisplayLabel()
 function getChartDrugLabel(drugId, via = '') {
   if (via === 'incense') {
     if (drugId === 'aphro') return L('item.aphro_incense');
     if (drugId === 'sleep') return L('item.sleep_incense');
   }
-  const k = `item.${drugId}`;
-  const t = L(k);
-  return (t && t !== k) ? t : (drugId || L('tab3.drug.unknown'));
+  if (!drugId) return L('tab3.drug.unknown');
+  if (typeof getDrugDisplayLabel === 'function') {
+    return getDrugDisplayLabel(drugId);
+  }
+  const t = L(`item.${drugId}`);
+  return (t && t !== `item.${drugId}`) ? t : drugId;
 }
 
-function getPairMetricValue(hObj, actorId, metric, mode = 'all') {
-  const side = hObj?.sides?.[actorId] || {};
-  if (mode === 'voluntary') {
-    const pairAwareN = hObj?.self?.sexlog?.aware?.pairs?.[actorId]?.n || {};
-    const sexAw = Number(pairAwareN.sex) || 0;
-    const forcedAw = Number(pairAwareN.forced) || 0;
-    const sexVol = sexAw > 0 ? Math.max(0, sexAw - forcedAw) : (Number(side.consensual_count) || 0);
-    if (metric === 'sex') return sexVol;
-    if (metric === 'dates') return Number(side.date_count) || 0;
-    if (sexVol <= 0) return 0;
-    if (metric === 'creampie') return Number(pairAwareN.creampie) || 0;
-    if (metric === 'orgasms') return Number(pairAwareN.orgasms) || 0;
-    if (metric === 'faints') return Number(side.faint_count) || 0;
-    if (metric === 'cheat') return Number(pairAwareN.cheat) || 0;
-    return 0;
+// B6B-BUG-06（決策 4）：改由 AnalyticsEngine.getPairSummary() 單一來源取數，消除重複手算；表視角昏厥回傳 null
+function getPairMetricValue(hKeyOrObj, actorId, metric, mode = 'all', pairCache = null) {
+  let hKey = typeof hKeyOrObj === 'string' ? hKeyOrObj : '';
+  if (!hKey && hKeyOrObj && typeof hKeyOrObj === 'object' && saveData?.heroines) {
+    hKey = Object.keys(saveData.heroines).find(k => saveData.heroines[k] === hKeyOrObj) || '';
   }
-  const pairN = hObj?.self?.sexlog?.all?.pairs?.[actorId]?.n || {};
-  if (metric === 'sex') return Math.max(Number(side.sex_count) || 0, Number(pairN.sex) || 0);
-  if (metric === 'creampie') return Math.max(Number(side.creampie_count) || 0, Number(pairN.creampie) || 0);
-  if (metric === 'orgasms') return Number(pairN.orgasms) || 0;
-  if (metric === 'faints') return Number(side.faint_count) || 0;
-  if (metric === 'dates') return Number(side.date_count) || 0;
-  if (metric === 'cheat') return Math.max(Number(side.cheat_count) || 0, Number(pairN.cheat) || 0);
+  const ps = hKey ? AnalyticsEngine.getPairSummary(saveData, hKey, actorId, pairCache) : null;
+  if (!ps) return (mode === 'voluntary' && metric === 'faints') ? null : 0;
+  if (metric === 'dates') return ps.relation.dateCount;
+  const track = mode === 'voluntary' ? ps.voluntary : ps.all;
+  if (metric === 'sex') return track.sex;
+  if (metric === 'creampie') return track.creampie;
+  if (metric === 'orgasms') return track.orgasms;
+  if (metric === 'faints') return track.faints;
+  if (metric === 'cheat') return track.cheat;
   return 0;
 }
 
@@ -168,7 +186,7 @@ function renderStatsChartsOverview(area) {
 
   const showTip = (ev, title, badge, bodyHtml) => {
     tooltip.innerHTML = `
-      <div class="graph-tt-head"><strong>${chartEsc(title)}</strong>${badge ? `<span class="mini-tag info">${chartEsc(badge)}</span>` : ''}</div>
+      <div class="graph-tt-head"><strong>${escapeHtml(title)}</strong>${badge ? `<span class="mini-tag info">${escapeHtml(badge)}</span>` : ''}</div>
       <div class="graph-tt-body">${bodyHtml}</div>
     `;
     tooltip.style.display = 'block';
@@ -190,9 +208,11 @@ function renderStatsChartsOverview(area) {
   const rerender = () => {
     hideTip();
     host.innerHTML = '';
+    _activeChartTipHandlers = { showTip, moveTip, hideTip };
 
     const data = collectDashboardData();
     const { kpi } = data;
+    const pairCache = typeof AnalyticsEngine.createPairCache === 'function' ? AnalyticsEngine.createPairCache() : null;
 
     // ------------------------------------------
     // 0. 三段專精視角切換列（＋ 血統誤認預警微徽章 ＋ 視角 1 表／裏切換）
@@ -209,9 +229,10 @@ function renderStatsChartsOverview(area) {
       { id: 'timeline', label: L('ov.chart.view_timeline') }
     ].forEach(v => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = `ov-seg-btn ${chartActiveView === v.id ? 'active' : ''}`;
       if (v.id === 'body' && kpi.mismatchAlertCount > 0) {
-        b.innerHTML = `${chartEsc(v.label)}<span class="chart-tab-alert-badge">⚠️ ${kpi.mismatchAlertCount}</span>`;
+        b.innerHTML = `${escapeHtml(v.label)}<span class="chart-tab-alert-badge">⚠️ ${kpi.mismatchAlertCount}</span>`;
         b.title = L('ov.chart.tab_body_alert_tip', { p: kpi.pregCount, a: kpi.mismatchAlertCount });
       } else {
         b.textContent = v.label;
@@ -237,6 +258,7 @@ function renderStatsChartsOverview(area) {
         { id: 'all',       label: L('ov.chart.rec_mode_all'), tip: L('ov.chart.rec_mode_all_tip'), cls: 'chart-rec-btn-all' }
       ].forEach(m => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = `ov-seg-btn ${m.cls} ${chartRecordMode === m.id ? 'active' : ''}`;
         b.textContent = m.label;
         b.title = m.tip;
@@ -249,7 +271,7 @@ function renderStatsChartsOverview(area) {
 
     host.appendChild(viewBar);
 
-    const viewCtx = { data, showTip, moveTip, hideTip, rerender };
+    const viewCtx = { data, pairCache, showTip, moveTip, hideTip, rerender };
 
     if (chartActiveView === 'rivalry') {
       if (typeof renderChartsRivalryView === 'function') {

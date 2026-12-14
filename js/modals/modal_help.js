@@ -12,7 +12,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -20,12 +20,20 @@ let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
 function copySavePathToClipboard(btnEl) {
   const path = HELP_CONFIG.savePathCopy;
   const onCopied = () => {
-    const orig = btnEl.textContent;
+    // B7A-BUG-01：以 dataset.origLabel 與 clearTimeout 防 1.8 秒內連點卡死在「已複製」
+    if (!btnEl.dataset.origLabel) {
+      btnEl.dataset.origLabel = btnEl.textContent;
+    }
+    if (btnEl._copyResetTimer) {
+      clearTimeout(btnEl._copyResetTimer);
+      btnEl._copyResetTimer = null;
+    }
     btnEl.textContent = L('help.btn_copied');
     btnEl.classList.add('green-btn');
-    setTimeout(() => {
-      btnEl.textContent = orig;
+    btnEl._copyResetTimer = setTimeout(() => {
+      btnEl.textContent = btnEl.dataset.origLabel || L('help.btn_copy_path');
       btnEl.classList.remove('green-btn');
+      btnEl._copyResetTimer = null;
     }, 1800);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -109,6 +117,7 @@ function renderWelcomeScreen(area) {
   startCard.querySelector('.welcome-path-full').textContent = L('help.welcome.path_display');
 
   const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
   copyBtn.className = 'small-btn info-btn';
   copyBtn.textContent = L('help.btn_copy_path');
   copyBtn.onclick = () => copySavePathToClipboard(copyBtn);
@@ -125,6 +134,7 @@ function renderWelcomeScreen(area) {
     </div>
   `;
   const openDetailBtn = document.createElement('button');
+  openDetailBtn.type = 'button';
   openDetailBtn.className = 'small-btn secondary';
   openDetailBtn.style.marginTop = '12px';
   openDetailBtn.textContent = L('help.welcome.btn_open_guide');
@@ -172,11 +182,9 @@ function renderWelcomeScreen(area) {
 // 2) 更新日誌模組化渲染（自動標記目前版本 ＋ 折疊早期紀錄）
 // ==========================================
 function buildChangelogCard(ver, isCurrent) {
-  const titleKey = `help.changelog.${ver}.title`;
-  const htmlKey = `help.changelog.${ver}_html`;
-  const titleText = L(titleKey);
-  const listHtml = L(htmlKey);
-  if (titleText === titleKey && listHtml === htmlKey) return null;
+  const titleText = L(`help.changelog.${ver}.title`);
+  const listHtml = L(`help.changelog.${ver}_html`);
+  if (titleText === `help.changelog.${ver}.title` && listHtml === `help.changelog.${ver}_html`) return null;
 
   const card = document.createElement('div');
   card.className = 'card';
@@ -190,9 +198,8 @@ function buildChangelogCard(ver, isCurrent) {
   h3.appendChild(titleSpan);
 
   if (isCurrent) {
-    const badgeKey = 'help.changelog.current_badge';
-    const badgeText = L(badgeKey);
-    if (badgeText && badgeText !== badgeKey) {
+    const badgeText = L('help.changelog.current_badge');
+    if (badgeText && badgeText !== 'help.changelog.current_badge') {
       const badge = document.createElement('span');
       badge.className = 'mini-tag info';
       badge.style.cssText = 'font-size:0.74em; font-weight:bold;';
@@ -257,12 +264,12 @@ function openHelpModal(defaultTab = "guide") {
   openModal(L('help.modal.title'), renderHelpModalContent);
 }
 
-function renderHelpModalContent(body) {
-  body.innerHTML = '';
+function renderHelpModalContent(container) {
+  // B7A-BUG-01：保留外層 container 不覆寫，分頁切換一律重繪外層容器，杜絕 .help-modal-body 無限巢狀堆疊
+  container.innerHTML = '';
   const helpWrap = document.createElement('div');
   helpWrap.className = 'help-modal-body';
-  body.appendChild(helpWrap);
-  body = helpWrap;
+  container.appendChild(helpWrap);
 
   const tabBar = document.createElement('div');
   tabBar.className = 'pill-group';
@@ -278,19 +285,19 @@ function renderHelpModalContent(body) {
     p.textContent = t.label;
     p.onclick = () => {
       currentHelpTab = t.id;
-      renderHelpModalContent(body);
+      renderHelpModalContent(container);
     };
     tabBar.appendChild(p);
   });
-  body.appendChild(tabBar);
+  helpWrap.appendChild(tabBar);
 
   if (currentHelpTab === 'guide') {
     const box = document.createElement('div');
     box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
     box.innerHTML = L('help.guide.content_html');
-    body.appendChild(box);
+    helpWrap.appendChild(box);
   } else if (currentHelpTab === 'changelog') {
-    renderChangelogBox(body);
+    renderChangelogBox(helpWrap);
   } else if (currentHelpTab === 'about') {
     const dlsiteNoteText = L('help.link.dlsite_region_note');
     const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
@@ -322,6 +329,6 @@ function renderHelpModalContent(body) {
       noteEl.textContent = dlsiteNoteText;
       noteEl.style.display = 'block';
     }
-    body.appendChild(box);
+    helpWrap.appendChild(box);
   }
 }
