@@ -1935,3 +1935,341 @@ function recalcSexTotals(hKey, opts = null) {
     }
   }
 }
+
+// ==========================================
+// v4.9.3 共用純邏輯契約：全存檔約會彙整與特殊日期事件行程衝突偵測（嚴格零 DOM）
+// ==========================================
+
+function collectAllDatePlans(root = null) {
+  const r = root || saveData;
+  if (!r || typeof r !== 'object') return [];
+  const out = [];
+
+  const pcPlans = Array.isArray(r.pc?.date_plans) ? r.pc.date_plans : [];
+  const pcName = r.pc?.name || (typeof L === 'function' ? L('common.pc_default') : '主角');
+  pcPlans.forEach((plan, idx) => {
+    if (!plan || typeof plan !== 'object') return;
+    out.push({
+      uid: `pc:${idx}`,
+      ownerType: 'pc',
+      ownerKey: 'pc',
+      ownerName: pcName,
+      plan,
+      planIdx: idx,
+      day: Number(plan.day) || 0,
+      slot: String(plan.slot || ''),
+      withKey: String(plan.with || ''),
+      met: Boolean(plan.met)
+    });
+  });
+
+  const activeMen = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys(r)
+    : Object.keys(r.men || {}).filter(k => !r.men?.[k]?.gone);
+  activeMen.forEach(mKey => {
+    const m = r.men?.[mKey];
+    if (!m || !Array.isArray(m.date_plans)) return;
+    const mName = m.name || mKey;
+    m.date_plans.forEach((plan, idx) => {
+      if (!plan || typeof plan !== 'object') return;
+      out.push({
+        uid: `${mKey}:${idx}`,
+        ownerType: 'man',
+        ownerKey: mKey,
+        ownerName: mName,
+        plan,
+        planIdx: idx,
+        day: Number(plan.day) || 0,
+        slot: String(plan.slot || ''),
+        withKey: String(plan.with || ''),
+        met: Boolean(plan.met)
+      });
+    });
+  });
+
+  return out;
+}
+
+function detectDailyEventConflicts(root = null, opts = {}) {
+  const r = root || saveData;
+  const curDay = Number(r?.day) || 1;
+  const mode = opts.mode === 'today' ? 'today' : 'next';
+  const eventId = String(opts.eventId || '').trim();
+  const targetDay = mode === 'today' ? curDay : Math.max(1, Math.floor(Number(opts.targetDay) || (curDay + 1)));
+  const guestSet = new Set(Array.isArray(opts.banquetGuestIds) ? opts.banquetGuestIds.filter(Boolean) : []);
+
+  let blockedReason = '';
+  let existingEventWarning = null;
+  const dateConflicts = [];
+  const liveConflicts = [];
+  const guestWarnings = [];
+
+  if (!r || typeof r !== 'object') {
+    return { targetDay, blockedReason, existingEventWarning, dateConflicts, liveConflicts, guestWarnings, hasAnyConflict: false };
+  }
+
+  // 1) 硬阻擋與單槽覆蓋判定（Save v52 僅單一 today_event / next_event 物件槽位；當日運行中事件禁止覆蓋）
+  const activeTodayId = String(r.flags?.today_event?.id || '').trim();
+  const existingNextId = String(r.flags?.next_event?.id || '').trim();
+  const existingNextDay = Number(r.flags?.next_event?.day) || 0;
+
+  if (mode === 'today' && activeTodayId) {
+    blockedReason = 'today_event_active';
+  } else if (mode === 'next' && existingNextId) {
+    if (eventId && existingNextId === eventId && existingNextDay === targetDay) {
+      blockedReason = 'duplicate_same_event';
+    } else {
+      existingEventWarning = {
+        kind: 'next_overwrite',
+        existingId: existingNextId,
+        day: existingNextDay || targetDay,
+        sameDay: existingNextDay === targetDay,
+        sameType: existingNextId === eventId
+      };
+    }
+  }
+
+  // 2) 檢查目標日之約會計畫衝突（宴會特別標示傍晚／夜晚／深夜或受邀女角）
+  const eveningSlots = new Set(['evening', 'night', 'late']);
+  const allPlans = collectAllDatePlans(r);
+  allPlans.forEach(entry => {
+    if (entry.day !== targetDay) return;
+    const isEvening = eveningSlots.has(entry.slot);
+    const involvesGuest = guestSet.size > 0 && guestSet.has(entry.withKey);
+    const isHigh = eventId === 'banquet' ? (isEvening || involvesGuest) : false;
+    dateConflicts.push({
+      ...entry,
+      isEvening,
+      involvesGuest,
+      severity: isHigh ? 'high' : 'info'
+    });
+  });
+
+  // 3) 若目標日即今日，檢查進行中的即時親密與約會狀態
+  if (targetDay === curDay) {
+    Object.values(r.ongoing_sex || {}).forEach(sEntry => {
+      if (!sEntry || typeof sEntry !== 'object') return;
+      const hId = sEntry.id || sEntry.scene?.id || '';
+      const aId = sEntry.actor || sEntry.scene?.actor || '';
+      if (hId || aId) {
+        liveConflicts.push({ kind: 'ongoing_sex', heroKey: hId, actorKey: aId, room: sEntry.room || '' });
+      }
+    });
+    const activeMen = (typeof getActiveManKeys === 'function')
+      ? getActiveManKeys(r)
+      : Object.keys(r.men || {}).filter(k => !r.men?.[k]?.gone);
+    activeMen.forEach(mKey => {
+      const dn = r.men?.[mKey]?.date_now;
+      if (dn && dn.with) {
+        liveConflicts.push({ kind: 'date_now', heroKey: dn.with, actorKey: mKey, room: dn.at || '' });
+      }
+    });
+  }
+
+  // 4) 若為宴會且有選取賓客，檢查女角目前狀態（熟睡 / 醉倒 / 臨盆 / 準備離開）
+  if (eventId === 'banquet' && guestSet.size > 0) {
+    guestSet.forEach(hKey => {
+      const h = r.heroines?.[hKey];
+      if (!h) return;
+      const reasons = [];
+      if (targetDay === curDay && h.self?.asleep) reasons.push('asleep');
+      if (targetDay === curDay && (Number(h.self?.drunk) || 0) >= 3) reasons.push('dead_drunk');
+      const pregDays = Number(h.self?.pregnancy?.days) || 0;
+      if (pregDays > 0 && (pregDays + Math.max(0, targetDay - curDay)) >= 13) reasons.push('near_birth');
+      if (h.leaving && typeof h.leaving === 'object' && Object.keys(h.leaving).length > 0) reasons.push('leaving');
+      if (reasons.length > 0) {
+        guestWarnings.push({ hKey, reasons });
+      }
+    });
+  }
+
+  const hasAnyConflict = Boolean(
+    blockedReason ||
+    existingEventWarning ||
+    dateConflicts.length > 0 ||
+    liveConflicts.length > 0 ||
+    guestWarnings.length > 0
+  );
+
+  return { targetDay, blockedReason, existingEventWarning, dateConflicts, liveConflicts, guestWarnings, hasAnyConflict };
+}
+
+function detectDatePlanConflicts(allPlans = []) {
+  const list = Array.isArray(allPlans) ? allPlans : [];
+  const heroBuckets = new Map();
+  const ownerBuckets = new Map();
+
+  list.forEach(entry => {
+    if (!entry || typeof entry !== 'object') return;
+    const day = Number(entry.day) || 0;
+    const slot = String(entry.slot || '').trim();
+    if (day <= 0 || !slot) return;
+
+    const withKey = String(entry.withKey || '').trim();
+    if (withKey) {
+      const hBucketKey = `${day}|${slot}|${withKey}`;
+      if (!heroBuckets.has(hBucketKey)) heroBuckets.set(hBucketKey, []);
+      heroBuckets.get(hBucketKey).push(entry);
+    }
+
+    const ownerKey = String(entry.ownerKey || '').trim();
+    if (ownerKey) {
+      const oBucketKey = `${day}|${slot}|${ownerKey}`;
+      if (!ownerBuckets.has(oBucketKey)) ownerBuckets.set(oBucketKey, []);
+      ownerBuckets.get(oBucketKey).push(entry);
+    }
+  });
+
+  const heroConflictGroups = new Map();
+  const ownerConflictGroups = new Map();
+  const byUid = new Map();
+
+  const ensureUidRec = (uid) => {
+    if (!byUid.has(uid)) {
+      byUid.set(uid, {
+        heroConflict: false,
+        ownerConflict: false,
+        heroConflictPartners: [],
+        ownerConflictHeroines: []
+      });
+    }
+    return byUid.get(uid);
+  };
+
+  heroBuckets.forEach((group, key) => {
+    if (group.length < 2) return;
+    heroConflictGroups.set(key, group);
+    group.forEach(entry => {
+      const rec = ensureUidRec(entry.uid);
+      rec.heroConflict = true;
+      const partners = [];
+      const seen = new Set();
+      group.forEach(other => {
+        if (other.uid === entry.uid) return;
+        const label = other.ownerName || other.ownerKey || '';
+        if (label && !seen.has(label)) {
+          seen.add(label);
+          partners.push(label);
+        }
+      });
+      rec.heroConflictPartners = partners;
+    });
+  });
+
+  ownerBuckets.forEach((group, key) => {
+    if (group.length < 2) return;
+    ownerConflictGroups.set(key, group);
+    group.forEach(entry => {
+      const rec = ensureUidRec(entry.uid);
+      rec.ownerConflict = true;
+      const heroines = [];
+      const seen = new Set();
+      group.forEach(other => {
+        if (other.uid === entry.uid) return;
+        const wk = String(other.withKey || '').trim();
+        const hLabel = wk
+          ? ((typeof getHeroineName === 'function') ? getHeroineName(wk, true) : wk)
+          : '—';
+        if (!seen.has(hLabel)) {
+          seen.add(hLabel);
+          heroines.push(hLabel);
+        }
+      });
+      rec.ownerConflictHeroines = heroines;
+    });
+  });
+
+  const totalConflictPlans = byUid.size;
+  return {
+    heroConflictGroups,
+    ownerConflictGroups,
+    byUid,
+    totalConflictPlans,
+    hasAnyConflict: totalConflictPlans > 0
+  };
+}
+
+function moveDatePlanOwner(root, fromOwnerType, fromOwnerKey, planIdx, toOwnerType, toOwnerKey, initRoot = null) {
+  const r = root || saveData;
+  if (!r || typeof r !== 'object') return { ok: false, reason: 'invalid_target' };
+
+  const fType = fromOwnerType === 'pc' ? 'pc' : 'man';
+  const fKey = fType === 'pc' ? 'pc' : String(fromOwnerKey || '');
+  const tType = toOwnerType === 'pc' ? 'pc' : 'man';
+  const tKey = tType === 'pc' ? 'pc' : String(toOwnerKey || '');
+
+  if (!fKey || !tKey) return { ok: false, reason: 'invalid_target' };
+  if (fKey === tKey) return { ok: false, reason: 'same_owner' };
+
+  const fromOwner = fType === 'pc' ? r.pc : r.men?.[fKey];
+  const toOwner = tType === 'pc' ? r.pc : r.men?.[tKey];
+  if (!fromOwner || !Array.isArray(fromOwner.date_plans)) {
+    return { ok: false, reason: 'invalid_target' };
+  }
+  if (!Number.isInteger(planIdx) || planIdx < 0 || planIdx >= fromOwner.date_plans.length) {
+    return { ok: false, reason: 'invalid_target' };
+  }
+  if (!toOwner || typeof toOwner !== 'object' || (tType === 'man' && toOwner.gone)) {
+    return { ok: false, reason: 'invalid_target' };
+  }
+
+  // 原物件完整搬移，保留 broke / broke_sex / with_pc 等所有附加條件鍵與未知屬性
+  const [moved] = fromOwner.date_plans.splice(planIdx, 1);
+
+  if (fromOwner.date_plans.length === 0) {
+    const ir = initRoot !== null ? initRoot : (typeof initialSaveData !== 'undefined' ? initialSaveData : null);
+    const hadInitKey = fType === 'pc'
+      ? (ir?.pc?.date_plans !== undefined)
+      : (ir?.men?.[fKey]?.date_plans !== undefined);
+    if (!hadInitKey) {
+      delete fromOwner.date_plans;
+    }
+  }
+
+  if (tType === 'pc') {
+    if (!moved.made) {
+      moved.made = `${Number(r.day) || 1}:${r.slot || 'early'}`;
+    }
+  } else if (moved.made !== undefined) {
+    delete moved.made;
+  }
+
+  if (!Array.isArray(toOwner.date_plans)) toOwner.date_plans = [];
+  toOwner.date_plans.push(moved);
+  return { ok: true, newIdx: toOwner.date_plans.length - 1 };
+}
+
+function getHeroineDateSpotStats(hKey, root = null) {
+  const r = root || saveData;
+  const key = String(hKey || '');
+  const rawDates = r?.heroines?.[key]?.dates;
+  const visited = [];
+
+  if (rawDates && typeof rawDates === 'object' && !Array.isArray(rawDates)) {
+    Object.entries(rawDates).forEach(([roomId, info]) => {
+      if (!roomId || !info || typeof info !== 'object') return;
+      visited.push({
+        roomId,
+        count: Number(info.count) || 0,
+        day: Number(info.day) || 0
+      });
+    });
+  }
+
+  visited.sort((a, b) => (b.count - a.count) || (b.day - a.day) || a.roomId.localeCompare(b.roomId));
+
+  const visitedSet = new Set(visited.map(v => v.roomId));
+  const knownSpots = (typeof KNOWN_DATE_SPOT_IDS !== 'undefined' && Array.isArray(KNOWN_DATE_SPOT_IDS))
+    ? KNOWN_DATE_SPOT_IDS
+    : [];
+  const unvisited = knownSpots.filter(id => !visitedSet.has(id));
+  const totalVisits = visited.reduce((acc, v) => acc + v.count, 0);
+
+  return {
+    hKey: key,
+    visited,
+    unvisited,
+    totalVisits,
+    visitedSpotCount: visited.length
+  };
+}

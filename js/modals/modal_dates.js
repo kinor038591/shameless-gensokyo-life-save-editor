@@ -1,61 +1,350 @@
-// === 共用彈窗：主角與同居男角約會計畫 (date_plans) 編輯器（v4.9.2：即時重查防閉包鎖死 ＋ 未知值保護） ===
+// === 共用彈窗：全角色約會計畫 (date_plans) 編輯器（v4.9.3：四視角切換 ＋ 雙向撞期警告 ＋ 條件鍵保留 ＋ 女角約會地點歷史） ===
 
-function openDatePlansModal(actorType, manKey = null) {
-  const isPc = actorType === 'pc';
-  const targetObj = isPc ? saveData?.pc : saveData?.men?.[manKey];
-  if (!targetObj) return;
-  const actorName = isPc ? (targetObj.name || L('common.pc_default')) : (targetObj.name || manKey);
+let _dateModalScope = 'target';       // 'target' | 'all'
+let _dateModalShowHistory = false;    // 是否展開「📍 約會地點歷史」
+let _dateModalHistoryHero = '';       // 主角／全部視角下檢視地點歷史所選女角 ID
 
-  // B7A-BUG-03：僅傳入 (actorType, manKey)，於每次重繪時即時自 saveData 取值防閉包鎖死舊物件
-  openModal(L('modal.dates.title', { name: actorName }), (modalBody) => {
-    renderDatePlansModalContent(modalBody, actorType, manKey);
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    _dateModalScope = 'target';
+    _dateModalShowHistory = false;
+    _dateModalHistoryHero = '';
   });
 }
 
-function renderDatePlansModalContent(body, actorType, manKey = null) {
-  const isPc = actorType === 'pc';
-  const targetObj = isPc ? saveData?.pc : saveData?.men?.[manKey];
-  if (!targetObj) {
+function openDatePlansModal(targetType = 'all', targetKey = null) {
+  if (!saveData) return;
+  const effType = (targetType === 'pc' || targetType === 'man' || targetType === 'hero') ? targetType : 'all';
+  const effKey = effType === 'pc' ? 'pc' : (targetKey ? String(targetKey) : null);
+
+  let modalTitle = '';
+  if (effType === 'pc') {
+    if (!saveData.pc) return;
+    modalTitle = L('modal.dates.title', { name: saveData.pc.name || L('common.pc_default') });
+  } else if (effType === 'man') {
+    if (!effKey || !saveData.men?.[effKey]) return;
+    modalTitle = L('modal.dates.title', { name: saveData.men[effKey].name || effKey });
+  } else if (effType === 'hero') {
+    if (!effKey || !saveData.heroines?.[effKey]) return;
+    _dateModalHistoryHero = effKey;
+    modalTitle = L('modal.dates.title', { name: getHeroineName(effKey, true) });
+  } else {
+    const allTitleLoc = L('modal.dates.title_all');
+    modalTitle = (allTitleLoc && allTitleLoc !== 'modal.dates.title_all') ? allTitleLoc : '📅 全存檔約會計畫總覽';
+  }
+
+  _dateModalScope = (effType === 'all') ? 'all' : 'target';
+  _dateModalShowHistory = false;
+
+  // B7A-BUG-03：僅傳入識別鍵，每次重繪皆即時自 saveData 讀取最新資料防閉包鎖死
+  openModal(modalTitle, (modalBody) => {
+    renderDatePlansModalContent(modalBody, effType, effKey);
+  });
+}
+
+function renderDatePlansModalContent(body, targetType = 'all', targetKey = null) {
+  if (!saveData) {
     if (typeof closeModal === 'function') closeModal();
     return;
   }
 
-  // 懶讀取：僅在實際新增約會時才建立 targetObj.date_plans，純瀏覽零寫入
-  const plans = Array.isArray(targetObj.date_plans) ? targetObj.date_plans : [];
-  const curDay = Number(saveData?.day) || 1;
-  const curSlot = saveData?.slot || 'early';
-  const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
+  let targetName = '';
+  if (targetType === 'pc') {
+    if (!saveData.pc) { if (typeof closeModal === 'function') closeModal(); return; }
+    targetName = saveData.pc.name || L('common.pc_default');
+  } else if (targetType === 'man') {
+    if (!targetKey || !saveData.men?.[targetKey]) { if (typeof closeModal === 'function') closeModal(); return; }
+    targetName = saveData.men[targetKey].name || targetKey;
+  } else if (targetType === 'hero') {
+    if (!targetKey || !saveData.heroines?.[targetKey]) { if (typeof closeModal === 'function') closeModal(); return; }
+    targetName = getHeroineName(targetKey, true);
+  }
+
+  const curDay = Number(saveData.day) || 1;
+  const curSlot = String(saveData.slot || 'early');
+  const hKeys = getAllHeroineKeys().filter(k => Boolean(saveData.heroines?.[k]));
+  const activeMen = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys(saveData)
+    : Object.keys(saveData.men || {}).filter(k => saveData.men[k] && !saveData.men[k].gone);
+  const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+
+  // 純瀏覽唯讀彙整全存檔約會計畫（零寫入，且已排除 gone 房客）
+  const allPlans = (typeof collectAllDatePlans === 'function') ? collectAllDatePlans(saveData) : [];
+  const targetPlans = allPlans.filter(entry => {
+    if (targetType === 'pc') return entry.ownerType === 'pc';
+    if (targetType === 'man') return entry.ownerType === 'man' && entry.ownerKey === targetKey;
+    if (targetType === 'hero') return entry.withKey === targetKey;
+    return true;
+  });
+
+  const isAllScope = (targetType === 'all' || _dateModalScope === 'all');
+  const shownPlans = isAllScope ? allPlans : targetPlans;
+  const conflicts = (typeof detectDatePlanConflicts === 'function')
+    ? detectDatePlanConflicts(allPlans)
+    : { byUid: new Map(), totalConflictPlans: 0, hasAnyConflict: false };
+
+  const rerenderSelf = () => {
+    if (typeof activeModalRenderer === 'function' && activeModalRenderer) activeModalRenderer();
+  };
 
   const wrap = document.createElement('div');
   wrap.className = 'dates-modal-body';
 
+  // ==========================================
+  // 1. 頂部列（對齊情報彈窗排版；純文字說明零 HTML 標籤）
+  // ==========================================
   const topBar = document.createElement('div');
   topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
+
+  const leftGrp = document.createElement('div');
+  leftGrp.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1;';
+
+  if (targetType !== 'all') {
+    const seg = document.createElement('div');
+    seg.className = 'ov-seg-group';
+    const scopeTgtLoc = L('modal.dates.scope_target', { name: targetName, n: targetPlans.length });
+    const scopeTgtLbl = (scopeTgtLoc && scopeTgtLoc !== 'modal.dates.scope_target')
+      ? scopeTgtLoc
+      : `${targetName} (${targetPlans.length})`;
+    [
+      { id: 'target', label: scopeTgtLbl },
+      { id: 'all',    label: L('modal.intel.scope_all', { n: allPlans.length }) }
+    ].forEach(sc => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `ov-seg-btn ${_dateModalScope === sc.id ? 'active' : ''}`;
+      b.textContent = sc.label;
+      b.onclick = () => {
+        _dateModalScope = sc.id;
+        rerenderSelf();
+      };
+      seg.appendChild(b);
+    });
+    leftGrp.appendChild(seg);
+  }
+
+  const dayTag = document.createElement('span');
+  dayTag.className = 'badge-day';
+  dayTag.style.cssText = 'border-color:#89dceb88; color:#89dceb; font-weight:bold;';
+  dayTag.textContent = L('modal.intel.cur_day_tag', { day: curDay });
+  leftGrp.appendChild(dayTag);
+
   const summarySpan = document.createElement('span');
-  summarySpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
-  summarySpan.textContent = L('modal.dates.summary', { n: plans.length, day: curDay });
-  topBar.appendChild(summarySpan);
+  summarySpan.className = 'hint';
+  summarySpan.style.margin = '0';
+  const sumPlainLoc = L('modal.dates.summary_plain');
+  summarySpan.textContent = (sumPlainLoc && sumPlainLoc !== 'modal.dates.summary_plain')
+    ? sumPlainLoc
+    : '可直接調整日期、時段、對象與赴約狀態，系統將自動檢查同日同時段撞期。';
+  leftGrp.appendChild(summarySpan);
+  topBar.appendChild(leftGrp);
+
+  const rightGrp = document.createElement('div');
+  rightGrp.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+  const canShowHistory = (targetType === 'pc' || targetType === 'hero' || isAllScope) && hKeys.length > 0;
+  if (canShowHistory) {
+    const histBtn = document.createElement('button');
+    histBtn.type = 'button';
+    histBtn.className = `small-btn ${_dateModalShowHistory ? 'info-btn' : 'secondary'}`;
+    const histLblLoc = L('modal.dates.btn_history');
+    histBtn.textContent = (histLblLoc && histLblLoc !== 'modal.dates.btn_history') ? histLblLoc : '📍 約會地點歷史';
+    histBtn.onclick = () => {
+      _dateModalShowHistory = !_dateModalShowHistory;
+      rerenderSelf();
+    };
+    rightGrp.appendChild(histBtn);
+  }
 
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'small-btn green-btn';
   addBtn.textContent = L('modal.dates.btn_add');
+  addBtn.disabled = hKeys.length === 0;
   addBtn.onclick = () => {
-    if (!Array.isArray(targetObj.date_plans)) targetObj.date_plans = [];
-    const newPlan = {
-      day: curDay + 1,
-      slot: 'evening',
-      with: hKeys[0] || 'reimu',
-      met: false
-    };
-    if (isPc) newPlan.made = `${curDay}:${curSlot}`;
-    targetObj.date_plans.push(newPlan);
+    if (hKeys.length === 0) return;
+    if (targetType === 'man' && !isAllScope) {
+      const mObj = saveData.men?.[targetKey];
+      if (!mObj) return;
+      if (!Array.isArray(mObj.date_plans)) mObj.date_plans = [];
+      mObj.date_plans.push({
+        day: curDay + 1,
+        slot: 'evening',
+        with: hKeys[0],
+        met: false
+      });
+    } else {
+      if (!saveData.pc) return;
+      if (!Array.isArray(saveData.pc.date_plans)) saveData.pc.date_plans = [];
+      const pickedWith = (targetType === 'hero' && targetKey && hKeys.includes(targetKey))
+        ? targetKey
+        : hKeys[0];
+      saveData.pc.date_plans.push({
+        day: curDay + 1,
+        slot: 'evening',
+        with: pickedWith,
+        met: false,
+        made: `${curDay}:${curSlot}`
+      });
+    }
     notifyDataChanged();
   };
-  topBar.appendChild(addBtn);
+  rightGrp.appendChild(addBtn);
+  topBar.appendChild(rightGrp);
   wrap.appendChild(topBar);
 
-  if (plans.length === 0) {
+  // ==========================================
+  // 2. 📍 女角約會地點歷史面板（嚴格唯讀零寫入）
+  // ==========================================
+  if (canShowHistory && _dateModalShowHistory && typeof getHeroineDateSpotStats === 'function') {
+    const isHeroLocked = (targetType === 'hero' && !isAllScope && targetKey && hKeys.includes(targetKey));
+    let pickedHero = isHeroLocked ? targetKey : _dateModalHistoryHero;
+    if (!pickedHero || !hKeys.includes(pickedHero)) {
+      const fromPlans = shownPlans.find(e => e.withKey && hKeys.includes(e.withKey))?.withKey || '';
+      const fromVisited = hKeys.find(hk => getHeroineDateSpotStats(hk, saveData).visitedSpotCount > 0) || '';
+      pickedHero = fromPlans || fromVisited || hKeys[0];
+      _dateModalHistoryHero = pickedHero;
+    }
+
+    const stats = getHeroineDateSpotStats(pickedHero, saveData);
+    const pickedHeroName = getHeroineName(pickedHero, true);
+
+    const histCard = document.createElement('div');
+    histCard.className = 'card date-history-panel';
+    histCard.style.marginBottom = '12px';
+
+    const histHead = document.createElement('div');
+    histHead.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed #313244;';
+
+    const hTitle = document.createElement('strong');
+    hTitle.style.cssText = 'font-size:0.88em; color:#89dceb;';
+    const hTitleLoc = L('modal.dates.history_title', {
+      name: pickedHeroName,
+      total: stats.totalVisits,
+      spots: stats.visitedSpotCount
+    });
+    hTitle.textContent = (hTitleLoc && hTitleLoc !== 'modal.dates.history_title')
+      ? hTitleLoc
+      : `📍 ${pickedHeroName} 約會地點歷史（累計 ${stats.totalVisits} 次 · 已訪 ${stats.visitedSpotCount} 處）`;
+    histHead.appendChild(hTitle);
+
+    if (!isHeroLocked) {
+      const hSel = document.createElement('select');
+      hSel.className = 'w-sel-auto';
+      hKeys.forEach(hk => {
+        const st = getHeroineDateSpotStats(hk, saveData);
+        const o = document.createElement('option');
+        o.value = hk;
+        o.textContent = `🎀 ${getHeroineName(hk, true)} (${st.visitedSpotCount})`;
+        if (hk === pickedHero) o.selected = true;
+        hSel.appendChild(o);
+      });
+      hSel.onchange = (e) => {
+        _dateModalHistoryHero = e.target.value;
+        rerenderSelf();
+      };
+      histHead.appendChild(hSel);
+    }
+    histCard.appendChild(histHead);
+
+    const formatSpotName = (roomId) => {
+      const loc = L(`map.room.${roomId}`);
+      return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
+    };
+
+    // 已造訪地點區
+    const visRow = document.createElement('div');
+    visRow.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-bottom:6px; font-size:0.82em;';
+    const visLbl = document.createElement('span');
+    visLbl.style.color = '#a6adc8';
+    const visLblLoc = L('modal.dates.history_visited');
+    visLbl.textContent = (visLblLoc && visLblLoc !== 'modal.dates.history_visited') ? visLblLoc : '已造訪地點：';
+    visRow.appendChild(visLbl);
+
+    if (stats.visited.length === 0) {
+      const noneSpan = document.createElement('span');
+      noneSpan.style.color = '#7f849c';
+      const noneLoc = L('modal.dates.history_none', { hero: pickedHero });
+      noneSpan.textContent = (noneLoc && noneLoc !== 'modal.dates.history_none')
+        ? noneLoc
+        : `目前尚無約會地點紀錄（heroines.${pickedHero}.dates 為空）。`;
+      visRow.appendChild(noneSpan);
+    } else {
+      stats.visited.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'mini-tag info';
+        chip.textContent = `${formatSpotName(item.roomId)} ×${item.count} (Day ${item.day})`;
+        chip.title = item.roomId;
+        visRow.appendChild(chip);
+      });
+    }
+    histCard.appendChild(visRow);
+
+    // 尚未造訪地點區
+    const unvisRow = document.createElement('div');
+    unvisRow.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:0.82em;';
+    const unvisLbl = document.createElement('span');
+    unvisLbl.style.color = '#a6adc8';
+    const unvisLblLoc = L('modal.dates.history_unvisited');
+    unvisLbl.textContent = (unvisLblLoc && unvisLblLoc !== 'modal.dates.history_unvisited') ? unvisLblLoc : '尚未造訪之已知約會點：';
+    unvisRow.appendChild(unvisLbl);
+
+    if (stats.unvisited.length === 0) {
+      const doneChip = document.createElement('span');
+      doneChip.className = 'mini-tag';
+      doneChip.style.cssText = 'border-color:#a6e3a188; color:#a6e3a1; background:#a6e3a118;';
+      const doneLoc = L('modal.dates.history_all_visited');
+      doneChip.textContent = (doneLoc && doneLoc !== 'modal.dates.history_all_visited') ? doneLoc : '已全數造訪！';
+      unvisRow.appendChild(doneChip);
+    } else {
+      stats.unvisited.forEach(rId => {
+        const chip = document.createElement('span');
+        chip.className = 'mini-tag';
+        chip.style.cssText = 'border-style:dashed; border-color:#585b70; color:#7f849c; background:transparent;';
+        chip.textContent = formatSpotName(rId);
+        chip.title = rId;
+        unvisRow.appendChild(chip);
+      });
+    }
+    histCard.appendChild(unvisRow);
+    wrap.appendChild(histCard);
+  }
+
+  // ==========================================
+  // 3. 雙向撞期警告橫幅
+  // ==========================================
+  const shownConflictCount = shownPlans.filter(entry => conflicts.byUid.has(entry.uid)).length;
+  if (shownConflictCount > 0) {
+    const cfBar = document.createElement('div');
+    cfBar.className = 'hint';
+    cfBar.style.cssText = 'border:1px solid #f38ba888; border-left:3px solid #f38ba8; background:rgba(243,139,168,0.1); color:#f38ba8; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;';
+
+    const cfTxt = document.createElement('span');
+    const cfBannerLoc = L('modal.dates.conflict_banner', { n: shownConflictCount });
+    cfTxt.textContent = (cfBannerLoc && cfBannerLoc !== 'modal.dates.conflict_banner')
+      ? cfBannerLoc
+      : `⚠️ 偵測到 ${shownConflictCount} 筆同日同時段約會撞期（不計赴約狀態），請留意可能造成事件衝突。`;
+    cfBar.appendChild(cfTxt);
+
+    if (targetType !== 'all' && !isAllScope) {
+      const viewAllBtn = document.createElement('button');
+      viewAllBtn.type = 'button';
+      viewAllBtn.className = 'small-btn secondary';
+      const vaLoc = L('modal.dates.btn_view_all_conflicts');
+      viewAllBtn.textContent = (vaLoc && vaLoc !== 'modal.dates.btn_view_all_conflicts') ? vaLoc : '切換至全部檢視衝突';
+      viewAllBtn.onclick = () => {
+        _dateModalScope = 'all';
+        rerenderSelf();
+      };
+      cfBar.appendChild(viewAllBtn);
+    }
+    wrap.appendChild(cfBar);
+  }
+
+  // ==========================================
+  // 4. 空態檢查與約會計畫資料表
+  // ==========================================
+  if (shownPlans.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'hint';
     empty.style.color = '#7f849c';
@@ -65,27 +354,100 @@ function renderDatePlansModalContent(body, actorType, manKey = null) {
     return;
   }
 
+  const showOwnerCol = (targetType === 'hero' || targetType === 'all' || isAllScope);
+
   const tblWrap = document.createElement('div');
   tblWrap.className = 'compare-wrap';
   tblWrap.style.padding = '8px';
 
   const tbl = document.createElement('table');
   tbl.className = 'rel-table';
-  tbl.innerHTML = `<thead><tr>
-    <th title="${escapeHtml(L('common.param_prefix', { param: 'day' }))}">${escapeHtml(L('modal.dates.th_day'))}</th>
-    <th title="${escapeHtml(L('common.param_prefix', { param: 'slot' }))}">${escapeHtml(L('modal.dates.th_slot'))}</th>
-    <th title="${escapeHtml(L('common.param_prefix', { param: 'with' }))}">${escapeHtml(L('modal.dates.th_with'))}</th>
-    <th title="${escapeHtml(L('common.param_prefix', { param: 'met' }))}">${escapeHtml(L('modal.dates.th_met'))}</th>
-    <th>${escapeHtml(L('modal.dates.th_act'))}</th>
-  </tr></thead>`;
+
+  const thead = document.createElement('thead');
+  const headTr = document.createElement('tr');
+  const ownerThLoc = L('modal.dates.th_owner');
+  const ownerThLbl = (ownerThLoc && ownerThLoc !== 'modal.dates.th_owner') ? ownerThLoc : '邀約方';
+  const headCols = [];
+  if (showOwnerCol) headCols.push([ownerThLbl, '']);
+  headCols.push(
+    [L('modal.dates.th_day'), L('common.param_prefix', { param: 'day' })],
+    [L('modal.dates.th_slot'), L('common.param_prefix', { param: 'slot' })],
+    [L('modal.dates.th_with'), L('common.param_prefix', { param: 'with' })],
+    [L('modal.dates.th_met'), L('common.param_prefix', { param: 'met' })],
+    [L('modal.dates.th_act'), '']
+  );
+  headCols.forEach(([lbl, tip]) => {
+    const th = document.createElement('th');
+    th.textContent = lbl;
+    if (tip) th.title = tip;
+    headTr.appendChild(th);
+  });
+  thead.appendChild(headTr);
+  tbl.appendChild(thead);
 
   const tbody = document.createElement('tbody');
   const slotOpts = VERIFIED_OPTIONS.slot || [];
   const slotValSet = new Set(slotOpts.map(opt => opt.val));
+  const pcDispName = saveData.pc?.name || L('common.pc_default');
 
-  plans.forEach((plan, idx) => {
+  const tagHeroCfLoc = L('modal.dates.tag_hero_conflict');
+  const tagHeroCfLbl = (tagHeroCfLoc && tagHeroCfLoc !== 'modal.dates.tag_hero_conflict') ? tagHeroCfLoc : '⚠️ 女角撞期';
+  const tagOwnerCfLoc = L('modal.dates.tag_owner_conflict');
+  const tagOwnerCfLbl = (tagOwnerCfLoc && tagOwnerCfLoc !== 'modal.dates.tag_owner_conflict') ? tagOwnerCfLoc : '⚠️ 重複邀約';
+
+  shownPlans.forEach(entry => {
+    const plan = entry.plan;
+    const rowConflict = conflicts.byUid.get(entry.uid) || null;
     const tr = document.createElement('tr');
+    if (rowConflict) {
+      tr.classList.add('date-conflict-row');
+      tr.style.backgroundColor = 'rgba(243, 139, 168, 0.10)';
+    }
 
+    // ① 邀約方（showOwnerCol 時顯示，支援跨陣列搬移並保留條件鍵）
+    if (showOwnerCol) {
+      const tdOwner = document.createElement('td');
+      const ownerSel = document.createElement('select');
+      ownerSel.className = 'w-sel-auto';
+
+      const validOwnerKeys = new Set(['pc', ...activeMen]);
+      if (!validOwnerKeys.has(entry.ownerKey)) {
+        const rawO = document.createElement('option');
+        rawO.value = entry.ownerKey;
+        rawO.textContent = L('common.raw_val', { val: entry.ownerName || entry.ownerKey });
+        rawO.selected = true;
+        ownerSel.appendChild(rawO);
+      }
+
+      if (saveData.pc) {
+        const pcO = document.createElement('option');
+        pcO.value = 'pc';
+        pcO.textContent = `👤 ${pcDispName}`;
+        if (entry.ownerKey === 'pc') pcO.selected = true;
+        ownerSel.appendChild(pcO);
+      }
+      activeMen.forEach(mKey => {
+        const o = document.createElement('option');
+        o.value = mKey;
+        o.textContent = `🧑 ${saveData.men[mKey]?.name || mKey}`;
+        if (entry.ownerKey === mKey) o.selected = true;
+        ownerSel.appendChild(o);
+      });
+
+      ownerSel.onchange = (e) => {
+        const nextKey = e.target.value;
+        const nextType = nextKey === 'pc' ? 'pc' : 'man';
+        if (typeof moveDatePlanOwner === 'function') {
+          const initRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
+          const res = moveDatePlanOwner(saveData, entry.ownerType, entry.ownerKey, entry.planIdx, nextType, nextKey, initRef);
+          if (res.ok) notifyDataChanged();
+        }
+      };
+      tdOwner.appendChild(ownerSel);
+      tr.appendChild(tdOwner);
+    }
+
+    // ② 約會日期 (day) + 重複邀約徽章
     const tdDay = document.createElement('td');
     const dayInp = document.createElement('input');
     dayInp.type = 'number';
@@ -93,17 +455,30 @@ function renderDatePlansModalContent(body, actorType, manKey = null) {
     dayInp.className = 'w-num-sm';
     dayInp.value = plan.day ?? curDay;
     dayInp.onchange = (e) => {
-      const nextDay = Math.max(1, Math.floor(Number(e.target.value) || 1));
-      plan.day = nextDay;
+      plan.day = Math.max(1, Math.floor(Number(e.target.value) || 1));
       notifyDataChanged();
     };
     tdDay.appendChild(dayInp);
+    if (rowConflict?.ownerConflict) {
+      const badgeWrap = document.createElement('div');
+      badgeWrap.style.marginTop = '3px';
+      const ocTag = document.createElement('span');
+      ocTag.className = 'mini-tag warn';
+      ocTag.textContent = tagOwnerCfLbl;
+      const namesStr = rowConflict.ownerConflictHeroines.join(sep);
+      const ocTipLoc = L('modal.dates.tag_owner_conflict_tip', { names: namesStr });
+      ocTag.title = (ocTipLoc && ocTipLoc !== 'modal.dates.tag_owner_conflict_tip')
+        ? ocTipLoc
+        : `同一邀約方同時段已另約其他女角：${namesStr}`;
+      badgeWrap.appendChild(ocTag);
+      tdDay.appendChild(badgeWrap);
+    }
     tr.appendChild(tdDay);
 
+    // ③ 時段 (slot，保留未知值保護)
     const tdSlot = document.createElement('td');
     const slotSel = document.createElement('select');
     slotSel.className = 'w-sel-auto';
-    // B7A-BUG-05：slot 未知值保護，防止靜默覆寫為清單第 1 項
     if (plan.slot !== undefined && !slotValSet.has(plan.slot)) {
       const rawOpt = document.createElement('option');
       rawOpt.value = String(plan.slot);
@@ -122,10 +497,10 @@ function renderDatePlansModalContent(body, actorType, manKey = null) {
     tdSlot.appendChild(slotSel);
     tr.appendChild(tdSlot);
 
+    // ④ 約會對象 (with，保留未知值保護) + 女角撞期徽章
     const tdWith = document.createElement('td');
     const withSel = document.createElement('select');
     withSel.className = 'w-sel-auto';
-    // B7A-BUG-05：with 未知值保護，防止靜默覆寫為清單第 1 位女角
     if (plan.with !== undefined && !hKeys.includes(plan.with)) {
       const rawOpt = document.createElement('option');
       rawOpt.value = String(plan.with);
@@ -142,24 +517,64 @@ function renderDatePlansModalContent(body, actorType, manKey = null) {
     });
     withSel.onchange = (e) => { plan.with = e.target.value; notifyDataChanged(); };
     tdWith.appendChild(withSel);
+    if (rowConflict?.heroConflict) {
+      const badgeWrap = document.createElement('div');
+      badgeWrap.style.marginTop = '3px';
+      const hcTag = document.createElement('span');
+      hcTag.className = 'mini-tag warn';
+      hcTag.textContent = tagHeroCfLbl;
+      const partnersStr = rowConflict.heroConflictPartners.join(sep);
+      const hcTipLoc = L('modal.dates.tag_hero_conflict_tip', { names: partnersStr });
+      hcTag.title = (hcTipLoc && hcTipLoc !== 'modal.dates.tag_hero_conflict_tip')
+        ? hcTipLoc
+        : `同時段已有其他邀約方約此女角：${partnersStr}`;
+      badgeWrap.appendChild(hcTag);
+      tdWith.appendChild(badgeWrap);
+    }
     tr.appendChild(tdWith);
 
+    // ⑤ 已赴約 (met) + 附加條件鍵保留提示徽章（broke / broke_sex / with_pc）
     const tdMet = document.createElement('td');
+    const metWrap = document.createElement('div');
+    metWrap.style.cssText = 'display:inline-flex; align-items:center; justify-content:center; gap:5px;';
     const metChk = document.createElement('input');
     metChk.type = 'checkbox';
     metChk.checked = Boolean(plan.met);
     metChk.onchange = (e) => { plan.met = e.target.checked; notifyDataChanged(); };
-    tdMet.appendChild(metChk);
+    metWrap.appendChild(metChk);
+
+    const extraKeys = ['broke', 'broke_sex', 'with_pc'].filter(k => Object.prototype.hasOwnProperty.call(plan, k));
+    if (extraKeys.length > 0) {
+      const exTag = document.createElement('span');
+      exTag.className = 'mini-tag';
+      exTag.textContent = '🏷️';
+      const keysStr = extraKeys.join(', ');
+      const exTipLoc = L('modal.dates.extra_keys_tip', { keys: keysStr });
+      exTag.title = (exTipLoc && exTipLoc !== 'modal.dates.extra_keys_tip')
+        ? exTipLoc
+        : `已保留原始附加鍵名：${keysStr}`;
+      metWrap.appendChild(exTag);
+    }
+    tdMet.appendChild(metWrap);
     tr.appendChild(tdMet);
 
+    // ⑥ 操作（取消約會 ＋ 懶寫入刪空鍵復原）
     const tdAct = document.createElement('td');
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'danger-btn';
     delBtn.textContent = L('modal.dates.btn_cancel');
     delBtn.onclick = () => {
-      if (Array.isArray(targetObj.date_plans)) {
-        targetObj.date_plans.splice(idx, 1);
+      const ownerObj = entry.ownerType === 'pc' ? saveData.pc : saveData.men?.[entry.ownerKey];
+      if (ownerObj && Array.isArray(ownerObj.date_plans) && entry.planIdx >= 0 && entry.planIdx < ownerObj.date_plans.length) {
+        ownerObj.date_plans.splice(entry.planIdx, 1);
+        if (ownerObj.date_plans.length === 0) {
+          const initRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
+          const hadInitKey = entry.ownerType === 'pc'
+            ? (initRef?.pc?.date_plans !== undefined)
+            : (initRef?.men?.[entry.ownerKey]?.date_plans !== undefined);
+          if (!hadInitKey) delete ownerObj.date_plans;
+        }
       }
       notifyDataChanged();
     };

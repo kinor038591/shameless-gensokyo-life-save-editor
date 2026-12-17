@@ -1,6 +1,6 @@
-// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.8：純 v0.14+ 脫鉤架構，遊戲資料域 titles.* 與 kokoroe.*） ===
+// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.9.3：純 v0.14+/v0.5 脫鉤架構，含 13 條常規 ＋ 4 項番外心得） ===
 
-// 13 條心得技能線（存於 kokoroe_levels[id]；字典鍵名對齊 kokoroe.<id>.eff ／ kokoroe.<id>.lv.<lv>）
+// 13 條常規心得 ＋ 4 項番外心得（存於 kokoroe_levels[id]；字典鍵名對齊 kokoroe.<id>.eff ／ kokoroe.<id>.lv.<lv>）
 const KOKOROE_SKILL_CATALOG = [
   // 生活 (暮らし / Daily life)
   {
@@ -100,6 +100,23 @@ const KOKOROE_SKILL_CATALOG = [
       { lv: 1, jp: '暗示上手', val: '-20%' },
       { lv: 2, jp: '催眠術師', val: '-40%' }
     ]
+  },
+  // 番外 (Extra：原舊版 rules 規則覆寫移入心得；judge_success 與 judge_fail 互斥)
+  {
+    id: 'judge_success', cat: 'extra', excludes: ['judge_fail'],
+    levels: [{ lv: 1, jp: '', val: '✓' }]
+  },
+  {
+    id: 'judge_fail', cat: 'extra', excludes: ['judge_success'],
+    levels: [{ lv: 1, jp: '', val: '✓' }]
+  },
+  {
+    id: 'stamina_free', cat: 'extra',
+    levels: [{ lv: 1, jp: '', val: '✓' }]
+  },
+  {
+    id: 'ap_free', cat: 'extra',
+    levels: [{ lv: 1, jp: '', val: '✓' }]
   }
 ];
 
@@ -208,6 +225,10 @@ function renderPcTitlesModal(body) {
     if (n === 0) {
       delete saveData.kokoroe_levels[skillId];
     } else {
+      const skillSpec = KOKOROE_SKILL_CATALOG.find(s => s.id === skillId);
+      if (Array.isArray(skillSpec?.excludes)) {
+        skillSpec.excludes.forEach(exId => { delete saveData.kokoroe_levels[exId]; });
+      }
       saveData.kokoroe_levels[skillId] = n;
     }
   };
@@ -299,6 +320,7 @@ function renderPcTitlesModal(body) {
   maxAllBtn.onclick = () => {
     if (!saveData.kokoroe_levels || typeof saveData.kokoroe_levels !== 'object') saveData.kokoroe_levels = {};
     KOKOROE_SKILL_CATALOG.forEach(sk => {
+      if (sk.cat === 'extra') return; // 番外屬特殊規則覆寫（含互斥項與必定失敗），不隨全技能點滿自動開啟
       saveData.kokoroe_levels[sk.id] = sk.levels.length;
     });
     notifyDataChanged();
@@ -372,10 +394,20 @@ function renderPcTitlesModal(body) {
     leftMeta.appendChild(descSpan);
     head.appendChild(leftMeta);
 
+    const badgeWrap = document.createElement('div');
+    badgeWrap.style.cssText = 'display:inline-flex; align-items:center; gap:5px; flex-shrink:0;';
+    if (Array.isArray(skill.excludes) && skill.excludes.length > 0) {
+      const mxTag = document.createElement('span');
+      mxTag.className = 'mini-tag warn';
+      const mxLoc = L('modal.titles.extra_mutex_tag');
+      mxTag.textContent = (mxLoc && mxLoc !== 'modal.titles.extra_mutex_tag') ? mxLoc : '⇄ 互斥';
+      badgeWrap.appendChild(mxTag);
+    }
     const lvBadge = document.createElement('span');
     lvBadge.className = `mini-tag ${curLv > 0 ? 'info' : ''}`;
     lvBadge.textContent = `Lv ${curLv}/${skill.levels.length}`;
-    head.appendChild(lvBadge);
+    badgeWrap.appendChild(lvBadge);
+    head.appendChild(badgeWrap);
     row.appendChild(head);
 
     const stepBar = document.createElement('div');
@@ -394,10 +426,11 @@ function renderPcTitlesModal(body) {
       node.className = `title-step-node ${isReached ? 'reached' : ''} ${isExact ? 'selected' : ''}`;
 
       const dispName = getSkillLevelDisplayName(skill, st);
-      node.innerHTML = `<strong>${dispName}</strong> <span class="title-step-val">${st.val}</span>`;
+      node.innerHTML = `<strong>${escapeHtml(dispName)}</strong> <span class="title-step-val">${escapeHtml(st.val)}</span>`;
 
-      const tipName = (dispName !== st.jp) ? `${dispName}（${st.jp}）` : st.jp;
-      node.title = `Lv ${st.lv} ${tipName}：${effText} (${st.val})｜kokoroe_levels.${skill.id}`;
+      const tipName = (st.jp && dispName !== st.jp) ? `${dispName}（${st.jp}）` : dispName;
+      const valNote = (st.val && st.val !== '✓') ? ` (${st.val})` : '';
+      node.title = `Lv ${st.lv} ${tipName}：${effText}${valNote}｜kokoroe_levels.${skill.id}`;
       node.onclick = () => {
         setSkillLevel(skill.id, st.lv);
         notifyDataChanged();
@@ -409,12 +442,19 @@ function renderPcTitlesModal(body) {
     return row;
   };
 
-  const buildCatCard = (catId, titleLabel) => {
+  const buildCatCard = (catId, titleLabel, subHint = '') => {
     const card = document.createElement('div');
     card.className = 'card';
     const h3 = document.createElement('h3');
     h3.textContent = titleLabel;
     card.appendChild(h3);
+    if (subHint) {
+      const hintDiv = document.createElement('div');
+      hintDiv.className = 'hint';
+      hintDiv.style.marginBottom = '8px';
+      hintDiv.textContent = subHint;
+      card.appendChild(hintDiv);
+    }
     const list = document.createElement('div');
     list.className = 'title-skill-list';
     KOKOROE_SKILL_CATALOG.filter(s => s.cat === catId).forEach(s => list.appendChild(buildSkillRow(s)));
@@ -431,6 +471,15 @@ function renderPcTitlesModal(body) {
   rightCol.className = 'titles-col';
   rightCol.appendChild(buildCatCard('stealth', L('kokoroe.cat.stealth')));
   rightCol.appendChild(buildCatCard('hypno', L('kokoroe.cat.hypno')));
+  const extraCatLoc = L('kokoroe.cat.extra');
+  const extraNoteLoc = L('modal.titles.extra_note');
+  rightCol.appendChild(buildCatCard(
+    'extra',
+    (extraCatLoc && extraCatLoc !== 'kokoroe.cat.extra') ? extraCatLoc : '🎲 番外',
+    (extraNoteLoc && extraNoteLoc !== 'modal.titles.extra_note')
+      ? extraNoteLoc
+      : '原舊版規則覆寫移入此區（遊戲內原需「十種結局」成就解鎖）；「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。'
+  ));
 
   // 右欄下方：獨立「🏅 稱號解鎖（14 項：一般稱號 11 ＋ 屋敷裝修稱號 3）」
   const titlesCard = document.createElement('div');

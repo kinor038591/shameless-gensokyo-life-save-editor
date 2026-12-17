@@ -9,7 +9,7 @@ const CHART_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, 
 
 let chartActiveView = 'rivalry';      // 'rivalry' | 'body' | 'timeline'
 let chartRecordMode = 'voluntary';    // 'voluntary' (表：主觀意願) | 'all' (裏：全部實績)
-let chartWhitelistOnly = true;        // 決策 6b：三處體驗版白名單開關共用單一狀態
+let chartWhitelistOnly = (typeof loadEditorGlobalPrefs === 'function') ? Boolean(loadEditorGlobalPrefs().chartWhitelistOnly) : true; // 決策 6b ＋ v4.9.3 跨重整持久化
 
 let chartHeroMetric = 'sex';          // 'sex' | 'creampie' | 'orgasms' | 'faints' | 'dates'
 let chartArenaSort = 'sex';           // 'sex' | 'avg_org' | 'orgasms' | 'sat' | 'cheat'
@@ -22,6 +22,9 @@ function getChartWhitelistOnly() {
 
 function setChartWhitelistOnly(val) {
   chartWhitelistOnly = Boolean(val);
+  if (typeof saveEditorGlobalPrefs === 'function') {
+    saveEditorGlobalPrefs({ chartWhitelistOnly: chartWhitelistOnly });
+  }
 }
 
 const CHART_HERO_COLORS = {

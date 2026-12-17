@@ -330,69 +330,197 @@ function createFoldableTalentPills({
   return { btn, detailBox, isOpen };
 }
 
-// 房客偏好命中女角預覽膠囊（自 game_logic.js 移入 UI 層，維持邏輯層 100% 零 DOM）
-function buildManTastePreviewEl(axesObj, opts = {}) {
-  const isCompact = Boolean(opts?.compact);
+// 共用非點擊偏好命中膠囊元件（v4.9.3：全站統一零跳轉、支援 both_first / top_n / none 折疊與彈窗重繪）
+function createTasteMatchChipsEl({
+  mode = 'man_to_hero',       // 'man_to_hero' | 'hero_to_man'
+  targetKey = null,           // mode==='man_to_hero' 時為 mKey（若傳 axesObj 則可略）；mode==='hero_to_man' 時為 hKey
+  axesObj = null,             // 僅 mode==='man_to_hero' 且為招募候選人／自訂軸預覽時傳入
+  foldStrategy = 'none',      // 'both_first' | 'top_n' | 'none'
+  foldKey = '',               // 寫入 UI_FOLD_STATE[foldKey] 之鍵名（foldStrategy !== 'none' 時必填）
+  topN = 3,                   // foldStrategy === 'top_n' 時最少顯示顆數（含全部雙命中）
+  showPotential = false,      // true 時補顯示潛在易寂寞女角（虛線淡色膠囊，僅 man_to_hero）
+  compact = false,            // true 時限制 max-width:228px 並置中（供 Tab 2 橫向表）
+  align = 'left',             // 'left' | 'center' | 'right'
+  maxWidth = '',              // 可選自訂容器 max-width（如 '250px'）
+  showPrefixIcon = false      // true 時開頭附加 💘 圖示（附 L('ov.status.taste_match_tip') 提示）
+} = {}) {
   const wrap = document.createElement('div');
-  wrap.style.cssText = isCompact
-    ? 'display:flex; flex-wrap:wrap; gap:3px; align-items:center; justify-content:center; max-width:228px; margin:0 auto;'
-    : 'display:flex; flex-wrap:wrap; gap:4px; align-items:center;';
-  if (!saveData?.heroines || !axesObj) {
+  const effAlign = compact ? 'center' : align;
+  const justifyMap = { left: 'flex-start', center: 'center', right: 'flex-end' };
+  const justify = justifyMap[effAlign] || 'flex-start';
+  const gapPx = (compact || effAlign === 'center') ? '3px' : '4px';
+  const effMaxW = maxWidth || (compact ? '228px' : '100%');
+  const marginCss = effAlign === 'center' ? ' margin:0 auto;' : '';
+  wrap.style.cssText = `display:flex; flex-wrap:wrap; gap:${gapPx}; align-items:center; justify-content:${justify}; max-width:${effMaxW};${marginCss}`;
+
+  const appendEmpty = () => {
     const emptyEl = document.createElement('span');
     emptyEl.className = 'ov-val-muted';
     emptyEl.textContent = '—';
     wrap.appendChild(emptyEl);
     return wrap;
-  }
-  const fakeMan = { axes: axesObj };
-  const isLonelyScene = axesObj.taste_scene === 'lonely';
-  const direct = [];
+  };
+
+  if (!saveData?.heroines) return appendEmpty();
+
+  let matches = [];
   const potential = [];
 
-  getAllHeroineKeys().forEach(hKey => {
-    const h = saveData.heroines[hKey];
-    if (!h) return;
-    const info = evalManTasteMatchForHeroine(fakeMan, h);
-    const loneTrait = h.traits?.loneliness;
-    const isEasyLonely = isLonelyScene && !info.sceneHit && (loneTrait === 'needy' || loneTrait === 'lonely');
-    if (info.matched) {
-      direct.push({ hKey, info, isEasyLonely });
-    } else if (isEasyLonely) {
-      potential.push({ hKey, info, loneTrait });
+  if (mode === 'hero_to_man') {
+    if (!targetKey || typeof getHeroineTasteMatchedMen !== 'function') return appendEmpty();
+    matches = getHeroineTasteMatchedMen(targetKey);
+  } else {
+    const effAxes = axesObj || saveData?.men?.[targetKey]?.axes || null;
+    if (!effAxes) return appendEmpty();
+
+    if (axesObj || showPotential) {
+      if (typeof evalManTasteMatchForHeroine !== 'function') return appendEmpty();
+      const fakeMan = { axes: effAxes };
+      const isLonelyScene = effAxes.taste_scene === 'lonely';
+      getAllHeroineKeys().forEach(hKey => {
+        const h = saveData.heroines[hKey];
+        if (!h) return;
+        const info = evalManTasteMatchForHeroine(fakeMan, h);
+        const loneTrait = h.traits?.loneliness;
+        const isEasyLonely = isLonelyScene && !info.sceneHit && (loneTrait === 'needy' || loneTrait === 'lonely');
+        if (info.matched) {
+          matches.push({ hKey, ...info, isEasyLonely });
+        } else if (showPotential && isEasyLonely) {
+          potential.push({ hKey, ...info, loneTrait });
+        }
+      });
+      const rankFn = (typeof getTasteMatchRank === 'function')
+        ? getTasteMatchRank
+        : (it => (it.both ? 2 : (it.traitHit ? 1 : 0)));
+      matches.sort((a, b) => rankFn(b) - rankFn(a));
+    } else if (targetKey && typeof getManTasteMatchedHeroines === 'function') {
+      matches = getManTasteMatchedHeroines(targetKey);
     }
-  });
-
-  // 排序：雙命中(2) > 僅性格(1) > 僅狀況(0)
-  const rankOf = (it) => it.info.both ? 2 : (it.info.traitHit ? 1 : 0);
-  direct.sort((a, b) => rankOf(b) - rankOf(a));
-
-  if (direct.length === 0 && potential.length === 0) {
-    const emptyEl = document.createElement('span');
-    emptyEl.className = 'ov-val-muted';
-    emptyEl.textContent = '—';
-    wrap.appendChild(emptyEl);
-    return wrap;
   }
 
-  direct.forEach(({ hKey, info, isEasyLonely }) => {
-    const sp = document.createElement('span');
-    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
-    sp.style.cssText = getTasteChipStyle(info, false);
-    sp.textContent = `${info.both ? '★' : ''}${getHeroineName(hKey, true)}`;
-    const tipParts = [formatTasteMatchTooltip(info)];
-    if (isEasyLonely) tipParts.push(L('tab2.man_modal.taste_potential_lonely'));
-    sp.title = tipParts.filter(Boolean).join('｜');
-    wrap.appendChild(sp);
-  });
+  if (matches.length === 0 && potential.length === 0) {
+    return appendEmpty();
+  }
 
-  potential.forEach(({ hKey }) => {
+  if (showPrefixIcon && matches.length > 0) {
+    const iconSpan = document.createElement('span');
+    iconSpan.style.cssText = 'color:#f5c2e7; font-size:0.78em;';
+    iconSpan.title = L('ov.status.taste_match_tip');
+    iconSpan.textContent = '💘';
+    wrap.appendChild(iconSpan);
+  }
+
+  const makeHeroChip = (it) => {
     const sp = document.createElement('span');
-    sp.className = `mini-tag ${getHeroColorClass(hKey)}`;
-    sp.style.cssText = getTasteChipStyle(null, true);
-    sp.textContent = getHeroineName(hKey, true);
-    sp.title = L('tab2.man_modal.taste_potential_lonely');
-    wrap.appendChild(sp);
-  });
+    const heroCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(it.hKey) : '';
+    sp.className = heroCls ? `mini-tag ${heroCls}` : 'mini-tag';
+    sp.style.cssText = (typeof getTasteChipStyle === 'function')
+      ? getTasteChipStyle(it, false)
+      : (it.both ? 'border:1px solid #f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border:1px solid #585b70; background:#181825;');
+    sp.textContent = `${it.both ? '★' : ''}${getHeroineName(it.hKey, true)}`;
+    const tipParts = [typeof formatTasteMatchTooltip === 'function' ? formatTasteMatchTooltip(it) : ''];
+    if (it.isEasyLonely) tipParts.push(L('tab2.man_modal.taste_potential_lonely'));
+    sp.title = tipParts.filter(Boolean).join('｜');
+    return sp;
+  };
+
+  const makeManChip = (it) => {
+    const mObj = saveData.men?.[it.mKey];
+    const fullName = mObj?.name || it.mKey;
+    const tag = document.createElement('span');
+    tag.className = 'mini-tag';
+    const baseSt = (typeof getTasteChipStyle === 'function')
+      ? getTasteChipStyle(it, false)
+      : (it.both ? 'border:1px solid #f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border:1px solid #585b70; background:#181825;');
+    tag.style.cssText = `${baseSt} color:${it.both ? '#f9e2af' : '#cdd6f4'}; max-width:7.5em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:middle;`;
+    tag.textContent = `${it.both ? '★' : ''}${fullName}`;
+    const tipTxt = typeof formatTasteMatchTooltip === 'function' ? formatTasteMatchTooltip(it) : '';
+    tag.title = tipTxt ? `${fullName}｜${tipTxt}` : fullName;
+    return tag;
+  };
+
+  const makeChip = (it) => (mode === 'hero_to_man' ? makeManChip(it) : makeHeroChip(it));
+
+  const formatHiddenTip = (list) => list.map(it => {
+    const name = mode === 'hero_to_man'
+      ? (saveData.men?.[it.mKey]?.name || it.mKey)
+      : getHeroineName(it.hKey, true);
+    const tip = typeof formatTasteMatchTooltip === 'function' ? formatTasteMatchTooltip(it) : '';
+    return tip ? `${name} (${tip})` : name;
+  }).join('\n');
+
+  const makeFoldToggleBtn = (label, isCollapse, tip = '') => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = isCollapse ? 'mini-tag taste-fold-btn is-collapse' : 'mini-tag taste-fold-btn';
+    btn.textContent = label;
+    if (tip) btn.title = tip;
+    btn.onclick = () => {
+      UI_FOLD_STATE[foldKey] = !isCollapse;
+      refreshFoldableView();
+    };
+    return btn;
+  };
+
+  const bothList = matches.filter(it => it.both);
+  const singleList = matches.filter(it => !it.both);
+
+  if (foldStrategy === 'both_first' && foldKey) {
+    const needFold = singleList.length > 0 && (bothList.length > 0 || singleList.length > 3);
+    const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
+    if (!isExpanded) {
+      bothList.forEach(it => wrap.appendChild(makeChip(it)));
+      const moreLbl = bothList.length > 0 ? `+${singleList.length} ▸` : `${singleList.length} ▸`;
+      wrap.appendChild(makeFoldToggleBtn(moreLbl, false, formatHiddenTip(singleList)));
+    } else {
+      matches.forEach(it => wrap.appendChild(makeChip(it)));
+      if (needFold) wrap.appendChild(makeFoldToggleBtn('▴', true));
+    }
+  } else if (foldStrategy === 'top_n' && foldKey) {
+    const effTopN = Math.max(1, Number(topN) || 3);
+    const needFold = singleList.length > 0 && matches.length > effTopN;
+    const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
+    if (!isExpanded) {
+      const showCount = Math.max(effTopN, bothList.length);
+      const shown = matches.slice(0, showCount);
+      const hidden = matches.slice(showCount);
+      shown.forEach(it => wrap.appendChild(makeChip(it)));
+      if (hidden.length > 0) {
+        wrap.appendChild(makeFoldToggleBtn(`+${hidden.length} ▸`, false, formatHiddenTip(hidden)));
+      }
+    } else {
+      matches.forEach(it => wrap.appendChild(makeChip(it)));
+      if (needFold) wrap.appendChild(makeFoldToggleBtn('▴', true));
+    }
+  } else {
+    matches.forEach(it => wrap.appendChild(makeChip(it)));
+    if (mode === 'man_to_hero' && showPotential && potential.length > 0) {
+      potential.forEach(({ hKey }) => {
+        const sp = document.createElement('span');
+        const heroCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(hKey) : '';
+        sp.className = heroCls ? `mini-tag ${heroCls}` : 'mini-tag';
+        sp.style.cssText = (typeof getTasteChipStyle === 'function')
+          ? getTasteChipStyle(null, true)
+          : 'border:1px dashed #6c708688; background:transparent; opacity:0.55;';
+        sp.textContent = getHeroineName(hKey, true);
+        sp.title = L('tab2.man_modal.taste_potential_lonely');
+        wrap.appendChild(sp);
+      });
+    }
+  }
 
   return wrap;
+}
+
+// 房客偏好命中女角預覽膠囊（向下相容薄封裝，供 Tab 2 總表、單角彈窗與職業介紹所共用）
+function buildManTastePreviewEl(axesObj, opts = {}) {
+  const isCompact = Boolean(opts?.compact);
+  return createTasteMatchChipsEl({
+    mode: 'man_to_hero',
+    axesObj,
+    foldStrategy: 'none',
+    showPotential: true,
+    compact: isCompact,
+    align: isCompact ? 'center' : 'left'
+  });
 }

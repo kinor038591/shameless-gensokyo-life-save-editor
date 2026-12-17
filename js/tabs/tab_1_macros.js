@@ -1,4 +1,4 @@
-// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（v4.9.2：10 組劇本含「請離房客」 ＋ 頂部橫排選擇列 ＋ 偏好記憶 ＋ 跨頁復原警示） ===
+// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（v4.9.3：11 組劇本含「請離房客」與「特殊日期事件」 ＋ 頂部橫排選擇列 ＋ 偏好記憶 ＋ 跨頁復原警示） ===
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
@@ -18,7 +18,7 @@ if (typeof registerSessionResetHook === 'function') {
 function openMacroWithPreset(macroId, partialParams = null) {
   const validList = (typeof MACRO_CATALOG !== 'undefined' && Array.isArray(MACRO_CATALOG))
     ? MACRO_CATALOG
-    : ['lover', 'housing', 'pregnancy', 'ntr_fall', 'harem', 'starter_boost', 'caught_drama', 'pure_reset', 'peace_reset', 'depart_man'];
+    : ['lover', 'housing', 'pregnancy', 'ntr_fall', 'harem', 'starter_boost', 'caught_drama', 'pure_reset', 'peace_reset', 'depart_man', 'daily_event'];
   if (!macroId || !validList.includes(macroId)) return false;
 
   activeMacroId = macroId;
@@ -71,13 +71,14 @@ function buildDefaultMacroParams(macroId) {
     };
   }
   if (macroId === 'pregnancy') {
-    const d = MACRO_DEFAULTS.pregnancy.days;
+    const d = (typeof clampMacroPregDays === 'function') ? clampMacroPregDays(MACRO_DEFAULTS.pregnancy.days) : 7;
     return {
       hKey: defH,
-      byActor: defManOrPc,
-      believesActor: 'pc',
+      byActor: 'pc',
+      believesActor: 'unknown',
       days: d,
-      conceivedDay: Math.max(1, curDay - d),
+      conceivedDay: curDay - d,
+      _lastCurDay: curDay,
       notifyState: MACRO_DEFAULTS.pregnancy.notifyState,
       alsoLover: MACRO_DEFAULTS.pregnancy.alsoLover,
       conceiveMode: MACRO_DEFAULTS.pregnancy.conceiveMode,
@@ -132,6 +133,15 @@ function buildDefaultMacroParams(macroId) {
       mKey: defMan
     };
   }
+  if (macroId === 'daily_event') {
+    return {
+      ...(MACRO_DEFAULTS.daily_event || {}),
+      targetMode: 'next',
+      setBanquetGuests: false,
+      banquetGuests: [],
+      applyHeatDawnLust: false
+    };
+  }
   return {};
 }
 
@@ -150,7 +160,9 @@ function getMacroParams(macroId) {
     if (saved) {
       Object.assign(base, saved);
       if (macroId === 'pregnancy') {
-        base.conceivedDay = Math.max(1, curDay - (Number(base.days) || 1));
+        base.days = (typeof clampMacroPregDays === 'function') ? clampMacroPregDays(base.days) : Math.max(0, Math.min(13, Math.floor(Number(base.days) || 0)));
+        base.conceivedDay = curDay - base.days;
+        base._lastCurDay = curDay;
       }
     }
     macroFormState[macroId] = base;
@@ -170,7 +182,7 @@ function getMacroParams(macroId) {
   }
   if (p.actor && !validActors.has(p.actor)) p.actor = 'pc';
   if (p.byActor && !validActors.has(p.byActor)) p.byActor = defManOrPc;
-  if (p.believesActor && p.believesActor !== 'unknown' && !validActors.has(p.believesActor)) p.believesActor = 'pc';
+  if (p.believesActor && p.believesActor !== 'unknown' && !validActors.has(p.believesActor)) p.believesActor = 'unknown';
   if (p.intruder && !validActors.has(p.intruder)) p.intruder = defManOrPc;
   if (p.victim && !validActors.has(p.victim)) p.victim = 'pc';
   if (Array.isArray(p.heroines)) {
@@ -186,13 +198,23 @@ function getMacroParams(macroId) {
     }
   }
   if (macroId === 'pregnancy') {
+    const minCDay = curDay - 13;
+    p.days = (typeof clampMacroPregDays === 'function')
+      ? clampMacroPregDays(p.days)
+      : (Number.isFinite(Number(p.days)) ? Math.max(0, Math.min(13, Math.floor(Number(p.days)))) : 0);
     if (p.conceiveMode !== 'ovul') p.conceiveMode = 'danger';
     if (p.unawareMethod !== 'drunk') p.unawareMethod = 'sleep';
     if (p.notifyState !== 'told') p.notifyState = 'reveal';
     const cDayNum = Number(p.conceivedDay);
-    if (!Number.isFinite(cDayNum) || cDayNum < 1 || cDayNum > curDay) {
-      p.conceivedDay = Math.max(1, curDay - (Number(p.days) || 1));
+    if (p._lastCurDay !== curDay || !Number.isFinite(cDayNum)) {
+      p.conceivedDay = curDay - p.days;
+    } else {
+      p.conceivedDay = Math.max(minCDay, Math.min(curDay, Math.floor(cDayNum)));
+      p.days = (typeof clampMacroPregDays === 'function')
+        ? clampMacroPregDays(curDay - p.conceivedDay)
+        : Math.max(0, Math.min(13, curDay - p.conceivedDay));
     }
+    p._lastCurDay = curDay;
   }
   if (macroId === 'starter_boost') {
     if (!MACRO_STAT_RANK_PRESETS[p.statRank]) p.statRank = 'A';
@@ -206,6 +228,23 @@ function getMacroParams(macroId) {
     if (!p.mKey || !activeMen.includes(p.mKey)) {
       p.mKey = defMan;
     }
+  }
+  if (macroId === 'daily_event') {
+    const hasTodayEvent = Boolean(String(saveData?.flags?.today_event?.id || '').trim());
+    if (p.targetMode !== 'today' && p.targetMode !== 'next') p.targetMode = 'next';
+    if (hasTodayEvent && p.targetMode === 'today') p.targetMode = 'next';
+    const evList = (typeof DAILY_EVENT_IDS !== 'undefined' && Array.isArray(DAILY_EVENT_IDS))
+      ? DAILY_EVENT_IDS
+      : ['sale', 'banquet', 'heat'];
+    if (!p.eventId || !evList.includes(p.eventId)) p.eventId = 'banquet';
+    p.targetDayOffset = Math.max(1, Math.min(30, Math.floor(Number(p.targetDayOffset) || 1)));
+    p.setBanquetGuests = Boolean(p.setBanquetGuests);
+    p.applyHeatDawnLust = Boolean(p.applyHeatDawnLust);
+    p.clearConflictDates = Boolean(p.clearConflictDates);
+    if (!Array.isArray(p.banquetGuests)) p.banquetGuests = [];
+    else p.banquetGuests = p.banquetGuests.filter(k => saveData?.heroines?.[k]);
+    const allowedDailyKeys = new Set(['targetMode', 'eventId', 'targetDayOffset', 'setBanquetGuests', 'banquetGuests', 'applyHeatDawnLust', 'clearConflictDates']);
+    Object.keys(p).forEach(k => { if (!allowedDailyKeys.has(k)) delete p[k]; });
   }
 
   return p;
@@ -234,6 +273,8 @@ function renderScenarioMacrosTab(area) {
 
   const departLblLoc = L('macro.item.depart_man');
   const departDescLoc = L('macro.desc.depart_man');
+  const dailyEvLblLoc = L('macro.item.daily_event');
+  const dailyEvDescLoc = L('macro.desc.daily_event');
   const macroDefs = [
     { id: 'lover',         label: L('macro.item.lover'),         desc: L('macro.desc.lover') },
     { id: 'housing',       label: L('macro.item.housing'),       desc: L('macro.desc.housing') },
@@ -250,6 +291,13 @@ function renderScenarioMacrosTab(area) {
       desc: (departDescLoc && departDescLoc !== 'macro.desc.depart_man')
         ? departDescLoc
         : '將指定在場房客請出幻想鄉（設為 gone: true、清空房間與目標、移除他男敵對、原戀人轉為 ex / faded 並寫入 reclaim），套用前可檢視影響清單並支援單步復原。'
+    },
+    {
+      id: 'daily_event',
+      label: (dailyEvLblLoc && dailyEvLblLoc !== 'macro.item.daily_event') ? dailyEvLblLoc : '🎉 特殊日期事件',
+      desc: (dailyEvDescLoc && dailyEvDescLoc !== 'macro.desc.daily_event')
+        ? dailyEvDescLoc
+        : '建立或排程特殊日期事件（商店大減價 / 宴會 / 燥熱之日），自動檢查當日鎖定、單槽覆蓋與目標日約會衝突，並支援單步復原。'
     }
   ];
 
@@ -417,7 +465,7 @@ function renderScenarioMacrosTab(area) {
     sel.className = 'macro-select';
     if (includeUnknown) {
       const oU = document.createElement('option');
-      oU.value = 'unknown'; oU.textContent = L('modal.ev.opt_unknown');
+      oU.value = 'unknown'; oU.textContent = `❓ ${L('common.unclear')}`;
       if (val === 'unknown') oU.selected = true;
       sel.appendChild(oU);
     }
@@ -669,68 +717,217 @@ function renderScenarioMacrosTab(area) {
     }
   } else if (activeMacroId === 'pregnancy') {
     const curDay = Number(saveData.day) || 1;
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
-    addField(L('tab1.hero.preg_by'), makeActorSelect(params.byActor, v => { params.byActor = v; }));
-    addField(L('tab1.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }));
-    addField(L('tab1.hero.preg_days'), makeNumInput(params.days, v => {
-      const clamped = Math.max(1, Math.min(14, Number(v) || 1));
-      params.days = clamped;
-      params.conceivedDay = Math.max(1, curDay - clamped);
-    }, 1, 14), L('tab1.hero.preg_stage_tip'));
-    addField(L('macro.preg.conceived_day'), makeNumInput(params.conceivedDay, v => { params.conceivedDay = v; }), L('macro.preg.conceived_tip'));
+    const stripKey = (s) => (typeof stripMacroKeySuffix === 'function') ? stripMacroKeySuffix(s) : String(s || '');
+    const clampDays = (v) => (typeof clampMacroPregDays === 'function')
+      ? clampMacroPregDays(v)
+      : (Number.isFinite(Number(v)) ? Math.max(0, Math.min(13, Math.floor(Number(v)))) : 0);
 
-    if (curDay <= Number(params.days || 0)) {
-      const dayWarn = document.createElement('div');
-      dayWarn.className = 'hint';
-      dayWarn.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af;';
-      dayWarn.textContent = L('macro.preg.day1_warn', { curDay, days: params.days });
-      formCard.appendChild(dayWarn);
+    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('tab1.hero.preg_by'), makeActorSelect(params.byActor, v => { params.byActor = v; }), L('common.param_prefix', { param: 'pregnancy.by' }));
+    addField(L('tab1.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }), L('common.param_prefix', { param: 'pregnancy.believes' }));
+
+    // 懷孕天數（0–13 天：0＝受孕當日、7＝察覺與母乳、13＝次日生產）＋ 快捷階段膠囊
+    const daysWrap = document.createElement('div');
+    daysWrap.className = 'macro-dev-wrap';
+    daysWrap.appendChild(makeNumInput(clampDays(params.days), v => {
+      const clamped = clampDays(v);
+      params.days = clamped;
+      params.conceivedDay = curDay - clamped;
+    }, 0, 13));
+
+    const daysPills = document.createElement('div');
+    daysPills.className = 'macro-quick-pills';
+    const qDay0Loc = L('macro.preg.qday_0');
+    const qDay6Loc = L('macro.preg.qday_6');
+    const qDay7Loc = L('macro.preg.qday_7');
+    const qDay13Loc = L('macro.preg.qday_13');
+    [
+      { d: 0,  label: (qDay0Loc && qDay0Loc !== 'macro.preg.qday_0') ? qDay0Loc : '0天 剛受孕' },
+      { d: 6,  label: (qDay6Loc && qDay6Loc !== 'macro.preg.qday_6') ? qDay6Loc : '6天 明日察覺' },
+      { d: 7,  label: (qDay7Loc && qDay7Loc !== 'macro.preg.qday_7') ? qDay7Loc : '7天 察覺' },
+      { d: 13, label: (qDay13Loc && qDay13Loc !== 'macro.preg.qday_13') ? qDay13Loc : '13天 明日生產' }
+    ].forEach(qp => {
+      const pill = document.createElement('span');
+      pill.className = `pill ${clampDays(params.days) === qp.d ? 'selected' : ''}`;
+      pill.textContent = qp.label;
+      pill.onclick = () => {
+        params.days = qp.d;
+        params.conceivedDay = curDay - qp.d;
+        onParamMutated();
+      };
+      daysPills.appendChild(pill);
+    });
+    daysWrap.appendChild(daysPills);
+    const daysStageTipLoc = L('macro.preg.days_tip_v2');
+    const daysStageTip = (daysStageTipLoc && daysStageTipLoc !== 'macro.preg.days_tip_v2')
+      ? daysStageTipLoc
+      : '有效範圍 0–13 天（0＝受孕當日、7＝察覺與母乳、13＝次日第 14 天生產）';
+    addField(L('tab1.hero.preg_days'), daysWrap, `${daysStageTip}｜${L('common.param_prefix', { param: 'pregnancy.days' })}`, true);
+
+    // 受孕日（與懷孕天數嚴格雙向對齊：範圍 [curDay - 13, curDay]，確保懷孕天數恆落於 0–13 天）
+    const minCDay = curDay - 13;
+    const cDayTipLoc = L('macro.preg.conceived_tip_v2', { min: minCDay, max: curDay });
+    const cDayTip = (cDayTipLoc && cDayTipLoc !== 'macro.preg.conceived_tip_v2')
+      ? cDayTipLoc
+      : `與懷孕天數雙向連動（允許範圍 Day ${minCDay} ～ Day ${curDay}，對應懷孕 0–13 天；可為 0 或負數模擬開局前受孕）。`;
+    addField(
+      stripKey(L('macro.preg.conceived_day')),
+      makeNumInput(params.conceivedDay, v => {
+        const n = Math.floor(Number(v));
+        const clampedC = Number.isFinite(n)
+          ? Math.max(minCDay, Math.min(curDay, n))
+          : (curDay - clampDays(params.days));
+        params.conceivedDay = clampedC;
+        params.days = clampDays(curDay - clampedC);
+      }, minCDay, curDay),
+      `${cDayTip}｜${L('common.param_prefix', { param: 'pregnancy.conceived_day' })}`
+    );
+
+    // 軟性負數／Day 0 受孕日提醒（附一鍵設為 Day 1 捷徑並同步調整懷孕天數，不額外加強制開關）
+    const curCDay = Number(params.conceivedDay);
+    if (Number.isFinite(curCDay) && curCDay < 1) {
+      const d1Days = clampDays(curDay - 1);
+      const negWarn = document.createElement('div');
+      negWarn.className = 'hint';
+      negWarn.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af; display:flex; flex-direction:column; gap:7px;';
+      const negTxt = document.createElement('div');
+      const negLoc = L('macro.preg.neg_day_warn', { curDay, cDay: curCDay, d1Days });
+      negTxt.textContent = (negLoc && negLoc !== 'macro.preg.neg_day_warn')
+        ? negLoc
+        : `⚠️ 目前受孕日為 Day ${curCDay}（早於 Day 1，屬開局前受孕）；若欲避免負數日紀錄，可改為 Day 1（懷孕天數將同步調為 ${d1Days} 天）。`;
+      const negActs = document.createElement('div');
+      negActs.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
+      const setD1Btn = document.createElement('button');
+      setD1Btn.type = 'button';
+      setD1Btn.className = 'small-btn secondary';
+      const setD1Loc = L('macro.preg.btn_set_day1');
+      setD1Btn.textContent = (setD1Loc && setD1Loc !== 'macro.preg.btn_set_day1') ? setD1Loc : '↺ 設為 Day 1';
+      setD1Btn.onclick = () => {
+        const clampedD1 = Math.max(minCDay, Math.min(curDay, 1));
+        params.conceivedDay = clampedD1;
+        params.days = clampDays(curDay - clampedD1);
+        onParamMutated();
+      };
+      negActs.appendChild(setD1Btn);
+      negWarn.append(negTxt, negActs);
+      formCard.appendChild(negWarn);
     }
 
+    // 受孕情境（標籤與選項皆隱藏鍵名，鍵名收於懸停提示）
     const cModeWrap = document.createElement('div');
     cModeWrap.className = 'pill-group';
     [
-      { id: 'danger', label: L('macro.preg.mode_danger') },
-      { id: 'ovul',   label: L('macro.preg.mode_ovul') }
+      { id: 'danger', label: stripKey(L('macro.preg.mode_danger')), tip: L('common.param_prefix', { param: 'danger_log.believed = danger' }) },
+      { id: 'ovul',   label: stripKey(L('macro.preg.mode_ovul')),   tip: `${L('macro.preg.conceive_mode_tip')}｜${L('common.param_prefix', { param: 'ovul / believed = normal' })}` }
     ].forEach(opt => {
       const pEl = document.createElement('span');
       pEl.className = `pill ${params.conceiveMode === opt.id ? 'selected' : ''}`;
       pEl.textContent = opt.label;
+      pEl.title = opt.tip;
       pEl.onclick = () => { params.conceiveMode = opt.id; onParamMutated(); };
       cModeWrap.appendChild(pEl);
     });
-    addField(L('macro.preg.conceive_mode'), cModeWrap, L('macro.preg.conceive_mode_tip'), true);
+    addField(L('macro.preg.conceive_mode'), cModeWrap, `${L('macro.preg.conceive_mode_tip')}｜${L('common.param_prefix', { param: 'ovul / danger_log.believed' })}`, true);
+
+    // 受孕日非該女角危險日週期提醒（僅於一般危險日內射模式顯示，附切換排卵藥與對齊危險日捷徑）
+    const selHero = saveData.heroines?.[params.hKey];
+    const dangerCheck = (params.conceiveMode === 'danger' && selHero && typeof evalMacroHeroineDangerOnDay === 'function')
+      ? evalMacroHeroineDangerOnDay(selHero, params.conceivedDay, curDay)
+      : null;
+    if (dangerCheck && !dangerCheck.isDanger) {
+      const hName = getHeroineName(params.hKey, true);
+      const isUnknownBel = !params.believesActor || params.believesActor === 'unknown';
+      const candActorName = !isUnknownBel
+        ? (typeof fmtMacroActor === 'function' ? fmtMacroActor(params.believesActor) : params.believesActor)
+        : '';
+
+      const cycWarn = document.createElement('div');
+      cycWarn.className = 'hint';
+      cycWarn.style.cssText = 'border-left:3px solid #fab387; background:rgba(250,179,135,0.08); color:#fab387; display:flex; flex-direction:column; gap:7px;';
+
+      const cycTxt = document.createElement('div');
+      if (!isUnknownBel) {
+        const cwLoc = L('macro.preg.non_danger_warn', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem, actor: candActorName });
+        cycTxt.textContent = (cwLoc && cwLoc !== 'macro.preg.non_danger_warn')
+          ? cwLoc
+          : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄，並於滿 7 天時將【${candActorName}】強制加入懷孕候選人名單。`;
+      } else {
+        const cwUnkLoc = L('macro.preg.non_danger_warn_unk', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem });
+        cycTxt.textContent = (cwUnkLoc && cwUnkLoc !== 'macro.preg.non_danger_warn_unk')
+          ? cwUnkLoc
+          : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄；因目前以為的父親為不明，滿 7 天時懷孕候選人名單將維持空白。`;
+      }
+      cycWarn.appendChild(cycTxt);
+
+      const cycActs = document.createElement('div');
+      cycActs.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
+
+      const useOvulBtn = document.createElement('button');
+      useOvulBtn.type = 'button';
+      useOvulBtn.className = 'small-btn secondary';
+      const uoLoc = L('macro.preg.btn_switch_ovul');
+      useOvulBtn.textContent = (uoLoc && uoLoc !== 'macro.preg.btn_switch_ovul') ? uoLoc : '💊 改用排卵藥';
+      useOvulBtn.title = L('macro.preg.conceive_mode_tip');
+      useOvulBtn.onclick = () => {
+        params.conceiveMode = 'ovul';
+        onParamMutated();
+      };
+      cycActs.appendChild(useOvulBtn);
+
+      if (dangerCheck.nearestDay !== null && dangerCheck.nearestDay >= minCDay && dangerCheck.nearestDay <= curDay) {
+        const alignBtn = document.createElement('button');
+        alignBtn.type = 'button';
+        alignBtn.className = 'small-btn secondary';
+        const alLoc = L('macro.preg.btn_align_danger', { day: dangerCheck.nearestDay });
+        alignBtn.textContent = (alLoc && alLoc !== 'macro.preg.btn_align_danger')
+          ? alLoc
+          : `📅 對齊危險日 (Day ${dangerCheck.nearestDay})`;
+        alignBtn.title = `Day ${dangerCheck.nearestDay}（${L('tab1.hero.preg_days')}：${dangerCheck.nearestDays}）`;
+        alignBtn.onclick = () => {
+          const safeDay = Math.max(minCDay, Math.min(curDay, dangerCheck.nearestDay));
+          params.conceivedDay = safeDay;
+          params.days = clampDays(curDay - safeDay);
+          onParamMutated();
+        };
+        cycActs.appendChild(alignBtn);
+      }
+
+      cycWarn.appendChild(cycActs);
+      formCard.appendChild(cycWarn);
+    }
 
     if (params.byActor && params.byActor !== params.believesActor) {
       const unawWrap = document.createElement('div');
       unawWrap.className = 'pill-group';
       [
-        { id: 'sleep', label: L('macro.preg.unaw_sleep') },
-        { id: 'drunk', label: L('macro.preg.unaw_drunk') }
+        { id: 'sleep', label: L('macro.preg.unaw_sleep'), tip: L('common.param_prefix', { param: 'pregnancy.conceived_how = sleep' }) },
+        { id: 'drunk', label: L('macro.preg.unaw_drunk'), tip: L('common.param_prefix', { param: 'pregnancy.conceived_how = drunk' }) }
       ].forEach(uOpt => {
         const pEl = document.createElement('span');
         pEl.className = `pill ${params.unawareMethod === uOpt.id ? 'selected' : ''}`;
         pEl.textContent = uOpt.label;
+        pEl.title = uOpt.tip;
         pEl.onclick = () => { params.unawareMethod = uOpt.id; onParamMutated(); };
         unawWrap.appendChild(pEl);
       });
-      addField(L('macro.preg.unaware_method'), unawWrap, L('macro.preg.unaware_method_tip'), true);
+      addField(L('macro.preg.unaware_method'), unawWrap, `${L('macro.preg.unaware_method_tip')}｜${L('common.param_prefix', { param: 'pregnancy.conceived_how' })}`, true);
     }
 
-    if (Number(params.days) >= 7 && params.believesActor && params.believesActor !== 'unknown') {
+    if (clampDays(params.days) >= 7 && params.believesActor && params.believesActor !== 'unknown') {
       const notifyWrap = document.createElement('div');
       notifyWrap.className = 'pill-group';
       [
-        { id: 'reveal', label: L('macro.preg.state_reveal') },
-        { id: 'told',   label: L('macro.preg.state_told') }
+        { id: 'reveal', label: stripKey(L('macro.preg.state_reveal')), tip: L('common.param_prefix', { param: 'pregnancy.reveal = true' }) },
+        { id: 'told',   label: stripKey(L('macro.preg.state_told')),   tip: L('common.param_prefix', { param: 'pregnancy.told = true' }) }
       ].forEach(nOpt => {
         const pEl = document.createElement('span');
         pEl.className = `pill ${params.notifyState === nOpt.id ? 'selected' : ''}`;
         pEl.textContent = nOpt.label;
+        pEl.title = nOpt.tip;
         pEl.onclick = () => { params.notifyState = nOpt.id; onParamMutated(); };
         notifyWrap.appendChild(pEl);
       });
-      addField(L('macro.preg.notify_state'), notifyWrap, L('macro.preg.notify_state_tip'), true);
+      addField(L('macro.preg.notify_state'), notifyWrap, `${L('macro.preg.notify_state_tip')}｜${L('common.param_prefix', { param: 'pregnancy.reveal / pregnancy.told' })}`, true);
 
       if (params.notifyState === 'told' && params.believesActor && params.believesActor !== 'unknown') {
         addField(L('macro.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
@@ -1088,6 +1285,179 @@ function renderScenarioMacrosTab(area) {
         formCard.appendChild(noteEl);
       }
     }
+  } else if (activeMacroId === 'daily_event') {
+    const curDay = Number(saveData?.day) || 1;
+    const evList = (typeof DAILY_EVENT_IDS !== 'undefined' && Array.isArray(DAILY_EVENT_IDS))
+      ? DAILY_EVENT_IDS
+      : ['sale', 'banquet', 'heat'];
+    const fmtEv = (id) => (typeof getDailyEventDef === 'function')
+      ? getDailyEventDef(id)
+      : { id, icon: '📅', label: id, desc: '' };
+
+    const todayEvId = String(saveData?.flags?.today_event?.id || '').trim();
+    const todayEvDef = todayEvId ? fmtEv(todayEvId) : null;
+    const nextEvObj = saveData?.flags?.next_event || null;
+    const nextEvId = String(nextEvObj?.id || '').trim();
+    const nextEvDef = nextEvId ? fmtEv(nextEvId) : null;
+    const targetDayNext = curDay + Math.max(1, Math.floor(Number(params.targetDayOffset) || 1));
+
+    // 1) 頂部現況摘要條（今日事件 / 已排程未來事件）
+    const todayStr = todayEvDef ? `${todayEvDef.icon} ${todayEvDef.label}` : L('common.none');
+    const nextStr = nextEvDef ? `Day ${nextEvObj.day ?? '?'} ${nextEvDef.icon} ${nextEvDef.label}` : L('common.none');
+    const statusBox = document.createElement('div');
+    statusBox.className = 'hint';
+    statusBox.style.cssText = todayEvDef
+      ? 'border-left:3px solid #f9e2af; color:#cdd6f4;'
+      : 'border-left:3px solid #a6e3a1; color:#cdd6f4;';
+    const statusLoc = L('macro.event.status_summary', { today: todayStr, next: nextStr });
+    statusBox.textContent = (statusLoc && statusLoc !== 'macro.event.status_summary')
+      ? statusLoc
+      : `📌 目前狀態｜今日事件：${todayStr}｜已排程未來事件：${nextStr}`;
+    formCard.appendChild(statusBox);
+
+    // 2) 觸發時機膠囊（今日已有進行中事件時鎖定「今日立即生效」）
+    const modeLblLoc = L('macro.event.mode_lbl');
+    const modeLbl = (modeLblLoc && modeLblLoc !== 'macro.event.mode_lbl') ? modeLblLoc : '觸發時機';
+    const modeNextLoc = L('macro.event.mode_next', { day: targetDayNext });
+    const modeTodayLoc = L('macro.event.mode_today', { day: curDay });
+    const lockedLoc = todayEvDef
+      ? L('macro.event.mode_today_locked', { name: todayEvDef.label })
+      : '';
+    const lockedTxt = todayEvDef
+      ? ((lockedLoc && lockedLoc !== 'macro.event.mode_today_locked')
+        ? lockedLoc
+        : `🔒 今日已有進行中事件（${todayEvDef.label}），不可覆蓋或移除`)
+      : '';
+
+    const modeWrap = document.createElement('div');
+    modeWrap.className = 'pill-group';
+    [
+      {
+        id: 'next',
+        label: (modeNextLoc && modeNextLoc !== 'macro.event.mode_next')
+          ? modeNextLoc
+          : `📅 預約未來日 (Day ${targetDayNext}，推薦)`,
+        locked: false
+      },
+      {
+        id: 'today',
+        label: (modeTodayLoc && modeTodayLoc !== 'macro.event.mode_today')
+          ? modeTodayLoc
+          : `☀️ 今日立即生效 (Day ${curDay})`,
+        locked: Boolean(todayEvDef)
+      }
+    ].forEach(m => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pill ${params.targetMode === m.id && !m.locked ? 'selected' : ''}`;
+      btn.textContent = m.label;
+      if (m.locked) {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+        btn.title = lockedTxt;
+      } else {
+        btn.onclick = () => { params.targetMode = m.id; onParamMutated(); };
+      }
+      modeWrap.appendChild(btn);
+    });
+    addField(modeLbl, modeWrap, '', true);
+
+    if (lockedTxt) {
+      const lockHint = document.createElement('div');
+      lockHint.className = 'hint';
+      lockHint.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af; margin-top:-4px;';
+      lockHint.textContent = lockedTxt;
+      formCard.appendChild(lockHint);
+    }
+
+    // 3) 事件類型下拉 + 即時說明
+    const evSel = document.createElement('select');
+    evSel.className = 'macro-select';
+    evList.forEach(evId => {
+      const def = fmtEv(evId);
+      const o = document.createElement('option');
+      o.value = evId;
+      o.textContent = `${def.icon} ${def.label} (${evId})`;
+      if (evId === params.eventId) o.selected = true;
+      evSel.appendChild(o);
+    });
+    evSel.onchange = (e) => { params.eventId = e.target.value; onParamMutated(); };
+    const typeLblLoc = L('macro.event.type_lbl');
+    addField((typeLblLoc && typeLblLoc !== 'macro.event.type_lbl') ? typeLblLoc : '事件類型', evSel);
+
+    const curEvDef = fmtEv(params.eventId);
+    if (curEvDef.desc) {
+      const evDescBox = document.createElement('div');
+      evDescBox.className = 'hint';
+      evDescBox.style.cssText = 'border-left:3px solid #89dceb; color:#cdd6f4;';
+      evDescBox.textContent = `${curEvDef.icon} ${curEvDef.label}：${curEvDef.desc}`;
+      formCard.appendChild(evDescBox);
+    }
+
+    // 4) 條件顯示區
+    if (params.targetMode === 'next') {
+      const offInp = makeNumInput(Math.max(1, Math.min(30, Math.floor(Number(params.targetDayOffset) || 1))), v => {
+        params.targetDayOffset = Math.max(1, Math.min(30, Math.floor(v || 1)));
+      }, 1, 30);
+      const offLblLoc = L('macro.event.day_offset_lbl');
+      const offTipLoc = L('macro.event.day_offset_tip', { curDay });
+      addField(
+        (offLblLoc && offLblLoc !== 'macro.event.day_offset_lbl') ? offLblLoc : '幾天後觸發 (+天)',
+        offInp,
+        (offTipLoc && offTipLoc !== 'macro.event.day_offset_tip')
+          ? offTipLoc
+          : `目前 Day ${curDay}，將寫入 flags.next_event.day（實檔常見為 +1 天）`
+      );
+    }
+
+    if (params.eventId === 'banquet') {
+      const setGLblLoc = L('macro.event.set_guests_lbl');
+      const setGTipLoc = L('macro.event.set_guests_tip');
+      addField(
+        (setGLblLoc && setGLblLoc !== 'macro.event.set_guests_lbl') ? setGLblLoc : '自訂宴會賓客名單',
+        makeCheck(params.setBanquetGuests, v => { params.setBanquetGuests = v; }),
+        (setGTipLoc && setGTipLoc !== 'macro.event.set_guests_tip')
+          ? setGTipLoc
+          : '預設不勾選交由遊戲引擎抽籤；勾選後可手動寫入 flags.banquet_guests.ids'
+      );
+      if (params.setBanquetGuests) {
+        const gWrap = makeHeroMultiPills(params.banquetGuests, (nextArr) => {
+          params.banquetGuests = nextArr;
+        });
+        const gLblLoc = L('macro.event.guests_lbl', { n: params.banquetGuests.length });
+        addField(
+          (gLblLoc && gLblLoc !== 'macro.event.guests_lbl') ? gLblLoc : `宴會邀請賓客 (${params.banquetGuests.length})`,
+          gWrap,
+          (setGTipLoc && setGTipLoc !== 'macro.event.set_guests_tip')
+            ? setGTipLoc
+            : '預設不勾選交由遊戲引擎抽籤；勾選後可手動寫入 flags.banquet_guests.ids',
+          true
+        );
+      }
+    }
+
+    if (params.targetMode === 'today' && params.eventId === 'heat') {
+      const heatLblLoc = L('macro.event.heat_lust_lbl');
+      const heatTipLoc = L('macro.event.heat_lust_tip');
+      addField(
+        (heatLblLoc && heatLblLoc !== 'macro.event.heat_lust_lbl') ? heatLblLoc : '補套用燥熱之日清晨效果（全體 lust +20）',
+        makeCheck(params.applyHeatDawnLust, v => { params.applyHeatDawnLust = v; }),
+        (heatTipLoc && heatTipLoc !== 'macro.event.heat_lust_tip')
+          ? heatTipLoc
+          : '實檔驗證：燥熱之日於清晨轉入當日時會自動對全體女角與在場房客疊加性慾 +20（上限 100）'
+      );
+    }
+
+    const clrLblLoc = L('macro.event.clear_dates_lbl');
+    const clrTipLoc = L('macro.event.clear_dates_tip');
+    addField(
+      (clrLblLoc && clrLblLoc !== 'macro.event.clear_dates_lbl') ? clrLblLoc : '自動移除目標日衝突約會',
+      makeCheck(params.clearConflictDates, v => { params.clearConflictDates = v; }),
+      (clrTipLoc && clrTipLoc !== 'macro.event.clear_dates_tip')
+        ? clrTipLoc
+        : '勾選時自動移除目標日衝突之 date_plans（宴會限傍晚以後或受邀女角），並保留於單步復原快照'
+    );
   }
 
   leftCol.appendChild(formCard);
@@ -1099,25 +1469,38 @@ function renderScenarioMacrosTab(area) {
 
   const plan = buildMacroPreviewPlan(activeMacroId, params);
   const totalChanges = plan.diffs.length + plan.effects.length;
+  const displayChanges = plan.valid ? totalChanges : 0;
 
   const pHead = document.createElement('h3');
   const pHeadSpan = document.createElement('span');
   pHeadSpan.textContent = L('macro.preview.title');
   pHead.appendChild(pHeadSpan);
   const countBadge = document.createElement('span');
-  countBadge.className = totalChanges > 0 ? 'mini-tag info' : 'mini-tag';
-  countBadge.textContent = totalChanges > 0
-    ? L('macro.preview.count', { n: totalChanges })
+  countBadge.className = displayChanges > 0 ? 'mini-tag info' : 'mini-tag';
+  countBadge.textContent = displayChanges > 0
+    ? L('macro.preview.count', { n: displayChanges })
     : L('macro.preview.none');
   pHead.appendChild(countBadge);
   previewCard.appendChild(pHead);
 
   if (!plan.valid) {
-    const invEl = document.createElement('div');
-    invEl.className = 'hint';
-    invEl.style.color = '#f38ba8';
-    invEl.textContent = L('macro.preview.invalid');
-    previewCard.appendChild(invEl);
+    if (Array.isArray(plan.effects) && plan.effects.length > 0) {
+      const blkList = document.createElement('ul');
+      blkList.className = 'macro-effects-list';
+      plan.effects.forEach(txt => {
+        const li = document.createElement('li');
+        li.style.color = '#f38ba8';
+        li.textContent = txt;
+        blkList.appendChild(li);
+      });
+      previewCard.appendChild(blkList);
+    } else {
+      const invEl = document.createElement('div');
+      invEl.className = 'hint';
+      invEl.style.color = '#f38ba8';
+      invEl.textContent = L('macro.preview.invalid');
+      previewCard.appendChild(invEl);
+    }
   } else if (totalChanges === 0) {
     const matchEl = document.createElement('div');
     matchEl.className = 'hint';

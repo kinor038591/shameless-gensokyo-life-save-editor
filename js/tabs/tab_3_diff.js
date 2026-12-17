@@ -352,7 +352,6 @@ function renderSaveDiffTab(area) {
     const applyRevertToCurrent = (spec, isRisky = false) => {
       if (!diffEditUnlocked || !currentSide || !saveData) return;
 
-      // B7B-BUG-03：跨周目安全防護 — 驗證目標男角／女角存在於當前 saveData，避免寫入畸形幽靈鍵
       const warnCrossRun = (targetId) => {
         const msgLoc = L('diff.err_cross_run_missing', { target: targetId });
         const msg = (msgLoc && msgLoc !== 'diff.err_cross_run_missing')
@@ -361,52 +360,12 @@ function renderSaveDiffTab(area) {
         alert(msg);
       };
 
-      if (spec.kind === 'path' && Array.isArray(spec.tokens)) {
-        const [t0, t1, t2, t3] = spec.tokens;
-        if (t0 === 'men' && t1 && !saveData.men?.[t1]) {
-          warnCrossRun(t1);
-          return;
-        }
-        if (t0 === 'heroines' && t1) {
-          if (!saveData.heroines?.[t1]) {
-            warnCrossRun(t1);
-            return;
-          }
-          if (t2 === 'sides' && t3) {
-            const actorExists = t3 === 'pc' ? Boolean(saveData.pc) : Boolean(saveData.men?.[t3]);
-            if (!actorExists || !saveData.heroines[t1].sides?.[t3]) {
-              warnCrossRun(`${t1}.sides.${t3}`);
-              return;
-            }
-          }
-        }
-      }
-
       if (isRisky && !confirm(L('diff.confirm_risky_write'))) return;
       const targetVal = currentSide === 'B' ? spec.valA : spec.valB;
-      if (spec.kind === 'intimacy') {
-        if (targetVal === undefined) {
-          if (saveData.intimacy?.[spec.h1]) delete saveData.intimacy[spec.h1][spec.h2];
-          if (saveData.intimacy?.[spec.h2]) delete saveData.intimacy[spec.h2][spec.h1];
-        } else {
-          if (!saveData.intimacy) saveData.intimacy = {};
-          if (!saveData.intimacy[spec.h1]) saveData.intimacy[spec.h1] = {};
-          if (!saveData.intimacy[spec.h2]) saveData.intimacy[spec.h2] = {};
-          saveData.intimacy[spec.h1][spec.h2] = Number(targetVal);
-          saveData.intimacy[spec.h2][spec.h1] = Number(targetVal);
-        }
-      } else if (spec.kind === 'path') {
-        applySaveDiffWriteBack(saveData, spec.tokens, targetVal, true);
-        // B7B-BUG-03：若回寫 is_public，自動同步全員公開戀人情報
-        if (
-          spec.tokens.length === 5 &&
-          spec.tokens[0] === 'heroines' &&
-          spec.tokens[2] === 'sides' &&
-          spec.tokens[4] === 'is_public' &&
-          typeof syncPublicLoverKnowledge === 'function'
-        ) {
-          syncPublicLoverKnowledge(spec.tokens[1], spec.tokens[3], Boolean(targetVal));
-        }
+      const res = revertSaveChange(saveData, { ...spec, targetVal }, initialSaveData);
+      if (!res?.ok) {
+        if (res?.reason === 'missing_parent') warnCrossRun(res.targetId || '');
+        return;
       }
       notifyDataChanged();
     };

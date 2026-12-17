@@ -172,11 +172,18 @@ const INNATE_HEROINE_TALENTS = _buildTalents("hero.talent.innate", [
   "pushover", "wants_led", "drifter", "leads", "serves", "solo_prone"
 ]);
 
-// 12 項女角後天／敏感素質（其中 motherly / sensitive_breast / sensitive_pussy 部分新女角開局即跨池持有）
+// 13 項女角後天／敏感素質（v4.9.3 補入實檔確認之 distrust；其中 motherly / sensitive_* 部分新女角開局即跨池持有）
 const ACQUIRED_HEROINE_TALENTS = _buildTalents("hero.talent.acq", [
   "sensitive_mouth", "sensitive_breast", "sensitive_pussy", "lewd", "creampie_lover",
-  "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer", "sells_body"
+  "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer", "sells_body", "distrust"
 ]);
+(() => {
+  const d = ACQUIRED_HEROINE_TALENTS.find(t => t.id === "distrust");
+  if (d) {
+    if (!d.label || d.label === "hero.talent.acq.distrust") d.label = "不信任男性";
+    if (!d.desc || d.desc === "hero.talent.acq.distrust.desc") d.desc = "因遭強迫等經歷而對男性產生戒心與不信任。";
+  }
+})();
 
 // 允許女角開局範本持有但歸屬於後天／敏感池的跨池素質（供設計表與藍圖去重並保留開局設定）
 const CROSS_POOL_INNATE_TALENT_IDS = ["motherly", "sensitive_mouth", "sensitive_breast", "sensitive_pussy"];
@@ -265,8 +272,11 @@ const MAN_FLAG_SPECS = _buildFlags("man.flag", [
 const SPECIAL_EVENT_LABELS = _buildDict("event", [
   "date", "date_plan", "sex", "paid", "entered", "lover", "exhibit", "leverage",
   "report", "trace", "broke_up", "sneak", "pregnancy", "pregnant_look",
-  "kissed", "solo", "seen", "unknown", "cheat", "weird"
+  "kissed", "solo", "seen", "unknown", "cheat", "weird", "force"
 ]);
+if (!SPECIAL_EVENT_LABELS.force || SPECIAL_EVENT_LABELS.force === "event.force") {
+  SPECIAL_EVENT_LABELS.force = "強迫行為";
+}
 
 const SOURCE_LABELS = _buildDict("source", ["seen", "told", "heard", "public", "suspect"]);
 
@@ -297,3 +307,47 @@ const GIFT_FAVORITE_HEROINES = (() => {
   });
   return rev;
 })();
+
+// 特殊日期事件常數（v4.9.3：Save v52 實檔確認 sale / banquet / heat；heat 實機簡中「燥热之日」；圖示與純文字字典分離）
+const DAILY_EVENT_IDS = ["sale", "banquet", "heat"];
+
+const DAILY_EVENT_ICONS = {
+  sale:    "🛍️",
+  banquet: "🍶",
+  heat:    "🔥"
+};
+
+const _DAILY_EVENT_FALLBACKS = {
+  sale:    { label: "商店大減價", desc: "荷取商店商品優惠折扣日。" },
+  banquet: { label: "宴會",       desc: "晚上舉辦多人參加的宴會。" },
+  heat:    { label: "燥熱之日",   desc: "從早上開始身體就莫名地發燙。今天大家都顯得有些心神不寧。" }
+};
+
+const DAILY_EVENT_DEFS = _buildPills("event.daily", DAILY_EVENT_IDS).map(item => {
+  const id = item.val;
+  const fb = _DAILY_EVENT_FALLBACKS[id] || { label: id, desc: "" };
+  const label = (item.label && item.label !== `event.daily.${id}`) ? item.label : fb.label;
+  const desc = (item.desc && item.desc !== `event.daily.${id}.desc`) ? item.desc : fb.desc;
+  return { id, icon: DAILY_EVENT_ICONS[id] || "📅", label, desc };
+});
+
+function getDailyEventDef(eventId) {
+  const id = String(eventId || "").trim();
+  if (!id) return { id: "", icon: "📅", label: "—", desc: "" };
+  const found = DAILY_EVENT_DEFS.find(ev => ev.id === id);
+  if (found) return found;
+  return { id, icon: "📅", label: id, desc: "" };
+}
+
+// 已知約會地點 ID 清單（v4.9.3：由 141 筆實檔 heroines.<hero>.dates 歸納，供約會地點歷史檢視共用）
+const KNOWN_DATE_SPOT_IDS = [
+  "forest_mushroom",
+  "mountain_moriya",
+  "mountain_trail",
+  "scarlet_hall",
+  "scarlet_lake",
+  "scarlet_library",
+  "village_bamboo",
+  "village_market",
+  "village_street"
+];

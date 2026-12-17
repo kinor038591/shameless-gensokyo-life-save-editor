@@ -397,12 +397,12 @@ function renderSexDetailAuditor(area) {
 
         const topRow = document.createElement('div');
         topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.82em;';
-        const metaStr = L('tab3.sex.rec_meta', {
-          room: formatHistoryRoomDisplay(rec),
-          rel: rec.relation || '-',
-          inv: rec.invited === 'her' ? L('tab3.sex.inv_her') : L('tab3.sex.inv_him')
+        const metaHtml = L('tab3.sex.rec_meta', {
+          room: escapeHtml(formatHistoryRoomDisplay(rec)),
+          rel: escapeHtml(rec.relation || '-'),
+          inv: escapeHtml(rec.invited === 'her' ? L('tab3.sex.inv_her') : L('tab3.sex.inv_him'))
         });
-        topRow.innerHTML = `<span><span class="badge-day">${escapeHtml(L('tab3.day_slot', { day: rec.day, slot: rec.slot }))}</span> ${escapeHtml(metaStr)}</span>`;
+        topRow.innerHTML = `<span><span class="badge-day">${escapeHtml(L('tab3.day_slot', { day: rec.day, slot: rec.slot }))}</span> ${metaHtml}</span>`;
 
         const delRecBtn = document.createElement('button');
         delRecBtn.type = 'button';
@@ -652,10 +652,12 @@ function renderDrugLogEditor(area) {
       const row = document.createElement('div');
       row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.84em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
       const dLbl = drugLabelMap.get(item.drug) || item.drug || L('tab3.drug.unknown');
+      const viaTeaLoc = L('tab3.drug.via_tea');
       const viaMap = {
         incense: L('tab3.drug.via_incense'),
         meal:    L('tab3.drug.via_meal'),
-        feed:    L('tab3.drug.via_feed')
+        feed:    L('tab3.drug.via_feed'),
+        tea:     (viaTeaLoc && viaTeaLoc !== 'tab3.drug.via_tea') ? viaTeaLoc : '茶飲'
       };
       const viaLbl = viaMap[item.via] || (item.via || L('tab3.drug.via_direct'));
       row.innerHTML = `<div>${L('tab3.drug.row_html', {

@@ -33,10 +33,61 @@ function renderSysRulesEditor(area) {
     const v52RulesHintLoc = L('tab4.rules.v52_removed_hint');
     const v52RulesHint = (v52RulesHintLoc && v52RulesHintLoc !== 'tab4.rules.v52_removed_hint')
       ? v52RulesHintLoc
-      : '💡 體驗版 ver 0.5（Save v52）已正式移除舊版無消耗行動／體力與檢定覆寫（ap_free / stamina_free / judge）規則欄位，目前僅保留難度與記憶寶珠有效天數。';
+      : '💡 體驗版 ver 0.5（Save v52）已將舊版無消耗行動／體力與必定成功／失敗移至「🏅 稱號與心得 ➔ 🎲 番外」（kokoroe_levels），規則區目前僅保留難度與記憶寶珠有效天數。';
+
+    // v4.9.3 方案 B：規則卡內僅附 1 列精簡特殊日期事件狀態與彈窗入口（純瀏覽零寫入）
+    const evCtrlWrap = document.createElement('div');
+    evCtrlWrap.style.cssText = 'display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex-shrink:0;';
+
+    const fmtEv = (id) => (typeof getDailyEventDef === 'function')
+      ? getDailyEventDef(id)
+      : { id, icon: '📅', label: id, desc: '' };
+    const todayEvId = String(saveData.flags?.today_event?.id || '').trim();
+    const nextEvObj = (saveData.flags?.next_event && typeof saveData.flags.next_event === 'object') ? saveData.flags.next_event : null;
+    const nextEvId = String(nextEvObj?.id || '').trim();
+    const nextEvDay = nextEvId ? (Number(nextEvObj.day) || ((Number(saveData.day) || 1) + 1)) : 0;
+
+    const evTag = document.createElement('span');
+    if (todayEvId) {
+      const tDef = fmtEv(todayEvId);
+      evTag.className = 'mini-tag warn';
+      const tTagLoc = L('tab4.rules.event_today_tag', { icon: tDef.icon, name: tDef.label });
+      evTag.textContent = (tTagLoc && tTagLoc !== 'tab4.rules.event_today_tag')
+        ? tTagLoc
+        : `${tDef.icon} 今日：${tDef.label}`;
+      if (tDef.desc) evTag.title = tDef.desc;
+    } else if (nextEvId) {
+      const nDef = fmtEv(nextEvId);
+      evTag.className = 'mini-tag info';
+      const nTagLoc = L('tab4.rules.event_next_tag', { icon: nDef.icon, day: nextEvDay, name: nDef.label });
+      evTag.textContent = (nTagLoc && nTagLoc !== 'tab4.rules.event_next_tag')
+        ? nTagLoc
+        : `${nDef.icon} Day ${nextEvDay}：${nDef.label}`;
+      if (nDef.desc) evTag.title = nDef.desc;
+    } else {
+      evTag.className = 'mini-tag';
+      const noneLoc = L('tab4.rules.event_none');
+      evTag.textContent = (noneLoc && noneLoc !== 'tab4.rules.event_none') ? noneLoc : '無事件';
+    }
+    evCtrlWrap.appendChild(evTag);
+
+    const viewEvBtn = document.createElement('button');
+    viewEvBtn.type = 'button';
+    viewEvBtn.className = 'small-btn secondary';
+    const viewBtnLoc = L('tab4.rules.btn_view_events');
+    viewEvBtn.textContent = (viewBtnLoc && viewBtnLoc !== 'tab4.rules.btn_view_events') ? viewBtnLoc : '📅 檢視事件';
+    viewEvBtn.onclick = () => {
+      if (typeof openSpecialEventsModal === 'function') openSpecialEventsModal();
+    };
+    evCtrlWrap.appendChild(viewEvBtn);
+
+    const evRowLblLoc = L('tab4.rules.special_events');
+    const evRowLbl = (evRowLblLoc && evRowLblLoc !== 'tab4.rules.special_events') ? evRowLblLoc : '特殊日期事件';
+
     grid.appendChild(buildCard(L('tab4.rules.card_rules'), [
       [L('tab4.rules.orb_days'), createInput(saveData.rules, "orb_days", "number", null, null, false, ["rules", "orb_days"]), null, false, "rules.orb_days"],
-      [L('tab4.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"]
+      [L('tab4.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"],
+      [evRowLbl, evCtrlWrap, null, false, "flags.today_event / flags.next_event"]
     ], v52RulesHint));
   }
 

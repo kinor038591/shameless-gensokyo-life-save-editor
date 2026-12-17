@@ -757,3 +757,19 @@ function importAllBlueprintsPayload(parsed) {
 
   return { ok: true, manCount, heroCount, rosterCount };
 }
+
+// v4.9.3 共用契約：清除全部範本與候選人組合（含防禦性清理遺留鍵 sgl_editor_blueprints_v1；供 Batch 4 設定中心呼叫，嚴格零 DOM）
+function resetAllBlueprintsAndRosters() {
+  const keys = [
+    BP_MAN_STORAGE_KEY,
+    BP_HERO_STORAGE_KEY,
+    BP_ROSTER_STORAGE_KEY,
+    'sgl_editor_blueprints_v1'
+  ];
+  keys.forEach(k => {
+    try {
+      localStorage.removeItem(k);
+    } catch (_) {}
+  });
+  return { cleared: true };
+}

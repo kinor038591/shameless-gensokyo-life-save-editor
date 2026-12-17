@@ -797,6 +797,52 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
+  // v4.9.3：補齊偷拍暫存 (pc.spy_shots) 與特殊日期事件 (flags.today_event / flags.next_event) 摘要
+  const spyA = Array.isArray(objA?.pc?.spy_shots) ? objA.pc.spy_shots : [];
+  const spyB = Array.isArray(objB?.pc?.spy_shots) ? objB.pc.spy_shots : [];
+  if (spyA.length !== spyB.length || JSON.stringify(spyA) !== JSON.stringify(spyB)) {
+    const spyLoc = L('diff.sum.spy_shots_chg');
+    const spyTitle = (spyLoc && spyLoc !== 'diff.sum.spy_shots_chg') ? spyLoc : '偷拍暫存紀錄 (spy_shots)';
+    groups.behind.push({
+      badge: '🕵️', tone: spyB.length > spyA.length ? 'warn' : 'info',
+      title: spyTitle,
+      detail: `${spyA.length} ➔ ${spyB.length}`,
+      chars: ['pc'], delta: Math.abs(spyB.length - spyA.length), isMajor: false, isDailyResource: false
+    });
+  }
+
+  const fmtEvShort = (evObj) => {
+    const id = String(evObj?.id || '').trim();
+    if (!id) return L('common.none');
+    const def = (typeof getDailyEventDef === 'function') ? getDailyEventDef(id) : { icon: '📅', label: id };
+    const dayPrefix = evObj?.day !== undefined ? `Day ${evObj.day} ` : '';
+    return `${dayPrefix}${def.icon || ''} ${def.label || id}`.trim();
+  };
+  const teA = String(objA?.flags?.today_event?.id || '').trim();
+  const teB = String(objB?.flags?.today_event?.id || '').trim();
+  if (teA !== teB) {
+    const teLoc = L('diff.sum.event_today_chg');
+    const teTitle = (teLoc && teLoc !== 'diff.sum.event_today_chg') ? teLoc : '當日特殊日期事件';
+    groups.general.push({
+      badge: '🎉', tone: 'info',
+      title: teTitle,
+      detail: `${fmtEvShort(objA?.flags?.today_event)} ➔ ${fmtEvShort(objB?.flags?.today_event)}`,
+      chars: [], delta: null, isMajor: true, isDailyResource: false
+    });
+  }
+  const neA = objA?.flags?.next_event || null;
+  const neB = objB?.flags?.next_event || null;
+  if (String(neA?.id || '') !== String(neB?.id || '') || Number(neA?.day || 0) !== Number(neB?.day || 0)) {
+    const neLoc = L('diff.sum.event_next_chg');
+    const neTitle = (neLoc && neLoc !== 'diff.sum.event_next_chg') ? neLoc : '已排程特殊日期事件';
+    groups.general.push({
+      badge: '📅', tone: 'info',
+      title: neTitle,
+      detail: `${fmtEvShort(neA)} ➔ ${fmtEvShort(neB)}`,
+      chars: [], delta: null, isMajor: true, isDailyResource: false
+    });
+  }
+
   return groups;
 }
 
@@ -817,4 +863,899 @@ function formatPlayerDiffSummaryText(renderedSections, resA, resB, shownCount) {
     lines.push('');
   });
   return lines.join('\n').trim();
+}
+
+
+// ==========================================
+// v4.9.3 共用純邏輯層：本次異動遞迴 Diff、路徑翻譯、路由解析與安全還原（嚴格零 DOM ／ 零 window ／ 零間接 L）
+// ==========================================
+
+function _isDiffPlainObj(v) {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+}
+
+function _isDiffDeepEqual(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null || a === undefined || b === undefined) return false;
+  if (typeof a !== typeof b) return false;
+  if (typeof a === 'number' && Number.isNaN(a) && Number.isNaN(b)) return true;
+  if (typeof a !== 'object') return false;
+  const aArr = Array.isArray(a);
+  const bArr = Array.isArray(b);
+  if (aArr !== bArr) return false;
+  if (aArr) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!_isDiffDeepEqual(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) {
+    const k = ka[i];
+    if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
+    if (!_isDiffDeepEqual(a[k], b[k])) return false;
+  }
+  return true;
+}
+
+function _getValByTokens(root, tokens) {
+  let cur = root;
+  for (let i = 0; i < tokens.length; i++) {
+    if (cur === null || cur === undefined || typeof cur !== 'object') return undefined;
+    cur = cur[tokens[i]];
+  }
+  return cur;
+}
+
+function _pruneEmptyParents(root, initRoot, tokens) {
+  if (!root || !Array.isArray(tokens) || tokens.length < 2) return;
+  for (let depth = tokens.length - 1; depth >= 1; depth--) {
+    const parentTokens = tokens.slice(0, depth);
+    const parentObj = _getValByTokens(root, parentTokens);
+    if (!_isDiffPlainObj(parentObj) || Object.keys(parentObj).length > 0) break;
+    const hadInitParent = _getValByTokens(initRoot, parentTokens) !== undefined;
+    if (hadInitParent) break;
+    const grandTokens = tokens.slice(0, depth - 1);
+    const grandObj = grandTokens.length === 0 ? root : _getValByTokens(root, grandTokens);
+    if (_isDiffPlainObj(grandObj)) {
+      delete grandObj[tokens[depth - 1]];
+    }
+  }
+}
+
+function _fbDiff(locVal, key, fallback) {
+  return (locVal && locVal !== key) ? locVal : fallback;
+}
+
+function previewMissingContentMen(curRoot) {
+  if (!curRoot || typeof curRoot !== 'object') return [];
+  if (!_isDiffPlainObj(curRoot.content) || !_isDiffPlainObj(curRoot.men)) return [];
+  const knownPatterns = (typeof CONTENT_MEN_PATTERN_LABELS !== 'undefined' && _isDiffPlainObj(CONTENT_MEN_PATTERN_LABELS?.ja))
+    ? Object.keys(CONTENT_MEN_PATTERN_LABELS.ja)
+    : ['chara', 'femboy', 'naive', 'pushy'];
+  const knownSet = new Set(knownPatterns);
+  const existing = _isDiffPlainObj(curRoot.content.men) ? curRoot.content.men : {};
+  const missing = [];
+  const seen = new Set();
+
+  Object.values(curRoot.men).forEach(m => {
+    const pat = m?.pattern;
+    if (typeof pat === 'string' && pat && knownSet.has(pat) && !(pat in existing) && !seen.has(pat)) {
+      seen.add(pat);
+      missing.push(pat);
+    }
+  });
+  return missing;
+}
+
+function _isDiffNamespaceContainer(tokens) {
+  const n = tokens.length;
+  const [t0, t1, t2] = tokens;
+  if (n === 1) {
+    return ['pc', 'heroines', 'men', 'flags', 'rules', 'estate', 'own_rooms', 'locks', 'kokoroe_levels', 'sightings'].includes(t0);
+  }
+  if (n === 2) {
+    if (t0 === 'pc' && (t1 === 'items' || t1 === 'reputation')) return true;
+    if (t0 === 'flags' && ['unpaid_today', 'incense', 'used_condoms', 'text_days', 'start_relations', 'recruits'].includes(t1)) return true;
+    if (t0 === 'heroines' || t0 === 'men') return true;
+  }
+  if (n === 3) {
+    if (t0 === 'heroines' && ['self', 'sides', 'traits', 'dates', 'talent_counts', 'talent_ask'].includes(t2)) return true;
+    if (t0 === 'men' && ['affection', 'hostility', 'axes', 'reputation'].includes(t2)) return true;
+    if (t0 === 'flags' && t1 === 'start_relations') return true;
+  }
+  if (n === 4) {
+    if (t0 === 'heroines' && t2 === 'sides') return true;
+    if (t0 === 'heroines' && t2 === 'self' && (tokens[3] === 'parts' || tokens[3] === 'pregnancy')) return true;
+  }
+  return false;
+}
+
+function _isDiffStringSetPath(tokens) {
+  const [t0, t1, t2, t3, t4] = tokens;
+  if (tokens.length === 2 && t0 === 'estate' && t1 === 'upgrades') return true;
+  if (tokens.length === 1 && t0 === 'titles_open') return true;
+  if (tokens.length === 2 && t0 === 'pc' && t1 === 'spy_cameras') return true;
+  if (tokens.length === 4 && t0 === 'heroines' && t2 === 'self' && t3 === 'drugs') return true;
+  if (tokens.length === 5 && t0 === 'heroines' && t2 === 'sides' && t4 === 'accepted') return true;
+  if (tokens.length === 3 && t0 === 'flags' && t1 === 'banquet_guests' && t2 === 'ids') return true;
+  return false;
+}
+
+function _isDiffTalentSetPath(tokens) {
+  if (tokens.length === 3 && (tokens[0] === 'heroines' || tokens[0] === 'men') && tokens[2] === 'talents') return true;
+  if (tokens.length === 2 && tokens[0] === 'pc' && tokens[1] === 'talents') return true;
+  return false;
+}
+
+function _isDiffRecordArrayPath(tokens) {
+  const [t0, t1, t2] = tokens;
+  if (tokens.length === 1 && (t0 === 'orbs' || t0 === 'recruits' || t0 === 'log' || t0 === 'men_log')) return true;
+  if (tokens.length === 2 && t0 === 'pc' && ['date_plans', 'knowledge', 'drug_log', 'photos', 'spy_shots', 'recent_log'].includes(t1)) return true;
+  if (tokens.length === 3 && t0 === 'men' && ['date_plans', 'knowledge', 'recent_log'].includes(t2)) return true;
+  if (tokens.length === 3 && t0 === 'heroines' && t2 === 'knowledge') return true;
+  if (tokens.length === 2 && t0 === 'flags' && t1 === 'town_rumors') return true;
+  if (tokens.length === 3 && t0 === 'flags' && t1 === 'recruits' && t2 === 'men') return true;
+  return false;
+}
+
+// 女角 sides 與親密總帳高耦合鍵清單（統一收斂／禁止單項還原／跳轉 Tab 3 親密經歷明細）
+const DIFF_SIDE_SEX_LEDGER_KEYS = new Set([
+  'recent_sex', 'best_sex', 'acts', 'scene_carry',
+  'sex_count', 'creampie_count', 'consensual_count', 'unaware_sex_count',
+  'cheat_count', 'max_satisfaction', 'last_satisfaction', 'together_count',
+  'kissed', 'faint_count', 'friend_sex', 'hate_sex', 'rel_sex_base', 'last_pct'
+]);
+
+function _isDiffHighCouplingContainer(tokens) {
+  const [t0, t1, t2, t3, t4] = tokens;
+  if (tokens.length === 4 && t0 === 'heroines' && t2 === 'self' && (t3 === 'sexlog' || t3 === 'danger_log')) return true;
+  if (tokens.length === 3 && t0 === 'heroines' && t2 === 'talent_counts') return true;
+  if (tokens.length === 3 && t0 === 'men' && (t2 === 'sexlog' || t2 === 'reclaim' || t2 === 'recent_log')) return true;
+  if (tokens.length === 2 && t0 === 'pc' && t1 === 'recent_log') return true;
+  if (tokens.length === 5 && t0 === 'heroines' && t2 === 'sides' && (t4 === 'best_sex' || t4 === 'recent_sex' || t4 === 'acts' || t4 === 'scene_carry')) return true;
+  return false;
+}
+
+function _isDiffHighCouplingPath(tokens) {
+  const [t0, t1, t2, t3, t4] = tokens;
+  if (t0 === 'heroines' && t2 === 'self' && (t3 === 'pregnancy' || t3 === 'sexlog' || t3 === 'danger_log')) return true;
+  if (t0 === 'heroines' && t2 === 'talent_counts') return true;
+  if (t0 === 'men' && (t2 === 'sexlog' || t2 === 'gone' || t2 === 'reclaim' || t2 === 'recent_log')) return true;
+  if (t0 === 'pc' && t1 === 'recent_log') return true;
+  if (t0 === 'heroines' && t2 === 'sides' && t4 && DIFF_SIDE_SEX_LEDGER_KEYS.has(t4)) return true;
+  return false;
+}
+
+function _isDiffLinkedPath(tokens) {
+  const [t0, t1, t2, t3, t4] = tokens;
+  if (t0 === 'intimacy') return true;
+  if (t0 === 'own_rooms') return true;
+  if (t0 === 'estate' && t1 === 'upgrades') return true;
+  if (t0 === 'heroines' && t2 === 'sides' && t4 === 'is_public') return true;
+  return false;
+}
+
+function _isDiffSnapshotEligible(tokens, safetyLevel, kind) {
+  if (safetyLevel === 'high_coupling' || kind === 'added_man') return false;
+  if (_isDiffRecordArrayPath(tokens)) return false;
+  const [t0, t1] = tokens;
+  if (t0 === 'flags' && (t1 === 'text_days' || t1 === 'town_rumors')) return false;
+  if (t0 === 'orbs' || t0 === 'log' || t0 === 'men_log') return false;
+  return true;
+}
+
+function _classifyChangeGroup(tokens, curRoot, initRoot) {
+  const [t0, t1] = tokens;
+  if (t0 === 'orbs' || t0 === 'orb_seq' || (t0 === 'flags' && t1 === 'orb_seq') || (t0 === 'pc' && (t1 === 'photos' || t1 === 'spy_shots' || t1 === 'spy_cameras'))) {
+    return {
+      groupId: 'collection',
+      category: 'collection',
+      groupLabel: _fbDiff(typeof L === 'function' ? L('modal.changes.cat_collection') : '', 'modal.changes.cat_collection', '🔮 寶珠與相簿')
+    };
+  }
+  if (t0 === 'pc' || t0 === 'ap' || t0 === 'estate' || t0 === 'titles_open' || t0 === 'kokoroe_levels') {
+    return {
+      groupId: 'pc',
+      category: 'pc',
+      groupLabel: `👤 ${getDiffActorName('pc', initRoot, curRoot)}`
+    };
+  }
+  if (t0 === 'heroines' && t1) {
+    return {
+      groupId: `hero:${t1}`,
+      category: 'hero',
+      groupLabel: `🎀 ${getHeroineName(t1, true)}`
+    };
+  }
+  if (t0 === 'men' && t1) {
+    return {
+      groupId: `man:${t1}`,
+      category: 'man',
+      groupLabel: `🧑 ${getDiffActorName(t1, initRoot, curRoot)}`
+    };
+  }
+  if (t0 === 'intimacy') {
+    return {
+      groupId: 'hero_intimacy',
+      category: 'hero',
+      groupLabel: _fbDiff(typeof L === 'function' ? L('ov.samesex.hero_card') : '', 'ov.samesex.hero_card', '🎀 女角同性親密度')
+    };
+  }
+  if (['own_rooms', 'locks', 'rules', 'flags', 'day', 'slot', 'tick', 'summary', 'version', 'rng_seed', 'rng_state', 'recruits', 'log', 'men_log'].includes(t0)) {
+    return {
+      groupId: 'world',
+      category: 'world',
+      groupLabel: _fbDiff(typeof L === 'function' ? L('modal.changes.cat_world') : '', 'modal.changes.cat_world', '🗺️ 地圖與規則')
+    };
+  }
+  return {
+    groupId: 'other',
+    category: 'other',
+    groupLabel: _fbDiff(typeof L === 'function' ? L('modal.changes.cat_other') : '', 'modal.changes.cat_other', '📦 其他')
+  };
+}
+
+function translateSessionChangeLabel(tokens, curRoot, initRoot) {
+  if (!Array.isArray(tokens) || tokens.length === 0) return '';
+  const [t0, t1, t2, t3, t4] = tokens;
+  const pcName = getDiffActorName('pc', initRoot, curRoot);
+
+  const fmtSideProp = (p) => {
+    if (p === 'relation') return L('rel.relation');
+    if (p === 'affection') return L('macro.lbl.aff');
+    if (p === 'mood') return L('macro.lbl.mood');
+    if (p === 'dev') return L('rel.dev');
+    if (p === 'surpass_count') return L('side.field.surpass_count');
+    if (p === 'waver_to') return L('side.field.waver_to');
+    if (p === 'ex_reason') return L('side.field.ex_reason');
+    if (p === 'is_public' || p === 'disdain' || p === 'foul' || p === 'cheat_open' || p === 'self_confessed' || p === 'last_dumped') {
+      const fLoc = L(`side.flag.${p}`);
+      return (fLoc && fLoc !== `side.flag.${p}`) ? fLoc : p;
+    }
+    if (p === 'accepted') return '默許對象 (accepted)';
+    if (p === 'lend_level') return L('side.field.lend_level');
+    if (p === 'best_sex') return '最佳親密紀錄 (best_sex)';
+    if (p === 'recent_sex') return '最近親密紀錄 (recent_sex)';
+    if (p === 'acts') return '體位／動作計數 (acts)';
+    if (p === 'kissed') return L('tab3.sex.th_kissed');
+    if (p === 'sex_count') return L('tab3.sex.th_sex');
+    if (p === 'consensual_count') return L('tab3.sex.th_consensual');
+    if (p === 'unaware_sex_count') return L('tab3.sex.th_unaware');
+    if (p === 'creampie_count') return L('tab3.sex.th_creampie');
+    if (p === 'cheat_count') return L('tab3.sex.th_cheat');
+    if (p === 'max_satisfaction') return L('tab3.sex.th_max_sat');
+    if (p === 'together_count') return '同時高潮次數 (together_count)';
+    if (p === 'last_satisfaction') return '最近滿足度 (last_satisfaction)';
+    return p;
+  };
+
+  if (t0 === 'ap') return `${pcName} · ${L('stat.ap')}`;
+  if (t0 === 'day') return L('tab4.rules.day');
+  if (t0 === 'slot') return L('tab4.rules.slot');
+  if (t0 === 'tick') return L('tab4.rules.tick');
+  if (t0 === 'version') return L('tab4.rules.version');
+  if (t0 === 'rng_seed') return L('tab4.rules.rng_seed');
+  if (t0 === 'rng_state') return L('tab4.rules.rng_state');
+  if (t0 === 'titles_open') return _fbDiff(L('modal.titles.cat.titles_pool'), 'modal.titles.cat.titles_pool', '已解鎖稱號');
+  if (t0 === 'orbs') return _fbDiff(L('sub.orbs_mgr', { n: '' }), 'sub.orbs_mgr', '記憶寶珠').replace(/\s*\(\)\s*$/, '');
+  if (t0 === 'log') return L('tab4.rules.log');
+  if (t0 === 'men_log') return L('tab4.rules.men_log');
+
+  if (t0 === 'estate' && t1 === 'upgrades') return L('modal.assets.estate_title');
+  if (t0 === 'kokoroe_levels' && t1) {
+    const eff = L(`kokoroe.${t1}.eff`);
+    const effName = (eff && eff !== `kokoroe.${t1}.eff`) ? eff : t1;
+    return `${_fbDiff(L('modal.titles.unknown_kind_skill'), 'modal.titles.unknown_kind_skill', '心得')} · ${effName}`;
+  }
+  if (t0 === 'own_rooms' && t1) {
+    return `${getHeroineName(t1, true)} · ${L('tab4.map.th_own_room')}`;
+  }
+  if (t0 === 'locks' && t1) {
+    return `🔒 ${getDiffRoomLabel(t1)}`;
+  }
+  if (t0 === 'rules' && t1) {
+    if (t1 === 'difficulty') return L('tab4.rules.difficulty');
+    if (t1 === 'orb_days') return L('tab4.rules.orb_days');
+    return `rules.${t1}`;
+  }
+  if (t0 === 'flags' && t1) {
+    if (t1 === 'today_event') return _fbDiff(L('diff.sum.event_today_chg'), 'diff.sum.event_today_chg', '當日特殊日期事件');
+    if (t1 === 'next_event') return _fbDiff(L('diff.sum.event_next_chg'), 'diff.sum.event_next_chg', '已排程特殊日期事件');
+    if (t1 === 'banquet_guests') return t2 === 'ids' ? '宴會賓客名單 (banquet_guests.ids)' : '宴會賓客 (banquet_guests)';
+    if (t1 === 'banquet_line_day') return '上次宴會台詞天數 (banquet_line_day)';
+    if (t1 === 'unpaid_today' && t2) return `${getHeroineName(t2, true)} · ${L('tab1.hero.unpaid_lbl')}`;
+    if (t1 === 'town_rumors') return L('tab3.rumor.title');
+    if (t1 === 'incense') return L('tab4.rules.incense');
+    if (t1 === 'used_condoms') return L('tab4.rules.used_condoms');
+    if (t1 === 'text_days') return L('sub.dialogue');
+    if (t1 === 'recruits') return L('sub.recruits');
+    return tokens.join('.');
+  }
+
+  if (t0 === 'pc' && t1) {
+    if (t1 === 'items' && t2) return `${pcName} · ${L('diff.sum.item')} · ${getDiffItemLabel(t2)}`;
+    if (t1 === 'reputation' && t2 === 'trust') return `${pcName} · ${L('stat.trust')}`;
+    if (t1 === 'date_plans') return `${pcName} · ${L('modal.dates.th_day')}`;
+    if (t1 === 'knowledge') return `${pcName} · ${L('tab3.intel.title')}`;
+    if (t1 === 'drug_log') return `${pcName} · ${_fbDiff(L('sub.drug_log', { n: '' }), 'sub.drug_log', '用藥紀錄').replace(/\s*\(\)\s*$/, '')}`;
+    if (t1 === 'photos') return `${pcName} · ${_fbDiff(L('tab5.photo.store_photos'), 'tab5.photo.store_photos', '一般相簿 (pc.photos)')}`;
+    if (t1 === 'spy_shots') return `${pcName} · ${_fbDiff(L('diff.sum.spy_shots_chg'), 'diff.sum.spy_shots_chg', '偷拍暫存紀錄 (spy_shots)')}`;
+    if (t1 === 'spy_cameras') return `${pcName} · ${L('tab5.cam.title', { n: '' }).replace(/\s*\([^)]*\)\s*$/, '')}`;
+    if (t1 === 'title') return `${pcName} · ${L('modal.titles.equipped_lbl')}`;
+    if (t1 === 'room') return `${pcName} · ${L('ov.status.th_room')}`;
+    if (t1 === 'size') return `${pcName} · ${L('man.field.size')}`;
+    if (t1 === 'cum_speed') return `${pcName} · ${L('man.field.cum_speed')}`;
+    const statLoc = L(`stat.${t1}`);
+    if (statLoc && statLoc !== `stat.${t1}`) return `${pcName} · ${statLoc}`;
+    return `${pcName} · ${tokens.slice(1).join('.')}`;
+  }
+
+  if (t0 === 'heroines' && t1) {
+    const hName = getHeroineName(t1, true);
+    if (t2 === 'sides' && t3 && t4) {
+      return `${hName} × ${getDiffActorName(t3, initRoot, curRoot)} · ${fmtSideProp(t4)}`;
+    }
+    if (t2 === 'traits' && t3) {
+      const trLoc = L(`hero.traits.${t3}`);
+      return `${hName} · ${(trLoc && trLoc !== `hero.traits.${t3}`) ? trLoc : t3}`;
+    }
+    if (t2 === 'talents') return `${hName} · ${L('bp.preview.talents')}`;
+    if (t2 === 'talent_counts') return `${hName} · 素質累計計數 (talent_counts)`;
+    if (t2 === 'room') return `${hName} · ${L('ov.status.th_room')}`;
+    if (t2 === 'money') return `${hName} · ${L('stat.money')}`;
+    if (t2 === 'owed') return `${hName} · ${L('tab1.hero.owed_lbl')}`;
+    if (t2 === 'lodge_with') return `${hName} · ${L('hero.field.lodge_with')}`;
+    if (t2 === 'knowledge') return `${hName} · ${L('tab3.intel.title')}`;
+    if (t2 === 'dates' && t3) return `${hName} · ${getDiffRoomLabel(t3)}`;
+    if (t2 === 'self' && t3) {
+      if (t3 === 'lust') return `${hName} · ${L('stat.lust')}`;
+      if (t3 === 'loneliness') return `${hName} · ${L('rel.loneliness')}`;
+      if (t3 === 'drunk') return `${hName} · ${L('stat.drunk')}`;
+      if (t3 === 'fertility') return `${hName} · ${L('hero.field.fertility')}`;
+      if (t3 === 'cycle_phase') return `${hName} · ${L('tab1.hero.lbl_danger_cal')}`;
+      if (t3 === 'body_lean') return `${hName} · ${L('hero.field.body_lean')}`;
+      if (t3 === 'drugs') return `${hName} · 體內藥效 (self.drugs)`;
+      if (t3 === 'spite_days') return `${hName} · ${L('tab1.hero.lbl_spite')}`;
+      if (t3 === 'heartbroken_days') return `${hName} · ${L('tab1.hero.lbl_heartbroken')}`;
+      if (t3 === 'sexlog') return `${hName} · 親密紀錄 (sexlog)`;
+      if (t3 === 'danger_log') return `${hName} · 危險期紀錄 (danger_log)`;
+      if (t3 === 'pregnancy') return `${hName} · ${L('tab1.hero.lbl_preg')}${t4 ? ` (${t4})` : ''}`;
+      if (t3 === 'parts' && t4) {
+        const pMap = { mouth: L('ov.chart.part_m'), breast: L('ov.chart.part_b'), pussy: L('ov.chart.part_p') };
+        return `${hName} · ${L('tab1.hero.parts_lbl')} · ${pMap[t4] || t4}`;
+      }
+      if (t3 === 'asleep' || t3 === 'solo' || t3 === 'bathing_home' || t3 === 'sleepless') {
+        const hf = L(`hero.flag.${t3}`);
+        return `${hName} · ${(hf && hf !== `hero.flag.${t3}`) ? hf : t3}`;
+      }
+    }
+    return `${hName} · ${tokens.slice(2).join('.')}`;
+  }
+
+  if (t0 === 'men' && t1) {
+    const mName = getDiffActorName(t1, initRoot, curRoot);
+    if (t2 === 'affection' && t3) return `${mName} ➔ ${getDiffActorName(t3, initRoot, curRoot)} · ${L('macro.lbl.aff')}`;
+    if (t2 === 'hostility' && t3) return `${mName} ➔ ${getDiffActorName(t3, initRoot, curRoot)} · ${L('diff.sum.hostility')}`;
+    if (t2 === 'axes' && t3) {
+      const axLoc = L(`man.axes.${t3}`);
+      return `${mName} · ${(axLoc && axLoc !== `man.axes.${t3}`) ? axLoc : t3}`;
+    }
+    if (t2 === 'talents') return `${mName} · ${L('bp.preview.talents')}`;
+    if (t2 === 'date_plans') return `${mName} · ${L('modal.dates.th_day')}`;
+    if (t2 === 'knowledge') return `${mName} · ${L('tab3.intel.title')}`;
+    if (t2 === 'own_room') return `${mName} · ${L('tab4.map.th_own_room')}`;
+    if (t2 === 'room') return `${mName} · ${L('ov.status.th_room')}`;
+    if (t2 === 'target') return `${mName} · ${L('tab1.man.lbl_target')}`;
+    if (t2 === 'reputation' && t3 === 'trust') return `${mName} · ${L('stat.self_trust')}`;
+    if (t2 === 'gone') return `${mName} · ${L('man.field.gone')}`;
+    if (t2 === 'reclaim') return `${mName} · 離場挽回計數 (reclaim)`;
+    if (t2 === 'sexlog') return `${mName} · 親密紀錄 (sexlog)`;
+    if (t2 === 'mood') return `${mName} · ${L('tab1.samesex.th_mood')}`;
+    if (t2 === 'pattern' || t2 === 'power' || t2 === 'size' || t2 === 'cum_speed') {
+      const mf = L(`man.field.${t2}`);
+      return `${mName} · ${(mf && mf !== `man.field.${t2}`) ? mf : t2}`;
+    }
+    if (t2 === 'natural_ntr') return `${mName} · ${L('man.flag.natural_ntr')}`;
+    const stLoc = t2 ? L(`stat.${t2}`) : '';
+    if (stLoc && stLoc !== `stat.${t2}`) return `${mName} · ${stLoc}`;
+    return `${mName} · ${tokens.slice(2).join('.')}`;
+  }
+
+  return tokens.join('.');
+}
+
+function resolveChangeJumpTarget(tokens, curRoot) {
+  if (!Array.isArray(tokens) || tokens.length === 0) return null;
+  const [t0, t1, t2, t3, t4] = tokens;
+
+  if ((t0 === 'pc' && t1 === 'items') || (t0 === 'estate' && t1 === 'upgrades')) {
+    return { section: 'dynamic', subTab: 'pc', modalFn: 'openPcAssetsModal' };
+  }
+  if (t0 === 'titles_open' || t0 === 'kokoroe_levels' || (t0 === 'pc' && t1 === 'title')) {
+    return { section: 'dynamic', subTab: 'pc', modalFn: 'openPcTitlesModal' };
+  }
+  if (t0 === 'pc' && t1 === 'date_plans') {
+    return { modalFn: 'openDatePlansModal', modalArgs: ['pc'] };
+  }
+  if (t0 === 'men' && t1 && t2 === 'date_plans') {
+    if (curRoot?.men?.[t1]?.gone) return { modalFn: 'openGoneMenModal', preSelect: { goneManKey: t1 } };
+    return { modalFn: 'openDatePlansModal', modalArgs: ['man', t1] };
+  }
+  if (t0 === 'heroines' && t1 && t2 === 'dates') {
+    return { modalFn: 'openDatePlansModal', modalArgs: ['hero', t1] };
+  }
+  if (t0 === 'pc' && t1 === 'knowledge') {
+    return { modalFn: 'openKnowledgeModal', modalArgs: ['pc'] };
+  }
+  if (t0 === 'heroines' && t1 && t2 === 'knowledge') {
+    return { modalFn: 'openKnowledgeModal', modalArgs: ['hero', t1] };
+  }
+  if (t0 === 'men' && t1 && t2 === 'knowledge') {
+    return { modalFn: 'openKnowledgeModal', modalArgs: ['man', t1] };
+  }
+  if (t0 === 'pc' && t1 === 'drug_log') {
+    return { section: 'audit', subTab: 'drug_log' };
+  }
+  if (t0 === 'pc' && (t1 === 'photos' || t1 === 'spy_shots' || t1 === 'spy_cameras')) {
+    return { section: 'collection', subTab: 'photos_mgr' };
+  }
+  if (t0 === 'orbs' || t0 === 'orb_seq' || (t0 === 'flags' && t1 === 'orb_seq')) {
+    return { section: 'collection', subTab: 'orbs_mgr' };
+  }
+  if (t0 === 'flags' && (t1 === 'today_event' || t1 === 'next_event' || String(t1 || '').startsWith('banquet_'))) {
+    return { modalFn: 'openSpecialEventsModal' };
+  }
+  if (t0 === 'flags' && t1 === 'town_rumors') {
+    return { section: 'audit', subTab: 'intel_lib' };
+  }
+  if (t0 === 'flags' && t1 === 'text_days') {
+    return { section: 'audit', subTab: 'dialogue' };
+  }
+  if (t0 === 'recruits' || (t0 === 'flags' && t1 === 'recruits')) {
+    return { section: 'compare', subTab: 'recruits' };
+  }
+  if (t0 === 'heroines' && t1) {
+    if (t2 === 'traits') return { section: 'compare', subTab: 'hero_matrix' };
+    if (t2 === 'self' && t3 === 'cycle_phase') return { modalFn: 'openCycleAnchorModal', modalArgs: [t1] };
+    if (
+      (t2 === 'self' && (t3 === 'sexlog' || t3 === 'danger_log')) ||
+      t2 === 'talent_counts' ||
+      (t2 === 'sides' && t4 && DIFF_SIDE_SEX_LEDGER_KEYS.has(t4))
+    ) {
+      return { section: 'audit', subTab: 'sex_detail', preSelect: { auditHeroineKey: t1 } };
+    }
+    if (t2 === 'self' && t3 === 'pregnancy') {
+      return { section: 'dynamic', subTab: `hero:${t1}`, preSelect: { unfoldKey: `hero_${t1}_preg` } };
+    }
+    return { section: 'dynamic', subTab: `hero:${t1}` };
+  }
+  if (t0 === 'men' && t1) {
+    if (curRoot?.men?.[t1]?.gone) {
+      return { modalFn: 'openGoneMenModal', preSelect: { goneManKey: t1 } };
+    }
+    if (t2 && ['axes', 'pattern', 'power', 'size', 'cum_speed', 'natural_ntr', 'talents'].includes(t2)) {
+      return { section: 'compare', subTab: 'men_matrix' };
+    }
+    return { section: 'dynamic', subTab: `man:${t1}` };
+  }
+  if (t0 === 'own_rooms' || t0 === 'locks') {
+    return { section: 'world', subTab: 'visual_map' };
+  }
+  if (t0 === 'rules' || t0 === 'day' || t0 === 'slot' || t0 === 'tick' || t0 === 'log' || t0 === 'men_log' || t0 === 'flags') {
+    return { section: 'world', subTab: 'sys_rules' };
+  }
+  if (t0 === 'intimacy') {
+    return { section: 'overview', subTab: 'same_sex_overview' };
+  }
+  if (t0 === 'pc' || t0 === 'ap') {
+    return { section: 'dynamic', subTab: 'pc' };
+  }
+  return null;
+}
+
+function buildSessionChangesSummary(initRoot, curRoot) {
+  const contentMenPreview = previewMissingContentMen(curRoot);
+  if (!initRoot || !curRoot || initRoot === curRoot) {
+    return { totalCount: 0, groups: [], allItems: [], contentMenPreview };
+  }
+
+  const allItems = [];
+  const groupMap = new Map();
+
+  const ensureGroup = (groupId, category, label) => {
+    if (!groupMap.has(groupId)) {
+      groupMap.set(groupId, { id: groupId, category, label, items: [] });
+    }
+    return groupMap.get(groupId);
+  };
+
+  const pushItem = (item, groupLabel) => {
+    allItems.push(item);
+    ensureGroup(item.groupId, item.category, groupLabel).items.push(item);
+  };
+
+  // 1) 偵測本次新增整名房客（吸收伴生鍵防爆出 20+ 筆散鍵）
+  const addedManKeys = Object.keys(curRoot?.men || {}).filter(k => Boolean(curRoot.men[k]) && !initRoot?.men?.[k]);
+  const addedManSet = new Set(addedManKeys);
+  const absorbedCountByMan = new Map(addedManKeys.map(k => [k, 0]));
+
+  let maxCurManNum = 0;
+  Object.keys(curRoot?.men || {}).forEach(k => {
+    const m = /^man(\d+)$/.exec(k);
+    if (m) maxCurManNum = Math.max(maxCurManNum, Number(m[1]) || 0);
+  });
+  const expectedSeqForAdded = Math.max(Number(initRoot?.men_seq) || 0, maxCurManNum);
+
+  const shouldAbsorbForAddedMan = (tokens, valA) => {
+    if (addedManSet.size === 0) return '';
+    const [t0, t1, t2, t3] = tokens;
+    if (tokens.length === 1 && t0 === 'men_seq' && Number(curRoot.men_seq) === expectedSeqForAdded) {
+      return addedManKeys[addedManKeys.length - 1];
+    }
+    if (valA !== undefined) return '';
+    if (tokens.length === 4 && t0 === 'heroines' && t2 === 'sides' && addedManSet.has(t3)) return t3;
+    if (tokens.length === 4 && t0 === 'men' && t2 === 'hostility' && addedManSet.has(t3)) return t3;
+    if (tokens.length === 4 && t0 === 'flags' && t1 === 'start_relations' && addedManSet.has(t3)) return t3;
+    return '';
+  };
+
+  const emitStandardItem = (tokens, valA, valB, extra = {}) => {
+    const pathStr = tokens.join('.');
+    const isHigh = _isDiffHighCouplingPath(tokens);
+    const isLinked = !isHigh && _isDiffLinkedPath(tokens);
+    const safetyLevel = extra.safetyLevel || (isHigh ? 'high_coupling' : (isLinked ? 'linked' : 'safe'));
+    const kind = extra.kind || (valA === undefined ? 'added' : (valB === undefined ? 'removed' : 'changed'));
+    const cls = _classifyChangeGroup(tokens, curRoot, initRoot);
+
+    const snapshotEligible = extra.snapshotEligible !== undefined
+      ? extra.snapshotEligible
+      : _isDiffSnapshotEligible(tokens, safetyLevel, kind);
+
+    let revertSpec = null;
+    if (safetyLevel !== 'high_coupling') {
+      if (extra.revertSpec !== undefined) {
+        revertSpec = extra.revertSpec;
+      } else {
+        revertSpec = {
+          kind: kind === 'set_diff' ? 'set_diff' : 'path',
+          tokens: [...tokens],
+          targetVal: valA === undefined ? undefined : structuredClone(valA)
+        };
+      }
+    }
+
+    pushItem({
+      id: extra.id || pathStr,
+      pathStr,
+      tokens: [...tokens],
+      groupId: cls.groupId,
+      category: cls.category,
+      kind,
+      label: extra.label || translateSessionChangeLabel(tokens, curRoot, initRoot),
+      detailNote: extra.detailNote || '',
+      oldVal: valA,
+      newVal: valB,
+      arrCounts: extra.arrCounts || null,
+      setAdded: extra.setAdded || [],
+      setRemoved: extra.setRemoved || [],
+      safetyLevel,
+      snapshotEligible,
+      revertSpec,
+      jumpTarget: extra.jumpTarget !== undefined ? extra.jumpTarget : resolveChangeJumpTarget(tokens, curRoot)
+    }, cls.groupLabel);
+  };
+
+  // 2) 同性親密對稱去重（intimacy[h1][h2] 與 intimacy[h2][h1] 收斂為 1 筆）
+  const processIntimacy = () => {
+    const intA = initRoot?.intimacy;
+    const intB = curRoot?.intimacy;
+    if (_isDiffDeepEqual(intA, intB)) return;
+    const hSet = new Set([
+      ...Object.keys(intA || {}),
+      ...Object.keys(intB || {}),
+      ...getDiffAllHeroKeys(initRoot, curRoot)
+    ]);
+    const hList = Array.from(hSet).sort();
+    for (let i = 0; i < hList.length; i++) {
+      for (let j = i + 1; j < hList.length; j++) {
+        const h1 = hList[i], h2 = hList[j];
+        const rawA12 = intA?.[h1]?.[h2];
+        const rawB12 = intB?.[h1]?.[h2];
+        const rawA21 = intA?.[h2]?.[h1];
+        const rawB21 = intB?.[h2]?.[h1];
+        if (rawA12 === rawB12 && rawA21 === rawB21) continue;
+        const defInt = (typeof getDefaultHeroineIntimacy === 'function')
+          ? getDefaultHeroineIntimacy(h1, h2)
+          : 50;
+        const effA = rawA12 !== undefined ? Number(rawA12) : (rawA21 !== undefined ? Number(rawA21) : defInt);
+        const effB = rawB12 !== undefined ? Number(rawB12) : (rawB21 !== undefined ? Number(rawB21) : defInt);
+        const targetRaw = rawA12 !== undefined ? rawA12 : rawA21;
+        const grpLabel = _fbDiff(typeof L === 'function' ? L('ov.samesex.hero_card') : '', 'ov.samesex.hero_card', '🎀 女角同性親密度');
+        pushItem({
+          id: `intimacy:${h1}|${h2}`,
+          pathStr: `intimacy.${h1}.${h2}`,
+          tokens: ['intimacy', h1, h2],
+          groupId: 'hero_intimacy',
+          category: 'hero',
+          kind: 'intimacy',
+          label: `${getHeroineName(h1, true)} ↔ ${getHeroineName(h2, true)} · ${L('ov.samesex.hero_card')}`,
+          detailNote: '',
+          oldVal: effA,
+          newVal: effB,
+          arrCounts: null,
+          setAdded: [],
+          setRemoved: [],
+          safetyLevel: 'linked',
+          snapshotEligible: true,
+          revertSpec: { kind: 'intimacy', h1, h2, targetVal: targetRaw },
+          jumpTarget: { section: 'overview', subTab: 'same_sex_overview' }
+        }, grpLabel);
+      }
+    }
+  };
+
+  // 3) 主遞迴比對
+  const walk = (a, b, tokens) => {
+    if (a === b) return;
+
+    const absMan = shouldAbsorbForAddedMan(tokens, a);
+    if (absMan) {
+      absorbedCountByMan.set(absMan, (absorbedCountByMan.get(absMan) || 0) + 1);
+      return;
+    }
+
+    if (tokens.length === 1 && tokens[0] === 'intimacy') {
+      processIntimacy();
+      return;
+    }
+    if (tokens.length === 2 && tokens[0] === 'men' && addedManSet.has(tokens[1])) {
+      return;
+    }
+
+    // 集合陣列差集（字串集合）
+    if (_isDiffStringSetPath(tokens)) {
+      const arrA = Array.isArray(a) ? a : [];
+      const arrB = Array.isArray(b) ? b : [];
+      const setA = new Set(arrA);
+      const setB = new Set(arrB);
+      const fmtEl = (el) => {
+        if (tokens[0] === 'estate' && tokens[1] === 'upgrades') return getDiffUpgradeLabel(el);
+        if (tokens[0] === 'pc' && tokens[1] === 'spy_cameras') return getDiffRoomLabel(el);
+        if (tokens[0] === 'heroines' && tokens[3] === 'drugs') return getDiffItemLabel(el);
+        if (tokens[0] === 'heroines' && tokens[4] === 'accepted') return getHeroineName(el, true);
+        if (tokens[0] === 'flags' && tokens[1] === 'banquet_guests') return getHeroineName(el, true);
+        if (tokens[0] === 'titles_open') {
+          const tl = L(`titles.${el}`);
+          return (tl && tl !== `titles.${el}`) ? tl : String(el);
+        }
+        return String(el);
+      };
+      const added = Array.from(setB).filter(x => !setA.has(x)).map(fmtEl);
+      const removed = Array.from(setA).filter(x => !setB.has(x)).map(fmtEl);
+      if (added.length === 0 && removed.length === 0) return;
+      emitStandardItem(tokens, a, b, { kind: 'set_diff', setAdded: added, setRemoved: removed });
+      return;
+    }
+
+    // 素質物件陣列集合差集（含 id + arg）
+    if (_isDiffTalentSetPath(tokens)) {
+      const arrA = Array.isArray(a) ? a : [];
+      const arrB = Array.isArray(b) ? b : [];
+      const sigOf = (t) => `${String(t?.id || '')}|${String(t?.arg || '')}`;
+      const fmtTalent = (t) => {
+        const base = getDiffTalentLabel(t?.id || '');
+        const arg = String(t?.arg || '').trim();
+        return arg ? `${base} (${getDiffActorName(arg, initRoot, curRoot)})` : base;
+      };
+      const mapA = new Map();
+      arrA.forEach(t => { if (t?.id) mapA.set(sigOf(t), t); });
+      const mapB = new Map();
+      arrB.forEach(t => { if (t?.id) mapB.set(sigOf(t), t); });
+      const added = [];
+      const removed = [];
+      mapB.forEach((t, sig) => { if (!mapA.has(sig)) added.push(fmtTalent(t)); });
+      mapA.forEach((t, sig) => { if (!mapB.has(sig)) removed.push(fmtTalent(t)); });
+      if (added.length === 0 && removed.length === 0) return;
+      emitStandardItem(tokens, a, b, { kind: 'set_diff', setAdded: added, setRemoved: removed });
+      return;
+    }
+
+    // 高耦合大型紀錄容器（sexlog / danger_log / best_sex / recent_sex / recent_log / reclaim）收斂為 1 筆
+    if (_isDiffHighCouplingContainer(tokens)) {
+      if (_isDiffDeepEqual(a, b)) return;
+      const arrCounts = (Array.isArray(a) || Array.isArray(b))
+        ? { oldN: Array.isArray(a) ? a.length : 0, newN: Array.isArray(b) ? b.length : 0 }
+        : null;
+      emitStandardItem(tokens, a, b, { arrCounts, safetyLevel: 'high_coupling', snapshotEligible: false, revertSpec: null });
+      return;
+    }
+
+    // 一般歷史／事件陣列收斂為 1 筆長度摘要
+    if (_isDiffRecordArrayPath(tokens)) {
+      if (_isDiffDeepEqual(a, b)) return;
+      const oldN = Array.isArray(a) ? a.length : 0;
+      const newN = Array.isArray(b) ? b.length : 0;
+      emitStandardItem(tokens, a, b, { arrCounts: { oldN, newN }, snapshotEligible: false });
+      return;
+    }
+
+    // 其餘陣列：整條比對，不展開索引子鍵
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (_isDiffDeepEqual(a, b)) return;
+      const oldN = Array.isArray(a) ? a.length : 0;
+      const newN = Array.isArray(b) ? b.length : 0;
+      emitStandardItem(tokens, a, b, { arrCounts: { oldN, newN } });
+      return;
+    }
+
+    // 整包物件新增／刪除止步（非命名空間容器不展開其內部葉鍵）
+    const aObj = _isDiffPlainObj(a);
+    const bObj = _isDiffPlainObj(b);
+    if ((a === undefined && bObj) || (b === undefined && aObj)) {
+      if (!_isDiffNamespaceContainer(tokens)) {
+        emitStandardItem(tokens, a, b);
+        return;
+      }
+      const keys = Object.keys(aObj ? a : b);
+      keys.forEach(k => {
+        walk(aObj ? a[k] : undefined, bObj ? b[k] : undefined, [...tokens, k]);
+      });
+      return;
+    }
+
+    if (aObj && bObj) {
+      const keySet = new Set([...Object.keys(a), ...Object.keys(b)]);
+      keySet.forEach(k => {
+        if (a[k] === b[k]) return;
+        walk(a[k], b[k], [...tokens, k]);
+      });
+      return;
+    }
+
+    // 葉節點純值（或型別變更）
+    if (typeof a === 'number' && typeof b === 'number' && Number.isNaN(a) && Number.isNaN(b)) return;
+    emitStandardItem(tokens, a, b);
+  };
+
+  const rootKeys = new Set([...Object.keys(initRoot || {}), ...Object.keys(curRoot || {})]);
+  rootKeys.forEach(k => {
+    if (initRoot[k] === curRoot[k]) return;
+    walk(initRoot[k], curRoot[k], [k]);
+  });
+
+  // 4) 補入已收斂之本次新增房客（1 名房客 = 1 筆 added_man）
+  addedManKeys.forEach(mKey => {
+    const man = curRoot.men[mKey];
+    const mName = man?.name || mKey;
+    const absorbedN = absorbedCountByMan.get(mKey) || 0;
+    const noteLoc = (typeof L === 'function')
+      ? L('modal.changes.added_man_summary', { name: mName, n: absorbedN })
+      : '';
+    const note = _fbDiff(
+      noteLoc,
+      'modal.changes.added_man_summary',
+      `新增房客 ${mName}（含同步建立 ${absorbedN} 項關聯結構）`
+    );
+    pushItem({
+      id: `added_man:${mKey}`,
+      pathStr: `men.${mKey}`,
+      tokens: ['men', mKey],
+      groupId: `man:${mKey}`,
+      category: 'man',
+      kind: 'added_man',
+      label: `🧑 ${mName} (${mKey})`,
+      detailNote: note,
+      oldVal: undefined,
+      newVal: mName,
+      arrCounts: null,
+      setAdded: [],
+      setRemoved: [],
+      safetyLevel: 'linked',
+      snapshotEligible: false,
+      revertSpec: { kind: 'added_man', mKey },
+      jumpTarget: resolveChangeJumpTarget(['men', mKey], curRoot)
+    }, `🧑 ${mName}`);
+  });
+
+  const catRank = { pc: 0, hero: 1, man: 2, world: 3, collection: 4, other: 5 };
+  const groups = Array.from(groupMap.values()).sort((g1, g2) => {
+    const r = (catRank[g1.category] ?? 9) - (catRank[g2.category] ?? 9);
+    if (r !== 0) return r;
+    return g1.id.localeCompare(g2.id);
+  });
+
+  return {
+    totalCount: allItems.length,
+    groups,
+    allItems,
+    contentMenPreview
+  };
+}
+
+function revertSaveChange(root, spec, initRoot = null) {
+  if (!root || typeof root !== 'object' || !spec || typeof spec !== 'object') {
+    return { ok: false, reason: 'invalid_spec' };
+  }
+  const ir = initRoot !== null ? initRoot : (typeof initialSaveData !== 'undefined' ? initialSaveData : null);
+
+  if (spec.kind === 'added_man') {
+    if (!spec.mKey || typeof removeSessionAddedResidentMan !== 'function') {
+      return { ok: false, reason: 'invalid_spec' };
+    }
+    const res = removeSessionAddedResidentMan(spec.mKey, root, ir);
+    return res?.ok ? { ok: true } : { ok: false, reason: res?.reason || 'remove_failed' };
+  }
+
+  if (spec.kind === 'intimacy') {
+    const { h1, h2, targetVal } = spec;
+    if (!h1 || !h2) return { ok: false, reason: 'invalid_spec' };
+    if (targetVal === undefined) {
+      if (root.intimacy?.[h1]) delete root.intimacy[h1][h2];
+      if (root.intimacy?.[h2]) delete root.intimacy[h2][h1];
+      _pruneEmptyParents(root, ir, ['intimacy', h1, h2]);
+      _pruneEmptyParents(root, ir, ['intimacy', h2, h1]);
+    } else {
+      if (!_isDiffPlainObj(root.intimacy)) root.intimacy = {};
+      if (!_isDiffPlainObj(root.intimacy[h1])) root.intimacy[h1] = {};
+      if (!_isDiffPlainObj(root.intimacy[h2])) root.intimacy[h2] = {};
+      root.intimacy[h1][h2] = Number(targetVal);
+      root.intimacy[h2][h1] = Number(targetVal);
+    }
+    return { ok: true };
+  }
+
+  if (spec.kind === 'path' || spec.kind === 'set_diff') {
+    const tokens = spec.tokens;
+    if (!Array.isArray(tokens) || tokens.length === 0) {
+      return { ok: false, reason: 'invalid_spec' };
+    }
+
+    // 跨周目父實體防呆（拒絕寫入畸形幽靈鍵）
+    const [t0, t1, t2, t3] = tokens;
+    if (t0 === 'men' && t1 && tokens.length > 2 && !root.men?.[t1]) {
+      return { ok: false, reason: 'missing_parent', targetId: t1 };
+    }
+    if (t0 === 'heroines' && t1) {
+      if (!root.heroines?.[t1]) {
+        return { ok: false, reason: 'missing_parent', targetId: t1 };
+      }
+      if (t2 === 'sides' && t3) {
+        const actorExists = t3 === 'pc' ? Boolean(root.pc) : Boolean(root.men?.[t3]);
+        if (!actorExists || !root.heroines[t1].sides?.[t3]) {
+          return { ok: false, reason: 'missing_parent', targetId: `${t1}.sides.${t3}` };
+        }
+      }
+    }
+
+    const ok = applySaveDiffWriteBack(root, tokens, spec.targetVal, true);
+    if (spec.targetVal === undefined) {
+      _pruneEmptyParents(root, ir, tokens);
+    }
+
+    // 觸發共用連動器
+    if (
+      tokens.length === 5 &&
+      tokens[0] === 'heroines' &&
+      tokens[2] === 'sides' &&
+      tokens[4] === 'is_public' &&
+      typeof saveData !== 'undefined' && root === saveData &&
+      typeof syncPublicLoverKnowledge === 'function'
+    ) {
+      syncPublicLoverKnowledge(tokens[1], tokens[3], Boolean(spec.targetVal));
+    }
+    if (tokens[0] === 'own_rooms' && typeof reconcileFullHouseTitle === 'function') {
+      reconcileFullHouseTitle(root, ir);
+    }
+    if (tokens[0] === 'estate' && tokens[1] === 'upgrades' && typeof reconcileEstateUpgradeTitles === 'function') {
+      reconcileEstateUpgradeTitles(root, ir);
+    }
+
+    return { ok: Boolean(ok) };
+  }
+
+  return { ok: false, reason: 'unknown_kind' };
 }

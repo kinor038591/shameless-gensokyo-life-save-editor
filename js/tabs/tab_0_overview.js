@@ -372,14 +372,6 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
   return `<span class="mini-tag ov-preg-badge" title="${safeTip}">${labelText}</span>${earlyDangerHtml}${ovulHtml}`;
 }
 
-function getActorJumpKeyForLiveTag(id) {
-  if (!id) return '';
-  if (id === 'pc') return 'pc';
-  if (saveData?.heroines?.[id]) return `hero:${id}`;
-  if (saveData?.men?.[id]) return `man:${id}`;
-  return '';
-}
-
 function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
   const frag = document.createDocumentFragment();
   frag.appendChild(createRoomJumpBtn(roomId));
@@ -389,17 +381,13 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
   const tagNodes = [];
   const shownPartners = new Set();
 
-  const makeTag = (text, styleCss, tip, jumpId) => {
+  // v4.9.3：即時互動與獨處標籤維持純狀態展示與懸停說明，取消意外跳頁
+  const makeTag = (text, styleCss, tip) => {
     const sp = document.createElement('span');
     sp.className = 'mini-tag';
     sp.style.cssText = styleCss;
     sp.textContent = text;
     if (tip) sp.title = tip;
-    const jKey = getActorJumpKeyForLiveTag(jumpId);
-    if (jKey) {
-      sp.style.cursor = 'pointer';
-      sp.onclick = () => jumpToCharacter(jKey);
-    }
     return sp;
   };
 
@@ -415,8 +403,7 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
     tagNodes.push(makeTag(
       L('ov.status.loc_sex', { who: shortP }) + (isCrowd ? '!' : ''),
       'border-color:#f38ba8aa; color:#f38ba8; background:#f38ba81c; font-weight:bold;',
-      tipParts.join('｜'),
-      pId
+      tipParts.join('｜')
     ));
   });
 
@@ -431,8 +418,7 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
     tagNodes.push(makeTag(
       L('ov.status.loc_date', { who: shortP }),
       'border-color:#a6e3a188; color:#a6e3a1; background:#a6e3a114;',
-      tipParts.join('｜'),
-      pId
+      tipParts.join('｜')
     ));
   });
 
@@ -451,8 +437,7 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
       isPriv
         ? 'border-color:#f9e2af99; color:#f9e2af; background:#f9e2af14;'
         : 'border-color:#89b4fa66; color:#89dceb; background:#89b4fa12;',
-      tipParts.join('｜'),
-      pId
+      tipParts.join('｜')
     ));
   }
 
@@ -739,6 +724,64 @@ function renderStatusBoardOverview(area) {
     const pcDateN = Array.isArray(pc.date_plans) ? pc.date_plans.filter(dp => dp && !dp.met).length : 0;
     const pcIntelN = Array.isArray(pc.knowledge) ? pc.knowledge.length : 0;
 
+    // v4.9.3：主角摘要條同列顯示特殊日期事件按鈕（唯讀偵測，點擊原地開啟方案 B 事件彈窗）
+    {
+      const curDay = Number(saveData.day) || 1;
+      const fmtEv = (id) => (typeof getDailyEventDef === 'function')
+        ? getDailyEventDef(id)
+        : { id, icon: '📅', label: id, desc: '' };
+      const todayEvId = String(saveData.flags?.today_event?.id || '').trim();
+      const nextEvObj = (saveData.flags?.next_event && typeof saveData.flags.next_event === 'object') ? saveData.flags.next_event : null;
+      const nextEvId = String(nextEvObj?.id || '').trim();
+      const nextEvDay = nextEvId ? (Number(nextEvObj.day) || (curDay + 1)) : 0;
+
+      const tipOpenLoc = L('ov.event.btn_tip_open');
+      const tipOpenTxt = (tipOpenLoc && tipOpenLoc !== 'ov.event.btn_tip_open') ? tipOpenLoc : '點擊檢視特殊日期事件排程';
+
+      const evBtn = document.createElement('button');
+      evBtn.type = 'button';
+
+      if (todayEvId) {
+        const tDef = fmtEv(todayEvId);
+        evBtn.className = 'small-btn ov-event-btn is-today';
+        const btnLoc = L('ov.event.btn_today', { icon: tDef.icon, name: tDef.label });
+        evBtn.textContent = (btnLoc && btnLoc !== 'ov.event.btn_today') ? btnLoc : `${tDef.icon} 今日：${tDef.label}`;
+        const tipParts = [];
+        if (tDef.desc) tipParts.push(tDef.desc);
+        if (nextEvId) {
+          const nDef = fmtEv(nextEvId);
+          const alsoLoc = L('ov.event.tip_also_next', { day: nextEvDay, name: nDef.label });
+          tipParts.push((alsoLoc && alsoLoc !== 'ov.event.tip_also_next') ? alsoLoc : `另已預約：Day ${nextEvDay} ${nDef.label}`);
+        }
+        tipParts.push(tipOpenTxt);
+        evBtn.title = tipParts.join('\n');
+      } else if (nextEvId) {
+        const nDef = fmtEv(nextEvId);
+        evBtn.className = 'small-btn ov-event-btn is-next';
+        if (nextEvDay === curDay + 1) {
+          const tmrLoc = L('ov.event.btn_tomorrow', { icon: nDef.icon, name: nDef.label });
+          evBtn.textContent = (tmrLoc && tmrLoc !== 'ov.event.btn_tomorrow') ? tmrLoc : `${nDef.icon} 明日：${nDef.label}`;
+        } else {
+          const ndLoc = L('ov.event.btn_next_day', { icon: nDef.icon, day: nextEvDay, name: nDef.label });
+          evBtn.textContent = (ndLoc && ndLoc !== 'ov.event.btn_next_day') ? ndLoc : `${nDef.icon} Day ${nextEvDay}：${nDef.label}`;
+        }
+        const tipParts = [];
+        if (nDef.desc) tipParts.push(nDef.desc);
+        tipParts.push(tipOpenTxt);
+        evBtn.title = tipParts.join('\n');
+      } else {
+        evBtn.className = 'small-btn secondary ov-event-btn';
+        const noneLoc = L('ov.event.btn_none');
+        evBtn.textContent = (noneLoc && noneLoc !== 'ov.event.btn_none') ? noneLoc : '📅 事件：無';
+        evBtn.title = tipOpenTxt;
+      }
+
+      evBtn.onclick = () => {
+        if (typeof openSpecialEventsModal === 'function') openSpecialEventsModal();
+      };
+      rightPart.appendChild(evBtn);
+    }
+
     const dBtn = document.createElement('button');
     dBtn.type = 'button';
     dBtn.className = pcDateN > 0 ? 'small-btn info-btn' : 'small-btn secondary';
@@ -790,6 +833,7 @@ function renderStatusBoardOverview(area) {
   </tr></thead>`;
 
   const hTbody = document.createElement('tbody');
+  const allDatePlans = (typeof collectAllDatePlans === 'function') ? collectAllDatePlans(saveData) : [];
   hKeys.forEach(hKey => {
     const h = saveData.heroines[hKey];
     const self = h.self || {};
@@ -924,6 +968,10 @@ function renderStatusBoardOverview(area) {
     if (self.body_lean) addBadge(L('ov.status.alert_lean', { who: getShortActorLabel(self.body_lean) }), 'warn');
     if (self.report_due?.man) addBadge(L('ov.status.alert_report', { who: getShortActorLabel(self.report_due.man) }), 'info');
     if (h.pack?.noncon?.hypno) addBadge(L('ov.status.alert_hypno'), 'warn');
+    const pendingHeroDates = allDatePlans.filter(dp => dp.withKey === hKey && !dp.met).length;
+    if (pendingHeroDates > 0) {
+      addBadge(L('ov.status.alert_dates', { n: pendingHeroDates }), 'info', () => openDatePlansModal('hero', hKey));
+    }
 
     if (alertList.children.length === 0) {
       tdAlerts.innerHTML = `<span class="ov-val-muted">—</span>`;
@@ -1011,51 +1059,42 @@ function renderStatusBoardOverview(area) {
     tdRoom.appendChild(buildOverviewRoomWithLiveTags(mKey, m.room, liveWorld));
     tr.appendChild(tdRoom);
 
-    // 3. 偏好 / 目標（B5-BUG-06：僅於 saveData.heroines?.[m.target] 存在時掛載點擊跳轉）
+    // 3. 偏好 / 目標（v4.9.3：全面 DOM 化、接入共用非點擊偏好元件並取消目標與膠囊意外跳頁）
     const tdTaste = document.createElement('td');
-    let tgtHtml = '';
+    const hasMatches = typeof getManTasteMatchedHeroines === 'function' && getManTasteMatchedHeroines(mKey).length > 0;
     if (m.target) {
       const hasValidTgt = Boolean(saveData.heroines?.[m.target]);
-      const tgtDisp = escapeHtml(getHeroineName(m.target, true));
-      tgtHtml = hasValidTgt
-        ? `<div style="margin-bottom:3px;"><span class="${getHeroColorClass(m.target)}" style="cursor:pointer; font-weight:bold;" onclick="jumpToCharacter('hero:${escapeHtml(m.target)}')">🎯 ${tgtDisp}</span></div>`
-        : `<div style="margin-bottom:3px;"><span class="ov-val-muted" title="${escapeHtml(m.target)}">🎯 ${tgtDisp}</span></div>`;
-    }
-    let matchHtml = '';
-    if (typeof getManTasteMatchedHeroines === 'function') {
-      const matches = getManTasteMatchedHeroines(mKey);
-      if (matches.length > 0) {
-        const foldKey = `ov_man_taste_${mKey}`;
-        const bothList = matches.filter(it => it.both);
-        const singleList = matches.filter(it => !it.both);
-        const needFold = singleList.length > 0 && (bothList.length > 0 || singleList.length > 3);
-        const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
-        const renderChip = (it) => {
-          const tip = escapeHtml(formatTasteMatchTooltip(it));
-          const bStyle = typeof getTasteChipStyle === 'function'
-            ? getTasteChipStyle(it, false)
-            : (it.both ? 'border-color:#f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border-color:#45475a; background:#181825;');
-          return `<span class="mini-tag ${getHeroColorClass(it.hKey)}" style="cursor:pointer; ${bStyle}" title="${tip}" onclick="jumpToCharacter('hero:${escapeHtml(it.hKey)}')">${it.both ? '★' : ''}${escapeHtml(getHeroineName(it.hKey, true))}</span>`;
-        };
-        const singleTip = escapeHtml(singleList.map(it => `${getHeroineName(it.hKey, true)} (${formatTasteMatchTooltip(it)})`).join('\n'));
-        const safeTasteIconTip = escapeHtml(L('ov.status.taste_match_tip'));
-
-        if (!isExpanded) {
-          const bothChips = bothList.map(renderChip).join('');
-          const moreLbl = bothList.length > 0 ? `+${singleList.length} ▸` : `${singleList.length} ▸`;
-          const moreChip = `<span class="mini-tag" style="cursor:pointer; border-color:#f5c2e766; color:#f5c2e7; background:#f5c2e712;" title="${singleTip}" onclick="UI_FOLD_STATE['${escapeHtml(foldKey)}']=true; renderEditor();">${moreLbl}</span>`;
-          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${safeTasteIconTip}">💘</span>${bothChips}${moreChip}</div>`;
-        } else {
-          const chips = matches.map(renderChip).join('');
-          const collapseBtn = needFold
-            ? `<span class="mini-tag" style="cursor:pointer; border-color:#585b70; color:#a6adc8;" onclick="UI_FOLD_STATE['${escapeHtml(foldKey)}']=false; renderEditor();">▴</span>`
-            : '';
-          matchHtml = `<div style="max-width:250px; margin:0 auto; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; align-items:center;"><span style="color:#f5c2e7; font-size:0.78em;" title="${safeTasteIconTip}">💘</span>${chips}${collapseBtn}</div>`;
-        }
+      const tgtDiv = document.createElement('div');
+      if (hasMatches) tgtDiv.style.marginBottom = '3px';
+      const tgtSpan = document.createElement('span');
+      if (hasValidTgt) {
+        tgtSpan.className = getHeroColorClass(m.target);
+        tgtSpan.style.fontWeight = 'bold';
+      } else {
+        tgtSpan.className = 'ov-val-muted';
+        tgtSpan.title = String(m.target);
       }
+      tgtSpan.textContent = `🎯 ${getHeroineName(m.target, true)}`;
+      tgtDiv.appendChild(tgtSpan);
+      tdTaste.appendChild(tgtDiv);
     }
-    const cellContent = `${tgtHtml}${matchHtml}`;
-    tdTaste.innerHTML = cellContent || `<span class="ov-val-muted">—</span>`;
+    if (hasMatches && typeof createTasteMatchChipsEl === 'function') {
+      tdTaste.appendChild(createTasteMatchChipsEl({
+        mode: 'man_to_hero',
+        targetKey: mKey,
+        foldStrategy: 'both_first',
+        foldKey: `ov_man_taste_${mKey}`,
+        align: 'center',
+        maxWidth: '250px',
+        showPrefixIcon: true
+      }));
+    }
+    if (!m.target && !hasMatches) {
+      const mutedEl = document.createElement('span');
+      mutedEl.className = 'ov-val-muted';
+      mutedEl.textContent = '—';
+      tdTaste.appendChild(mutedEl);
+    }
     tr.appendChild(tdTaste);
 
     // 4. 心情（低於 40 即跨日扣好感）

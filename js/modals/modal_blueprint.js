@@ -369,7 +369,6 @@ function buildBlueprintToolbar({
     const isRO = !cur || !!cur.readOnly;
     delBtn.disabled = isRO;
     delBtn.title = (cur && cur.readOnly) ? L('bp.readonly_del_tip') : '';
-    delBtn.style.opacity = isRO ? '0.45' : '1';
   };
   syncDelBtnState();
 

@@ -1,6 +1,6 @@
-// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9.2) ===
+// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9.3) ===
 
-const EDITOR_VERSION = 'v4.9.2';
+const EDITOR_VERSION = 'v4.9.3';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -47,6 +47,8 @@ const fileInput = document.getElementById('fileInput');
 const exportGroup = document.getElementById('exportGroup');
 const exportFileNameInput = document.getElementById('exportFileName');
 const exportBtn = document.getElementById('exportBtn');
+const changesReviewBtn = document.getElementById('changesReviewBtn');
+const snapshotsBtn = document.getElementById('snapshotsBtn');
 const revertAllBtn = document.getElementById('revertAllBtn');
 const mainNav = document.getElementById('mainNav');
 const subNav = document.getElementById('subNav');
@@ -365,8 +367,11 @@ function handleFile(file) {
       mainNav.style.display = 'flex';
       updateMetaBar(file.name);
       updateVersionWarnBanner();
+      updateChangesReviewBadge();
+      updateSnapshotsBtnBadge();
       lastDynamicSubTab = 'pc';
       switchSection('overview', 'status_board');
+      runAutoApplySnapshotsOnLoad();
     } catch (err) {
       alert(L("msg.json_parse_err", { err: err.message }));
     }
@@ -385,29 +390,63 @@ document.body.addEventListener('drop', (e) => {
   if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
 });
 
-revertAllBtn.addEventListener('click', () => {
-  if (!initialSaveData) return;
-  if (confirm(L("msg.confirm_revert_all"))) {
-    if (typeof closeAllModals === 'function') closeAllModals(true);
-    saveData = structuredClone(initialSaveData);
-    if (typeof resetMacroUndo === 'function') resetMacroUndo();
-    if (typeof resetSessionUiState === 'function') resetSessionUiState();
-    if (currentSection === 'dynamic') {
-      const isValidCurrent =
-        currentSubTab === 'pc' ||
-        currentSubTab === 'macros' ||
-        (currentSubTab.startsWith('hero:') && Boolean(saveData.heroines?.[currentSubTab.split(':')[1]])) ||
-        (currentSubTab.startsWith('man:') && Boolean(saveData.men?.[currentSubTab.split(':')[1]]) && !saveData.men[currentSubTab.split(':')[1]].gone);
-      if (!isValidCurrent) {
-        currentSubTab = getValidLastDynamicSubTab();
-        lastDynamicSubTab = currentSubTab;
-      }
-    }
-    notifyDataChanged();
-  }
-});
+let _changesBadgeTimer = null;
 
-exportBtn.addEventListener('click', () => {
+function getSessionChangesCountFast() {
+  if (!saveData || !initialSaveData || typeof buildSessionChangesSummary !== 'function') return 0;
+  return buildSessionChangesSummary(initialSaveData, saveData).totalCount;
+}
+
+function updateChangesReviewBadge() {
+  if (!changesReviewBtn) return;
+  const n = getSessionChangesCountFast();
+  const lblLoc = L('app.btn_changes', { n });
+  changesReviewBtn.textContent = (lblLoc && lblLoc !== 'app.btn_changes') ? lblLoc : `📋 本次異動 (${n})`;
+  changesReviewBtn.disabled = (n === 0);
+  changesReviewBtn.className = n > 0 ? 'small-btn info-btn' : 'small-btn secondary';
+}
+
+function scheduleChangesBadgeRefresh() {
+  if (_changesBadgeTimer) {
+    clearTimeout(_changesBadgeTimer);
+    _changesBadgeTimer = null;
+  }
+  _changesBadgeTimer = setTimeout(() => {
+    _changesBadgeTimer = null;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(updateChangesReviewBadge);
+    } else {
+      updateChangesReviewBadge();
+    }
+  }, 120);
+}
+
+function executeRevertAllChanges() {
+  if (!initialSaveData) return false;
+  if (!confirm(L("msg.confirm_revert_all"))) return false;
+  if (typeof closeAllModals === 'function') closeAllModals(true);
+  saveData = structuredClone(initialSaveData);
+  if (typeof resetMacroUndo === 'function') resetMacroUndo();
+  if (typeof resetSessionUiState === 'function') resetSessionUiState();
+  if (currentSection === 'dynamic') {
+    const isValidCurrent =
+      currentSubTab === 'pc' ||
+      currentSubTab === 'macros' ||
+      (currentSubTab.startsWith('hero:') && Boolean(saveData.heroines?.[currentSubTab.split(':')[1]])) ||
+      (currentSubTab.startsWith('man:') && Boolean(saveData.men?.[currentSubTab.split(':')[1]]) && !saveData.men[currentSubTab.split(':')[1]].gone);
+    if (!isValidCurrent) {
+      currentSubTab = getValidLastDynamicSubTab();
+      lastDynamicSubTab = currentSubTab;
+    }
+  }
+  clearSnapshotAutoBanner();
+  notifyDataChanged();
+  updateChangesReviewBadge();
+  updateSnapshotsBtnBadge();
+  return true;
+}
+
+function executeSaveFileExport() {
   if (!saveData) return;
   syncSaveContentMen(saveData);
   const outName = (exportFileNameInput.value || '').trim() || originalFileName;
@@ -418,6 +457,171 @@ exportBtn.addEventListener('click', () => {
   a.download = outName.endsWith('.json') ? outName : `${outName}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+let _lastAutoApplyUndo = null;
+
+function updateSnapshotsBtnBadge() {
+  if (!snapshotsBtn) return;
+  const prefs = (typeof loadEditorGlobalPrefs === 'function') ? loadEditorGlobalPrefs() : { snapshotAutoApply: true };
+  const autoN = (prefs.snapshotAutoApply && typeof getAutoApplySnapshots === 'function')
+    ? getAutoApplySnapshots().length
+    : 0;
+  if (autoN > 0) {
+    const autoLoc = L('app.btn_snapshots_auto', { n: autoN });
+    snapshotsBtn.textContent = (autoLoc && autoLoc !== 'app.btn_snapshots_auto') ? autoLoc : `📸 快照 (${autoN}⚡)`;
+    snapshotsBtn.className = 'small-btn info-btn';
+  } else {
+    const baseLoc = L('app.btn_snapshots');
+    snapshotsBtn.textContent = (baseLoc && baseLoc !== 'app.btn_snapshots') ? baseLoc : '📸 快照';
+    snapshotsBtn.className = 'small-btn secondary';
+  }
+}
+
+function clearSnapshotAutoBanner() {
+  _lastAutoApplyUndo = null;
+  const bar = document.getElementById('snapshotAutoBanner');
+  if (bar) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+  }
+}
+
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(clearSnapshotAutoBanner);
+}
+
+function showSnapshotAutoBanner(applyResult) {
+  if (!applyResult || !mainNav || !mainNav.parentNode) return;
+  if ((applyResult.appliedCount || 0) === 0 && (applyResult.skippedCount || 0) === 0) return;
+
+  let bar = document.getElementById('snapshotAutoBanner');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'snapshotAutoBanner';
+    bar.className = 'snapshot-auto-banner';
+    mainNav.parentNode.insertBefore(bar, mainNav);
+  }
+  bar.innerHTML = '';
+  _lastAutoApplyUndo = Array.isArray(applyResult.undoBackup) ? applyResult.undoBackup : null;
+
+  const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+  const namesStr = (applyResult.touchedSnapshotNames || []).join(sep);
+  let skippedNote = '';
+  if ((applyResult.skippedCount || 0) > 0) {
+    const skLoc = L('app.snap_banner.skipped_note', { n: applyResult.skippedCount });
+    skippedNote = (skLoc && skLoc !== 'app.snap_banner.skipped_note') ? skLoc : `，略過 ${applyResult.skippedCount} 項`;
+  }
+  const msgLoc = L('app.snap_banner.applied', {
+    snaps: (applyResult.touchedSnapshotNames || []).length || 1,
+    applied: applyResult.appliedCount || 0,
+    skippedNote,
+    names: namesStr || '—'
+  });
+  const msgSpan = document.createElement('span');
+  msgSpan.style.flex = '1';
+  msgSpan.textContent = (msgLoc && msgLoc !== 'app.snap_banner.applied')
+    ? msgLoc
+    : `⚡ 已自動套用 ${(applyResult.touchedSnapshotNames || []).length || 1} 組快照（更新 ${applyResult.appliedCount || 0} 項${skippedNote}）：${namesStr || '—'}`;
+  bar.appendChild(msgSpan);
+
+  const actGrp = document.createElement('div');
+  actGrp.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+  // 撤銷鈕 ↺ 一律置左（僅於實際更新 > 0 且具備還原備份時顯示）
+  if ((applyResult.appliedCount || 0) > 0 && Array.isArray(_lastAutoApplyUndo) && _lastAutoApplyUndo.length > 0) {
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'revert-btn';
+    const undoLoc = L('app.snap_banner.btn_undo');
+    undoBtn.textContent = (undoLoc && undoLoc !== 'app.snap_banner.btn_undo') ? undoLoc : '↺ 撤銷本次自動套用';
+    undoBtn.onclick = () => {
+      if (saveData && _lastAutoApplyUndo && typeof revertSnapshotUndoBackup === 'function') {
+        revertSnapshotUndoBackup(saveData, _lastAutoApplyUndo, initialSaveData);
+      }
+      clearSnapshotAutoBanner();
+      notifyDataChanged();
+      updateChangesReviewBadge();
+      updateSnapshotsBtnBadge();
+    };
+    actGrp.appendChild(undoBtn);
+  }
+
+  const mgrBtn = document.createElement('button');
+  mgrBtn.type = 'button';
+  mgrBtn.className = 'small-btn secondary';
+  const mgrLoc = L('app.snap_banner.btn_manage');
+  mgrBtn.textContent = (mgrLoc && mgrLoc !== 'app.snap_banner.btn_manage') ? mgrLoc : '📸 管理快照';
+  mgrBtn.onclick = () => {
+    if (typeof openSnapshotsModal === 'function') openSnapshotsModal();
+  };
+  actGrp.appendChild(mgrBtn);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'small-btn secondary';
+  closeBtn.textContent = '✕';
+  closeBtn.title = L('common.close');
+  closeBtn.onclick = () => clearSnapshotAutoBanner();
+  actGrp.appendChild(closeBtn);
+
+  bar.appendChild(actGrp);
+  bar.style.display = 'flex';
+}
+
+function runAutoApplySnapshotsOnLoad() {
+  if (!saveData || typeof loadEditorGlobalPrefs !== 'function' || typeof getAutoApplySnapshots !== 'function') return;
+  const prefs = loadEditorGlobalPrefs();
+  if (!prefs.snapshotAutoApply) return;
+  const autoSnaps = getAutoApplySnapshots();
+  if (autoSnaps.length === 0) return;
+
+  const execApply = (showBannerAfter) => {
+    if (typeof applySnapshotsToSave !== 'function') return;
+    const res = applySnapshotsToSave(saveData, autoSnaps, { fromAutoApply: true, initRoot: initialSaveData });
+    notifyDataChanged();
+    updateChangesReviewBadge();
+    updateSnapshotsBtnBadge();
+    if (showBannerAfter && (res.appliedCount > 0 || res.skippedCount > 0)) {
+      showSnapshotAutoBanner(res);
+    }
+  };
+
+  if (prefs.snapshotAutoReminderMode === 'confirm' && typeof openAutoApplyConfirmModal === 'function') {
+    openAutoApplyConfirmModal(autoSnaps, () => execApply(true), () => {});
+  } else if (prefs.snapshotAutoReminderMode === 'silent') {
+    execApply(false);
+  } else {
+    execApply(true);
+  }
+}
+
+updateSnapshotsBtnBadge();
+
+if (changesReviewBtn) {
+  changesReviewBtn.addEventListener('click', () => {
+    if (typeof openSessionChangesModal === 'function') openSessionChangesModal();
+  });
+}
+
+if (snapshotsBtn) {
+  snapshotsBtn.addEventListener('click', () => {
+    if (typeof openSnapshotsModal === 'function') openSnapshotsModal();
+  });
+}
+
+revertAllBtn.addEventListener('click', () => {
+  executeRevertAllChanges();
+});
+
+exportBtn.addEventListener('click', () => {
+  if (!saveData) return;
+  const globalPrefs = (typeof loadEditorGlobalPrefs === 'function') ? loadEditorGlobalPrefs() : null;
+  if (globalPrefs?.confirmChangesBeforeExport && typeof openSessionChangesModal === 'function' && getSessionChangesCountFast() > 0) {
+    openSessionChangesModal({ fromExportAttempt: true });
+    return;
+  }
+  executeSaveFileExport();
 });
 
 function compareManKeys(a, b) {

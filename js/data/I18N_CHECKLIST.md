@@ -1,7 +1,7 @@
 # ShamelessGensokyoLife Save Editor — 多語言實機原文核對清單 (I18N_CHECKLIST)
 
-- **產生時間**：2026-12-14 20:50:02
-- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **510** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 22 條，計分語系已確認 **387 / 510 (76%)**）
+- **產生時間**：2026-12-17 17:28:42
+- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **528** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 40 條，計分語系已確認 **387 / 528 (73%)**）
 - **`[x]` 計分語系**：日本語 (`ja`)、English (`en`)、简体中文 (`zh_cn`)、한국어 (`ko`)
 - **標記說明**：`[x]` 代表計分語系皆為 `[ORIG]`（或 `[UI]`）；`[OCR]` 為實機擷取待驗錯；`[HOLD]` 為遊戲相關但目前難觀測原文；`[TEMP]` 為暫譯待核對；`(缺)` 為尚未填寫。
 
@@ -11,11 +11,11 @@
 
 | 語系 | 已填入譯文 | S 級必原文實機確認 | ORIG / UI / OCR / HOLD / TEMP |
 | :--- | :---: | :---: | :---: |
-| 繁體中文 (`zh_tw`) | 2356/2356 (100%) | 0/335 (0%) | 0 / 2356 / 0 / 0 / 0 |
-| 日本語 (`ja`) | 2356/2356 (100%) | 333/335 (99%) | 440 / 545 / 0 / 22 / 1349 |
-| English (`en`) | 2356/2356 (100%) | 330/335 (99%) | 416 / 545 / 0 / 22 / 1373 |
-| 简体中文 (`zh_cn`) | 2356/2356 (100%) | 330/335 (99%) | 445 / 557 / 0 / 1 / 1353 |
-| 한국어 (`ko`) | 2356/2356 (100%) | 329/335 (98%) | 425 / 545 / 1 / 22 / 1363 |
+| 繁體中文 (`zh_tw`) | 2622/2622 (100%) | 0/343 (0%) | 0 / 2622 / 0 / 0 / 0 |
+| 日本語 (`ja`) | 2622/2622 (100%) | 333/343 (97%) | 440 / 546 / 0 / 40 / 1596 |
+| English (`en`) | 2622/2622 (100%) | 330/343 (96%) | 416 / 546 / 0 / 40 / 1620 |
+| 简体中文 (`zh_cn`) | 2622/2622 (100%) | 335/343 (98%) | 456 / 558 / 0 / 8 / 1600 |
+| 한국어 (`ko`) | 2622/2622 (100%) | 329/343 (96%) | 425 / 546 / 1 / 40 / 1610 |
 
 ## 🎮 遊戲實機
 
@@ -72,7 +72,7 @@
 | [ ] | `titles.famous_house.cond` | A | 購入屋敷裝修「招牌」（信用 A） `[UI]` | 屋敷改装「立派な看板」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Signboard' (Trust Rank A) `[TEMP]` | 购入屋敷装修「招牌」（信用 A） `[TEMP]` | 저택 개조 「간판」(신용 A) 구매 `[TEMP]` |
 | [ ] | `titles.elegant_landlord.cond` | A | 購入屋敷裝修「錦鯉池」（信用 A） `[UI]` | 屋敷改装「錦鯉の池」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Koi Pond' (Trust Rank A) `[TEMP]` | 购入屋敷装修「锦鲤池」（信用 A） `[TEMP]` | 저택 개조 「비단잉어 연못」(신용 A) 구매 `[TEMP]` |
 
-### 主角心得技能樹 (kokoroe) `game_kokoroe`（46 / 46）
+### 主角心得技能樹 (kokoroe) `game_kokoroe`（46 / 55）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -122,6 +122,15 @@
 | [x] | `kokoroe.hypno_odd.eff` | A | 逐個施加催眠時「舉止反常」的機率 `[UI]` | 1人ずつかける時の「様子がおかしい」の率 | Chance of "something's off" when hypnotizing one at a time | 逐个施加催眠时「举止反常」的几率 | 한 명씩 걸 때 「모습이 이상하다」 상태가 될 확률 |
 | [x] | `kokoroe.hypno_odd.lv.1` | S | 暗示高手 `[UI]` | 暗示上手 | Suggestion Adept | 暗示高手 | 암시의 명수 |
 | [x] | `kokoroe.hypno_odd.lv.2` | S | 催眠師 `[UI]` | 催眠術師 | Hypnotist | 催眠师 | 최면술사 |
+| [ ] ⏳ | `kokoroe.cat.extra` | A | 🎲 番外 `[UI]` | 🎲 番外 `[HOLD]` | 🎲 Extra `[HOLD]` | 🎲 番外 | 🎲 번외 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.judge_success.eff` | A | 主角的判定必定成功 `[UI]` | 主人公の判定が必ず成功する `[HOLD]` | Protagonist's checks always succeed `[HOLD]` | 主人公的判定必定成功 | 주인공의 판정이 반드시 성공함 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.judge_success.lv.1` | S | 必定成功 `[UI]` | 必ず成功 `[HOLD]` | Always Succeed `[HOLD]` | 必定成功 | 반드시 성공 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.judge_fail.eff` | A | 主角的判定必定失敗 `[UI]` | 主人公の判定が必ず失敗する `[HOLD]` | Protagonist's checks always fail `[HOLD]` | 主人公的判定必定失败 | 주인공의 판정이 반드시 실패함 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.judge_fail.lv.1` | S | 必定失敗 `[UI]` | 必ず失敗 `[HOLD]` | Always Fail `[HOLD]` | 必定失败 | 반드시 실패 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.stamina_free.eff` | A | 鍛鍊、工作、親密行為都不消耗體力 `[UI]` | 鍛錬・仕事・えっちで体力を消費しない `[HOLD]` | Training, working, and intimacy cost no Stamina `[HOLD]` | 锻炼、工作、做爱都不消耗体力 | 단련, 일, 친밀 행위에 체력을 소모하지 않음 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.stamina_free.lv.1` | S | 體力不減少 `[UI]` | 体力減らず `[HOLD]` | No Stamina Cost `[HOLD]` | 体力不减少 | 체력 미소모 `[HOLD]` |
+| [ ] ⏳ | `kokoroe.ap_free.eff` | A | 行動也不會減少行動力（時段只會透過「下一步」推進） `[UI]` | 行動しても行動力が減らない（時間帯は「次へ」でのみ進行） `[HOLD]` | Actions cost no AP (time only advances via Next Slot) `[HOLD]` | 行动也不会减少行动力（时段只会通过「下一步」推进） | 행동해도 행동력이 줄지 않음 (시간대는 「다음 단계」로만 진행) `[HOLD]` |
+| [ ] ⏳ | `kokoroe.ap_free.lv.1` | S | 行動力不減 `[UI]` | 行動力減らず `[HOLD]` | No AP Cost `[HOLD]` | 行动力不减 | 행동력 미소모 `[HOLD]` |
 
 ### 女角姓名 (hero.name) `game_hero_names`（24 / 24）
 
@@ -245,7 +254,7 @@
 | [x] | `hero.field.fertility.high` | S | 容易 `[UI]` | しやすい | High | 容易 | 되기 쉬움 |
 | [x] | `hero.field.fertility.certain` | S | 必定 `[UI]` | 確実 | Certain | 必定 | 확실 |
 
-### 女角先／後天素質 (hero.talent) `game_hero_talents`（57 / 62）
+### 女角先／後天素質 (hero.talent) `game_hero_talents`（57 / 64）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -262,29 +271,29 @@
 | [x] | `hero.talent.innate.danger_heat` | S | 危險期亢奮 `[UI]` | 危険日に昂る | Risky-day heat | 危险期亢奋 | 위험일에 달아오름 |
 | [x] | `hero.talent.innate.danger_heat.desc` | A | 危險期時性欲容易積累 `[UI]` | 危険日は性欲が溜まりやすい | Her Lust builds up easily on risky days | 危险期时性欲容易积累 | 위험일에는 성욕이 쌓이기 쉽다 |
 | [x] | `hero.talent.innate.guiltless` | S | 罪惡感淡薄 `[UI]` | 罪悪感が薄い | Little guilt | 罪恶感淡薄 | 죄책감이 옅음 |
-| [x] | `hero.talent.innate.guiltless.desc` | A | 出軌敗露也不在意。 對自己的出軌也毫無愧疚。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 浮気がばれても気にしない。 自分の浮気にも後ろめたさが無い。 下宿人と寝た次の日、自分から話しに来ることがある | Doesn't mind when cheating comes out. Feels no guilt about her o… | 出轨败露也不在意。 对自己的出轨也毫无愧疚。 和房客上床的第二天,有时会主动来讲给你听 | 바람이 들켜도 신경 쓰지 않는다. 자신의 바람에도 켕기는 게 없다. 하숙인과 잔 다음 날, 스스로 이야기하러 올 때… |
+| [x] | `hero.talent.innate.guiltless.desc` | A | 出軌敗露也不在意。 對自己的出軌也毫無愧疚。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 浮気がばれても気にしない。 自分の浮気にも後ろめたさが無い。 下宿人と寝た次の日、自分から話しに来ることがある | Doesn't mind when cheating comes out. Feels no guilt about her … | 出轨败露也不在意。 对自己的出轨也毫无愧疚。 和房客上床的第二天,有时会主动来讲给你听 | 바람이 들켜도 신경 쓰지 않는다. 자신의 바람에도 켕기는 게 없다. 하숙인과 잔 다음 날, 스스로 이야기하러 올 … |
 | [x] | `hero.talent.innate.temperamental` | S | 喜怒無常 `[UI]` | 気分屋 | Moody | 喜怒无常 | 변덕쟁이 |
 | [x] | `hero.talent.innate.temperamental.desc` | A | 心情變動很大,遲遲不能恢復 `[UI]` | 機嫌が大きく動き、なかなか戻らない | Her Mood swings widely and is slow to recover | 心情变动很大,迟迟不能恢复 | 기분이 크게 오르내리고, 좀처럼 돌아오지 않는다 |
 | [x] | `hero.talent.innate.dependent` | S | 依賴 `[UI]` | 依存 | Dependent | 依赖 | 의존 |
-| [x] | `hero.talent.innate.dependent.desc` | A | 成為戀人後不容易變心,但放着不管的話寂寞會大量積累 `[UI]` | 恋人になると心変わりしにくいが、放っておくと寂しさがとても溜まる | Once lovers, her heart rarely strays, but left alone, her Loneli… | 成为恋人后不容易变心,但放着不管的话寂寞会大量积累 | 연인이 되면 마음이 잘 변하지 않지만, 내버려 두면 외로움이 무척 쌓인다 |
+| [x] | `hero.talent.innate.dependent.desc` | A | 成為戀人後不容易變心,但放着不管的話寂寞會大量積累 `[UI]` | 恋人になると心変わりしにくいが、放っておくと寂しさがとても溜まる | Once lovers, her heart rarely strays, but left alone, her Lonel… | 成为恋人后不容易变心,但放着不管的话寂寞会大量积累 | 연인이 되면 마음이 잘 변하지 않지만, 내버려 두면 외로움이 무척 쌓인다 |
 | [x] | `hero.talent.innate.crybaby` | S | 愛哭鬼 `[UI]` | 泣き虫 | Crybaby | 爱哭鬼 | 울보 |
-| [x] | `hero.talent.innate.crybaby.desc` | A | 腳踏兩船敗露時會哭着逼問,心情好幾天都不會恢復 `[UI]` | 二股がばれると泣いて詰め寄り、機嫌が数日戻らない | When two-timing comes out, she confronts you in tears, and her M… | 脚踏两船败露时会哭着逼问,心情好几天都不会恢复 | 양다리가 들키면 울면서 따지고, 기분이 며칠 돌아오지 않는다 |
+| [x] | `hero.talent.innate.crybaby.desc` | A | 腳踏兩船敗露時會哭着逼問,心情好幾天都不會恢復 `[UI]` | 二股がばれると泣いて詰め寄り、機嫌が数日戻らない | When two-timing comes out, she confronts you in tears, and her … | 脚踏两船败露时会哭着逼问,心情好几天都不会恢复 | 양다리가 들키면 울면서 따지고, 기분이 며칠 돌아오지 않는다 |
 | [x] | `hero.talent.innate.shy_stranger` | S | 怕生 `[UI]` | 人見知り | Shy with strangers | 怕生 | 낯가림 |
 | [x] | `hero.talent.innate.shy_stranger.desc` | A | 對陌生的對象,好感度不易提升 `[UI]` | 知らない相手には好感度が上がりにくい | Affection rises slowly with people she doesn't know | 对陌生的对象,好感度不易提升 | 모르는 상대에게는 호감도가 잘 오르지 않는다 |
 | [x] | `hero.talent.innate.cool` | S | 冷靜 `[UI]` | 冷静 | Calm | 冷静 | 침착 |
 | [x] | `hero.talent.innate.cool.desc` | A | 心情不太變動,很快就會恢復 `[UI]` | 機嫌があまり動かず、すぐ元に戻る | Her Mood barely moves and recovers quickly | 心情不太变动,很快就会恢复 | 기분이 별로 흔들리지 않고, 금방 원래대로 돌아온다 |
 | [x] | `hero.talent.innate.serious` | S | 認真 `[UI]` | 真面目 | Diligent | 认真 | 성실 |
-| [x] | `hero.talent.innate.serious.desc` | A | 白天不離開崗位,會拒絕白天的邀請 `[UI]` | 昼は持ち場を離れず、昼の誘いを断る | Won't leave her post during the day, and turns down daytime invi… | 白天不离开岗位,会拒绝白天的邀请 | 낮에는 자리를 뜨지 않고, 낮의 권유를 거절한다 |
+| [x] | `hero.talent.innate.serious.desc` | A | 白天不離開崗位,會拒絕白天的邀請 `[UI]` | 昼は持ち場を離れず、昼の誘いを断る | Won't leave her post during the day, and turns down daytime inv… | 白天不离开岗位,会拒绝白天的邀请 | 낮에는 자리를 뜨지 않고, 낮의 권유를 거절한다 |
 | [x] | `hero.talent.innate.pushover` | S | 架不住強推 `[UI]` | 押しに弱い | Pushover | 架不住强推 | 밀어붙이기에 약함 |
 | [x] | `hero.talent.innate.pushover.desc` | A | 被強硬地推一把就拒絕不了 `[UI]` | 強く押されると断りきれない | Can't say no when pushed hard | 被强硬地推一把就拒绝不了 | 세게 밀어붙이면 끝까지 거절하지 못한다 |
 | [x] | `hero.talent.innate.wants_led` | S | 想被主導 `[UI]` | 責められたい | Likes to be led | 想被主导 | 주도당하고 싶어 함 |
-| [x] | `hero.talent.innate.wants_led.desc` | A | 在被對方主導的行為中很有感覺(不包括強迫) `[UI]` | 相手に主導される行為でよく感じる(無理強いは含まない) | Feels more in acts where the partner takes the lead (forced acts… | 在被对方主导的行为中很有感觉(不包括强迫) | 상대에게 주도당하는 행위에서 잘 느낀다 (억지로 하는 것은 포함하지 않는다) |
+| [x] | `hero.talent.innate.wants_led.desc` | A | 在被對方主導的行為中很有感覺(不包括強迫) `[UI]` | 相手に主導される行為でよく感じる(無理強いは含まない) | Feels more in acts where the partner takes the lead (forced act… | 在被对方主导的行为中很有感觉(不包括强迫) | 상대에게 주도당하는 행위에서 잘 느낀다 (억지로 하는 것은 포함하지 않는다) |
 | [x] | `hero.talent.innate.drifter` | S | 無根浮萍 `[UI]` | 根無し草 | Drifter | 无根浮萍 | 떠돌이 |
-| [x] | `hero.talent.innate.drifter.desc` | A | 容易接受入住的邀請,但要離開的征兆也來得早 `[UI]` | 住む誘いを受けやすいが、出ていく兆しも早い | Readily accepts invitations to move in, but soon shows signs of … | 容易接受入住的邀请,但要离开的征兆也来得早 | 살자는 권유를 받아들이기 쉽지만, 떠날 조짐도 빠르다 |
+| [x] | `hero.talent.innate.drifter.desc` | A | 容易接受入住的邀請,但要離開的征兆也來得早 `[UI]` | 住む誘いを受けやすいが、出ていく兆しも早い | Readily accepts invitations to move in, but soon shows signs of… | 容易接受入住的邀请,但要离开的征兆也来得早 | 살자는 권유를 받아들이기 쉽지만, 떠날 조짐도 빠르다 |
 | [x] | `hero.talent.innate.leads` | S | 喜歡主導 `[UI]` | 責めたがり | Likes to lead | 喜欢主导 | 주도하고 싶어 함 |
-| [x] | `hero.talent.innate.leads.desc` | A | 在自己主導的行為(女孩是騎乘位、口交、乳交,男人是正常位、愛撫、寸止)中,自己和對方都會很有感覺 `[UI]` | 自分が主導する行為(女の子なら騎乗位·フェラ·パイズリ、男なら正常位·愛撫·寸止め)で、自分も相手もよく感じる | In acts where they take the lead (for girls: cowgirl, blowjobs, … | 在自己主导的行为(女孩是骑乘位、口交、乳交,男人是正常位、爱抚、寸止)中,自己和对方都会很有感觉 | 자신이 주도하는 행위 (여자라면 기승위·펠라·파이즈리, 남자라면 정상위·애무·직전에 멈추기) 에서 자신도 상대도 잘… |
+| [x] | `hero.talent.innate.leads.desc` | A | 在自己主導的行為(女孩是騎乘位、口交、乳交,男人是正常位、愛撫、寸止)中,自己和對方都會很有感覺 `[UI]` | 自分が主導する行為(女の子なら騎乗位·フェラ·パイズリ、男なら正常位·愛撫·寸止め)で、自分も相手もよく感じる | In acts where they take the lead (for girls: cowgirl, blowjobs,… | 在自己主导的行为(女孩是骑乘位、口交、乳交,男人是正常位、爱抚、寸止)中,自己和对方都会很有感觉 | 자신이 주도하는 행위 (여자라면 기승위·펠라·파이즈리, 남자라면 정상위·애무·직전에 멈추기) 에서 자신도 상대도 … |
 | [x] | `hero.talent.innate.serves` | S | 侍奉主人 `[UI]` | 主に仕える | Serves a master | 侍奉主人 | 주인을 섬김 |
-| [x] | `hero.talent.innate.serves.desc` | A | 在主人住進宅邸之前,不會接受入住宅邸的邀請 `[UI]` | 主が屋敷に住むまで、屋敷に住む誘いを受けない | Won't accept an invitation to live in the mansion until her mast… | 在主人住进宅邸之前,不会接受入住宅邸的邀请 | 주인이 저택에 살 때까지, 저택에 살자는 권유를 받아들이지 않는다 |
+| [x] | `hero.talent.innate.serves.desc` | A | 在主人住進宅邸之前,不會接受入住宅邸的邀請 `[UI]` | 主が屋敷に住むまで、屋敷に住む誘いを受けない | Won't accept an invitation to live in the mansion until her mas… | 在主人住进宅邸之前,不会接受入住宅邸的邀请 | 주인이 저택에 살 때까지, 저택에 살자는 권유를 받아들이지 않는다 |
 | [x] | `hero.talent.innate.solo_prone` | S | 容易自慰 `[UI]` | 自慰しやすい | Masturbates easily | 容易自慰 | 자위하기 쉬움 |
 | [x] | `hero.talent.innate.solo_prone.desc` | A | 一個人的時候容易自己撫慰自己 `[UI]` | 一人の時に自分で慰めやすい | Tends to pleasure herself when alone | 一个人的时候容易自己抚慰自己 | 혼자 있을 때 스스로 몸을 달래기 쉽다 |
 | [x] | `hero.talent.acq.sensitive_mouth` | S | 嘴巴敏感 `[UI]` | 口が敏感 | Sensitive mouth | 嘴巴敏感 | 입이 예민 |
@@ -294,23 +303,25 @@
 | [x] | `hero.talent.acq.sensitive_pussy` | S | 私處敏感 `[UI]` | 秘部が敏感 | Sensitive pussy | 私处敏感 | 음부가 예민 |
 | [ ] | `hero.talent.acq.sensitive_pussy.desc` | A | 手指、舔舐、插入的快感很大 `[UI]` | 指·舐める·挿入の快感が大きい | Greatly boosts pleasure from fingering, oral, and insertion `[TEMP]` | 手指、舔舐、插入的快感很大 | 손가락, 애무, 삽입 시 쾌감이 크게 증가함 `[TEMP]` |
 | [x] | `hero.talent.acq.lewd` | S | 淫亂 `[UI]` | 淫乱 | Lewd | 淫乱 | 음란 |
-| [x] | `hero.talent.acq.lewd.desc` | A | 性欲強一級,貞操觀念鬆一級。 也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 性欲が一段強く、貞操観念が一段緩い。 恋人でない相手にも自分から誘いやすく、無理やり押し倒されてもそのまま受け入れる。 下宿人と… | Her Lust is one level stronger and her Chastity one level looser… | 性欲强一级,贞操观念松一级。 也容易主动约不是恋人的对象,被强行推倒也会就那样接受。 和房客上床的第二天,有时会主动来讲给你听 | 성욕이 한 단계 강하고, 정조 관념이 한 단계 느슨하다. 연인이 아닌 상대에게도 스스로 권하기 쉽고, 억지로 덮쳐져… |
+| [x] | `hero.talent.acq.lewd.desc` | A | 性欲強一級,貞操觀念鬆一級。 也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 性欲が一段強く、貞操観念が一段緩い。 恋人でない相手にも自分から誘いやすく、無理やり押し倒されてもそのまま受け入れる。 下宿人… | Her Lust is one level stronger and her Chastity one level loose… | 性欲强一级,贞操观念松一级。 也容易主动约不是恋人的对象,被强行推倒也会就那样接受。 和房客上床的第二天,有时会主动来讲给你听 | 성욕이 한 단계 강하고, 정조 관념이 한 단계 느슨하다. 연인이 아닌 상대에게도 스스로 권하기 쉽고, 억지로 덮쳐… |
 | [x] | `hero.talent.acq.creampie_lover` | S | 喜歡內射 `[UI]` | 中出し好き | Loves creampies | 喜欢内射 | 질내사정 좋아함 |
 | [x] | `hero.talent.acq.creampie_lover.desc` | A | 記住了被內射的滋味。 台詞會改變 `[UI]` | 中に出されるのを覚えてしまった。 台詞が変わる | Has learned to love being cum inside. Her lines change | 记住了被内射的滋味。 台词会改变 | 질내사정의 맛을 알아 버렸다. 대사가 바뀐다 |
 | [x] | `hero.talent.acq.cheater` | S | 出軌癖 `[UI]` | 浮気癖 | Serial cheater | 出轨癖 | 바람기 |
-| [x] | `hero.talent.acq.cheater.desc` | A | 明明有戀人,卻多次和別的對象上床。 即使有戀人也容易答應邀請 `[UI]` | 恋人がいるのに何度も別の相手と寝た。 恋人がいても誘いに乗りやすい | Slept with others many times despite having a lover. Easily goes… | 明明有恋人,却多次和别的对象上床。 即使有恋人也容易答应邀请 | 연인이 있는데도 몇 번이고 다른 상대와 잤다. 연인이 있어도 권유에 넘어가기 쉽다 |
+| [x] | `hero.talent.acq.cheater.desc` | A | 明明有戀人,卻多次和別的對象上床。 即使有戀人也容易答應邀請 `[UI]` | 恋人がいるのに何度も別の相手と寝た。 恋人がいても誘いに乗りやすい | Slept with others many times despite having a lover. Easily goe… | 明明有恋人,却多次和别的对象上床。 即使有恋人也容易答应邀请 | 연인이 있는데도 몇 번이고 다른 상대와 잤다. 연인이 있어도 권유에 넘어가기 쉽다 |
 | [x] | `hero.talent.acq.motherly` | S | 母性 `[UI]` | 母性 | Motherly | 母性 | 모성 |
-| [ ] | `hero.talent.acq.motherly.desc` | A | 產子後覺醒母性，專屬台詞變化 `[UI]` | 面倒を見て包みたくなる気持ちが強い。 子を産んでも付く。 台詞が変わる | A strong urge to care for and embrace others. Also gained by giv… | 产子后觉醒母性，专属台词变化 `[TEMP]` | 보살피고 감싸 주고 싶은 마음이 강하다. 아이를 낳아도 생긴다. 대사가 바뀐다 |
+| [ ] | `hero.talent.acq.motherly.desc` | A | 產子後覺醒母性，專屬台詞變化 `[UI]` | 面倒を見て包みたくなる気持ちが強い。 子を産んでも付く。 台詞が変わる | A strong urge to care for and embrace others. Also gained by gi… | 产子后觉醒母性，专属台词变化 `[TEMP]` | 보살피고 감싸 주고 싶은 마음이 강하다. 아이를 낳아도 생긴다. 대사가 바뀐다 |
 | [x] | `hero.talent.acq.tells_all` | S | 話匣子 `[UI]` | 話したがり | Tells all | 话匣子 | 말하고 싶어 함 |
-| [x] | `hero.talent.acq.tells_all.desc` | A | 多次說起和房客之間的事後,變得想說了。 和房客上床的第二天,會主動來講給你聽 `[UI]` | 下宿人とのことを何度も話すうちに、話したくなった。 下宿人と寝た次の日、自分から話しに来る | After telling about her times with lodgers again and again, she … | 多次说起和房客之间的事后,变得想说了。 和房客上床的第二天,会主动来讲给你听 | 하숙인과의 일을 몇 번이고 이야기하는 사이, 이야기하고 싶어졌다. 하숙인과 잔 다음 날, 스스로 이야기하러 온다 |
+| [x] | `hero.talent.acq.tells_all.desc` | A | 多次說起和房客之間的事後,變得想說了。 和房客上床的第二天,會主動來講給你聽 `[UI]` | 下宿人とのことを何度も話すうちに、話したくなった。 下宿人と寝た次の日、自分から話しに来る | After telling about her times with lodgers again and again, she… | 多次说起和房客之间的事后,变得想说了。 和房客上床的第二天,会主动来讲给你听 | 하숙인과의 일을 몇 번이고 이야기하는 사이, 이야기하고 싶어졌다. 하숙인과 잔 다음 날, 스스로 이야기하러 온다 |
 | [x] | `hero.talent.acq.exhibitionist` | S | 露出癖 `[UI]` | 露出癖 | Exhibitionist | 露出癖 | 노출증 |
-| [x] | `hero.talent.acq.exhibitionist.desc` | A | 在有人看着的地方一次次高潮,漸漸想被人看了。 羞恥心會變成「想被看」。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 人目のある所で達するうちに、見られたくなった。 羞恥心が「見られたい」になる。 下宿人と寝た次の日、自分から話しに来ることがある | Coming where others could see made her want to be seen. Her Shyn… | 在有人看着的地方一次次高潮,渐渐想被人看了。 羞耻心会变成「想被看」。 和房客上床的第二天,有时会主动来讲给你听 | 남의 눈이 있는 곳에서 절정에 이르는 사이, 보여지고 싶어졌다. 수치심이 「보여지고 싶음」 이 된다. 하숙인과 잔 … |
+| [x] | `hero.talent.acq.exhibitionist.desc` | A | 在有人看着的地方一次次高潮,漸漸想被人看了。 羞恥心會變成「想被看」。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 人目のある所で達するうちに、見られたくなった。 羞恥心が「見られたい」になる。 下宿人と寝た次の日、自分から話しに来ることがある | Coming where others could see made her want to be seen. Her Shy… | 在有人看着的地方一次次高潮,渐渐想被人看了。 羞耻心会变成「想被看」。 和房客上床的第二天,有时会主动来讲给你听 | 남의 눈이 있는 곳에서 절정에 이르는 사이, 보여지고 싶어졌다. 수치심이 「보여지고 싶음」 이 된다. 하숙인과 잔… |
 | [x] | `hero.talent.acq.milk` | S | 母乳 `[UI]` | 母乳 | Lactating | 母乳 | 모유 |
-| [ ] | `hero.talent.acq.milk.desc` | A | 察覺懷孕當天獲得，產後一段時間自動消失，具備期間台詞變化 `[UI]` | お腹が大きくなってから、子を産んで少しの間だけ母乳が出る。 台詞が変わる | Once her belly has grown big, and for a short while after giving… | 察觉怀孕当天获得，产后一段时间自动消失，具备期间台词变化 `[TEMP]` | 배가 불러 온 뒤부터 아이를 낳고 잠시 뒤까지만 모유가 나온다. 대사가 바뀐다 |
+| [ ] | `hero.talent.acq.milk.desc` | A | 察覺懷孕當天獲得，產後一段時間自動消失，具備期間台詞變化 `[UI]` | お腹が大きくなってから、子を産んで少しの間だけ母乳が出る。 台詞が変わる | Once her belly has grown big, and for a short while after givin… | 察觉怀孕当天获得，产后一段时间自动消失，具备期间台词变化 `[TEMP]` | 배가 불러 온 뒤부터 아이를 낳고 잠시 뒤까지만 모유가 나온다. 대사가 바뀐다 |
 | [x] | `hero.talent.acq.seducer` | S | 色誘 `[UI]` | 色仕掛け | Seductress | 色诱 | 미인계 |
-| [x] | `hero.talent.acq.seducer.desc` | A | 多次用身體抵付生活費之後,用身體抵付成了習慣。 即使有錢,早上也會來問能不能用身體抵付 `[UI]` | 生活費を何度も体で払ううちに、体で払うのが癖になった。 お金があっても、朝に体で払っていいか聞いてくる | After paying her living costs with her body again and again, it … | 多次用身体抵付生活费之后,用身体抵付成了习惯。 即使有钱,早上也会来问能不能用身体抵付 | 생활비를 몇 번이나 몸으로 갚는 사이, 몸으로 갚는 게 버릇이 되었다. 돈이 있어도 아침에 몸으로 갚아도 되냐고 물… |
+| [x] | `hero.talent.acq.seducer.desc` | A | 多次用身體抵付生活費之後,用身體抵付成了習慣。 即使有錢,早上也會來問能不能用身體抵付 `[UI]` | 生活費を何度も体で払ううちに、体で払うのが癖になった。 お金があっても、朝に体で払っていいか聞いてくる | After paying her living costs with her body again and again, it… | 多次用身体抵付生活费之后,用身体抵付成了习惯。 即使有钱,早上也会来问能不能用身体抵付 | 생활비를 몇 번이나 몸으로 갚는 사이, 몸으로 갚는 게 버릇이 되었다. 돈이 있어도 아침에 몸으로 갚아도 되냐고 … |
 | [x] | `hero.talent.acq.sells_body` | S | 為錢上床 `[UI]` | お金で寝る | Sleeps for money | 为钱上床 | 돈을 받고 잔다 |
-| [x] | `hero.talent.acq.sells_body.desc` | A | 多次以金錢為交換和人上床。 被亮出錢來,就再也無法拒絕 `[UI]` | お金と引き換えに何度も寝た。 お金を見せられると、もう断れない | Has slept for money many times. When shown money, she can no lon… | 多次以金钱为交换和人上床。 被亮出钱来,就再也无法拒绝 | 돈을 받고 몇 번이나 잤다. 돈을 보면 더는 거절하지 못한다 |
+| [x] | `hero.talent.acq.sells_body.desc` | A | 多次以金錢為交換和人上床。 被亮出錢來,就再也無法拒絕 `[UI]` | お金と引き換えに何度も寝た。 お金を見せられると、もう断れない | Has slept for money many times. When shown money, she can no lo… | 多次以金钱为交换和人上床。 被亮出钱来,就再也无法拒绝 | 돈을 받고 몇 번이나 잤다. 돈을 보면 더는 거절하지 못한다 |
+| [ ] ⏳ | `hero.talent.acq.distrust` | S | 不信任男性 `[UI]` | 男性不信 `[HOLD]` | Distrusts Men `[HOLD]` | 不信任男性 `[HOLD]` | 남성 불신 `[HOLD]` |
+| [ ] ⏳ | `hero.talent.acq.distrust.desc` | A | 因遭強迫等經歷而對男性產生戒心與不信任。 `[UI]` | 無理強いされた経験などから、男性に対して警戒心と不信感を抱いている。 `[HOLD]` | Wary and distrustful of men after forced encounters or similar … `[HOLD]` | 因遭强迫等经历而对男性产生戒心与不信任。 `[HOLD]` | 강요당한 경험 등으로 인해 남성에 대한 경계심과 불신을 품고 있다. `[HOLD]` |
 
 ### 房客六軸 (man.axes) `game_man_axes`（34 / 34）
 
@@ -322,7 +333,7 @@
 | [x] | `man.axes.roughness.normal` | A | 普通 `[UI]` | 普通 | Normal | 普通 | 보통 |
 | [x] | `man.axes.roughness.normal.desc` | A | 適度地吊胃口，適度地激烈 `[UI]` | ほどほどに焦らし、ほどほどに激しい | Teases a fair amount, rough a fair amount | 适度地吊胃口，适度地激烈 | 적당히 애태우고, 적당히 격하다 |
 | [x] | `man.axes.roughness.rough` | S | 激烈 `[UI]` | 激しい | Intense | 激烈 | 격렬함 |
-| [x] | `man.axes.roughness.rough.desc` | A | 前戲很短，快速抽插，就算對方昏過去也會繼續 `[UI]` | 前戯は短く速く突き、気を失っても続ける | Short foreplay and fast thrusts. Keeps going even after she pass… | 前戏很短，快速抽插，就算对方昏过去也会继续 | 전희는 짧게 하고 빠르게 찌르며, 기절해도 계속한다 |
+| [x] | `man.axes.roughness.rough.desc` | A | 前戲很短，快速抽插，就算對方昏過去也會繼續 `[UI]` | 前戯は短く速く突き、気を失っても続ける | Short foreplay and fast thrusts. Keeps going even after she pas… | 前戏很短，快速抽插，就算对方昏过去也会继续 | 전희는 짧게 하고 빠르게 찌르며, 기절해도 계속한다 |
 | [x] | `man.axes.taste_trait.quiet` | S | 文靜的女孩 `[UI]` | おとなしい子 | Quiet girls | 文静的女孩 | 얌전한 히로인 |
 | [x] | `man.axes.taste_trait.quiet.desc` | A | 喜歡在人際交往上比較拘謹的女孩 `[UI]` | 人付き合いの控えめな子を好む | Likes girls who are reserved around people | 喜欢在人际交往上比较拘谨的女孩 | 대인 관계가 소극적인 히로인을 좋아한다 |
 | [x] | `man.axes.taste_trait.shy` | S | 害羞的女孩 `[UI]` | 恥ずかしがりの子 | Shy girls | 害羞的女孩 | 부끄럼 타는 히로인 |
@@ -332,15 +343,15 @@
 | [x] | `man.axes.taste_scene.lonely` | S | 怕寂寞的女孩 `[UI]` | 寂しがりの子 | Lonely girls | 怕寂寞的女孩 | 외로움 타는 히로인 |
 | [x] | `man.axes.taste_scene.lonely.desc` | A | 容易鎖定累積了寂寞感的女角 `[UI]` | 寂しさの溜まった子を好む | Likes girls whose Loneliness has built up | 喜欢积攒了寂寞的女孩 | 외로움이 쌓인 히로인을 좋아한다 |
 | [x] | `man.axes.taste_scene.taken` | S | 有戀人的女孩 `[UI]` | 恋人のいる子 | Taken girls | 有恋人的女孩 | 연인이 있는 히로인 |
-| [x] | `man.axes.taste_scene.taken.desc` | A | 喜歡有戀人的女孩。如果是你的戀人,還可能逼你借給他 `[UI]` | 恋人のいる子を好む。あなたの恋人なら貸せと迫ることも | Likes girls who have a lover. If she's your lover, he may demand… | 喜欢有恋人的女孩。如果是你的恋人,还可能逼你借给他 | 연인이 있는 히로인을 좋아한다. 당신의 연인이라면 빌려 달라고 조르기도 |
+| [x] | `man.axes.taste_scene.taken.desc` | A | 喜歡有戀人的女孩。如果是你的戀人,還可能逼你借給他 `[UI]` | 恋人のいる子を好む。あなたの恋人なら貸せと迫ることも | Likes girls who have a lover. If she's your lover, he may deman… | 喜欢有恋人的女孩。如果是你的恋人,还可能逼你借给他 | 연인이 있는 히로인을 좋아한다. 당신의 연인이라면 빌려 달라고 조르기도 |
 | [x] | `man.axes.approach.court` | S | 認真追求 `[UI]` | まじめに口説く | Court her properly | 认真追求 | 진지하게 꼬시기 |
-| [x] | `man.axes.approach.court.desc` | A | 提升好感度，讓她成為戀人。會約她約會、送她禮物 `[UI]` | 好感度を上げて恋人にする。デートに誘い、贈り物をする | Raises her Affection and makes her his lover. Asks her on dates … | 提升好感度，让她成为恋人。约她约会，送她礼物 | 호감도를 올려 연인으로 만든다. 데이트를 신청하고, 선물을 한다 |
+| [x] | `man.axes.approach.court.desc` | A | 提升好感度，讓她成為戀人。會約她約會、送她禮物 `[UI]` | 好感度を上げて恋人にする。デートに誘い、贈り物をする | Raises her Affection and makes her his lover. Asks her on dates… | 提升好感度，让她成为恋人。约她约会，送她礼物 | 호감도를 올려 연인으로 만든다. 데이트를 신청하고, 선물을 한다 |
 | [x] | `man.axes.approach.body` | S | 從身體開始 `[UI]` | 体から入る | Body first | 从身体开始 | 몸부터 시작하기 |
-| [x] | `man.axes.approach.body.desc` | A | 在關係變好之前就邀請，讓她成為炮友。會勸酒、用錢買；對死板的女孩會慢慢接近 `[UI]` | 仲より先に誘ってセフレにする。酒を勧め、お金で買う。堅い子にはゆっくり近づく | Asks her for sex before they're close and makes her his fuck bud… | 在关系变好之前就邀请，让她成为炮友。劝酒，用钱买。对死板的女孩会慢慢接近 | 가까워지기 전에 권해서 섹스 파트너로 만든다. 술을 권하고, 돈으로 산다. 고지식한 히로인에게는 천천히 다가간다 |
+| [x] | `man.axes.approach.body.desc` | A | 在關係變好之前就邀請，讓她成為炮友。會勸酒、用錢買；對死板的女孩會慢慢接近 `[UI]` | 仲より先に誘ってセフレにする。酒を勧め、お金で買う。堅い子にはゆっくり近づく | Asks her for sex before they're close and makes her his fuck bu… | 在关系变好之前就邀请，让她成为炮友。劝酒，用钱买。对死板的女孩会慢慢接近 | 가까워지기 전에 권해서 섹스 파트너로 만든다. 술을 권하고, 돈으로 산다. 고지식한 히로인에게는 천천히 다가간다 |
 | [x] | `man.axes.keep.devoted` | S | 專一 `[UI]` | 一途 | Devoted | 专一 | 일편단심 |
-| [x] | `man.axes.keep.devoted.desc` | A | 只照顧攻略到的 1 個人，不追求其他人。會發展到懷孕、私奔 `[UI]` | 落とした1人だけを構い、ほかは口説かない。妊娠·駆け落ちまで進む | Gives attention only to the one girl he's won and courts no one … | 只照顾攻略到的 1 个人，不追求其他人。会发展到怀孕、私奔 | 공략한 1명만 챙기고, 다른 히로인은 꼬시지 않는다. 임신·사랑의 도피까지 간다 |
+| [x] | `man.axes.keep.devoted.desc` | A | 只照顧攻略到的 1 個人，不追求其他人。會發展到懷孕、私奔 `[UI]` | 落とした1人だけを構い、ほかは口説かない。妊娠·駆け落ちまで進む | Gives attention only to the one girl he's won and courts no one… | 只照顾攻略到的 1 个人，不追求其他人。会发展到怀孕、私奔 | 공략한 1명만 챙기고, 다른 히로인은 꼬시지 않는다. 임신·사랑의 도피까지 간다 |
 | [x] | `man.axes.keep.harem` | S | 後宮 `[UI]` | ハーレム | Harem | 后宫 | 하렘 |
-| [x] | `man.axes.keep.harem.desc` | A | 攻略到的女孩不放手，接著攻略下一個。就算出軌敗露也說「兩個都很重要」 `[UI]` | 落とした子を手放さず次も落とす。浮気がばれても「どっちも大事」 | Holds on to the girls he's won and goes after the next. Even whe… | 攻略到的女孩不放手，接着攻略下一个。就算出轨败露也说「两个都很重要」 | 공략한 히로인을 놓지 않고 다음도 공략한다. 바람이 들켜도 「둘 다 소중해」 |
+| [x] | `man.axes.keep.harem.desc` | A | 攻略到的女孩不放手，接著攻略下一個。就算出軌敗露也說「兩個都很重要」 `[UI]` | 落とした子を手放さず次も落とす。浮気がばれても「どっちも大事」 | Holds on to the girls he's won and goes after the next. Even wh… | 攻略到的女孩不放手，接着攻略下一个。就算出轨败露也说「两个都很重要」 | 공략한 히로인을 놓지 않고 다음도 공략한다. 바람이 들켜도 「둘 다 소중해」 |
 | [x] | `man.axes.stance.normal` | S | 普通 `[UI]` | ふつう | Normal | 普通 | 보통 |
 | [x] | `man.axes.stance.normal.desc` | A | 無論在你面前還是背後都照常出手 `[UI]` | あなたの前でも後ろでもふつうに手を出す | Makes his moves as usual, in front of you or behind your back | 无论在你面前还是背后都照常出手 | 당신 앞에서든 뒤에서든 평범하게 손을 댄다 |
 | [x] | `man.axes.taste_trait` | S | 性格喜好 `[UI]` | 性格の好み | Taste in personality | 性格喜好 | 성격 취향 |
@@ -349,7 +360,7 @@
 | [x] | `man.axes.keep` | S | 維繫方式 `[UI]` | 抱え方 | Keeping | 维系方式 | 거느리는 법 |
 | [x] | `man.axes.stance` | S | 對你的態度 `[UI]` | あなたへの態度 | Attitude toward you | 对你的态度 | 당신에 대한 태도 |
 | [x] | `man.axes.taste_scene.single` | S | 沒有戀人的女孩 `[UI]` | 恋人のいない子 | Single girls | 没有恋人的女孩 | 연인이 없는 히로인 |
-| [x] | `man.axes.taste_scene.single.desc` | A | 偏好沒有戀人的女孩，得知對方有戀人就會收手 `[UI]` | 恋人のいない子を好み、恋人がいると知ると控える | Likes girls without a lover, and holds back once he learns she h… | 喜欢没有恋人的女孩，得知对方有恋人就会收手 | 연인이 없는 히로인을 좋아하고, 연인이 있다는 걸 알면 자제한다 |
+| [x] | `man.axes.taste_scene.single.desc` | A | 偏好沒有戀人的女孩，得知對方有戀人就會收手 `[UI]` | 恋人のいない子を好み、恋人がいると知ると控える | Likes girls without a lover, and holds back once he learns she … | 喜欢没有恋人的女孩，得知对方有恋人就会收手 | 연인이 없는 히로인을 좋아하고, 연인이 있다는 걸 알면 자제한다 |
 
 ### 房客規格與欄位 (man.field) `game_man_fields`（12 / 12）
 
@@ -544,7 +555,7 @@
 | [ ] ⏳ | `map.sight.passers` | A | 有人經過 `[UI]` | 人通りあり `[HOLD]` | Passersby `[HOLD]` | 有人经过 | 사람이 지나감 `[HOLD]` |
 | [ ] ⏳ | `map.sight.public` | A | 眾目 `[UI]` | 人目あり `[HOLD]` | Public View `[HOLD]` | 众目 | 공개 장소 `[HOLD]` |
 
-### 時段、規則、事件與來源 (slot/rule/event) `game_events_rules`（7 / 33）
+### 時段、規則、事件與來源 (slot/rule/event) `game_events_rules`（7 / 40）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -581,6 +592,13 @@
 | [ ] | `source.heard` | A | 聽說/傳聞 `[UI]` | 噂で聞いた `[TEMP]` | Heard Rumor `[TEMP]` | 听说/传闻 `[TEMP]` | 소문/전해 들음 `[TEMP]` |
 | [ ] | `source.public` | A | 公開已知 `[UI]` | 公然の事実 `[TEMP]` | Public Knowledge `[TEMP]` | 公开已知 `[TEMP]` | 공개되어 알려짐 `[TEMP]` |
 | [ ] | `source.suspect` | A | 發現痕跡懷疑 `[UI]` | 痕跡から疑念 `[TEMP]` | Suspected from Traces `[TEMP]` | 发现痕迹怀疑 `[TEMP]` | 흔적 발견 후 의심 `[TEMP]` |
+| [ ] ⏳ | `event.force` | A | 強迫行為 `[UI]` | 無理強い `[HOLD]` | Forced Act `[HOLD]` | 强迫行为 `[HOLD]` | 강요 행위 `[HOLD]` |
+| [ ] ⏳ | `event.daily.sale` | S | 商店大減價 `[UI]` | 商店大セール `[HOLD]` | Shop Sale `[HOLD]` | 商店大减价 `[HOLD]` | 상점 대세일 `[HOLD]` |
+| [ ] ⏳ | `event.daily.sale.desc` | A | 荷取商店商品優惠折扣日。 `[UI]` | にとりの商店の商品が割引される日。 `[HOLD]` | Discount day at Nitori's Shop. `[HOLD]` | 荷取商店商品优惠折扣日。 `[HOLD]` | 니토리의 상점 상품이 할인되는 날. `[HOLD]` |
+| [ ] ⏳ | `event.daily.banquet` | S | 宴會 `[UI]` | 宴会 `[HOLD]` | Banquet `[HOLD]` | 宴会 `[HOLD]` | 연회 `[HOLD]` |
+| [ ] ⏳ | `event.daily.banquet.desc` | A | 晚上舉辦多人參加的宴會。 `[UI]` | 夜に大人数が集まる宴会が開かれる。 `[HOLD]` | A group banquet held in the evening. `[HOLD]` | 晚上举办多人参加的宴会。 `[HOLD]` | 저녁에 여러 사람이 모이는 연회가 열린다. `[HOLD]` |
+| [ ] ⏳ | `event.daily.heat` | S | 燥熱之日 `[UI]` | 火照る日 `[HOLD]` | Restless Heat Day `[HOLD]` | 燥热之日 | 후끈한 날 `[HOLD]` |
+| [ ] ⏳ | `event.daily.heat.desc` | A | 從早上開始身體就莫名地發燙。今天大家都顯得有些心神不寧。 `[UI]` | 朝からわけもなく体が火照る。今日はみんなどこか落ち着かないようだ。 `[HOLD]` | Everyone's body feels strangely flushed since morning, leaving … `[HOLD]` | 从早上开始身体就莫名地发烫。今天大家都显得有些心神不宁。 | 아침부터 이유 없이 몸이 달아오른다. 오늘은 다들 어딘가 안절부절못하는 듯하다. `[HOLD]` |
 
 ## 🖥️ 編輯器介面
 

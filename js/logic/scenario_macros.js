@@ -1,4 +1,4 @@
-// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（v4.9.2：10 組劇本含「請離房客」 ＋ 共用住房指令層 ＋ 偏好記憶 ＋ 跨頁偵測單步復原） ===
+// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（v4.9.3：11 組劇本含「請離房客」與「特殊日期事件」 ＋ 共用住房指令層 ＋ 偏好記憶 ＋ 跨頁偵測單步復原） ===
 
 const MACRO_PREFS_STORAGE_KEY = 'sgl_editor_macro_prefs_v1';
 
@@ -12,7 +12,8 @@ const MACRO_CATALOG = [
   'caught_drama',
   'pure_reset',
   'peace_reset',
-  'depart_man'
+  'depart_man',
+  'daily_event'
 ];
 
 const MACRO_DEFAULTS = {
@@ -85,6 +86,15 @@ const MACRO_DEFAULTS = {
   },
   depart_man: {
     mKey: ''
+  },
+  daily_event: {
+    targetMode: 'next',        // 'today' | 'next'
+    eventId: 'banquet',        // 'sale' | 'banquet' | 'heat'
+    targetDayOffset: 1,
+    setBanquetGuests: false,
+    banquetGuests: [],
+    applyHeatDawnLust: false,
+    clearConflictDates: false
   }
 };
 
@@ -114,7 +124,8 @@ const MACRO_PERSIST_KEYS = {
   housing:       ['mode', 'targetRoom', 'moveNow', 'syncRelation', 'boostIntimacy', 'clearOwnRoom'],
   pure_reset:    ['mode'],
   peace_reset:   ['menHostility', 'heroNegative', 'debts', 'residuals'],
-  depart_man:    []
+  depart_man:    [],
+  daily_event:   ['targetMode', 'eventId', 'targetDayOffset', 'setBanquetGuests', 'applyHeatDawnLust', 'clearConflictDates']
 };
 
 const MACRO_STAT_RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S'];
@@ -315,8 +326,64 @@ function fmtMacroRel(rel) {
 
 function fmtMacroActor(id) {
   if (!id) return L('common.none');
-  if (id === 'unknown') return L('modal.ev.opt_unknown');
+  if (id === 'unknown') return L('common.unclear');
   return getShortActorLabel(id);
+}
+
+function clampMacroPregDays(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(13, Math.floor(n)));
+}
+
+function stripMacroKeySuffix(str) {
+  return String(str || '').replace(/\s*\([a-z0-9_.]+\)\s*$/i, '').trim();
+}
+
+function resolveMacroPregDayPair(p, curDay = 1) {
+  const cd = Number(curDay) || 1;
+  const minCDay = cd - 13;
+  const maxCDay = cd;
+  const fallbackDays = clampMacroPregDays(p?.days);
+  const rawC = Number(p?.conceivedDay);
+  const cDay = Number.isFinite(rawC)
+    ? Math.max(minCDay, Math.min(maxCDay, Math.floor(rawC)))
+    : (cd - fallbackDays);
+  const days = clampMacroPregDays(cd - cDay);
+  return { days, cDay, minCDay, maxCDay };
+}
+
+function evalMacroHeroineDangerOnDay(hObj, targetDay, curDay = 1) {
+  if (!hObj?.self) return null;
+  const cd = Number(curDay) || 1;
+  const minDay = cd - 13;
+  const maxDay = cd;
+  const rawD = Math.floor(Number(targetDay));
+  if (!Number.isFinite(rawD)) return null;
+  const d = Math.max(minDay, Math.min(maxDay, rawD));
+  const phase = Number(hObj.self.cycle_phase) || 0;
+  const target = (typeof getEffectiveDangerCycleTarget === 'function')
+    ? getEffectiveDangerCycleTarget()
+    : 3;
+  const remOn = (dayVal) => (((target - (dayVal + phase)) % 4) + 4) % 4;
+  const rem = remOn(d);
+  const isDanger = rem === 0;
+
+  // 嚴格於 [curDay - 13, curDay] 內尋找最近危險日，確保對應懷孕天數恆落於 0–13 天
+  let nearestDay = null;
+  let bestDist = Infinity;
+  for (let cand = minDay; cand <= maxDay; cand++) {
+    const candDays = cd - cand;
+    if (candDays < 0 || candDays > 13) continue;
+    if (remOn(cand) !== 0) continue;
+    const dist = Math.abs(cand - d);
+    if (dist < bestDist || (dist === bestDist && (nearestDay === null || cand > nearestDay))) {
+      bestDist = dist;
+      nearestDay = cand;
+    }
+  }
+  const nearestDays = nearestDay !== null ? clampMacroPregDays(cd - nearestDay) : null;
+  return { day: d, rem, isDanger, nearestDay, nearestDays, minDay, maxDay };
 }
 
 function fmtMacroRoom(rId) {
@@ -746,15 +813,14 @@ function buildMacroPreviewPlan(macroId, p) {
     return { diffs, effects, valid: true };
   }
 
-  // 2) 懷孕
+  // 2) 懷孕（0–13 天，受孕日開放 <= 0 並支援非危險日週期提醒與候選人預覽）
   if (macroId === 'pregnancy') {
     const h = saveData.heroines?.[p.hKey];
     if (!h) return { diffs, effects, valid: false };
     const hName = getHeroineName(p.hKey, true);
     const preg = h.self?.pregnancy || {};
     const curDay = Number(saveData.day) || 1;
-    const days = Math.max(1, Number(p.days) || 1);
-    const cDay = Number(p.conceivedDay);
+    const { days, cDay } = resolveMacroPregDayPair(p, curDay);
     const nextKnown = days >= 7;
     const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
     const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
@@ -764,20 +830,53 @@ function buildMacroPreviewPlan(macroId, p) {
     const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
     const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
     const methodLbl = unawareMethod === 'drunk' ? L('macro.preg.unaw_drunk') : L('macro.preg.unaw_sleep');
+    const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+
+    const curCandArr = Array.isArray(preg.candidates) ? preg.candidates.filter(Boolean) : [];
+    const nextCandArr = (nextKnown && !isUnknownBelieves) ? [p.believesActor] : [];
+    const fmtCandList = (arr) => arr.length > 0 ? arr.map(fmtMacroActor).join(sep) : L('common.none');
+    const fmtHow = (val) => {
+      if (!val) return L('common.none');
+      if (val === 'sleep') return L('macro.preg.unaw_sleep');
+      if (val === 'drunk') return L('macro.preg.unaw_drunk');
+      return String(val);
+    };
+
+    const conceivedLbl = stripMacroKeySuffix(L('macro.preg.conceived_day'));
+    const candLblLoc = L('macro.preg.lbl_candidates');
+    const candLbl = (candLblLoc && candLblLoc !== 'macro.preg.lbl_candidates') ? candLblLoc : '懷孕候選人名單';
+    const howLblLoc = L('macro.preg.lbl_conceived_how');
+    const howLbl = (howLblLoc && howLblLoc !== 'macro.preg.lbl_conceived_how') ? howLblLoc : '無自覺受孕方式';
 
     pushDiff(`${hName}｜${L('tab1.hero.preg_days')}`, Number(preg.days || 0), days);
-    pushDiff(`${hName}｜${L('macro.preg.conceived_day')}`, Number(preg.conceived_day || 0), cDay);
+    pushDiff(`${hName}｜${conceivedLbl}`, Number(preg.conceived_day || 0), cDay);
     pushDiff(`${hName}｜${L('tab1.hero.preg_by')}`, fmtMacroActor(preg.by), fmtMacroActor(p.byActor));
     pushDiff(`${hName}｜${L('tab1.hero.preg_believes')}`, fmtMacroActor(preg.believes), fmtMacroActor(p.believesActor));
+    pushDiff(`${hName}｜${candLbl}`, fmtCandList(curCandArr), fmtCandList(nextCandArr));
     pushDiff(`${hName}｜${L('hero.preg.known')}`, Boolean(preg.known), nextKnown);
     pushDiff(`${hName}｜${L('hero.preg.reveal')}`, Boolean(preg.reveal), nextReveal);
     pushDiff(`${hName}｜${L('hero.preg.told')}`, Boolean(preg.told), nextTold);
     pushDiff(`${hName}｜${L('hero.preg.forced')}`, Boolean(preg.forced), isMismatchOrUnknown);
+    pushDiff(`${hName}｜${howLbl}`, fmtHow(preg.conceived_how || ''), fmtHow(isMismatchOrUnknown ? unawareMethod : ''));
 
     // 滿 7 天依遊戲邏輯強制賦予母乳素質（錯過第 7 天清晨結算後遊戲不會補發）
     if (nextKnown) {
       const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t?.id === 'milk');
       if (!hasMilk) pushDiff(`${hName}｜${L('hero.talent.acq.milk')}`, L('common.no'), L('common.yes'));
+    }
+
+    const dangerInfo = evalMacroHeroineDangerOnDay(h, cDay, curDay);
+    if (!isOvulMode && dangerInfo && !dangerInfo.isDanger) {
+      const actorDisp = !isUnknownBelieves ? fmtMacroActor(p.believesActor) : fmtMacroActor(p.byActor);
+      const effNonDangerLoc = L('macro.eff.preg_non_danger_force', {
+        hero: hName,
+        day: cDay,
+        rem: dangerInfo.rem,
+        actor: actorDisp
+      });
+      effects.push((effNonDangerLoc && effNonDangerLoc !== 'macro.eff.preg_non_danger_force')
+        ? effNonDangerLoc
+        : `⚠️ Day ${cDay} 非【${hName}】危險日週期（尚餘 ${dangerInfo.rem} 天），維持一般內射將強制寫入危險日記錄，並於滿 7 天時依設定強制加入懷孕候選人名單。`);
     }
 
     if (nextReveal) {
@@ -793,7 +892,7 @@ function buildMacroPreviewPlan(macroId, p) {
       }
     }
 
-    if (p.believesActor && p.believesActor !== 'unknown') {
+    if (!isUnknownBelieves) {
       effects.push(isOvulMode
         ? L('macro.eff.preg_sync_ovul', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay })
         : L('macro.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
@@ -1292,6 +1391,170 @@ function buildMacroPreviewPlan(macroId, p) {
     return { diffs, effects, valid: true };
   }
 
+  if (macroId === 'daily_event') {
+    const curDay = Number(saveData.day) || 1;
+    const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+    const evId = String(p.eventId || '').trim();
+    if (!evId) return { diffs, effects, valid: false };
+    const mode = p.targetMode === 'today' ? 'today' : 'next';
+    const dayOff = Math.max(1, Math.floor(Number(p.targetDayOffset) || 1));
+    const targetDay = mode === 'today' ? curDay : (curDay + dayOff);
+    const evDef = (typeof getDailyEventDef === 'function')
+      ? getDailyEventDef(evId)
+      : { id: evId, icon: '📅', label: evId, desc: '' };
+    const useGuests = evId === 'banquet' && Boolean(p.setBanquetGuests);
+    const guests = (useGuests && Array.isArray(p.banquetGuests))
+      ? p.banquetGuests.filter(k => Boolean(saveData.heroines?.[k]))
+      : [];
+
+    // 行程衝突與硬阻擋偵測（Save v52 單槽限制與運行中當日事件鎖定）
+    const conflicts = (typeof detectDailyEventConflicts === 'function')
+      ? detectDailyEventConflicts(saveData, { mode, eventId: evId, targetDay, banquetGuestIds: guests })
+      : {
+        targetDay,
+        blockedReason: '',
+        existingEventWarning: null,
+        dateConflicts: [],
+        liveConflicts: [],
+        guestWarnings: [],
+        hasAnyConflict: false
+      };
+
+    if (conflicts.blockedReason === 'today_event_active') {
+      const activeId = String(saveData.flags?.today_event?.id || '').trim();
+      const activeDef = (typeof getDailyEventDef === 'function') ? getDailyEventDef(activeId) : { label: activeId };
+      const activeName = activeDef.label || activeId;
+      const blkLoc = L('macro.eff.event_blocked_today', { name: activeName });
+      effects.push((blkLoc && blkLoc !== 'macro.eff.event_blocked_today')
+        ? blkLoc
+        : `⛔ 今日已有進行中事件【${activeName}】，為免影響運行中狀態不可覆蓋；請改選「預約未來日」。`);
+      return { diffs, effects, conflicts, valid: false };
+    }
+    if (conflicts.blockedReason === 'duplicate_same_event') {
+      const dupLoc = L('macro.eff.event_blocked_dup', { day: targetDay, name: evDef.label });
+      effects.push((dupLoc && dupLoc !== 'macro.eff.event_blocked_dup')
+        ? dupLoc
+        : `ℹ️ 目標日 Day ${targetDay} 已排程相同事件【${evDef.label}】，無須重複建立。`);
+      return { diffs, effects, conflicts, valid: false };
+    }
+
+    const curTodayId = String(saveData.flags?.today_event?.id || '').trim();
+    const curNextObj = saveData.flags?.next_event || null;
+
+    if (mode === 'today') {
+      const curStr = curTodayId
+        ? ((typeof getDailyEventDef === 'function') ? getDailyEventDef(curTodayId).label : curTodayId)
+        : L('common.none');
+      pushDiff('flags.today_event', curStr, `${evDef.icon} ${evDef.label}`);
+      if (curNextObj?.id && Number(curNextObj.day) <= curDay) {
+        const oldNDef = (typeof getDailyEventDef === 'function') ? getDailyEventDef(curNextObj.id) : { label: curNextObj.id };
+        pushDiff('flags.next_event', `Day ${curNextObj.day} ${oldNDef.label}`, L('common.none'));
+      }
+    } else {
+      const oldNLabel = curNextObj?.id
+        ? ((typeof getDailyEventDef === 'function') ? getDailyEventDef(curNextObj.id).label : curNextObj.id)
+        : '';
+      const curStr = curNextObj?.id ? `Day ${curNextObj.day ?? '?'} ${oldNLabel}` : L('common.none');
+      pushDiff('flags.next_event', curStr, `Day ${targetDay} ${evDef.icon} ${evDef.label}`);
+    }
+
+    if (useGuests && guests.length > 0) {
+      const prevIds = Array.isArray(saveData.flags?.banquet_guests?.ids) ? saveData.flags.banquet_guests.ids : [];
+      const prevDay = saveData.flags?.banquet_guests?.day;
+      const prevStr = prevIds.length
+        ? `${prevDay ? `Day ${prevDay}: ` : ''}${prevIds.map(k => getHeroineName(k, true)).join(sep)}`
+        : L('common.none');
+      const nextStr = `Day ${targetDay}: ${guests.map(k => getHeroineName(k, true)).join(sep)}`;
+      pushDiff('flags.banquet_guests', prevStr, nextStr);
+    }
+
+    if (evDef.desc) {
+      effects.push(`${evDef.icon} ${evDef.label}：${evDef.desc}`);
+    }
+
+    if (conflicts.existingEventWarning) {
+      const w = conflicts.existingEventWarning;
+      const oldDef = (typeof getDailyEventDef === 'function') ? getDailyEventDef(w.existingId) : { label: w.existingId };
+      const owLoc = L('macro.eff.event_overwrite_next', { day: w.day, name: oldDef.label });
+      effects.push((owLoc && owLoc !== 'macro.eff.event_overwrite_next')
+        ? owLoc
+        : `⚠️ 單槽覆蓋提醒：Save v52 僅有單一 next_event 槽位（無法同日並存多個事件），將覆蓋原排程【Day ${w.day} ${oldDef.label}】。`);
+    }
+
+    if (mode === 'next' && dayOff >= 2) {
+      const mdLoc = L('macro.eff.event_multi_day_note', { offset: dayOff });
+      effects.push((mdLoc && mdLoc !== 'macro.eff.event_multi_day_note')
+        ? mdLoc
+        : `💡 實檔常見皆為前一日預告 (+1 天)，設為多日後 (+${dayOff} 天) 請以實機表現為準。`);
+    }
+
+    if (mode === 'next' && useGuests && guests.length > 0) {
+      const gnLoc = L('macro.eff.event_guests_note');
+      effects.push((gnLoc && gnLoc !== 'macro.eff.event_guests_note')
+        ? gnLoc
+        : '💡 提前自訂之宴會賓客在未來日觸發時，仍可能由遊戲引擎依當日狀態重抽。');
+    }
+
+    if (mode === 'today' && evId === 'heat' && Boolean(p.applyHeatDawnLust)) {
+      const heroCnt = getMacroHeroKeys().length;
+      const manCnt = (typeof getActiveManKeys === 'function') ? getActiveManKeys().length : 0;
+      const hlLoc = L('macro.eff.event_heat_lust', { heroes: heroCnt, men: manCnt });
+      effects.push((hlLoc && hlLoc !== 'macro.eff.event_heat_lust')
+        ? hlLoc
+        : `🔥 同步補套用燥熱之日清晨效果：全體 ${heroCnt} 位女角與 ${manCnt} 位在場房客性慾 +20（上限 100）。`);
+    }
+
+    const removableDates = conflicts.dateConflicts.filter(dc => evId !== 'banquet' || dc.severity === 'high');
+    if (conflicts.dateConflicts.length > 0) {
+      const formatDateList = (arr) => arr.map(dc => {
+        const slotTxt = L(`slot.${dc.slot}`);
+        const hTxt = getHeroineName(dc.withKey, true);
+        return `${dc.ownerName}×${hTxt}(Day ${dc.day} ${slotTxt}${dc.severity === 'high' ? '·高衝突' : ''})`;
+      }).join(sep);
+
+      if (p.clearConflictDates && removableDates.length > 0) {
+        const remListStr = formatDateList(removableDates);
+        const rmLoc = L('macro.eff.event_dates_remove', { n: removableDates.length, list: remListStr });
+        effects.push((rmLoc && rmLoc !== 'macro.eff.event_dates_remove')
+          ? rmLoc
+          : `🧹 將自動移除 ${removableDates.length} 筆目標日衝突約會（可單步復原）：${remListStr}`);
+        const keptDates = conflicts.dateConflicts.filter(dc => !removableDates.includes(dc));
+        if (keptDates.length > 0) {
+          const keptListStr = formatDateList(keptDates);
+          const kpLoc = L('macro.eff.event_dates_warn', { day: targetDay, n: keptDates.length, list: keptListStr });
+          effects.push((kpLoc && kpLoc !== 'macro.eff.event_dates_warn')
+            ? kpLoc
+            : `⚠️ 目標日 Day ${targetDay} 存在 ${keptDates.length} 筆約會計畫（維持保留）：${keptListStr}`);
+        }
+      } else {
+        const listStr = formatDateList(conflicts.dateConflicts);
+        const dwLoc = L('macro.eff.event_dates_warn', { day: targetDay, n: conflicts.dateConflicts.length, list: listStr });
+        effects.push((dwLoc && dwLoc !== 'macro.eff.event_dates_warn')
+          ? dwLoc
+          : `⚠️ 目標日 Day ${targetDay} 存在 ${conflicts.dateConflicts.length} 筆約會計畫（維持保留）：${listStr}`);
+      }
+    }
+
+    if (conflicts.liveConflicts.length > 0) {
+      const liveStr = conflicts.liveConflicts.map(lc => `${fmtMacroActor(lc.actorKey)}×${fmtMacroActor(lc.heroKey)}(${lc.kind === 'ongoing_sex' ? '親密中' : '約會中'})`).join(sep);
+      const lwLoc = L('macro.eff.event_live_warn', { list: liveStr });
+      effects.push((lwLoc && lwLoc !== 'macro.eff.event_live_warn')
+        ? lwLoc
+        : `⚠️ 今日現場仍有進行中互動：${liveStr}（不會強制中斷，請留意事件順序）`);
+    }
+
+    if (conflicts.guestWarnings.length > 0) {
+      const reasonMap = { asleep: '熟睡中', dead_drunk: '醉倒中', near_birth: '臨近預產期', leaving: '準備離開' };
+      const gwStr = conflicts.guestWarnings.map(g => `${getHeroineName(g.hKey, true)}(${g.reasons.map(r => reasonMap[r] || r).join('/')})`).join(sep);
+      const gwLoc = L('macro.eff.event_guest_warn', { list: gwStr });
+      effects.push((gwLoc && gwLoc !== 'macro.eff.event_guest_warn')
+        ? gwLoc
+        : `⚠️ 宴會賓客狀態提醒：${gwStr}`);
+    }
+
+    return { diffs, effects, conflicts, valid: true };
+  }
+
   return { diffs, effects, valid: false };
 }
 
@@ -1376,8 +1639,7 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     const h = saveData.heroines[p.hKey];
     if (!h.self) h.self = {};
     if (!h.self.pregnancy) h.self.pregnancy = {};
-    const days = Math.max(1, Number(p.days) || 1);
-    const cDay = Number(p.conceivedDay);
+    const { days, cDay } = resolveMacroPregDayPair(p, curDay);
     const nextKnown = days >= 7;
     const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
     const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
@@ -1470,8 +1732,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
       });
       appendMacroPregnancySexSession(h, p.hKey, p.believesActor, { day: cDay, aware: true });
     } else {
-      // 生父不明情境：清除受孕窗口內既有之有意識內射，避免滿 7 天時誤歸戶給他人
-      const winStart = Math.max(1, cDay - 7);
+      // 生父不明情境：清除受孕窗口內既有之有意識內射，避免滿 7 天時誤歸戶給他人（相容 <= 0 之開局前受孕日）
+      const winStart = cDay - 7;
       h.self.danger_log = h.self.danger_log.filter(d => {
         if (!d) return false;
         const dd = Number(d.day) || 0;
@@ -1883,6 +2145,70 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     if (!res.ok) {
       resetMacroUndo();
       return false;
+    }
+  } else if (macroId === 'daily_event') {
+    const curDay = Number(saveData.day) || 1;
+    const evId = String(p.eventId || '').trim();
+    const mode = p.targetMode === 'today' ? 'today' : 'next';
+    const dayOff = Math.max(1, Math.floor(Number(p.targetDayOffset) || 1));
+    const targetDay = mode === 'today' ? curDay : (curDay + dayOff);
+    const useGuests = evId === 'banquet' && Boolean(p.setBanquetGuests);
+    const guests = (useGuests && Array.isArray(p.banquetGuests))
+      ? p.banquetGuests.filter(k => Boolean(saveData.heroines?.[k]))
+      : [];
+
+    // 先取得預檢之衝突約會清單，再寫入 flags（避免改寫狀態後才反查）
+    const conflictDates = (plan.conflicts && Array.isArray(plan.conflicts.dateConflicts))
+      ? plan.conflicts.dateConflicts
+      : ((typeof detectDailyEventConflicts === 'function')
+        ? detectDailyEventConflicts(saveData, { mode, eventId: evId, targetDay, banquetGuestIds: guests }).dateConflicts
+        : []);
+
+    if (!saveData.flags || typeof saveData.flags !== 'object') saveData.flags = {};
+    if (mode === 'today') {
+      saveData.flags.today_event = { id: evId, who: '' };
+      if (saveData.flags.next_event && Number(saveData.flags.next_event.day) <= curDay) {
+        delete saveData.flags.next_event;
+      }
+    } else {
+      saveData.flags.next_event = { day: targetDay, id: evId };
+    }
+
+    if (useGuests && guests.length > 0) {
+      saveData.flags.banquet_guests = { day: targetDay, ids: [...guests] };
+    }
+
+    if (mode === 'today' && evId === 'heat' && Boolean(p.applyHeatDawnLust)) {
+      getMacroHeroKeys().forEach(hk => {
+        const h = saveData.heroines?.[hk];
+        if (h?.self) {
+          h.self.lust = Math.max(0, Math.min(100, (Number(h.self.lust ?? 0)) + 20));
+        }
+      });
+      if (typeof getActiveManKeys === 'function') {
+        getActiveManKeys().forEach(mk => {
+          const m = saveData.men?.[mk];
+          if (m) {
+            m.lust = Math.max(0, Math.min(100, (Number(m.lust ?? 0)) + 20));
+          }
+        });
+      }
+    }
+
+    if (p.clearConflictDates && conflictDates.length > 0) {
+      const toRemove = conflictDates.filter(dc => evId !== 'banquet' || dc.severity === 'high');
+      const byOwner = new Map();
+      toRemove.forEach(dc => {
+        if (!byOwner.has(dc.ownerKey)) byOwner.set(dc.ownerKey, []);
+        byOwner.get(dc.ownerKey).push(dc.planIdx);
+      });
+      byOwner.forEach((idxs, ownerKey) => {
+        const arr = ownerKey === 'pc' ? saveData.pc?.date_plans : saveData.men?.[ownerKey]?.date_plans;
+        if (!Array.isArray(arr)) return;
+        Array.from(new Set(idxs)).sort((a, b) => b - a).forEach(i => {
+          if (i >= 0 && i < arr.length) arr.splice(i, 1);
+        });
+      });
     }
   }
 

@@ -677,7 +677,7 @@ function renderHeroineEditor(area, hKey) {
 
   const formatReadOnlyActor = (actorVal) => {
     if (!actorVal) return L('tab1.hero.ro_empty');
-    if (actorVal === "unknown") return L('tab1.hero.ro_unknown');
+    if (actorVal === "unknown") return `❓ ${L('common.unclear')}`;
     if (actorVal === "pc") return `👤 ${saveData.pc?.name || L('common.pc_default')} (pc)`;
     if (saveData.men?.[actorVal]) return `🧑 ${saveData.men[actorVal].name || actorVal} (${actorVal})`;
     return actorVal;
@@ -945,62 +945,15 @@ function renderHeroineEditor(area, hKey) {
     statusRows.push([L('tab1.hero.parts_lbl'), partsFold.btn, L('tab1.hero.parts_tip'), false, "self.parts"]);
   }
 
-  if (typeof getHeroineTasteMatchedMen === 'function') {
-    const matchedMen = getHeroineTasteMatchedMen(hKey);
-    const tasteWrap = document.createElement('div');
-    tasteWrap.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; justify-content:flex-end; align-items:center; max-width:100%;';
-    if (matchedMen.length === 0) {
-      const noneSpan = document.createElement('span');
-      noneSpan.className = 'ov-val-muted';
-      noneSpan.textContent = '—';
-      tasteWrap.appendChild(noneSpan);
-    } else {
-      const foldKey = `hero_${hKey}_taste_men`;
-      const bothList = matchedMen.filter(it => it.both);
-      const singleList = matchedMen.filter(it => !it.both);
-      const needFold = singleList.length > 0 && matchedMen.length > 3;
-      const isExpanded = !needFold || Boolean(UI_FOLD_STATE[foldKey]);
-      const makeManChip = (it) => {
-        const mObj = saveData.men?.[it.mKey];
-        const fullName = mObj?.name || it.mKey;
-        const tag = document.createElement('span');
-        tag.className = 'mini-tag';
-        const baseSt = typeof getTasteChipStyle === 'function'
-          ? getTasteChipStyle(it, false)
-          : (it.both ? 'border:1px solid #f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border:1px solid #585b70;');
-        tag.style.cssText = `cursor:pointer; ${baseSt} color:${it.both ? '#f9e2af' : '#cdd6f4'}; max-width:7.5em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:middle;`;
-        tag.textContent = `${it.both ? '★' : ''}${fullName}`;
-        tag.title = `${fullName}｜${formatTasteMatchTooltip(it)}`;
-        tag.onclick = () => jumpToCharacter(`man:${it.mKey}`);
-        return tag;
-      };
-
-      if (!isExpanded) {
-        const showCount = Math.max(3, bothList.length);
-        const shown = matchedMen.slice(0, showCount);
-        const hidden = matchedMen.slice(showCount);
-        shown.forEach(it => tasteWrap.appendChild(makeManChip(it)));
-        if (hidden.length > 0) {
-          const more = document.createElement('span');
-          more.className = 'mini-tag';
-          more.style.cssText = 'cursor:pointer; border-color:#f5c2e766; color:#f5c2e7; background:#f5c2e712;';
-          more.textContent = `+${hidden.length} ▸`;
-          more.title = hidden.map(it => `${saveData.men?.[it.mKey]?.name || it.mKey} (${formatTasteMatchTooltip(it)})`).join('\n');
-          more.onclick = () => { UI_FOLD_STATE[foldKey] = true; renderEditor(); };
-          tasteWrap.appendChild(more);
-        }
-      } else {
-        matchedMen.forEach(it => tasteWrap.appendChild(makeManChip(it)));
-        if (needFold) {
-          const col = document.createElement('span');
-          col.className = 'mini-tag';
-          col.style.cssText = 'cursor:pointer; border-color:#585b70; color:#a6adc8;';
-          col.textContent = '▴';
-          col.onclick = () => { UI_FOLD_STATE[foldKey] = false; renderEditor(); };
-          tasteWrap.appendChild(col);
-        }
-      }
-    }
+  if (typeof createTasteMatchChipsEl === 'function') {
+    const tasteWrap = createTasteMatchChipsEl({
+      mode: 'hero_to_man',
+      targetKey: hKey,
+      foldStrategy: 'top_n',
+      topN: 3,
+      foldKey: `hero_${hKey}_taste_men`,
+      align: 'right'
+    });
     statusRows.push([L('tab1.hero.lbl_taste_match'), tasteWrap, L('tab1.hero.tip_taste_match')]);
   }
 
@@ -1013,10 +966,14 @@ function renderHeroineEditor(area, hKey) {
   const activeManSideKeys = allManSideKeys.filter(k => !saveData.men?.[k]?.gone);
   const goneManSideKeys = allManSideKeys.filter(k => Boolean(saveData.men?.[k]?.gone));
 
+  const heroDateCount = (typeof collectAllDatePlans === 'function')
+    ? collectAllDatePlans(saveData).filter(dp => dp.withKey === hKey && !dp.met).length
+    : 0;
   const heroIntelCount = Array.isArray(h.knowledge) ? h.knowledge.length : 0;
   const hActionBtns = [
     { label: L("btn.map"), className: 'small-btn green-btn', onClick: () => openCharacterMapModal(h.room) },
     { label: L("btn.hero_design"), className: 'small-btn secondary', onClick: () => openModal(L('tab1.hero.design_modal_title', { name: getHeroineName(hKey) }), (b) => renderSingleHeroineDesignModal(b, hKey)) },
+    { label: L("btn.dates", { n: heroDateCount }), className: heroDateCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openDatePlansModal('hero', hKey) },
     { label: L("btn.intel", { n: heroIntelCount }), className: heroIntelCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openKnowledgeModal('hero', hKey) },
     { label: L("btn.advanced"), className: 'small-btn secondary', onClick: () => openHeroineAdvancedModal(hKey) }
   ];
@@ -1195,7 +1152,19 @@ function renderManEditor(area, manKey, opts = {}) {
   tasteBtn.textContent = `${traitTxt} · ${sceneTxt} ↗`;
   tasteBtn.title = L('tab1.man.taste_tip');
   tasteBtn.onclick = () => openModal(L('tab1.man.design_modal_title', { name: manName }), (b) => renderSingleManDesignModal(b, manKey));
-  const tasteRow = [L('tab1.man.lbl_taste'), tasteBtn, L('tab1.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
+  const tasteCol = document.createElement('div');
+  tasteCol.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; gap:5px; max-width:100%;';
+  tasteCol.appendChild(tasteBtn);
+  if (typeof createTasteMatchChipsEl === 'function') {
+    tasteCol.appendChild(createTasteMatchChipsEl({
+      mode: 'man_to_hero',
+      targetKey: manKey,
+      foldStrategy: 'both_first',
+      foldKey: `tab1_man_taste_${manKey}`,
+      align: 'right'
+    }));
+  }
+  const tasteRow = [L('tab1.man.lbl_taste'), tasteCol, L('tab1.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
 
   const statusCard = buildCard(L('tab1.man.card_title', { name: manName }), [
     [L("stat.name"), createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", manKey, "name"]), null, false, "name & short"],

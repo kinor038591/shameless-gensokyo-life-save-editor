@@ -61,12 +61,17 @@ function L(key, vars = null) {
 }
 
 function applyStaticI18n() {
-  document.title = L("app.page_title");
+  const pageTitle = L("app.page_title");
+  if (pageTitle && pageTitle !== "app.page_title") document.title = pageTitle;
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    el.textContent = L(el.getAttribute('data-i18n'));
+    const k = el.getAttribute('data-i18n');
+    const val = k ? L(k) : '';
+    if (val && val !== k) el.textContent = val;
   });
   document.querySelectorAll('[data-i18n-title]').forEach(el => {
-    el.title = L(el.getAttribute('data-i18n-title'));
+    const k = el.getAttribute('data-i18n-title');
+    const val = k ? L(k) : '';
+    if (val && val !== k) el.title = val;
   });
 }
 
@@ -188,6 +193,7 @@ function notifyDataChanged(opts = null) {
   if (typeof renderSubNav === 'function') renderSubNav();
   renderEditor();
   if (activeModalRenderer) activeModalRenderer();
+  if (typeof scheduleChangesBadgeRefresh === 'function') scheduleChangesBadgeRefresh();
 }
 
 // 統一角色卡片頂部功能按鈕列（置於標題分隔線下方）
