@@ -1,4 +1,13 @@
-// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.9.3：純 v0.14+/v0.5 脫鉤架構，含 13 條常規 ＋ 4 項番外心得） ===
+// === 共用彈窗：🏅 稱號與心得（技能樹）編輯器（v4.9.4：純 v0.14+/v0.51 脫鉤架構，含 15 項稱號、13 條常規 ＋ 4 項番外心得） ===
+
+// 心得五大分類圖示（依圖示分離原則置於程式碼層，字典 kokoroe.cat.* 僅存純文字原名）
+const KOKOROE_CAT_ICONS = {
+  life: '💼',
+  social: '💬',
+  stealth: '👁️',
+  hypno: '🌀',
+  extra: '🎲'
+};
 
 // 13 條常規心得 ＋ 4 項番外心得（存於 kokoroe_levels[id]；字典鍵名對齊 kokoroe.<id>.eff ／ kokoroe.<id>.lv.<lv>）
 const KOKOROE_SKILL_CATALOG = [
@@ -6,151 +15,147 @@ const KOKOROE_SKILL_CATALOG = [
   {
     id: 'wage', cat: 'life',
     levels: [
-      { lv: 1, jp: '勤勉', val: '×1.1' },
-      { lv: 2, jp: '働き者', val: '×1.2' },
-      { lv: 3, jp: '超労働者', val: '×1.3' }
+      { lv: 1, val: '×1.1' },
+      { lv: 2, val: '×1.2' },
+      { lv: 3, val: '×1.3' }
     ]
   },
   {
     id: 'trust', cat: 'life',
     levels: [
-      { lv: 1, jp: '顔なじみ', val: '×1.2' },
-      { lv: 2, jp: '顔役', val: '×1.4' }
+      { lv: 1, val: '×1.2' },
+      { lv: 2, val: '×1.4' }
     ]
   },
   {
     id: 'nitori_price', cat: 'life',
     levels: [
-      { lv: 1, jp: '常連客', val: '×0.95' },
-      { lv: 2, jp: '値切り上手', val: '×0.9' }
+      { lv: 1, val: '×0.95' },
+      { lv: 2, val: '×0.9' }
     ]
   },
   // 社交 (人づきあい / Socializing)
   {
     id: 'affection', cat: 'social',
     levels: [
-      { lv: 1, jp: '人当たり', val: '×1.1' },
-      { lv: 2, jp: '人好き', val: '×1.2' },
-      { lv: 3, jp: '人たらし', val: '×1.3' }
+      { lv: 1, val: '×1.1' },
+      { lv: 2, val: '×1.2' },
+      { lv: 3, val: '×1.3' }
     ]
   },
   {
     id: 'invite', cat: 'social',
     levels: [
-      { lv: 1, jp: '口上手', val: '×1.1' },
-      { lv: 2, jp: '頼れる家主', val: '×1.2' }
+      { lv: 1, val: '×1.1' },
+      { lv: 2, val: '×1.2' }
     ]
   },
   {
     id: 'away_talk', cat: 'social',
     levels: [
-      { lv: 1, jp: '旅慣れ', val: '×1.1' },
-      { lv: 2, jp: '風来坊', val: '×1.2' }
+      { lv: 1, val: '×1.1' },
+      { lv: 2, val: '×1.2' }
     ]
   },
   {
     id: 'date_affection', cat: 'social',
     levels: [
-      { lv: 1, jp: '連れ歩き', val: '×1.2' },
-      { lv: 2, jp: '名所通', val: '×1.3' },
-      { lv: 3, jp: '逢瀬の達人', val: '×1.4' }
+      { lv: 1, val: '×1.2' },
+      { lv: 2, val: '×1.3' },
+      { lv: 3, val: '×1.4' }
     ]
   },
   {
     id: 'date_hint', cat: 'social',
     levels: [
-      { lv: 1, jp: '察し上手', val: '○' },
-      { lv: 2, jp: '以心伝心', val: '○×' }
+      { lv: 1, val: '○' },
+      { lv: 2, val: '○×' }
     ]
   },
   {
     id: 'mother_talk', cat: 'social',
     levels: [
-      { lv: 1, jp: '子ども好き', val: '×1.2' },
-      { lv: 2, jp: '子煩悩', val: '×1.4' }
+      { lv: 1, val: '×1.2' },
+      { lv: 2, val: '×1.4' }
     ]
   },
   // 潛行 (こっそり / Sneaking)
   {
     id: 'stealth', cat: 'stealth',
     levels: [
-      { lv: 1, jp: '抜き足', val: '-10%' },
-      { lv: 2, jp: '差し足', val: '-20%' },
-      { lv: 3, jp: '忍び足', val: '-30%' }
+      { lv: 1, val: '-10%' },
+      { lv: 2, val: '-20%' },
+      { lv: 3, val: '-30%' }
     ]
   },
   {
     id: 'photo', cat: 'stealth',
     levels: [
-      { lv: 1, jp: '盗み撮り', val: '-10%' },
-      { lv: 2, jp: '早撮り', val: '-20%' }
+      { lv: 1, val: '-10%' },
+      { lv: 2, val: '-20%' }
     ]
   },
   {
     id: 'excuse', cat: 'stealth',
     levels: [
-      { lv: 1, jp: '言い逃れ', val: '-10%' },
-      { lv: 2, jp: '色男', val: '-20%' }
+      { lv: 1, val: '-10%' },
+      { lv: 2, val: '-20%' }
     ]
   },
   // 催眠 (催眠 / Hypnosis)
   {
     id: 'hypno_odd', cat: 'hypno',
     levels: [
-      { lv: 1, jp: '暗示上手', val: '-20%' },
-      { lv: 2, jp: '催眠術師', val: '-40%' }
+      { lv: 1, val: '-20%' },
+      { lv: 2, val: '-40%' }
     ]
   },
   // 番外 (Extra：原舊版 rules 規則覆寫移入心得；judge_success 與 judge_fail 互斥)
   {
     id: 'judge_success', cat: 'extra', excludes: ['judge_fail'],
-    levels: [{ lv: 1, jp: '', val: '✓' }]
+    levels: [{ lv: 1, val: '✓' }]
   },
   {
     id: 'judge_fail', cat: 'extra', excludes: ['judge_success'],
-    levels: [{ lv: 1, jp: '', val: '✓' }]
+    levels: [{ lv: 1, val: '✓' }]
   },
   {
     id: 'stamina_free', cat: 'extra',
-    levels: [{ lv: 1, jp: '', val: '✓' }]
+    levels: [{ lv: 1, val: '✓' }]
   },
   {
     id: 'ap_free', cat: 'extra',
-    levels: [{ lv: 1, jp: '', val: '✓' }]
+    levels: [{ lv: 1, val: '✓' }]
   }
 ];
 
-// 一般稱號 (11 項：預設 landlord 自帶 1 點，其餘解鎖各 +1 點)
+// 一般稱號 (12 項：預設 landlord 自帶 1 點，其餘解鎖各 +1 點)
 // 字典鍵名：titles.<id> ／ titles.<id>.cond
 const TITLE_GENERAL_CATALOG = [
-  { id: 'landlord',         jpTitle: '大家', isDefault: true },
-  { id: 'hard_worker',      jpTitle: '働き者' },
-  { id: 'village_face',     jpTitle: '人里の顔役' },
-  { id: 'workshop_regular', jpTitle: '商店のお得意様' },
-  { id: 'good_landlord',    jpTitle: '頼れる大家' },
-  { id: 'traveler',         jpTitle: '幻想郷の旅人' },
-  { id: 'sweets_regular',   jpTitle: '甘味処の常連' },
-  { id: 'doting',           jpTitle: '子煩悩' },
-  { id: 'sneak',            jpTitle: '忍び足の名人' },
-  { id: 'photographer',     jpTitle: '写真家' },
-  { id: 'ladies_man',       jpTitle: '色男' }
+  { id: 'landlord', isDefault: true },
+  { id: 'hard_worker' },
+  { id: 'village_face' },
+  { id: 'workshop_regular' },
+  { id: 'good_landlord' },
+  { id: 'traveler' },
+  { id: 'sweets_regular' },
+  { id: 'doting' },
+  { id: 'sneak' },
+  { id: 'photographer' },
+  { id: 'ladies_man' },
+  { id: 'hypnotist' }
 ];
 
 // 屋敷裝修稱號 (3 項：解鎖各 +1 點，與信用 A 裝修連動)
 const TITLE_ESTATE_CATALOG = [
-  { id: 'nouveau_landlord', jpTitle: '成金大家', upgradeId: 'gold_statue' },
-  { id: 'famous_house',     jpTitle: '名の通った屋敷の主', upgradeId: 'signboard' },
-  { id: 'elegant_landlord', jpTitle: '風流な大家', upgradeId: 'koi_pond' }
+  { id: 'nouveau_landlord', upgradeId: 'gold_statue' },
+  { id: 'famous_house',     upgradeId: 'signboard' },
+  { id: 'elegant_landlord', upgradeId: 'koi_pond' }
 ];
 
 const KNOWN_TITLE_ID_SET = new Set([
   ...TITLE_GENERAL_CATALOG.map(t => t.id),
   ...TITLE_ESTATE_CATALOG.map(t => t.id)
-]);
-
-const KNOWN_TITLE_JP_MAP = new Map([
-  ...TITLE_GENERAL_CATALOG.map(t => [t.id, t.jpTitle]),
-  ...TITLE_ESTATE_CATALOG.map(t => [t.id, t.jpTitle])
 ]);
 
 const KNOWN_KOKOROE_ID_SET = new Set(KOKOROE_SKILL_CATALOG.map(s => s.id));
@@ -160,18 +165,17 @@ function openPcTitlesModal() {
   openModal(L('modal.titles.title'), renderPcTitlesModal);
 }
 
-// 統一由語系字典讀取稱號名稱（缺鍵時退回內建 jpTitle；直呼 L(`titles.${tId}`) 對齊 i18n Studio v2.5）
-function getLocalizedTitleLabel(tId, jpTitle) {
+// 統一由語系字典讀取稱號名稱（缺鍵時退回 tId；直呼 L(`titles.${tId}`) 對齊 i18n Studio v2.5）
+function getLocalizedTitleLabel(tId) {
   const loc = L(`titles.${tId}`);
   if (loc && loc !== `titles.${tId}`) return loc;
-  return jpTitle || tId;
+  return tId;
 }
 
 // B7A-BUG-11：讀取 titles.<id>.cond，若裝修稱號尚未補齊詞條時以 upgradeId 安全組裝提示
-function getTitleTransTip(tId, jpTitle, upgradeId = '') {
-  const disp = getLocalizedTitleLabel(tId, jpTitle);
+function getTitleTransTip(tId, upgradeId = '') {
+  const disp = getLocalizedTitleLabel(tId);
   const parts = [`${disp} (${tId})`];
-  if (jpTitle && disp !== jpTitle) parts.push(jpTitle);
   const cond = L(`titles.${tId}.cond`);
   if (cond && cond !== `titles.${tId}.cond`) {
     parts.push(`${L('modal.titles.cond_prefix')}${cond}`);
@@ -187,10 +191,10 @@ function getSkillEffText(skill) {
   return L(`kokoroe.${skill.id}.eff`);
 }
 
-// 統一由語系字典讀取心得等級名稱（缺鍵時退回內建 st.jp）
+// 統一由語系字典讀取心得等級名稱（缺鍵時退回 Lv N）
 function getSkillLevelDisplayName(skill, st) {
   const loc = L(`kokoroe.${skill.id}.lv.${st.lv}`);
-  return (loc && loc !== `kokoroe.${skill.id}.lv.${st.lv}`) ? loc : st.jp;
+  return (loc && loc !== `kokoroe.${skill.id}.lv.${st.lv}`) ? loc : `Lv ${st.lv}`;
 }
 
 function renderPcTitlesModal(body) {
@@ -259,10 +263,9 @@ function renderPcTitlesModal(body) {
   availTitleIds.forEach(tId => {
     const o = document.createElement('option');
     o.value = tId;
-    const jp = KNOWN_TITLE_JP_MAP.get(tId);
     const locName = L(`titles.${tId}`);
     const hasLoc = Boolean(locName && locName !== `titles.${tId}`);
-    o.textContent = hasLoc ? locName : (jp || L('common.raw_val', { val: tId }));
+    o.textContent = hasLoc ? locName : L('common.raw_val', { val: tId });
     if (curEquippedTitle === tId) o.selected = true;
     eqSel.appendChild(o);
   });
@@ -368,7 +371,7 @@ function renderPcTitlesModal(body) {
   }
   body.appendChild(topCard);
 
-  // --- 2. 主網格（左欄：生活 3 ＋ 社交 6；右欄：潛行 3 ＋ 催眠 1 ＋ 稱號解鎖 14 項） ---
+  // --- 2. 主網格（左欄：生活 3 ＋ 社交 6；右欄：潛行 3 ＋ 催眠 1 ＋ 番外 4 ＋ 稱號解鎖 15 項） ---
   const mainGrid = document.createElement('div');
   mainGrid.className = 'titles-grid';
 
@@ -428,9 +431,8 @@ function renderPcTitlesModal(body) {
       const dispName = getSkillLevelDisplayName(skill, st);
       node.innerHTML = `<strong>${escapeHtml(dispName)}</strong> <span class="title-step-val">${escapeHtml(st.val)}</span>`;
 
-      const tipName = (st.jp && dispName !== st.jp) ? `${dispName}（${st.jp}）` : dispName;
       const valNote = (st.val && st.val !== '✓') ? ` (${st.val})` : '';
-      node.title = `Lv ${st.lv} ${tipName}：${effText}${valNote}｜kokoroe_levels.${skill.id}`;
+      node.title = `Lv ${st.lv} ${dispName}：${effText}${valNote}｜kokoroe_levels.${skill.id}`;
       node.onclick = () => {
         setSkillLevel(skill.id, st.lv);
         notifyDataChanged();
@@ -446,7 +448,9 @@ function renderPcTitlesModal(body) {
     const card = document.createElement('div');
     card.className = 'card';
     const h3 = document.createElement('h3');
-    h3.textContent = titleLabel;
+    const icon = KOKOROE_CAT_ICONS[catId] || '';
+    const cleanLabel = String(titleLabel || '').trim();
+    h3.textContent = (icon && !cleanLabel.startsWith(icon)) ? `${icon} ${cleanLabel}` : cleanLabel;
     card.appendChild(h3);
     if (subHint) {
       const hintDiv = document.createElement('div');
@@ -475,13 +479,13 @@ function renderPcTitlesModal(body) {
   const extraNoteLoc = L('modal.titles.extra_note');
   rightCol.appendChild(buildCatCard(
     'extra',
-    (extraCatLoc && extraCatLoc !== 'kokoroe.cat.extra') ? extraCatLoc : '🎲 番外',
+    (extraCatLoc && extraCatLoc !== 'kokoroe.cat.extra') ? extraCatLoc : '番外',
     (extraNoteLoc && extraNoteLoc !== 'modal.titles.extra_note')
       ? extraNoteLoc
       : '原舊版規則覆寫移入此區（遊戲內原需「十種結局」成就解鎖）；「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。'
   ));
 
-  // 右欄下方：獨立「🏅 稱號解鎖（14 項：一般稱號 11 ＋ 屋敷裝修稱號 3）」
+  // 右欄下方：獨立「🏅 稱號解鎖（15 項：一般稱號 12 ＋ 屋敷裝修稱號 3）」
   const titlesCard = document.createElement('div');
   titlesCard.className = 'card';
   titlesCard.innerHTML = `<h3>${L('modal.titles.cat.titles_pool')}</h3>`;
@@ -495,7 +499,7 @@ function renderPcTitlesModal(body) {
   genWrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;';
   TITLE_GENERAL_CATALOG.forEach(item => {
     const isUnlocked = Boolean(item.isDefault) || openSet.has(item.id);
-    const dispLabel = getLocalizedTitleLabel(item.id, item.jpTitle);
+    const dispLabel = getLocalizedTitleLabel(item.id);
     const tBtn = document.createElement('button');
     tBtn.type = 'button';
     tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
@@ -503,7 +507,7 @@ function renderPcTitlesModal(body) {
     tBtn.textContent = item.isDefault
       ? `🏠 ${dispLabel} · ${L('modal.titles.tag_default')}`
       : `${isUnlocked ? '✓' : '🔒'} ${dispLabel}`;
-    tBtn.title = getTitleTransTip(item.id, item.jpTitle);
+    tBtn.title = getTitleTransTip(item.id);
     if (!item.isDefault) {
       tBtn.onclick = () => {
         setTitleUnlocked(item.id, !isUnlocked);
@@ -527,7 +531,7 @@ function renderPcTitlesModal(body) {
     const isUnlocked = openSet.has(item.id);
     const hasUp = ownedUpSet.has(item.upgradeId);
     const upLabel = L(`upgrade.${item.upgradeId}`);
-    const dispLabel = getLocalizedTitleLabel(item.id, item.jpTitle);
+    const dispLabel = getLocalizedTitleLabel(item.id);
     const row = document.createElement('div');
     row.className = `title-estate-row ${isUnlocked ? 'is-open' : ''}`;
 
@@ -535,7 +539,7 @@ function renderPcTitlesModal(body) {
     tBtn.type = 'button';
     tBtn.className = `title-unlock-pill ${isUnlocked ? 'active' : ''}`;
     tBtn.textContent = `${isUnlocked ? '✓' : '🔒'} ${dispLabel}`;
-    tBtn.title = getTitleTransTip(item.id, item.jpTitle, item.upgradeId);
+    tBtn.title = getTitleTransTip(item.id, item.upgradeId);
     tBtn.onclick = () => {
       setTitleUnlocked(item.id, !isUnlocked);
       notifyDataChanged();

@@ -1,7 +1,7 @@
 # ShamelessGensokyoLife Save Editor — 多語言實機原文核對清單 (I18N_CHECKLIST)
 
-- **產生時間**：2026-12-17 17:28:42
-- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **528** 條，已折疊同術語別名 5 條，已排除純 [UI] 6 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 40 條，計分語系已確認 **387 / 528 (73%)**）
+- **產生時間**：2026-12-18 14:52:28
+- **涵蓋嚴格度**：S 必原文 ＋ A 建議原文（共 **530** 條，已折疊同術語別名 5 條，已排除純 [UI] 5 條，待驗錯 [OCR] 1 條，待觀測 [HOLD] 27 條，計分語系已確認 **421 / 530 (79%)**）
 - **`[x]` 計分語系**：日本語 (`ja`)、English (`en`)、简体中文 (`zh_cn`)、한국어 (`ko`)
 - **標記說明**：`[x]` 代表計分語系皆為 `[ORIG]`（或 `[UI]`）；`[OCR]` 為實機擷取待驗錯；`[HOLD]` 為遊戲相關但目前難觀測原文；`[TEMP]` 為暫譯待核對；`(缺)` 為尚未填寫。
 
@@ -11,11 +11,11 @@
 
 | 語系 | 已填入譯文 | S 級必原文實機確認 | ORIG / UI / OCR / HOLD / TEMP |
 | :--- | :---: | :---: | :---: |
-| 繁體中文 (`zh_tw`) | 2622/2622 (100%) | 0/343 (0%) | 0 / 2622 / 0 / 0 / 0 |
-| 日本語 (`ja`) | 2622/2622 (100%) | 333/343 (97%) | 440 / 546 / 0 / 40 / 1596 |
-| English (`en`) | 2622/2622 (100%) | 330/343 (96%) | 416 / 546 / 0 / 40 / 1620 |
-| 简体中文 (`zh_cn`) | 2622/2622 (100%) | 335/343 (98%) | 456 / 558 / 0 / 8 / 1600 |
-| 한국어 (`ko`) | 2622/2622 (100%) | 329/343 (96%) | 425 / 546 / 1 / 40 / 1610 |
+| 繁體中文 (`zh_tw`) | 2626/2626 (100%) | 0/344 (0%) | 0 / 2626 / 0 / 0 / 0 |
+| 日本語 (`ja`) | 2626/2626 (100%) | 339/344 (99%) | 458 / 547 / 0 / 27 / 1594 |
+| English (`en`) | 2626/2626 (100%) | 336/344 (98%) | 448 / 547 / 0 / 27 / 1604 |
+| 简体中文 (`zh_cn`) | 2626/2626 (100%) | 337/344 (98%) | 466 / 559 / 0 / 5 / 1596 |
+| 한국어 (`ko`) | 2626/2626 (100%) | 335/344 (97%) | 446 / 547 / 1 / 27 / 1605 |
 
 ## 🎮 遊戲實機
 
@@ -38,78 +38,79 @@
 | [ ] | `stat.hypno` | A | 催眠狀態 `[UI]` | 催眠状態 `[TEMP]` | Hypnotized `[TEMP]` | 催眠状态 `[TEMP]` | 최면 상태 `[TEMP]` |
 | [ ] | `stat.sleep_drug` | A | 安眠藥效中 `[UI]` | 睡眠薬効果中 `[TEMP]` | Sleeping Pill Active `[TEMP]` | 安眠药效中 `[TEMP]` | 수면제 약효 중 `[TEMP]` |
 
-### 主角稱號與解鎖條件 (titles) `game_titles`（14 / 29）
+### 主角稱號與解鎖條件 (titles) `game_titles`（30 / 30）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| [x] | `titles.landlord` | S | 房東 `[UI]` | 大家 | Landlord | 房东 | 집주인 |
-| [ ] | `titles.landlord.cond` | A | 從一開始 `[UI]` | 初めから | Unlocked by default `[TEMP]` | 从一开始 | 처음부터 |
-| [x] | `titles.hard_worker` | S | 勤勞者 `[UI]` | 働き者 | Hard Worker | 勤劳者 | 부지런한 일꾼 |
-| [ ] | `titles.hard_worker.cond` | A | 工作 10 次 `[UI]` | 10 回働く | Work 10 times `[TEMP]` | 工作 10 次 | 10번 일하기 |
+| [x] | `titles.hard_worker` | S | 不辭辛勞 `[UI]` | 骨惜しみしない | Tireless | 不辞辛劳 | 몸 사리지 않는 일꾼 |
+| [x] | `titles.hard_worker.cond` | A | 由成就「揮汗的房東」(工作10次)解鎖 `[UI]` | 実績「汗かく大家」(10回働く)で開いた | Unlocked by achievement "The Landlord Breaks a Sweat" (Work 10 … | 由成就「挥汗的房东」(工作10次)解锁 | 업적 「땀 흘리는 집주인」 (10번 일하기) 달성으로 열렸다 |
 | [x] | `titles.village_face` | S | 人里的頭面人物 `[UI]` | 人里の顔役 | Village Bigwig | 人里的头面人物 | 인간 마을의 유지 |
-| [ ] | `titles.village_face.cond` | A | 信用達到 A `[UI]` | 信用がAに届く | Trust reaches A `[TEMP]` | 信用达到 A | 신용이 A에 도달하기 |
+| [x] | `titles.village_face.cond` | A | 由成就「無人不知的房東」(信用達到A)解鎖 `[UI]` | 実績「誰もが知る大家」(信用がAに届く)で開いた | Unlocked by achievement "The Landlord Everyone Knows" (Trust re… | 由成就「无人不知的房东」(信用达到A)解锁 | 업적 「모두가 아는 집주인」 (신용이 A에 도달하기) 달성으로 열렸다 |
 | [x] | `titles.workshop_regular` | S | 商店的老主顧 `[UI]` | 商店のお得意様 | Valued Customer | 商店的老主顾 | 상점의 단골손님 |
-| [ ] | `titles.workshop_regular.cond` | A | 在荷取的商店購買10次(包括改裝訂單) `[UI]` | にとりの商店で10回買う(手直しの注文も) | Buy 10 times at Nitori's Shop (incl. upgrades) `[TEMP]` | 在荷取的商店购买10次(包括改装订单) | 니토리의 상점에서 10번 사기 (개조 주문도 포함) |
-| [x] | `titles.good_landlord` | S | 可靠的房東 `[UI]` | 頼れる大家 | Dependable Landlord | 可靠的房东 | 믿음직한 집주인 |
-| [ ] | `titles.good_landlord.cond` | A | 宅邸的單間全部住滿 `[UI]` | 屋敷の個室が全部埋まる | All 5 mansion rooms occupied `[TEMP]` | 宅邸的单间全部住满 | 저택의 개인실이 전부 차기 |
-| [x] | `titles.traveler` | S | 幻想鄉的旅人 `[UI]` | 幻想郷の旅人 | Gensokyo Traveler | 幻想乡的旅人 | 환상향의 나그네 |
-| [ ] ⏳ | `titles.traveler.cond` | A | 造訪所有區域 `[UI]` | 8つのエリアを全部訪ねる `[HOLD]` | Visit all 8 zones `[HOLD]` | 造访所有区域 | 8개 지역을 모두 방문하기 `[HOLD]` |
-| [x] | `titles.sweets_regular` | S | 甜品店的常客 `[UI]` | 甘味処の常連 | Sweet Shop Regular | 甜品店的常客 | 디저트 가게 단골 |
-| [ ] | `titles.sweets_regular.cond` | A | 約會時去5個地方(和誰都可以) `[UI]` | デートで5か所に行く(誰とでもよい) | Date at 5 different places (any partner) `[TEMP]` | 约会时去5个地方(和谁都可以) | 데이트로 5곳에 가기 (누구와든 좋다) |
-| [x] | `titles.doting` | S | 慈父 `[UI]` | 子煩悩 | Doting Father | 慈父 | 자식 바보 |
-| [ ] | `titles.doting.cond` | A | 主人公的孩子出生 `[UI]` | 主人公の子が生まれる | Protagonist's child is born `[TEMP]` | 主人公的孩子出生 | 주인공의 아이가 태어나기 |
-| [x] | `titles.sneak` | S | 躡手躡腳的高手 `[UI]` | 忍び足の名人 | Master of the Silent Step | 蹑手蹑脚的高手 | 발소리 죽이기의 명인 |
-| [ ] | `titles.sneak.cond` | A | 第一次偷東西、隱秘A `[UI]` | 初めて盗む·隠密がA | First theft & Stealth A `[TEMP]` | 第一次偷东西、隐秘A | 처음으로 훔치기·은밀 A |
-| [x] | `titles.photographer` | S | 攝影師 `[UI]` | 写真家 | Photographer | 摄影师 | 사진가 |
-| [ ] | `titles.photographer.cond` | A | 相冊里有10張 `[UI]` | 写真帳に10枚 | 10 photos in album `[TEMP]` | 相册里有10张 | 사진첩에 10장 |
-| [x] | `titles.ladies_man` | S | 情聖 `[UI]` | 色男 | Ladies' Man | 情圣 | 바람둥이 |
-| [ ] | `titles.ladies_man.cond` | A | 同時與3人成為戀人 `[UI]` | 同時に3人と恋人になる | Have 3 lovers at the same time `[TEMP]` | 同时与3人成为恋人 | 동시에 3명과 연인이 되기 |
+| [x] | `titles.workshop_regular.cond` | A | 由成就「老主顧」 (在荷取的商店購買10次(包括宅邸改裝訂單))解鎖 `[UI]` | 実績「常連さん」(にとりの商店で10回買う(屋敷の手直しの注文も))で開いた | Unlocked by achievement "Regular Customer" (Buy at Nitori's sho… | 由成就「老主顾」 (在荷取的商店购买10次(包括宅邸改装订单))解锁 | 업적 「단골손님」 (니토리의 상점에서 10번 사기 (저택 개조 주문도 포함)) 달성으로 열렸다 |
 | [x] | `titles.nouveau_landlord` | S | 暴發戶房東 `[UI]` | 成金大家 | Nouveau-Riche Landlord | 暴发户房东 | 벼락부자 집주인 |
-| [x] | `titles.famous_house` | S | 遠近聞名的宅邸之主 `[UI]` | 名の通った屋敷の主 | Master of a Famous Mansion | 远近闻名的宅邸之主 | 이름난 저택의 주인 |
+| [x] | `titles.nouveau_landlord.cond` | A | 由成就「金光閃閃的起居室」(在起居室擺上金色荷取像)解鎖 `[UI]` | 実績「金ぴかの居間」(居間に金のにとり像を置く)で開いた | Unlocked by achievement "The Gilded Living Room" (Place the gol… | 由成就「金光闪闪的起居室」(在起居室摆上金色荷取像)解锁 | 업적 「번쩍번쩍한 거실」 (거실에 황금 니토리 상 두기) 달성으로 열렸다 |
 | [x] | `titles.elegant_landlord` | S | 風雅的房東 `[UI]` | 風流な大家 | Refined Landlord | 风雅的房东 | 풍류를 아는 집주인 |
-| [ ] | `titles.hypno.cond` | A | 催眠裝置達到階段6 `[UI]` | 催眠装置が段階6に届く | Hypnosis device reaches Stage 6 `[TEMP]` | 催眠装置达到阶段6 | 최면 장치를 6단계까지 올리기 |
-| [ ] | `titles.nouveau_landlord.cond` | A | 購入屋敷裝修「金像」（信用 A） `[UI]` | 屋敷改装「金の像」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Gold Statue' (Trust Rank A) `[TEMP]` | 购入屋敷装修「金像」（信用 A） `[TEMP]` | 저택 개조 「황금상」(신용 A) 구매 `[TEMP]` |
-| [ ] | `titles.famous_house.cond` | A | 購入屋敷裝修「招牌」（信用 A） `[UI]` | 屋敷改装「立派な看板」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Signboard' (Trust Rank A) `[TEMP]` | 购入屋敷装修「招牌」（信用 A） `[TEMP]` | 저택 개조 「간판」(신용 A) 구매 `[TEMP]` |
-| [ ] | `titles.elegant_landlord.cond` | A | 購入屋敷裝修「錦鯉池」（信用 A） `[UI]` | 屋敷改装「錦鯉の池」（信用A）を購入する `[TEMP]` | Purchase Mansion Upgrade 'Koi Pond' (Trust Rank A) `[TEMP]` | 购入屋敷装修「锦鲤池」（信用 A） `[TEMP]` | 저택 개조 「비단잉어 연못」(신용 A) 구매 `[TEMP]` |
+| [x] | `titles.elegant_landlord.cond` | A | 由成就「錦鯉畅游的庭院」(在庭院里挖大池塘,放養錦鯉)解鎖 `[UI]` | 実績「鯉の泳ぐ庭」(庭に大池を作って鯉を放す)で開いた | Unlocked by achievement "A Garden of Koi" (Dig a large pond in … | 由成就「锦鲤畅游的庭院」(在庭院里挖大池塘,放养锦鲤)解锁 | 업적 「잉어가 헤엄치는 정원」 (정원에 큰 연못을 만들고 잉어 풀기) 달성으로 열렸다 |
+| [x] | `titles.famous_house` | S | 遠近聞名的宅邸之主 `[UI]` | 名の通った屋敷の主 | Master of a Famous Mansion | 远近闻名的宅邸之主 | 이름난 저택의 주인 |
+| [x] | `titles.famous_house.cond` | A | 由成就「掛起招牌」(在大門掛上宅邸的招牌)解鎖 `[UI]` | 実績「看板を掲げる」(門に屋敷の看板を掲げる)で開いた | Unlocked by achievement "Hanging the Signboard" (Hang the mansi… | 由成就「挂起招牌」(在大门挂上宅邸的招牌)解锁 | 업적 「간판 걸기」 (정문에 저택 간판 걸기) 달성으로 열렸다 |
+| [x] | `titles.landlord` | S | 房東 `[UI]` | 大家 | Landlord | 房东 | 집주인 |
+| [x] | `titles.landlord.cond` | A | 從一開始 `[UI]` | 初めから | From the start | 从一开始 | 처음부터 |
+| [x] | `titles.good_landlord` | S | 可靠的房東 `[UI]` | 頼れる大家 | Dependable Landlord | 可靠的房东 | 믿음직한 집주인 |
+| [x] | `titles.good_landlord.cond` | A | 由成就「滿房」(宅邸的單間全部住滿)解鎖 `[UI]` | 実績「空き部屋なし」(屋敷の個室が全部埋まる)で開いた | Unlocked by achievement "No Vacancy" (Every private room in the… | 由成就「满房」(宅邸的单间全部住满)解锁 | 업적 「빈방 없음」 (저택의 개인실이 전부 차기) 달성으로 열렸다 |
+| [x] | `titles.traveler` | S | 幻想鄉的旅人 `[UI]` | 幻想郷の旅人 | Gensokyo Traveler | 幻想乡的旅人 | 환상향의 나그네 |
+| [x] | `titles.traveler.cond` | A | 由成就「游遍幻想鄉」(造訪所有區域)解鎖 `[UI]` | 実績「幻想郷を一巡り」(すべてのエリアを訪ねる)で開いた | Unlocked by achievement "A Tour of Gensokyo" (Visit every area) | 由成就「游遍幻想乡」(造访所有区域)解锁 | 업적 「환상향 한 바퀴」 (모든 지역을 방문하기) 달성으로 열렸다 |
+| [x] | `titles.sweets_regular` | S | 甜品店的常客 `[UI]` | 甘味処の常連 | Sweet Shop Regular | 甜品店的常客 | 디저트 가게 단골 |
+| [x] | `titles.sweets_regular.cond` | A | 由成就「名勝結伴游」(約會時去5個地方(和誰都可以))解鎖 `[UI]` | 実績「名所の連れ歩き」(デートで5か所に行く(誰とでもよい))で開いた | Unlocked by achievement "Touring the Sights Together" (Go to 5 … | 由成就「名胜结伴游」(约会时去5个地方(和谁都可以))解锁 | 업적 「명소 나들이」 (데이트로 5곳에 가기 (누구와든 좋다)) 달성으로 열렸다 |
+| [x] | `titles.doting` | S | 慈父 `[UI]` | 子煩悩 | Doting Father | 慈父 | 자식 바보 |
+| [x] | `titles.doting.cond` | A | 由成就「呱呱墜地」(主人公的孩子出生)解鎖 `[UI]` | 実績「産声」(主人公の子が生まれる)で開いた | Unlocked by achievement "First Cry" (Your child is born) | 由成就「呱呱坠地」(主人公的孩子出生)解锁 | 업적 「첫 울음소리」 (주인공의 아이가 태어나기) 달성으로 열렸다 |
+| [x] | `titles.sneak` | S | 躡手躡腳的高手 `[UI]` | 忍び足の名人 | Master of the Silent Step | 蹑手蹑脚的高手 | 발소리 죽이기의 명인 |
+| [x] | `titles.sneak.cond` | A | 由成就「鬼迷心竅」(第一次偷東西、隱秘A)解鎖 `[UI]` | 実績「魔が差す」(初めて盗む・隠密がA)で開いた | Unlocked by achievement "A Moment of Weakness" (Steal for the f… | 由成就「鬼迷心窍」(第一次偷东西、隐秘A)解锁 | 업적 「마가 끼다」 (처음으로 훔치기·은밀 A) 달성으로 열렸다 |
+| [x] | `titles.photographer` | S | 攝影師 `[UI]` | 写真家 | Photographer | 摄影师 | 사진가 |
+| [x] | `titles.photographer.cond` | A | 由成就「相冊的一頁」(相冊里有10張)解鎖 `[UI]` | 実績「写真帳の頁」(写真帳に10枚)で開いた | Unlocked by achievement "Pages of the Album" (10 photos in the … | 由成就「相册的一页」(相册里有10张)解锁 | 업적 「사진첩의 한 페이지」 (사진첩에 10장) 달성으로 열렸다 |
+| [x] | `titles.ladies_man` | S | 情聖 `[UI]` | 色男 | Ladies' Man | 情圣 | 바람둥이 |
+| [x] | `titles.ladies_man.cond` | A | 由成就「戀人眾多的寄宿屋」(同時與3人成為戀人)解鎖 `[UI]` | 実績「恋人の多い下宿」(同時に3人と恋人になる)で開いた | Unlocked by achievement "A Boarding House of Many Lovers" (Have… | 由成就「恋人众多的寄宿屋」(同时与3人成为恋人)解锁 | 업적 「연인이 많은 하숙」 (동시에 3명과 연인이 되기) 달성으로 열렸다 |
+| [x] | `titles.hypnotist` | S | 催眠師 `[UI]` | 催眠術師 | Hypnotist | 催眠师 | 최면술사 |
+| [x] | `titles.hypnotist.cond` | A | 由成就「一切開始運轉」(催眠裝置達到階段6)解鎖 `[UI]` | 実績「すべてが回り出す」(催眠装置が段階6に届く)で開いた | Unlocked by achievement "Everything Starts Turning" (The hypnos… | 由成就「一切开始运转」(催眠装置达到阶段6)解锁 | 업적 「모든 것이 돌아가기 시작한다」 (최면 장치를 6단계까지 올리기) 달성으로 열렸다 |
 
-### 主角心得技能樹 (kokoroe) `game_kokoroe`（46 / 55）
+### 主角心得技能樹 (kokoroe) `game_kokoroe`（56 / 56）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| [x] | `kokoroe.cat.life` | A | 💼 生活 `[UI]` | 💼 暮らし | 💼 Daily Life | 💼 生活 | 💼 생활 |
-| [x] | `kokoroe.cat.social` | A | 💬 社交 `[UI]` | 💬 人づきあい | 💬 Socializing | 💬 社交 | 💬 대인 관계 |
-| [x] | `kokoroe.cat.stealth` | A | 👁️ 暗中 `[UI]` | 👁️ こっそり | 👁️ Sneaking | 👁️ 暗中 | 👁️ 몰래 |
-| [x] | `kokoroe.cat.hypno` | A | 🌀 催眠 `[UI]` | 🌀 催眠 | 🌀 Hypnosis | 🌀 催眠 | 🌀 최면 |
+| [x] | `kokoroe.cat.life` | A | 生活 `[UI]` | 暮らし | Daily Life | 生活 | 생활 |
 | [x] | `kokoroe.wage.eff` | A | 工作時的收入 `[UI]` | 働いた時の稼ぎ | Earnings from work | 工作时的收入 | 일했을 때의 벌이 |
 | [x] | `kokoroe.wage.lv.1` | S | 勤勉 `[UI]` | 勤勉 | Diligence | 勤勉 | 근면 |
 | [x] | `kokoroe.wage.lv.2` | S | 勤勞者 `[UI]` | 働き者 | Hard Worker | 勤劳者 | 부지런한 일꾼 |
 | [x] | `kokoroe.wage.lv.3` | S | 超級勞動者 `[UI]` | 超労働者 | Super Worker | 超级劳动者 | 철인 노동자 |
 | [x] | `kokoroe.trust.eff` | A | 信用的上升幅度 `[UI]` | 信用の上がり方 | How Trust rises | 信用的上升幅度 | 신용이 오르는 정도 |
-| [x] | `kokoroe.trust.lv.1` | S | 熟面孔 `[UI]` | 顔なじみ | A Familiar Face | 熟面孔 | 낯익은 얼굴 |
+| [x] | `kokoroe.trust.lv.1` | S | 笑臉迎人 `[UI]` | 愛想よし | Affable | 笑脸迎人 | 상냥함 |
 | [x] | `kokoroe.trust.lv.2` | S | 頭面人物 `[UI]` | 顔役 | Bigwig | 头面人物 | 유지 |
 | [x] | `kokoroe.nitori_price.eff` | A | 荷取商店的價格 `[UI]` | にとりの商店の値段 | Prices at Nitori's Shop | 荷取商店的价格 | 니토리의 상점 가격 |
 | [x] | `kokoroe.nitori_price.lv.1` | S | 常客 `[UI]` | 常連客 | Regular Customer | 常客 | 단골손님 |
 | [x] | `kokoroe.nitori_price.lv.2` | S | 砍價高手 `[UI]` | 値切り上手 | Skilled Haggler | 砍价高手 | 흥정의 고수 |
+| [x] | `kokoroe.cat.social` | A | 社交 `[UI]` | 人づきあい | Socializing | 社交 | 대인 관계 |
 | [x] | `kokoroe.affection.eff` | A | 好感度的上升幅度 `[UI]` | 好感度の上がり方 | How Affection rises | 好感度的上升幅度 | 호감도가 오르는 정도 |
 | [x] | `kokoroe.affection.lv.1` | S | 待人和善 `[UI]` | 人当たり | Amiable | 待人和善 | 붙임성 |
 | [x] | `kokoroe.affection.lv.2` | S | 喜歡與人相處 `[UI]` | 人好き | People Person | 喜欢与人相处 | 호감형 |
 | [x] | `kokoroe.affection.lv.3` | S | 萬人迷 `[UI]` | 人たらし | Charmer | 万人迷 | 마성의 매력 |
-| [x] | `kokoroe.invite.eff` | A | 邀請來宅邸時被接受的容易度 `[UI]` | 屋敷に誘った時の受けてもらいやすさ | Chance massion invitations are accepted | 邀请来宅邸时被接受的容易度 | 저택에 살자고 권했을 때 받아들여지기 쉬운 정도 |
+| [x] | `kokoroe.invite.eff` | A | 邀請來宅邸時被接受的容易度 `[UI]` | 屋敷に誘った時の受けてもらいやすさ | Chance mansion invitations are accepted | 邀请来宅邸时被接受的容易度 | 저택에 살자고 권했을 때 받아들여지기 쉬운 정도 |
 | [x] | `kokoroe.invite.lv.1` | S | 能說會道 `[UI]` | 口上手 | Smooth Talker | 能说会道 | 말솜씨 |
 | [x] | `kokoroe.invite.lv.2` | S | 可靠的屋主 `[UI]` | 頼れる家主 | Dependable | 可靠的屋主 | 듬직한 집주인 |
-| [x] | `kokoroe.away_talk.eff` | A | 在宅邸外面交談時的好感度 `[UI]` | 屋敷の外での会話の好感度 | Affection from talks outside the massion | 在宅邸外面交谈时的好感度 | 저택 밖에서 나누는 대화의 호감도 |
+| [x] | `kokoroe.away_talk.eff` | A | 在宅邸外面交談時的好感度 `[UI]` | 屋敷の外での会話の好感度 | Affection from talks outside the mansion | 在宅邸外面交谈时的好感度 | 저택 밖에서 나누는 대화의 호감도 |
 | [x] | `kokoroe.away_talk.lv.1` | S | 慣於旅行 `[UI]` | 旅慣れ | Seasoned Traveler | 惯于旅行 | 여행에 익숙함 |
 | [x] | `kokoroe.away_talk.lv.2` | S | 漂泊客 `[UI]` | 風来坊 | Wanderer | 漂泊客 | 떠돌이 |
 | [x] | `kokoroe.date_affection.eff` | A | 約會時好感度的提升 `[UI]` | デートの好感度の上がり | Affection gained on dates | 约会时好感度的提升 | 데이트로 오르는 호감도 |
 | [x] | `kokoroe.date_affection.lv.1` | S | 結伴同遊 `[UI]` | 連れ歩き | Out and About | 结伴同游 | 함께 다니기 |
 | [x] | `kokoroe.date_affection.lv.2` | S | 名勝通 `[UI]` | 名所通 | Sightseeing Buff | 名胜通 | 명소통 |
 | [x] | `kokoroe.date_affection.lv.3` | S | 幽會達人 `[UI]` | 逢瀬の達人 | Master of Trysts | 幽会达人 | 밀회의 달인 |
+| [x] | `kokoroe.date_hint.eff` | A | Lv1 給合她喜好的答案做標記 ○ ／ Lv2 不合她喜好的答案也做標記 × `[UI]` | Lv1 好みに合う答えに印 ○ ／ Lv2 合わない答えにも印 × | Lv1 Marks answers she'd like ○ / Lv2 Also marks answers she wou… | Lv1 给合她喜好的答案做标记 ○ ／ Lv2 不合她喜好的答案也做标记 × | Lv1 취향에 맞는 답에 표시 ○ / Lv2 맞지 않는 답에도 표시 × |
 | [x] | `kokoroe.date_hint.lv.1` | S | 善解人意 `[UI]` | 察し上手 | Perceptive | 善解人意 | 눈치 빠름 |
 | [x] | `kokoroe.date_hint.lv.2` | S | 心有靈犀 `[UI]` | 以心伝心 | Unspoken Bond | 心有灵犀 | 이심전심 |
-| [x] | `kokoroe.mother_talk.eff` | A | 與有孩子的女孩交談時的好感度 `[UI]` | 子供のいる子への会話の好感度 | Affection from talks mothers | 与有孩子的女孩交谈时的好感度 | 아이가 있는 히로인과의 대화 호감도 |
+| [x] | `kokoroe.mother_talk.eff` | A | 與有孩子的女孩交談時的好感度 `[UI]` | 子供のいる子への会話の好感度 | Affection from talks with mothers | 与有孩子的女孩交谈时的好感度 | 아이가 있는 히로인과의 대화 호감도 |
 | [x] | `kokoroe.mother_talk.lv.1` | S | 喜歡孩子 `[UI]` | 子ども好き | Loves Kids | 喜欢孩子 | 아이를 좋아함 |
-| [x] | `kokoroe.mother_talk.lv.2` | S | 慈父 `[UI]` | 子煩悩 | Doting Father | 慈父 | 자식 바보 |
-| [x] | `kokoroe.stealth.eff` | A | 偷看、偷竊時被發現的機率 `[UI]` | 覗く·盗むで見つかる率 | Chance of being caught peeking or stealing | 偷看、偷窃时被发现的几率 | 엿보기·훔치기에서 들킬 확률 |
+| [x] | `kokoroe.mother_talk.lv.2` | S | 帶娃能手 `[UI]` | 子守上手 | Good with Kids | 带娃能手 | 아이 돌보기 명수 |
+| [x] | `kokoroe.cat.stealth` | A | 暗中 `[UI]` | こっそり | Sneaking | 暗中 | 몰래 |
+| [x] | `kokoroe.stealth.eff` | A | 偷看失手、偷看、偷竊時被發現的幾率 `[UI]` | 覗き損ねる・覗く・盗むで見つかる率 | Chance of being caught when a peek fails, peeking or stealing | 偷看失手、偷看、偷窃时被发现的几率 | 엿보기 실패·엿보기·훔치기에서 들킬 확률 |
 | [x] | `kokoroe.stealth.lv.1` | S | 輕抬腳 `[UI]` | 抜き足 | Tiptoe | 轻抬脚 | 발끝 걷기 |
 | [x] | `kokoroe.stealth.lv.2` | S | 輕落步 `[UI]` | 差し足 | Soft Step | 轻落步 | 살금걸음 |
 | [x] | `kokoroe.stealth.lv.3` | S | 躡手躡腳 `[UI]` | 忍び足 | Silent Step | 蹑手蹑脚 | 발소리 죽이기 |
@@ -118,19 +119,20 @@
 | [x] | `kokoroe.photo.lv.2` | S | 快拍 `[UI]` | 早撮り | Quick Shutter | 快拍 | 순간 포착 |
 | [x] | `kokoroe.excuse.eff` | A | 聽到出軌傳聞的其他戀人起疑的機率 `[UI]` | 浮気の噂を聞いたほかの恋人に疑われる率 | Chance other lovers suspect you over cheating rumors | 听到出轨传闻的其他恋人起疑的几率 | 바람 소문을 들은 다른 연인에게 의심받을 확률 |
 | [x] | `kokoroe.excuse.lv.1` | S | 開脫 `[UI]` | 言い逃れ | Smooth Excuses | 开脱 | 발뺌 |
-| [x] | `kokoroe.excuse.lv.2` | S | 情聖 `[UI]` | 色男 | Ladies' Man | 情圣 | 바람둥이 |
+| [x] | `kokoroe.excuse.lv.2` | S | 巧舌如簧 `[UI]` | 二枚舌 | Forked Tongue | 巧舌如簧 | 일구이언 |
+| [x] | `kokoroe.cat.hypno` | A | 催眠 `[UI]` | 催眠 | Hypnosis | 催眠 | 최면 |
 | [x] | `kokoroe.hypno_odd.eff` | A | 逐個施加催眠時「舉止反常」的機率 `[UI]` | 1人ずつかける時の「様子がおかしい」の率 | Chance of "something's off" when hypnotizing one at a time | 逐个施加催眠时「举止反常」的几率 | 한 명씩 걸 때 「모습이 이상하다」 상태가 될 확률 |
 | [x] | `kokoroe.hypno_odd.lv.1` | S | 暗示高手 `[UI]` | 暗示上手 | Suggestion Adept | 暗示高手 | 암시의 명수 |
-| [x] | `kokoroe.hypno_odd.lv.2` | S | 催眠師 `[UI]` | 催眠術師 | Hypnotist | 催眠师 | 최면술사 |
-| [ ] ⏳ | `kokoroe.cat.extra` | A | 🎲 番外 `[UI]` | 🎲 番外 `[HOLD]` | 🎲 Extra `[HOLD]` | 🎲 番外 | 🎲 번외 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.judge_success.eff` | A | 主角的判定必定成功 `[UI]` | 主人公の判定が必ず成功する `[HOLD]` | Protagonist's checks always succeed `[HOLD]` | 主人公的判定必定成功 | 주인공의 판정이 반드시 성공함 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.judge_success.lv.1` | S | 必定成功 `[UI]` | 必ず成功 `[HOLD]` | Always Succeed `[HOLD]` | 必定成功 | 반드시 성공 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.judge_fail.eff` | A | 主角的判定必定失敗 `[UI]` | 主人公の判定が必ず失敗する `[HOLD]` | Protagonist's checks always fail `[HOLD]` | 主人公的判定必定失败 | 주인공의 판정이 반드시 실패함 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.judge_fail.lv.1` | S | 必定失敗 `[UI]` | 必ず失敗 `[HOLD]` | Always Fail `[HOLD]` | 必定失败 | 반드시 실패 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.stamina_free.eff` | A | 鍛鍊、工作、親密行為都不消耗體力 `[UI]` | 鍛錬・仕事・えっちで体力を消費しない `[HOLD]` | Training, working, and intimacy cost no Stamina `[HOLD]` | 锻炼、工作、做爱都不消耗体力 | 단련, 일, 친밀 행위에 체력을 소모하지 않음 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.stamina_free.lv.1` | S | 體力不減少 `[UI]` | 体力減らず `[HOLD]` | No Stamina Cost `[HOLD]` | 体力不减少 | 체력 미소모 `[HOLD]` |
-| [ ] ⏳ | `kokoroe.ap_free.eff` | A | 行動也不會減少行動力（時段只會透過「下一步」推進） `[UI]` | 行動しても行動力が減らない（時間帯は「次へ」でのみ進行） `[HOLD]` | Actions cost no AP (time only advances via Next Slot) `[HOLD]` | 行动也不会减少行动力（时段只会通过「下一步」推进） | 행동해도 행동력이 줄지 않음 (시간대는 「다음 단계」로만 진행) `[HOLD]` |
-| [ ] ⏳ | `kokoroe.ap_free.lv.1` | S | 行動力不減 `[UI]` | 行動力減らず `[HOLD]` | No AP Cost `[HOLD]` | 行动力不减 | 행동력 미소모 `[HOLD]` |
+| [x] | `kokoroe.hypno_odd.lv.2` | S | 術法老手 `[UI]` | 術の手練れ | Master of the Art | 术法老手 | 술법의 달인 |
+| [x] | `kokoroe.cat.extra` | A | 番外 `[UI]` | おまけ | Extras | 番外 | 덤 |
+| [x] | `kokoroe.judge_success.eff` | A | 主角的判定必定成功 `[UI]` | 主人公の判定が必ず成功する | Your checks always succeed | 主人公的判定必定成功 | 주인공의 판정이 반드시 성공한다 |
+| [x] | `kokoroe.judge_success.lv.1` | S | 必定成功 `[UI]` | 必ず成功 | Always Succeed | 必定成功 | 반드시 성공 |
+| [x] | `kokoroe.judge_fail.eff` | A | 主角的判定必定失敗 `[UI]` | 主人公の判定が必ず失敗する | Your checks always fail | 主人公的判定必定失败 | 주인공의 판정이 반드시 실패한다 |
+| [x] | `kokoroe.judge_fail.lv.1` | S | 必定失敗 `[UI]` | 必ず失敗 | Always Fail | 必定失败 | 반드시 실패 |
+| [x] | `kokoroe.stamina_free.eff` | A | 鍛鍊、工作、親密行為都不消耗體力 `[UI]` | 鍛える・働く・えっちで体力が減らない | Training, working and sex don't use up Stamina | 锻炼、工作、做爱都不消耗体力 | 단련·일·야한 짓으로 체력이 줄지 않는다 |
+| [x] | `kokoroe.stamina_free.lv.1` | S | 體力不減少 `[UI]` | 体力が減らない | Stamina never drops | 体力不减少 | 체력이 줄지 않는다 |
+| [x] | `kokoroe.ap_free.eff` | A | 行動也不會減少行動力（時段只會透過「下一步」推進） `[UI]` | 行動しても行動力が減らない(時間帯は「次へ」でだけ進む) | Actions don't use up Action points (the time of day only advanc… | 行动也不会减少行动力（时段只会通过「下一步」推进） | 행동해도 행동력이 줄지 않는다 (시간대는 「다음」으로만 넘어간다) |
+| [x] | `kokoroe.ap_free.lv.1` | S | 行動力不減 `[UI]` | 行動力が減らない | AP never drops | 行动力不减 | 행동력이 줄지 않는다 |
 
 ### 女角姓名 (hero.name) `game_hero_names`（24 / 24）
 
@@ -254,7 +256,7 @@
 | [x] | `hero.field.fertility.high` | S | 容易 `[UI]` | しやすい | High | 容易 | 되기 쉬움 |
 | [x] | `hero.field.fertility.certain` | S | 必定 `[UI]` | 確実 | Certain | 必定 | 확실 |
 
-### 女角先／後天素質 (hero.talent) `game_hero_talents`（57 / 64）
+### 女角先／後天素質 (hero.talent) `game_hero_talents`（64 / 64）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -297,11 +299,11 @@
 | [x] | `hero.talent.innate.solo_prone` | S | 容易自慰 `[UI]` | 自慰しやすい | Masturbates easily | 容易自慰 | 자위하기 쉬움 |
 | [x] | `hero.talent.innate.solo_prone.desc` | A | 一個人的時候容易自己撫慰自己 `[UI]` | 一人の時に自分で慰めやすい | Tends to pleasure herself when alone | 一个人的时候容易自己抚慰自己 | 혼자 있을 때 스스로 몸을 달래기 쉽다 |
 | [x] | `hero.talent.acq.sensitive_mouth` | S | 嘴巴敏感 `[UI]` | 口が敏感 | Sensitive mouth | 嘴巴敏感 | 입이 예민 |
-| [ ] | `hero.talent.acq.sensitive_mouth.desc` | A | 接吻和用嘴做時快感很大 `[UI]` | キスと口でする時の快感が大きい | Greatly boosts pleasure from kissing and oral `[TEMP]` | 接吻和用嘴做时快感很大 | 키스와 구강성교 시 쾌감이 크게 증가함 `[TEMP]` |
+| [x] | `hero.talent.acq.sensitive_mouth.desc` | A | 接吻和用嘴做時快感很大 `[UI]` | キスと口でする時の快感が大きい | Great pleasure from kissing and oral | 接吻和用嘴做时快感很大 | 키스와 입으로 할 때의 쾌감이 크다 |
 | [x] | `hero.talent.acq.sensitive_breast` | S | 胸部敏感 `[UI]` | 胸が敏感 | Sensitive breasts | 胸部敏感 | 가슴이 예민 |
-| [ ] | `hero.talent.acq.sensitive_breast.desc` | A | 胸部被玩弄時快感很大 `[UI]` | 胸を責められると快感が大きい | Greatly boosts pleasure from breast stimulation `[TEMP]` | 胸部被玩弄时快感很大 | 가슴을 애무받을 때 쾌감이 크게 증가함 `[TEMP]` |
+| [x] | `hero.talent.acq.sensitive_breast.desc` | A | 胸部被玩弄時快感很大 `[UI]` | 胸を責められると快感が大きい | Great pleasure when her breasts are played with | 胸部被玩弄时快感很大 | 가슴을 애무당하면 쾌감이 크다 |
 | [x] | `hero.talent.acq.sensitive_pussy` | S | 私處敏感 `[UI]` | 秘部が敏感 | Sensitive pussy | 私处敏感 | 음부가 예민 |
-| [ ] | `hero.talent.acq.sensitive_pussy.desc` | A | 手指、舔舐、插入的快感很大 `[UI]` | 指·舐める·挿入の快感が大きい | Greatly boosts pleasure from fingering, oral, and insertion `[TEMP]` | 手指、舔舐、插入的快感很大 | 손가락, 애무, 삽입 시 쾌감이 크게 증가함 `[TEMP]` |
+| [x] | `hero.talent.acq.sensitive_pussy.desc` | A | 手指、舔舐、插入的快感很大 `[UI]` | 指·舐める·挿入の快感が大きい | Great pleasure from fingering, licking and penetration | 手指、舔舐、插入的快感很大 | 손가락·핥기·삽입의 쾌감이 크다 |
 | [x] | `hero.talent.acq.lewd` | S | 淫亂 `[UI]` | 淫乱 | Lewd | 淫乱 | 음란 |
 | [x] | `hero.talent.acq.lewd.desc` | A | 性欲強一級,貞操觀念鬆一級。 也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 性欲が一段強く、貞操観念が一段緩い。 恋人でない相手にも自分から誘いやすく、無理やり押し倒されてもそのまま受け入れる。 下宿人… | Her Lust is one level stronger and her Chastity one level loose… | 性欲强一级,贞操观念松一级。 也容易主动约不是恋人的对象,被强行推倒也会就那样接受。 和房客上床的第二天,有时会主动来讲给你听 | 성욕이 한 단계 강하고, 정조 관념이 한 단계 느슨하다. 연인이 아닌 상대에게도 스스로 권하기 쉽고, 억지로 덮쳐… |
 | [x] | `hero.talent.acq.creampie_lover` | S | 喜歡內射 `[UI]` | 中出し好き | Loves creampies | 喜欢内射 | 질내사정 좋아함 |
@@ -309,19 +311,19 @@
 | [x] | `hero.talent.acq.cheater` | S | 出軌癖 `[UI]` | 浮気癖 | Serial cheater | 出轨癖 | 바람기 |
 | [x] | `hero.talent.acq.cheater.desc` | A | 明明有戀人,卻多次和別的對象上床。 即使有戀人也容易答應邀請 `[UI]` | 恋人がいるのに何度も別の相手と寝た。 恋人がいても誘いに乗りやすい | Slept with others many times despite having a lover. Easily goe… | 明明有恋人,却多次和别的对象上床。 即使有恋人也容易答应邀请 | 연인이 있는데도 몇 번이고 다른 상대와 잤다. 연인이 있어도 권유에 넘어가기 쉽다 |
 | [x] | `hero.talent.acq.motherly` | S | 母性 `[UI]` | 母性 | Motherly | 母性 | 모성 |
-| [ ] | `hero.talent.acq.motherly.desc` | A | 產子後覺醒母性，專屬台詞變化 `[UI]` | 面倒を見て包みたくなる気持ちが強い。 子を産んでも付く。 台詞が変わる | A strong urge to care for and embrace others. Also gained by gi… | 产子后觉醒母性，专属台词变化 `[TEMP]` | 보살피고 감싸 주고 싶은 마음이 강하다. 아이를 낳아도 생긴다. 대사가 바뀐다 |
+| [x] | `hero.talent.acq.motherly.desc` | A | 想照顧人、包容人的心情很強。 生下孩子後也會獲得。 台詞會改變 `[UI]` | 面倒を見て包みたくなる気持ちが強い。 子を産んでも付く。 台詞が変わる | A strong urge to care for and embrace others. Also gained by gi… | 想照顾人、包容人的心情很强。 生下孩子后也会获得。 台词会改变 | 보살피고 감싸 주고 싶은 마음이 강하다. 아이를 낳아도 생긴다. 대사가 바뀐다 |
 | [x] | `hero.talent.acq.tells_all` | S | 話匣子 `[UI]` | 話したがり | Tells all | 话匣子 | 말하고 싶어 함 |
 | [x] | `hero.talent.acq.tells_all.desc` | A | 多次說起和房客之間的事後,變得想說了。 和房客上床的第二天,會主動來講給你聽 `[UI]` | 下宿人とのことを何度も話すうちに、話したくなった。 下宿人と寝た次の日、自分から話しに来る | After telling about her times with lodgers again and again, she… | 多次说起和房客之间的事后,变得想说了。 和房客上床的第二天,会主动来讲给你听 | 하숙인과의 일을 몇 번이고 이야기하는 사이, 이야기하고 싶어졌다. 하숙인과 잔 다음 날, 스스로 이야기하러 온다 |
 | [x] | `hero.talent.acq.exhibitionist` | S | 露出癖 `[UI]` | 露出癖 | Exhibitionist | 露出癖 | 노출증 |
 | [x] | `hero.talent.acq.exhibitionist.desc` | A | 在有人看着的地方一次次高潮,漸漸想被人看了。 羞恥心會變成「想被看」。 和房客上床的第二天,有時會主動來講給你聽 `[UI]` | 人目のある所で達するうちに、見られたくなった。 羞恥心が「見られたい」になる。 下宿人と寝た次の日、自分から話しに来ることがある | Coming where others could see made her want to be seen. Her Shy… | 在有人看着的地方一次次高潮,渐渐想被人看了。 羞耻心会变成「想被看」。 和房客上床的第二天,有时会主动来讲给你听 | 남의 눈이 있는 곳에서 절정에 이르는 사이, 보여지고 싶어졌다. 수치심이 「보여지고 싶음」 이 된다. 하숙인과 잔… |
 | [x] | `hero.talent.acq.milk` | S | 母乳 `[UI]` | 母乳 | Lactating | 母乳 | 모유 |
-| [ ] | `hero.talent.acq.milk.desc` | A | 察覺懷孕當天獲得，產後一段時間自動消失，具備期間台詞變化 `[UI]` | お腹が大きくなってから、子を産んで少しの間だけ母乳が出る。 台詞が変わる | Once her belly has grown big, and for a short while after givin… | 察觉怀孕当天获得，产后一段时间自动消失，具备期间台词变化 `[TEMP]` | 배가 불러 온 뒤부터 아이를 낳고 잠시 뒤까지만 모유가 나온다. 대사가 바뀐다 |
+| [x] | `hero.talent.acq.milk.desc` | A | 從肚子變大起,到生下孩子後的一小段時間內會分泌母乳。 台詞會改變 `[UI]` | お腹が大きくなってから、子を産んで少しの間だけ母乳が出る。 台詞が変わる | Once her belly has grown big, and for a short while after givin… | 从肚子变大起,到生下孩子后的一小段时间内会分泌母乳。 台词会改变 | 배가 불러 온 뒤부터 아이를 낳고 잠시 뒤까지만 모유가 나온다. 대사가 바뀐다 |
 | [x] | `hero.talent.acq.seducer` | S | 色誘 `[UI]` | 色仕掛け | Seductress | 色诱 | 미인계 |
 | [x] | `hero.talent.acq.seducer.desc` | A | 多次用身體抵付生活費之後,用身體抵付成了習慣。 即使有錢,早上也會來問能不能用身體抵付 `[UI]` | 生活費を何度も体で払ううちに、体で払うのが癖になった。 お金があっても、朝に体で払っていいか聞いてくる | After paying her living costs with her body again and again, it… | 多次用身体抵付生活费之后,用身体抵付成了习惯。 即使有钱,早上也会来问能不能用身体抵付 | 생활비를 몇 번이나 몸으로 갚는 사이, 몸으로 갚는 게 버릇이 되었다. 돈이 있어도 아침에 몸으로 갚아도 되냐고 … |
 | [x] | `hero.talent.acq.sells_body` | S | 為錢上床 `[UI]` | お金で寝る | Sleeps for money | 为钱上床 | 돈을 받고 잔다 |
 | [x] | `hero.talent.acq.sells_body.desc` | A | 多次以金錢為交換和人上床。 被亮出錢來,就再也無法拒絕 `[UI]` | お金と引き換えに何度も寝た。 お金を見せられると、もう断れない | Has slept for money many times. When shown money, she can no lo… | 多次以金钱为交换和人上床。 被亮出钱来,就再也无法拒绝 | 돈을 받고 몇 번이나 잤다. 돈을 보면 더는 거절하지 못한다 |
-| [ ] ⏳ | `hero.talent.acq.distrust` | S | 不信任男性 `[UI]` | 男性不信 `[HOLD]` | Distrusts Men `[HOLD]` | 不信任男性 `[HOLD]` | 남성 불신 `[HOLD]` |
-| [ ] ⏳ | `hero.talent.acq.distrust.desc` | A | 因遭強迫等經歷而對男性產生戒心與不信任。 `[UI]` | 無理強いされた経験などから、男性に対して警戒心と不信感を抱いている。 `[HOLD]` | Wary and distrustful of men after forced encounters or similar … `[HOLD]` | 因遭强迫等经历而对男性产生戒心与不信任。 `[HOLD]` | 강요당한 경험 등으로 인해 남성에 대한 경계심과 불신을 품고 있다. `[HOLD]` |
+| [x] | `hero.talent.acq.distrust` | S | 不信任男性 `[UI]` | 男性不信 | Distrusts men | 不信任男性 | 남성 불신 |
+| [x] | `hero.talent.acq.distrust.desc` | A | 多次遭受強迫,變得無法相信男人。 好感度不易提升 `[UI]` | 無理強いを何度も受けて、男を信じられなくなった。 好感度が上がりにくい | Forced so many times that she can no longer trust men. Affectio… | 多次遭受强迫,变得无法相信男人。 好感度不易提升 | 억지로 당하는 일을 몇 번이고 겪어, 남자를 믿지 못하게 되었다. 호감도가 잘 오르지 않는다 |
 
 ### 房客六軸 (man.axes) `game_man_axes`（34 / 34）
 
@@ -395,7 +397,7 @@
 | [x] | `man.talent.grow_skill` | S | 靈巧 `[UI]` | 器用 | Dexterous | 灵巧 | 손재주 |
 | [x] | `man.talent.potent` | S | 精力強 `[UI]` | 精が強い | Potent | 精力强 | 정력이 강함 |
 
-### 雙向關係與途徑 (side / rel) `game_relations`（11 / 16）
+### 雙向關係與途徑 (side / rel) `game_relations`（12 / 16）
 
 | 進度 | 鍵名 | 分級 | 繁體中文 | 日本語 | English | 简体中文 | 한국어 |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -414,7 +416,7 @@
 | [x] | `side.rel.hate` | S | 反感 / 討厭 `[UI]` | 苦手 / 嫌い | Wary / Dislike | 反感 / 讨厌 | 껄끄러워함 / 싫어함 |
 | [x] | `side.rel.coerced` | S | 被威脅中 `[UI]` | 脅迫中 | Blackmailed | 被威胁中 | 협박 중 |
 | [x] | `side.rel.submit` | S | 順從 `[UI]` | 服従 | Submission | 顺从 | 복종 |
-| [ ] ⏳ | `side.ex_reason.faded` | A | 不了了之 `[UI]` | 自然消滅 `[HOLD]` | Faded Away `[HOLD]` | 不了了之 `[HOLD]` | 흐지부지됨 `[HOLD]` |
+| [x] | `side.ex_reason.faded` | A | 不了了之 `[UI]` | 自然消滅 | Faded Out | 不了了之 | 자연 소멸 |
 
 ### 隨身道具與禮物 (item) `game_items`（34 / 34）
 

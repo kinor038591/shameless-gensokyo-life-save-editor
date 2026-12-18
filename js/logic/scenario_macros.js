@@ -386,6 +386,27 @@ function evalMacroHeroineDangerOnDay(hObj, targetDay, curDay = 1) {
   return { day: d, rem, isDanger, nearestDay, nearestDays, minDay, maxDay };
 }
 
+// 懷孕劇本策略 B（認知改寫）：僅於未滿 7 天時掃描受孕窗口 [cDay - 3, cDay + 3] 內會混入第 7 天候選的他方有意識內射／體外紀錄
+// 實測確認（save_35/53/57/60）：way === 'inside' 或 'outside' 且 aware === true 會進候選，way === 'condom' 排除，cDay ± 4 排除
+const MACRO_PREG_CONFLICT_WINDOW_RADIUS = 3;
+
+function collectMacroPregConflictLogs(hObj, cDay, believesActor, isUnknownBelieves) {
+  const dlog = Array.isArray(hObj?.self?.danger_log) ? hObj.self.danger_log : [];
+  const winStart = cDay - MACRO_PREG_CONFLICT_WINDOW_RADIUS;
+  const winEnd = cDay + MACRO_PREG_CONFLICT_WINDOW_RADIUS;
+  const conflicts = [];
+  dlog.forEach((d, idx) => {
+    if (!d || typeof d !== 'object') return;
+    if (!d.aware) return;
+    if (d.way !== 'inside' && d.way !== 'outside') return;
+    const dd = Number(d.day);
+    if (!Number.isFinite(dd) || dd < winStart || dd > winEnd) return;
+    if (!isUnknownBelieves && d.actor === believesActor) return;
+    conflicts.push({ index: idx, entry: d, actor: d.actor || '', day: dd, way: d.way });
+  });
+  return conflicts;
+}
+
 function fmtMacroRoom(rId) {
   if (!rId) return L('common.none');
   const t = L(`map.room.${rId}`);
@@ -892,27 +913,64 @@ function buildMacroPreviewPlan(macroId, p) {
       }
     }
 
+    const existingDlog = Array.isArray(h.self?.danger_log) ? h.self.danger_log : [];
+
+    // 策略 B 認知改寫預覽：僅於未滿 7 天時，將受孕窗口 [cDay - 3, cDay + 3] 內衝突之他方有意識內射／外射改記為戴套 (condom)
+    if (!nextKnown) {
+      const conflictLogs = collectMacroPregConflictLogs(h, cDay, p.believesActor, isUnknownBelieves);
+      if (conflictLogs.length > 0) {
+        const wayInLbl = L('ov.chart.danger_th_inside');
+        const wayOutLbl = L('ov.chart.danger_th_outside');
+        const conflictListStr = conflictLogs.map(c => {
+          const wLbl = c.way === 'outside'
+            ? ((wayOutLbl && wayOutLbl !== 'ov.chart.danger_th_outside') ? wayOutLbl : '外射')
+            : ((wayInLbl && wayInLbl !== 'ov.chart.danger_th_inside') ? wayInLbl : '內射');
+          return `${fmtMacroActor(c.actor)} D${c.day} (${wLbl})`;
+        }).join(sep);
+        const minW = cDay - MACRO_PREG_CONFLICT_WINDOW_RADIUS;
+        const maxW = cDay + MACRO_PREG_CONFLICT_WINDOW_RADIUS;
+        const rwLoc = L('macro.eff.preg_rewrite_condom', {
+          hero: hName,
+          minDay: minW,
+          maxDay: maxW,
+          n: conflictLogs.length,
+          list: conflictListStr
+        });
+        effects.push((rwLoc && rwLoc !== 'macro.eff.preg_rewrite_condom')
+          ? rwLoc
+          : `🌀 認知改寫：將受孕窗口（Day ${minW}～${maxW}）內 ${conflictLogs.length} 筆他方有意識內射／外射紀錄（${conflictListStr}）改記為「戴套 (condom)」，保留互動紀錄且避免滿 7 天時混入生父候選`);
+      }
+    }
+
     if (!isUnknownBelieves) {
-      effects.push(isOvulMode
-        ? L('macro.eff.preg_sync_ovul', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay })
-        : L('macro.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
+      const hasBelOnCDay = existingDlog.some(d =>
+        d && d.actor === p.believesActor && d.aware === true && Number(d.day) === cDay
+      );
+      if (!hasBelOnCDay) {
+        effects.push(isOvulMode
+          ? L('macro.eff.preg_sync_ovul', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay })
+          : L('macro.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
+      }
       if (nextTold && p.alsoLover) {
         const s = h.sides?.[p.believesActor] || {};
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('side.flag.is_public')}`, Boolean(s.is_public), true);
         effects.push(L('macro.eff.sync_public', { hero: hName, actor: fmtMacroActor(p.believesActor) }));
       }
-    } else {
-      effects.push(L('macro.eff.preg_clear_aware_win', { hero: hName, day: cDay }));
     }
 
     if (isMismatchOrUnknown) {
-      effects.push(L('macro.eff.preg_unaware_by', {
-        hero: hName,
-        actor: fmtMacroActor(p.byActor),
-        day: cDay,
-        method: methodLbl
-      }));
+      const hasUnawByOnCDay = existingDlog.some(d =>
+        d && d.actor === p.byActor && d.aware === false && Number(d.day) === cDay && d.way === 'inside'
+      );
+      if (!hasUnawByOnCDay) {
+        effects.push(L('macro.eff.preg_unaware_by', {
+          hero: hName,
+          actor: fmtMacroActor(p.byActor),
+          day: cDay,
+          method: methodLbl
+        }));
+      }
     }
     return { diffs, effects, valid: true };
   }
@@ -1338,15 +1396,44 @@ function buildMacroPreviewPlan(macroId, p) {
     if (impact.loverHeroines.length > 0) {
       const fadedLoc = L('side.ex_reason.faded');
       const fadedLbl = (fadedLoc && fadedLoc !== 'side.ex_reason.faded') ? fadedLoc : '不了了之';
-      impact.loverHeroines.forEach(({ hKey }) => {
+      const pubLblLoc = L('side.flag.is_public');
+      const pubLbl = (pubLblLoc && pubLblLoc !== 'side.flag.is_public') ? pubLblLoc : '公開';
+      impact.loverHeroines.forEach(({ hKey, relation, prevIsPublic }) => {
         const hName = getHeroineName(hKey, true);
-        pushDiff(`${hName} × ${mName}｜${L('rel.relation')}`, fmtMacroRel('lover'), `${fmtMacroRel('ex')} (${fadedLbl})`);
+        pushDiff(`${hName} × ${mName}｜${L('rel.relation')}`, fmtMacroRel(relation || 'lover'), `${fmtMacroRel('ex')} (${fadedLbl})`);
+        if (prevIsPublic) {
+          pushDiff(`${hName} × ${mName}｜${pubLbl}`, true, false);
+        }
       });
-      const loverNames = impact.loverHeroines.map(x => getHeroineName(x.hKey, true)).join(sep);
+      const loverNames = impact.loverHeroines.map(x => {
+        const hName = getHeroineName(x.hKey, true);
+        return (x.relation && x.relation !== 'lover') ? `${hName}(${fmtMacroRel(x.relation)})` : hName;
+      }).join(sep);
       const effLovLoc = L('macro.eff.depart_lovers', { man: mName, names: loverNames, n: impact.loverHeroines.length });
       effects.push((effLovLoc && effLovLoc !== 'macro.eff.depart_lovers')
         ? effLovLoc
-        : `💔 原戀人【${loverNames}】（${impact.loverHeroines.length} 位）轉為前任（ex_reason: faded、清空 keep_man、寫入 rel_sex_base 與 men.${p.mKey}.reclaim = 5）`);
+        : `💔 交往中女角【${loverNames}】（${impact.loverHeroines.length} 位）轉為前任（ex_reason: faded、關閉公開標記、清空 keep_man 並寫入 rel_sex_base）`);
+
+      const reclaimTargets = impact.loverHeroines.filter(x => Boolean(x.otherLoverKey));
+      if (reclaimTargets.length > 0) {
+        const recList = reclaimTargets
+          .map(x => `${getHeroineName(x.hKey, true)} ➔ ${fmtMacroActor(x.otherLoverKey)}`)
+          .join(sep);
+        const effRecLoc = L('macro.eff.depart_reclaim', { man: mName, list: recList });
+        effects.push((effRecLoc && effRecLoc !== 'macro.eff.depart_reclaim')
+          ? effRecLoc
+          : `🔥 因女角同時另有在場戀人（${recList}），同步寫入 stolen_by / stolen_day、${mName} 之 reclaim = 5 與情敵敵對 +3`);
+      }
+    }
+
+    if (Array.isArray(impact.clearedKeepManRefs) && impact.clearedKeepManRefs.length > 0) {
+      const keepList = impact.clearedKeepManRefs
+        .map(x => `${getHeroineName(x.hKey, true)} × ${fmtMacroActor(x.otherKey)}`)
+        .join(sep);
+      const effKeepLoc = L('macro.eff.depart_clear_keep_man', { man: mName, list: keepList });
+      effects.push((effKeepLoc && effKeepLoc !== 'macro.eff.depart_clear_keep_man')
+        ? effKeepLoc
+        : `🧹 同步清空他方關係中指向 ${mName} 的 keep_man 引用（${keepList}）`);
     }
 
     if (impact.clearedHostilityFrom.length > 0) {
@@ -1376,16 +1463,6 @@ function buildMacroPreviewPlan(macroId, p) {
       effects.push((compLoc && compLoc !== 'macro.eff.depart_companion')
         ? compLoc
         : `同步解除主角與 ${mName} 的同行狀態`);
-    }
-
-    if (impact.conservativeRelations.length > 0) {
-      const consDesc = impact.conservativeRelations
-        .map(x => `${getHeroineName(x.hKey, true)}(${fmtMacroRel(x.relation)})`)
-        .join(sep);
-      const consLoc = L('macro.eff.depart_conservative_warn', { list: consDesc });
-      effects.push((consLoc && consLoc !== 'macro.eff.depart_conservative_warn')
-        ? consLoc
-        : `⚠️ 尚無實機樣本之關係【${consDesc}】採保守原則維持原狀，如需改為前任請手動微調`);
     }
 
     return { diffs, effects, valid: true };
@@ -1675,6 +1752,14 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     if (nextKnown) {
       h.self.pregnancy.known_day = knownDay;
       h.self.pregnancy.known_slot = 0;
+      // 實測對齊（save_74/75/78/79、save_91）：告知／承認結案時寫入 pack.noncon.preg_kept_of = cDay；待見面攤牌時清除同日殘留避免跳過詢問
+      if (h.pack?.noncon && typeof h.pack.noncon === 'object') {
+        if (nextTold) {
+          h.pack.noncon.preg_kept_of = cDay;
+        } else if (nextReveal && Number(h.pack.noncon.preg_kept_of) === cDay) {
+          h.pack.noncon.preg_kept_of = -1;
+        }
+      }
       // 滿 7 天強制對齊遊戲邏輯賦予母乳素質（已持有則不重複加入）
       if (!Array.isArray(h.talents)) h.talents = [];
       if (!h.talents.some(t => t?.id === 'milk')) {
@@ -1683,6 +1768,9 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     } else {
       delete h.self.pregnancy.known_day;
       delete h.self.pregnancy.known_slot;
+      if (h.pack?.noncon && typeof h.pack.noncon === 'object' && Number(h.pack.noncon.preg_kept_of) === cDay) {
+        h.pack.noncon.preg_kept_of = -1;
+      }
     }
 
     if (isOvulMode) {
@@ -1704,11 +1792,28 @@ function applyScenarioMacro(macroId, p, displayLabel) {
 
     if (!Array.isArray(h.self.danger_log)) h.self.danger_log = [];
 
-    if (p.believesActor && p.believesActor !== 'unknown') {
-      // 1. 僅於「已告知生父」且勾選時，確立「以為的父親」之公開戀人（先改 relation，再補寫親密紀錄）
+    // 1. 策略 B（認知改寫）：僅於未滿 7 天（尚待遊戲結算 candidates）時，將受孕窗口 [cDay - 3, cDay + 3] 內
+    //    會干擾生父判定的他方有意識內射／體外紀錄改寫為 way: 'condom'，保留原互動紀錄且不刪任何歷史條目
+    //    （滿 7 天已結算時 100% 不碰他方歷史紀錄）
+    if (!nextKnown) {
+      const conflictLogs = collectMacroPregConflictLogs(h, cDay, p.believesActor, isUnknownBelieves);
+      conflictLogs.forEach(c => {
+        c.entry.way = 'condom';
+      });
+    }
+
+    if (!isUnknownBelieves) {
+      let promotedBelieverToLover = false;
+      // 2. 僅於「已告知生父」且勾選時，確立「以為的父親」之公開戀人（對齊 save_74/78 補齊 how / how_day；先改 relation 再補寫親密紀錄）
       if (nextTold && p.alsoLover) {
         const s = ensureMacroSide(h, p.believesActor, p.hKey);
+        const wasLover = s.relation === 'lover';
         setMacroLoverRelation(s, p.believesActor, curDay);
+        if (!wasLover) {
+          promotedBelieverToLover = true;
+          if (!s.how) s.how = 'straight';
+          if (!s.how_day) s.how_day = curDay;
+        }
         s.is_public = true;
         s.affection = Math.max(Number(s.affection ?? 0), MACRO_DEFAULTS.lover.affection);
         s.mood = Math.max(Number(s.mood ?? 50), MACRO_DEFAULTS.lover.mood);
@@ -1719,43 +1824,51 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         }
       }
 
-      // 2. B3-BUG-03：僅清除會干擾生父判定之 inside 內射紀錄，絕不誤刪他角戴套／體外紀錄
-      h.self.danger_log = h.self.danger_log.filter(d =>
-        d && !(d.way === 'inside' && (d.actor === p.believesActor || d.aware || (isMismatchOrUnknown && d.actor === p.byActor)))
+      // 3. 確保「以為的父親」於受孕日 cDay 具備有意識內射證據（若當日已有同對象有意識紀錄則原地對齊，不重複灌水次數）
+      const sameDayBelEntry = h.self.danger_log.find(d =>
+        d && d.actor === p.believesActor && d.aware === true && Number(d.day) === cDay
       );
-      h.self.danger_log.push({
-        actor: p.believesActor,
-        aware: true,
-        believed: believedDayType,
-        day: cDay,
-        way: 'inside'
-      });
-      appendMacroPregnancySexSession(h, p.hKey, p.believesActor, { day: cDay, aware: true });
-    } else {
-      // 生父不明情境：清除受孕窗口內既有之有意識內射，避免滿 7 天時誤歸戶給他人（相容 <= 0 之開局前受孕日）
-      const winStart = cDay - 7;
-      h.self.danger_log = h.self.danger_log.filter(d => {
-        if (!d) return false;
-        const dd = Number(d.day) || 0;
-        if (d.way === 'inside' && d.aware && dd >= winStart && dd <= cDay) return false;
-        return true;
-      });
+      if (sameDayBelEntry) {
+        sameDayBelEntry.way = 'inside';
+        sameDayBelEntry.believed = believedDayType;
+      } else {
+        h.self.danger_log.push({
+          actor: p.believesActor,
+          aware: true,
+          believed: believedDayType,
+          day: cDay,
+          way: 'inside'
+        });
+        appendMacroPregnancySexSession(h, p.hKey, p.believesActor, { day: cDay, aware: true });
+      }
+
+      // 依 save_74/78 實測：因懷孕承認由非戀人晉升為戀人時，rel_sex_base 對齊晉升當下累計 sex_count
+      if (promotedBelieverToLover && h.sides?.[p.believesActor]) {
+        h.sides[p.believesActor].rel_sex_base = Number(h.sides[p.believesActor].sex_count) || 0;
+      }
     }
 
-    // 3. 實際生父 ≠ 以為父親（含不明）：補寫 1 筆實際生父之無自覺內射（固定 5 鍵 aware: false ＋ 僅寫裏層 all，不碰 aware）
+    // 4. 實際生父 ≠ 以為父親（含不明）：確保受孕日 cDay 具 1 筆實際生父之無自覺內射（固定 5 鍵 aware: false ＋ 僅寫裏層 all）
     if (isMismatchOrUnknown) {
-      h.self.danger_log.push({
-        actor: p.byActor,
-        aware: false,
-        believed: believedDayType,
-        day: cDay,
-        way: 'inside'
-      });
-      appendMacroPregnancySexSession(h, p.hKey, p.byActor, {
-        day: cDay,
-        aware: false,
-        unawareMethod
-      });
+      const sameDayUnawEntry = h.self.danger_log.find(d =>
+        d && d.actor === p.byActor && d.aware === false && Number(d.day) === cDay && d.way === 'inside'
+      );
+      if (sameDayUnawEntry) {
+        sameDayUnawEntry.believed = believedDayType;
+      } else {
+        h.self.danger_log.push({
+          actor: p.byActor,
+          aware: false,
+          believed: believedDayType,
+          day: cDay,
+          way: 'inside'
+        });
+        appendMacroPregnancySexSession(h, p.hKey, p.byActor, {
+          day: cDay,
+          aware: false,
+          unawareMethod
+        });
+      }
     }
   } else if (macroId === 'ntr_fall') {
     const h = saveData.heroines[p.hKey];
@@ -1954,6 +2067,7 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         h.self.spite_days = 0;
         h.self.heartbroken_days = 0;
         if (Array.isArray(h.self.drugs)) h.self.drugs = [];
+        if (h.self.routine_woke !== undefined) h.self.routine_woke = '';
         delete h.self.report_due;
       }
       if (h.man_follow !== undefined) delete h.man_follow;
@@ -1991,6 +2105,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
           s.approach_days = 0;
         }
         if (s.keep_man !== undefined) s.keep_man = '';
+        if (s.cheat_days && typeof s.cheat_days === 'object' && !Array.isArray(s.cheat_days)) s.cheat_days = {};
+        if (s.cheat_ok && typeof s.cheat_ok === 'object' && !Array.isArray(s.cheat_ok)) s.cheat_ok = {};
       });
       Object.values(saveData.men || {}).forEach(m => {
         if (!m) return;

@@ -749,7 +749,7 @@ const AnalyticsEngine = (() => {
   }
 
   // ------------------------------------------
-  // 4. 血統版圖與懷孕預測（pregnancy × danger_log 雙層 7 天窗口，含排卵藥 normal 日內射承接）
+  // 4. 血統版圖與懷孕預測（pregnancy × danger_log 雙層 ±3 日窗口，含 inside/outside 候選與排卵藥 normal 日承接）
   // ------------------------------------------
   function analyzePregnancyAndBloodline(root) {
     const r = resolveRoot(root);
@@ -827,24 +827,31 @@ const AnalyticsEngine = (() => {
       let ovulAssisted = false;
 
       if (isPreg) {
-        const winStart = conceivedDay > 0 ? Math.max(1, conceivedDay - 7) : Math.max(1, curDay - 7);
-        const winEnd = conceivedDay > 0 ? conceivedDay : curDay;
+        // 實測確認（save_35/53/57/60）：cDay ± 4 不進候選，且 way === 'outside' 與 'inside' 皆進第 7 天候選、'condom' 排除
+        const hasConceivedDay = preg.conceived_day !== undefined && preg.conceived_day !== null && (conceivedDay !== 0 || days > 0);
+        const winStart = hasConceivedDay ? (conceivedDay - 3) : Math.max(1, curDay - 3);
+        const winEnd = hasConceivedDay ? Math.min(curDay, conceivedDay + 3) : curDay;
 
         // 檢查受孕當日或近 1 日是否有投餵排卵藥紀錄
-        const ovulLoggedOnConceive = conceivedDay > 0 && drugLog.some(d =>
+        const ovulLoggedOnConceive = hasConceivedDay && drugLog.some(d =>
           d && d.id === hKey && d.drug === 'ovul' && Math.abs((Number(d.day) || 0) - conceivedDay) <= 1
         );
 
         dlog.forEach(dl => {
-          if (dl?.way !== 'inside' || !dl.actor) return;
-          const d = Number(dl.day) || 0;
-          if (d < winStart || d > winEnd) return;
-          touchAct(dangerActivity7d, dl.actor, hKey, Boolean(dl.aware));
+          if (!dl || !dl.actor) return;
+          const isInside = dl.way === 'inside';
+          const isOutside = dl.way === 'outside';
+          if (!isInside && !isOutside) return;
+          const d = Number(dl.day);
+          if (!Number.isFinite(d) || d < winStart || d > winEnd) return;
+          if (isInside) {
+            touchAct(dangerActivity7d, dl.actor, hKey, Boolean(dl.aware));
+          }
 
           if (dl.aware) {
             const isDangerBelieved = dl.believed === 'danger';
-            if (conceivedDay > 0 && d === conceivedDay) {
-              // 實測確認：受孕日當日有意識內射（包含排卵藥下 believed: "normal"）皆會納入第 7 天察覺生父候選
+            if (hasConceivedDay && d === conceivedDay) {
+              // 實測確認：受孕日當日有意識之內射與無套外射（含排卵藥下 believed: "normal"）皆會納入第 7 天察覺生父候選
               primaryWindowLogs.push(dl);
               if (!isDangerBelieved) {
                 normalDayInsideLogs.push(dl);
@@ -855,7 +862,7 @@ const AnalyticsEngine = (() => {
             } else {
               normalDayInsideLogs.push(dl);
             }
-          } else {
+          } else if (isInside) {
             unawareWindowLogs.push(dl);
           }
         });

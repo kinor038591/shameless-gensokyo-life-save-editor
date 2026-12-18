@@ -44,7 +44,7 @@ const SAVE_VERSION_MAP = {
   44: "Alpha ver 0.12",
   45: "Alpha ver 0.13",
   49: "Alpha ver 0.14",
-  52: "Trial ver 0.5",
+  52: "Trial ver 0.5 / 0.51",
 };
 
 // 極簡多語查詢函式（未來擴充多語時只需切換 window.ACTIVE_LANG）

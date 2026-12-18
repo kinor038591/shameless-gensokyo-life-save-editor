@@ -10,9 +10,10 @@ function formatChartDangerLogSummary(logs) {
   if (!Array.isArray(logs) || logs.length === 0) return '';
   const byActorDay = new Map();
   logs.forEach(dl => {
-    const k = `${dl.actor}|${dl.day}|${dl.aware ? 1 : 0}`;
+    const way = dl.way || 'inside';
+    const k = `${dl.actor}|${dl.day}|${dl.aware ? 1 : 0}|${way}`;
     if (!byActorDay.has(k)) {
-      byActorDay.set(k, { actor: dl.actor, day: dl.day, aware: Boolean(dl.aware), count: 0 });
+      byActorDay.set(k, { actor: dl.actor, day: dl.day, aware: Boolean(dl.aware), way, count: 0 });
     }
     byActorDay.get(k).count++;
   });
@@ -21,8 +22,11 @@ function formatChartDangerLogSummary(logs) {
     .map(item => {
       const aName = getChartActorDisplay(item.actor);
       const cntTxt = item.count > 1 ? `×${item.count}` : '';
-      const unawTxt = item.aware ? '' : `(${L('ov.chart.preg_log_unaware')})`;
-      return `${aName} D${item.day}${cntTxt}${unawTxt}`;
+      const tags = [];
+      if (item.way === 'outside') tags.push(L('ov.chart.danger_th_outside'));
+      if (!item.aware) tags.push(L('ov.chart.preg_log_unaware'));
+      const tagTxt = tags.length > 0 ? `(${tags.join('·')})` : '';
+      return `${aName} D${item.day}${cntTxt}${tagTxt}`;
     })
     .join(' ／ ');
 }

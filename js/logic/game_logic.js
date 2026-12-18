@@ -1,7 +1,7 @@
 // === 共用遊戲邏輯層（純資料運算與跨角色連動，不依賴特定分頁 UI） ===
 
-// 0. 存檔版本檢查（v4.9 起專注 Trial ver 0.5 / Save v52+，方案 A）與動態女主角清單
-const MIN_SUPPORTED_SAVE_VERSION = 52; // 52 = 體驗版 ver 0.5（舊版 ver 0.14 請用 v4.8.1 Release；ver 0.13 請用 v4.5.1 Release）
+// 0. 存檔版本檢查（v4.9 起專注 Trial ver 0.5 / 0.51 / Save v52+，方案 A）與動態女主角清單
+const MIN_SUPPORTED_SAVE_VERSION = 52; // 52 = 體驗版 ver 0.5 / 0.51（舊版 ver 0.14 請用 v4.8.1 Release；ver 0.13 請用 v4.5.1 Release）
 const MAX_VERIFIED_SAVE_VERSION = 52;
 const LEGACY_V014_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1';
 const LEGACY_V013_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1';
@@ -453,6 +453,8 @@ function createDefaultHeroineSideForNewMan(hKey, curDay = 1) {
     carried: false,
     cheat_confronted: [],
     cheat_count: 0,
+    cheat_days: {},
+    cheat_ok: {},
     cheat_open: false,
     confess_failed_day: 0,
     confront: '',
@@ -724,7 +726,25 @@ function moveManRoom(mKey, roomId, {
   };
 }
 
-// 預檢「請出幻想鄉」對全員之影響（供 Wave 3 第 10 組劇本差異預覽與執行共用）
+// 實測驗證（save_23->24、save_92->93、save_94->95）：請離時 lover / wavering / quarrel 一律視同戀人轉為 ex/faded；submit 維持不變
+const DEPART_LOVER_RELATIONS = new Set(['lover', 'wavering', 'quarrel']);
+
+function _findOtherActiveLoverForHeroine(h, excludeActor, root = saveData) {
+  if (!h?.sides || typeof h.sides !== 'object') return '';
+  const candidates = [];
+  Object.entries(h.sides).forEach(([oKey, oSide]) => {
+    if (!oSide || oKey === excludeActor) return;
+    if (oKey !== 'pc' && root?.men?.[oKey]?.gone) return;
+    if (!DEPART_LOVER_RELATIONS.has(oSide.relation)) return;
+    const prio = oSide.relation === 'lover' ? 2 : 1;
+    candidates.push({ oKey, prio, aff: Number(oSide.affection) || 0 });
+  });
+  if (candidates.length === 0) return '';
+  candidates.sort((a, b) => (b.prio - a.prio) || (b.aff - a.aff) || a.oKey.localeCompare(b.oKey));
+  return candidates[0].oKey;
+}
+
+// 預檢「請出幻想鄉」對全員之影響（供第 10 組劇本差異預覽與執行共用）
 function inspectManDepartureImpact(mKey, root = saveData) {
   const man = root?.men?.[mKey];
   if (!man) return { ok: false, reason: 'not_found' };
@@ -740,6 +760,7 @@ function inspectManDepartureImpact(mKey, root = saveData) {
 
   const loverHeroines = [];
   const conservativeRelations = [];
+  const clearedKeepManRefs = [];
   const lodgeHeroines = [];
   const keptOwnRoomHeroines = [];
 
@@ -747,15 +768,21 @@ function inspectManDepartureImpact(mKey, root = saveData) {
     const h = root.heroines?.[hKey];
     if (!h) return;
     const side = h.sides?.[mKey];
-    if (side?.relation === 'lover') {
+    if (side && DEPART_LOVER_RELATIONS.has(side.relation)) {
       loverHeroines.push({
         hKey,
+        relation: side.relation,
+        prevIsPublic: Boolean(side.is_public),
         sexCount: Number(side.sex_count) || 0,
-        prevRelSexBase: Number(side.rel_sex_base) || 0
+        prevRelSexBase: Number(side.rel_sex_base) || 0,
+        otherLoverKey: _findOtherActiveLoverForHeroine(h, mKey, root)
       });
-    } else if (side?.relation === 'wavering' || side?.relation === 'quarrel') {
-      conservativeRelations.push({ hKey, relation: side.relation });
     }
+    Object.entries(h.sides || {}).forEach(([oKey, oSide]) => {
+      if (oKey !== mKey && oSide && oSide.keep_man === mKey) {
+        clearedKeepManRefs.push({ hKey, otherKey: oKey });
+      }
+    });
     if (h.lodge_with === mKey) {
       lodgeHeroines.push(hKey);
     }
@@ -774,13 +801,17 @@ function inspectManDepartureImpact(mKey, root = saveData) {
     clearedHostilityFrom,
     loverHeroines,
     conservativeRelations,
+    clearedKeepManRefs,
     lodgeHeroines,
     keptOwnRoomHeroines,
     wasCompanion: root.pc?.companion === mKey
   };
 }
 
-// 指令 4：房客請出幻想鄉（對齊 save_23 -> 24 實測：gone: true、清空房/目標、刪他男敵對、原戀人轉 ex/faded + reclaim: 5）
+// 指令 4：房客請出幻想鄉（對齊 save_23->24、save_92->93、save_94->95 實測）
+// - lover / wavering / quarrel 均轉 ex / faded、is_public: false、清空 keep_man、寫入 rel_sex_base 與 since_day
+// - 僅當女角同時另有在場戀人時，寫入 stolen_by / stolen_day、men[mKey].reclaim[hKey] = 5、他男敵對 +3 與另一戀人 how_day
+// - 同步清理其他對象 sides.*.keep_man === mKey；submit 與非戀人關係維持原狀
 function departManFromGensokyo(mKey, {
   root = saveData,
   initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
@@ -804,18 +835,44 @@ function departManFromGensokyo(mKey, {
 
   const convertedLovers = [];
   const reclaimedHeroines = [];
-  impact.loverHeroines.forEach(({ hKey, sexCount }) => {
-    const side = root.heroines?.[hKey]?.sides?.[mKey];
+  impact.loverHeroines.forEach(({ hKey, sexCount, otherLoverKey }) => {
+    const h = root.heroines?.[hKey];
+    const side = h?.sides?.[mKey];
     if (!side) return;
     side.relation = 'ex';
     side.ex_reason = 'faded';
+    side.is_public = false;
     side.since_day = curDay;
     side.rel_sex_base = sexCount;
     side.keep_man = '';
-    if (!man.reclaim || typeof man.reclaim !== 'object') man.reclaim = {};
-    man.reclaim[hKey] = 5;
+    if (Array.isArray(side.confront_also) && side.confront_also.length > 0) {
+      side.confront_also = [];
+    }
+    if (side.farewell) {
+      side.farewell = '';
+    }
+    if (otherLoverKey) {
+      side.stolen_by = otherLoverKey;
+      side.stolen_day = curDay;
+      if (!man.reclaim || typeof man.reclaim !== 'object') man.reclaim = {};
+      man.reclaim[hKey] = 5;
+      if (otherLoverKey !== 'pc' && man.hostility && typeof man.hostility === 'object'
+        && Object.prototype.hasOwnProperty.call(man.hostility, otherLoverKey)) {
+        man.hostility[otherLoverKey] = Math.min(100, (Number(man.hostility[otherLoverKey]) || 0) + 3);
+      }
+      if (h?.sides?.[otherLoverKey]) {
+        h.sides[otherLoverKey].how_day = curDay;
+      }
+      reclaimedHeroines.push(hKey);
+    }
     convertedLovers.push(hKey);
-    reclaimedHeroines.push(hKey);
+  });
+
+  impact.clearedKeepManRefs.forEach(({ hKey, otherKey }) => {
+    const oSide = root.heroines?.[hKey]?.sides?.[otherKey];
+    if (oSide && oSide.keep_man === mKey) {
+      oSide.keep_man = '';
+    }
   });
 
   const clearedLodgeHeroines = [];
@@ -853,6 +910,7 @@ function departManFromGensokyo(mKey, {
     convertedLovers,
     reclaimedHeroines,
     clearedHostilityFrom: impact.clearedHostilityFrom,
+    clearedKeepManRefs: impact.clearedKeepManRefs,
     clearedLodgeHeroines,
     keptOwnRoomHeroines: impact.keptOwnRoomHeroines,
     conservativeRelations: impact.conservativeRelations,
@@ -1023,6 +1081,8 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
         remapStrArr(s.trio_with);
         remapStrArr(s.accepted);
         _remapObjectKeysTwoPhase(s.accept_how, idMap, false);
+        _remapObjectKeysTwoPhase(s.cheat_days, idMap, false);
+        _remapObjectKeysTwoPhase(s.cheat_ok, idMap, false);
         _remapObjectKeysTwoPhase(s.man_ok, idMap, false);
         _remapObjectKeysTwoPhase(s.suspect, idMap, false);
         if (s.best_sex?.actor) s.best_sex.actor = remapStr(s.best_sex.actor);
@@ -1511,6 +1571,8 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
       if (Array.isArray(side.trio_with)) side.trio_with = side.trio_with.filter(x => x !== mKey);
       if (Array.isArray(side.accepted)) side.accepted = side.accepted.filter(x => x !== mKey);
       if (side.accept_how && mKey in side.accept_how) delete side.accept_how[mKey];
+      if (side.cheat_days && mKey in side.cheat_days) delete side.cheat_days[mKey];
+      if (side.cheat_ok && mKey in side.cheat_ok) delete side.cheat_ok[mKey];
       if (side.man_ok && mKey in side.man_ok) delete side.man_ok[mKey];
       if (side.suspect && mKey in side.suspect) delete side.suspect[mKey];
     });

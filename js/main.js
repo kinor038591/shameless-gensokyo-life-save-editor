@@ -1,6 +1,6 @@
-// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9.3) ===
+// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9.4) ===
 
-const EDITOR_VERSION = 'v4.9.3';
+const EDITOR_VERSION = 'v4.9.4';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -246,7 +246,7 @@ function buildLegacyVersionWarnHtml(ver, minVer, url, v013Url) {
 
   const linkV14 = `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.8.1 Release</a>`;
   const linkV13 = `<a href="${v013Url}" target="_blank" rel="noopener noreferrer" style="color:#89b4fa; text-decoration:underline; font-weight:bold;">v4.5.1 Release</a>`;
-  return `⚠️ 偵測到舊版存檔（Save <code>v${ver}</code>，低於本工具支援下限 <code>Save v${minVer}</code> / 體驗版 ver 0.5）。Alpha ver 0.14 請改用 ${linkV14}，ver 0.13 請改用 ${linkV13} 離線封存版。`;
+  return `⚠️ 偵測到舊版存檔（Save <code>v${ver}</code>，低於本工具支援下限 <code>Save v${minVer}</code> / 體驗版 ver 0.5 / 0.51）。Alpha ver 0.14 請改用 ${linkV14}，ver 0.13 請改用 ${linkV13} 離線封存版。`;
 }
 
 function updateVersionWarnBanner() {
