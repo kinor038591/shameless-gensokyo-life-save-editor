@@ -34,7 +34,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -288,7 +288,7 @@ function renderChangelogBox(container) {
 // ==========================================
 function renderHelpAboutBox(container) {
   const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s ?? ''));
-  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.9.4';
+  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.10';
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 

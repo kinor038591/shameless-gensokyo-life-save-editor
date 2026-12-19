@@ -217,6 +217,9 @@ input[type="file"] { display: none; }
 .modal-window:has(.settings-modal-body) {
   width: min(clamp(720px, 48rem, 900px), 95vw);
 }
+.modal-window:has(.progress-modal-body) {
+  width: min(clamp(820px, 58rem, 1080px), 95vw);
+}
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -931,19 +934,8 @@ table.compare-table.is-few-cols td:not(:first-child) {
 .field label.lbl-f2m { color: #f5c2e7; }
 .field label.lbl-m2f { color: #89dceb; }
 
-/* 12 女角代表色（對齊遊戲實機關係圖配色） */
-.hc-reimu   { color: #f38ba8 !important; }
-.hc-marisa  { color: #f9e2af !important; }
-.hc-sanae   { color: #a6e3a1 !important; }
-.hc-sakuya  { color: #89dceb !important; }
-.hc-yukari  { color: #b496f0 !important; }
-.hc-ran     { color: #d8b888 !important; }
-.hc-alice   { color: #94a3f8 !important; }
-.hc-kasen   { color: #e8a8d4 !important; }
-.hc-keine   { color: #86ccc6 !important; }
-.hc-mokou   { color: #f09c76 !important; }
-.hc-nitori  { color: #74c7ec !important; }
-.hc-meiling { color: #6bc297 !important; }
+/* 女角代表色（.hc-* 與 --hc-* 由 core.js 自 js/data/heroine_registry.js 動態注入 #heroineColorStyles，支援未知新女角自動上色） */
+.hc-fallback { color: var(--accent-pink) !important; }
 
 /* Tab 0 總覽工具列與分段切換鈕 */
 .ov-toolbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -3486,4 +3478,189 @@ button.notice-inline-link:hover {
   gap: 8px;
   padding-top: 8px;
   border-top: 1px dashed #313244;
+}
+
+/* === v4.10 Batch 2：跨周目進度檔 (progress.json) 管理彈窗樣式 === */
+.progress-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.progress-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 8px;
+}
+.progress-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .progress-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .progress-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.progress-kpi-box {
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.progress-kpi-lbl {
+  font-size: 0.75em;
+  color: var(--text-sub);
+  margin-bottom: 3px;
+}
+.progress-kpi-val {
+  font-size: 1.25em;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.progress-unlock-card {
+  background: #11111b;
+  border: 1px solid #45475a;
+  border-left: 4px solid #cba6f7;
+  border-radius: 8px;
+  padding: 11px 14px;
+}
+.progress-unlock-card.is-on {
+  background: rgba(166, 227, 161, 0.08);
+  border-color: rgba(166, 227, 161, 0.45);
+  border-left-color: var(--accent-green);
+}
+.progress-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: #181825;
+  border: 1px solid #585b70;
+  border-radius: 6px;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+}
+.progress-toggle-pill:hover {
+  border-color: var(--accent-green);
+}
+.progress-viewer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+.progress-viewer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  background: #181825;
+  border: 1px solid #2b2d42;
+  border-radius: 5px;
+  font-size: 0.82em;
+}
+.progress-viewer-key {
+  color: #89b4fa;
+  word-break: break-all;
+}
+.progress-viewer-val {
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+  text-align: right;
+  margin-left: auto;
+}
+
+/* === v4.10 Batch 3：第七主分頁「🧪 實驗室與劇本」實機測試沙盒樣式 === */
+.lab-sandbox-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lab-tool-card {
+  margin-bottom: 0;
+}
+.lab-probe-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.lab-probe-input {
+  flex: 1 1 320px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+.lab-preset-pills {
+  margin-bottom: 10px;
+}
+.lab-probe-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.lab-probe-pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  color: #cdd6f4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  line-height: 1.5;
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.lab-write-details {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #11111b;
+  border: 1px dashed #585b70;
+  border-radius: 6px;
+  font-size: 0.86em;
+}
+.lab-write-details summary {
+  cursor: pointer;
+  color: #f9e2af;
+  font-weight: bold;
+}
+.lab-probe-ta {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84em;
+  background: #181825;
+  color: var(--text-main);
+  border: 1px solid #45475a;
+  border-radius: 6px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+.lab-unknown-list {
+  max-height: 360px;
+  overflow: auto;
+}
+.lab-unknown-table td, .lab-unknown-table th {
+  text-align: left;
+  padding: 6px 8px;
 }

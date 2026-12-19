@@ -95,7 +95,17 @@ function replaceTextInOrbLines(orb, oldStr, newStr) {
 }
 
 function loadExternalOrbJson(parsed, fileName) {
-  if (parsed && Array.isArray(parsed.orbs) && (parsed.records || parsed.version !== undefined)) {
+  if (typeof validateProgressJson === 'function' && validateProgressJson(parsed).ok) {
+    const res = loadProgressDataIntoState(parsed, fileName);
+    if (res.ok) {
+      // 交由 progress_manager.js 單一狀態管理，清除單顆外部寶珠暫存以免遮蔽
+      externalOrbMode = null;
+      externalOrbData = null;
+      externalOrbFileName = 'orb_edited.json';
+      if (typeof updateProgressStatusBadge === 'function') updateProgressStatusBadge();
+      return true;
+    }
+  } else if (parsed && Array.isArray(parsed.orbs) && (parsed.records || parsed.version !== undefined)) {
     externalOrbMode = 'progress';
     externalOrbData = parsed;
     externalOrbFileName = fileName;
@@ -137,10 +147,21 @@ function renderOrbsManager(area) {
   extCard.style.marginBottom = '16px';
   extCard.style.borderColor = '#cba6f7';
 
+  const progLoaded = typeof hasProgressData === 'function' && hasProgressData();
+  const progState = progLoaded ? getProgressState() : null;
+  const activeExtMode = (externalOrbMode === 'single' && externalOrbData)
+    ? 'single'
+    : (progLoaded ? 'progress' : ((externalOrbMode === 'progress' && externalOrbData) ? 'progress' : null));
+  const activeProgData = progLoaded ? progState.data : (activeExtMode === 'progress' ? externalOrbData : null);
+  const activeProgName = progLoaded ? progState.fileName : externalOrbFileName;
+  const activeProgOrbs = activeExtMode === 'progress'
+    ? (typeof getProgressOrbs === 'function' ? getProgressOrbs(activeProgData) : (Array.isArray(activeProgData?.orbs) ? activeProgData.orbs : []))
+    : [];
+
   const extHeader = document.createElement('h3');
-  const modeLabel = externalOrbMode === 'progress'
-    ? L('tab5.orb.ext_progress', { file: externalOrbFileName, n: externalOrbData.orbs.length })
-    : externalOrbMode === 'single'
+  const modeLabel = activeExtMode === 'progress'
+    ? L('tab5.orb.ext_progress', { file: activeProgName, n: activeProgOrbs.length })
+    : activeExtMode === 'single'
       ? L('tab5.orb.ext_single', { file: externalOrbFileName })
       : L('tab5.orb.ext_default');
   const extTitleSpan = document.createElement('span');
@@ -149,7 +170,7 @@ function renderOrbsManager(area) {
   extHeader.appendChild(extTitleSpan);
 
   const extBtnBar = document.createElement('div');
-  extBtnBar.style.cssText = 'display:flex; gap:8px;';
+  extBtnBar.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; align-items:center;';
 
   const extInput = document.createElement('input');
   extInput.type = 'file';
@@ -173,6 +194,22 @@ function renderOrbsManager(area) {
     reader.readAsText(file);
   };
 
+  if (typeof openProgressManagerModal === 'function') {
+    const progMgrBtn = document.createElement('button');
+    progMgrBtn.type = 'button';
+    progMgrBtn.className = 'small-btn info-btn';
+    const progSum = progLoaded && typeof summarizeProgressData === 'function' ? summarizeProgressData(activeProgData) : null;
+    const progLblBase = L('tab5.orb.btn_manage_progress');
+    const progLbl = (progLblBase && progLblBase !== 'tab5.orb.btn_manage_progress')
+      ? progLblBase
+      : '🗂️ 管理進度檔 (progress.json)';
+    progMgrBtn.textContent = progSum
+      ? `${progLbl}${progSum.galleryAll ? ' · 全解鎖ON' : ''}${progSum.hasChanges ? ' *' : ''}`
+      : progLbl;
+    progMgrBtn.onclick = () => openProgressManagerModal();
+    extBtnBar.appendChild(progMgrBtn);
+  }
+
   const openExtBtn = document.createElement('button');
   openExtBtn.type = 'button';
   openExtBtn.className = 'small-btn purple-btn';
@@ -182,16 +219,20 @@ function renderOrbsManager(area) {
   extBtnBar.appendChild(extInput);
   extBtnBar.appendChild(openExtBtn);
 
-  if (externalOrbData) {
+  if (activeExtMode) {
     const exportExtBtn = document.createElement('button');
     exportExtBtn.type = 'button';
     exportExtBtn.className = 'small-btn';
-    exportExtBtn.textContent = externalOrbMode === 'progress' ? L('tab5.orb.btn_export_prog') : L('tab5.orb.btn_export_single_ext');
+    exportExtBtn.textContent = activeExtMode === 'progress' ? L('tab5.orb.btn_export_prog') : L('tab5.orb.btn_export_single_ext');
     exportExtBtn.onclick = () => {
-      const blob = new Blob([JSON.stringify(externalOrbData, null, "\t")], { type: 'application/json' });
+      const jsonOut = activeExtMode === 'progress'
+        ? (typeof serializeProgressJson === 'function' ? serializeProgressJson(activeProgData) : JSON.stringify(activeProgData, null, "\t"))
+        : JSON.stringify(externalOrbData, null, "\t");
+      const dlName = activeExtMode === 'progress' ? activeProgName : externalOrbFileName;
+      const blob = new Blob([jsonOut], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = externalOrbFileName; a.click();
+      a.href = url; a.download = dlName; a.click();
       URL.revokeObjectURL(url);
     };
 
@@ -199,7 +240,15 @@ function renderOrbsManager(area) {
     closeExtBtn.type = 'button';
     closeExtBtn.className = 'small-btn secondary';
     closeExtBtn.textContent = L('tab5.orb.btn_close_ext');
-    closeExtBtn.onclick = () => { externalOrbMode = null; externalOrbData = null; renderEditor(); };
+    closeExtBtn.onclick = () => {
+      if (activeExtMode === 'progress' && typeof resetProgressDataState === 'function') {
+        resetProgressDataState();
+        if (typeof updateProgressStatusBadge === 'function') updateProgressStatusBadge();
+      }
+      externalOrbMode = null;
+      externalOrbData = null;
+      renderEditor();
+    };
 
     extBtnBar.appendChild(exportExtBtn);
     extBtnBar.appendChild(closeExtBtn);
@@ -208,12 +257,12 @@ function renderOrbsManager(area) {
   extHeader.appendChild(extBtnBar);
   extCard.appendChild(extHeader);
 
-  if (!externalOrbData) {
+  if (!activeExtMode) {
     const sHint = document.createElement('div');
     sHint.className = 'hint';
     sHint.innerHTML = L('tab5.orb.ext_hint');
     extCard.appendChild(sHint);
-  } else if (externalOrbMode === 'single') {
+  } else if (activeExtMode === 'single') {
     const resultStr = extractOrbResultLine(externalOrbData);
     if (resultStr) {
       const resBanner = document.createElement('div');
@@ -222,8 +271,8 @@ function renderOrbsManager(area) {
       extCard.appendChild(resBanner);
     }
     extCard.appendChild(buildSingleOrbEditorBody(externalOrbData, true, false));
-  } else if (externalOrbMode === 'progress') {
-    const pOrbs = externalOrbData.orbs || [];
+  } else if (activeExtMode === 'progress') {
+    const pOrbs = activeProgOrbs;
     if (pOrbs.length === 0) {
       // B7B-BUG-01：改用 createElement + appendChild，保住頂部外部操作按鈕事件
       const emptyProg = document.createElement('div');
@@ -244,7 +293,12 @@ function renderOrbsManager(area) {
           URL.revokeObjectURL(url);
         }, () => {
           if (confirm(L('tab5.orb.confirm_del_prog'))) {
-            pOrbs.splice(pIdx, 1);
+            if (typeof removeProgressOrbAt === 'function' && progLoaded) {
+              removeProgressOrbAt(activeProgData, pIdx);
+            } else {
+              pOrbs.splice(pIdx, 1);
+            }
+            if (typeof updateProgressStatusBadge === 'function') updateProgressStatusBadge();
             renderEditor();
           }
         }));
@@ -443,6 +497,7 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
     if (!isExternal) {
       notifyDataChanged();
     } else {
+      if (typeof updateProgressStatusBadge === 'function') updateProgressStatusBadge();
       if (typeof renderEditor === 'function') renderEditor();
       if (isModal && typeof activeModalRenderer === 'function' && activeModalRenderer) activeModalRenderer();
     }

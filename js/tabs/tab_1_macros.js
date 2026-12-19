@@ -1,4 +1,4 @@
-// === 第二主分頁（右側工具）：🧪 情境劇本巨集 [實驗]（v4.9.3：11 組劇本含「請離房客」與「特殊日期事件」 ＋ 頂部橫排選擇列 ＋ 偏好記憶 ＋ 跨頁復原警示） ===
+// === 第七主分頁（子頁 1）：🎬 情境劇本巨集（v4.10：獨立於 Tab 6 實驗室與劇本，承接 11 組劇本、單步復原與跨頁 openMacroWithPreset 跳轉） ===
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
@@ -31,7 +31,7 @@ function openMacroWithPreset(macroId, partialParams = null) {
   }
 
   if (typeof switchSection === 'function') {
-    switchSection('dynamic', 'macros');
+    switchSection('lab', 'lab_macros');
   } else if (typeof renderEditor === 'function') {
     renderEditor();
   }

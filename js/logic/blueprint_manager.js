@@ -101,70 +101,10 @@ function getStarterHeroBlueprints() {
   ];
 }
 
-// 遊戲預設 12 女角原始人設（對齊 Trial ver 0.5 / Save v52 實檔，唯讀不可刪除）
-const DEFAULT_HERO_PRESETS = {
-  reimu: {
-    fertility: 'normal',
-    traits: { chastity: 'lover_only', fickleness: 'devoted', initiative: 'passive', jealousy: 'jealous', libido: 'modest', loneliness: 'fine', sensitivity: 'slightly_dull', shyness: 'normal', sociability: 'aloof' },
-    talents: ['drinker', 'strong_drinker', 'money_weak']
-  },
-  marisa: {
-    fertility: 'normal',
-    traits: { chastity: 'lover_only', fickleness: 'careful', initiative: 'active', jealousy: 'easygoing', libido: 'high', loneliness: 'lonely', sensitivity: 'sensitive', shyness: 'normal', sociability: 'outgoing' },
-    talents: ['flirty', 'night_owl']
-  },
-  sanae: {
-    fertility: 'normal',
-    traits: { chastity: 'moody', fickleness: 'fickle', initiative: 'active', jealousy: 'easygoing', libido: 'high', loneliness: 'needy', sensitivity: 'sensitive', shyness: 'bold', sociability: 'sociable' },
-    talents: ['temperamental', 'guiltless', 'danger_heat']
-  },
-  sakuya: {
-    fertility: 'normal',
-    traits: { chastity: 'cautious', fickleness: 'devoted', initiative: 'passive', jealousy: 'jealous', libido: 'low', loneliness: 'sometimes', sensitivity: 'slightly_dull', shyness: 'shy', sociability: 'reserved' },
-    talents: ['cool', 'serious']
-  },
-  yukari: {
-    fertility: 'normal',
-    traits: { chastity: 'loose', fickleness: 'devoted', initiative: 'active', jealousy: 'indifferent', libido: 'high', loneliness: 'fine', sensitivity: 'slightly_dull', shyness: 'bold', sociability: 'aloof' },
-    talents: ['leads', 'night_owl', 'guiltless']
-  },
-  ran: {
-    fertility: 'normal',
-    traits: { chastity: 'lover_only', fickleness: 'devoted', initiative: 'passive', jealousy: 'easygoing', libido: 'high', loneliness: 'sometimes', sensitivity: 'sensitive', shyness: 'shy', sociability: 'reserved' },
-    talents: ['serves', 'solo_prone', 'cool'],
-    talentArgs: { serves: 'yukari' }
-  },
-  alice: {
-    fertility: 'normal',
-    traits: { chastity: 'lover_only', fickleness: 'careful', initiative: 'modest', jealousy: 'possessive', libido: 'modest', loneliness: 'needy', sensitivity: 'sensitive', shyness: 'normal', sociability: 'reserved' },
-    talents: ['dependent', 'crybaby', 'shy_stranger']
-  },
-  kasen: {
-    fertility: 'normal',
-    traits: { chastity: 'cautious', fickleness: 'careful', initiative: 'modest', jealousy: 'easygoing', libido: 'modest', loneliness: 'sometimes', sensitivity: 'very_sensitive', shyness: 'shy', sociability: 'sociable' },
-    talents: ['pushover', 'sensitive_breast', 'wants_led', 'serious']
-  },
-  keine: {
-    fertility: 'normal',
-    traits: { chastity: 'lover_only', fickleness: 'careful', initiative: 'modest', jealousy: 'jealous', libido: 'modest', loneliness: 'sometimes', sensitivity: 'slightly_dull', shyness: 'normal', sociability: 'sociable' },
-    talents: ['serious', 'motherly']
-  },
-  mokou: {
-    fertility: 'normal',
-    traits: { chastity: 'moody', fickleness: 'easy', initiative: 'modest', jealousy: 'indifferent', libido: 'high', loneliness: 'lonely', sensitivity: 'sensitive', shyness: 'bold', sociability: 'aloof' },
-    talents: ['drifter', 'drinker', 'wants_led', 'money_weak']
-  },
-  nitori: {
-    fertility: 'normal',
-    traits: { chastity: 'lover_only', fickleness: 'devoted', initiative: 'active', jealousy: 'easygoing', libido: 'modest', loneliness: 'fine', sensitivity: 'sensitive', shyness: 'shy', sociability: 'sociable' },
-    talents: ['night_owl', 'money_weak']
-  },
-  meiling: {
-    fertility: 'normal',
-    traits: { chastity: 'moody', fickleness: 'devoted', initiative: 'passive', jealousy: 'indifferent', libido: 'insatiable', loneliness: 'fine', sensitivity: 'dull', shyness: 'normal', sociability: 'sociable' },
-    talents: ['flirty', 'sensitive_pussy', 'strong_drinker']
-  }
-};
+// 遊戲預設 12 女角原始人設（由 heroine_registry.js 單一事實來源衍生，唯讀不可刪除）
+const DEFAULT_HERO_PRESETS = (typeof getHeroineDefaultPresetsMap === 'function')
+  ? getHeroineDefaultPresetsMap()
+  : {};
 
 function loadBlueprints(type) {
   const key = type === 'hero' ? BP_HERO_STORAGE_KEY : BP_MAN_STORAGE_KEY;
@@ -203,7 +143,7 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false, targetO
     const starters = getStarterHeroBlueprints();
     const readOnlyList = [];
 
-    const targetKeys = targetKey ? [targetKey] : Object.keys(DEFAULT_HERO_PRESETS);
+    const targetKeys = targetKey ? [targetKey] : ((typeof getAllHeroineIds === 'function') ? getAllHeroineIds(origRoot) : Object.keys(DEFAULT_HERO_PRESETS));
     targetKeys.forEach(k => {
       if (DEFAULT_HERO_PRESETS[k]) {
         readOnlyList.push({

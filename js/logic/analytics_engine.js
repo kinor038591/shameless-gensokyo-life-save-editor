@@ -6,8 +6,10 @@
 const AnalyticsEngine = (() => {
   const SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };
   const SLOT_NAMES = ['early', 'morning', 'noon', 'evening', 'night', 'late'];
-  // 體驗版可進行親密行為女角白名單（Trial ver 0.5 僅原 4 位女角開放；正式版全面開放後可調整或移除）
-  const DEMO_INTIMACY_WHITELIST = ['reimu', 'marisa', 'sanae', 'sakuya'];
+  // 體驗版可進行親密行為女角白名單（由 heroine_registry.js 單一事實來源衍生；正式版全面開放後只需調整註冊表）
+  const DEMO_INTIMACY_WHITELIST = (typeof getDemoIntimacyWhitelist === 'function')
+    ? getDemoIntimacyWhitelist()
+    : ['reimu', 'marisa', 'sanae', 'sakuya'];
 
   function hasRecordedIntimacy(hObj) {
     if (!hObj) return false;
@@ -47,7 +49,9 @@ const AnalyticsEngine = (() => {
   function getHeroKeys(root) {
     const r = resolveRoot(root);
     if (!r?.heroines) return [];
-    const base = typeof getAllHeroineKeys === 'function' ? getAllHeroineKeys(r) : [];
+    const base = (typeof getAllHeroineIds === 'function')
+      ? getAllHeroineIds(r, { presentOnly: true })
+      : (typeof getAllHeroineKeys === 'function' ? getAllHeroineKeys(r) : []);
     const keys = base.filter(k => r.heroines[k]);
     Object.keys(r.heroines).forEach(k => {
       if (!keys.includes(k)) keys.push(k);

@@ -20,7 +20,7 @@ function renderSettingsModalContent(body) {
 
   const prefs = (typeof loadEditorGlobalPrefs === 'function')
     ? loadEditorGlobalPrefs()
-    : { chartWhitelistOnly: true, confirmChangesBeforeExport: false, snapshotAutoApply: true, snapshotAutoReminderMode: 'banner' };
+    : { chartWhitelistOnly: true, confirmChangesBeforeExport: false, snapshotAutoApply: true, snapshotAutoReminderMode: 'banner', showLabSandbox: true };
 
   const wrap = document.createElement('div');
   wrap.className = 'settings-modal-body';
@@ -126,6 +126,28 @@ function renderSettingsModalContent(body) {
   });
   modeRow.appendChild(modeSeg);
   sec1.appendChild(modeRow);
+
+  const optLabLoc = L('modal.settings.opt_lab_sandbox');
+  const labRow = mkCheckRow(
+    (optLabLoc && optLabLoc !== 'modal.settings.opt_lab_sandbox')
+      ? optLabLoc
+      : '顯示第 7 分頁「🔬 實機測試沙盒」子頁（進階路徑探針與未知鍵偵察用）',
+    prefs.showLabSandbox !== false,
+    (v) => {
+      if (typeof saveEditorGlobalPrefs === 'function') saveEditorGlobalPrefs({ showLabSandbox: v });
+      if (typeof saveData !== 'undefined' && saveData && typeof currentSection !== 'undefined' && currentSection === 'lab') {
+        if (!v && currentSubTab === 'lab_sandbox') {
+          currentSubTab = 'lab_macros';
+        }
+        if (typeof renderSubNav === 'function') renderSubNav();
+        if (typeof renderEditor === 'function') renderEditor();
+      }
+      rerenderSelf();
+    }
+  );
+  labRow.style.marginTop = '10px';
+  labRow.style.marginBottom = '0';
+  sec1.appendChild(labRow);
   wrap.appendChild(sec1);
 
   // ==========================================

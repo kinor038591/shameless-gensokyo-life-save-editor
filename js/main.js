@@ -1,6 +1,6 @@
-// === 主入口與六大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.9.4) ===
+// === 主入口與七大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.10) ===
 
-const EDITOR_VERSION = 'v4.9.4';
+const EDITOR_VERSION = 'v4.10';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -50,11 +50,12 @@ const exportBtn = document.getElementById('exportBtn');
 const changesReviewBtn = document.getElementById('changesReviewBtn');
 const snapshotsBtn = document.getElementById('snapshotsBtn');
 const revertAllBtn = document.getElementById('revertAllBtn');
+const progressStatusBtn = document.getElementById('progressStatusBtn');
 const mainNav = document.getElementById('mainNav');
 const subNav = document.getElementById('subNav');
 const editorArea = document.getElementById('editorArea');
 
-const MAIN_SECTION_ORDER = ['overview', 'dynamic', 'compare', 'audit', 'world', 'collection'];
+const MAIN_SECTION_ORDER = ['overview', 'dynamic', 'compare', 'audit', 'world', 'collection', 'lab'];
 const UI_PREFS_STORAGE_KEY = 'sgl_editor_ui_prefs_v1';
 const UI_PREFS_DEFAULT = { scale: 'md', density: 'normal', contrast: 'normal' };
 const UI_SCALE_VALID = new Set(['sm', 'md', 'lg', 'xl']);
@@ -332,6 +333,28 @@ function handleFile(file) {
         return;
       }
 
+      if (!parsed.heroines && typeof validateProgressJson === 'function' && validateProgressJson(parsed).ok) {
+        const hasRealSave = Boolean(saveData && saveData.heroines && Object.keys(saveData.heroines).length > 0);
+        const res = loadProgressDataIntoState(parsed, file.name);
+        if (res.ok) {
+          updateProgressStatusBadge();
+          if (!hasRealSave) {
+            if (typeof closeAllModals === 'function') closeAllModals(true);
+            saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
+            initialSaveData = structuredClone(saveData);
+            versionWarnDismissed = false;
+            mainNav.style.display = 'flex';
+            updateVersionWarnBanner();
+            switchSection('collection', 'orbs_mgr');
+            if (typeof openProgressManagerModal === 'function') openProgressManagerModal();
+          } else {
+            if (currentSection === 'collection') renderEditor();
+            if (typeof openProgressManagerModal === 'function') openProgressManagerModal();
+          }
+          return;
+        }
+      }
+
       if (!parsed.heroines && typeof loadExternalOrbJson === 'function' && loadExternalOrbJson(parsed, file.name)) {
         if (typeof closeAllModals === 'function') closeAllModals(true);
         if (!saveData) {
@@ -341,6 +364,7 @@ function handleFile(file) {
         versionWarnDismissed = false;
         mainNav.style.display = 'flex';
         updateVersionWarnBanner();
+        updateProgressStatusBadge();
         switchSection('collection', 'orbs_mgr');
         return;
       }
@@ -369,6 +393,7 @@ function handleFile(file) {
       updateVersionWarnBanner();
       updateChangesReviewBadge();
       updateSnapshotsBtnBadge();
+      updateProgressStatusBadge();
       lastDynamicSubTab = 'pc';
       switchSection('overview', 'status_board');
       runAutoApplySnapshotsOnLoad();
@@ -431,7 +456,6 @@ function executeRevertAllChanges() {
   if (currentSection === 'dynamic') {
     const isValidCurrent =
       currentSubTab === 'pc' ||
-      currentSubTab === 'macros' ||
       (currentSubTab.startsWith('hero:') && Boolean(saveData.heroines?.[currentSubTab.split(':')[1]])) ||
       (currentSubTab.startsWith('man:') && Boolean(saveData.men?.[currentSubTab.split(':')[1]]) && !saveData.men[currentSubTab.split(':')[1]].gone);
     if (!isValidCurrent) {
@@ -460,6 +484,26 @@ function executeSaveFileExport() {
 }
 
 let _lastAutoApplyUndo = null;
+
+function updateProgressStatusBadge() {
+  if (!progressStatusBtn) return;
+  if (typeof hasProgressData !== 'function' || !hasProgressData()) {
+    progressStatusBtn.style.display = 'none';
+    return;
+  }
+  const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
+  progressStatusBtn.style.display = 'inline-flex';
+  if (!sum) {
+    progressStatusBtn.textContent = '🗂️ progress.json';
+    return;
+  }
+  const tags = [];
+  if (sum.galleryAll) tags.push('✨');
+  if (sum.hasChanges) tags.push('*');
+  const suffix = tags.length > 0 ? ` ${tags.join('')}` : '';
+  progressStatusBtn.textContent = `🗂️ ${sum.fileName}${suffix}`;
+  progressStatusBtn.title = `已載入 ${sum.fileName} (v${sum.version ?? '?'})｜寶珠 ${sum.orbsCount}｜gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? `｜已變更 ${sum.changedCount} 項` : ''}（點擊管理）`;
+}
 
 function updateSnapshotsBtnBadge() {
   if (!snapshotsBtn) return;
@@ -647,7 +691,7 @@ function getGoneManKeys(root = saveData) {
 
 function getValidLastDynamicSubTab() {
   if (!saveData) return 'pc';
-  if (lastDynamicSubTab === 'pc' || lastDynamicSubTab === 'macros') return lastDynamicSubTab;
+  if (lastDynamicSubTab === 'pc') return lastDynamicSubTab;
   if (lastDynamicSubTab.startsWith('hero:')) {
     const hKey = lastDynamicSubTab.split(':')[1];
     if (saveData.heroines?.[hKey]) return lastDynamicSubTab;
@@ -675,13 +719,13 @@ function getSubNavItems(sec) {
     getActiveManKeys().forEach(k => {
       items.push({ id: `man:${k}`, label: `🧑 ${saveData.men[k].name || k}`, extraClass: 'man-sub' });
     });
-    items.push({ id: 'macros', label: L('sub.macros'), alignRight: true });
     const goneKeys = getGoneManKeys();
     if (goneKeys.length > 0) {
       items.push({
         id: 'gone_men',
         label: L('sub.gone_men', { n: goneKeys.length }),
         isAction: true,
+        alignRight: true,
         onClick: () => openGoneMenModal()
       });
     }
@@ -703,11 +747,18 @@ function getSubNavItems(sec) {
     const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
     items.push({ id: 'orbs_mgr', label: L("sub.orbs_mgr", { n: saveData.orbs?.length || 0 }) });
     items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }), extraClass: 'pc-sub' });
+  } else if (sec === 'lab') {
+    const mLoc = L('sub.lab_macros');
+    const sLoc = L('sub.lab_sandbox');
+    items.push({ id: 'lab_macros', label: (mLoc && mLoc !== 'sub.lab_macros') ? mLoc : '🎬 情境劇本' });
+    if (typeof isLabSandboxEnabled !== 'function' || isLabSandboxEnabled()) {
+      items.push({ id: 'lab_sandbox', label: (sLoc && sLoc !== 'sub.lab_sandbox') ? sLoc : '🔬 實機測試沙盒', extraClass: 'pc-sub' });
+    }
   }
   return items;
 }
 
-// 全域鍵盤快捷鍵：1~6 切換六大主分頁、Q/E 循環子分頁、Esc 關閉彈窗與設定浮層
+// 全域鍵盤快捷鍵：1~7 切換七大主分頁、Q/E 循環子分頁、Esc 關閉彈窗與設定浮層
 document.addEventListener('keydown', (e) => {
   const modalOpen = Boolean(activeModalRenderer);
   if (e.key === 'Escape') {
@@ -742,16 +793,25 @@ document.addEventListener('keydown', (e) => {
 });
 
 function switchSection(sec, sub = null) {
+  // 相容舊路徑防呆：若外部呼叫 switchSection('dynamic', 'macros') 自動轉向第 7 主分頁實驗室
+  if (sec === 'dynamic' && sub === 'macros') {
+    sec = 'lab';
+    sub = 'lab_macros';
+  }
   const defaultSubs = {
     overview: 'status_board',
     dynamic: getValidLastDynamicSubTab(),
     compare: 'men_matrix',
     audit: 'sex_detail',
     world: 'visual_map',
-    collection: 'orbs_mgr'
+    collection: 'orbs_mgr',
+    lab: 'lab_macros'
   };
   currentSection = sec;
   currentSubTab = sub || defaultSubs[sec];
+  if (sec === 'lab' && currentSubTab === 'lab_sandbox' && typeof isLabSandboxEnabled === 'function' && !isLabSandboxEnabled()) {
+    currentSubTab = 'lab_macros';
+  }
   if (sec === 'dynamic' && currentSubTab) lastDynamicSubTab = currentSubTab;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
   renderSubNav();
@@ -799,7 +859,6 @@ function renderEditor() {
     else if (currentSubTab === 'stats_charts') renderStatsChartsOverview(editorArea);
   } else if (currentSection === 'dynamic') {
     if (currentSubTab === 'pc') renderPcEditor(editorArea);
-    else if (currentSubTab === 'macros') renderScenarioMacrosTab(editorArea);
     else if (currentSubTab.startsWith('hero:')) renderHeroineEditor(editorArea, currentSubTab.split(':')[1]);
     else if (currentSubTab.startsWith('man:')) renderManEditor(editorArea, currentSubTab.split(':')[1]);
   } else if (currentSection === 'compare') {
@@ -813,6 +872,9 @@ function renderEditor() {
     else if (currentSubTab === 'sys_rules') renderSysRulesEditor(editorArea);
   } else if (currentSection === 'collection') {
     renderCollectionTab(editorArea);
+  } else if (currentSection === 'lab') {
+    if (typeof renderLabTab === 'function') renderLabTab(editorArea);
+    else if (typeof renderScenarioMacrosTab === 'function') renderScenarioMacrosTab(editorArea);
   }
 }
 

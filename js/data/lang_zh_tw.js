@@ -307,7 +307,9 @@ const LANG_ZH_TW = {
   "hero.talent.innate.danger_heat": "危險期亢奮", // [UI]
   "hero.talent.innate.danger_heat.desc": "危險期時性欲容易積累", // [UI]
   "hero.talent.innate.guiltless": "罪惡感淡薄", // [UI]
-  "hero.talent.innate.guiltless.desc": "出軌敗露也不在意。\n對自己的出軌也毫無愧疚。\n和房客上床的第二天,有時會主動來講給你聽", // [UI]
+  "hero.talent.innate.guiltless.desc": `出軌敗露也不在意。
+對自己的出軌也毫無愧疚。
+和房客上床的第二天,有時會主動來講給你聽`, // [UI]
   "hero.talent.innate.temperamental": "喜怒無常", // [UI]
   "hero.talent.innate.temperamental.desc": "心情變動很大,遲遲不能恢復", // [UI]
   "hero.talent.innate.dependent": "依賴", // [UI]
@@ -339,25 +341,38 @@ const LANG_ZH_TW = {
   "hero.talent.acq.sensitive_pussy": "私處敏感", // [UI]
   "hero.talent.acq.sensitive_pussy.desc": "手指、舔舐、插入的快感很大", // [UI]
   "hero.talent.acq.lewd": "淫亂", // [UI]
-  "hero.talent.acq.lewd.desc": "性欲強一級,貞操觀念鬆一級。\n也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。\n和房客上床的第二天,有時會主動來講給你聽", // [UI]
+  "hero.talent.acq.lewd.desc": `性欲強一級,貞操觀念鬆一級。
+也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。
+和房客上床的第二天,有時會主動來講給你聽`, // [UI]
   "hero.talent.acq.creampie_lover": "喜歡內射", // [UI]
-  "hero.talent.acq.creampie_lover.desc": "記住了被內射的滋味。\n台詞會改變", // [UI]
+  "hero.talent.acq.creampie_lover.desc": `記住了被內射的滋味。
+台詞會改變`, // [UI]
   "hero.talent.acq.cheater": "出軌癖", // [UI]
-  "hero.talent.acq.cheater.desc": "明明有戀人,卻多次和別的對象上床。\n即使有戀人也容易答應邀請", // [UI]
+  "hero.talent.acq.cheater.desc": `明明有戀人,卻多次和別的對象上床。
+即使有戀人也容易答應邀請`, // [UI]
   "hero.talent.acq.motherly": "母性", // [UI]
-  "hero.talent.acq.motherly.desc": "想照顧人、包容人的心情很強。\n生下孩子後也會獲得。\n台詞會改變", // [UI]
+  "hero.talent.acq.motherly.desc": `想照顧人、包容人的心情很強。
+生下孩子後也會獲得。
+台詞會改變`, // [UI]
   "hero.talent.acq.tells_all": "話匣子", // [UI]
-  "hero.talent.acq.tells_all.desc": "多次說起和房客之間的事後,變得想說了。\n和房客上床的第二天,會主動來講給你聽", // [UI]
+  "hero.talent.acq.tells_all.desc": `多次說起和房客之間的事後,變得想說了。
+和房客上床的第二天,會主動來講給你聽`, // [UI]
   "hero.talent.acq.exhibitionist": "露出癖", // [UI]
-  "hero.talent.acq.exhibitionist.desc": "在有人看着的地方一次次高潮,漸漸想被人看了。\n羞恥心會變成「想被看」。\n和房客上床的第二天,有時會主動來講給你聽", // [UI]
+  "hero.talent.acq.exhibitionist.desc": `在有人看着的地方一次次高潮,漸漸想被人看了。
+羞恥心會變成「想被看」。
+和房客上床的第二天,有時會主動來講給你聽`, // [UI]
   "hero.talent.acq.milk": "母乳", // [UI]
-  "hero.talent.acq.milk.desc": "從肚子變大起,到生下孩子後的一小段時間內會分泌母乳。\n台詞會改變", // [UI]
+  "hero.talent.acq.milk.desc": `從肚子變大起,到生下孩子後的一小段時間內會分泌母乳。
+台詞會改變`, // [UI]
   "hero.talent.acq.seducer": "色誘", // [UI]
-  "hero.talent.acq.seducer.desc": "多次用身體抵付生活費之後,用身體抵付成了習慣。\n即使有錢,早上也會來問能不能用身體抵付", // [UI]
+  "hero.talent.acq.seducer.desc": `多次用身體抵付生活費之後,用身體抵付成了習慣。
+即使有錢,早上也會來問能不能用身體抵付`, // [UI]
   "hero.talent.acq.sells_body": "為錢上床", // [UI]
-  "hero.talent.acq.sells_body.desc": "多次以金錢為交換和人上床。\n被亮出錢來,就再也無法拒絕", // [UI]
+  "hero.talent.acq.sells_body.desc": `多次以金錢為交換和人上床。
+被亮出錢來,就再也無法拒絕`, // [UI]
   "hero.talent.acq.distrust": "不信任男性", // [UI]
-  "hero.talent.acq.distrust.desc": "多次遭受強迫,變得無法相信男人。\n好感度不易提升", // [UI]
+  "hero.talent.acq.distrust.desc": `多次遭受強迫,變得無法相信男人。
+好感度不易提升`, // [UI]
 
   // game_man_axes
   "man.axes.roughness": "玩法", // [UI]
@@ -840,7 +855,6 @@ const LANG_ZH_TW = {
   "sub.men_matrix": "🧑 房客個性設計表", // [UI]
   "sub.hero_matrix": "🎀 女主角個性設計表", // [UI]
   "sub.recruits": "🏢 職業介紹所", // [UI]
-  "sub.macros": "🧪 情境劇本 [實驗]", // [UI]
   "sub.sex_detail": "📊 親密經歷明細", // [UI]
   "sub.intel_lib": "🕵️ 把柄與流言庫", // [UI]
   "sub.drug_log": "💊 用藥與薰香歷史 ({n})", // [UI]
@@ -851,7 +865,8 @@ const LANG_ZH_TW = {
   "sub.orbs_mgr": "🔮 記憶寶珠庫 ({n})", // [UI]
   "sub.photos_mgr": "📷 照片與偷拍相簿 ({n})", // [UI]
   "sub.gone_men": "🚪 已離開男角 ({n})", // [UI]
-  "msg.json_parse_err": "JSON 解析失敗，請確認檔案格式正確：\n{err}", // [UI]
+  "msg.json_parse_err": `JSON 解析失敗，請確認檔案格式正確：
+{err}`, // [UI]
   "msg.confirm_revert_all": "確定要捨棄所有修改，將全部數值還原為剛載入時的初始狀態嗎？", // [UI]
   "msg.confirm_lang_reload": "切換語言需要重新載入頁面，未匯出的修改將會遺失，確定要切換嗎？", // [UI]
   "nav.help": "📖 說明", // [UI]
@@ -883,6 +898,9 @@ const LANG_ZH_TW = {
   "app.snap_banner.skipped_note": "，略過 {n} 項", // [UI]
   "app.snap_banner.btn_undo": "↺ 撤銷本次自動套用", // [UI]
   "app.snap_banner.btn_manage": "📸 管理快照", // [UI]
+  "nav.lab": "🧪 實驗室與劇本", // [UI]
+  "sub.lab_macros": "🎬 情境劇本", // [UI]
+  "sub.lab_sandbox": "🔬 實機測試沙盒", // [UI]
 
   // ui_tab0_overview
   "ov.rel.title": "💞 男女關係熱力總覽（點擊角色名跳轉編輯）", // [UI]
@@ -1720,7 +1738,9 @@ const LANG_ZH_TW = {
   "macro.pure.lbl_drugs": "體內藥效", // [UI]
   "macro.pure.lbl_man_follow": "男角跟隨狀態", // [UI]
   "macro.undo_dirty_tip": "⚠️ 套用此劇本後您已在其他分頁修改過存檔，復原將會一併覆蓋後續手動編輯", // [UI]
-  "macro.confirm_undo_dirty": "⚠️ 偵測到您在套用「{name}」後，已在其他分頁進行過手動編輯。\n\n復原將會把整個存檔退回套用該劇本前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？", // [UI]
+  "macro.confirm_undo_dirty": `⚠️ 偵測到您在套用「{name}」後，已在其他分頁進行過手動編輯。
+
+復原將會把整個存檔退回套用該劇本前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？`, // [UI]
   "macro.item.daily_event": "🎉 特殊日期事件", // [UI]
   "macro.desc.daily_event": "建立或排程特殊日期事件（商店大減價 / 宴會 / 燥熱之日），自動檢查當日鎖定、單槽覆蓋與目標日約會衝突，並支援單步復原。", // [UI]
   "macro.event.status_summary": "📌 目前狀態｜今日事件：{today}｜已排程未來事件：{next}", // [UI]
@@ -1763,6 +1783,23 @@ const LANG_ZH_TW = {
   "macro.preg.lbl_candidates": "懷孕候選人名單", // [UI]
   "macro.preg.lbl_conceived_how": "無自覺受孕方式", // [UI]
   "macro.eff.preg_non_danger_force": "⚠️ Day {day} 非【{hero}】危險日週期（尚餘 {rem} 天），維持一般內射將強制寫入危險日記錄，並於滿 7 天時依設定強制加入懷孕候選人名單（{actor}）。", // [UI]
+  "tab6.sandbox.banner_title": "🔬 實機測試沙盒（開發與實驗工坊）", // [UI]
+  "tab6.sandbox.banner_desc": "純瀏覽零存檔汙染；凡於此頁執行的實驗性寫入皆會自動進入頂部「📋 本次異動確認」並支援單項 ↺ 還原（可於 ⚙️ 設定中心開關此子頁）。", // [UI]
+  "tab6.probe.title": "🔍 工具 A：JSON 路徑即時探針與安全實驗寫入", // [UI]
+  "tab6.probe.path_ph": "輸入存檔路徑（例：heroines.reimu.pack.noncon、flags.today_event、mod_vars）", // [UI]
+  "tab6.probe.btn_inspect": "🔍 探測", // [UI]
+  "tab6.probe.btn_copy": "📋 複製 JSON", // [UI]
+  "tab6.probe.write_summary": "✏️ 實驗性寫入／刪除此路徑（會計入 📋 本次異動確認並可 ↺ 還原）", // [UI]
+  "tab6.probe.btn_write": "✏️ 套用實驗寫入", // [UI]
+  "tab6.probe.btn_delete": "🗑️ 刪除此鍵", // [UI]
+  "tab6.unknown.title": "🛰️ 工具 B：未知新鍵偵察器（對照 Save v52 基準 · 發現 {n} 項）", // [UI]
+  "tab6.unknown.btn_copy_md": "📋 複製偵察報告 (MD)", // [UI]
+  "tab6.unknown.hint": "自動比對目前存檔與 Save v52 已知鍵白名單（涵蓋頂層、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角與非空 mod_vars），方便拿到正式版存檔第一時間鎖定新結構。", // [UI]
+  "tab6.unknown.all_known": "✅ 目前存檔所有鍵名與角色皆已收錄於 Save v52 已知基準，未發現未知新鍵（mod_vars 亦為空）。", // [UI]
+  "tab6.unknown.search_ph": "篩選未知鍵名路徑或數值...", // [UI]
+  "tab6.preg_lab.title": "🤰 工具 C：未滿 7 天懷孕生父認知實驗卡（實機驗證用）", // [UI]
+  "tab6.preg_lab.hint": "針對自然懷孕未滿 7 天（尚待第 7 天清晨結算候選生父）之女角，檢視 [受孕日 ± 3 日] 內的 danger_log 並即時預覽第 7 天候選清單；可逐筆切換為戴套（way: \"condom\"）或依目標對象微調，完全不碰 sexlog。", // [UI]
+  "tab6.preg_lab.none": "目前存檔中沒有「懷孕未滿 7 天且尚未察覺」的女角。", // [UI]
 
   // ui_tab2_design
   "tab2.talent.on": "✓ 已具備", // [UI]
@@ -1807,7 +1844,8 @@ const LANG_ZH_TW = {
   "tab2.add_man.session_empty": "本次尚未新增任何房客。", // [UI]
   "tab2.add_man.btn_del_short": "🗑️ 刪除", // [UI]
   "tab2.add_man.btn_del_tip": "安全刪除本次新增的房客（原存檔既有房客不可刪除）", // [UI]
-  "tab2.add_man.confirm_del": "確定要刪除本次新增的房客「{name}」({key}｜{room}) 嗎？\n將同步清除其全員關係、敵對表並回退 men_seq。", // [UI]
+  "tab2.add_man.confirm_del": `確定要刪除本次新增的房客「{name}」({key}｜{room}) 嗎？
+將同步清除其全員關係、敵對表並回退 men_seq。`, // [UI]
   "tab2.add_man.removed_msg": "🗑️ 已安全移除本次新增的房客「{name}」({key})，men_seq 已同步為 {seq}。", // [UI]
   "tab2.add_man.btn_fill_gaps": "🔢 補齊缺號", // [UI]
   "tab2.add_man.btn_fill_gaps_tip": "將本次新增的房客依目前順序緊縮補入最小可用空號（自動跳過既有與已離開編號）", // [UI]
@@ -1882,7 +1920,9 @@ const LANG_ZH_TW = {
   "tab2.recruits.roster_append": "➕ 追加", // [UI]
   "tab2.recruits.roster_del": "🗑️ 刪除", // [UI]
   "tab2.recruits.roster_del_confirm": "確定要刪除組合紀錄「{name}」嗎？", // [UI]
-  "tab2.recruits.roster_dup_confirm": "偵測到 {n} 位角色撞名（{names}）。\n要自動幫撞名角色隨機換名嗎？\n（按「取消」將保留原名並標示警告）", // [UI]
+  "tab2.recruits.roster_dup_confirm": `偵測到 {n} 位角色撞名（{names}）。
+要自動幫撞名角色隨機換名嗎？
+（按「取消」將保留原名並標示警告）`, // [UI]
   "tab2.recruits.v14_disabled_banner": "⚠️ <strong>體驗版 ver 0.5 / 0.51 說明</strong>：人里職業介紹所暫時關閉遊玩中途招募（新開局固定 0～1 位房客）。此分頁保留供維護組合紀錄與日後正式版銜接使用。", // [UI]
 
   // ui_blueprint
@@ -2085,7 +2125,8 @@ const LANG_ZH_TW = {
   "diff.warn_order": "⚠️ 偵測到舊檔 A（Day {dayA}）天數大於新檔 B（Day {dayB}），建議對調順序。", // [UI]
   "diff.edit_banner": "⚠️ <strong>差異回寫已解鎖</strong>：點擊「↶」將直接把槽位 {cur}（目前主存檔）的該欄位改為槽位 {other} 的數值；標記 ⚠️ 的連動區塊（懷孕／性交紀錄／住處）建議改由編輯頁或情境劇本操作。", // [UI]
   "diff.need_two_files": "📂 請將 1～2 份 save_*.json 拖曳至此處或上方槽位，載齊「基準舊檔 A」與「對照新檔 B」即可開始比對", // [UI]
-  "diff.err_too_many_files": "差異比對一次僅支援拖曳 1～2 份存檔。\n若需一次載入多份存檔觀察跨日走勢，請前往「🏆 戰況排行與趨勢」底部的折線圖。", // [UI]
+  "diff.err_too_many_files": `差異比對一次僅支援拖曳 1～2 份存檔。
+若需一次載入多份存檔觀察跨日走勢，請前往「🏆 戰況排行與趨勢」底部的折線圖。`, // [UI]
   "diff.sum_title": "📰 玩家動態變化摘要（共 {n} 項）", // [UI]
   "diff.sum_shown_of": "📰 玩家動態變化摘要（顯示 {shown} / 共 {total} 項）", // [UI]
   "diff.char_all": "全部角色", // [UI]
@@ -2341,6 +2382,7 @@ const LANG_ZH_TW = {
   "tab5.photo.spy_no_secret_note": "偷拍暫存不含 secret 鍵", // [UI]
   "tab5.photo.cg_keep_note": "💡 儲存時將完整保留原 cg 子物件欄位與所有未知鍵名。", // [UI]
   "tab5.photo.btn_save": "💾 儲存照片", // [UI]
+  "tab5.orb.btn_manage_progress": "🗂️ 管理進度檔 (progress.json)", // [UI]
 
   // ui_modals
   "modal.assets.title": "🎒 隨身道具禮物庫 & 🏠 屋敷裝修升級", // [UI]
@@ -2631,6 +2673,45 @@ const LANG_ZH_TW = {
   "modal.snapshots.def_name_all_fert": "全女角受孕難易度", // [UI]
   "modal.titles.extra_note": "「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。", // [UI]
   "modal.titles.extra_mutex_tag": "⇄ 互斥", // [UI]
+  "modal.settings.opt_lab_sandbox": "顯示第 7 分頁「🔬 實機測試沙盒」子頁（進階路徑探針與未知鍵偵察用）", // [UI]
+  "modal.progress.title": "🗂️ 跨周目進度檔 (progress.json) 管理", // [UI]
+  "modal.progress.not_loaded": "尚未載入跨周目進度檔 (progress.json)", // [UI]
+  "modal.progress.badge_clean": "與原始進度檔一致", // [UI]
+  "modal.progress.badge_dirty": "已變更 {n} 項（尚未匯出）", // [UI]
+  "modal.progress.btn_load": "📂 載入 progress.json", // [UI]
+  "modal.progress.btn_reload": "📂 更換進度檔", // [UI]
+  "modal.progress.btn_export": "💾 匯出 progress.json", // [UI]
+  "modal.progress.btn_revert": "↺ 還原變更", // [UI]
+  "modal.progress.btn_goto_orbs": "🔮 前往記憶寶珠頁 ({n})", // [UI]
+  "modal.progress.btn_unload": "✕ 卸載", // [UI]
+  "modal.progress.confirm_revert": "確定捨棄對 progress.json 的所有修改並還原至載入時狀態嗎？", // [UI]
+  "modal.progress.confirm_unload": "progress.json 尚有未匯出的修改，確定卸載關閉嗎？", // [UI]
+  "modal.progress.err_invalid": "無法載入進度檔：{err}", // [UI]
+  "modal.progress.err_json": "JSON 解析失敗：{err}", // [UI]
+  "modal.progress.empty_title": "載入遊戲存檔目錄中的 progress.json 以管理跨周目進度", // [UI]
+  "modal.progress.empty_desc": "progress.json 獨立於單輪存檔（save_*.json），負責記錄跨周目成就、畫廊、結局、記憶寶珠、跨周目繼承與全解鎖開關（gallery_all）。可點上方按鈕載入，或直接將 progress.json 拖曳至編輯器視窗。", // [UI]
+  "modal.progress.kpi_cleared": "通關次數 (cleared)", // [UI]
+  "modal.progress.kpi_orbs": "跨周目記憶寶珠", // [UI]
+  "modal.progress.kpi_achievements": "已解鎖成就", // [UI]
+  "modal.progress.kpi_gallery": "畫廊解鎖項", // [UI]
+  "modal.progress.kpi_episodes": "角色章節／結局", // [UI]
+  "modal.progress.kpi_records": "累計紀錄條目", // [UI]
+  "modal.progress.gallery_all_title": "🔓 全解鎖模式（gallery_all）", // [UI]
+  "modal.progress.gallery_all_on": "✅ 已開啟", // [UI]
+  "modal.progress.gallery_all_off": "🔒 關閉", // [UI]
+  "modal.progress.gallery_all_desc": "實測確認：僅將 gallery_all 設為 true 即可在遊戲中直接解鎖 4 項「番外」心得（行動力／體力不減、檢定必成／必敗）與原受畫廊鎖定之 Lv 3 心得，無須偽造成就或通關紀錄。", // [UI]
+  "modal.progress.gallery_all_chk": "啟用 gallery_all", // [UI]
+  "modal.progress.diff_prefix": "📝 本次對 progress.json 的變更：", // [UI]
+  "modal.progress.tab_achievements": "🏆 成就 ({n})", // [UI]
+  "modal.progress.tab_gallery": "🖼️ 畫廊 ({n})", // [UI]
+  "modal.progress.tab_episodes": "📖 章節／結局 ({n})", // [UI]
+  "modal.progress.tab_carry": "🎒 跨周目繼承 ({n})", // [UI]
+  "modal.progress.tab_peaks": "📈 能力高峰 ({n})", // [UI]
+  "modal.progress.tab_records": "📊 累計紀錄 ({n})", // [UI]
+  "modal.progress.search_ph": "篩選目前分頁之鍵名或數值（如 hypno_item / knows / ability）...", // [UI]
+  "modal.progress.sec_empty": "此區塊目前為空（無紀錄）。", // [UI]
+  "modal.progress.search_empty": "找不到符合篩選條件的項目。", // [UI]
+  "modal.progress.btn_more": "顯示更多（剩餘 {n} 筆）", // [UI]
 
   // ui_help
   "help.btn_copy_path": "📋 複製快捷路徑 (%APPDATA%)", // [UI]
@@ -2657,7 +2738,7 @@ const LANG_ZH_TW = {
   "help.link.prev_work": "🛒 購買前作《ルームシェア》 (DLsite)", // [UI]
   "help.link.cien": "📰 遊戲原作者 Ci-en 專頁（更新資訊）", // [UI]
   "help.link.twitter": "𝕏 遊戲原作者 X 頁面 (@AzarashiEmpire)", // [UI]
-  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 常用操作技巧與快捷鍵</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>檢視底層鍵名</strong>：滑鼠懸停在任何欄位名稱、素質、禮物或稱號上，即可查看對應的存檔英文鍵名與效果說明。</li><li><strong>單項與全部復原</strong>：修改過的數值左側會出現 <code>↺</code> 復原鈕（防連點誤觸）；頂部工具列亦提供「全部復原」。</li><li><strong>快速跳轉與聚焦</strong>：總覽熱力表與戰況看板點擊角色名可直接跳轉編輯；SVG 關係網<strong>單擊節點</strong>聚焦關聯線（<code>Esc</code> 解除），並可由底部焦點卡片直接跳轉編輯。</li><li><strong>鍵盤快捷鍵</strong>：數字鍵 <code>1</code>～<code>6</code> 快速切換六大主分頁，<code>Q</code> / <code>E</code> 循環切換子分頁，<code>Esc</code> 關閉彈窗。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 稱號與心得（技能樹）＆ 🧪 情境劇本 [實驗]</h3><p style=\"margin:0;\">主角頁操作列可開啟「<strong>🏅 稱號與心得</strong>」，自由解鎖 15 項稱號並獨立配置 13 條常規心得與 4 項番外心得（行動力／體力不減、必定成功／失敗）（顯示點數餘額並允許超額配點；宅邸滿 5 房或購買 3 項信用 A 裝修時亦會自動解鎖對應稱號）。「👤 角色動態編輯」右側提供 11 組「<strong>🧪 情境劇本 [實驗]</strong>」（含「🏠 入住與同居安排」、「🚪 請離房客」與「🎉 特殊日期事件」），套用前具即時差異預覽與單步復原快照（<code>↺ 復原上次劇本</code>）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 雙存檔差異比對 ＆ 🏆 戰況排行與趨勢 2.0</h3><p style=\"margin:0;\">「📜 經歷稽核 ➔ <strong>🔍 存檔差異比對</strong>」自動帶入目前存檔至槽位 B，拖曳舊檔至槽位 A 即可透過分類多選、角色篩選、即時搜尋與降噪開關檢視動態變化，並支援一鍵複製摘要與安全解鎖回寫。「🏆 戰況排行與趨勢」支援切換<strong>競爭與節奏</strong>、<strong>血統・風險與暗面</strong>及<strong>泳道與趨勢</strong>（拖曳多份不同天數存檔可繪製跨日折線、透過圖例 <code>🎯</code> 單獨檢視並自動產出「⚡ 跨檔顯著變動與關聯紀錄」）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 角色範本 (Blueprint)、房客重骰與職業介紹所</h3><p style=\"margin:0;\">於人設總表或單角設計彈窗點擊「📋 範本 / 重骰」或「📋 範本」，可儲存／套用自訂範本並支援 4 區固定差異預覽與整包 JSON 備份；房客彈窗另整合 <strong>🎲 依原型重骰</strong>（含單項留牌鎖定、四維原型偏移浮動與防誤關預覽記憶）。職業介紹所與「⚙️ 房客管理」共用 5 組平衡原型、分層獨立素質抽樣與五語不重複名稱池。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危險日自動推算 &amp; 🔮 記憶寶珠三層儲存</h3><p style=\"margin:0;\">危險日預設採實測公式「<code>🌙 自動推算</code>」免手動定位，點開調整視窗即可一鍵重骰相位（隨機／均勻打散／白名單錯開）或快切排卵藥效（若日後改版調整公式可切換「<code>🧭 手動校準</code>」）。記憶寶珠支援地圖現場（<code>save_*.json</code>）、已帶回（<code>progress.json</code>）與長期保存（<code>orbs/1_orb*.json</code>），皆可直接拖曳編輯。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">📋 本次異動、📸 數值快照與 ⚙️ 設定中心</h3><p style=\"margin:0;\">修改存檔後可點頂部「<strong>📋 本次異動</strong>」一次檢視所有變更、單項安全 <code>↺ 還原</code> 或 <code>↗ 前往檢視</code>，並可直接存為「<strong>📸 數值快照</strong>」（支援修改前一次性還原快照、常用模板與讀檔自動套用＋橫幅一鍵撤銷）。頂部工具列「<strong>⚙️ 設定</strong>」集中管理戰況白名單持久化、匯出前異動確認與全站瀏覽器記憶備份／分區重置；第 11 組劇本「<strong>🎉 特殊日期事件</strong>」與相簿整合篩選 CRUD 亦已就位。</p></div>", // [UI]
+  "help.guide.content_html": "<div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">💡 常用操作技巧與快捷鍵</h3><ul style=\"margin:0; padding-left:18px;\"><li><strong>檢視底層鍵名</strong>：滑鼠懸停在任何欄位名稱、素質、禮物或稱號上，即可查看對應的存檔英文鍵名與效果說明。</li><li><strong>單項與全部復原</strong>：修改過的數值左側會出現 <code>↺</code> 復原鈕（防連點誤觸）；頂部工具列亦提供「全部復原」。</li><li><strong>快速跳轉與聚焦</strong>：總覽熱力表與戰況看板點擊角色名可直接跳轉編輯；SVG 關係網<strong>單擊節點</strong>聚焦關聯線（<code>Esc</code> 解除），並可由底部焦點卡片直接跳轉編輯。</li><li><strong>鍵盤快捷鍵</strong>：數字鍵 <code>1</code>～<code>7</code> 快速切換七大主分頁，<code>Q</code> / <code>E</code> 循環切換子分頁，<code>Esc</code> 關閉彈窗。</li></ul></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🏅 稱號與心得（技能樹）＆ 🧪 情境劇本 [實驗]</h3><p style=\"margin:0;\">主角頁操作列可開啟「<strong>🏅 稱號與心得</strong>」，自由解鎖 15 項稱號並獨立配置 13 條常規心得與 4 項番外心得（行動力／體力不減、必定成功／失敗）（顯示點數餘額並允許超額配點；宅邸滿 5 房或購買 3 項信用 A 裝修時亦會自動解鎖對應稱號）。獨立第 7 主分頁「<strong>🧪 實驗室與劇本</strong>」提供 11 組「<strong>🎬 情境劇本</strong>」（含「🏠 入住與同居安排」、「🚪 請離房客」與「🎉 特殊日期事件」），套用前具即時差異預覽與單步復原快照（<code>↺ 復原上次劇本</code>）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🔍 雙存檔差異比對 ＆ 🏆 戰況排行與趨勢 2.0</h3><p style=\"margin:0;\">「📜 經歷稽核 ➔ <strong>🔍 存檔差異比對</strong>」自動帶入目前存檔至槽位 B，拖曳舊檔至槽位 A 即可透過分類多選、角色篩選、即時搜尋與降噪開關檢視動態變化，並支援一鍵複製摘要與安全解鎖回寫。「🏆 戰況排行與趨勢」支援切換<strong>競爭與節奏</strong>、<strong>血統・風險與暗面</strong>及<strong>泳道與趨勢</strong>（拖曳多份不同天數存檔可繪製跨日折線、透過圖例 <code>🎯</code> 單獨檢視並自動產出「⚡ 跨檔顯著變動與關聯紀錄」）。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">⚙️ 角色範本 (Blueprint)、房客重骰與職業介紹所</h3><p style=\"margin:0;\">於人設總表或單角設計彈窗點擊「📋 範本 / 重骰」或「📋 範本」，可儲存／套用自訂範本並支援 4 區固定差異預覽與整包 JSON 備份；房客彈窗另整合 <strong>🎲 依原型重骰</strong>（含單項留牌鎖定、四維原型偏移浮動與防誤關預覽記憶）。職業介紹所與「⚙️ 房客管理」共用 5 組平衡原型、分層獨立素質抽樣與五語不重複名稱池。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">🩸 危險日自動推算 &amp; 🔮 記憶寶珠三層儲存</h3><p style=\"margin:0;\">危險日預設採實測公式「<code>🌙 自動推算</code>」免手動定位，點開調整視窗即可一鍵重骰相位（隨機／均勻打散／白名單錯開）或快切排卵藥效（若日後改版調整公式可切換「<code>🧭 手動校準</code>」）。記憶寶珠支援地圖現場（<code>save_*.json</code>）、已帶回（<code>progress.json</code>）與長期保存（<code>orbs/1_orb*.json</code>），皆可直接拖曳編輯。</p></div><div class=\"card\" style=\"background:#11111b;\"><h3 style=\"margin-bottom:6px;\">📋 本次異動、📸 數值快照與 ⚙️ 設定中心</h3><p style=\"margin:0;\">修改存檔後可點頂部「<strong>📋 本次異動</strong>」一次檢視所有變更、單項安全 <code>↺ 還原</code> 或 <code>↗ 前往檢視</code>，並可直接存為「<strong>📸 數值快照</strong>」（支援修改前一次性還原快照、常用模板與讀檔自動套用＋橫幅一鍵撤銷）。頂部工具列「<strong>⚙️ 設定</strong>」集中管理戰況白名單持久化、匯出前異動確認、實驗室沙盒開關與全站瀏覽器記憶備份／分區重置；「🔮 記憶寶珠與照片庫」另提供獨立「<strong>🗂️ 跨周目進度檔 (progress.json) 管理</strong>」視窗。</p></div>", // [UI]
   "help.about.sec_game": "🎮 遊戲簡介", // [UI]
   "help.about.sec_links": "🔗 遊戲原作者「{creator}」官方頁面與支持連結", // [UI]
   "help.about.save_path_inline": "預設存檔路徑：", // [UI]
@@ -2719,5 +2800,7 @@ const LANG_ZH_TW = {
   "help.about.ver_current_html": "現行版本（<code>{ver}</code>）專注對應體驗版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）；載入更舊或更新版本的存檔時，工具將自動於頂部顯示相容性提醒。", // [UI]
   "help.link.github_issues": "🐛 回報錯誤 / 建議 (Issues)", // [UI]
   "help.link.github_releases": "📦 檢視全部 GitHub Releases", // [UI]
-  "help.link.github_repo": "💻 GitHub 專案頁" // [UI]
+  "help.link.github_repo": "💻 GitHub 專案頁", // [UI]
+  "help.changelog.v4_10.title": "✨ v4.10 — 獨立「🧪 實驗室與劇本」主分頁、跨周目進度檔管理視窗與正式版前置架構升級", // [UI]
+  "help.changelog.v4_10_html": "<li><strong>🧪 獨立第 7 主分頁「實驗室與劇本」（快捷鍵 <code>7</code>）</strong>：將原本位在「角色動態編輯」右側的 11 組情境劇本獨立為專屬主分頁，大幅精簡角色分頁導覽列；新增「<strong>🔬 實機測試沙盒</strong>」子頁，提供進階路徑檢視、新版本欄位偵察與懷孕未滿 7 天生父候選預覽工具（可於「⚙️ 設定」中自由開關）。</li><li><strong>🗂️ 獨立「跨周目進度檔 (progress.json)」管理視窗</strong>：新增專屬進度檔管理介面（可由「記憶寶珠與照片庫」開啟或直接拖曳 <code>progress.json</code> 載入，不覆蓋目前編輯中的主存檔），內建通關／成就／畫廊／紀錄摘要檢視與「<strong>🔓 全解鎖模式</strong>」一鍵開關，支援差異提醒與獨立匯出。</li><li><strong>🎨 角色資料整合與未來新角色相容</strong>：整合全站女主角順序、代表色、預設房間、日薪、喜愛禮物與預設範本至統一資料來源，未來遊戲新增角色時可自動配發專屬代表色並安全載入編輯。</li>" // [UI]
 };

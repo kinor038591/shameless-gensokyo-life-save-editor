@@ -30,24 +30,13 @@ function saveOvRelPrefs() {
   try { localStorage.setItem(OV_REL_PREFS_KEY, JSON.stringify(ovRelPrefs)); } catch (_) {}
 }
 
-// 遊戲開局預設女角同性親密度（12×12，對齊 Trial ver 0.5 / Save v52 實檔，未列組合預設 50）
-const DEFAULT_HEROINE_INTIMACY = {
-  reimu:   { marisa: 70, sanae: 30, sakuya: 50, yukari: 70, ran: 50, alice: 50, kasen: 70, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
-  marisa:  { reimu: 70, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 70, kasen: 50, keine: 50, mokou: 50, nitori: 70, meiling: 30 },
-  sanae:   { reimu: 30, marisa: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 70, meiling: 50 },
-  sakuya:  { reimu: 50, marisa: 50, sanae: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 70 },
-  yukari:  { reimu: 70, marisa: 50, sanae: 50, sakuya: 50, ran: 90, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
-  ran:     { reimu: 50, marisa: 50, sanae: 50, sakuya: 50, yukari: 90, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
-  alice:   { reimu: 50, marisa: 70, sanae: 50, sakuya: 50, yukari: 50, ran: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
-  kasen:   { reimu: 70, marisa: 50, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, keine: 50, mokou: 50, nitori: 50, meiling: 50 },
-  keine:   { reimu: 50, marisa: 50, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, mokou: 90, nitori: 50, meiling: 50 },
-  mokou:   { reimu: 50, marisa: 50, sanae: 50, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 90, nitori: 50, meiling: 50 },
-  nitori:  { reimu: 50, marisa: 70, sanae: 70, sakuya: 50, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, meiling: 50 },
-  meiling: { reimu: 50, marisa: 30, sanae: 50, sakuya: 70, yukari: 50, ran: 50, alice: 50, kasen: 50, keine: 50, mokou: 50, nitori: 50 }
-};
-
+// 遊戲開局預設女角同性親密度（由 heroine_registry.js 單一事實來源提供，未列組合預設 50）
 function getDefaultHeroineIntimacy(a, b) {
-  return DEFAULT_HEROINE_INTIMACY[a]?.[b] ?? 50;
+  if (typeof getDefaultIntimacyBetween === 'function') {
+    const val = getDefaultIntimacyBetween(a, b);
+    if (val !== null && val !== undefined) return val;
+  }
+  return 50;
 }
 
 function getHeroineIntimacyVal(a, b, root = saveData) {
@@ -69,7 +58,14 @@ function formatLoverHow(how, howDay = 0) {
 }
 
 function getHeroColorClass(hKey) {
-  return HEROINE_NAMES[hKey] ? `hc-${hKey}` : '';
+  const id = String(hKey || '').trim();
+  if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return '';
+  if ((typeof isKnownHeroineId === 'function' && isKnownHeroineId(id))
+    || (typeof HEROINE_NAMES !== 'undefined' && HEROINE_NAMES[id])
+    || (typeof saveData !== 'undefined' && saveData?.heroines?.[id])) {
+    return `hc-${id}`;
+  }
+  return '';
 }
 
 function getHeroNameLinkHtml(hKey, showResDot = true) {

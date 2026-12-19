@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v4.9.4">
+<meta name="app-version" content="v4.10">
 <title>放蕩幻想鄉生活 — Save Editor</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -69,6 +69,7 @@
     </div>
   </div>
 
+  <button type="button" id="progressStatusBtn" class="small-btn purple-btn" style="display:none;" onclick="if(typeof openProgressManagerModal==='function') openProgressManagerModal()" title="管理已載入的跨周目進度檔 (progress.json)">🗂️ progress.json</button>
   <button type="button" id="toolbarSettingsBtn" class="ui-prefs-btn" onclick="openSettingsModal()" data-i18n-title="nav.settings_tip" title="設定與瀏覽器記憶管理中心">⚙️</button>
 
   <div class="meta-bar" id="metaInfo" data-i18n="app.meta_empty">尚未載入檔案（支援點擊載入或直接拖曳 JSON 至視窗）</div>
@@ -85,7 +86,7 @@
   </div>
 </div>
 
-<!-- 第一層：六大主功能區 -->
+<!-- 第一層：七大主功能區 -->
 <div class="main-nav" id="mainNav" style="display:none;">
   <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 狀態與關係總覽</div>
   <div class="nav-btn" data-sec="dynamic" onclick="switchSection('dynamic')" data-i18n="nav.dynamic">👤 角色動態編輯</div>
@@ -93,6 +94,7 @@
   <div class="nav-btn" data-sec="audit" onclick="switchSection('audit')" data-i18n="nav.audit">📜 經歷稽核、把柄與紀錄</div>
   <div class="nav-btn" data-sec="world" onclick="switchSection('world')" data-i18n="nav.world">🗺️ 地圖調度與系統規則</div>
   <div class="nav-btn" data-sec="collection" onclick="switchSection('collection')" data-i18n="nav.collection">🔮 記憶寶珠與照片庫</div>
+  <div class="nav-btn" data-sec="lab" onclick="switchSection('lab')" data-i18n="nav.lab">🧪 實驗室與劇本</div>
   <div class="nav-btn" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 說明</div>
 </div>
 
@@ -106,6 +108,7 @@
 <script src="js/data/lang_en.js"></script>
 <script src="js/data/lang_ko.js"></script>
 <script src="js/data/lang_loader.js"></script>
+<script src="js/data/heroine_registry.js"></script>
 <script src="js/data/map_data.js"></script>
 <script src="js/data/constants.js"></script>
 <script src="js/data/recruit_presets.js"></script>
@@ -121,6 +124,7 @@
 <script src="js/logic/scenario_macros.js"></script>
 <script src="js/logic/save_diff.js"></script>
 <script src="js/logic/snapshot_manager.js"></script>
+<script src="js/logic/progress_manager.js"></script>
 
 <!-- 4. 共用彈窗層 -->
 <script src="js/modals/modal_assets.js"></script>
@@ -134,9 +138,10 @@
 <script src="js/modals/modal_changes.js"></script>
 <script src="js/modals/modal_snapshots.js"></script>
 <script src="js/modals/modal_settings.js"></script>
+<script src="js/modals/modal_progress.js"></script>
 <script src="js/modals/modal_help.js"></script>
 
-<!-- 5. 六大主分頁層 -->
+<!-- 5. 七大主分頁層 -->
 <script src="js/tabs/tab_0_overview.js"></script>
 <script src="js/tabs/tab_0_graph.js"></script>
 <script src="js/tabs/tab_0_charts_rivalry.js"></script>
@@ -152,6 +157,7 @@
 <script src="js/tabs/tab_4_map.js"></script>
 <script src="js/tabs/tab_4_rules.js"></script>
 <script src="js/tabs/tab_5_collection.js"></script>
+<script src="js/tabs/tab_6_lab.js"></script>
 
 <!-- 6. 入口與路由 -->
 <script src="js/main.js"></script>

@@ -19,7 +19,8 @@ const EDITOR_GLOBAL_PREFS_DEFAULT = {
   chartWhitelistOnly: true,
   confirmChangesBeforeExport: false,
   snapshotAutoApply: true,
-  snapshotAutoReminderMode: 'banner' // 'banner' | 'confirm' | 'silent'
+  snapshotAutoReminderMode: 'banner', // 'banner' | 'confirm' | 'silent'
+  showLabSandbox: true // v4.10：實驗室「🔬 實機測試沙盒」子頁開關（開發期預設開啟，正式公開可於設定切換）
 };
 
 const SNAPSHOT_REMINDER_MODES = new Set(['banner', 'confirm', 'silent']);
@@ -148,7 +149,8 @@ function loadEditorGlobalPrefs() {
       snapshotAutoApply: parsed.snapshotAutoApply !== undefined ? Boolean(parsed.snapshotAutoApply) : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoApply,
       snapshotAutoReminderMode: SNAPSHOT_REMINDER_MODES.has(parsed.snapshotAutoReminderMode)
         ? parsed.snapshotAutoReminderMode
-        : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoReminderMode
+        : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoReminderMode,
+      showLabSandbox: parsed.showLabSandbox !== undefined ? Boolean(parsed.showLabSandbox) : EDITOR_GLOBAL_PREFS_DEFAULT.showLabSandbox
     };
   } catch (_) {
     return { ...EDITOR_GLOBAL_PREFS_DEFAULT };
@@ -164,7 +166,8 @@ function saveEditorGlobalPrefs(patch = {}) {
     snapshotAutoApply: Boolean(merged.snapshotAutoApply),
     snapshotAutoReminderMode: SNAPSHOT_REMINDER_MODES.has(merged.snapshotAutoReminderMode)
       ? merged.snapshotAutoReminderMode
-      : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoReminderMode
+      : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoReminderMode,
+    showLabSandbox: merged.showLabSandbox !== undefined ? Boolean(merged.showLabSandbox) : EDITOR_GLOBAL_PREFS_DEFAULT.showLabSandbox
   };
   try {
     localStorage.setItem(EDITOR_GLOBAL_PREFS_KEY, JSON.stringify(clean));

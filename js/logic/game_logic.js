@@ -27,8 +27,12 @@ function isHighSaveVersion(root = saveData) {
 }
 
 function getAllHeroineKeys(root = saveData) {
-  const heroMap = root?.heroines;
+  const r = root || saveData;
+  const heroMap = r?.heroines;
   if (!heroMap || typeof heroMap !== 'object') return [];
+  if (typeof getAllHeroineIds === 'function') {
+    return getAllHeroineIds(r, { presentOnly: true });
+  }
   const keys = Object.keys(HEROINE_NAMES || {}).filter(k => Boolean(heroMap[k]));
   Object.keys(heroMap).forEach(k => {
     if (!keys.includes(k)) keys.push(k);
@@ -405,20 +409,15 @@ const NAGAYA_SINGLE_ROOMS = (typeof NAGAYA_ROOM_IDS !== 'undefined' && Array.isA
   : ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
 const MAX_ACTIVE_MEN_CAP = 5;
 
-const HEROINE_DEFAULT_NEW_MAN_SIDE = {
-  reimu:   { affection: 5,  mood: 50 },
-  marisa:  { affection: 15, mood: 60 },
-  sanae:   { affection: 20, mood: 60 },
-  sakuya:  { affection: 5,  mood: 50 },
-  yukari:  { affection: 0,  mood: 50 },
-  ran:     { affection: 5,  mood: 50 },
-  alice:   { affection: 5,  mood: 50 },
-  kasen:   { affection: 10, mood: 50 },
-  keine:   { affection: 15, mood: 50 },
-  mokou:   { affection: 5,  mood: 50 },
-  nitori:  { affection: 0,  mood: 50 },
-  meiling: { affection: 15, mood: 50 }
-};
+// 各女角對新房客開局預設好感／心情（由 heroine_registry.js 單一事實來源衍生）
+const HEROINE_DEFAULT_NEW_MAN_SIDE = (typeof getHeroineDefaultNewManSideMap === 'function')
+  ? getHeroineDefaultNewManSideMap()
+  : {
+      reimu: { affection: 5, mood: 50 }, marisa: { affection: 15, mood: 60 }, sanae: { affection: 20, mood: 60 },
+      sakuya: { affection: 5, mood: 50 }, yukari: { affection: 0, mood: 50 }, ran: { affection: 5, mood: 50 },
+      alice: { affection: 5, mood: 50 }, kasen: { affection: 10, mood: 50 }, keine: { affection: 15, mood: 50 },
+      mokou: { affection: 5, mood: 50 }, nitori: { affection: 0, mood: 50 }, meiling: { affection: 15, mood: 50 }
+    };
 
 function getResidentHousingStatus(root = saveData) {
   const used = new Set();
@@ -441,7 +440,7 @@ function getResidentHousingStatus(root = saveData) {
 }
 
 function createDefaultHeroineSideForNewMan(hKey, curDay = 1) {
-  const preset = HEROINE_DEFAULT_NEW_MAN_SIDE[hKey] || { affection: 5, mood: 50 };
+  const preset = (typeof getHeroineDefaultNewManSide === 'function') ? getHeroineDefaultNewManSide(hKey) : (HEROINE_DEFAULT_NEW_MAN_SIDE[hKey] || { affection: 5, mood: 50 });
   return {
     accept_how: {},
     accepted: [],
@@ -646,7 +645,7 @@ function checkoutHeroineRoom(hKey, {
     h.resident_reason = '';
   }
   if (moveToHome) {
-    const homeId = (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined' && HERO_DEFAULT_HOME_ROOMS[hKey]) || h.home_room || '';
+    const homeId = (typeof getHeroineMeta === 'function' ? getHeroineMeta(hKey).defaultHomeRoom : '') || (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined' && HERO_DEFAULT_HOME_ROOMS[hKey]) || h.home_room || '';
     if (homeId) h.room = homeId;
   }
 

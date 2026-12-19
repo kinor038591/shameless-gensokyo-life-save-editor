@@ -27,10 +27,52 @@ function registerSessionResetHook(fn) {
   }
 }
 
+let _lastHeroineColorStyleSig = '';
+
+// 由 js/data/heroine_registry.js 動態注入女角代表色 CSS 變數 (--hc-<id>) 與 .hc-<id> 類別（相容未知新女角自動上色）
+function injectHeroineColorStyles(saveRoot = null) {
+  if (typeof document === 'undefined' || !document.head) return;
+  const root = saveRoot || (typeof saveData !== 'undefined' ? saveData : null);
+  const ids = (typeof getAllHeroineIds === 'function')
+    ? getAllHeroineIds(root)
+    : ((typeof HEROINE_IDS !== 'undefined' && Array.isArray(HEROINE_IDS)) ? HEROINE_IDS : []);
+  if (ids.length === 0) return;
+
+  const validEntries = [];
+  ids.forEach(rawId => {
+    const id = String(rawId || '').trim();
+    if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return;
+    const color = (typeof getHeroineColor === 'function') ? getHeroineColor(id) : '#f38ba8';
+    validEntries.push([id, color]);
+  });
+
+  const sig = validEntries.map(([id, c]) => `${id}:${c}`).join('|');
+  let styleEl = document.getElementById('heroineColorStyles');
+  if (styleEl && sig === _lastHeroineColorStyleSig) return;
+
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'heroineColorStyles';
+    document.head.appendChild(styleEl);
+  }
+
+  const varLines = validEntries.map(([id, color]) => `  --hc-${id}: ${color};`);
+  const clsLines = validEntries.map(([id, color]) => `.hc-${id} { color: var(--hc-${id}, ${color}) !important; }`);
+  styleEl.textContent = [
+    '/* Auto-generated from js/data/heroine_registry.js */',
+    ':root {',
+    ...varLines,
+    '}',
+    ...clsLines
+  ].join('\n');
+  _lastHeroineColorStyleSig = sig;
+}
+
 function resetSessionUiState() {
   if (typeof UI_FOLD_STATE !== 'undefined' && UI_FOLD_STATE && typeof UI_FOLD_STATE === 'object') {
     Object.keys(UI_FOLD_STATE).forEach(k => { delete UI_FOLD_STATE[k]; });
   }
+  injectHeroineColorStyles(saveData);
   SESSION_RESET_HOOKS.forEach(fn => {
     try { fn(); } catch (_) {}
   });
@@ -175,6 +217,7 @@ function closeAllModals(force = false) {
 }
 
 function updateMetaBar(fileName) {
+  injectHeroineColorStyles(saveData);
   const meta = document.getElementById('metaInfo');
   if (!meta || !saveData) return;
   const savedAt = saveData.saved_at || "-";
@@ -587,4 +630,8 @@ function buildCard(title, rows, hintText = null) {
     card.appendChild(row);
   });
   return card;
+}
+
+if (typeof document !== 'undefined') {
+  injectHeroineColorStyles();
 }

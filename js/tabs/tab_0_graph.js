@@ -19,20 +19,8 @@ if (typeof registerSessionResetHook === 'function') {
   });
 }
 
-const GRAPH_HERO_COLORS = {
-  reimu: '#f38ba8',
-  marisa: '#f9e2af',
-  sanae: '#a6e3a1',
-  sakuya: '#89dceb',
-  yukari: '#b496f0',
-  ran: '#d8b888',
-  alice: '#94a3f8',
-  kasen: '#e8a8d4',
-  keine: '#86ccc6',
-  mokou: '#f09c76',
-  nitori: '#74c7ec',
-  meiling: '#6bc297'
-};
+// 由 heroine_registry.js 單一事實來源動態衍生
+const GRAPH_HERO_COLORS = (typeof getHeroineColorMap === 'function') ? getHeroineColorMap() : {};
 const GRAPH_FALLBACK_PALETTE = ['#f5c2e7', '#fab387', '#cba6f7', '#94e2d5', '#f2cdcd', '#b4befe'];
 
 if (!window._graphEscBound) {
@@ -61,6 +49,7 @@ function svgEl(tag, attrs = {}) {
 }
 
 function getGraphHeroColor(hKey, idx = 0) {
+  if (typeof getHeroineColor === 'function') return getHeroineColor(hKey);
   return GRAPH_HERO_COLORS[hKey] || GRAPH_FALLBACK_PALETTE[idx % GRAPH_FALLBACK_PALETTE.length];
 }
 
@@ -78,7 +67,9 @@ function getNodeMonogram(name, id) {
 // 1. 節點收集與動態幾何座標計算
 // ==========================================
 function buildGraphNodes() {
-  const hKeys = getAllHeroineKeys().filter(k => Boolean(saveData?.heroines?.[k]));
+  const hKeys = (typeof getAllHeroineIds === 'function')
+    ? getAllHeroineIds(saveData, { presentOnly: true })
+    : getAllHeroineKeys().filter(k => Boolean(saveData?.heroines?.[k]));
   const manKeys = getActiveManKeys();
   const pc = saveData?.pc;
 

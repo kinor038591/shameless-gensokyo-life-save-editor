@@ -29,20 +29,13 @@ const _buildDict = (prefix, keys) => Object.fromEntries(keys.map(k => [k, _T(`${
 
 const POWER_STAT_MAP = { weak: 10, mid: 50, strong: 90, strongest: 100 };
 
-const HEROINE_DAILY_INCOME = {
-  reimu: 10,
-  marisa: 12,
-  mokou: 12,
-  kasen: 20,
-  alice: 22,
-  meiling: 22,
-  sanae: 25,
-  keine: 30,
-  ran: 35,
-  nitori: 40,
-  sakuya: 50,
-  yukari: 60
-};
+// 女角日薪（由 heroine_registry.js 單一事實來源衍生）
+const HEROINE_DAILY_INCOME = (typeof getHeroineDailyIncomeMap === 'function')
+  ? getHeroineDailyIncomeMap()
+  : {
+      reimu: 10, marisa: 12, mokou: 12, kasen: 20, alice: 22, meiling: 22,
+      sanae: 25, keine: 30, ran: 35, nitori: 40, sakuya: 50, yukari: 60
+    };
 
 const PILL_OPTIONS = {
   pattern: _buildPills("man.field.pattern", ["naive", "chara", "pushy", "femboy"]),
@@ -98,18 +91,35 @@ const _MAP_LOCATION_PAIRS = (() => {
   return pairs;
 })();
 
-// 12 位女角姓名單一來源（對齊遊戲實機關係圖排序，VERIFIED_OPTIONS.target_heroine 直接共用）
-const HEROINE_IDS = [
-  "reimu", "marisa", "sanae", "sakuya",
-  "yukari", "ran", "alice", "kasen",
-  "keine", "mokou", "nitori", "meiling"
-];
+// 12 位女角順序與姓名（順序由 heroine_registry.js 單一事實來源衍生，未知新女角支援動態字典與存檔顯示名回退）
+const HEROINE_IDS = (typeof getHeroineRegistryList === 'function')
+  ? getHeroineRegistryList().map(entry => entry.id)
+  : [
+      "reimu", "marisa", "sanae", "sakuya",
+      "yukari", "ran", "alice", "kasen",
+      "keine", "mokou", "nitori", "meiling"
+    ];
 const HEROINE_NAMES = _buildDict("hero.name.full", HEROINE_IDS);
 const HEROINE_SHORT_NAMES = _buildDict("hero.name.short", HEROINE_IDS);
 
 function getHeroineName(hKey, shortOnly = false) {
-  if (shortOnly) return HEROINE_SHORT_NAMES[hKey] || HEROINE_NAMES[hKey] || hKey;
-  return HEROINE_NAMES[hKey] || hKey;
+  if (shortOnly) {
+    if (HEROINE_SHORT_NAMES[hKey]) return HEROINE_SHORT_NAMES[hKey];
+    if (HEROINE_NAMES[hKey]) return HEROINE_NAMES[hKey];
+  } else if (HEROINE_NAMES[hKey]) {
+    return HEROINE_NAMES[hKey];
+  }
+  const key = String(hKey || '');
+  if (!key) return '';
+  if (shortOnly) {
+    const dynShort = _T(`hero.name.short.${key}`);
+    if (dynShort && dynShort !== `hero.name.short.${key}`) return dynShort;
+  }
+  const dynFull = _T(`hero.name.full.${key}`);
+  if (dynFull && dynFull !== `hero.name.full.${key}`) return dynFull;
+  const saveDisp = (typeof saveData !== 'undefined' && saveData?.content?.heroines?.[key]) || '';
+  if (typeof saveDisp === 'string' && saveDisp.trim()) return saveDisp.trim();
+  return key;
 }
 
 // 雙向關係狀態單一來源（VERIFIED_OPTIONS.relation 直接共用，避免重複維護）
@@ -126,7 +136,7 @@ const VERIFIED_OPTIONS = {
   get target_heroine() {
     const ids = (typeof getAllHeroineKeys === 'function' && typeof saveData !== 'undefined' && saveData?.heroines)
       ? getAllHeroineKeys(saveData)
-      : HEROINE_IDS;
+      : ((typeof getAllHeroineIds === 'function') ? getAllHeroineIds(typeof saveData !== 'undefined' ? saveData : null) : HEROINE_IDS);
     const emptyLabel = (typeof L === 'function') ? L("man.field.target.empty") : _T("man.field.target.empty");
     return [
       { val: "", label: emptyLabel },
@@ -280,21 +290,23 @@ if (!SPECIAL_EVENT_LABELS.force || SPECIAL_EVENT_LABELS.force === "event.force")
 
 const SOURCE_LABELS = _buildDict("source", ["seen", "told", "heard", "public", "suspect"]);
 
-// 各女主角對應的喜愛禮物清單（12 女角 24 項，供 favorites_known 開關使用）
-const HEROINE_FAVORITE_GIFTS = {
-  reimu: ["yokan", "tea"],
-  marisa: ["mushroom", "book"],
-  sanae: ["manju", "ribbon"],
-  sakuya: ["black_tea", "ribbon"],
-  yukari: ["black_tea", "fine_sake"],
-  ran: ["tea", "aburaage"],
-  alice: ["cloth", "black_tea"],
-  kasen: ["manju", "peach"],
-  keine: ["book", "tea"],
-  mokou: ["fine_sake", "bamboo_shoot"],
-  nitori: ["cucumber", "gear"],
-  meiling: ["manju", "flowers"]
-};
+// 各女主角對應的喜愛禮物清單（由 heroine_registry.js 單一事實來源衍生，12 女角 24 項）
+const HEROINE_FAVORITE_GIFTS = (typeof getHeroineFavoriteGiftsMap === 'function')
+  ? getHeroineFavoriteGiftsMap()
+  : {
+      reimu: ["yokan", "tea"],
+      marisa: ["mushroom", "book"],
+      sanae: ["manju", "ribbon"],
+      sakuya: ["black_tea", "ribbon"],
+      yukari: ["black_tea", "fine_sake"],
+      ran: ["tea", "aburaage"],
+      alice: ["cloth", "black_tea"],
+      kasen: ["manju", "peach"],
+      keine: ["book", "tea"],
+      mokou: ["fine_sake", "bamboo_shoot"],
+      nitori: ["cucumber", "gear"],
+      meiling: ["manju", "flowers"]
+    };
 
 // 各禮物對應的喜愛女主角（由 HEROINE_FAVORITE_GIFTS 自動反推，維持單一事實來源）
 const GIFT_FAVORITE_HEROINES = (() => {

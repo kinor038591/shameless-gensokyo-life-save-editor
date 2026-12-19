@@ -1,21 +1,23 @@
 // === 幻想鄉 8 區 49 房座標、房間常數（視線／可上鎖／預設住戶）與精簡網格配置 ===
 // 顯示文字統一由 lang_*.js 的 map.* 提供
 
-// 12 位女主角預設自宅房間（全站共用常數：地圖頁、住戶管理、情境劇本共用）
-const HERO_DEFAULT_HOME_ROOMS = {
-  reimu:   'shrine_reimu',
-  marisa:  'forest_marisa',
-  sanae:   'mountain_sanae',
-  sakuya:  'scarlet_sakuya',
-  yukari:  'mayohiga_yukari',
-  ran:     'mayohiga_ran',
-  alice:   'forest_alice',
-  kasen:   'shrine_kasen',
-  keine:   'village_keine',
-  mokou:   'village_mokou',
-  nitori:  'mountain_nitori',
-  meiling: 'scarlet_meiling'
-};
+// 12 位女主角預設自宅房間（由 heroine_registry.js 單一事實來源衍生，維持全站既有常數名相容）
+const HERO_DEFAULT_HOME_ROOMS = (typeof getHeroineDefaultHomeRoomMap === 'function')
+  ? getHeroineDefaultHomeRoomMap()
+  : {
+      reimu:   'shrine_reimu',
+      marisa:  'forest_marisa',
+      sanae:   'mountain_sanae',
+      sakuya:  'scarlet_sakuya',
+      yukari:  'mayohiga_yukari',
+      ran:     'mayohiga_ran',
+      alice:   'forest_alice',
+      kasen:   'shrine_kasen',
+      keine:   'village_keine',
+      mokou:   'village_mokou',
+      nitori:  'mountain_nitori',
+      meiling: 'scarlet_meiling'
+    };
 
 // 房間視線常數（對應遊戲原生視線詞條，保留供日後機制分析與擴充使用）
 // sealed: 完全密室 | private: 密室 | private_sound: 密室(露音) | passers: 有人經過 | public: 眾目
