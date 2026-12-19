@@ -3439,3 +3439,51 @@ tr.date-conflict-row td:first-child {
   color: var(--accent-peach);
   font-size: 0.92em;
 }
+
+/* === v4.9.4+：首頁聲明內嵌導覽鈕與「關於本工具與連結」卡片排版 === */
+button.notice-inline-link {
+  background: transparent;
+  border: none;
+  color: var(--accent-blue);
+  text-decoration: underline;
+  padding: 0 2px;
+  font-size: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+button.notice-inline-link:hover {
+  color: var(--accent-yellow);
+  filter: none;
+}
+.help-about-meta {
+  font-size: 0.92em;
+  color: var(--accent-blue);
+  margin-bottom: 8px;
+}
+.help-about-legacy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.help-about-legacy-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #181825;
+  border: 1px solid #313244;
+  border-radius: 6px;
+}
+.help-about-savepath {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #313244;
+}

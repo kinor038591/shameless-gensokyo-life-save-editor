@@ -307,9 +307,7 @@ const LANG_ZH_TW = {
   "hero.talent.innate.danger_heat": "危險期亢奮", // [UI]
   "hero.talent.innate.danger_heat.desc": "危險期時性欲容易積累", // [UI]
   "hero.talent.innate.guiltless": "罪惡感淡薄", // [UI]
-  "hero.talent.innate.guiltless.desc": `出軌敗露也不在意。
-對自己的出軌也毫無愧疚。
-和房客上床的第二天,有時會主動來講給你聽`, // [UI]
+  "hero.talent.innate.guiltless.desc": "出軌敗露也不在意。\n對自己的出軌也毫無愧疚。\n和房客上床的第二天,有時會主動來講給你聽", // [UI]
   "hero.talent.innate.temperamental": "喜怒無常", // [UI]
   "hero.talent.innate.temperamental.desc": "心情變動很大,遲遲不能恢復", // [UI]
   "hero.talent.innate.dependent": "依賴", // [UI]
@@ -341,38 +339,25 @@ const LANG_ZH_TW = {
   "hero.talent.acq.sensitive_pussy": "私處敏感", // [UI]
   "hero.talent.acq.sensitive_pussy.desc": "手指、舔舐、插入的快感很大", // [UI]
   "hero.talent.acq.lewd": "淫亂", // [UI]
-  "hero.talent.acq.lewd.desc": `性欲強一級,貞操觀念鬆一級。
-也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。
-和房客上床的第二天,有時會主動來講給你聽`, // [UI]
+  "hero.talent.acq.lewd.desc": "性欲強一級,貞操觀念鬆一級。\n也容易主動約不是戀人的對象,被強行推倒也會就那樣接受。\n和房客上床的第二天,有時會主動來講給你聽", // [UI]
   "hero.talent.acq.creampie_lover": "喜歡內射", // [UI]
-  "hero.talent.acq.creampie_lover.desc": `記住了被內射的滋味。
-台詞會改變`, // [UI]
+  "hero.talent.acq.creampie_lover.desc": "記住了被內射的滋味。\n台詞會改變", // [UI]
   "hero.talent.acq.cheater": "出軌癖", // [UI]
-  "hero.talent.acq.cheater.desc": `明明有戀人,卻多次和別的對象上床。
-即使有戀人也容易答應邀請`, // [UI]
+  "hero.talent.acq.cheater.desc": "明明有戀人,卻多次和別的對象上床。\n即使有戀人也容易答應邀請", // [UI]
   "hero.talent.acq.motherly": "母性", // [UI]
-  "hero.talent.acq.motherly.desc": `想照顧人、包容人的心情很強。
-生下孩子後也會獲得。
-台詞會改變`, // [UI]
+  "hero.talent.acq.motherly.desc": "想照顧人、包容人的心情很強。\n生下孩子後也會獲得。\n台詞會改變", // [UI]
   "hero.talent.acq.tells_all": "話匣子", // [UI]
-  "hero.talent.acq.tells_all.desc": `多次說起和房客之間的事後,變得想說了。
-和房客上床的第二天,會主動來講給你聽`, // [UI]
+  "hero.talent.acq.tells_all.desc": "多次說起和房客之間的事後,變得想說了。\n和房客上床的第二天,會主動來講給你聽", // [UI]
   "hero.talent.acq.exhibitionist": "露出癖", // [UI]
-  "hero.talent.acq.exhibitionist.desc": `在有人看着的地方一次次高潮,漸漸想被人看了。
-羞恥心會變成「想被看」。
-和房客上床的第二天,有時會主動來講給你聽`, // [UI]
+  "hero.talent.acq.exhibitionist.desc": "在有人看着的地方一次次高潮,漸漸想被人看了。\n羞恥心會變成「想被看」。\n和房客上床的第二天,有時會主動來講給你聽", // [UI]
   "hero.talent.acq.milk": "母乳", // [UI]
-  "hero.talent.acq.milk.desc": `從肚子變大起,到生下孩子後的一小段時間內會分泌母乳。
-台詞會改變`, // [UI]
+  "hero.talent.acq.milk.desc": "從肚子變大起,到生下孩子後的一小段時間內會分泌母乳。\n台詞會改變", // [UI]
   "hero.talent.acq.seducer": "色誘", // [UI]
-  "hero.talent.acq.seducer.desc": `多次用身體抵付生活費之後,用身體抵付成了習慣。
-即使有錢,早上也會來問能不能用身體抵付`, // [UI]
+  "hero.talent.acq.seducer.desc": "多次用身體抵付生活費之後,用身體抵付成了習慣。\n即使有錢,早上也會來問能不能用身體抵付", // [UI]
   "hero.talent.acq.sells_body": "為錢上床", // [UI]
-  "hero.talent.acq.sells_body.desc": `多次以金錢為交換和人上床。
-被亮出錢來,就再也無法拒絕`, // [UI]
+  "hero.talent.acq.sells_body.desc": "多次以金錢為交換和人上床。\n被亮出錢來,就再也無法拒絕", // [UI]
   "hero.talent.acq.distrust": "不信任男性", // [UI]
-  "hero.talent.acq.distrust.desc": `多次遭受強迫,變得無法相信男人。
-好感度不易提升`, // [UI]
+  "hero.talent.acq.distrust.desc": "多次遭受強迫,變得無法相信男人。\n好感度不易提升", // [UI]
 
   // game_man_axes
   "man.axes.roughness": "玩法", // [UI]
@@ -866,8 +851,7 @@ const LANG_ZH_TW = {
   "sub.orbs_mgr": "🔮 記憶寶珠庫 ({n})", // [UI]
   "sub.photos_mgr": "📷 照片與偷拍相簿 ({n})", // [UI]
   "sub.gone_men": "🚪 已離開男角 ({n})", // [UI]
-  "msg.json_parse_err": `JSON 解析失敗，請確認檔案格式正確：
-{err}`, // [UI]
+  "msg.json_parse_err": "JSON 解析失敗，請確認檔案格式正確：\n{err}", // [UI]
   "msg.confirm_revert_all": "確定要捨棄所有修改，將全部數值還原為剛載入時的初始狀態嗎？", // [UI]
   "msg.confirm_lang_reload": "切換語言需要重新載入頁面，未匯出的修改將會遺失，確定要切換嗎？", // [UI]
   "nav.help": "📖 說明", // [UI]
@@ -1736,9 +1720,7 @@ const LANG_ZH_TW = {
   "macro.pure.lbl_drugs": "體內藥效", // [UI]
   "macro.pure.lbl_man_follow": "男角跟隨狀態", // [UI]
   "macro.undo_dirty_tip": "⚠️ 套用此劇本後您已在其他分頁修改過存檔，復原將會一併覆蓋後續手動編輯", // [UI]
-  "macro.confirm_undo_dirty": `⚠️ 偵測到您在套用「{name}」後，已在其他分頁進行過手動編輯。
-
-復原將會把整個存檔退回套用該劇本前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？`, // [UI]
+  "macro.confirm_undo_dirty": "⚠️ 偵測到您在套用「{name}」後，已在其他分頁進行過手動編輯。\n\n復原將會把整個存檔退回套用該劇本前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？", // [UI]
   "macro.item.daily_event": "🎉 特殊日期事件", // [UI]
   "macro.desc.daily_event": "建立或排程特殊日期事件（商店大減價 / 宴會 / 燥熱之日），自動檢查當日鎖定、單槽覆蓋與目標日約會衝突，並支援單步復原。", // [UI]
   "macro.event.status_summary": "📌 目前狀態｜今日事件：{today}｜已排程未來事件：{next}", // [UI]
@@ -1825,8 +1807,7 @@ const LANG_ZH_TW = {
   "tab2.add_man.session_empty": "本次尚未新增任何房客。", // [UI]
   "tab2.add_man.btn_del_short": "🗑️ 刪除", // [UI]
   "tab2.add_man.btn_del_tip": "安全刪除本次新增的房客（原存檔既有房客不可刪除）", // [UI]
-  "tab2.add_man.confirm_del": `確定要刪除本次新增的房客「{name}」({key}｜{room}) 嗎？
-將同步清除其全員關係、敵對表並回退 men_seq。`, // [UI]
+  "tab2.add_man.confirm_del": "確定要刪除本次新增的房客「{name}」({key}｜{room}) 嗎？\n將同步清除其全員關係、敵對表並回退 men_seq。", // [UI]
   "tab2.add_man.removed_msg": "🗑️ 已安全移除本次新增的房客「{name}」({key})，men_seq 已同步為 {seq}。", // [UI]
   "tab2.add_man.btn_fill_gaps": "🔢 補齊缺號", // [UI]
   "tab2.add_man.btn_fill_gaps_tip": "將本次新增的房客依目前順序緊縮補入最小可用空號（自動跳過既有與已離開編號）", // [UI]
@@ -1901,9 +1882,7 @@ const LANG_ZH_TW = {
   "tab2.recruits.roster_append": "➕ 追加", // [UI]
   "tab2.recruits.roster_del": "🗑️ 刪除", // [UI]
   "tab2.recruits.roster_del_confirm": "確定要刪除組合紀錄「{name}」嗎？", // [UI]
-  "tab2.recruits.roster_dup_confirm": `偵測到 {n} 位角色撞名（{names}）。
-要自動幫撞名角色隨機換名嗎？
-（按「取消」將保留原名並標示警告）`, // [UI]
+  "tab2.recruits.roster_dup_confirm": "偵測到 {n} 位角色撞名（{names}）。\n要自動幫撞名角色隨機換名嗎？\n（按「取消」將保留原名並標示警告）", // [UI]
   "tab2.recruits.v14_disabled_banner": "⚠️ <strong>體驗版 ver 0.5 / 0.51 說明</strong>：人里職業介紹所暫時關閉遊玩中途招募（新開局固定 0～1 位房客）。此分頁保留供維護組合紀錄與日後正式版銜接使用。", // [UI]
 
   // ui_blueprint
@@ -2106,8 +2085,7 @@ const LANG_ZH_TW = {
   "diff.warn_order": "⚠️ 偵測到舊檔 A（Day {dayA}）天數大於新檔 B（Day {dayB}），建議對調順序。", // [UI]
   "diff.edit_banner": "⚠️ <strong>差異回寫已解鎖</strong>：點擊「↶」將直接把槽位 {cur}（目前主存檔）的該欄位改為槽位 {other} 的數值；標記 ⚠️ 的連動區塊（懷孕／性交紀錄／住處）建議改由編輯頁或情境劇本操作。", // [UI]
   "diff.need_two_files": "📂 請將 1～2 份 save_*.json 拖曳至此處或上方槽位，載齊「基準舊檔 A」與「對照新檔 B」即可開始比對", // [UI]
-  "diff.err_too_many_files": `差異比對一次僅支援拖曳 1～2 份存檔。
-若需一次載入多份存檔觀察跨日走勢，請前往「🏆 戰況排行與趨勢」底部的折線圖。`, // [UI]
+  "diff.err_too_many_files": "差異比對一次僅支援拖曳 1～2 份存檔。\n若需一次載入多份存檔觀察跨日走勢，請前往「🏆 戰況排行與趨勢」底部的折線圖。", // [UI]
   "diff.sum_title": "📰 玩家動態變化摘要（共 {n} 項）", // [UI]
   "diff.sum_shown_of": "📰 玩家動態變化摘要（顯示 {shown} / 共 {total} 項）", // [UI]
   "diff.char_all": "全部角色", // [UI]
@@ -2661,7 +2639,7 @@ const LANG_ZH_TW = {
   "help.modal.title": "📖 存檔編輯器使用說明、更新日誌與相關連結", // [UI]
   "help.tab.guide": "📖 功能詳解", // [UI]
   "help.tab.changelog": "📝 更新日誌", // [UI]
-  "help.tab.about": "🔗 遊戲原作者・相關連結", // [UI]
+  "help.tab.about": "ℹ️ 關於本工具與連結", // [UI]
   "help.welcome.start_title": "📂 快速開始與存檔路徑", // [UI]
   "help.welcome.start_desc": "點擊上方「<strong>載入存檔</strong>」按鈕，或直接將 <code>save_*.json</code>、<code>progress.json</code>、<code>orbs/*.json</code> 拖曳至視窗任意位置即可開始編輯。", // [UI]
   "help.welcome.path_label": "遊戲預設存檔快捷路徑（點擊下方按鈕複製後，貼至檔案總管網址列按 Enter 即可自動開啟）：", // [UI]
@@ -2674,7 +2652,7 @@ const LANG_ZH_TW = {
   "help.about.creator_line": "遊戲原作者：{creator}（支持遊戲原作者請至下方官方頁面下載試玩版或購買前作）", // [UI]
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的續篇作品《放蕩幻想鄉生活》（體驗版）。</p>
 <p style="margin:0;">以宅邸為據點在幻想鄉四處走動，與相遇的女孩一起工作、約會；感情變好後能邀請進宅邸展開同居生活，體驗充滿日常互動與各種展開的幻想鄉生活模擬遊戲。</p>`, // [UI]
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具聲明（請務必閱讀）</div><ul style=\"margin:0; padding-left:18px;\"><li>本工具為第三方個人製作之非官方存檔編輯器，與遊戲原作者「<strong>大アザラシ帝国</strong>」無任何關聯。本工具或修改存檔所引發的問題與疑問，請勿回報給遊戲原作者。</li><li>本工具僅基於正常遊玩產生之存檔（JSON）結構觀察製作，未對遊戲本體進行反編譯／拆包，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。</li><li>本版本（<code>v4.9.4</code>）專注支援體驗版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）；若需編輯舊版 Alpha 存檔，請改至 GitHub 下載離線封存版（ver 0.14：<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.8.1 Release</a>／ver 0.13：<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">v4.5.1 Release</a>）。修改前請務必備份原始存檔。</li></ul>", // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具聲明（請務必閱讀）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方個人製作</strong>：本存檔編輯器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）製作維護，與遊戲原作者「<strong>大アザラシ帝国</strong>」無任何關聯。若遇到本工具的操作異常，或因修改存檔導致的遊戲問題，請至本專案 GitHub 回報，請勿向遊戲原作者反映編輯器相關問題。</li><li><strong>純觀察無拆包</strong>：僅基於正常遊玩產生之存檔（JSON）結構觀察製作，未對遊戲本體反編譯／拆包，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。</li><li><strong>對應版本與維護狀態</strong>：目前對應體驗版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）。因尚有許多未體驗的遊戲機制，部分功能可能尚不完整、譯名亦可能與實機略有差異；本專案為個人興趣維護，<strong>將視情況不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 關於本工具與舊版下載 ↗</button></li></ul>", // [UI]
   "help.link.demo": "⬇️ 下載本作體驗版 (Ci-en)", // [UI]
   "help.link.prev_work": "🛒 購買前作《ルームシェア》 (DLsite)", // [UI]
   "help.link.cien": "📰 遊戲原作者 Ci-en 專頁（更新資訊）", // [UI]
@@ -2683,7 +2661,7 @@ const LANG_ZH_TW = {
   "help.about.sec_game": "🎮 遊戲簡介", // [UI]
   "help.about.sec_links": "🔗 遊戲原作者「{creator}」官方頁面與支持連結", // [UI]
   "help.about.save_path_inline": "預設存檔路徑：", // [UI]
-  "help.about.disclaimer": "⚠️ 免責與權利聲明：本工具係由與遊戲原作者「大アザラシ帝国」無關之第三方個人製作的非官方存檔編輯器，僅供個人驗證與備份使用。本工具僅根據正常遊玩產生之存檔（JSON）觀察製作，未對遊戲本體進行解析或反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。請勿將本工具或修改存檔相關問題回報給遊戲原作者。若遊戲原作者提出停止公開或刪除要求，將立即配合處理。", // [UI]
+  "help.about.disclaimer": "⚠️ 免責與權利聲明：本存檔編輯器由與遊戲原作者「大アザラシ帝国」無關之第三方個人維護，僅供個人驗證與備份使用，修改前請務必備份原始存檔。本工具僅依據正常遊玩產生之存檔（JSON）結構觀察製作，未對遊戲本體進行解析或反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。如遇本工具操作異常或因修改存檔引起的問題，請至本專案 GitHub Issues 回報，切勿向遊戲原作者反映編輯器相關問題。若遊戲原作者提出停止公開或刪除要求，將立即配合處理。", // [UI]
   "help.changelog.current_badge": "目前版本", // [UI]
   "help.changelog.older_toggle": "📜 展開更早版本紀錄（共 {n} 項）", // [UI]
   "help.changelog.v4_5.title": "🌐 v4.5 — 五語系支援、稱號原文對照與日誌模組化", // [UI]
@@ -2732,5 +2710,14 @@ const LANG_ZH_TW = {
   "help.changelog.v4_9_4.title": "✨ v4.9.4 — 對應體驗版 ver 0.51、懷孕與請離劇本實機對齊、第 15 項稱號與四語原文校對", // [UI]
   "help.changelog.v4_9_4_html": "<li><strong>🆕 對應體驗版 ver 0.51（Save v52）</strong>：確認與 <code>ver 0.51</code> 存檔完全向下相容；新增／調整房客與女角純潔還原（完全重置）同步支援新版新增狀態，全站版本標示同步更新為 <code>ver 0.5 / 0.51</code>。</li><li><strong>🤰 懷孕劇本與戰況生父預測優化</strong>：未滿 7 天套用懷孕劇本時，改為將受孕前後期間內衝突的他方無套紀錄改記為「有戴套」（以改寫女角對避孕的認知取代直接刪除歷史紀錄），滿 7 天起不再更動其他對象紀錄，也不會重複灌水性經歷次數；同步完善「已告知懷孕」與晉升戀人時的狀態連動。戰況血統分析頁亦將無套外射納入候選並縮小預測天數範圍，更貼近遊戲實機判定。</li><li><strong>🚪 請離房客劇本對齊實機結算</strong>：請出幻想鄉時，將處於吵架或變心狀態的女角一併視為交往中關係轉為前戀人（不了了之），同步解除公開戀人標記與殘留狀態，服從關係維持原狀；僅在女角同時另有其他在場戀人時，才會觸發奪愛紀錄與情敵敵對上升。</li><li><strong>🏅 第 15 項稱號補齊與四語實機原文校對</strong>：主角稱號編輯器補齊催眠分類稱號「催眠師」（共 15 項稱號），精簡稱號與心得懸停提示（移除不再需要的日文原名對照）；完成全部稱號、心得（含 4 項番外）與女角後天素質的四語實機原文校對。</li>", // [UI]
   "help.changelog.v4_9_3.title": "🚀 v4.9.3 — 本次異動確認、數值快照與自動套用、第 11 組特殊日期事件劇本、相簿整合表與設定中心", // [UI]
-  "help.changelog.v4_9_3_html": "<li><strong>📋 本次異動確認彈窗與單項安全還原</strong>：頂部工具列新增 <code>📋 本次異動 (N)</code>，雙層 Diff 引擎自動收斂新增房客、同性親密雙向鍵與陣列集合，提供 7 段分類篩選、IME 安全搜尋、<code>↺ 還原</code> 單項安全撤銷（含刪空父鍵剪枝）與 <code>↗ 前往檢視</code> 精準跳轉，並預覽匯出時自動補齊的 <code>$.content.men</code> 顯示名。</li><li><strong>📸 數值快照與讀檔自動套用</strong>：支援從「本次異動」一鍵存修改前原始快照（預設 <code>1× 一次性</code>）或修改後目標快照，亦內建 4 種常用懶擷取模板；提供逐項預覽勾選套用、由上而下多組順序覆蓋與三段式讀檔自動套用提醒（橫幅＋一鍵撤銷／確認彈窗／靜默），嚴格防護跨檔缺角與高耦合禁區。</li><li><strong>🎉 特殊日期事件系統、相簿整合表與實機欄位補齊</strong>：新增「📅 特殊日期事件」檢視彈窗（支援檢視當日運行中事件、取消未來排程與清理上次宴會歷史殘留）與第 11 組劇本「<strong>🎉 特殊日期事件</strong>」（商店大減價／宴會／燥熱之日清晨 <code>lust +20</code>）；相簿整合 <code>pc.photos</code> 與 <code>pc.spy_shots</code> 支援 4 來源多維篩選、勾選批次刪除與新增／編輯彈窗；補齊 <code>distrust</code> 後天素質、用藥途徑 <code>tea</code>（茶飲）、情報類型 <code>force</code> 與 4 項番外心得（<code>ap_free</code>／<code>stamina_free</code>／互斥 <code>judge_success</code>⇄<code>judge_fail</code>）。</li><li><strong>📅 約會雙向撞期、懷孕劇本優化與獨立 ⚙️ 設定中心</strong>：約會彈窗新增主角／房客／全存檔視角、同日同時段雙向撞期偵測與 <code>📍 約會地點歷史</code> 面板；懷孕劇本支援 0–13 天與受孕日雙向連動（開放開局前負數日、非危險日週期提醒與階段快捷鈕）；頂部工具列新增獨立 <strong>⚙️ 設定中心</strong>（戰況白名單持久化、匯出前異動確認、全站 <code>localStorage</code> 備份還原與 4 級分區重置），並統一取消偏好膠囊與即時互動標籤之意外跳頁。</li>" // [UI]
+  "help.changelog.v4_9_3_html": "<li><strong>📋 本次異動確認彈窗與單項安全還原</strong>：頂部工具列新增 <code>📋 本次異動 (N)</code>，雙層 Diff 引擎自動收斂新增房客、同性親密雙向鍵與陣列集合，提供 7 段分類篩選、IME 安全搜尋、<code>↺ 還原</code> 單項安全撤銷（含刪空父鍵剪枝）與 <code>↗ 前往檢視</code> 精準跳轉，並預覽匯出時自動補齊的 <code>$.content.men</code> 顯示名。</li><li><strong>📸 數值快照與讀檔自動套用</strong>：支援從「本次異動」一鍵存修改前原始快照（預設 <code>1× 一次性</code>）或修改後目標快照，亦內建 4 種常用懶擷取模板；提供逐項預覽勾選套用、由上而下多組順序覆蓋與三段式讀檔自動套用提醒（橫幅＋一鍵撤銷／確認彈窗／靜默），嚴格防護跨檔缺角與高耦合禁區。</li><li><strong>🎉 特殊日期事件系統、相簿整合表與實機欄位補齊</strong>：新增「📅 特殊日期事件」檢視彈窗（支援檢視當日運行中事件、取消未來排程與清理上次宴會歷史殘留）與第 11 組劇本「<strong>🎉 特殊日期事件</strong>」（商店大減價／宴會／燥熱之日清晨 <code>lust +20</code>）；相簿整合 <code>pc.photos</code> 與 <code>pc.spy_shots</code> 支援 4 來源多維篩選、勾選批次刪除與新增／編輯彈窗；補齊 <code>distrust</code> 後天素質、用藥途徑 <code>tea</code>（茶飲）、情報類型 <code>force</code> 與 4 項番外心得（<code>ap_free</code>／<code>stamina_free</code>／互斥 <code>judge_success</code>⇄<code>judge_fail</code>）。</li><li><strong>📅 約會雙向撞期、懷孕劇本優化與獨立 ⚙️ 設定中心</strong>：約會彈窗新增主角／房客／全存檔視角、同日同時段雙向撞期偵測與 <code>📍 約會地點歷史</code> 面板；懷孕劇本支援 0–13 天與受孕日雙向連動（開放開局前負數日、非危險日週期提醒與階段快捷鈕）；頂部工具列新增獨立 <strong>⚙️ 設定中心</strong>（戰況白名單持久化、匯出前異動確認、全站 <code>localStorage</code> 備份還原與 4 級分區重置），並統一取消偏好膠囊與即時互動標籤之意外跳頁。</li>", // [UI]
+  "help.about.dev_status_html": "<strong>開發與更新狀態</strong>：存檔編輯器仍在持續開發與調整中。因許多遊戲機制尚未實際體驗過，部分功能可能尚不完整，介面譯名亦可能與實機略有差異（將滑鼠懸停於欄位名稱可檢視存檔英文鍵名）。本專案為個人興趣維護，<strong>將視情況不定期更新</strong>；若遇到編輯器異常，或發現介面用語與遊戲實機不同，歡迎附截圖或實機原文至下方 GitHub Issues 協助回報。", // [UI]
+  "help.about.legacy_label": "若需編輯舊版存檔，請至 GitHub 下載對應之離線封存版：", // [UI]
+  "help.about.maintainer_line_html": "目前版本：<code>{ver}</code> ｜ 工具作者與維護：<strong>{author}</strong>（第三方個人專案，非遊戲原作者）", // [UI]
+  "help.about.sec_tool": "🛠️ 關於本存檔編輯器", // [UI]
+  "help.about.sec_versions": "📦 版本對應與舊版封存", // [UI]
+  "help.about.ver_current_html": "現行版本（<code>{ver}</code>）專注對應體驗版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）；載入更舊或更新版本的存檔時，工具將自動於頂部顯示相容性提醒。", // [UI]
+  "help.link.github_issues": "🐛 回報錯誤 / 建議 (Issues)", // [UI]
+  "help.link.github_releases": "📦 檢視全部 GitHub Releases", // [UI]
+  "help.link.github_repo": "💻 GitHub 專案頁" // [UI]
 };

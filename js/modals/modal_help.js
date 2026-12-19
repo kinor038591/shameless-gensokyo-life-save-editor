@@ -3,6 +3,28 @@
 const HELP_CONFIG = {
   savePathCopy: "%APPDATA%\\Godot\\app_userdata\\GodotEra2",
   creatorName: "大アザラシ帝国",
+  editorAuthor: "kinor038591",
+  editorLinks: {
+    repo: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor",
+    issues: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues",
+    releases: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases"
+  },
+  // 舊版封存清單（集中維護於說明彈窗「關於本工具與連結」，避免首頁隨改版膨脹）
+  legacyReleases: [
+    {
+      gameVer: "Alpha ver 0.14",
+      saveVer: "Save v49",
+      tag: "v4.8.1 Release",
+      url: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1"
+    },
+    {
+      gameVer: "Alpha ver 0.13",
+      saveVer: "Save v45",
+      tag: "v4.5.1 Release",
+      url: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1"
+    }
+  ],
+  // 遊戲本體與原作者官方連結（未來正式版發售時可於此補入 booth / dlsite 並將 prevWork 專留於彈窗）
   links: {
     cien: "https://ci-en.dlsite.com/creator/35295",
     demo: "https://ci-en.dlsite.com/creator/35295/article/2058367",
@@ -77,7 +99,7 @@ function buildLinkButton(label, url, theme = "secondary", opts = {}) {
 }
 
 // ==========================================
-// 1) 未載入存檔時：首頁引導畫面（非官方聲明置頂 ＋ 固定三欄導覽卡）
+// 1. 未載入存檔時：首頁引導畫面（非官方聲明置頂 ＋ 固定三欄導覽卡）
 // ==========================================
 function renderWelcomeScreen(area) {
   area.innerHTML = '';
@@ -85,11 +107,16 @@ function renderWelcomeScreen(area) {
   const outer = document.createElement('div');
   outer.style.cssText = 'min-height:calc(100vh - 130px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--gap-main); padding:16px 0 6vh 0; box-sizing:border-box;';
 
-  // 頂部非官方工具與權利聲明條（置於三欄導覽卡上方，寬度隨字級彈性擴寬）
+  // 頂部非官方工具與權利聲明條（精簡 3 條；完整免責、開發細節與舊版封存導向彈窗「關於本工具與連結」）
   const noticeBar = document.createElement('div');
   noticeBar.className = 'welcome-inner';
   noticeBar.style.cssText = 'background:#fab38714; border:1px solid #fab38788; border-left:4px solid #fab387; border-radius:8px; padding:11px 16px; font-size:0.84em; line-height:1.65; color:var(--text-main);';
   noticeBar.innerHTML = L('help.welcome.notice_banner_html');
+  noticeBar.querySelectorAll('[data-open-help]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openHelpModal(btn.getAttribute('data-open-help') || 'about');
+    });
+  });
   outer.appendChild(noticeBar);
 
   const wrap = document.createElement('div');
@@ -142,7 +169,7 @@ function renderWelcomeScreen(area) {
   featCard.appendChild(openDetailBtn);
   wrap.appendChild(featCard);
 
-  // 卡片 3：遊戲本體介紹與支持遊戲原作者（滿版整齊按鈕 ＋ DLsite 地區限制提示）
+  // 卡片 3：遊戲本體介紹與支持遊戲原作者（維持 4 顆滿版按鈕與左右欄等高）
   const gameCard = document.createElement('div');
   gameCard.className = 'card';
   gameCard.innerHTML = `
@@ -179,7 +206,7 @@ function renderWelcomeScreen(area) {
 }
 
 // ==========================================
-// 2) 更新日誌模組化渲染（自動標記目前版本 ＋ 折疊早期紀錄）
+// 2. 更新日誌模組化渲染（自動標記目前版本 ＋ 折疊早期紀錄）
 // ==========================================
 function buildChangelogCard(ver, isCurrent) {
   const titleText = L(`help.changelog.${ver}.title`);
@@ -257,7 +284,153 @@ function renderChangelogBox(container) {
 }
 
 // ==========================================
-// 3) 詳細說明與關於彈窗 (三合一分頁)
+// 3. 關於本工具與相關連結（分三張獨立卡片：工具維護者 / 版本與舊版封存 / 遊戲本體與原作者）
+// ==========================================
+function renderHelpAboutBox(container) {
+  const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s ?? ''));
+  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.9.4';
+  const dlsiteNoteText = L('help.link.dlsite_region_note');
+  const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
+
+  const box = document.createElement('div');
+  box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
+
+  // --- 卡片 1：關於本存檔編輯器（工具維護者專區） ---
+  const toolCard = document.createElement('div');
+  toolCard.className = 'card';
+  toolCard.style.background = '#11111b';
+
+  const toolH3 = document.createElement('h3');
+  toolH3.style.marginBottom = '8px';
+  toolH3.textContent = L('help.about.sec_tool');
+  toolCard.appendChild(toolH3);
+
+  const metaLine = document.createElement('div');
+  metaLine.className = 'help-about-meta';
+  metaLine.innerHTML = L('help.about.maintainer_line_html', {
+    ver: esc(verStr),
+    author: esc(HELP_CONFIG.editorAuthor)
+  });
+  toolCard.appendChild(metaLine);
+
+  const devStatus = document.createElement('div');
+  devStatus.style.marginBottom = '10px';
+  devStatus.innerHTML = L('help.about.dev_status_html');
+  toolCard.appendChild(devStatus);
+
+  const toolBtnBar = document.createElement('div');
+  toolBtnBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;';
+  toolBtnBar.appendChild(buildLinkButton(L('help.link.github_repo'), HELP_CONFIG.editorLinks.repo, 'info'));
+  toolBtnBar.appendChild(buildLinkButton(L('help.link.github_issues'), HELP_CONFIG.editorLinks.issues, 'purple'));
+  toolCard.appendChild(toolBtnBar);
+
+  const discEl = document.createElement('div');
+  discEl.className = 'hint';
+  discEl.style.marginBottom = '0';
+  discEl.textContent = L('help.about.disclaimer');
+  toolCard.appendChild(discEl);
+  box.appendChild(toolCard);
+
+  // --- 卡片 2：版本對應與舊版封存（可長期擴充區） ---
+  const verCard = document.createElement('div');
+  verCard.className = 'card';
+  verCard.style.background = '#11111b';
+
+  const verH3 = document.createElement('h3');
+  verH3.style.marginBottom = '8px';
+  verH3.textContent = L('help.about.sec_versions');
+  verCard.appendChild(verH3);
+
+  const verCur = document.createElement('div');
+  verCur.style.marginBottom = '10px';
+  verCur.innerHTML = L('help.about.ver_current_html', { ver: esc(verStr) });
+  verCard.appendChild(verCur);
+
+  if (Array.isArray(HELP_CONFIG.legacyReleases) && HELP_CONFIG.legacyReleases.length > 0) {
+    const legLabel = document.createElement('div');
+    legLabel.style.cssText = 'font-size:0.84em; color:var(--text-sub); margin-bottom:6px; font-weight:bold;';
+    legLabel.textContent = L('help.about.legacy_label');
+    verCard.appendChild(legLabel);
+
+    const legList = document.createElement('div');
+    legList.className = 'help-about-legacy-list';
+    HELP_CONFIG.legacyReleases.forEach(rel => {
+      const row = document.createElement('div');
+      row.className = 'help-about-legacy-row';
+
+      const left = document.createElement('span');
+      left.innerHTML = `<strong>${esc(rel.gameVer)}</strong> <span class="mini-tag" style="margin-left:4px;">${esc(rel.saveVer)}</span>`;
+      row.appendChild(left);
+
+      row.appendChild(buildLinkButton(`📦 ${rel.tag}`, rel.url, 'secondary'));
+      legList.appendChild(row);
+    });
+    verCard.appendChild(legList);
+  }
+
+  const verFooter = document.createElement('div');
+  verFooter.className = 'help-about-savepath';
+
+  const pathWrap = document.createElement('div');
+  pathWrap.style.cssText = 'display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.84em; color:var(--text-sub);';
+  const pathLbl = document.createElement('span');
+  pathLbl.textContent = L('help.about.save_path_inline');
+  const pathCode = document.createElement('code');
+  pathCode.style.cssText = 'color:#f9e2af; background:#181825; border:1px solid #313244; border-radius:4px; padding:2px 6px;';
+  pathCode.textContent = HELP_CONFIG.savePathCopy;
+  const copySmallBtn = document.createElement('button');
+  copySmallBtn.type = 'button';
+  copySmallBtn.className = 'small-btn secondary';
+  copySmallBtn.textContent = L('help.btn_copy_path');
+  copySmallBtn.onclick = () => copySavePathToClipboard(copySmallBtn);
+  pathWrap.append(pathLbl, pathCode, copySmallBtn);
+  verFooter.appendChild(pathWrap);
+
+  verFooter.appendChild(buildLinkButton(L('help.link.github_releases'), HELP_CONFIG.editorLinks.releases, 'secondary'));
+  verCard.appendChild(verFooter);
+  box.appendChild(verCard);
+
+  // --- 卡片 3：遊戲本體介紹與支持遊戲原作者（大アザラシ帝国專區） ---
+  const gameCard = document.createElement('div');
+  gameCard.className = 'card';
+  gameCard.style.background = '#11111b';
+
+  const gameH3 = document.createElement('h3');
+  gameH3.style.marginBottom = '8px';
+  gameH3.textContent = L('help.about.sec_game');
+  gameCard.appendChild(gameH3);
+
+  const gameIntro = document.createElement('div');
+  gameIntro.style.marginBottom = '10px';
+  gameIntro.innerHTML = L('help.about.game_intro_html');
+  gameCard.appendChild(gameIntro);
+
+  const creatorSub = document.createElement('div');
+  creatorSub.style.cssText = 'font-weight:bold; color:var(--accent-blue); margin-bottom:8px; padding-top:8px; border-top:1px dashed #313244;';
+  creatorSub.textContent = L('help.about.sec_links', { creator: HELP_CONFIG.creatorName });
+  gameCard.appendChild(creatorSub);
+
+  const gameLinkWrap = document.createElement('div');
+  gameLinkWrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
+  gameLinkWrap.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'green'));
+  gameLinkWrap.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple', { title: hasDlsiteNote ? dlsiteNoteText : '' }));
+  gameLinkWrap.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'info'));
+  gameLinkWrap.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'secondary'));
+  gameCard.appendChild(gameLinkWrap);
+
+  if (hasDlsiteNote) {
+    const noteEl = document.createElement('div');
+    noteEl.style.cssText = 'font-size:0.78em; color:var(--text-muted); margin-top:8px; line-height:1.5;';
+    noteEl.textContent = dlsiteNoteText;
+    gameCard.appendChild(noteEl);
+  }
+  box.appendChild(gameCard);
+
+  container.appendChild(box);
+}
+
+// ==========================================
+// 4. 詳細說明與關於彈窗 (三合一分頁)
 // ==========================================
 function openHelpModal(defaultTab = "guide") {
   currentHelpTab = defaultTab;
@@ -299,36 +472,6 @@ function renderHelpModalContent(container) {
   } else if (currentHelpTab === 'changelog') {
     renderChangelogBox(helpWrap);
   } else if (currentHelpTab === 'about') {
-    const dlsiteNoteText = L('help.link.dlsite_region_note');
-    const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
-
-    const box = document.createElement('div');
-    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
-    box.innerHTML = `
-      <div class="card" style="background:#11111b;">
-        <h3 style="margin-bottom:8px;">${L('help.about.sec_game')}</h3>
-        <div>${L('help.about.game_intro_html')}</div>
-      </div>
-      <div class="card" style="background:#11111b;">
-        <h3 style="margin-bottom:8px;">${L('help.about.sec_links', { creator: HELP_CONFIG.creatorName })}</h3>
-        <div id="helpAboutLinks" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;"></div>
-        <div id="helpAboutDlsiteNote" style="display:none; font-size:0.78em; color:var(--text-muted); margin-bottom:8px; line-height:1.5;"></div>
-        <div style="font-size:0.84em; color:var(--text-sub);">
-          ${L('help.about.save_path_inline')} <code>${HELP_CONFIG.savePathCopy}</code>
-        </div>
-      </div>
-      <div class="hint" style="margin-bottom:0;">${L('help.about.disclaimer')}</div>
-    `;
-    const lWrap = box.querySelector('#helpAboutLinks');
-    lWrap.appendChild(buildLinkButton(L('help.link.demo'), HELP_CONFIG.links.demo, 'green'));
-    lWrap.appendChild(buildLinkButton(L('help.link.prev_work'), HELP_CONFIG.links.prevWork, 'purple', { title: hasDlsiteNote ? dlsiteNoteText : '' }));
-    lWrap.appendChild(buildLinkButton(L('help.link.cien'), HELP_CONFIG.links.cien, 'info'));
-    lWrap.appendChild(buildLinkButton(L('help.link.twitter'), HELP_CONFIG.links.twitter, 'secondary'));
-    if (hasDlsiteNote) {
-      const noteEl = box.querySelector('#helpAboutDlsiteNote');
-      noteEl.textContent = dlsiteNoteText;
-      noteEl.style.display = 'block';
-    }
-    helpWrap.appendChild(box);
+    renderHelpAboutBox(helpWrap);
   }
 }
