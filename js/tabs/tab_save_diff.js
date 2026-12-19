@@ -584,7 +584,7 @@ function renderSaveDiffTab(area) {
             jBtn.className = 'small-btn secondary';
             jBtn.style.cssText = 'padding:2px 6px; font-size:0.74em;';
             jBtn.textContent = '↗';
-            jBtn.title = L('tab2.jump_char_tip');
+            jBtn.title = L('design.jump_char_tip');
             jBtn.onclick = () => jumpToCharacter(item.jumpKey);
             acts.appendChild(jBtn);
           }

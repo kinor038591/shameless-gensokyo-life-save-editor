@@ -114,8 +114,8 @@ function openOrbEditorModal(orb, isExternal) {
   const hName = getHeroineName(orb.heroine, true);
   const mName = orb.man === 'pc'
     ? (orb.cast?.pc?.name || saveData?.pc?.name || L('common.pc_default'))
-    : (orb.names?.[orb.man] || saveData?.men?.[orb.man]?.name || orb.man || L('tab5.orb.unknown_man'));
-  openModal(L('tab5.orb.modal_title', { day: orb.day ?? '?', hero: hName, man: mName }), (modalBody) => {
+    : (orb.names?.[orb.man] || saveData?.men?.[orb.man]?.name || orb.man || L('orbs.unknown_man'));
+  openModal(L('orbs.modal_title', { day: orb.day ?? '?', hero: hName, man: mName }), (modalBody) => {
     modalBody.appendChild(buildSingleOrbEditorBody(orb, isExternal, true));
   });
 }
@@ -150,10 +150,10 @@ function renderOrbsManager(area) {
 
   const extHeader = document.createElement('h3');
   const modeLabel = activeExtMode === 'progress'
-    ? L('tab5.orb.ext_progress', { file: activeProgName, n: activeProgOrbs.length })
+    ? L('orbs.ext_progress', { file: activeProgName, n: activeProgOrbs.length })
     : activeExtMode === 'single'
-      ? L('tab5.orb.ext_single', { file: externalOrbFileName })
-      : L('tab5.orb.ext_default');
+      ? L('orbs.ext_single', { file: externalOrbFileName })
+      : L('orbs.ext_default');
   const extTitleSpan = document.createElement('span');
   extTitleSpan.style.color = '#cba6f7';
   extTitleSpan.textContent = modeLabel;
@@ -175,12 +175,12 @@ function renderOrbsManager(area) {
       try {
         const obj = JSON.parse(ev.target.result);
         if (loadExternalOrbJson(obj, file.name)) renderEditor();
-        else alert(L('tab5.orb.err_ext_fmt'));
+        else alert(L('orbs.err_ext_fmt'));
       } catch (err) {
-        alert(L('tab5.orb.err_json', { err: err.message }));
+        alert(L('orbs.err_json', { err: err.message }));
       }
     };
-    reader.onerror = () => alert(L('tab5.orb.err_json', { err: file.name || 'File read error' }));
+    reader.onerror = () => alert(L('orbs.err_json', { err: file.name || 'File read error' }));
     reader.readAsText(file);
   };
 
@@ -189,8 +189,8 @@ function renderOrbsManager(area) {
     progMgrBtn.type = 'button';
     progMgrBtn.className = 'small-btn info-btn';
     const progSum = progLoaded && typeof summarizeProgressData === 'function' ? summarizeProgressData(activeProgData) : null;
-    const progLblBase = L('tab5.orb.btn_manage_progress');
-    const progLbl = (progLblBase && progLblBase !== 'tab5.orb.btn_manage_progress')
+    const progLblBase = L('orbs.btn_manage_progress');
+    const progLbl = (progLblBase && progLblBase !== 'orbs.btn_manage_progress')
       ? progLblBase
       : '🗂️ 管理進度檔 (progress.json)';
     progMgrBtn.textContent = progSum
@@ -203,7 +203,7 @@ function renderOrbsManager(area) {
   const openExtBtn = document.createElement('button');
   openExtBtn.type = 'button';
   openExtBtn.className = 'small-btn purple-btn';
-  openExtBtn.textContent = L('tab5.orb.btn_load_ext');
+  openExtBtn.textContent = L('orbs.btn_load_ext');
   openExtBtn.onclick = () => extInput.click();
 
   extBtnBar.appendChild(extInput);
@@ -213,7 +213,7 @@ function renderOrbsManager(area) {
     const exportExtBtn = document.createElement('button');
     exportExtBtn.type = 'button';
     exportExtBtn.className = 'small-btn';
-    exportExtBtn.textContent = activeExtMode === 'progress' ? L('tab5.orb.btn_export_prog') : L('tab5.orb.btn_export_single_ext');
+    exportExtBtn.textContent = activeExtMode === 'progress' ? L('orbs.btn_export_prog') : L('orbs.btn_export_single_ext');
     exportExtBtn.onclick = () => {
       const jsonOut = activeExtMode === 'progress'
         ? (typeof serializeProgressJson === 'function' ? serializeProgressJson(activeProgData) : JSON.stringify(activeProgData, null, "\t"))
@@ -229,7 +229,7 @@ function renderOrbsManager(area) {
     const closeExtBtn = document.createElement('button');
     closeExtBtn.type = 'button';
     closeExtBtn.className = 'small-btn secondary';
-    closeExtBtn.textContent = L('tab5.orb.btn_close_ext');
+    closeExtBtn.textContent = L('orbs.btn_close_ext');
     closeExtBtn.onclick = () => {
       if (activeExtMode === 'progress' && typeof resetProgressDataState === 'function') {
         resetProgressDataState();
@@ -250,14 +250,14 @@ function renderOrbsManager(area) {
   if (!activeExtMode) {
     const sHint = document.createElement('div');
     sHint.className = 'hint';
-    sHint.innerHTML = L('tab5.orb.ext_hint');
+    sHint.innerHTML = L('orbs.ext_hint');
     extCard.appendChild(sHint);
   } else if (activeExtMode === 'single') {
     const resultStr = extractOrbResultLine(externalOrbData);
     if (resultStr) {
       const resBanner = document.createElement('div');
       resBanner.style.cssText = 'background:#181825; border-left:3px solid #f9e2af; padding:6px 10px; margin-bottom:10px; font-size:0.86em; color:#f9e2af;';
-      resBanner.textContent = L('tab5.orb.result_banner', { text: resultStr });
+      resBanner.textContent = L('orbs.result_banner', { text: resultStr });
       extCard.appendChild(resBanner);
     }
     extCard.appendChild(buildSingleOrbEditorBody(externalOrbData, true, false));
@@ -267,7 +267,7 @@ function renderOrbsManager(area) {
       // B7B-BUG-01：改用 createElement + appendChild，保住頂部外部操作按鈕事件
       const emptyProg = document.createElement('div');
       emptyProg.style.color = '#7f849c';
-      emptyProg.textContent = L('tab5.orb.prog_empty');
+      emptyProg.textContent = L('orbs.prog_empty');
       extCard.appendChild(emptyProg);
     } else {
       pOrbs.forEach((pOrb, pIdx) => {
@@ -282,7 +282,7 @@ function renderOrbsManager(area) {
           a.href = url; a.download = `${pOrb.pid || `${pOrb.loop || 1}_${pOrb.id || 'orb'}`}.json`; a.click();
           URL.revokeObjectURL(url);
         }, () => {
-          if (confirm(L('tab5.orb.confirm_del_prog'))) {
+          if (confirm(L('orbs.confirm_del_prog'))) {
             if (typeof removeProgressOrbAt === 'function' && progLoaded) {
               removeProgressOrbAt(activeProgData, pIdx);
             } else {
@@ -307,7 +307,7 @@ function renderOrbsManager(area) {
   topCard.style.marginBottom = '16px';
 
   const h3 = document.createElement('h3');
-  h3.innerHTML = `<span>${escapeHtml(L('tab5.orb.map_title', { n: orbs.length }))}</span>`;
+  h3.innerHTML = `<span>${escapeHtml(L('orbs.map_title', { n: orbs.length }))}</span>`;
 
   const btnBar = document.createElement('div');
   btnBar.style.cssText = 'display:flex; gap:8px;';
@@ -337,32 +337,32 @@ function renderOrbsManager(area) {
           }
         });
         if (addedCount > 0) {
-          alert(L('tab5.orb.alert_import_ok', { n: addedCount }));
+          alert(L('orbs.alert_import_ok', { n: addedCount }));
           notifyDataChanged();
         } else {
-          alert(L('tab5.orb.alert_import_fail'));
+          alert(L('orbs.alert_import_fail'));
         }
       } catch (err) {
-        alert(L('tab5.orb.err_import_json', { err: err.message }));
+        alert(L('orbs.err_import_json', { err: err.message }));
       }
     };
-    reader.onerror = () => alert(L('tab5.orb.err_import_json', { err: file.name || 'File read error' }));
+    reader.onerror = () => alert(L('orbs.err_import_json', { err: file.name || 'File read error' }));
     reader.readAsText(file);
   };
 
   const importBtn = document.createElement('button');
   importBtn.type = 'button';
   importBtn.className = 'small-btn';
-  importBtn.textContent = L('tab5.orb.btn_import');
+  importBtn.textContent = L('orbs.btn_import');
   importBtn.onclick = () => importInput.click();
 
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'danger-btn';
-  clearBtn.textContent = L('tab5.orb.btn_clear_map');
+  clearBtn.textContent = L('orbs.btn_clear_map');
   clearBtn.onclick = () => {
     if (orbs.length === 0) return;
-    if (confirm(L('tab5.orb.confirm_clear_map', { n: orbs.length }))) {
+    if (confirm(L('orbs.confirm_clear_map', { n: orbs.length }))) {
       saveData.orbs = [];
       notifyDataChanged();
     }
@@ -379,7 +379,7 @@ function renderOrbsManager(area) {
     const empty = document.createElement('div');
     empty.className = 'card';
     empty.style.color = '#7f849c';
-    empty.textContent = L('tab5.orb.map_empty');
+    empty.textContent = L('orbs.map_empty');
     area.appendChild(empty);
     return;
   }
@@ -408,8 +408,8 @@ function renderOrbsManager(area) {
 function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingle, onDelete) {
   const hName = getHeroineName(orb.heroine, true);
   const mName = orb.man === 'pc'
-    ? `${orb.names?.pc || L('tab5.orb.you_default')}${orb.cast?.pc?.name ? ` (${orb.cast.pc.name})` : (saveData?.pc?.name ? ` (${saveData.pc.name})` : '')}`
-    : (orb.names?.[orb.man] || saveData?.men?.[orb.man]?.name || orb.man || L('tab5.orb.unknown_man'));
+    ? `${orb.names?.pc || L('orbs.you_default')}${orb.cast?.pc?.name ? ` (${orb.cast.pc.name})` : (saveData?.pc?.name ? ` (${saveData.pc.name})` : '')}`
+    : (orb.names?.[orb.man] || saveData?.men?.[orb.man]?.name || orb.man || L('orbs.unknown_man'));
   const stepCount = Array.isArray(orb.steps) ? orb.steps.length : 0;
   const maxPleasure = getOrbMaxPleasureSum(orb);
   const resultLine = extractOrbResultLine(orb);
@@ -421,8 +421,8 @@ function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingl
   const leftInfo = document.createElement('div');
   leftInfo.style.cssText = 'display:flex; flex-direction:column; gap:4px; flex:1;';
 
-  const metaStr = L('tab5.orb.summary_meta', {
-    place: orb.place || orb.room || L('tab5.orb.unknown_place'),
+  const metaStr = L('orbs.summary_meta', {
+    place: orb.place || orb.room || L('orbs.unknown_place'),
     orgasms: orb.orgasms ?? 0,
     faints: orb.faints ?? 0,
     pleasure: maxPleasure,
@@ -435,8 +435,8 @@ function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingl
     🎀 <strong>${escapeHtml(hName)}</strong> × 🧑 <strong>${escapeHtml(mName)}</strong>
     <span style="font-size:0.8em; color:#a6adc8; margin-left:6px;">
       ${escapeHtml(metaStr)}
-      ${orb.noncon ? escapeHtml(L('tab5.orb.tag_noncon')) : ''}
-      ${getOrbWatched(orb) ? escapeHtml(L('tab5.orb.tag_watched')) : ''}
+      ${orb.noncon ? escapeHtml(L('orbs.tag_noncon')) : ''}
+      ${getOrbWatched(orb) ? escapeHtml(L('orbs.tag_watched')) : ''}
     </span>
   `;
   leftInfo.appendChild(topLine);
@@ -454,19 +454,19 @@ function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingl
   const editLinesBtn = document.createElement('button');
   editLinesBtn.type = 'button';
   editLinesBtn.className = 'small-btn';
-  editLinesBtn.textContent = L('tab5.orb.btn_edit');
+  editLinesBtn.textContent = L('orbs.btn_edit');
   editLinesBtn.onclick = onToggleEdit;
 
   const exportBtn = document.createElement('button');
   exportBtn.type = 'button';
   exportBtn.className = 'small-btn secondary';
-  exportBtn.textContent = L('tab5.orb.btn_export_one');
+  exportBtn.textContent = L('orbs.btn_export_one');
   exportBtn.onclick = onExportSingle;
 
   const delBtn = document.createElement('button');
   delBtn.type = 'button';
   delBtn.className = 'danger-btn';
-  delBtn.textContent = L('tab3.btn_delete');
+  delBtn.textContent = L('common.btn_delete');
   delBtn.onclick = onDelete;
 
   actions.appendChild(editLinesBtn);
@@ -521,20 +521,20 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
     return b;
   };
 
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_day'), orb.day, "number", (v) => { orb.day = v; }, "105px", "day"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_place'), orb.place, "text", (v) => { orb.place = v; }, "125px", "place"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_orgasms'), orb.orgasms, "number", (v) => { orb.orgasms = v; }, "105px", "orgasms"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_faints'), orb.faints, "number", (v) => { orb.faints = v; }, "105px", "faints"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_pleasure'), getOrbMaxPleasureSum(orb), "number", (v) => setOrbMaxPleasureSum(orb, v), "105px", "pleasure_sum"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_surpass'), getOrbSurpassNote(orb), "text", (v) => setOrbSurpassNote(orb, v), "145px", "surpass_note"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_noncon'), orb.noncon, "boolean", (v) => { orb.noncon = v; }, "105px", "noncon"));
-  metaGrid.appendChild(makeBox(L('tab5.orb.lbl_watched'), getOrbWatched(orb), "boolean", (v) => setOrbWatched(orb, v), "105px", "watched"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_day'), orb.day, "number", (v) => { orb.day = v; }, "105px", "day"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_place'), orb.place, "text", (v) => { orb.place = v; }, "125px", "place"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_orgasms'), orb.orgasms, "number", (v) => { orb.orgasms = v; }, "105px", "orgasms"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_faints'), orb.faints, "number", (v) => { orb.faints = v; }, "105px", "faints"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_pleasure'), getOrbMaxPleasureSum(orb), "number", (v) => setOrbMaxPleasureSum(orb, v), "105px", "pleasure_sum"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_surpass'), getOrbSurpassNote(orb), "text", (v) => setOrbSurpassNote(orb, v), "145px", "surpass_note"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_noncon'), orb.noncon, "boolean", (v) => { orb.noncon = v; }, "105px", "noncon"));
+  metaGrid.appendChild(makeBox(L('orbs.lbl_watched'), getOrbWatched(orb), "boolean", (v) => setOrbWatched(orb, v), "105px", "watched"));
 
   if (orb.names && orb.heroine) {
-    metaGrid.appendChild(makeBox(L('tab5.orb.lbl_hero_name'), orb.names[orb.heroine], "text", (v) => { orb.names[orb.heroine] = v; }, "110px", `names.${orb.heroine}`));
+    metaGrid.appendChild(makeBox(L('orbs.lbl_hero_name'), orb.names[orb.heroine], "text", (v) => { orb.names[orb.heroine] = v; }, "110px", `names.${orb.heroine}`));
   }
   if (orb.names && orb.man) {
-    const manTitleLbl = orb.man === 'pc' ? L('tab5.orb.lbl_pc_title_name') : L('tab5.orb.lbl_man_name');
+    const manTitleLbl = orb.man === 'pc' ? L('orbs.lbl_pc_title_name') : L('orbs.lbl_man_name');
     metaGrid.appendChild(makeBox(manTitleLbl, orb.names[orb.man], "text", (v) => { orb.names[orb.man] = v; }, "110px", `names.${orb.man}`));
   }
   wrap.appendChild(metaGrid);
@@ -549,7 +549,7 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
       if (resIdx !== -1) {
         const resEditBox = document.createElement('div');
         resEditBox.style.cssText = 'display:flex; gap:8px; align-items:center; background:#11111b; padding:8px 12px; border-radius:6px; border:1px solid #f9e2af55; margin-bottom:12px;';
-        resEditBox.innerHTML = `<span style="font-size:0.8em; color:#f9e2af; white-space:nowrap;">${L('tab5.orb.lbl_result_edit')}</span>`;
+        resEditBox.innerHTML = `<span style="font-size:0.8em; color:#f9e2af; white-space:nowrap;">${L('orbs.lbl_result_edit')}</span>`;
         const resInp = document.createElement('input');
         resInp.type = 'text';
         resInp.value = lastStep.lines[resIdx];
@@ -566,22 +566,22 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
 
   const nameReplaceBar = document.createElement('div');
   nameReplaceBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#11111b; padding:8px 12px; border-radius:6px; border:1px solid #89b4fa55; margin-bottom:12px;';
-  nameReplaceBar.innerHTML = `<span style="font-size:0.8em; color:#89b4fa;">${L('tab5.orb.lbl_replace_name')}</span>`;
+  nameReplaceBar.innerHTML = `<span style="font-size:0.8em; color:#89b4fa;">${L('orbs.lbl_replace_name')}</span>`;
 
   const oldNameInp = document.createElement('input');
-  oldNameInp.type = 'text'; oldNameInp.placeholder = L('tab5.orb.ph_old_name'); oldNameInp.value = detectedActorName; oldNameInp.style.width = '120px';
+  oldNameInp.type = 'text'; oldNameInp.placeholder = L('orbs.ph_old_name'); oldNameInp.value = detectedActorName; oldNameInp.style.width = '120px';
   const arrowSpan = document.createElement('span'); arrowSpan.textContent = '➔'; arrowSpan.style.color = '#a6adc8';
   const newNameInp = document.createElement('input');
-  newNameInp.type = 'text'; newNameInp.placeholder = L('tab5.orb.ph_new_name'); newNameInp.style.width = '130px';
+  newNameInp.type = 'text'; newNameInp.placeholder = L('orbs.ph_new_name'); newNameInp.style.width = '130px';
 
   const applyNameBtn = document.createElement('button');
   applyNameBtn.type = 'button';
   applyNameBtn.className = 'small-btn';
-  applyNameBtn.textContent = L('tab5.orb.btn_replace');
+  applyNameBtn.textContent = L('orbs.btn_replace');
   applyNameBtn.onclick = () => {
     const oldVal = oldNameInp.value.trim();
     const newVal = newNameInp.value.trim();
-    if (!oldVal || !newVal) { alert(L('tab5.orb.alert_replace_empty')); return; }
+    if (!oldVal || !newVal) { alert(L('orbs.alert_replace_empty')); return; }
     const replacedLines = replaceTextInOrbLines(orb, oldVal, newVal);
     // B7B-ENH-03：取代主角名時同步檢查 orb.names.pc 並透過 onChange() 立即重繪
     if (orb.man === 'pc') {
@@ -592,7 +592,7 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
       if (orb.names?.[orb.man] === oldVal) orb.names[orb.man] = newVal;
     }
     oldNameInp.value = newVal; newNameInp.value = '';
-    alert(L('tab5.orb.alert_replace_ok', { n: replacedLines, oldVal, newVal }));
+    alert(L('orbs.alert_replace_ok', { n: replacedLines, oldVal, newVal }));
     onChange();
   };
 
@@ -613,8 +613,8 @@ function buildSingleOrbEditorBody(orb, isExternal, isModal = false) {
       sRow.style.cssText = 'background:#181825; padding:8px 12px; border-radius:6px; border:1px solid #313244;';
 
       const cuesText = Array.isArray(st.cues) && st.cues.length > 0
-        ? L('tab5.orb.step_cues', { cues: st.cues.map(c => c.kind + (c.arg ? `(${c.arg})` : '')).join(', ') }) : '';
-      const meterVal = st.diff?.meter !== undefined ? L('tab5.orb.step_meter', { val: st.diff.meter }) : '';
+        ? L('orbs.step_cues', { cues: st.cues.map(c => c.kind + (c.arg ? `(${c.arg})` : '')).join(', ') }) : '';
+      const meterVal = st.diff?.meter !== undefined ? L('orbs.step_meter', { val: st.diff.meter }) : '';
 
       const sTitle = document.createElement('div');
       sTitle.style.cssText = 'font-size:0.78em; color:#89b4fa; margin-bottom:6px;';

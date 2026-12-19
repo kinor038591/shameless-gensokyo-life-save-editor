@@ -33,14 +33,14 @@ function buildPregCognitionCard() {
 
   const h3 = document.createElement('h3');
   const hTxt = document.createElement('span');
-  hTxt.textContent = _pregL('tab6.preg_lab.title', '🧪 未滿 7 天懷孕生父認知微調');
+  hTxt.textContent = _pregL('preg.cognition.title', '🧪 未滿 7 天懷孕生父認知微調');
   h3.appendChild(hTxt);
   card.appendChild(h3);
 
   const hint = document.createElement('div');
   hint.className = 'hint';
   hint.textContent = _pregL(
-    'tab6.preg_lab.hint',
+    'preg.cognition.hint',
     '針對自然懷孕未滿 7 天（尚待第 7 天清晨結算候選生父）之女角，檢視 [受孕日 ± 3 日] 內的 danger_log 並即時預覽第 7 天候選清單；可逐筆切換為戴套（way: "condom"）或依目標對象微調，完全不碰 sexlog。'
   );
   card.appendChild(hint);
@@ -56,7 +56,7 @@ function buildPregCognitionCard() {
   if (earlyPregKeys.length === 0) {
     const emp = document.createElement('div');
     emp.style.cssText = 'padding:12px 14px; background:#11111b; border:1px dashed #45475a; border-radius:6px; font-size:0.84em; color:var(--text-sub);';
-    emp.textContent = _pregL('tab6.preg_lab.none', '目前存檔中沒有「懷孕未滿 7 天且尚未察覺」的女角。');
+    emp.textContent = _pregL('preg.cognition.none', '目前存檔中沒有「懷孕未滿 7 天且尚未察覺」的女角。');
     card.appendChild(emp);
     return card;
   }
@@ -287,7 +287,7 @@ function _buildLabPregCognitionCard() {
 // Tab 3-2「🤰 懷孕與危險日管理」總入口
 function renderPregnancyTab(area) {
   if (!saveData?.heroines) {
-    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    area.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
     return;
   }
 
@@ -316,10 +316,10 @@ function renderPregnancyTab(area) {
   const seg = document.createElement('div');
   seg.className = 'ov-seg-group';
   const viewDefs = [
-    { id: 'all',       label: _pregL('tab_preg.view_all', '📋 全部展開') },
-    { id: 'cycle',     label: _pregL('tab_preg.view_cycle', '🩸 危險日管理') },
-    { id: 'pregnancy', label: _pregL('tab_preg.view_setup', '🤰 懷孕設定') },
-    { id: 'cognition', label: _pregL('tab_preg.view_cognition', '🧪 生父認知微調') }
+    { id: 'all',       label: _pregL('preg.view_all', '📋 全部展開') },
+    { id: 'cycle',     label: _pregL('preg.view_cycle', '🩸 危險日管理') },
+    { id: 'pregnancy', label: _pregL('preg.view_setup', '🤰 懷孕設定') },
+    { id: 'cognition', label: _pregL('preg.view_cognition', '🧪 生父認知微調') }
   ];
   viewDefs.forEach(vd => {
     const b = document.createElement('button');

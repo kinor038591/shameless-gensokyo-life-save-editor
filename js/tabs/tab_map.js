@@ -72,7 +72,7 @@ function buildWorldOverviewCanvas(allChars, activeZoneId, onZoneClick) {
     const nChars = document.createElement('div');
     nChars.className = 'world-node-chars';
     if (zoneChars.length === 0) {
-      nChars.innerHTML = `<span class="world-node-empty">${L('tab4.map.no_chars_zone')}</span>`;
+      nChars.innerHTML = `<span class="world-node-empty">${L('map_ui.no_chars_zone')}</span>`;
     } else {
       zoneChars.forEach(c => {
         const chip = document.createElement('span');
@@ -163,7 +163,7 @@ function buildModalScaledZoneCard(z, allChars, onSwitchToWorld) {
     const toWorldBtn = document.createElement('button');
     toWorldBtn.type = 'button';
     toWorldBtn.className = 'small-btn info-btn';
-    toWorldBtn.textContent = L('tab4.map.btn_to_world');
+    toWorldBtn.textContent = L('map_ui.btn_to_world');
     toWorldBtn.onclick = onSwitchToWorld;
     footer.appendChild(toWorldBtn);
     zBox.appendChild(footer);
@@ -181,7 +181,7 @@ function renderFullWorldMapPage(area) {
   topBar.style.marginBottom = '12px';
 
   const h3 = document.createElement('h3');
-  h3.innerHTML = `<span>${L('tab4.map.page_title')}</span>`;
+  h3.innerHTML = `<span>${L('map_ui.page_title')}</span>`;
 
   const rightCtrls = document.createElement('div');
   rightCtrls.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
@@ -192,7 +192,7 @@ function renderFullWorldMapPage(area) {
     const colBtn = document.createElement('button');
     colBtn.type = 'button';
     colBtn.className = `ov-seg-btn ${worldZoneColsCount === nCols ? 'active' : ''}`;
-    colBtn.textContent = L('tab4.map.cols_btn', { n: nCols });
+    colBtn.textContent = L('map_ui.cols_btn', { n: nCols });
     colBtn.onclick = () => {
       worldZoneColsCount = nCols;
       try { localStorage.setItem(MAP_COLS_STORAGE_KEY, String(nCols)); } catch (_) {}
@@ -207,8 +207,8 @@ function renderFullWorldMapPage(area) {
     const unlockAllBtn = document.createElement('button');
     unlockAllBtn.type = 'button';
     unlockAllBtn.className = 'small-btn info-btn';
-    unlockAllBtn.textContent = L('tab4.map.btn_unlock_all', { n: lockedIds.length });
-    unlockAllBtn.title = L('tab4.map.btn_unlock_all_tip');
+    unlockAllBtn.textContent = L('map_ui.btn_unlock_all', { n: lockedIds.length });
+    unlockAllBtn.title = L('map_ui.btn_unlock_all_tip');
     unlockAllBtn.onclick = () => {
       saveData.locks = {};
       notifyDataChanged();
@@ -219,8 +219,8 @@ function renderFullWorldMapPage(area) {
   const resMgrBtn = document.createElement('button');
   resMgrBtn.type = 'button';
   resMgrBtn.className = 'small-btn purple-btn';
-  resMgrBtn.textContent = L('tab4.map.btn_residents');
-  resMgrBtn.onclick = () => openModal(L('tab4.map.modal_residents_title'), renderResidentsManagerModal);
+  resMgrBtn.textContent = L('map_ui.btn_residents');
+  resMgrBtn.onclick = () => openModal(L('map_ui.modal_residents_title'), renderResidentsManagerModal);
   rightCtrls.appendChild(resMgrBtn);
 
   if (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('map')) {
@@ -241,7 +241,7 @@ function renderFullWorldMapPage(area) {
   const legend = document.createElement('div');
   legend.className = 'hint';
   legend.style.marginBottom = '0';
-  legend.innerHTML = L('tab4.map.legend_html');
+  legend.innerHTML = L('map_ui.legend_html');
   topBar.appendChild(legend);
   area.appendChild(topBar);
 
@@ -270,7 +270,7 @@ function openCharacterMapModal(roomId) {
   modalZoneId = foundZone ? foundZone.id : 'house';
   modalMapMode = 'zone';
 
-  openModal(L('tab4.map.modal_map_title'), (modalBody) => {
+  openModal(L('map_ui.modal_map_title'), (modalBody) => {
     renderCharacterMapModalContent(modalBody);
   });
 }
@@ -281,13 +281,13 @@ function renderCharacterMapModalContent(container) {
 
   const topCtrl = document.createElement('div');
   topCtrl.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;';
-  topCtrl.innerHTML = `<span style="font-size:0.82em; color:#89dceb;">${modalMapMode === 'zone' ? L('tab4.map.modal_hint_zone') : L('tab4.map.modal_hint_world')}</span>`;
+  topCtrl.innerHTML = `<span style="font-size:0.82em; color:#89dceb;">${modalMapMode === 'zone' ? L('map_ui.modal_hint_zone') : L('map_ui.modal_hint_world')}</span>`;
 
   const resMgrBtn = document.createElement('button');
   resMgrBtn.type = 'button';
   resMgrBtn.className = 'small-btn purple-btn';
-  resMgrBtn.textContent = L('tab4.map.btn_residents');
-  resMgrBtn.onclick = () => openModal(L('tab4.map.modal_residents_title'), renderResidentsManagerModal);
+  resMgrBtn.textContent = L('map_ui.btn_residents');
+  resMgrBtn.onclick = () => openModal(L('map_ui.modal_residents_title'), renderResidentsManagerModal);
   topCtrl.appendChild(resMgrBtn);
   container.appendChild(topCtrl);
 
@@ -351,10 +351,10 @@ function buildRoomTileElement(rm, allChars) {
       lockBtn.textContent = isLocked ? '🔒' : '🔓';
       if (isLocked) {
         lockBtn.style.cssText = 'border-color:#f38ba8aa; color:#f38ba8; background:#f38ba822;';
-        lockBtn.title = L('tab4.map.lock_btn_locked_tip');
+        lockBtn.title = L('map_ui.lock_btn_locked_tip');
       } else {
         lockBtn.style.cssText = 'opacity:0.45;';
-        lockBtn.title = L('tab4.map.lock_btn_unlocked_tip');
+        lockBtn.title = L('map_ui.lock_btn_unlocked_tip');
       }
       lockBtn.onclick = (ev) => {
         ev.stopPropagation();
@@ -374,8 +374,8 @@ function buildRoomTileElement(rm, allChars) {
       sleepBtn.type = 'button';
       sleepBtn.className = 'small-btn secondary room-sleep-btn';
       sleepBtn.textContent = '🏠';
-      sleepBtn.title = L('tab4.map.sleep_btn_tip');
-      sleepBtn.onclick = () => openModal(L('tab4.map.modal_room_title', { title: rmTitle }), (b) => renderSingleRoomResidentsModal(b, rm));
+      sleepBtn.title = L('map_ui.sleep_btn_tip');
+      sleepBtn.onclick = () => openModal(L('map_ui.modal_room_title', { title: rmTitle }), (b) => renderSingleRoomResidentsModal(b, rm));
       headBtns.appendChild(sleepBtn);
     }
     head.appendChild(headBtns);
@@ -400,7 +400,7 @@ function buildRoomTileElement(rm, allChars) {
       getAllHeroineKeys().forEach(hKey => {
         const hObj = saveData.heroines?.[hKey];
         if (hObj?.lodge_with && roomManSet.has(hObj.lodge_with)) {
-          resList.push(L('tab4.map.lodge_suffix', { name: getHeroineName(hKey, true) }));
+          resList.push(L('map_ui.lodge_suffix', { name: getHeroineName(hKey, true) }));
         }
       });
     }
@@ -408,7 +408,7 @@ function buildRoomTileElement(rm, allChars) {
       const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
       const rBar = document.createElement('div');
       rBar.className = 'room-residents-bar';
-      rBar.textContent = L('tab4.map.residents_bar', { names: resList.join(sep) });
+      rBar.textContent = L('map_ui.residents_bar', { names: resList.join(sep) });
       tile.appendChild(rBar);
     }
   } else if (rm.defaultOwner && rm.defaultOwner !== 'pc' && saveData.heroines?.[rm.defaultOwner]) {
@@ -419,10 +419,10 @@ function buildRoomTileElement(rm, allChars) {
     rBar.className = 'room-residents-bar';
     if (movedOut) {
       rBar.style.cssText = 'color:#7f849c; opacity:0.85;';
-      rBar.textContent = L('tab4.map.home_owner_moved', { name: getHeroineName(ownerKey, true) });
+      rBar.textContent = L('map_ui.home_owner_moved', { name: getHeroineName(ownerKey, true) });
     } else {
       rBar.style.cssText = 'color:#89dceb;';
-      rBar.textContent = L('tab4.map.home_owner_stay', { name: getHeroineName(ownerKey, true) });
+      rBar.textContent = L('map_ui.home_owner_stay', { name: getHeroineName(ownerKey, true) });
     }
     tile.appendChild(rBar);
   }
@@ -442,7 +442,7 @@ function buildRoomTileElement(rm, allChars) {
   const sel = document.createElement('select');
   const defOpt = document.createElement('option');
   defOpt.value = '';
-  defOpt.textContent = L('tab4.map.move_placeholder');
+  defOpt.textContent = L('map_ui.move_placeholder');
   sel.appendChild(defOpt);
 
   const appendMoveGroup = (label, icon, items) => {
@@ -458,9 +458,9 @@ function buildRoomTileElement(rm, allChars) {
     });
     sel.appendChild(og);
   };
-  appendMoveGroup(L('tab4.map.grp_pc'), '👤', allChars.filter(c => c.type === 'pc'));
-  appendMoveGroup(L('tab4.map.grp_hero'), '🎀', allChars.filter(c => c.type === 'heroine'));
-  appendMoveGroup(L('tab4.map.grp_man'), '🧑', allChars.filter(c => c.type === 'man'));
+  appendMoveGroup(L('map_ui.grp_pc'), '👤', allChars.filter(c => c.type === 'pc'));
+  appendMoveGroup(L('map_ui.grp_hero'), '🎀', allChars.filter(c => c.type === 'heroine'));
+  appendMoveGroup(L('map_ui.grp_man'), '🧑', allChars.filter(c => c.type === 'man'));
 
   sel.onchange = (e) => {
     const targetId = e.target.value;
@@ -582,8 +582,8 @@ function _confirmClearManLodgers(mKey, manName) {
   if (lodgers.length === 0) return { hasLodgers: false, confirmed: true };
   const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
   const names = lodgers.map(hk => getHeroineName(hk, true)).join(sep);
-  const loc = L('tab4.map.confirm_unset_unlodge', { man: manName, names });
-  const msg = (loc && loc !== 'tab4.map.confirm_unset_unlodge')
+  const loc = L('map_ui.confirm_unset_unlodge', { man: manName, names });
+  const msg = (loc && loc !== 'map_ui.confirm_unset_unlodge')
     ? loc
     : `房客【${manName}】目前有同居女角（${names}）。解除睡房將一併解除她們的同居狀態，確定要繼續嗎？`;
   return { hasLodgers: true, confirmed: confirm(msg) };
@@ -597,7 +597,7 @@ function renderSingleRoomResidentsModal(body, rm) {
 
   const hint = document.createElement('div');
   hint.className = 'hint';
-  hint.textContent = L('tab4.map.room_modal_hint', { title: getRoomTitle(rm), id: rm.id });
+  hint.textContent = L('map_ui.room_modal_hint', { title: getRoomTitle(rm), id: rm.id });
   modalWrap.appendChild(hint);
 
   const curBox = document.createElement('div');
@@ -609,11 +609,11 @@ function renderSingleRoomResidentsModal(body, rm) {
       count++;
       const row = document.createElement('div');
       row.className = 'item-row';
-      row.innerHTML = `<span>${L('tab4.map.hero_res_since', { name: escapeHtml(getHeroineName(hKey)), day: escapeHtml(saveData.heroines[hKey]?.resident_since ?? '?') })}</span>`;
+      row.innerHTML = `<span>${L('map_ui.hero_res_since', { name: escapeHtml(getHeroineName(hKey)), day: escapeHtml(saveData.heroines[hKey]?.resident_since ?? '?') })}</span>`;
       const outBtn = document.createElement('button');
       outBtn.type = 'button';
       outBtn.className = 'danger-btn';
-      outBtn.textContent = L('tab4.map.btn_checkout');
+      outBtn.textContent = L('map_ui.btn_checkout');
       outBtn.onclick = () => {
         if (typeof checkoutHeroineRoom === 'function') {
           checkoutHeroineRoom(hKey);
@@ -638,11 +638,11 @@ function renderSingleRoomResidentsModal(body, rm) {
       count++;
       const row = document.createElement('div');
       row.className = 'item-row';
-      row.innerHTML = `<span>${L('tab4.map.man_res_lbl', { name: escapeHtml(mObj.name || mKey) })}</span>`;
+      row.innerHTML = `<span>${L('map_ui.man_res_lbl', { name: escapeHtml(mObj.name || mKey) })}</span>`;
       const outBtn = document.createElement('button');
       outBtn.type = 'button';
       outBtn.className = 'danger-btn';
-      outBtn.textContent = L('tab4.map.btn_unset_room');
+      outBtn.textContent = L('map_ui.btn_unset_room');
       outBtn.onclick = () => {
         const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
         if (!chk.confirmed) return;
@@ -669,11 +669,11 @@ function renderSingleRoomResidentsModal(body, rm) {
         const mObj = saveData.men[hObj.lodge_with];
         const row = document.createElement('div');
         row.className = 'item-row';
-        row.innerHTML = `<span>${L('tab4.map.hero_lodge_lbl', { name: escapeHtml(getHeroineName(hKey)), man: escapeHtml(mObj?.name || hObj.lodge_with) })}</span>`;
+        row.innerHTML = `<span>${L('map_ui.hero_lodge_lbl', { name: escapeHtml(getHeroineName(hKey)), man: escapeHtml(mObj?.name || hObj.lodge_with) })}</span>`;
         const unlodgeBtn = document.createElement('button');
         unlodgeBtn.type = 'button';
         unlodgeBtn.className = 'danger-btn';
-        unlodgeBtn.textContent = L('tab4.map.btn_unlodge');
+        unlodgeBtn.textContent = L('map_ui.btn_unlodge');
         unlodgeBtn.onclick = () => {
           hObj.lodge_with = "";
           if (!saveData.own_rooms?.[hKey]) {
@@ -691,7 +691,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   if (count === 0) {
     const emptyEl = document.createElement('div');
     emptyEl.style.cssText = 'color:#7f849c; font-size:0.85em;';
-    emptyEl.textContent = L('tab4.map.room_empty');
+    emptyEl.textContent = L('map_ui.room_empty');
     curBox.appendChild(emptyEl);
   }
   modalWrap.appendChild(curBox);
@@ -703,7 +703,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   const heroOpts = getAllHeroineKeys().filter(hKey => saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id);
   if (heroOpts.length > 0) {
     const ogH = document.createElement('optgroup');
-    ogH.label = L('tab4.map.grp_hero');
+    ogH.label = L('map_ui.grp_hero');
     heroOpts.forEach(hKey => {
       const o = document.createElement('option');
       o.value = `hero:${hKey}`;
@@ -717,7 +717,7 @@ function renderSingleRoomResidentsModal(body, rm) {
     const manOpts = getActiveManKeys().filter(mKey => saveData.men[mKey]?.own_room !== rm.id);
     if (manOpts.length > 0) {
       const ogM = document.createElement('optgroup');
-      ogM.label = L('tab4.map.grp_man');
+      ogM.label = L('map_ui.grp_man');
       manOpts.forEach(mKey => {
         const mObj = saveData.men[mKey];
         const o = document.createElement('option');
@@ -732,7 +732,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'small-btn green-btn';
-  addBtn.textContent = L('tab4.map.btn_assign');
+  addBtn.textContent = L('map_ui.btn_assign');
   addBtn.onclick = () => {
     const val = sel.value;
     if (!val) return;

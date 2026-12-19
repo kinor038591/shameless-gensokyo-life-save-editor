@@ -467,14 +467,14 @@ function renderSnapshotsModalContent(body) {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'small-btn secondary';
-      const edLoc = L('tab5.photo.btn_edit');
-      editBtn.textContent = (edLoc && edLoc !== 'tab5.photo.btn_edit') ? edLoc : '✏️ 編輯';
+      const edLoc = L('photos.item.btn_edit');
+      editBtn.textContent = (edLoc && edLoc !== 'photos.item.btn_edit') ? edLoc : '✏️ 編輯';
       editBtn.onclick = () => openSnapshotEditorModal(snap.id);
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'danger-btn';
-      delBtn.textContent = L('tab3.btn_delete');
+      delBtn.textContent = L('common.btn_delete');
       delBtn.onclick = () => {
         if (!confirm(L('bp.del_confirm', { name: snap.name }))) return;
         deleteSnapshot(snap.id);
@@ -609,8 +609,8 @@ function openSnapshotPickApplyModal(snapId) {
     const clrAllBtn = document.createElement('button');
     clrAllBtn.type = 'button';
     clrAllBtn.className = 'small-btn secondary';
-    const unselLoc = L('tab5.photo.btn_unsel_filtered');
-    clrAllBtn.textContent = (unselLoc && unselLoc !== 'tab5.photo.btn_unsel_filtered') ? unselLoc : '☐ 取消全選';
+    const unselLoc = L('photos.item.btn_unsel_filtered');
+    clrAllBtn.textContent = (unselLoc && unselLoc !== 'photos.item.btn_unsel_filtered') ? unselLoc : '☐ 取消全選';
     clrAllBtn.onclick = () => {
       pickedItemIds.clear();
       rerenderSelf();
@@ -922,8 +922,8 @@ function openSnapshotEditorModal(snapId = null) {
       ['pc.stamina_max', `${pcLbl} · ${L('stat.stamina_max')} (pc.stamina_max)`],
       ['pc.money', `${pcLbl} · ${L('stat.money')} (pc.money)`],
       ['pc.condoms', `${pcLbl} · ${L('stat.condoms')} (pc.condoms)`],
-      ['rules.difficulty', `${L('tab4.rules.difficulty')} (rules.difficulty)`],
-      ['rules.orb_days', `${L('tab4.rules.orb_days')} (rules.orb_days)`]
+      ['rules.difficulty', `${L('system.rules.difficulty')} (rules.difficulty)`],
+      ['rules.orb_days', `${L('system.rules.orb_days')} (rules.orb_days)`]
     ];
     qOpts.forEach(([v, txt]) => {
       const o = document.createElement('option');

@@ -136,8 +136,8 @@ function resolveChartActLabel(actKey) {
 // 1.13 房客對主角好感狀態分級（依實測：-20 反感、0 有距離感；≤-40 討厭）
 function getManToPcAffTier(val) {
   const n = Number(val) || 0;
-  if (n <= -40) return { tier: 'hate',     label: L('tab1.rel.hate_deep') };
-  if (n < 0)    return { tier: 'wary',     label: L('tab1.rel.hate_mild') };
+  if (n <= -40) return { tier: 'hate',     label: L('char.rel.hate_deep') };
+  if (n < 0)    return { tier: 'wary',     label: L('char.rel.hate_mild') };
   if (n < 20)   return { tier: 'distant',  label: L('ov.m2pc.distant') };
   if (n < 50)   return { tier: 'normal',   label: L('ov.m2pc.normal') };
   if (n < 80)   return { tier: 'friendly', label: L('ov.m2pc.friendly') };
@@ -380,7 +380,7 @@ function formatTasteMatchTooltip(info) {
     parts.push(`✓ ${(lbl && lbl !== `man.axes.taste_scene.${info.sceneKey}`) ? lbl : info.sceneKey}`);
   }
   if (info.both) {
-    parts.unshift(L('tab1.hero.taste_both_tag'));
+    parts.unshift(L('char.hero.taste_both_tag'));
   }
   return parts.join(' · ');
 }

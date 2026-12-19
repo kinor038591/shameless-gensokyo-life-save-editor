@@ -145,7 +145,7 @@ function buildFoldableSummaryButton({
     btn.textContent = `${summary} ${arrow}`;
     btn.title = activeLabels.join(sep);
   } else {
-    const baseEmpty = String(emptyLabel || L('tab1.hero.btn_none_fold')).replace(/\s*[▸▾]\s*$/, '');
+    const baseEmpty = String(emptyLabel || L('char.hero.btn_none_fold')).replace(/\s*[▸▾]\s*$/, '');
     btn.style.cssText = 'border:1px solid #45475a; color:#a6adc8; font-weight:normal;';
     btn.textContent = `${baseEmpty} ${arrow}`;
     if (tooltip) btn.title = tooltip;
@@ -419,7 +419,7 @@ function createTasteMatchChipsEl({
       : (it.both ? 'border:1px solid #f9e2afaa; background:#f9e2af18; font-weight:bold;' : 'border:1px solid #585b70; background:#181825;');
     sp.textContent = `${it.both ? '★' : ''}${getHeroineName(it.hKey, true)}`;
     const tipParts = [typeof formatTasteMatchTooltip === 'function' ? formatTasteMatchTooltip(it) : ''];
-    if (it.isEasyLonely) tipParts.push(L('tab2.man_modal.taste_potential_lonely'));
+    if (it.isEasyLonely) tipParts.push(L('design.man_modal.taste_potential_lonely'));
     sp.title = tipParts.filter(Boolean).join('｜');
     return sp;
   };
@@ -503,7 +503,7 @@ function createTasteMatchChipsEl({
           ? getTasteChipStyle(null, true)
           : 'border:1px dashed #6c708688; background:transparent; opacity:0.55;';
         sp.textContent = getHeroineName(hKey, true);
-        sp.title = L('tab2.man_modal.taste_potential_lonely');
+        sp.title = L('design.man_modal.taste_potential_lonely');
         wrap.appendChild(sp);
       });
     }

@@ -79,7 +79,7 @@ function createAxisPillGroup(axesObj, prop, optionKey, initPath, onSelectCallbac
     extra.className = 'pill selected';
     extra.style.borderStyle = 'dashed';
     extra.textContent = L('common.raw_val', { val: curVal });
-    extra.title = L('tab2.man.unknown_axis_tip', { prop, val: curVal });
+    extra.title = L('design.man.unknown_axis_tip', { prop, val: curVal });
     groupEl.appendChild(extra);
   }
   return wrap;
@@ -92,7 +92,7 @@ function getMenTalentsWithDetected(menObjects) {
     (Array.isArray(m?.talents) ? m.talents : []).forEach(t => {
       if (t?.id && !seen.has(t.id)) {
         seen.add(t.id);
-        baseList.push({ id: t.id, label: L('tab1.hero.detected_talent', { id: t.id }), desc: '' });
+        baseList.push({ id: t.id, label: L('char.hero.detected_talent', { id: t.id }), desc: '' });
       }
     });
   });
@@ -109,9 +109,9 @@ function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
 
   const btn = document.createElement('span');
   btn.className = `talent-toggle ${isOn ? 'active' : ''}${isChanged ? ' is-changed' : ''}`;
-  btn.textContent = isOn ? L('tab2.talent.on') : L('tab2.talent.off');
+  btn.textContent = isOn ? L('design.talent.on') : L('design.talent.off');
   const descPart = talentSpec.desc ? `${talentSpec.label}：${talentSpec.desc}` : talentSpec.label;
-  const chgPart = isChanged ? ` ${L('tab2.hero_matrix.talent_changed_tip')}` : '';
+  const chgPart = isChanged ? ` ${L('design.hero_matrix.talent_changed_tip')}` : '';
   btn.title = `${descPart}${chgPart}`;
   if (initPath) btn.dataset.path = `${initPath.join(".")}.${talentSpec.id}`;
   btn.onclick = () => {
@@ -132,7 +132,7 @@ function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
   revBtn.type = 'button';
   revBtn.className = 'revert-btn';
   revBtn.textContent = '↺';
-  revBtn.title = L('common.revert_to', { val: wasOn ? L('tab2.talent.on') : L('tab2.talent.off') });
+  revBtn.title = L('common.revert_to', { val: wasOn ? L('design.talent.on') : L('design.talent.off') });
   revBtn.onclick = (e) => {
     e.stopPropagation();
     holderObj.talents = holderObj.talents.filter(x => x?.id !== talentSpec.id);
@@ -156,7 +156,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
   topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
   const heroHintSpan = document.createElement('span');
   heroHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
-  heroHintSpan.textContent = L('tab2.hero_modal.hint', { name: getHeroineName(hKey) });
+  heroHintSpan.textContent = L('design.hero_modal.hint', { name: getHeroineName(hKey) });
   topBar.appendChild(heroHintSpan);
 
   const btnGroup = document.createElement('div');
@@ -178,7 +178,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
   const jumpAllBtn = document.createElement('button');
   jumpAllBtn.type = 'button';
   jumpAllBtn.className = 'small-btn secondary';
-  jumpAllBtn.textContent = L('tab2.hero_modal.btn_all');
+  jumpAllBtn.textContent = L('design.hero_modal.btn_all');
   jumpAllBtn.onclick = () => {
     if (typeof closeAllModals === 'function') closeAllModals();
     else closeModal();
@@ -204,7 +204,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
     [L('hero.traits.libido'), createPillGroup(hObj.traits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, true, "traits.libido"],
     [L('hero.traits.shyness'), createPillGroup(hObj.traits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, true, "traits.shyness"]
   ];
-  grid.appendChild(buildCard(L('tab2.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
+  grid.appendChild(buildCard(L('design.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
   const allInnateOrdered = getOrderedInnateHeroTalents();
   const servesSpec = allInnateOrdered.find(t => t.id === 'serves');
@@ -212,7 +212,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
   const sensTalentSpecs = getHeroDesignSensTalents();
   // B4-BUG-02：單角設計彈窗與全女角設計總表一致，先天與開局敏感素質固定寫入 day: 0
   const talentCardRows = [
-    [L('tab2.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", toggleInnateSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }), null, true, "talents"]
+    [L('design.hero_modal.lbl_talents'), createScopedTalentPills(hObj, "talents", toggleInnateSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }), null, true, "talents"]
   ];
   if (servesSpec) {
     talentCardRows.push([
@@ -225,14 +225,14 @@ function renderSingleHeroineDesignModal(body, hKey) {
   }
   if (sensTalentSpecs.length > 0) {
     talentCardRows.push([
-      L('tab1.hero.parts_sens_lbl'),
+      L('char.hero.parts_sens_lbl'),
       createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }),
-      L('tab1.hero.parts_tip'),
+      L('char.hero.parts_tip'),
       true,
       "talents"
     ]);
   }
-  const talentCard = buildCard(L('tab2.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), talentCardRows);
+  const talentCard = buildCard(L('design.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), talentCardRows);
   grid.appendChild(talentCard);
 
   body.appendChild(grid);
@@ -250,7 +250,7 @@ function renderSingleManDesignModal(body, mKey) {
   topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
   const manHintSpan = document.createElement('span');
   manHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
-  manHintSpan.textContent = L('tab2.man_modal.hint', { name: m.name || mKey });
+  manHintSpan.textContent = L('design.man_modal.hint', { name: m.name || mKey });
   topBar.appendChild(manHintSpan);
 
   const btnGroup = document.createElement('div');
@@ -273,7 +273,7 @@ function renderSingleManDesignModal(body, mKey) {
   const jumpAllBtn = document.createElement('button');
   jumpAllBtn.type = 'button';
   jumpAllBtn.className = 'small-btn secondary';
-  jumpAllBtn.textContent = L('tab2.man_modal.btn_all');
+  jumpAllBtn.textContent = L('design.man_modal.btn_all');
   jumpAllBtn.onclick = () => {
     if (typeof closeAllModals === 'function') closeAllModals();
     else closeModal();
@@ -297,21 +297,21 @@ function renderSingleManDesignModal(body, mKey) {
     [L('stat.vitality'), createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), null, false, "vitality"],
     [L('stat.stealth'), createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]), null, false, "stealth"]
   ];
-  grid.appendChild(buildCard(L('tab2.man_modal.card_base', { name: m.name || mKey }), baseRows));
+  grid.appendChild(buildCard(L('design.man_modal.card_base', { name: m.name || mKey }), baseRows));
 
   const talentPool = getMenTalentsWithDetected([m]);
   const axesRows = [
     [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
     [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
-    ...(typeof buildManTastePreviewEl === 'function' ? [[L('tab2.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('tab2.man_modal.tip_taste_preview'), true]] : []),
+    ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
     [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
     [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
     [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],
     [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), true, "axes.roughness"],
     [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"],
-    [L('tab2.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
+    [L('design.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
   ];
-  grid.appendChild(buildCard(L('tab2.man_modal.card_axes_v14'), axesRows));
+  grid.appendChild(buildCard(L('design.man_modal.card_axes_v14'), axesRows));
 
   body.appendChild(grid);
 }
@@ -330,7 +330,7 @@ function renderMenCompareMatrix(area) {
     emptyCard.className = 'card men-matrix-empty-row';
     const msg = document.createElement('div');
     msg.style.color = 'var(--text-sub)';
-    msg.textContent = L('tab2.men_matrix.empty');
+    msg.textContent = L('design.men_matrix.empty');
     emptyCard.appendChild(msg);
     if (manageBtn) emptyCard.appendChild(manageBtn);
     area.appendChild(emptyCard);
@@ -343,7 +343,7 @@ function renderMenCompareMatrix(area) {
 
   const hintDiv = document.createElement('div');
   hintDiv.className = 'men-matrix-topbar-hint';
-  hintDiv.innerHTML = L('tab2.men_matrix.hint');
+  hintDiv.innerHTML = L('design.men_matrix.hint');
 
   const topActions = document.createElement('div');
   topActions.className = 'men-matrix-topbar-actions';
@@ -360,7 +360,7 @@ function renderMenCompareMatrix(area) {
 
   const thead = document.createElement('thead');
   const hRow = document.createElement('tr');
-  hRow.innerHTML = `<th>${L('tab2.men_matrix.th_item')}</th>`;
+  hRow.innerHTML = `<th>${L('design.men_matrix.th_item')}</th>`;
   manKeys.forEach(mKey => {
     const man = saveData.men[mKey];
     const th = document.createElement('th');
@@ -368,7 +368,7 @@ function renderMenCompareMatrix(area) {
     linkDiv.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;';
     const manLink = document.createElement('span');
     manLink.className = 'char-link';
-    manLink.title = L('tab2.jump_char_tip');
+    manLink.title = L('design.jump_char_tip');
     manLink.textContent = `${mKey} ↗`;
     manLink.onclick = () => jumpToCharacter(`man:${mKey}`);
     linkDiv.appendChild(manLink);
@@ -418,11 +418,11 @@ function renderMenCompareMatrix(area) {
     tbody.appendChild(tr);
   };
 
-  addSectionRow(L('tab2.men_matrix.sec_base'));
+  addSectionRow(L('design.men_matrix.sec_base'));
   addCompareRow(L('man.field.pattern'), (m, k) => createAxisPillGroup(m, "pattern", "pattern", ["men", k, "pattern"]), L('man.field.pattern.tip'), "pattern");
   addCompareRow(L('man.field.power'), (m, k) => createPillGroup(m, "power", "power", null, ["men", k, "power"]), L('man.field.power.tip'), "power");
 
-  addCompareRow(L('tab2.men_matrix.row_stats'), (m, k) => {
+  addCompareRow(L('design.men_matrix.row_stats'), (m, k) => {
     const box = document.createElement('div');
     box.className = 'mini-stats';
     [
@@ -478,11 +478,11 @@ function renderMenCompareMatrix(area) {
   addCompareRow(L('man.field.size'), (m, k) => createPillGroup(m, "size", "size", null, ["men", k, "size"]), L('man.field.size.tip'), "size");
   addCompareRow(L('man.field.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), L('man.field.cum_speed.tip'), "cum_speed");
 
-  addSectionRow(L('tab2.men_matrix.sec_axes_v14'));
+  addSectionRow(L('design.men_matrix.sec_axes_v14'));
   addCompareRow(L('man.axes.taste_trait'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), "axes.taste_trait");
   addCompareRow(L('man.axes.taste_scene'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), "axes.taste_scene");
   if (typeof buildManTastePreviewEl === 'function') {
-    addCompareRow(L('tab2.man_modal.lbl_taste_preview'), (m) => buildManTastePreviewEl(m.axes || {}, { compact: true }), L('tab2.man_modal.tip_taste_preview'));
+    addCompareRow(L('design.man_modal.lbl_taste_preview'), (m) => buildManTastePreviewEl(m.axes || {}, { compact: true }), L('design.man_modal.tip_taste_preview'));
   }
   addCompareRow(L('man.axes.approach'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "approach", "m_approach", ["men", k, "axes", "approach"]), L('man.axes.approach.tip'), "axes.approach");
   addCompareRow(L('man.axes.keep'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "keep", "m_keep", ["men", k, "axes", "keep"]), L('man.axes.keep.tip'), "axes.keep");
@@ -495,7 +495,7 @@ function renderMenCompareMatrix(area) {
     return wrapBox;
   }, L('man.flag.natural_ntr.tip'), "natural_ntr");
 
-  addSectionRow(L('tab2.men_matrix.sec_talents'));
+  addSectionRow(L('design.men_matrix.sec_talents'));
   const matrixTalents = getMenTalentsWithDetected(manKeys.map(k => saveData.men[k]));
   matrixTalents.forEach(t => {
     addCompareRow(t.label, (m, k) => createMatrixTalentToggle(m, t, ["men", k, "talents"]), t.desc, t.id);
@@ -721,7 +721,7 @@ function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = 
     ? formatTalentDisplayLabel(curObj, talentSpec.label)
     : `${talentSpec.label}（${L('common.none')}）`;
   const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
-  const chgPart = isChanged ? ` ${L('tab2.hero_matrix.talent_changed_tip')}` : '';
+  const chgPart = isChanged ? ` ${L('design.hero_matrix.talent_changed_tip')}` : '';
   sel.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
 
   sel.onchange = (e) => {
@@ -781,7 +781,7 @@ function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
     ? formatTalentDisplayLabel(curObj, talentSpec.label)
     : talentSpec.label;
   const descPart = talentSpec.desc ? `：${talentSpec.desc}` : '';
-  const chgPart = isChanged ? ` ${L('tab2.hero_matrix.talent_changed_tip')}` : '';
+  const chgPart = isChanged ? ` ${L('design.hero_matrix.talent_changed_tip')}` : '';
   btn.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
 
   btn.onclick = () => {
@@ -832,8 +832,8 @@ function renderHeroCompareMatrix(area) {
     });
   }
 
-  const sortTip = L('tab2.hero_matrix.sort_tip');
-  const fullModalTip = L('tab2.hero_matrix.btn_full_modal_tip');
+  const sortTip = L('design.hero_matrix.sort_tip');
+  const fullModalTip = L('design.hero_matrix.btn_full_modal_tip');
 
   // --- 表 1 頂部控制列（標題提示 ＋ 多層排序鏈膠囊 ＋ 還原排序鈕 ＋ 捲動控制） ---
   const topBar = document.createElement('div');
@@ -841,7 +841,7 @@ function renderHeroCompareMatrix(area) {
 
   const hintDiv = document.createElement('div');
   hintDiv.className = 'men-matrix-topbar-hint';
-  hintDiv.innerHTML = `<strong style="color:var(--accent-peach); margin-right:8px;">${L('tab2.hero_matrix.title_traits')}</strong>${L('tab2.hero_matrix.hint_scale')}`;
+  hintDiv.innerHTML = `<strong style="color:var(--accent-peach); margin-right:8px;">${L('design.hero_matrix.title_traits')}</strong>${L('design.hero_matrix.hint_scale')}`;
 
   const topActions = document.createElement('div');
   topActions.className = 'men-matrix-topbar-actions';
@@ -877,7 +877,7 @@ function renderHeroCompareMatrix(area) {
     const resetSortBtn = document.createElement('button');
     resetSortBtn.type = 'button';
     resetSortBtn.className = 'small-btn info-btn';
-    resetSortBtn.textContent = L('tab2.hero_matrix.btn_reset_sort');
+    resetSortBtn.textContent = L('design.hero_matrix.btn_reset_sort');
     resetSortBtn.onclick = () => {
       heroMatrixSortState = { stack: [], saveRef: saveData };
       renderEditor();
@@ -902,7 +902,7 @@ function renderHeroCompareMatrix(area) {
   const thead1 = document.createElement('thead');
   const trHead1 = document.createElement('tr');
   const thCorner1 = document.createElement('th');
-  thCorner1.textContent = L('tab2.hero_matrix.th_hero_traits');
+  thCorner1.textContent = L('design.hero_matrix.th_hero_traits');
   trHead1.appendChild(thCorner1);
 
   HERO_TRAIT_SPECS.forEach(spec => {
@@ -950,7 +950,7 @@ function renderHeroCompareMatrix(area) {
     const colorCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(k) : '';
     const link = document.createElement('span');
     link.className = `char-link ${colorCls}`.trim();
-    link.title = L('tab2.jump_char_tip');
+    link.title = L('design.jump_char_tip');
     link.textContent = `🎀 ${getHeroineName(k, true)}`;
     link.onclick = () => jumpToCharacter(`hero:${k}`);
     rowHead.appendChild(link);
@@ -964,7 +964,7 @@ function renderHeroCompareMatrix(area) {
     modalBtn.textContent = '🎛️';
     modalBtn.title = fullModalTip;
     modalBtn.onclick = () => openModal(
-      L('tab1.hero.design_modal_title', { name: getHeroineName(k) }),
+      L('char.hero.design_modal_title', { name: getHeroineName(k) }),
       (b) => renderSingleHeroineDesignModal(b, k)
     );
     btns.appendChild(modalBtn);
@@ -1011,7 +1011,7 @@ function renderHeroCompareMatrix(area) {
 
   const talentTitle = document.createElement('div');
   talentTitle.className = 'men-matrix-topbar-hint';
-  talentTitle.innerHTML = `<strong style="color:var(--accent-blue);">${L('tab2.hero_matrix.sec_talents')}</strong>`;
+  talentTitle.innerHTML = `<strong style="color:var(--accent-blue);">${L('design.hero_matrix.sec_talents')}</strong>`;
 
   const talentActions = document.createElement('div');
   talentActions.className = 'men-matrix-topbar-actions';
@@ -1028,7 +1028,7 @@ function renderHeroCompareMatrix(area) {
   const thead2 = document.createElement('thead');
   const trHead2 = document.createElement('tr');
   const thCorner2 = document.createElement('th');
-  thCorner2.textContent = L('tab2.hero_matrix.th_hero_talents');
+  thCorner2.textContent = L('design.hero_matrix.th_hero_talents');
   trHead2.appendChild(thCorner2);
 
   allDesignTalents.forEach(t => {
@@ -1079,7 +1079,7 @@ function renderHeroCompareMatrix(area) {
     const colorCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(k) : '';
     const link = document.createElement('span');
     link.className = `char-link ${colorCls}`.trim();
-    link.title = L('tab2.jump_char_tip');
+    link.title = L('design.jump_char_tip');
     link.textContent = `🎀 ${getHeroineName(k, true)}`;
     link.onclick = () => jumpToCharacter(`hero:${k}`);
     rowWrap.appendChild(link);

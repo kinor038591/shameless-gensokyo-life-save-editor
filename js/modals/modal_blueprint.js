@@ -564,9 +564,9 @@ function buildBlueprintToolbar({
     if (!validReroll.has(_bpRerollMode)) _bpRerollMode = 'random_archetype';
 
     [
-      ['random_archetype', L('tab2.recruits.mode_random_arch')],
-      ['chaos', L('tab2.recruits.mode_chaos')],
-      ...availArch.map(k => [k, L(`tab2.recruits.arch.${k}`)])
+      ['random_archetype', L('recruit.mode_random_arch')],
+      ['chaos', L('recruit.mode_chaos')],
+      ...availArch.map(k => [k, L(`recruit.arch.${k}`)])
     ].forEach(([val, lbl]) => {
       const o = document.createElement('option');
       o.value = val;

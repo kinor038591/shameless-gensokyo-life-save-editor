@@ -66,6 +66,7 @@ let versionWarnDismissed = false;
 let lastDynamicSubTab = 'pc';
 
 applyStaticI18n();
+if (typeof injectHeroineColorStyles === 'function') injectHeroineColorStyles();
 
 // --- 顯示與閱讀偏好（字體大小 / 介面密度 / 次要字提亮） ---
 function loadUiDisplayPrefs() {
@@ -220,8 +221,9 @@ if (langSelect) {
     const nextLang = e.target.value;
     if (nextLang === window.CURRENT_LANG_CODE) return;
     if (saveData) {
-      const nextDict = SUPPORTED_LANGS[nextLang]?.dict?.() || {};
-      const nextMsg = nextDict['msg.confirm_lang_reload'];
+      const nextMsg = (typeof getLangReloadConfirmMsg === 'function')
+        ? getLangReloadConfirmMsg(nextLang)
+        : (SUPPORTED_LANGS[nextLang]?.dict?.()?.['msg.confirm_lang_reload'] || '');
       const curMsg = L('msg.confirm_lang_reload');
       const promptMsg = (nextMsg && nextMsg !== curMsg)
         ? `${nextMsg}\n\n${curMsg}`
@@ -236,7 +238,7 @@ if (langSelect) {
   });
 }
 
-if (!saveData && typeof renderWelcomeScreen === 'function') {
+if (!saveData && !window.__welcomePreRendered && typeof renderWelcomeScreen === 'function') {
   renderWelcomeScreen(editorArea);
 }
 

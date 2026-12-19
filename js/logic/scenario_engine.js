@@ -773,34 +773,34 @@ function buildMacroPreviewPlan(macroId, p) {
     const s = h.sides?.[p.actor] || {};
 
     pushDiff(`${hName} × ${aName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
-    pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
-    pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
+    pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
+    pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
     pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
 
     if (p.actor !== 'pc' && saveData.men?.[p.actor]) {
       const mAff = Number(saveData.men[p.actor].affection?.[p.hKey] ?? 0);
-      pushDiff(`${aName} ➔ ${hName}｜${L('macro.lbl.aff')}`, mAff, 100);
+      pushDiff(`${aName} ➔ ${hName}｜${L('scenario.lbl.aff')}`, mAff, 100);
     }
 
     if (p.isPublic) {
-      effects.push(L('macro.eff.sync_public', { hero: hName, actor: aName }));
+      effects.push(L('scenario.eff.sync_public', { hero: hName, actor: aName }));
     } else if (Boolean(s.is_public)) {
-      const unpubLoc = L('macro.eff.unsync_public', { hero: hName, actor: aName });
-      effects.push((unpubLoc && unpubLoc !== 'macro.eff.unsync_public')
+      const unpubLoc = L('scenario.eff.unsync_public', { hero: hName, actor: aName });
+      effects.push((unpubLoc && unpubLoc !== 'scenario.eff.unsync_public')
         ? unpubLoc
         : `同步清除全員關於「${hName} × ${aName}」的公開戀人情報`);
     }
-    if (p.clearNegative) effects.push(L('macro.eff.clear_neg', { hero: hName }));
+    if (p.clearNegative) effects.push(L('scenario.eff.clear_neg', { hero: hName }));
     if (p.syncHousing) {
       if (p.actor !== 'pc') {
         const mRoom = saveData.men?.[p.actor]?.own_room || '';
         pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), aName);
         if (saveData.own_rooms?.[p.hKey]) {
-          pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(saveData.own_rooms[p.hKey]), L('common.none'));
+          pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(saveData.own_rooms[p.hKey]), L('common.none'));
         }
         if (mRoom) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(mRoom));
       } else if (p.pcRoom) {
-        pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(saveData.own_rooms?.[p.hKey]), fmtMacroRoom(p.pcRoom));
+        pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(saveData.own_rooms?.[p.hKey]), fmtMacroRoom(p.pcRoom));
         if (h.lodge_with) {
           pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), L('common.none'));
         }
@@ -815,7 +815,7 @@ function buildMacroPreviewPlan(macroId, p) {
 
     if (willFirstKiss) {
       pushDiff(`${hName}｜${L('ov.chart.swim_ev_kiss')}`, L('common.none'), `${aName} (D${curDay})`);
-      effects.push(L('macro.eff.lover_first_kiss', { hero: hName, actor: aName, day: curDay, slot: slotLbl }));
+      effects.push(L('scenario.eff.lover_first_kiss', { hero: hName, actor: aName, day: curDay, slot: slotLbl }));
     }
     if (willFirstSex) {
       const intensity = p.firstSexIntensity === 'passionate' ? 'passionate' : 'gentle';
@@ -826,12 +826,12 @@ function buildMacroPreviewPlan(macroId, p) {
       pushDiff(`${hName}｜${L('ov.chart.swim_ev_sex')}`, L('common.none'), `${aName} (D${curDay})`);
       pushDiff(`${hName} × ${aName}｜${L('rel.dev')}`, Number(s.dev ?? 0), nextDev);
       pushDiff(`${hName}｜${L('ov.chart.part_p')}`, curPussy, nextPussy);
-      effects.push(L('macro.eff.lover_first_sex', {
+      effects.push(L('scenario.eff.lover_first_sex', {
         hero: hName,
         actor: aName,
         day: curDay,
         slot: slotLbl,
-        style: intensity === 'passionate' ? L('macro.lover.sex_passionate') : L('macro.lover.sex_gentle'),
+        style: intensity === 'passionate' ? L('scenario.lover.sex_passionate') : L('scenario.lover.sex_gentle'),
         org: preset.orgasms,
         tog: preset.together,
         sat: preset.sat
@@ -856,7 +856,7 @@ function buildMacroPreviewPlan(macroId, p) {
     const isOvulMode = p.conceiveMode === 'ovul';
     const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
     const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
-    const methodLbl = unawareMethod === 'drunk' ? L('macro.preg.unaw_drunk') : L('macro.preg.unaw_sleep');
+    const methodLbl = unawareMethod === 'drunk' ? L('scenario.preg.unaw_drunk') : L('scenario.preg.unaw_sleep');
     const sep = _getScenarioListSep();
 
     const curCandArr = Array.isArray(preg.candidates) ? preg.candidates.filter(Boolean) : [];
@@ -864,21 +864,21 @@ function buildMacroPreviewPlan(macroId, p) {
     const fmtCandList = (arr) => arr.length > 0 ? arr.map(fmtMacroActor).join(sep) : L('common.none');
     const fmtHow = (val) => {
       if (!val) return L('common.none');
-      if (val === 'sleep') return L('macro.preg.unaw_sleep');
-      if (val === 'drunk') return L('macro.preg.unaw_drunk');
+      if (val === 'sleep') return L('scenario.preg.unaw_sleep');
+      if (val === 'drunk') return L('scenario.preg.unaw_drunk');
       return String(val);
     };
 
-    const conceivedLbl = stripMacroKeySuffix(L('macro.preg.conceived_day'));
-    const candLblLoc = L('macro.preg.lbl_candidates');
-    const candLbl = (candLblLoc && candLblLoc !== 'macro.preg.lbl_candidates') ? candLblLoc : '懷孕候選人名單';
-    const howLblLoc = L('macro.preg.lbl_conceived_how');
-    const howLbl = (howLblLoc && howLblLoc !== 'macro.preg.lbl_conceived_how') ? howLblLoc : '無自覺受孕方式';
+    const conceivedLbl = stripMacroKeySuffix(L('scenario.preg.conceived_day'));
+    const candLblLoc = L('scenario.preg.lbl_candidates');
+    const candLbl = (candLblLoc && candLblLoc !== 'scenario.preg.lbl_candidates') ? candLblLoc : '懷孕候選人名單';
+    const howLblLoc = L('scenario.preg.lbl_conceived_how');
+    const howLbl = (howLblLoc && howLblLoc !== 'scenario.preg.lbl_conceived_how') ? howLblLoc : '無自覺受孕方式';
 
-    pushDiff(`${hName}｜${L('tab1.hero.preg_days')}`, Number(preg.days || 0), days);
+    pushDiff(`${hName}｜${L('char.hero.preg_days')}`, Number(preg.days || 0), days);
     pushDiff(`${hName}｜${conceivedLbl}`, Number(preg.conceived_day || 0), cDay);
-    pushDiff(`${hName}｜${L('tab1.hero.preg_by')}`, fmtMacroActor(preg.by), fmtMacroActor(p.byActor));
-    pushDiff(`${hName}｜${L('tab1.hero.preg_believes')}`, fmtMacroActor(preg.believes), fmtMacroActor(p.believesActor));
+    pushDiff(`${hName}｜${L('char.hero.preg_by')}`, fmtMacroActor(preg.by), fmtMacroActor(p.byActor));
+    pushDiff(`${hName}｜${L('char.hero.preg_believes')}`, fmtMacroActor(preg.believes), fmtMacroActor(p.believesActor));
     pushDiff(`${hName}｜${candLbl}`, fmtCandList(curCandArr), fmtCandList(nextCandArr));
     pushDiff(`${hName}｜${L('hero.preg.known')}`, Boolean(preg.known), nextKnown);
     pushDiff(`${hName}｜${L('hero.preg.reveal')}`, Boolean(preg.reveal), nextReveal);
@@ -895,27 +895,27 @@ function buildMacroPreviewPlan(macroId, p) {
     const dangerInfo = evalMacroHeroineDangerOnDay(h, cDay, curDay);
     if (!isOvulMode && dangerInfo && !dangerInfo.isDanger) {
       const actorDisp = !isUnknownBelieves ? fmtMacroActor(p.believesActor) : fmtMacroActor(p.byActor);
-      const effNonDangerLoc = L('macro.eff.preg_non_danger_force', {
+      const effNonDangerLoc = L('scenario.eff.preg_non_danger_force', {
         hero: hName,
         day: cDay,
         rem: dangerInfo.rem,
         actor: actorDisp
       });
-      effects.push((effNonDangerLoc && effNonDangerLoc !== 'macro.eff.preg_non_danger_force')
+      effects.push((effNonDangerLoc && effNonDangerLoc !== 'scenario.eff.preg_non_danger_force')
         ? effNonDangerLoc
         : `⚠️ Day ${cDay} 非【${hName}】危險日週期（尚餘 ${dangerInfo.rem} 天），維持一般內射將強制寫入危險日記錄，並於滿 7 天時依設定強制加入懷孕候選人名單。`);
     }
 
     if (nextReveal) {
-      effects.push(L('macro.eff.preg_reveal_ready', { hero: hName }));
+      effects.push(L('scenario.eff.preg_reveal_ready', { hero: hName }));
     } else if (nextKnown && isUnknownBelieves) {
-      effects.push(L('macro.eff.preg_unknown_talk', { hero: hName }));
+      effects.push(L('scenario.eff.preg_unknown_talk', { hero: hName }));
     }
 
     if (isOvulMode) {
-      effects.push(L('macro.eff.preg_ovul_log', { hero: hName, day: cDay }));
+      effects.push(L('scenario.eff.preg_ovul_log', { hero: hName, day: cDay }));
       if (cDay === curDay && !(Array.isArray(h.self?.drugs) && h.self.drugs.includes('ovul'))) {
-        effects.push(L('macro.eff.preg_ovul_today', { hero: hName }));
+        effects.push(L('scenario.eff.preg_ovul_today', { hero: hName }));
       }
     }
 
@@ -935,14 +935,14 @@ function buildMacroPreviewPlan(macroId, p) {
         }).join(sep);
         const minW = cDay - MACRO_PREG_CONFLICT_WINDOW_RADIUS;
         const maxW = cDay + MACRO_PREG_CONFLICT_WINDOW_RADIUS;
-        const rwLoc = L('macro.eff.preg_rewrite_condom', {
+        const rwLoc = L('scenario.eff.preg_rewrite_condom', {
           hero: hName,
           minDay: minW,
           maxDay: maxW,
           n: conflictLogs.length,
           list: conflictListStr
         });
-        effects.push((rwLoc && rwLoc !== 'macro.eff.preg_rewrite_condom')
+        effects.push((rwLoc && rwLoc !== 'scenario.eff.preg_rewrite_condom')
           ? rwLoc
           : `🌀 認知改寫：將受孕窗口（Day ${minW}～${maxW}）內 ${conflictLogs.length} 筆他方有意識內射／外射紀錄（${conflictListStr}）改記為「戴套 (condom)」，保留互動紀錄且避免滿 7 天時混入生父候選`);
       }
@@ -954,14 +954,14 @@ function buildMacroPreviewPlan(macroId, p) {
       );
       if (!hasBelOnCDay) {
         effects.push(isOvulMode
-          ? L('macro.eff.preg_sync_ovul', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay })
-          : L('macro.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
+          ? L('scenario.eff.preg_sync_ovul', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay })
+          : L('scenario.eff.preg_sync', { hero: hName, actor: fmtMacroActor(p.believesActor), day: cDay }));
       }
       if (nextTold && p.alsoLover) {
         const s = h.sides?.[p.believesActor] || {};
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
         pushDiff(`${hName} × ${fmtMacroActor(p.believesActor)}｜${L('side.flag.is_public')}`, Boolean(s.is_public), true);
-        effects.push(L('macro.eff.sync_public', { hero: hName, actor: fmtMacroActor(p.believesActor) }));
+        effects.push(L('scenario.eff.sync_public', { hero: hName, actor: fmtMacroActor(p.believesActor) }));
       }
     }
 
@@ -970,7 +970,7 @@ function buildMacroPreviewPlan(macroId, p) {
         d && d.actor === p.byActor && d.aware === false && Number(d.day) === cDay && d.way === 'inside'
       );
       if (!hasUnawByOnCDay) {
-        effects.push(L('macro.eff.preg_unaware_by', {
+        effects.push(L('scenario.eff.preg_unaware_by', {
           hero: hName,
           actor: fmtMacroActor(p.byActor),
           day: cDay,
@@ -994,13 +994,13 @@ function buildMacroPreviewPlan(macroId, p) {
       pushDiff(`${hName}｜${L('hero.field.body_lean')}`, fmtMacroActor(h.self?.body_lean), iName);
       pushDiff(`${hName} × ${iName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
     }
-    pushDiff(`${hName} ➔ ${iName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
+    pushDiff(`${hName} ➔ ${iName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
     pushDiff(`${hName} × ${iName}｜${L('rel.dev')}`, Number(s.dev ?? 0), Number(p.dev));
     pushDiff(`${hName} × ${iName}｜${L('side.field.surpass_count')}`, Number(s.surpass_count ?? 0), Number(p.surpass));
 
     if (isFallen && p.intruder !== 'pc' && saveData.men?.[p.intruder]) {
       const mAff = Number(saveData.men[p.intruder].affection?.[p.hKey] ?? 0);
-      pushDiff(`${iName} ➔ ${hName}｜${L('macro.lbl.aff')}`, mAff, 100);
+      pushDiff(`${iName} ➔ ${hName}｜${L('scenario.lbl.aff')}`, mAff, 100);
     }
 
     const otherLovers = Object.entries(h.sides || {})
@@ -1015,7 +1015,7 @@ function buildMacroPreviewPlan(macroId, p) {
       const mRoom = saveData.men?.[p.intruder]?.own_room || '';
       pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), iName);
       if (saveData.own_rooms?.[p.hKey]) {
-        pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(saveData.own_rooms[p.hKey]), L('common.none'));
+        pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(saveData.own_rooms[p.hKey]), L('common.none'));
       }
       if (mRoom) {
         pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(mRoom));
@@ -1026,7 +1026,7 @@ function buildMacroPreviewPlan(macroId, p) {
       const curCr = Number(h.talent_counts?.creampies || 0);
       pushDiff(`${hName}｜${L('hero.tc.cheats')}`, curCh, Math.max(curCh, 3));
       pushDiff(`${hName}｜${L('hero.tc.creampies')}`, curCr, Math.max(curCr, 5));
-      effects.push(L('macro.eff.ntr_talents', { hero: hName }));
+      effects.push(L('scenario.eff.ntr_talents', { hero: hName }));
     }
     return { diffs, effects, valid: true };
   }
@@ -1042,8 +1042,8 @@ function buildMacroPreviewPlan(macroId, p) {
       const hName = getHeroineName(hKey, true);
       const s = h.sides?.[p.actor] || {};
       pushDiff(`${hName} × ${aName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
-      pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
-      pushDiff(`${hName} ➔ ${aName}｜${L('macro.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
+      pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
+      pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
       pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
     });
 
@@ -1055,27 +1055,27 @@ function buildMacroPreviewPlan(macroId, p) {
           const hA = picked[i];
           const hB = picked[j];
           const curInt = Number(saveData.intimacy?.[hA]?.[hB] ?? 50);
-          pushDiff(`${getHeroineName(hA, true)} ↔ ${getHeroineName(hB, true)}｜${L('macro.housing.intimacy_lbl')}`, curInt, targetInt);
+          pushDiff(`${getHeroineName(hA, true)} ↔ ${getHeroineName(hB, true)}｜${L('scenario.housing.intimacy_lbl')}`, curInt, targetInt);
           pairCount++;
         }
       }
       if (pairCount > 0) {
-        effects.push(L('macro.eff.harem_intimacy', { n: picked.length, pairs: pairCount, val: targetInt }));
+        effects.push(L('scenario.eff.harem_intimacy', { n: picked.length, pairs: pairCount, val: targetInt }));
       }
     }
 
-    effects.push(L('macro.eff.harem_accept', {
+    effects.push(L('scenario.eff.harem_accept', {
       actor: aName,
       n: picked.length,
       names: picked.map(k => getHeroineName(k, true)).join('、')
     }));
     if (p.isPublic) {
-      effects.push(L('macro.eff.harem_public', { n: picked.length }));
+      effects.push(L('scenario.eff.harem_public', { n: picked.length }));
     } else {
       const unpubCnt = picked.filter(hk => Boolean(saveData.heroines?.[hk]?.sides?.[p.actor]?.is_public)).length;
       if (unpubCnt > 0) {
-        const unpubHaremLoc = L('macro.eff.harem_unpublic', { n: unpubCnt });
-        effects.push((unpubHaremLoc && unpubHaremLoc !== 'macro.eff.harem_unpublic')
+        const unpubHaremLoc = L('scenario.eff.harem_unpublic', { n: unpubCnt });
+        effects.push((unpubHaremLoc && unpubHaremLoc !== 'scenario.eff.harem_unpublic')
           ? unpubHaremLoc
           : `同步取消 ${unpubCnt} 位女角的公開戀人狀態並清除對應公開情報`);
       }
@@ -1113,37 +1113,37 @@ function buildMacroPreviewPlan(macroId, p) {
       const curSet = new Set(saveData.estate?.upgrades || []);
       const missing = VERIFIED_UPGRADES.filter(u => !curSet.has(u.id)).length;
       if (missing > 0) {
-        effects.push(L('macro.eff.boost_upgrades', { n: missing, total: VERIFIED_UPGRADES.length }));
+        effects.push(L('scenario.eff.boost_upgrades', { n: missing, total: VERIFIED_UPGRADES.length }));
       }
       const curTitles = new Set(saveData.titles_open || []);
       const missingTitles = Object.values(ESTATE_UPGRADE_TITLE_MAP || {}).filter(tId => !curTitles.has(tId));
       if (missingTitles.length > 0) {
-        effects.push(L('macro.eff.unlock_estate_titles', { n: missingTitles.length }));
+        effects.push(L('scenario.eff.unlock_estate_titles', { n: missingTitles.length }));
       }
     }
     if (hasAnyItemCat) {
       const items = pc.items || {};
       if (p.giveTools) {
         const needTools = MACRO_STARTER_TOOLS.filter(([id, cap]) => (Number(items[id]) || 0) < cap).length;
-        if (needTools > 0) effects.push(L('macro.eff.boost_tools'));
+        if (needTools > 0) effects.push(L('scenario.eff.boost_tools'));
       }
       const overQty = parseMacroOptionalInt(p.itemQtyOverride, 1);
       const adjSpecs = [];
       const catNames = [];
-      if (p.giveDrugs) { adjSpecs.push(...MACRO_STARTER_DRUGS); catNames.push(L('macro.boost.cat_drugs_short')); }
-      if (p.giveConsumables) { adjSpecs.push(...MACRO_STARTER_CONSUMABLES); catNames.push(L('macro.boost.cat_consumables_short')); }
-      if (p.giveGifts) { adjSpecs.push(...MACRO_STARTER_GIFTS); catNames.push(L('macro.boost.cat_gifts_short')); }
+      if (p.giveDrugs) { adjSpecs.push(...MACRO_STARTER_DRUGS); catNames.push(L('scenario.boost.cat_drugs_short')); }
+      if (p.giveConsumables) { adjSpecs.push(...MACRO_STARTER_CONSUMABLES); catNames.push(L('scenario.boost.cat_consumables_short')); }
+      if (p.giveGifts) { adjSpecs.push(...MACRO_STARTER_GIFTS); catNames.push(L('scenario.boost.cat_gifts_short')); }
       if (adjSpecs.length > 0) {
         const sep = _getScenarioListSep();
         if (overQty !== null) {
           const chgCnt = adjSpecs.filter(([id]) => (Number(items[id]) || 0) !== overQty).length;
           if (chgCnt > 0) {
-            effects.push(L('macro.eff.boost_items_override', { n: chgCnt, cats: catNames.join(sep), qty: overQty }));
+            effects.push(L('scenario.eff.boost_items_override', { n: chgCnt, cats: catNames.join(sep), qty: overQty }));
           }
         } else {
           const upCnt = adjSpecs.filter(([id, cap]) => (Number(items[id]) || 0) < cap).length;
           if (upCnt > 0) {
-            effects.push(L('macro.eff.boost_items_cap', { n: upCnt, cats: catNames.join(sep) }));
+            effects.push(L('scenario.eff.boost_items_cap', { n: upCnt, cats: catNames.join(sep) }));
           }
         }
       }
@@ -1172,20 +1172,20 @@ function buildMacroPreviewPlan(macroId, p) {
       pushDiff(`${hName} × ${vName}｜${L('side.flag.cheat_open')}`, Boolean(sVic.cheat_open), true);
     }
     if (p.dropMood) {
-      pushDiff(`${hName} ➔ ${vName}｜${L('macro.lbl.mood')}`, Number(sVic.mood ?? 50), 15);
+      pushDiff(`${hName} ➔ ${vName}｜${L('scenario.lbl.mood')}`, Number(sVic.mood ?? 50), 15);
       pushDiff(`${hName} × ${vName}｜${L('side.field.jealous_days')}`, Number(sVic.jealous_days ?? 0), Math.max(Number(sVic.jealous_days ?? 0), 3));
-      pushDiff(`${hName}｜${L('tab1.hero.lbl_spite')}`, Number(h.self?.spite_days ?? 0), Math.max(Number(h.self?.spite_days ?? 0), 3));
-      effects.push(L('macro.eff.drama_mood', { hero: hName, victim: vName }));
+      pushDiff(`${hName}｜${L('char.hero.lbl_spite')}`, Number(h.self?.spite_days ?? 0), Math.max(Number(h.self?.spite_days ?? 0), 3));
+      effects.push(L('scenario.eff.drama_mood', { hero: hName, victim: vName }));
     }
     if (p.addIntel) {
-      effects.push(L('macro.eff.drama_intel', { victim: vName, intruder: iName, hero: hName }));
+      effects.push(L('scenario.eff.drama_intel', { victim: vName, intruder: iName, hero: hName }));
     }
     if (p.maxHostility && p.victim !== 'pc' && p.intruder !== 'pc' && saveData.men?.[p.victim] && saveData.men?.[p.intruder]) {
       const hVI = Number(saveData.men[p.victim].hostility?.[p.intruder] ?? 0);
       const hIV = Number(saveData.men[p.intruder].hostility?.[p.victim] ?? 0);
       pushDiff(`${vName} ➔ ${iName}｜${L('diff.sum.hostility')}`, hVI, 100);
       pushDiff(`${iName} ➔ ${vName}｜${L('diff.sum.hostility')}`, hIV, 100);
-      effects.push(L('macro.eff.drama_hos', { victim: vName, intruder: iName }));
+      effects.push(L('scenario.eff.drama_hos', { victim: vName, intruder: iName }));
     }
     return { diffs, effects, valid: true };
   }
@@ -1196,11 +1196,11 @@ function buildMacroPreviewPlan(macroId, p) {
     if (!h) return { diffs, effects, valid: false };
     const hName = getHeroineName(p.hKey, true);
 
-    effects.push(L('macro.eff.pure_history', { hero: hName }));
+    effects.push(L('scenario.eff.pure_history', { hero: hName }));
     if (p.mode === 'full_factory') {
-      effects.push(L('macro.eff.pure_factory', { hero: hName }));
+      effects.push(L('scenario.eff.pure_factory', { hero: hName }));
       if ((Number(h.self?.pregnancy?.days) || 0) > 0 || h.self?.pregnancy?.by) {
-        pushDiff(`${hName}｜${L('tab1.hero.lbl_preg')}`, `${h.self.pregnancy.days || 0}d`, L('common.none'));
+        pushDiff(`${hName}｜${L('char.hero.lbl_preg')}`, `${h.self.pregnancy.days || 0}d`, L('common.none'));
       }
       if (h.lodge_with) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(h.lodge_with), L('common.none'));
       if (h.self?.body_lean) pushDiff(`${hName}｜${L('hero.field.body_lean')}`, fmtMacroActor(h.self.body_lean), L('common.none'));
@@ -1212,14 +1212,14 @@ function buildMacroPreviewPlan(macroId, p) {
       }
       if (Array.isArray(h.self?.drugs) && h.self.drugs.length > 0) {
         const drugLabels = h.self.drugs.map(d => (typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel(d) : d)).join('、');
-        const drugsLblLoc = L('macro.pure.lbl_drugs');
-        const drugsLbl = (drugsLblLoc && drugsLblLoc !== 'macro.pure.lbl_drugs') ? drugsLblLoc : '體內藥效';
+        const drugsLblLoc = L('scenario.pure.lbl_drugs');
+        const drugsLbl = (drugsLblLoc && drugsLblLoc !== 'scenario.pure.lbl_drugs') ? drugsLblLoc : '體內藥效';
         pushDiff(`${hName}｜${drugsLbl}`, drugLabels, L('common.none'));
       }
       const followMan = (h.man_follow && typeof h.man_follow === 'object') ? h.man_follow.man : (typeof h.man_follow === 'string' ? h.man_follow : '');
       if (followMan) {
-        const followLblLoc = L('macro.pure.lbl_man_follow');
-        const followLbl = (followLblLoc && followLblLoc !== 'macro.pure.lbl_man_follow') ? followLblLoc : '男角跟隨狀態';
+        const followLblLoc = L('scenario.pure.lbl_man_follow');
+        const followLbl = (followLblLoc && followLblLoc !== 'scenario.pure.lbl_man_follow') ? followLblLoc : '男角跟隨狀態';
         pushDiff(`${hName}｜${followLbl}`, fmtMacroActor(followMan), L('common.none'));
       }
     }
@@ -1236,7 +1236,7 @@ function buildMacroPreviewPlan(macroId, p) {
     const mode = p.mode || 'pc_room';
 
     if (mode === 'pc_room') {
-      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom('room_pc'));
+      pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom('room_pc'));
       if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
       if (p.moveNow) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom('room_pc'));
       if (p.syncRelation) {
@@ -1246,7 +1246,7 @@ function buildMacroPreviewPlan(macroId, p) {
           pushDiff(`${hName} × ${pcName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
         }
         if (Number(s.affection ?? 0) < 80) {
-          pushDiff(`${hName} ➔ ${pcName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), 80);
+          pushDiff(`${hName} ➔ ${pcName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), 80);
         }
       }
       return { diffs, effects, valid: true };
@@ -1258,14 +1258,14 @@ function buildMacroPreviewPlan(macroId, p) {
 
     if (mode === 'mansion') {
       const targetRoom = p.targetRoom || 'room_1';
-      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom(targetRoom));
+      pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom(targetRoom));
       if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
       if (p.moveNow) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(targetRoom));
       const sharedMen = getRoomManNames(targetRoom);
       if (sharedMen.length > 0) {
         const sep = _getScenarioListSep();
-        const shLoc = L('macro.eff.housing_shared_man', { hero: hName, room: fmtMacroRoom(targetRoom), men: sharedMen.join(sep) });
-        effects.push((shLoc && shLoc !== 'macro.eff.housing_shared_man')
+        const shLoc = L('scenario.eff.housing_shared_man', { hero: hName, room: fmtMacroRoom(targetRoom), men: sharedMen.join(sep) });
+        effects.push((shLoc && shLoc !== 'scenario.eff.housing_shared_man')
           ? shLoc
           : `💡 ${fmtMacroRoom(targetRoom)} 目前有房客【${sharedMen.join(sep)}】入住，套用後 ${hName} 將與其自然同房（共享 own_rooms）`);
       }
@@ -1280,10 +1280,10 @@ function buildMacroPreviewPlan(macroId, p) {
       const partnerOwn = saveData.own_rooms?.[pKey] || '';
       const sharedRoom = partnerOwn || p.targetRoom || 'room_1';
 
-      pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom(sharedRoom));
+      pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(curOwn), fmtMacroRoom(sharedRoom));
       if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
       if (!partnerOwn) {
-        pushDiff(`${phName}｜${L('tab4.map.th_own_room')}`, L('common.none'), fmtMacroRoom(sharedRoom));
+        pushDiff(`${phName}｜${L('map_ui.th_own_room')}`, L('common.none'), fmtMacroRoom(sharedRoom));
       }
       if (ph.lodge_with) {
         pushDiff(`${phName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(ph.lodge_with), L('common.none'));
@@ -1295,21 +1295,21 @@ function buildMacroPreviewPlan(macroId, p) {
       if (p.boostIntimacy) {
         const curInt = Number(saveData.intimacy?.[p.hKey]?.[pKey] ?? 50);
         if (curInt < 80) {
-          pushDiff(`${hName} × ${phName}｜${L('macro.housing.intimacy_lbl')}`, curInt, 80);
+          pushDiff(`${hName} × ${phName}｜${L('scenario.housing.intimacy_lbl')}`, curInt, 80);
         }
       }
-      effects.push(L('macro.eff.housing_hero_cohab', { h1: hName, h2: phName, room: fmtMacroRoom(sharedRoom) }));
+      effects.push(L('scenario.eff.housing_hero_cohab', { h1: hName, h2: phName, room: fmtMacroRoom(sharedRoom) }));
       if (sharedRoom === 'room_pc') {
-        const pcWarnLoc = L('macro.eff.housing_cohab_pc_room_warn', { h1: hName, h2: phName });
-        effects.push((pcWarnLoc && pcWarnLoc !== 'macro.eff.housing_cohab_pc_room_warn')
+        const pcWarnLoc = L('scenario.eff.housing_cohab_pc_room_warn', { h1: hName, h2: phName });
+        effects.push((pcWarnLoc && pcWarnLoc !== 'scenario.eff.housing_cohab_pc_room_warn')
           ? pcWarnLoc
           : `⚠️ 提醒：${phName} 目前住在「自己房間 (room_pc)」，套用後 ${hName} 將一併搬入主角房間（三人同居於主角房）`);
       } else {
         const sharedMen = getRoomManNames(sharedRoom);
         if (sharedMen.length > 0) {
           const sep = _getScenarioListSep();
-          const shLoc = L('macro.eff.housing_shared_man', { hero: `${hName}、${phName}`, room: fmtMacroRoom(sharedRoom), men: sharedMen.join(sep) });
-          effects.push((shLoc && shLoc !== 'macro.eff.housing_shared_man')
+          const shLoc = L('scenario.eff.housing_shared_man', { hero: `${hName}、${phName}`, room: fmtMacroRoom(sharedRoom), men: sharedMen.join(sep) });
+          effects.push((shLoc && shLoc !== 'scenario.eff.housing_shared_man')
             ? shLoc
             : `💡 ${fmtMacroRoom(sharedRoom)} 目前有房客【${sharedMen.join(sep)}】入住，套用後將自然同房（共享 own_rooms）`);
         }
@@ -1325,7 +1325,7 @@ function buildMacroPreviewPlan(macroId, p) {
 
       pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), mName);
       if (p.clearOwnRoom && curOwn) {
-        pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), L('common.none'));
+        pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(curOwn), L('common.none'));
       }
       if (p.moveNow && man.own_room) {
         pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(man.own_room));
@@ -1336,18 +1336,18 @@ function buildMacroPreviewPlan(macroId, p) {
           pushDiff(`${hName} × ${mName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
         }
         if (Number(s.affection ?? 0) < 80) {
-          pushDiff(`${hName} ➔ ${mName}｜${L('macro.lbl.aff')}`, Number(s.affection ?? 0), 80);
+          pushDiff(`${hName} ➔ ${mName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), 80);
         }
         const mAff = Number(man.affection?.[p.hKey] ?? 0);
         if (mAff < 80) {
-          pushDiff(`${mName} ➔ ${hName}｜${L('macro.lbl.aff')}`, mAff, 80);
+          pushDiff(`${mName} ➔ ${hName}｜${L('scenario.lbl.aff')}`, mAff, 80);
         }
       }
       return { diffs, effects, valid: true };
     }
 
     if (mode === 'checkout') {
-      if (curOwn) pushDiff(`${hName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(curOwn), L('common.none'));
+      if (curOwn) pushDiff(`${hName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(curOwn), L('common.none'));
       if (curLodge) pushDiff(`${hName}｜${L('hero.field.lodge_with')}`, fmtMacroActor(curLodge), L('common.none'));
       if ((Number(h.resident_since) || -1) >= 0) {
         pushDiff(`${hName}｜${L('hero.field.resident_since')}`, Number(h.resident_since), -1);
@@ -1366,10 +1366,10 @@ function buildMacroPreviewPlan(macroId, p) {
   if (macroId === 'peace_reset') {
     const anyOn = p.menHostility || p.heroNegative || p.debts || p.residuals;
     if (!anyOn) return { diffs, effects, valid: false };
-    if (p.menHostility) effects.push(L('macro.eff.peace_men'));
-    if (p.heroNegative) effects.push(L('macro.eff.peace_hero'));
-    if (p.debts) effects.push(L('macro.eff.peace_debts'));
-    if (p.residuals) effects.push(L('macro.eff.peace_residuals'));
+    if (p.menHostility) effects.push(L('scenario.eff.peace_men'));
+    if (p.heroNegative) effects.push(L('scenario.eff.peace_hero'));
+    if (p.debts) effects.push(L('scenario.eff.peace_debts'));
+    if (p.residuals) effects.push(L('scenario.eff.peace_residuals'));
     return { diffs, effects, valid: true };
   }
 
@@ -1383,12 +1383,12 @@ function buildMacroPreviewPlan(macroId, p) {
 
     const sep = _getScenarioListSep();
     const mName = impact.name;
-    const goneLblLoc = L('macro.depart.lbl_gone');
-    const goneLbl = (goneLblLoc && goneLblLoc !== 'macro.depart.lbl_gone') ? goneLblLoc : '已離開 (gone)';
+    const goneLblLoc = L('scenario.depart.lbl_gone');
+    const goneLbl = (goneLblLoc && goneLblLoc !== 'scenario.depart.lbl_gone') ? goneLblLoc : '已離開 (gone)';
     pushDiff(`${mName}｜${goneLbl}`, false, true);
 
     if (impact.prevRoom) {
-      pushDiff(`${mName}｜${L('tab4.map.th_own_room')}`, fmtMacroRoom(impact.prevRoom), L('common.none'));
+      pushDiff(`${mName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(impact.prevRoom), L('common.none'));
     }
     if (impact.prevCurrentRoom) {
       pushDiff(`${mName}｜${L('ov.status.th_room')}`, fmtMacroRoom(impact.prevCurrentRoom), L('common.none'));
@@ -1415,8 +1415,8 @@ function buildMacroPreviewPlan(macroId, p) {
         const hName = getHeroineName(x.hKey, true);
         return (x.relation && x.relation !== 'lover') ? `${hName}(${fmtMacroRel(x.relation)})` : hName;
       }).join(sep);
-      const effLovLoc = L('macro.eff.depart_lovers', { man: mName, names: loverNames, n: impact.loverHeroines.length });
-      effects.push((effLovLoc && effLovLoc !== 'macro.eff.depart_lovers')
+      const effLovLoc = L('scenario.eff.depart_lovers', { man: mName, names: loverNames, n: impact.loverHeroines.length });
+      effects.push((effLovLoc && effLovLoc !== 'scenario.eff.depart_lovers')
         ? effLovLoc
         : `💔 交往中女角【${loverNames}】（${impact.loverHeroines.length} 位）轉為前任（ex_reason: faded、關閉公開標記、清空 keep_man 並寫入 rel_sex_base）`);
 
@@ -1425,8 +1425,8 @@ function buildMacroPreviewPlan(macroId, p) {
         const recList = reclaimTargets
           .map(x => `${getHeroineName(x.hKey, true)} ➔ ${fmtMacroActor(x.otherLoverKey)}`)
           .join(sep);
-        const effRecLoc = L('macro.eff.depart_reclaim', { man: mName, list: recList });
-        effects.push((effRecLoc && effRecLoc !== 'macro.eff.depart_reclaim')
+        const effRecLoc = L('scenario.eff.depart_reclaim', { man: mName, list: recList });
+        effects.push((effRecLoc && effRecLoc !== 'scenario.eff.depart_reclaim')
           ? effRecLoc
           : `🔥 因女角同時另有在場戀人（${recList}），同步寫入 stolen_by / stolen_day、${mName} 之 reclaim = 5 與情敵敵對 +3`);
       }
@@ -1436,16 +1436,16 @@ function buildMacroPreviewPlan(macroId, p) {
       const keepList = impact.clearedKeepManRefs
         .map(x => `${getHeroineName(x.hKey, true)} × ${fmtMacroActor(x.otherKey)}`)
         .join(sep);
-      const effKeepLoc = L('macro.eff.depart_clear_keep_man', { man: mName, list: keepList });
-      effects.push((effKeepLoc && effKeepLoc !== 'macro.eff.depart_clear_keep_man')
+      const effKeepLoc = L('scenario.eff.depart_clear_keep_man', { man: mName, list: keepList });
+      effects.push((effKeepLoc && effKeepLoc !== 'scenario.eff.depart_clear_keep_man')
         ? effKeepLoc
         : `🧹 同步清空他方關係中指向 ${mName} 的 keep_man 引用（${keepList}）`);
     }
 
     if (impact.clearedHostilityFrom.length > 0) {
       const otherNames = impact.clearedHostilityFrom.map(k => fmtMacroActor(k)).join(sep);
-      const effHosLoc = L('macro.eff.depart_hostility', { man: mName, names: otherNames, n: impact.clearedHostilityFrom.length });
-      effects.push((effHosLoc && effHosLoc !== 'macro.eff.depart_hostility')
+      const effHosLoc = L('scenario.eff.depart_hostility', { man: mName, names: otherNames, n: impact.clearedHostilityFrom.length });
+      effects.push((effHosLoc && effHosLoc !== 'scenario.eff.depart_hostility')
         ? effHosLoc
         : `🧹 自其他男角（${otherNames}）的敵對表移除 ${mName}`);
     }
@@ -1458,15 +1458,15 @@ function buildMacroPreviewPlan(macroId, p) {
 
     if (impact.keptOwnRoomHeroines.length > 0) {
       const keptNames = impact.keptOwnRoomHeroines.map(x => getHeroineName(x.hKey, true)).join(sep);
-      const effKeptLoc = L('macro.eff.depart_kept_rooms', { names: keptNames, room: fmtMacroRoom(impact.prevRoom) });
-      effects.push((effKeptLoc && effKeptLoc !== 'macro.eff.depart_kept_rooms')
+      const effKeptLoc = L('scenario.eff.depart_kept_rooms', { names: keptNames, room: fmtMacroRoom(impact.prevRoom) });
+      effects.push((effKeptLoc && effKeptLoc !== 'scenario.eff.depart_kept_rooms')
         ? effKeptLoc
         : `🏠 自然同房女角【${keptNames}】維持保留原房間（${fmtMacroRoom(impact.prevRoom)}）不隨之遷出`);
     }
 
     if (impact.wasCompanion) {
-      const compLoc = L('macro.eff.depart_companion', { man: mName });
-      effects.push((compLoc && compLoc !== 'macro.eff.depart_companion')
+      const compLoc = L('scenario.eff.depart_companion', { man: mName });
+      effects.push((compLoc && compLoc !== 'scenario.eff.depart_companion')
         ? compLoc
         : `同步解除主角與 ${mName} 的同行狀態`);
     }
@@ -1507,15 +1507,15 @@ function buildMacroPreviewPlan(macroId, p) {
       const activeId = String(saveData.flags?.today_event?.id || '').trim();
       const activeDef = (typeof getDailyEventDef === 'function') ? getDailyEventDef(activeId) : { label: activeId };
       const activeName = activeDef.label || activeId;
-      const blkLoc = L('macro.eff.event_blocked_today', { name: activeName });
-      effects.push((blkLoc && blkLoc !== 'macro.eff.event_blocked_today')
+      const blkLoc = L('scenario.eff.event_blocked_today', { name: activeName });
+      effects.push((blkLoc && blkLoc !== 'scenario.eff.event_blocked_today')
         ? blkLoc
         : `⛔ 今日已有進行中事件【${activeName}】，為免影響運行中狀態不可覆蓋；請改選「預約未來日」。`);
       return { diffs, effects, conflicts, valid: false };
     }
     if (conflicts.blockedReason === 'duplicate_same_event') {
-      const dupLoc = L('macro.eff.event_blocked_dup', { day: targetDay, name: evDef.label });
-      effects.push((dupLoc && dupLoc !== 'macro.eff.event_blocked_dup')
+      const dupLoc = L('scenario.eff.event_blocked_dup', { day: targetDay, name: evDef.label });
+      effects.push((dupLoc && dupLoc !== 'scenario.eff.event_blocked_dup')
         ? dupLoc
         : `ℹ️ 目標日 Day ${targetDay} 已排程相同事件【${evDef.label}】，無須重複建立。`);
       return { diffs, effects, conflicts, valid: false };
@@ -1558,22 +1558,22 @@ function buildMacroPreviewPlan(macroId, p) {
     if (conflicts.existingEventWarning) {
       const w = conflicts.existingEventWarning;
       const oldDef = (typeof getDailyEventDef === 'function') ? getDailyEventDef(w.existingId) : { label: w.existingId };
-      const owLoc = L('macro.eff.event_overwrite_next', { day: w.day, name: oldDef.label });
-      effects.push((owLoc && owLoc !== 'macro.eff.event_overwrite_next')
+      const owLoc = L('scenario.eff.event_overwrite_next', { day: w.day, name: oldDef.label });
+      effects.push((owLoc && owLoc !== 'scenario.eff.event_overwrite_next')
         ? owLoc
         : `⚠️ 單槽覆蓋提醒：Save v52 僅有單一 next_event 槽位（無法同日並存多個事件），將覆蓋原排程【Day ${w.day} ${oldDef.label}】。`);
     }
 
     if (mode === 'next' && dayOff >= 2) {
-      const mdLoc = L('macro.eff.event_multi_day_note', { offset: dayOff });
-      effects.push((mdLoc && mdLoc !== 'macro.eff.event_multi_day_note')
+      const mdLoc = L('scenario.eff.event_multi_day_note', { offset: dayOff });
+      effects.push((mdLoc && mdLoc !== 'scenario.eff.event_multi_day_note')
         ? mdLoc
         : `💡 實檔常見皆為前一日預告 (+1 天)，設為多日後 (+${dayOff} 天) 請以實機表現為準。`);
     }
 
     if (mode === 'next' && useGuests && guests.length > 0) {
-      const gnLoc = L('macro.eff.event_guests_note');
-      effects.push((gnLoc && gnLoc !== 'macro.eff.event_guests_note')
+      const gnLoc = L('scenario.eff.event_guests_note');
+      effects.push((gnLoc && gnLoc !== 'scenario.eff.event_guests_note')
         ? gnLoc
         : '💡 提前自訂之宴會賓客在未來日觸發時，仍可能由遊戲引擎依當日狀態重抽。');
     }
@@ -1581,8 +1581,8 @@ function buildMacroPreviewPlan(macroId, p) {
     if (mode === 'today' && evId === 'heat' && Boolean(p.applyHeatDawnLust)) {
       const heroCnt = getMacroHeroKeys().length;
       const manCnt = (typeof getActiveManKeys === 'function') ? getActiveManKeys().length : 0;
-      const hlLoc = L('macro.eff.event_heat_lust', { heroes: heroCnt, men: manCnt });
-      effects.push((hlLoc && hlLoc !== 'macro.eff.event_heat_lust')
+      const hlLoc = L('scenario.eff.event_heat_lust', { heroes: heroCnt, men: manCnt });
+      effects.push((hlLoc && hlLoc !== 'scenario.eff.event_heat_lust')
         ? hlLoc
         : `🔥 同步補套用燥熱之日清晨效果：全體 ${heroCnt} 位女角與 ${manCnt} 位在場房客性慾 +20（上限 100）。`);
     }
@@ -1597,22 +1597,22 @@ function buildMacroPreviewPlan(macroId, p) {
 
       if (p.clearConflictDates && removableDates.length > 0) {
         const remListStr = formatDateList(removableDates);
-        const rmLoc = L('macro.eff.event_dates_remove', { n: removableDates.length, list: remListStr });
-        effects.push((rmLoc && rmLoc !== 'macro.eff.event_dates_remove')
+        const rmLoc = L('scenario.eff.event_dates_remove', { n: removableDates.length, list: remListStr });
+        effects.push((rmLoc && rmLoc !== 'scenario.eff.event_dates_remove')
           ? rmLoc
           : `🧹 將自動移除 ${removableDates.length} 筆目標日衝突約會（可單步復原）：${remListStr}`);
         const keptDates = conflicts.dateConflicts.filter(dc => !removableDates.includes(dc));
         if (keptDates.length > 0) {
           const keptListStr = formatDateList(keptDates);
-          const kpLoc = L('macro.eff.event_dates_warn', { day: targetDay, n: keptDates.length, list: keptListStr });
-          effects.push((kpLoc && kpLoc !== 'macro.eff.event_dates_warn')
+          const kpLoc = L('scenario.eff.event_dates_warn', { day: targetDay, n: keptDates.length, list: keptListStr });
+          effects.push((kpLoc && kpLoc !== 'scenario.eff.event_dates_warn')
             ? kpLoc
             : `⚠️ 目標日 Day ${targetDay} 存在 ${keptDates.length} 筆約會計畫（維持保留）：${keptListStr}`);
         }
       } else {
         const listStr = formatDateList(conflicts.dateConflicts);
-        const dwLoc = L('macro.eff.event_dates_warn', { day: targetDay, n: conflicts.dateConflicts.length, list: listStr });
-        effects.push((dwLoc && dwLoc !== 'macro.eff.event_dates_warn')
+        const dwLoc = L('scenario.eff.event_dates_warn', { day: targetDay, n: conflicts.dateConflicts.length, list: listStr });
+        effects.push((dwLoc && dwLoc !== 'scenario.eff.event_dates_warn')
           ? dwLoc
           : `⚠️ 目標日 Day ${targetDay} 存在 ${conflicts.dateConflicts.length} 筆約會計畫（維持保留）：${listStr}`);
       }
@@ -1620,8 +1620,8 @@ function buildMacroPreviewPlan(macroId, p) {
 
     if (conflicts.liveConflicts.length > 0) {
       const liveStr = conflicts.liveConflicts.map(lc => `${fmtMacroActor(lc.actorKey)}×${fmtMacroActor(lc.heroKey)}(${lc.kind === 'ongoing_sex' ? '親密中' : '約會中'})`).join(sep);
-      const lwLoc = L('macro.eff.event_live_warn', { list: liveStr });
-      effects.push((lwLoc && lwLoc !== 'macro.eff.event_live_warn')
+      const lwLoc = L('scenario.eff.event_live_warn', { list: liveStr });
+      effects.push((lwLoc && lwLoc !== 'scenario.eff.event_live_warn')
         ? lwLoc
         : `⚠️ 今日現場仍有進行中互動：${liveStr}（不會強制中斷，請留意事件順序）`);
     }
@@ -1629,8 +1629,8 @@ function buildMacroPreviewPlan(macroId, p) {
     if (conflicts.guestWarnings.length > 0) {
       const reasonMap = { asleep: '熟睡中', dead_drunk: '醉倒中', near_birth: '臨近預產期', leaving: '準備離開' };
       const gwStr = conflicts.guestWarnings.map(g => `${getHeroineName(g.hKey, true)}(${g.reasons.map(r => reasonMap[r] || r).join('/')})`).join(sep);
-      const gwLoc = L('macro.eff.event_guest_warn', { list: gwStr });
-      effects.push((gwLoc && gwLoc !== 'macro.eff.event_guest_warn')
+      const gwLoc = L('scenario.eff.event_guest_warn', { list: gwStr });
+      effects.push((gwLoc && gwLoc !== 'scenario.eff.event_guest_warn')
         ? gwLoc
         : `⚠️ 宴會賓客狀態提醒：${gwStr}`);
     }

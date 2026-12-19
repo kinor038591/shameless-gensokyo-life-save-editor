@@ -307,11 +307,11 @@ function generateRecruitProfile(mode = 'random_archetype', options = {}) {
 // 共用五語系房客／招募隨機姓名池（供職業介紹所、新增房客、重骰彈窗共用）
 // ==========================================
 function pickRandomRecruitName(currentRecruits = []) {
-  const poolStr = L('tab2.recruits.name_pool');
-  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
+  const poolStr = L('recruit.name_pool');
+  const pool = (poolStr && poolStr !== 'recruit.name_pool')
     ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
     : [];
-  const fallbackBase = L('tab2.recruits.default_name');
+  const fallbackBase = L('recruit.default_name');
 
   const used = new Set([
     saveData?.pc?.name,
@@ -331,8 +331,8 @@ function pickRandomRecruitName(currentRecruits = []) {
 }
 
 function pickNextShuffleName(cand, currentRecruits = []) {
-  const poolStr = L('tab2.recruits.name_pool');
-  const pool = (poolStr && poolStr !== 'tab2.recruits.name_pool')
+  const poolStr = L('recruit.name_pool');
+  const pool = (poolStr && poolStr !== 'recruit.name_pool')
     ? poolStr.split(',').map(s => s.trim()).filter(Boolean)
     : [];
 

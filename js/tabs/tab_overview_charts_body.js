@@ -141,7 +141,7 @@ function renderChartsBodyView(host, ctx) {
       if (info.known) {
         const belDisp = info.believes ? getChartActorDisplay(info.believes) : L('common.unknown');
         const belCol = info.predictionStatus === 'known_mismatch' ? '#f38ba8' : '#a6e3a1';
-        secondLine = `<div>${L('tab1.hero.preg_believes')}：<strong style="color:${belCol};">${escapeHtml(belDisp)}</strong></div>`;
+        secondLine = `<div>${L('char.hero.preg_believes')}：<strong style="color:${belCol};">${escapeHtml(belDisp)}</strong></div>`;
       } else {
         const primNames = info.predictedPrimary.map(a => getChartActorDisplay(a));
         const secNames = info.predictedSecondary.map(a => getChartActorDisplay(a));
@@ -167,10 +167,10 @@ function renderChartsBodyView(host, ctx) {
         : '';
 
       fathers.innerHTML = `
-        <div>${L('tab1.hero.preg_by')}：<strong>${escapeHtml(byDisp)}</strong></div>
+        <div>${L('char.hero.preg_by')}：<strong>${escapeHtml(byDisp)}</strong></div>
         ${secondLine}
         ${candLine}
-        ${info.raisedBy ? `<div>${L('tab1.hero.preg_raised_by')}：<strong>${escapeHtml(getChartActorDisplay(info.raisedBy))}</strong></div>` : ''}
+        ${info.raisedBy ? `<div>${L('char.hero.preg_raised_by')}：<strong>${escapeHtml(getChartActorDisplay(info.raisedBy))}</strong></div>` : ''}
         ${unawLine}
       `;
       box.appendChild(fathers);
@@ -493,7 +493,7 @@ function renderChartsBodyView(host, ctx) {
       tbl.className = 'rel-table';
       tbl.innerHTML = `<thead><tr>
         <th>${L('ov.status.th_char')}</th>
-        <th>${L('tab3.sex.th_actor')}</th>
+        <th>${L('intimacy.sex.th_actor')}</th>
         <th>${L('ov.chart.danger_pair_th_cond')}</th>
         <th>${isPotMode ? L('ov.chart.danger_pair_th_state') : L('ov.chart.danger_pair_th_ways')}</th>
         <th>${L('ov.chart.danger_pair_th_tier')}</th>
@@ -542,7 +542,7 @@ function renderChartsBodyView(host, ctx) {
 
         // B6B-BUG-09：補齊 hate_deep / hate_mild 雙階顯示
         const relLbl = pr.relation === 'hate'
-          ? (pr.affection <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild'))
+          ? (pr.affection <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
           : (REL_LABELS[pr.relation] || pr.relation);
         const fertLbl = L(`hero.field.fertility.${pr.fertility}`);
 
@@ -564,7 +564,7 @@ function renderChartsBodyView(host, ctx) {
 
         let fourthColHtml = wayBits.join(' · ');
         if (isPotMode) {
-          const statLine = `<div class="chart-eff-sub">${L('rel.dev')} <strong>${pr.dev}</strong> · ${L('macro.lbl.aff')} <strong>${pr.affection}</strong>${pr.lust >= 60 ? ` · ${L('stat.lust')} <strong>${pr.lust}</strong>` : ''}</div>`;
+          const statLine = `<div class="chart-eff-sub">${L('rel.dev')} <strong>${pr.dev}</strong> · ${L('scenario.lbl.aff')} <strong>${pr.affection}</strong>${pr.lust >= 60 ? ` · ${L('stat.lust')} <strong>${pr.lust}</strong>` : ''}</div>`;
           fourthColHtml = wayBits.length > 0
             ? `${wayBits.join(' · ')}${statLine}`
             : `<span class="mini-tag info">${escapeHtml(L('ov.chart.danger_no_log_prewarn'))}</span>${statLine}`;
@@ -721,7 +721,7 @@ function renderChartsBodyView(host, ctx) {
     const pct = Math.min(100, Math.max(0, lv));
     const numCls = lv === 0 ? 'ov-val-muted' : (isLead ? 'chart-part-lead' : '');
     const star = isSens
-      ? `<span class="chart-sens-star" data-ctip-title="${escapeHtml(L('tab1.hero.parts_sens_lbl'))}" data-ctip-body="${escapeHtml(L('ov.chart.parts_sens_star_tip'))}">★</span>`
+      ? `<span class="chart-sens-star" data-ctip-title="${escapeHtml(L('char.hero.parts_sens_lbl'))}" data-ctip-body="${escapeHtml(L('ov.chart.parts_sens_star_tip'))}">★</span>`
       : '';
     return `
       <div class="chart-part-bar-cell">

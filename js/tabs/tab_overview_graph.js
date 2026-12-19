@@ -262,7 +262,7 @@ function buildGraphEdges(nodeMap) {
         const revAff = aKey !== 'pc' ? Number(saveData.men?.[aKey]?.affection?.[hKey] ?? 0) : null;
         const affStr = revAff !== null
           ? `${L('ov.rel.both_f')} ${side?.affection ?? 0} / ${L('ov.rel.both_m')} ${revAff}`
-          : `${L('macro.lbl.aff')} ${side?.affection ?? 0}`;
+          : `${L('scenario.lbl.aff')} ${side?.affection ?? 0}`;
         const devStr = `${L('rel.dev')} ${side?.dev ?? 0}`;
         const howNote = (side?.how && typeof formatLoverHow === 'function')
           ? `｜${L('ov.rel.tip_how', { how: formatLoverHow(side.how, side.how_day) })}`
@@ -276,7 +276,7 @@ function buildGraphEdges(nodeMap) {
           if (effLayers.romance) {
             if (rel === 'lover') {
               const isPub = Boolean(side.is_public);
-              const lbl = `${REL_LABELS.lover}${isPub ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix')}`;
+              const lbl = `${REL_LABELS.lover}${isPub ? L('char.rel.public_suffix') : L('char.rel.secret_suffix')}`;
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: isPub ? 'lover_pub' : 'lover_sec',
                 shape: 'line', dash: isPub ? null : '8 4',
@@ -295,7 +295,7 @@ function buildGraphEdges(nodeMap) {
               });
             } else if (rel === 'wavering') {
               const isPub = Boolean(side.is_public);
-              const lbl = `${REL_LABELS.wavering}${isPub ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix')}`;
+              const lbl = `${REL_LABELS.wavering}${isPub ? L('char.rel.public_suffix') : L('char.rel.secret_suffix')}`;
               const wNote = side.waver_to ? `｜${L('ov.rel.tip_waver', { who: getShortActorLabel(side.waver_to) })}` : '';
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: 'wavering',
@@ -329,13 +329,13 @@ function buildGraphEdges(nodeMap) {
               });
             } else if (rel === 'hate') {
               const deep = aff <= -40;
-              const lbl = deep ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild');
+              const lbl = deep ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: deep ? 'hate_deep' : 'hate_mild',
                 shape: 'zigzag', dash: '6 3', color: deep ? '#ff3b5c' : '#ff7b7b', width: deep ? 2.2 : 1.7,
                 opacity: 0.9, zOrder: 3,
                 title: `${hName} × ${aName}`, badgeText: lbl,
-                detail: `${affStr}｜${devStr}｜${L('tab1.hero.tip_hate')}`
+                detail: `${affStr}｜${devStr}｜${L('char.hero.tip_hate')}`
               });
             }
           }
@@ -585,8 +585,8 @@ function buildGraphEdges(nodeMap) {
         zOrder: isDeepNeg ? 3 : 2,
         arrowEnd: isDeepNeg ? 'red' : (isNeg ? 'orange' : (aff >= 50 ? 'cyan' : 'muted')),
         title: `${mName} ➔ ${pcName}`,
-        badgeText: `${L('tab1.samesex.th_aff_pc', { name: pcName })} ${aff}${tierTxt}`,
-        detail: `${mName} ➔ ${pcName}｜${L('macro.lbl.aff')} ${aff}${tierTxt}｜${L('ov.status.th_mood')} ${mMood}`
+        badgeText: `${L('ov.samesex.th_aff_pc', { name: pcName })} ${aff}${tierTxt}`,
+        detail: `${mName} ➔ ${pcName}｜${L('scenario.lbl.aff')} ${aff}${tierTxt}｜${L('ov.status.th_mood')} ${mMood}`
       });
     });
   }
@@ -1013,10 +1013,10 @@ function renderRelGraphOverview(area) {
     // 淡色參考導引線（上下雙排模式的分區淡字提示 / 多邊形淡圓框）
     if (graphLayoutMode === 'rows') {
       const topLbl = svgEl('text', { x: 18, y: 26, fill: '#45475a', 'font-size': 12, 'font-weight': 'bold' });
-      topLbl.textContent = L('tab4.map.grp_hero');
+      topLbl.textContent = L('map_ui.grp_hero');
       svg.appendChild(topLbl);
       const botLbl = svgEl('text', { x: 18, y: H - 14, fill: '#45475a', 'font-size': 12, 'font-weight': 'bold' });
-      botLbl.textContent = `${L('tab4.map.grp_pc')} / ${L('tab4.map.grp_man')}`;
+      botLbl.textContent = `${L('map_ui.grp_pc')} / ${L('map_ui.grp_man')}`;
       svg.appendChild(botLbl);
     } else if (graphLayoutMode === 'hero_poly' || graphLayoutMode === 'man_poly') {
       const guideR = graphLayoutMode === 'hero_poly'

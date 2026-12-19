@@ -242,8 +242,8 @@ function buildPlayerDiffSummary(objA, objB) {
       }
 
       [
-        ['affection', L('macro.lbl.aff'), '💞', false, false],
-        ['mood', L('macro.lbl.mood'), '🙂', false, true],
+        ['affection', L('scenario.lbl.aff'), '💞', false, false],
+        ['mood', L('scenario.lbl.mood'), '🙂', false, true],
         ['dev', L('rel.dev'), '💗', false, false],
         ['surpass_count', L('side.field.surpass_count'), '⚡', true, false]
       ].forEach(([prop, lbl, icon, isMaj, isDaily]) => {
@@ -269,7 +269,7 @@ function buildPlayerDiffSummary(objA, objB) {
           groups.relations.push({
             badge: '🧑',
             tone: mb > ma ? 'info' : 'warn',
-            title: `${aName} ➔ ${hName} · ${L('macro.lbl.aff')}`,
+            title: `${aName} ➔ ${hName} · ${L('scenario.lbl.aff')}`,
             detail: fmtNumDelta(ma, mb),
             jumpKey: `man:${aKey}`,
             chars: pairChars, delta: Math.abs(mb - ma), isMajor: false, isDailyResource: false,
@@ -435,7 +435,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (pChanges.length > 0) {
       groups.body.push({
         badge: '💗', tone: 'info',
-        title: `${hName} · ${L('tab1.hero.parts_lbl')}`,
+        title: `${hName} · ${L('char.hero.parts_lbl')}`,
         detail: pChanges.join(' · '),
         jumpKey: `hero:${hKey}`,
         chars: [hKey], delta: maxPartDelta, isMajor: false, isDailyResource: false
@@ -447,11 +447,11 @@ function buildPlayerDiffSummary(objA, objB) {
     const pB = hB.self?.pregnancy || {};
     const pNotes = [];
     const yn = (v) => (v ? L('common.yes') : L('common.no'));
-    if (Number(pA.days || 0) !== Number(pB.days || 0)) pNotes.push(`${L('tab1.hero.preg_days')} ${pA.days || 0}➔${pB.days || 0}`);
+    if (Number(pA.days || 0) !== Number(pB.days || 0)) pNotes.push(`${L('char.hero.preg_days')} ${pA.days || 0}➔${pB.days || 0}`);
     if (Number(pA.conceived_day || 0) !== Number(pB.conceived_day || 0)) pNotes.push(`${L('ov.chart.swim_ev_conceived')} D${pA.conceived_day || 0}➔D${pB.conceived_day || 0}`);
-    if ((pA.by || '') !== (pB.by || '')) pNotes.push(`${L('tab1.hero.preg_by')} ${getDiffActorName(pA.by, objA, objB)}➔${getDiffActorName(pB.by, objA, objB)}`);
-    if ((pA.believes || '') !== (pB.believes || '')) pNotes.push(`${L('tab1.hero.preg_believes')} ${getDiffActorName(pA.believes, objA, objB)}➔${getDiffActorName(pB.believes, objA, objB)}`);
-    if ((pA.raised_by || '') !== (pB.raised_by || '')) pNotes.push(`${L('tab1.hero.preg_raised_by')} ${getDiffActorName(pA.raised_by, objA, objB)}➔${getDiffActorName(pB.raised_by, objA, objB)}`);
+    if ((pA.by || '') !== (pB.by || '')) pNotes.push(`${L('char.hero.preg_by')} ${getDiffActorName(pA.by, objA, objB)}➔${getDiffActorName(pB.by, objA, objB)}`);
+    if ((pA.believes || '') !== (pB.believes || '')) pNotes.push(`${L('char.hero.preg_believes')} ${getDiffActorName(pA.believes, objA, objB)}➔${getDiffActorName(pB.believes, objA, objB)}`);
+    if ((pA.raised_by || '') !== (pB.raised_by || '')) pNotes.push(`${L('char.hero.preg_raised_by')} ${getDiffActorName(pA.raised_by, objA, objB)}➔${getDiffActorName(pB.raised_by, objA, objB)}`);
     if (Boolean(pA.known) !== Boolean(pB.known)) pNotes.push(`${L('hero.preg.known')} ${yn(pA.known)}➔${yn(pB.known)}`);
     if (Boolean(pA.told) !== Boolean(pB.told)) pNotes.push(`${L('hero.preg.told')} ${yn(pA.told)}➔${yn(pB.told)}`);
     if (Boolean(pA.reveal) !== Boolean(pB.reveal)) pNotes.push(`${L('hero.preg.reveal')} ${yn(pA.reveal)}➔${yn(pB.reveal)}`);
@@ -463,7 +463,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (pNotes.length > 0) {
       groups.body.push({
         badge: '🤰', tone: 'warn', risk: true,
-        title: `${hName} · ${L('tab1.hero.lbl_preg')}`,
+        title: `${hName} · ${L('char.hero.lbl_preg')}`,
         detail: pNotes.join(' · '),
         jumpKey: `hero:${hKey}`,
         chars: uniqChars(hKey, pA.by, pB.by, pA.believes, pB.believes, pA.raised_by, pB.raised_by), delta: null, isMajor: true, isDailyResource: false
@@ -562,7 +562,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if ((objA?.own_rooms?.[hKey] || '') !== (objB?.own_rooms?.[hKey] || '')) {
       groups.behind.push({
         badge: '🚪', tone: 'info', risk: true,
-        title: `${hName} · ${L('tab4.map.th_own_room')}`,
+        title: `${hName} · ${L('map_ui.th_own_room')}`,
         detail: `${getDiffRoomLabel(objA?.own_rooms?.[hKey])} ➔ ${getDiffRoomLabel(objB?.own_rooms?.[hKey])}`,
         jumpKey: `hero:${hKey}`,
         chars: [hKey], delta: null, isMajor: true, isDailyResource: false
@@ -597,8 +597,8 @@ function buildPlayerDiffSummary(objA, objB) {
       });
     }
     [
-      ['spite_days', L('tab1.hero.lbl_spite')],
-      ['heartbroken_days', L('tab1.hero.lbl_heartbroken')]
+      ['spite_days', L('char.hero.lbl_spite')],
+      ['heartbroken_days', L('char.hero.lbl_heartbroken')]
     ].forEach(([prop, lbl]) => {
       const va = Number(hA.self?.[prop] ?? 0);
       const vb = Number(hB.self?.[prop] ?? 0);
@@ -617,7 +617,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (owedA !== owedB) {
       groups.behind.push({
         badge: '💰', tone: owedB > owedA ? 'warn' : 'good',
-        title: `${hName} · ${L('tab1.hero.owed_lbl')}`,
+        title: `${hName} · ${L('char.hero.owed_lbl')}`,
         detail: fmtNumDelta(owedA, owedB),
         jumpKey: `hero:${hKey}`,
         chars: [hKey], delta: Math.abs(owedB - owedA), isMajor: false, isDailyResource: true,
@@ -629,7 +629,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (unpA !== unpB) {
       groups.behind.push({
         badge: '💰', tone: unpB > unpA ? 'warn' : 'good',
-        title: `${hName} · ${L('tab1.hero.unpaid_lbl')}`,
+        title: `${hName} · ${L('char.hero.unpaid_lbl')}`,
         detail: fmtNumDelta(unpA, unpB),
         jumpKey: `hero:${hKey}`,
         chars: [hKey], delta: Math.abs(unpB - unpA), isMajor: false, isDailyResource: true,
@@ -687,7 +687,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (pcAffA !== pcAffB) {
       groups.relations.push({
         badge: '👤', tone: pcAffB > pcAffA ? 'good' : 'warn',
-        title: `${mName} ➔ ${pcDispName} · ${L('macro.lbl.aff')}`,
+        title: `${mName} ➔ ${pcDispName} · ${L('scenario.lbl.aff')}`,
         detail: fmtNumDelta(pcAffA, pcAffB),
         jumpKey: `man:${mKey}`,
         chars: uniqChars(mKey, 'pc'), delta: Math.abs(pcAffB - pcAffA), isMajor: Math.abs(pcAffB - pcAffA) >= 15, isDailyResource: false,
@@ -697,7 +697,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (Boolean(mA.gave_up) !== Boolean(mB.gave_up)) {
       groups.behind.push({
         badge: '🏳️', tone: 'info',
-        title: `${mName} · ${L('tab1.samesex.flag_gave_up')}`,
+        title: `${mName} · ${L('ov.samesex.flag_gave_up')}`,
         detail: `${mA.gave_up ? L('common.yes') : L('common.no')} ➔ ${mB.gave_up ? L('common.yes') : L('common.no')}`,
         jumpKey: `man:${mKey}`,
         chars: [mKey], delta: null, isMajor: true, isDailyResource: false,
@@ -707,7 +707,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if ((mA.target || '') !== (mB.target || '')) {
       groups.behind.push({
         badge: '🎯', tone: 'info',
-        title: `${mName} · ${L('tab1.man.lbl_target')}`,
+        title: `${mName} · ${L('char.man.lbl_target')}`,
         detail: `${getDiffActorName(mA.target, objA, objB)} ➔ ${getDiffActorName(mB.target, objA, objB)}`,
         jumpKey: `man:${mKey}`,
         chars: uniqChars(mKey, mA.target, mB.target), delta: null, isMajor: false, isDailyResource: false,
@@ -718,7 +718,7 @@ function buildPlayerDiffSummary(objA, objB) {
     if (Math.abs(mmB - mmA) >= 10) {
       groups.behind.push({
         badge: '🙂', tone: mmB > mmA ? 'good' : 'warn',
-        title: `${mName} · ${L('tab1.samesex.th_mood')}`,
+        title: `${mName} · ${L('ov.samesex.th_mood')}`,
         detail: fmtNumDelta(mmA, mmB),
         jumpKey: `man:${mKey}`,
         chars: [mKey], delta: Math.abs(mmB - mmA), isMajor: false, isDailyResource: true,
@@ -1106,8 +1106,8 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
 
   const fmtSideProp = (p) => {
     if (p === 'relation') return L('rel.relation');
-    if (p === 'affection') return L('macro.lbl.aff');
-    if (p === 'mood') return L('macro.lbl.mood');
+    if (p === 'affection') return L('scenario.lbl.aff');
+    if (p === 'mood') return L('scenario.lbl.mood');
     if (p === 'dev') return L('rel.dev');
     if (p === 'surpass_count') return L('side.field.surpass_count');
     if (p === 'waver_to') return L('side.field.waver_to');
@@ -1121,29 +1121,29 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (p === 'best_sex') return '最佳親密紀錄 (best_sex)';
     if (p === 'recent_sex') return '最近親密紀錄 (recent_sex)';
     if (p === 'acts') return '體位／動作計數 (acts)';
-    if (p === 'kissed') return L('tab3.sex.th_kissed');
-    if (p === 'sex_count') return L('tab3.sex.th_sex');
-    if (p === 'consensual_count') return L('tab3.sex.th_consensual');
-    if (p === 'unaware_sex_count') return L('tab3.sex.th_unaware');
-    if (p === 'creampie_count') return L('tab3.sex.th_creampie');
-    if (p === 'cheat_count') return L('tab3.sex.th_cheat');
-    if (p === 'max_satisfaction') return L('tab3.sex.th_max_sat');
+    if (p === 'kissed') return L('intimacy.sex.th_kissed');
+    if (p === 'sex_count') return L('intimacy.sex.th_sex');
+    if (p === 'consensual_count') return L('intimacy.sex.th_consensual');
+    if (p === 'unaware_sex_count') return L('intimacy.sex.th_unaware');
+    if (p === 'creampie_count') return L('intimacy.sex.th_creampie');
+    if (p === 'cheat_count') return L('intimacy.sex.th_cheat');
+    if (p === 'max_satisfaction') return L('intimacy.sex.th_max_sat');
     if (p === 'together_count') return '同時高潮次數 (together_count)';
     if (p === 'last_satisfaction') return '最近滿足度 (last_satisfaction)';
     return p;
   };
 
   if (t0 === 'ap') return `${pcName} · ${L('stat.ap')}`;
-  if (t0 === 'day') return L('tab4.rules.day');
-  if (t0 === 'slot') return L('tab4.rules.slot');
-  if (t0 === 'tick') return L('tab4.rules.tick');
-  if (t0 === 'version') return L('tab4.rules.version');
-  if (t0 === 'rng_seed') return L('tab4.rules.rng_seed');
-  if (t0 === 'rng_state') return L('tab4.rules.rng_state');
+  if (t0 === 'day') return L('system.rules.day');
+  if (t0 === 'slot') return L('system.rules.slot');
+  if (t0 === 'tick') return L('system.rules.tick');
+  if (t0 === 'version') return L('system.rules.version');
+  if (t0 === 'rng_seed') return L('system.rules.rng_seed');
+  if (t0 === 'rng_state') return L('system.rules.rng_state');
   if (t0 === 'titles_open') return _fbDiff(L('modal.titles.cat.titles_pool'), 'modal.titles.cat.titles_pool', '已解鎖稱號');
   if (t0 === 'orbs') return _fbDiff(L('sub.orbs_mgr', { n: '' }), 'sub.orbs_mgr', '記憶寶珠').replace(/\s*\(\)\s*$/, '');
-  if (t0 === 'log') return L('tab4.rules.log');
-  if (t0 === 'men_log') return L('tab4.rules.men_log');
+  if (t0 === 'log') return L('system.rules.log');
+  if (t0 === 'men_log') return L('system.rules.men_log');
 
   if (t0 === 'estate' && t1 === 'upgrades') return L('modal.assets.estate_title');
   if (t0 === 'kokoroe_levels' && t1) {
@@ -1152,14 +1152,14 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     return `${_fbDiff(L('modal.titles.unknown_kind_skill'), 'modal.titles.unknown_kind_skill', '心得')} · ${effName}`;
   }
   if (t0 === 'own_rooms' && t1) {
-    return `${getHeroineName(t1, true)} · ${L('tab4.map.th_own_room')}`;
+    return `${getHeroineName(t1, true)} · ${L('map_ui.th_own_room')}`;
   }
   if (t0 === 'locks' && t1) {
     return `🔒 ${getDiffRoomLabel(t1)}`;
   }
   if (t0 === 'rules' && t1) {
-    if (t1 === 'difficulty') return L('tab4.rules.difficulty');
-    if (t1 === 'orb_days') return L('tab4.rules.orb_days');
+    if (t1 === 'difficulty') return L('system.rules.difficulty');
+    if (t1 === 'orb_days') return L('system.rules.orb_days');
     return `rules.${t1}`;
   }
   if (t0 === 'flags' && t1) {
@@ -1167,11 +1167,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'next_event') return _fbDiff(L('diff.sum.event_next_chg'), 'diff.sum.event_next_chg', '已排程特殊日期事件');
     if (t1 === 'banquet_guests') return t2 === 'ids' ? '宴會賓客名單 (banquet_guests.ids)' : '宴會賓客 (banquet_guests)';
     if (t1 === 'banquet_line_day') return '上次宴會台詞天數 (banquet_line_day)';
-    if (t1 === 'unpaid_today' && t2) return `${getHeroineName(t2, true)} · ${L('tab1.hero.unpaid_lbl')}`;
-    if (t1 === 'town_rumors') return L('tab3.rumor.title');
-    if (t1 === 'incense') return L('tab4.rules.incense');
-    if (t1 === 'used_condoms') return L('tab4.rules.used_condoms');
-    if (t1 === 'text_days') return '已觸發台詞紀錄天數 (text_days)';
+    if (t1 === 'unpaid_today' && t2) return `${getHeroineName(t2, true)} · ${L('char.hero.unpaid_lbl')}`;
+    if (t1 === 'town_rumors') return L('influence.rumor.title');
+    if (t1 === 'incense') return L('system.rules.incense');
+    if (t1 === 'used_condoms') return L('system.rules.used_condoms');
+    if (t1 === 'text_days') return 'flags.text_days';
     if (t1 === 'recruits') return L('sub.recruits');
     return tokens.join('.');
   }
@@ -1180,11 +1180,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'items' && t2) return `${pcName} · ${L('diff.sum.item')} · ${getDiffItemLabel(t2)}`;
     if (t1 === 'reputation' && t2 === 'trust') return `${pcName} · ${L('stat.trust')}`;
     if (t1 === 'date_plans') return `${pcName} · ${L('modal.dates.th_day')}`;
-    if (t1 === 'knowledge') return `${pcName} · ${L('tab3.intel.title')}`;
+    if (t1 === 'knowledge') return `${pcName} · ${L('influence.intel.title')}`;
     if (t1 === 'drug_log') return `${pcName} · ${_fbDiff(L('sub.drug_log', { n: '' }), 'sub.drug_log', '用藥紀錄').replace(/\s*\(\)\s*$/, '')}`;
-    if (t1 === 'photos') return `${pcName} · ${_fbDiff(L('tab5.photo.store_photos'), 'tab5.photo.store_photos', '一般相簿 (pc.photos)')}`;
+    if (t1 === 'photos') return `${pcName} · ${_fbDiff(L('photos.item.store_photos'), 'photos.item.store_photos', '一般相簿 (pc.photos)')}`;
     if (t1 === 'spy_shots') return `${pcName} · ${_fbDiff(L('diff.sum.spy_shots_chg'), 'diff.sum.spy_shots_chg', '偷拍暫存紀錄 (spy_shots)')}`;
-    if (t1 === 'spy_cameras') return `${pcName} · ${L('tab5.cam.title', { n: '' }).replace(/\s*\([^)]*\)\s*$/, '')}`;
+    if (t1 === 'spy_cameras') return `${pcName} · ${L('photos.cam.title', { n: '' }).replace(/\s*\([^)]*\)\s*$/, '')}`;
     if (t1 === 'title') return `${pcName} · ${L('modal.titles.equipped_lbl')}`;
     if (t1 === 'room') return `${pcName} · ${L('ov.status.th_room')}`;
     if (t1 === 'size') return `${pcName} · ${L('man.field.size')}`;
@@ -1207,26 +1207,26 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'talent_counts') return `${hName} · 素質累計計數 (talent_counts)`;
     if (t2 === 'room') return `${hName} · ${L('ov.status.th_room')}`;
     if (t2 === 'money') return `${hName} · ${L('stat.money')}`;
-    if (t2 === 'owed') return `${hName} · ${L('tab1.hero.owed_lbl')}`;
+    if (t2 === 'owed') return `${hName} · ${L('char.hero.owed_lbl')}`;
     if (t2 === 'lodge_with') return `${hName} · ${L('hero.field.lodge_with')}`;
-    if (t2 === 'knowledge') return `${hName} · ${L('tab3.intel.title')}`;
+    if (t2 === 'knowledge') return `${hName} · ${L('influence.intel.title')}`;
     if (t2 === 'dates' && t3) return `${hName} · ${getDiffRoomLabel(t3)}`;
     if (t2 === 'self' && t3) {
       if (t3 === 'lust') return `${hName} · ${L('stat.lust')}`;
       if (t3 === 'loneliness') return `${hName} · ${L('rel.loneliness')}`;
       if (t3 === 'drunk') return `${hName} · ${L('stat.drunk')}`;
       if (t3 === 'fertility') return `${hName} · ${L('hero.field.fertility')}`;
-      if (t3 === 'cycle_phase') return `${hName} · ${L('tab1.hero.lbl_danger_cal')}`;
+      if (t3 === 'cycle_phase') return `${hName} · ${L('char.hero.lbl_danger_cal')}`;
       if (t3 === 'body_lean') return `${hName} · ${L('hero.field.body_lean')}`;
       if (t3 === 'drugs') return `${hName} · 體內藥效 (self.drugs)`;
-      if (t3 === 'spite_days') return `${hName} · ${L('tab1.hero.lbl_spite')}`;
-      if (t3 === 'heartbroken_days') return `${hName} · ${L('tab1.hero.lbl_heartbroken')}`;
+      if (t3 === 'spite_days') return `${hName} · ${L('char.hero.lbl_spite')}`;
+      if (t3 === 'heartbroken_days') return `${hName} · ${L('char.hero.lbl_heartbroken')}`;
       if (t3 === 'sexlog') return `${hName} · 親密紀錄 (sexlog)`;
       if (t3 === 'danger_log') return `${hName} · 危險期紀錄 (danger_log)`;
-      if (t3 === 'pregnancy') return `${hName} · ${L('tab1.hero.lbl_preg')}${t4 ? ` (${t4})` : ''}`;
+      if (t3 === 'pregnancy') return `${hName} · ${L('char.hero.lbl_preg')}${t4 ? ` (${t4})` : ''}`;
       if (t3 === 'parts' && t4) {
         const pMap = { mouth: L('ov.chart.part_m'), breast: L('ov.chart.part_b'), pussy: L('ov.chart.part_p') };
-        return `${hName} · ${L('tab1.hero.parts_lbl')} · ${pMap[t4] || t4}`;
+        return `${hName} · ${L('char.hero.parts_lbl')} · ${pMap[t4] || t4}`;
       }
       if (t3 === 'asleep' || t3 === 'solo' || t3 === 'bathing_home' || t3 === 'sleepless') {
         const hf = L(`hero.flag.${t3}`);
@@ -1238,7 +1238,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
 
   if (t0 === 'men' && t1) {
     const mName = getDiffActorName(t1, initRoot, curRoot);
-    if (t2 === 'affection' && t3) return `${mName} ➔ ${getDiffActorName(t3, initRoot, curRoot)} · ${L('macro.lbl.aff')}`;
+    if (t2 === 'affection' && t3) return `${mName} ➔ ${getDiffActorName(t3, initRoot, curRoot)} · ${L('scenario.lbl.aff')}`;
     if (t2 === 'hostility' && t3) return `${mName} ➔ ${getDiffActorName(t3, initRoot, curRoot)} · ${L('diff.sum.hostility')}`;
     if (t2 === 'axes' && t3) {
       const axLoc = L(`man.axes.${t3}`);
@@ -1246,15 +1246,15 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     }
     if (t2 === 'talents') return `${mName} · ${L('bp.preview.talents')}`;
     if (t2 === 'date_plans') return `${mName} · ${L('modal.dates.th_day')}`;
-    if (t2 === 'knowledge') return `${mName} · ${L('tab3.intel.title')}`;
-    if (t2 === 'own_room') return `${mName} · ${L('tab4.map.th_own_room')}`;
+    if (t2 === 'knowledge') return `${mName} · ${L('influence.intel.title')}`;
+    if (t2 === 'own_room') return `${mName} · ${L('map_ui.th_own_room')}`;
     if (t2 === 'room') return `${mName} · ${L('ov.status.th_room')}`;
-    if (t2 === 'target') return `${mName} · ${L('tab1.man.lbl_target')}`;
+    if (t2 === 'target') return `${mName} · ${L('char.man.lbl_target')}`;
     if (t2 === 'reputation' && t3 === 'trust') return `${mName} · ${L('stat.self_trust')}`;
     if (t2 === 'gone') return `${mName} · ${L('man.field.gone')}`;
     if (t2 === 'reclaim') return `${mName} · 離場挽回計數 (reclaim)`;
     if (t2 === 'sexlog') return `${mName} · 親密紀錄 (sexlog)`;
-    if (t2 === 'mood') return `${mName} · ${L('tab1.samesex.th_mood')}`;
+    if (t2 === 'mood') return `${mName} · ${L('ov.samesex.th_mood')}`;
     if (t2 === 'pattern' || t2 === 'power' || t2 === 'size' || t2 === 'cum_speed') {
       const mf = L(`man.field.${t2}`);
       return `${mName} · ${(mf && mf !== `man.field.${t2}`) ? mf : t2}`;
@@ -1320,16 +1320,15 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'heroines' && t1) {
     if (t2 === 'traits') return { section: 'design', subTab: 'hero_matrix' };
-    if (t2 === 'self' && t3 === 'cycle_phase') return { section: 'intimacy', subTab: 'pregnancy_mgr' };
+    if (t2 === 'self' && (t3 === 'cycle_phase' || t3 === 'pregnancy')) {
+      return { section: 'intimacy', subTab: 'pregnancy_mgr' };
+    }
     if (
       (t2 === 'self' && (t3 === 'sexlog' || t3 === 'danger_log')) ||
       t2 === 'talent_counts' ||
       (t2 === 'sides' && t4 && DIFF_SIDE_SEX_LEDGER_KEYS.has(t4))
     ) {
       return { section: 'intimacy', subTab: 'sex_detail', preSelect: { auditHeroineKey: t1 } };
-    }
-    if (t2 === 'self' && t3 === 'pregnancy') {
-      return { section: 'intimacy', subTab: 'pregnancy_mgr' };
     }
     return { section: 'characters', subTab: `hero:${t1}` };
   }

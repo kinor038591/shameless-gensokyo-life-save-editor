@@ -20,21 +20,21 @@ function fmtChartManTasteTip(mObj) {
     parts.push(`${L('man.axes.taste_scene')}：${v !== `man.axes.taste_scene.${ts}` ? v : ts}`);
   }
   if (mObj.target) {
-    parts.push(`${L('tab1.man.lbl_target')}：${getHeroineName(mObj.target, true)}`);
+    parts.push(`${L('char.man.lbl_target')}：${getHeroineName(mObj.target, true)}`);
   }
   return parts.join(' ｜ ');
 }
 
 function buildChartBestFlags(b) {
   const fl = [];
-  if (b.cheat) fl.push(L('tab3.sex.flag_cheat'));
-  if (b.drunk) fl.push(L('tab3.sex.flag_drunk'));
-  if (b.forced) fl.push(L('tab3.sex.flag_forced'));
-  if (b.coerced) fl.push(L('tab3.sex.flag_coerced'));
-  if (b.sleeping) fl.push(L('tab3.sex.flag_sleeping'));
-  if (b.hypno) fl.push(L('tab3.sex.flag_hypno'));
-  if (b.paid) fl.push(L('tab3.sex.flag_paid'));
-  if (b.condom) fl.push(L('tab3.sex.flag_condom'));
+  if (b.cheat) fl.push(L('intimacy.sex.flag_cheat'));
+  if (b.drunk) fl.push(L('intimacy.sex.flag_drunk'));
+  if (b.forced) fl.push(L('intimacy.sex.flag_forced'));
+  if (b.coerced) fl.push(L('intimacy.sex.flag_coerced'));
+  if (b.sleeping) fl.push(L('intimacy.sex.flag_sleeping'));
+  if (b.hypno) fl.push(L('intimacy.sex.flag_hypno'));
+  if (b.paid) fl.push(L('intimacy.sex.flag_paid'));
+  if (b.condom) fl.push(L('intimacy.sex.flag_condom'));
   return fl;
 }
 
@@ -170,9 +170,9 @@ function renderChartsRivalryView(host, ctx) {
       let extraMark = '';
       if (isAllMode) {
         const aTags = [];
-        if (shown.sleeping || shown.unaware) aTags.push(L('tab3.sex.flag_sleeping'));
-        if (shown.drunk) aTags.push(L('tab3.sex.flag_drunk'));
-        if (shown.forced) aTags.push(L('tab3.sex.flag_forced'));
+        if (shown.sleeping || shown.unaware) aTags.push(L('intimacy.sex.flag_sleeping'));
+        if (shown.drunk) aTags.push(L('intimacy.sex.flag_drunk'));
+        if (shown.forced) aTags.push(L('intimacy.sex.flag_forced'));
         if (aTags.length > 0) extraMark += `<span class="chart-noncon-tag">${escapeHtml(aTags.join('/'))}</span>`;
         if (fObj.mismatch) extraMark += `<span class="chart-mismatch-tag">${escapeHtml(L('ov.chart.badge_mem_diff'))}</span>`;
       }
@@ -185,9 +185,9 @@ function renderChartsRivalryView(host, ctx) {
             ? `${getChartActorDisplay(fObj.aware.actor)} (Day ${fObj.aware.day || '?'})`
             : L('common.none');
           const allFlags = [];
-          if (fObj.all.sleeping || fObj.all.unaware) allFlags.push(L('tab3.sex.flag_sleeping'));
-          if (fObj.all.drunk) allFlags.push(L('tab3.sex.flag_drunk'));
-          if (fObj.all.forced) allFlags.push(L('tab3.sex.flag_forced'));
+          if (fObj.all.sleeping || fObj.all.unaware) allFlags.push(L('intimacy.sex.flag_sleeping'));
+          if (fObj.all.drunk) allFlags.push(L('intimacy.sex.flag_drunk'));
+          if (fObj.all.forced) allFlags.push(L('intimacy.sex.flag_forced'));
           const allStr = fObj.all.actor
             ? `${getChartActorDisplay(fObj.all.actor)} (Day ${fObj.all.day || '?'})${allFlags.length ? ` · ${allFlags.join('/')}` : ''}`
             : L('common.none');
@@ -259,11 +259,11 @@ function renderChartsRivalryView(host, ctx) {
 
       const bestDarkTags = [];
       if (isAllMode) {
-        if (best.sleeping) bestDarkTags.push(L('tab3.sex.flag_sleeping'));
-        if (best.drunk) bestDarkTags.push(L('tab3.sex.flag_drunk'));
-        if (best.forced) bestDarkTags.push(L('tab3.sex.flag_forced'));
-        if (best.coerced) bestDarkTags.push(L('tab3.sex.flag_coerced'));
-        if (best.hypno) bestDarkTags.push(L('tab3.sex.flag_hypno'));
+        if (best.sleeping) bestDarkTags.push(L('intimacy.sex.flag_sleeping'));
+        if (best.drunk) bestDarkTags.push(L('intimacy.sex.flag_drunk'));
+        if (best.forced) bestDarkTags.push(L('intimacy.sex.flag_forced'));
+        if (best.coerced) bestDarkTags.push(L('intimacy.sex.flag_coerced'));
+        if (best.hypno) bestDarkTags.push(L('intimacy.sex.flag_hypno'));
       }
       const bestDarkBadge = bestDarkTags.length > 0
         ? `<span class="chart-noncon-tag">${escapeHtml(bestDarkTags.join('/'))}</span>`
@@ -317,13 +317,13 @@ function renderChartsRivalryView(host, ctx) {
 
         let relLbl = REL_LABELS[rel] || rel;
         if (rel === 'hate') {
-          relLbl = aff <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild');
+          relLbl = aff <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
         }
         const pubTag = (rel === 'lover' || rel === 'wavering')
-          ? (p.relation.isPublic ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix'))
+          ? (p.relation.isPublic ? L('char.rel.public_suffix') : L('char.rel.secret_suffix'))
           : '';
         const hasHoverInfo = isAllMode ? (p.all.sex > 0 || p.noncon.hasNoncon) : (p.voluntary.sex > 0);
-        const hateTipAttr = (rel === 'hate' && !hasHoverInfo) ? ` title="${escapeHtml(L('tab1.hero.tip_hate'))}"` : '';
+        const hateTipAttr = (rel === 'hate' && !hasHoverInfo) ? ` title="${escapeHtml(L('char.hero.tip_hate'))}"` : '';
 
         let extraTags = '';
         if (p.relation.isTarget) extraTags += `<span class="mini-tag warn">${L('ov.rel.tag_target')}</span>`;
@@ -376,7 +376,7 @@ function renderChartsRivalryView(host, ctx) {
               ${extraTags}
             </div>
             <div class="chart-rival-nums">
-              ${L('macro.lbl.aff')} <strong>${aff}</strong> · ${L('rel.dev')} <strong>${dev}</strong>${sat > 0 ? ` · ${L('ov.chart.rivalry_max_sat')} <strong style="color:#f9e2af;">${sat}</strong>` : ''}
+              ${L('scenario.lbl.aff')} <strong>${aff}</strong> · ${L('rel.dev')} <strong>${dev}</strong>${sat > 0 ? ` · ${L('ov.chart.rivalry_max_sat')} <strong style="color:#f9e2af;">${sat}</strong>` : ''}
             </div>
           </div>
           ${subLine}
@@ -435,7 +435,7 @@ function renderChartsRivalryView(host, ctx) {
               }
             }
             if (rel === 'hate') {
-              lines.push(`<div class="ov-val-muted" style="margin-top:3px;">${escapeHtml(L('tab1.hero.tip_hate'))}</div>`);
+              lines.push(`<div class="ov-val-muted" style="margin-top:3px;">${escapeHtml(L('char.hero.tip_hate'))}</div>`);
             }
             showTip(ev, `${getHeroineName(hKey, true)} × ${getChartActorDisplay(aId)}`, REL_LABELS[rel] || rel, lines.join(''));
           });
@@ -664,7 +664,7 @@ function renderChartsRivalryView(host, ctx) {
       const thead = document.createElement('thead');
       thead.innerHTML = `<tr>
         <th>${L('ov.status.th_char')}</th>
-        <th>${L('tab3.sex.th_actor')}</th>
+        <th>${L('intimacy.sex.th_actor')}</th>
         <th>${L('ov.chart.eff_th_sex')}</th>
         <th>${L('ov.chart.rhy_th_together')}</th>
         <th>${L('ov.chart.rhy_th_faints')}</th>
@@ -682,7 +682,7 @@ function renderChartsRivalryView(host, ctx) {
         const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
         const rel = p.relation.relation;
         const relLbl = rel === 'hate'
-          ? (p.relation.affection <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild'))
+          ? (p.relation.affection <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
           : (REL_LABELS[rel] || rel);
 
         const sx = mSex(p);
@@ -758,7 +758,7 @@ function renderChartsRivalryView(host, ctx) {
       const thead = document.createElement('thead');
       thead.innerHTML = `<tr>
         <th>${L('ov.status.th_char')}</th>
-        <th>${L('tab3.sex.th_actor')}</th>
+        <th>${L('intimacy.sex.th_actor')}</th>
         <th>${L('ov.chart.eff_th_sex')}</th>
         <th>${L('ov.chart.eff_th_avg_org')}</th>
         <th>${L('ov.chart.eff_th_best')}</th>
@@ -776,7 +776,7 @@ function renderChartsRivalryView(host, ctx) {
         const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
         const rel = p.relation.relation;
         const relLbl = rel === 'hate'
-          ? (p.relation.affection <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild'))
+          ? (p.relation.affection <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
           : (REL_LABELS[rel] || rel);
 
         const sx = mSex(p);

@@ -162,9 +162,9 @@ function getF2MRelMeta(sideObj) {
   const dev = Number(sideObj.dev ?? 0);
   let label = REL_LABELS[rel] || rel;
   if (rel === 'lover' || rel === 'wavering') {
-    label += sideObj.is_public ? L('tab1.rel.public_suffix') : L('tab1.rel.secret_suffix');
+    label += sideObj.is_public ? L('char.rel.public_suffix') : L('char.rel.secret_suffix');
   } else if (rel === 'hate') {
-    label = aff <= -40 ? L('tab1.rel.hate_deep') : L('tab1.rel.hate_mild');
+    label = aff <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
   }
 
   let heatCls = 'heat-rel-stranger';
@@ -184,20 +184,20 @@ function getF2MRelMeta(sideObj) {
   const tags = [];
   if ((Number(sideObj.avoid_until) || 0) >= curDay) {
     const rem = Number(sideObj.avoid_until) - curDay + 1;
-    tags.push({ cls: 'warn', text: L('tab1.rel.tag_avoid', { days: rem }) });
+    tags.push({ cls: 'warn', text: L('char.rel.tag_avoid', { days: rem }) });
   }
   if (sideObj.is_public && rel !== 'lover' && rel !== 'wavering') {
-    tags.push({ cls: 'info', text: L('tab1.rel.tag_public') });
+    tags.push({ cls: 'info', text: L('char.rel.tag_public') });
   }
-  if (sideObj.was_lover && rel !== 'lover') tags.push({ cls: '', text: L('tab1.rel.tag_was_lover') });
-  if (sideObj.disdain) tags.push({ cls: 'warn', text: L('tab1.rel.tag_disdain') });
-  if (sideObj.foul) tags.push({ cls: 'warn', text: L('tab1.rel.tag_foul') });
-  if (sideObj.cheat_open) tags.push({ cls: 'warn', text: L('tab1.rel.tag_cheat_open') });
-  if (sideObj.self_confessed) tags.push({ cls: 'info', text: L('tab1.rel.tag_confessed') });
-  if (sideObj.last_dumped) tags.push({ cls: '', text: L('tab1.rel.tag_dumped') });
+  if (sideObj.was_lover && rel !== 'lover') tags.push({ cls: '', text: L('char.rel.tag_was_lover') });
+  if (sideObj.disdain) tags.push({ cls: 'warn', text: L('char.rel.tag_disdain') });
+  if (sideObj.foul) tags.push({ cls: 'warn', text: L('char.rel.tag_foul') });
+  if (sideObj.cheat_open) tags.push({ cls: 'warn', text: L('char.rel.tag_cheat_open') });
+  if (sideObj.self_confessed) tags.push({ cls: 'info', text: L('char.rel.tag_confessed') });
+  if (sideObj.last_dumped) tags.push({ cls: '', text: L('char.rel.tag_dumped') });
 
   const tipParts = [`${label} (${aff})`];
-  if (rel === 'hate') tipParts.push(L('tab1.hero.tip_hate'));
+  if (rel === 'hate') tipParts.push(L('char.hero.tip_hate'));
   const moodThreshold = 40;
   if (sideObj.mood !== undefined && Number(sideObj.mood) < moodThreshold) {
     tipParts.push(L('ov.rel.tip_low_mood', { val: Number(sideObj.mood), th: moodThreshold }));
@@ -340,11 +340,11 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
 
   const tipParts = [
     L('badge.preg', { days: pDays, father: fullBy }),
-    `${L('tab1.hero.preg_by')}：${fullBy}`
+    `${L('char.hero.preg_by')}：${fullBy}`
   ];
   if (belId) {
     const fullBel = belId === 'unknown' ? L('common.unclear') : getShortActorLabel(belId);
-    tipParts.push(`${L('tab1.hero.preg_believes')}：${fullBel}`);
+    tipParts.push(`${L('char.hero.preg_believes')}：${fullBel}`);
   }
 
   // 懷孕 7 天內且尚未察覺前，危險日仍會影響互動（方案 A：懸停補入週期倒數，僅危險日當天亮 🔥）
@@ -546,7 +546,7 @@ function renderRelMatrixOverview(area) {
   const cycleBtn = document.createElement('button');
   cycleBtn.type = 'button';
   cycleBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
-  cycleBtn.textContent = isManualCycle ? L('tab1.rel_matrix.btn_anchor') : L('tab1.rel_matrix.btn_cal');
+  cycleBtn.textContent = isManualCycle ? L('ov.rel_matrix.btn_anchor') : L('ov.rel_matrix.btn_cal');
   cycleBtn.onclick = () => openCycleAnchorModal();
   ctrlGroup.appendChild(cycleBtn);
 
@@ -558,14 +558,14 @@ function renderRelMatrixOverview(area) {
   tbl.className = `rel-table ov-heat-table ov-rel-matrix-table${partnerColCount <= 3 ? ' is-few-cols' : ''}`;
 
   const showManHeaderBadges = ovRelPrefs.base === 'm2f' || ovRelPrefs.both;
-  let html = `<thead><tr><th>${escapeHtml(L('tab1.rel_matrix.th_hero'))}</th>`;
+  let html = `<thead><tr><th>${escapeHtml(L('ov.rel_matrix.th_hero'))}</th>`;
   html += `<th><span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(saveData.pc?.name || L('common.pc_default'))}</span></th>`;
   manKeys.forEach(mKey => {
     const man = saveData.men[mKey];
     let manBadges = '';
     if (showManHeaderBadges) {
       const bList = [];
-      if (man.gave_up) bList.push(`<span class="mini-tag">${escapeHtml(L('tab1.samesex.flag_gave_up'))}</span>`);
+      if (man.gave_up) bList.push(`<span class="mini-tag">${escapeHtml(L('ov.samesex.flag_gave_up'))}</span>`);
       if (bList.length > 0) manBadges = `<div class="mini-tag-list">${bList.join('')}</div>`;
     }
     html += `<th><span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(mKey)}')">🧑 ${escapeHtml(man.name || mKey)}</span>${manBadges}</th>`;
@@ -576,7 +576,7 @@ function renderRelMatrixOverview(area) {
     const hObj = saveData.heroines[hKey];
     const statusTag = getOverviewHeroineStatusBadgeHtml(hObj);
     const owedVal = Number(hObj.owed) || 0;
-    const owedHtml = owedVal > 0 ? ` <span class="mini-tag warn">${L('tab1.rel_matrix.owed_tag', { val: owedVal })}</span>` : '';
+    const owedHtml = owedVal > 0 ? ` <span class="mini-tag warn">${L('ov.rel_matrix.owed_tag', { val: owedVal })}</span>` : '';
 
     html += `<tr><td class="ov-row-head"><div>${getHeroNameLinkHtml(hKey, true)}</div><div style="margin-top:4px;">${statusTag}${owedHtml}</div></td>`;
 
@@ -807,7 +807,7 @@ function renderStatusBoardOverview(area) {
   const cycleBtn = document.createElement('button');
   cycleBtn.type = 'button';
   cycleBtn.className = isManualCycle ? 'small-btn info-btn' : 'small-btn secondary';
-  cycleBtn.textContent = isManualCycle ? L('tab1.rel_matrix.btn_anchor') : L('tab1.rel_matrix.btn_cal');
+  cycleBtn.textContent = isManualCycle ? L('ov.rel_matrix.btn_anchor') : L('ov.rel_matrix.btn_cal');
   cycleBtn.onclick = () => openCycleAnchorModal();
   hHead.appendChild(cycleBtn);
   heroCard.appendChild(hHead);
@@ -996,7 +996,7 @@ function renderStatusBoardOverview(area) {
   if (manKeys.length === 0) {
     const emptyEl = document.createElement('div');
     emptyEl.style.color = '#7f849c';
-    emptyEl.textContent = L('tab2.men_matrix.empty');
+    emptyEl.textContent = L('design.men_matrix.empty');
     manCard.appendChild(emptyEl);
     area.appendChild(manCard);
     return;
@@ -1241,7 +1241,7 @@ function renderSameSexOverview(area) {
 
     const tbl = document.createElement('table');
     tbl.className = 'rel-table ov-heat-table';
-    let html = `<thead><tr><th>${escapeHtml(L('tab1.rel_matrix.th_hero'))}</th>`;
+    let html = `<thead><tr><th>${escapeHtml(L('ov.rel_matrix.th_hero'))}</th>`;
     hKeys.forEach(k => {
       html += `<th><span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${escapeHtml(k)}')">${escapeHtml(getHeroineName(k, true))}</span></th>`;
     });
@@ -1284,11 +1284,11 @@ function renderSameSexOverview(area) {
     tbl.className = 'rel-table ov-heat-table';
     const pcName = saveData.pc?.name || L('common.pc_default');
     let html = `<thead><tr>
-      <th>${escapeHtml(L('tab1.samesex.th_man'))}</th>
-      <th>${escapeHtml(L('tab1.samesex.th_mood'))}</th>
-      <th>${escapeHtml(L('tab1.samesex.th_aff_pc', { name: pcName }))}</th>`;
+      <th>${escapeHtml(L('ov.samesex.th_man'))}</th>
+      <th>${escapeHtml(L('ov.samesex.th_mood'))}</th>
+      <th>${escapeHtml(L('ov.samesex.th_aff_pc', { name: pcName }))}</th>`;
     manKeys.forEach(mKey => {
-      html += `<th>${escapeHtml(L('tab1.samesex.th_hos', { name: saveData.men[mKey].name || mKey }))}</th>`;
+      html += `<th>${escapeHtml(L('ov.samesex.th_hos', { name: saveData.men[mKey].name || mKey }))}</th>`;
     });
     html += `</tr></thead><tbody>`;
 
@@ -1353,7 +1353,7 @@ function renderSameSexBatchEditModal(body) {
   hCard.style.marginBottom = '14px';
 
   const hHead = document.createElement('h3');
-  hHead.innerHTML = `<span>${escapeHtml(L('tab1.samesex.hero_title'))}</span>`;
+  hHead.innerHTML = `<span>${escapeHtml(L('ov.samesex.hero_title'))}</span>`;
   const hBtns = document.createElement('div');
   hBtns.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
@@ -1392,7 +1392,7 @@ function renderSameSexBatchEditModal(body) {
 
   const tbl2 = document.createElement('table');
   tbl2.className = 'rel-table';
-  let th2 = `<thead><tr><th>${escapeHtml(L('tab1.rel_matrix.th_hero'))}</th>`;
+  let th2 = `<thead><tr><th>${escapeHtml(L('ov.rel_matrix.th_hero'))}</th>`;
   hKeys.forEach(k => th2 += `<th class="${getHeroColorClass(k)}">🎀 ${escapeHtml(getHeroineName(k, true))}</th>`);
   th2 += `</tr></thead>`;
   tbl2.innerHTML = th2;
@@ -1529,10 +1529,10 @@ function renderSameSexBatchEditModal(body) {
     tbl.className = 'rel-table';
     const pcName = saveData.pc?.name || L('common.pc_default');
     let thM = `<thead><tr>
-      <th>${escapeHtml(L('tab1.samesex.th_man'))}</th>
-      <th title="${escapeHtml(L('common.param_prefix', { param: 'affection.pc' }))}">${escapeHtml(L('tab1.samesex.th_aff_pc', { name: pcName }))}</th>`;
+      <th>${escapeHtml(L('ov.samesex.th_man'))}</th>
+      <th title="${escapeHtml(L('common.param_prefix', { param: 'affection.pc' }))}">${escapeHtml(L('ov.samesex.th_aff_pc', { name: pcName }))}</th>`;
     manKeys.forEach(mKey => {
-      thM += `<th title="${escapeHtml(L('common.param_prefix', { param: `hostility.${mKey}` }))}">${escapeHtml(L('tab1.samesex.th_hos', { name: saveData.men[mKey].name || mKey }))}</th>`;
+      thM += `<th title="${escapeHtml(L('common.param_prefix', { param: `hostility.${mKey}` }))}">${escapeHtml(L('ov.samesex.th_hos', { name: saveData.men[mKey].name || mKey }))}</th>`;
     });
     thM += `</tr></thead>`;
     tbl.innerHTML = thM;

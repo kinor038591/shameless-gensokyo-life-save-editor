@@ -133,7 +133,7 @@ function getChartDrugLabel(drugId, via = '') {
     if (drugId === 'aphro') return L('item.aphro_incense');
     if (drugId === 'sleep') return L('item.sleep_incense');
   }
-  if (!drugId) return L('tab3.drug.unknown');
+  if (!drugId) return L('influence.drug.unknown');
   if (typeof getDrugDisplayLabel === 'function') {
     return getDrugDisplayLabel(drugId);
   }

@@ -68,14 +68,14 @@ function renderIntelEditor(area) {
   const kCard = document.createElement('div');
   kCard.className = 'card';
   kCard.style.marginBottom = '16px';
-  kCard.innerHTML = `<h3>${L('tab3.intel.title')}</h3>`;
+  kCard.innerHTML = `<h3>${L('influence.intel.title')}</h3>`;
 
   const allEntries = [];
-  const holdersSet = new Map([["ALL", L('tab3.intel.all_holder')]]);
-  const actorsSet = new Map([["ALL", L('tab3.intel.all_actor')]]);
-  const aboutsSet = new Map([["ALL", L('tab3.intel.all_about')]]);
-  const kindsSet = new Map([["ALL", L('tab3.intel.all_kind')]]);
-  const sourcesSet = new Map([["ALL", L('tab3.intel.all_source')]]);
+  const holdersSet = new Map([["ALL", L('influence.intel.all_holder')]]);
+  const actorsSet = new Map([["ALL", L('influence.intel.all_actor')]]);
+  const aboutsSet = new Map([["ALL", L('influence.intel.all_about')]]);
+  const kindsSet = new Map([["ALL", L('influence.intel.all_kind')]]);
+  const sourcesSet = new Map([["ALL", L('influence.intel.all_source')]]);
 
   const addEntries = (hId, hLabel, arr) => {
     if (!Array.isArray(arr)) return;
@@ -123,15 +123,15 @@ function renderIntelEditor(area) {
     return box;
   };
 
-  fGrid.appendChild(makeSel(L('tab3.intel.lbl_holder'), "holder", holdersSet, intelFilters));
-  fGrid.appendChild(makeSel(L('tab3.intel.lbl_actor'), "actor", actorsSet, intelFilters));
-  fGrid.appendChild(makeSel(L('tab3.intel.lbl_about'), "about", aboutsSet, intelFilters));
-  fGrid.appendChild(makeSel(L('tab3.intel.lbl_kind'), "kind", kindsSet, intelFilters));
-  fGrid.appendChild(makeSel(L('tab3.intel.lbl_source'), "source", sourcesSet, intelFilters));
-  fGrid.appendChild(makeSel(L('tab3.intel.lbl_sort'), "sort", new Map([
-    ["day_desc", L('tab3.intel.sort_desc')],
-    ["day_asc", L('tab3.intel.sort_asc')],
-    ["holder", L('tab3.intel.sort_holder')]
+  fGrid.appendChild(makeSel(L('influence.intel.lbl_holder'), "holder", holdersSet, intelFilters));
+  fGrid.appendChild(makeSel(L('influence.intel.lbl_actor'), "actor", actorsSet, intelFilters));
+  fGrid.appendChild(makeSel(L('influence.intel.lbl_about'), "about", aboutsSet, intelFilters));
+  fGrid.appendChild(makeSel(L('influence.intel.lbl_kind'), "kind", kindsSet, intelFilters));
+  fGrid.appendChild(makeSel(L('influence.intel.lbl_source'), "source", sourcesSet, intelFilters));
+  fGrid.appendChild(makeSel(L('influence.intel.lbl_sort'), "sort", new Map([
+    ["day_desc", L('influence.intel.sort_desc')],
+    ["day_asc", L('influence.intel.sort_asc')],
+    ["holder", L('influence.intel.sort_holder')]
   ]), intelFilters));
   kCard.appendChild(fGrid);
 
@@ -155,7 +155,7 @@ function renderIntelEditor(area) {
     row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.83em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
     const kindLbl = SPECIAL_EVENT_LABELS[item.kind] || item.kind;
     const srcLbl = SOURCE_LABELS[item.source] || item.source;
-    row.innerHTML = `<div>${L('tab3.intel.row_html', {
+    row.innerHTML = `<div>${L('influence.intel.row_html', {
       day: escapeHtml(item.day),
       holder: escapeHtml(hLabel),
       actor: escapeHtml(getActorDisplayName(item.actor)),
@@ -165,18 +165,18 @@ function renderIntelEditor(area) {
     })}</div>`;
     const del = document.createElement('button');
     del.type = 'button';
-    del.className = 'danger-btn'; del.textContent = L('tab3.btn_delete');
+    del.className = 'danger-btn'; del.textContent = L('common.btn_delete');
     del.onclick = () => { arr.splice(idx, 1); notifyDataChanged(); };
     row.appendChild(del);
     kList.appendChild(row);
   });
-  if (filtered.length === 0) kList.innerHTML = `<div style="color:#7f849c;">${L('tab3.intel.empty')}</div>`;
+  if (filtered.length === 0) kList.innerHTML = `<div style="color:#7f849c;">${L('influence.intel.empty')}</div>`;
   kCard.appendChild(kList);
   area.appendChild(kCard);
 
   const rCard = document.createElement('div');
   rCard.className = 'card';
-  rCard.innerHTML = `<h3>${L('tab3.rumor.title')}</h3>`;
+  rCard.innerHTML = `<h3>${L('influence.rumor.title')}</h3>`;
   const rumors = saveData.flags?.town_rumors || [];
   const rList = document.createElement('div');
   rList.style.cssText = 'max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;';
@@ -184,7 +184,7 @@ function renderIntelEditor(area) {
     const row = document.createElement('div');
     row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.83em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
     const kindLbl = SPECIAL_EVENT_LABELS[r.kind] || r.kind;
-    row.innerHTML = `<div>${L('tab3.rumor.row_html', {
+    row.innerHTML = `<div>${L('influence.rumor.row_html', {
       day: escapeHtml(r.day),
       actor: escapeHtml(getActorDisplayName(r.actor)),
       about: escapeHtml(getActorDisplayName(r.about)),
@@ -193,12 +193,12 @@ function renderIntelEditor(area) {
     })}</div>`;
     const del = document.createElement('button');
     del.type = 'button';
-    del.className = 'danger-btn'; del.textContent = L('tab3.btn_delete');
+    del.className = 'danger-btn'; del.textContent = L('common.btn_delete');
     del.onclick = () => { rumors.splice(idx, 1); notifyDataChanged(); };
     row.appendChild(del);
     rList.appendChild(row);
   });
-  if (rumors.length === 0) rList.innerHTML = `<div style="color:#7f849c;">${L('tab3.rumor.empty')}</div>`;
+  if (rumors.length === 0) rList.innerHTML = `<div style="color:#7f849c;">${L('influence.rumor.empty')}</div>`;
   rCard.appendChild(rList);
   area.appendChild(rCard);
 }
@@ -215,15 +215,15 @@ function renderDrugLogEditor(area) {
   card.className = 'card';
 
   const h3 = document.createElement('h3');
-  h3.innerHTML = `<span>${escapeHtml(L('tab3.drug.title', { n: logs.length }))}</span>`;
+  h3.innerHTML = `<span>${escapeHtml(L('influence.drug.title', { n: logs.length }))}</span>`;
 
   if (logs.length > 0) {
     const clrBtn = document.createElement('button');
     clrBtn.type = 'button';
     clrBtn.className = 'danger-btn';
-    clrBtn.textContent = L('tab3.drug.btn_clear');
+    clrBtn.textContent = L('influence.drug.btn_clear');
     clrBtn.onclick = () => {
-      if (confirm(L('tab3.drug.confirm_clear', { n: logs.length }))) {
+      if (confirm(L('influence.drug.confirm_clear', { n: logs.length }))) {
         saveData.pc.drug_log = [];
         notifyDataChanged();
       }
@@ -237,7 +237,7 @@ function renderDrugLogEditor(area) {
   if (logs.length === 0) {
     const empty = document.createElement('div');
     empty.style.color = '#7f849c';
-    empty.textContent = L('tab3.drug.empty');
+    empty.textContent = L('influence.drug.empty');
     card.appendChild(empty);
   } else {
     const list = document.createElement('div');
@@ -245,24 +245,24 @@ function renderDrugLogEditor(area) {
     logs.forEach((item, idx) => {
       const row = document.createElement('div');
       row.style.cssText = 'background:#11111b; border:1px solid #313244; padding:7px 12px; border-radius:6px; font-size:0.84em; display:flex; justify-content:space-between; align-items:center; gap:10px;';
-      const dLbl = drugLabelMap.get(item.drug) || item.drug || L('tab3.drug.unknown');
-      const viaTeaLoc = L('tab3.drug.via_tea');
+      const dLbl = drugLabelMap.get(item.drug) || item.drug || L('influence.drug.unknown');
+      const viaTeaLoc = L('influence.drug.via_tea');
       const viaMap = {
-        incense: L('tab3.drug.via_incense'),
-        meal:    L('tab3.drug.via_meal'),
-        feed:    L('tab3.drug.via_feed'),
-        tea:     (viaTeaLoc && viaTeaLoc !== 'tab3.drug.via_tea') ? viaTeaLoc : '茶飲'
+        incense: L('influence.drug.via_incense'),
+        meal:    L('influence.drug.via_meal'),
+        feed:    L('influence.drug.via_feed'),
+        tea:     (viaTeaLoc && viaTeaLoc !== 'influence.drug.via_tea') ? viaTeaLoc : '茶飲'
       };
-      const viaLbl = viaMap[item.via] || (item.via || L('tab3.drug.via_direct'));
-      row.innerHTML = `<div>${L('tab3.drug.row_html', {
-        daySlot: escapeHtml(L('tab3.day_slot', { day: item.day ?? '?', slot: item.slot ?? '?' })),
+      const viaLbl = viaMap[item.via] || (item.via || L('influence.drug.via_direct'));
+      row.innerHTML = `<div>${L('influence.drug.row_html', {
+        daySlot: escapeHtml(L('common.day_slot', { day: item.day ?? '?', slot: item.slot ?? '?' })),
         actor: escapeHtml(getActorDisplayName(item.id)),
         drug: escapeHtml(dLbl),
         via: escapeHtml(viaLbl)
       })}</div>`;
       const del = document.createElement('button');
       del.type = 'button';
-      del.className = 'danger-btn'; del.textContent = L('tab3.btn_delete');
+      del.className = 'danger-btn'; del.textContent = L('common.btn_delete');
       del.onclick = () => { logs.splice(idx, 1); notifyDataChanged(); };
       row.appendChild(del);
       list.appendChild(row);

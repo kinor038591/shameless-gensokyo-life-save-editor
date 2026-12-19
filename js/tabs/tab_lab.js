@@ -349,10 +349,10 @@ function renderLabSandboxTab(area) {
   banner.className = 'changes-preview-note';
   banner.style.marginBottom = '14px';
   const bTitle = document.createElement('strong');
-  bTitle.textContent = _labL('tab6.sandbox.banner_title', '🔬 實機測試沙盒（開發與實驗工坊）');
+  bTitle.textContent = _labL('lab.sandbox.banner_title', '🔬 實機測試沙盒（開發與實驗工坊）');
   const bDesc = document.createElement('span');
   bDesc.textContent = _labL(
-    'tab6.sandbox.banner_desc',
+    'lab.sandbox.banner_desc',
     '純瀏覽零存檔汙染；凡於此頁執行的實驗性寫入皆會自動進入頂部「📋 本次異動確認」並支援單項 ↺ 還原（可於 ⚙️ 設定中心開關此子頁）。'
   );
   banner.append(bTitle, document.createTextNode('：'), bDesc);
@@ -376,7 +376,7 @@ function _buildLabJsonProbeCard() {
 
   const h3 = document.createElement('h3');
   const h3Txt = document.createElement('span');
-  h3Txt.textContent = _labL('tab6.probe.title', '🔍 工具 A：JSON 路徑即時探針與安全實驗寫入');
+  h3Txt.textContent = _labL('lab.probe.title', '🔍 工具 A：JSON 路徑即時探針與安全實驗寫入');
   h3.appendChild(h3Txt);
   card.appendChild(h3);
 
@@ -401,17 +401,17 @@ function _buildLabJsonProbeCard() {
   pathInp.type = 'text';
   pathInp.className = 'lab-probe-input';
   pathInp.value = _labProbePath;
-  pathInp.placeholder = _labL('tab6.probe.path_ph', '輸入存檔路徑（例：heroines.reimu.pack.noncon、flags.today_event、mod_vars）');
+  pathInp.placeholder = _labL('lab.probe.path_ph', '輸入存檔路徑（例：heroines.reimu.pack.noncon、flags.today_event、mod_vars）');
 
   const inspectBtn = document.createElement('button');
   inspectBtn.type = 'button';
   inspectBtn.className = 'small-btn info-btn';
-  inspectBtn.textContent = _labL('tab6.probe.btn_inspect', '🔍 探測');
+  inspectBtn.textContent = _labL('lab.probe.btn_inspect', '🔍 探測');
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'small-btn secondary';
-  copyBtn.textContent = _labL('tab6.probe.btn_copy', '📋 複製 JSON');
+  copyBtn.textContent = _labL('lab.probe.btn_copy', '📋 複製 JSON');
 
   ctrlRow.append(pathInp, inspectBtn, copyBtn);
   card.appendChild(ctrlRow);
@@ -490,7 +490,7 @@ function _buildLabJsonProbeCard() {
       const det = document.createElement('details');
       det.className = 'lab-write-details';
       const sumEl = document.createElement('summary');
-      sumEl.textContent = _labL('tab6.probe.write_summary', '✏️ 實驗性寫入／刪除此路徑（會計入 📋 本次異動確認並可 ↺ 還原）');
+      sumEl.textContent = _labL('lab.probe.write_summary', '✏️ 實驗性寫入／刪除此路徑（會計入 📋 本次異動確認並可 ↺ 還原）');
       det.appendChild(sumEl);
 
       const inner = document.createElement('div');
@@ -513,7 +513,7 @@ function _buildLabJsonProbeCard() {
       const applyBtn = document.createElement('button');
       applyBtn.type = 'button';
       applyBtn.className = 'small-btn green-btn';
-      applyBtn.textContent = _labL('tab6.probe.btn_write', '✏️ 套用實驗寫入');
+      applyBtn.textContent = _labL('lab.probe.btn_write', '✏️ 套用實驗寫入');
       applyBtn.onclick = () => {
         let nextVal;
         try {
@@ -538,7 +538,7 @@ function _buildLabJsonProbeCard() {
       delBtn.type = 'button';
       delBtn.className = 'small-btn danger-btn';
       delBtn.disabled = !res.exists;
-      delBtn.textContent = _labL('tab6.probe.btn_delete', '🗑️ 刪除此鍵');
+      delBtn.textContent = _labL('lab.probe.btn_delete', '🗑️ 刪除此鍵');
       delBtn.onclick = () => {
         if (!confirm(`確定刪除存檔路徑「${pathDisplay}」嗎？（可於頂部「📋 本次異動確認」還原）`)) return;
         const dr = _deleteLabPath(saveData, parsedPath.segments);
@@ -602,7 +602,7 @@ function _buildLabUnknownKeysCard() {
   const h3 = document.createElement('h3');
   const hLeft = document.createElement('span');
   hLeft.textContent = _labL(
-    'tab6.unknown.title',
+    'lab.unknown.title',
     '🛰️ 工具 B：未知新鍵偵察器（對照 Save v52 基準 · 發現 {n} 項）',
     { n: findings.length }
   );
@@ -619,7 +619,7 @@ function _buildLabUnknownKeysCard() {
   copyRepBtn.type = 'button';
   copyRepBtn.className = 'small-btn secondary';
   copyRepBtn.disabled = findings.length === 0;
-  copyRepBtn.textContent = _labL('tab6.unknown.btn_copy_md', '📋 複製偵察報告 (MD)');
+  copyRepBtn.textContent = _labL('lab.unknown.btn_copy_md', '📋 複製偵察報告 (MD)');
   copyRepBtn.onclick = () => {
     const lines = [
       `### Unknown Keys Scan (Save v${saveVer}, ${originalFileName || 'save.json'})`,
@@ -638,7 +638,7 @@ function _buildLabUnknownKeysCard() {
   const hint = document.createElement('div');
   hint.className = 'hint';
   hint.textContent = _labL(
-    'tab6.unknown.hint',
+    'lab.unknown.hint',
     '自動比對目前存檔與 Save v52 已知鍵白名單（涵蓋頂層、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角與非空 mod_vars），方便拿到正式版存檔第一時間鎖定新結構。'
   );
   card.appendChild(hint);
@@ -646,7 +646,7 @@ function _buildLabUnknownKeysCard() {
   if (findings.length === 0) {
     const okBox = document.createElement('div');
     okBox.style.cssText = 'padding:12px 14px; background:#11111b; border:1px solid #313244; border-left:3px solid var(--accent-green); border-radius:6px; font-size:0.86em; color:#a6e3a1;';
-    okBox.textContent = _labL('tab6.unknown.all_known', '✅ 目前存檔所有鍵名與角色皆已收錄於 Save v52 已知基準，未發現未知新鍵（mod_vars 亦為空）。');
+    okBox.textContent = _labL('lab.unknown.all_known', '✅ 目前存檔所有鍵名與角色皆已收錄於 Save v52 已知基準，未發現未知新鍵（mod_vars 亦為空）。');
     card.appendChild(okBox);
     return card;
   }
@@ -680,7 +680,7 @@ function _buildLabUnknownKeysCard() {
   const searchInp = document.createElement('input');
   searchInp.type = 'text';
   searchInp.value = _labUnknownQuery;
-  searchInp.placeholder = _labL('tab6.unknown.search_ph', '篩選未知鍵名路徑或數值...');
+  searchInp.placeholder = _labL('lab.unknown.search_ph', '篩選未知鍵名路徑或數值...');
   const cntTag = document.createElement('span');
   cntTag.className = 'mini-tag';
   searchRow.append(searchInp, cntTag);

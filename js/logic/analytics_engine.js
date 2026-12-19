@@ -1709,7 +1709,7 @@ const AnalyticsEngine = (() => {
             shortLabel: L('ov.chart.swim_ev_kiss'),
             title: `${hName}｜${L('ov.chart.swim_ev_kiss')}`,
             badge: `Day ${d}`,
-            detail: `${L('tab3.sex.th_actor')}：${getActorName(logAll.first_kiss.actor)}`
+            detail: `${L('intimacy.sex.th_actor')}：${getActorName(logAll.first_kiss.actor)}`
           });
         }
         if (logAll.first_sex?.day > 0) {
@@ -1719,7 +1719,7 @@ const AnalyticsEngine = (() => {
             shortLabel: L('ov.chart.swim_ev_sex'),
             title: `${hName}｜${L('ov.chart.swim_ev_sex')}`,
             badge: `Day ${d}`,
-            detail: `${L('tab3.sex.th_actor')}：${getActorName(logAll.first_sex.actor)}`
+            detail: `${L('intimacy.sex.th_actor')}：${getActorName(logAll.first_sex.actor)}`
           });
         }
       }
@@ -1781,17 +1781,17 @@ const AnalyticsEngine = (() => {
             shortLabel: L('ov.chart.swim_ev_conceived'),
             title: `${hName}｜${L('ov.chart.swim_ev_conceived')}`,
             badge: `Day ${d}`,
-            detail: `${L('tab1.hero.preg_by')}：${getActorName(preg.by)}`
+            detail: `${L('char.hero.preg_by')}：${getActorName(preg.by)}`
           });
           if (preg.known) {
             const rawKnownDay = Number(preg.known_day) > 0 ? Number(preg.known_day) : (cDay + 7);
             const kd = regDay(rawKnownDay);
             const kParts = [
-              `${L('tab1.hero.preg_believes')}：${getActorName(preg.believes)}`,
-              `${L('tab1.hero.preg_by')}：${getActorName(preg.by)}`
+              `${L('char.hero.preg_believes')}：${getActorName(preg.believes)}`,
+              `${L('char.hero.preg_by')}：${getActorName(preg.by)}`
             ];
             if (preg.raised_by) {
-              kParts.push(`${L('tab1.hero.preg_raised_by')}：${getActorName(preg.raised_by)}`);
+              kParts.push(`${L('char.hero.preg_raised_by')}：${getActorName(preg.raised_by)}`);
             }
             events.push({
               hKey, day: kd, cat: 'preg', evType: 'preg_known', priority: 8, icon: '🔔', color: '#cba6f7',
@@ -1841,7 +1841,7 @@ const AnalyticsEngine = (() => {
               shortLabel: L('ov.chart.swim_ev_child'),
               title: `${hName}｜${L('ov.chart.swim_ev_child')}`,
               badge: `Day ${d}`,
-              detail: `${L('tab1.hero.preg_by')}：${getActorName(c.father)}`
+              detail: `${L('char.hero.preg_by')}：${getActorName(c.father)}`
             });
           }
         });

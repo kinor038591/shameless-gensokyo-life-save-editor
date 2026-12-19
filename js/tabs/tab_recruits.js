@@ -45,13 +45,13 @@ function getRecruitNameCollisions(cand, idx, recList) {
   if (!name) return [];
   const hits = [];
   if (saveData?.pc?.name === name) {
-    hits.push(L('tab2.recruits.dup_pc'));
+    hits.push(L('recruit.dup_pc'));
   }
   Object.values(saveData?.men || {}).forEach(m => {
-    if (m?.name === name) hits.push(L('tab2.recruits.dup_man', { name: m.name }));
+    if (m?.name === name) hits.push(L('recruit.dup_man', { name: m.name }));
   });
   recList.forEach((r, i) => {
-    if (i !== idx && r?.name === name) hits.push(L('tab2.recruits.dup_cand', { idx: i + 1 }));
+    if (i !== idx && r?.name === name) hits.push(L('recruit.dup_cand', { idx: i + 1 }));
   });
   return hits;
 }
@@ -100,7 +100,7 @@ function applyRosterToRecruits(roster, mode) {
 
   let autoRename = false;
   if (collidingIndices.length > 0) {
-    autoRename = confirm(L('tab2.recruits.roster_dup_confirm', {
+    autoRename = confirm(L('recruit.roster_dup_confirm', {
       n: collidingIndices.length,
       names: collidingNames.join('、')
     }));
@@ -152,14 +152,14 @@ function renderRecruitsEditor(area) {
   const topCard = document.createElement('div');
   topCard.className = 'card';
   topCard.style.marginBottom = '16px';
-  topCard.innerHTML = `<h3>${L('tab2.recruits.title', { n: recList.length })}</h3>
-    <div class="hint">${L('tab2.recruits.hint')}</div>`;
+  topCard.innerHTML = `<h3>${L('recruit.title', { n: recList.length })}</h3>
+    <div class="hint">${L('recruit.hint')}</div>`;
 
   // 體驗版 v0.14 關閉中途招募提示條（保留本分頁銜接正式版）
   const v14Warn = document.createElement('div');
   v14Warn.className = 'ver-warn-banner';
   v14Warn.style.marginBottom = '10px';
-  v14Warn.innerHTML = `<div class="ver-warn-text">${L('tab2.recruits.v14_disabled_banner')}</div>`;
+  v14Warn.innerHTML = `<div class="ver-warn-text">${L('recruit.v14_disabled_banner')}</div>`;
   topCard.appendChild(v14Warn);
 
   // 第一排：生成控制列（純 v0.14 5 原型下拉選單 + 新增按鈕）
@@ -168,12 +168,12 @@ function renderRecruitsEditor(area) {
 
   const modeSel = document.createElement('select');
   modeSel.style.cssText = 'width:auto; min-width:190px; padding:6px 10px;';
-  modeSel.title = L('tab2.recruits.mode_tip');
+  modeSel.title = L('recruit.mode_tip');
 
   const modeOpts = [
-    ['random_archetype', L('tab2.recruits.mode_random_arch')],
-    ['chaos', L('tab2.recruits.mode_chaos')],
-    ...availArchKeys.map(k => [k, L(`tab2.recruits.arch.${k}`)])
+    ['random_archetype', L('recruit.mode_random_arch')],
+    ['chaos', L('recruit.mode_chaos')],
+    ...availArchKeys.map(k => [k, L(`recruit.arch.${k}`)])
   ];
   modeOpts.forEach(([val, lbl]) => {
     const opt = document.createElement('option');
@@ -187,7 +187,7 @@ function renderRecruitsEditor(area) {
 
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
-  addBtn.textContent = L('tab2.recruits.btn_add');
+  addBtn.textContent = L('recruit.btn_add');
   addBtn.onclick = () => {
     const targetList = ensureRecruitsList();
     const newProfile = generateRecruitProfile(recruitGenMode, {
@@ -212,20 +212,20 @@ function renderRecruitsEditor(area) {
 
   const rosterNameInp = document.createElement('input');
   rosterNameInp.type = 'text';
-  rosterNameInp.placeholder = L('tab2.recruits.roster_name_ph');
+  rosterNameInp.placeholder = L('recruit.roster_name_ph');
   rosterNameInp.style.cssText = 'width:170px; padding:5px 8px;';
 
   const saveRosterBtn = document.createElement('button');
   saveRosterBtn.type = 'button';
   saveRosterBtn.className = 'small-btn secondary';
-  saveRosterBtn.textContent = L('tab2.recruits.roster_save');
+  saveRosterBtn.textContent = L('recruit.roster_save');
   saveRosterBtn.onclick = () => {
     if (recList.length === 0) {
-      alert(L('tab2.recruits.roster_empty_save'));
+      alert(L('recruit.roster_empty_save'));
       return;
     }
     const list = loadRecruitRosters();
-    const defaultName = L('tab2.recruits.roster_default_name', { idx: list.length + 1, n: recList.length });
+    const defaultName = L('recruit.roster_default_name', { idx: list.length + 1, n: recList.length });
     const name = (rosterNameInp.value || '').trim() || defaultName;
     const members = recList.map(c => {
       const copy = JSON.parse(JSON.stringify(c));
@@ -236,7 +236,7 @@ function renderRecruitsEditor(area) {
 
     const existIdx = list.findIndex(r => r.name === name);
     if (existIdx >= 0) {
-      if (!confirm(L('tab2.recruits.roster_overwrite_confirm', { name }))) return;
+      if (!confirm(L('recruit.roster_overwrite_confirm', { name }))) return;
       list[existIdx].members = members;
       selectedRosterId = list[existIdx].id;
     } else {
@@ -259,14 +259,14 @@ function renderRecruitsEditor(area) {
   if (rosters.length === 0) {
     const opt = document.createElement('option');
     opt.value = '';
-    opt.textContent = L('tab2.recruits.roster_select_empty');
+    opt.textContent = L('recruit.roster_select_empty');
     rosterSel.appendChild(opt);
     rosterSel.disabled = true;
   } else {
     rosters.forEach(r => {
       const opt = document.createElement('option');
       opt.value = r.id;
-      opt.textContent = L('tab2.recruits.roster_opt_fmt', { name: r.name, n: r.members?.length || 0 });
+      opt.textContent = L('recruit.roster_opt_fmt', { name: r.name, n: r.members?.length || 0 });
       rosterSel.appendChild(opt);
     });
     rosterSel.value = selectedRosterId;
@@ -278,14 +278,14 @@ function renderRecruitsEditor(area) {
   const loadRosterBtn = document.createElement('button');
   loadRosterBtn.type = 'button';
   loadRosterBtn.className = 'small-btn secondary';
-  loadRosterBtn.textContent = L('tab2.recruits.roster_load');
+  loadRosterBtn.textContent = L('recruit.roster_load');
   loadRosterBtn.disabled = rosters.length === 0;
   loadRosterBtn.onclick = () => applyRosterToRecruits(getSelectedRoster(), 'replace');
 
   const appendRosterBtn = document.createElement('button');
   appendRosterBtn.type = 'button';
   appendRosterBtn.className = 'small-btn secondary';
-  appendRosterBtn.textContent = L('tab2.recruits.roster_append');
+  appendRosterBtn.textContent = L('recruit.roster_append');
   appendRosterBtn.disabled = rosters.length === 0;
   appendRosterBtn.onclick = () => applyRosterToRecruits(getSelectedRoster(), 'append');
 
@@ -293,12 +293,12 @@ function renderRecruitsEditor(area) {
   delRosterBtn.type = 'button';
   delRosterBtn.className = 'danger-btn';
   delRosterBtn.style.padding = '5px 10px';
-  delRosterBtn.textContent = L('tab2.recruits.roster_del');
+  delRosterBtn.textContent = L('recruit.roster_del');
   delRosterBtn.disabled = rosters.length === 0;
   delRosterBtn.onclick = () => {
     const target = getSelectedRoster();
     if (!target) return;
-    if (!confirm(L('tab2.recruits.roster_del_confirm', { name: target.name }))) return;
+    if (!confirm(L('recruit.roster_del_confirm', { name: target.name }))) return;
     const nextList = loadRecruitRosters().filter(r => r.id !== target.id);
     saveRecruitRosters(nextList);
     selectedRosterId = nextList[0]?.id || '';
@@ -353,8 +353,8 @@ function renderRecruitsEditor(area) {
     const rerollBtn = document.createElement('button');
     rerollBtn.type = 'button';
     rerollBtn.className = 'small-btn secondary';
-    rerollBtn.textContent = L('tab2.recruits.btn_reroll');
-    rerollBtn.title = L('tab2.recruits.btn_reroll_tip');
+    rerollBtn.textContent = L('recruit.btn_reroll');
+    rerollBtn.title = L('recruit.btn_reroll_tip');
     rerollBtn.onclick = () => {
       const nextCand = generateRecruitProfile(recruitGenMode, { name: cand.name });
       const prevSeen = RECRUIT_SEEN_NAMES.get(cand);
@@ -366,7 +366,7 @@ function renderRecruitsEditor(area) {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'danger-btn';
-    delBtn.textContent = L('tab2.recruits.btn_remove');
+    delBtn.textContent = L('recruit.btn_remove');
     delBtn.onclick = () => { recList.splice(idx, 1); notifyDataChanged(); };
 
     const bpBtn = document.createElement('button');
@@ -413,7 +413,7 @@ function renderRecruitsEditor(area) {
     nameDiceBtn.className = 'small-btn secondary';
     nameDiceBtn.style.padding = '4px 8px';
     nameDiceBtn.textContent = '🎲';
-    nameDiceBtn.title = L('tab2.recruits.btn_reroll_name_tip');
+    nameDiceBtn.title = L('recruit.btn_reroll_name_tip');
     nameDiceBtn.onclick = () => {
       cand.name = pickNextShuffleName(cand, recList);
       notifyDataChanged();
@@ -423,8 +423,8 @@ function renderRecruitsEditor(area) {
     if (collisions.length > 0) {
       const dupBadge = document.createElement('span');
       dupBadge.className = 'dup-badge';
-      dupBadge.textContent = L('tab2.recruits.dup_badge');
-      dupBadge.title = L('tab2.recruits.dup_tip', { who: collisions.join('、') });
+      dupBadge.textContent = L('recruit.dup_badge');
+      dupBadge.title = L('recruit.dup_tip', { who: collisions.join('、') });
       nameWrap.appendChild(dupBadge);
     }
 
@@ -449,7 +449,7 @@ function renderRecruitsEditor(area) {
     const axesRows = [
       [L('man.axes.taste_trait'), mkAxis(cand.axes, "taste_trait", "m_taste_trait", subPath("axes", "taste_trait")), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
       [L('man.axes.taste_scene'), mkAxis(cand.axes, "taste_scene", "m_taste_scene", subPath("axes", "taste_scene")), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
-      ...(typeof buildManTastePreviewEl === 'function' ? [[L('tab2.man_modal.lbl_taste_preview'), buildManTastePreviewEl(cand.axes), L('tab2.man_modal.tip_taste_preview'), true]] : []),
+      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(cand.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
       [L('man.axes.approach'), mkAxis(cand.axes, "approach", "m_approach", subPath("axes", "approach")), L('man.axes.approach.tip'), true, "axes.approach"],
       [L('man.axes.keep'), mkAxis(cand.axes, "keep", "m_keep", subPath("axes", "keep")), L('man.axes.keep.tip'), true, "axes.keep"],
       [L('man.axes.stance'), mkAxis(cand.axes, "stance", "m_stance", subPath("axes", "stance")), L('man.axes.stance.tip'), true, "axes.stance"],
@@ -457,14 +457,14 @@ function renderRecruitsEditor(area) {
     ];
 
     // buildCard() 內部使用 h3.textContent，直接傳入純文字即可防注入且不雙重跳脫
-    const card = buildCard(L('tab2.recruits.card_title', { idx: idx + 1, name: cand.name || '' }), [
+    const card = buildCard(L('recruit.card_title', { idx: idx + 1, name: cand.name || '' }), [
       [L('stat.name'), nameWrap, null, false, "name"],
       [L('man.field.pattern'), mkAxis(cand, "pattern", "pattern", subPath("pattern")), L('man.field.pattern.tip'), true, "pattern"],
       [L('man.field.power'), createPillGroup(cand, "power", "power", makeTrackedSelect(cand, "power"), subPath("power")), L('man.field.power.tip'), true, "power"],
       [L('man.field.size'), createPillGroup(cand, "size", "size", makeTrackedSelect(cand, "size"), subPath("size")), L('man.field.size.tip'), true, "size"],
       [L('man.field.cum_speed'), createPillGroup(cand, "cum_speed", "cum_speed", makeTrackedSelect(cand, "cum_speed"), subPath("cum_speed")), L('man.field.cum_speed.tip'), true, "cum_speed"],
       ...axesRows,
-      [L('tab2.recruits.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP, () => { RECRUIT_CUSTOMIZED_META.set(cand, true); }), null, true, "talents"]
+      [L('recruit.lbl_talents'), createMultiTogglePills(cand, recruitTalentSpecs, baseP, () => { RECRUIT_CUSTOMIZED_META.set(cand, true); }), null, true, "talents"]
     ]);
 
     const rolledKey = typeof RECRUIT_ARCHETYPE_META !== 'undefined' ? RECRUIT_ARCHETYPE_META.get(cand) : null;
@@ -476,14 +476,14 @@ function renderRecruitsEditor(area) {
       const tag = document.createElement('span');
       tag.className = `arch-tag ${isCustomized ? 'faded' : ''}`;
       tag.textContent = rolledKey === 'chaos'
-        ? L('tab2.recruits.mode_chaos')
-        : L(`tab2.recruits.arch.${rolledKey}`);
+        ? L('recruit.mode_chaos')
+        : L(`recruit.arch.${rolledKey}`);
       badgeWrap.appendChild(tag);
     }
     if (isCustomized) {
       const customTag = document.createElement('span');
       customTag.className = 'arch-tag custom';
-      customTag.textContent = L('tab2.recruits.tag_customized');
+      customTag.textContent = L('recruit.tag_customized');
       badgeWrap.appendChild(customTag);
     }
     if (badgeWrap.childNodes.length > 0) {

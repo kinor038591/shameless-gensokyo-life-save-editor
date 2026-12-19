@@ -118,11 +118,11 @@ function formatChartRoomShort(roomId) {
 // B6B-BUG-08：補齊 meal / feed / incense / direct 全四種投藥途徑文案
 function formatChartDrugViaLabel(via) {
   if (!via || via === 'incense') return '';
-  if (via === 'meal') return `(${L('tab3.drug.via_meal')})`;
-  if (via === 'feed') return `(${L('tab3.drug.via_feed')})`;
-  if (via === 'direct') return `(${L('tab3.drug.via_direct')})`;
-  const t = L(`tab3.drug.via_${via}`);
-  return `(${(t && t !== `tab3.drug.via_${via}`) ? t : via})`;
+  if (via === 'meal') return `(${L('influence.drug.via_meal')})`;
+  if (via === 'feed') return `(${L('influence.drug.via_feed')})`;
+  if (via === 'direct') return `(${L('influence.drug.via_direct')})`;
+  const t = L(`influence.drug.via_${via}`);
+  return `(${(t && t !== `influence.drug.via_${via}`) ? t : via})`;
 }
 
 function formatChartCauseChipsHtml(causes) {
@@ -1172,13 +1172,13 @@ function renderChartsTimelineView(host, ctx) {
               const rFrom = REL_LABELS[f.relFrom] || f.relFrom;
               const rTo = REL_LABELS[f.relTo] || f.relTo;
               const extraNums = [];
-              if (f.affDelta) extraNums.push(`${L('macro.lbl.aff')} ${fmtDeltaHtml(f.affDelta)}`);
+              if (f.affDelta) extraNums.push(`${L('scenario.lbl.aff')} ${fmtDeltaHtml(f.affDelta)}`);
               if (f.devDelta) extraNums.push(`${L('rel.dev')} ${fmtDeltaHtml(f.devDelta)}`);
               const exStr = extraNums.length > 0 ? ` <span class="ov-val-muted">(${extraNums.join(' · ')})</span>` : '';
               mainHtml = `💞 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：<span class="rel-badge chart-rel-badge rel-${f.relFrom}">${escapeHtml(rFrom)}</span> ➔ <span class="rel-badge chart-rel-badge rel-${f.relTo}">${escapeHtml(rTo)}</span>${exStr}`;
             } else if (f.kind === 'aff_jump') {
               const devSub = f.devDelta >= 10 ? ` · ${L('rel.dev')} ${fmtDeltaHtml(f.devDelta)}` : '';
-              mainHtml = `📈 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：${L('macro.lbl.aff')} ${f.affFrom} ➔ <strong>${f.affTo}</strong> (${fmtDeltaHtml(f.affDelta)})${devSub}`;
+              mainHtml = `📈 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：${L('scenario.lbl.aff')} ${f.affFrom} ➔ <strong>${f.affTo}</strong> (${fmtDeltaHtml(f.affDelta)})${devSub}`;
             } else if (f.kind === 'dev_jump') {
               mainHtml = `💓 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：${L('rel.dev')} ${f.devFrom} ➔ <strong>${f.devTo}</strong> (${fmtDeltaHtml(f.devDelta)})`;
             } else if (f.kind === 'sex_burst') {

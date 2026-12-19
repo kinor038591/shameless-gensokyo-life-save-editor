@@ -526,8 +526,8 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('hero.field.home_room'), homeRoomWrap, L('hero.field.home_room.tip'), false, 'home_room'],
     [L('hero.field.lodge_with'), createAdvActorSelect(() => h, 'lodge_with', { includePc: false, initPath: ['heroines', hKey, 'lodge_with'], ensureTarget: () => h }), L('hero.field.lodge_with.tip'), false, 'lodge_with'],
     [L('hero.field.body_lean'), createAdvActorSelect(getSelf, 'body_lean', { includePc: true, initPath: ['heroines', hKey, 'self', 'body_lean'], ensureTarget: ensureSelf }), L('hero.field.body_lean.tip'), false, 'self.body_lean'],
-    [L('tab1.hero.lbl_spite'), createLazyAdvInput(getSelf, ensureSelf, 'spite_days', 0, 'number', null, ['heroines', hKey, 'self', 'spite_days']), null, false, 'self.spite_days'],
-    [L('tab1.hero.lbl_heartbroken'), createLazyAdvInput(getSelf, ensureSelf, 'heartbroken_days', 0, 'number', null, ['heroines', hKey, 'self', 'heartbroken_days']), L('tab1.hero.tip_heartbroken'), false, 'self.heartbroken_days'],
+    [L('char.hero.lbl_spite'), createLazyAdvInput(getSelf, ensureSelf, 'spite_days', 0, 'number', null, ['heroines', hKey, 'self', 'spite_days']), null, false, 'self.spite_days'],
+    [L('char.hero.lbl_heartbroken'), createLazyAdvInput(getSelf, ensureSelf, 'heartbroken_days', 0, 'number', null, ['heroines', hKey, 'self', 'heartbroken_days']), L('char.hero.tip_heartbroken'), false, 'self.heartbroken_days'],
     [L('hero.field.leave_grace'), createLazyAdvInput(() => h, () => h, 'leave_grace_until', -1, 'number', null, ['heroines', hKey, 'leave_grace_until']), L('hero.field.leave_grace.tip'), false, 'leave_grace_until'],
     [L('hero.field.leaving'), leavingWrap, L('hero.field.leaving.tip'), false, 'leaving'],
     [L('stat.hypno'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'hypno', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'hypno'], cleanHNoncon), null, false, 'pack.noncon.hypno'],
@@ -702,9 +702,9 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('hero.tc.forced'), createLazyAdvInput(getTc, ensureTc, 'forced', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'forced'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.forced'],
     [L('hero.field.talent_ask'), askEl, L('hero.field.talent_ask.tip'), false, 'talent_ask'],
     [L('hero.field.ask_off'), askOffEl, L('hero.field.ask_off.tip'), false, 'ask_off'],
-    [L('tab1.hero.preg_by'), createAdvActorSelect(getPreg, 'by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'by'], ensureTarget: ensurePreg, onAfterDelete: cleanPreg }), null, false, 'pregnancy.by'],
-    [L('tab1.hero.preg_believes'), believesWrap, L('modal.adv.sync_believes_tip'), false, 'pregnancy.believes'],
-    [L('tab1.hero.preg_raised_by'), createAdvActorSelect(getPreg, 'raised_by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'raised_by'], ensureTarget: ensurePreg, onAfterDelete: cleanPreg }), null, false, 'pregnancy.raised_by'],
+    [L('char.hero.preg_by'), createAdvActorSelect(getPreg, 'by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'by'], ensureTarget: ensurePreg, onAfterDelete: cleanPreg }), null, false, 'pregnancy.by'],
+    [L('char.hero.preg_believes'), believesWrap, L('modal.adv.sync_believes_tip'), false, 'pregnancy.believes'],
+    [L('char.hero.preg_raised_by'), createAdvActorSelect(getPreg, 'raised_by', { includePc: true, initPath: ['heroines', hKey, 'self', 'pregnancy', 'raised_by'], ensureTarget: ensurePreg, onAfterDelete: cleanPreg }), null, false, 'pregnancy.raised_by'],
     [L('hero.preg.conceived_how'), createLazyAdvInput(getPreg, ensurePreg, 'conceived_how', '', 'text', null, ['heroines', hKey, 'self', 'pregnancy', 'conceived_how'], cleanPreg), L('hero.preg.conceived_how.tip'), false, 'pregnancy.conceived_how'],
     [L('hero.preg.thought'), createLazyAdvInput(getPreg, ensurePreg, 'thought', false, 'boolean', null, ['heroines', hKey, 'self', 'pregnancy', 'thought'], cleanPreg), L('hero.preg.thought.tip'), false, 'pregnancy.thought'],
     [L('hero.preg.denied'), createLazyAdvInput(getPreg, ensurePreg, 'denied', false, 'boolean', null, ['heroines', hKey, 'self', 'pregnancy', 'denied'], cleanPreg), L('hero.preg.denied.tip'), false, 'pregnancy.denied'],
@@ -775,7 +775,7 @@ function renderHeroineAdvancedModal(body, hKey) {
       [L('side.field.mood_block_days'), createLazyAdvInput(getSide, ensureSide, 'mood_block_days', 0, 'number', null, [...baseP, 'mood_block_days']), null, false, 'mood_block_days'],
       [L('side.field.assaults'), createLazyAdvInput(getSide, ensureSide, 'remembered_assaults', 0, 'number', null, [...baseP, 'remembered_assaults']), L('side.field.negative_clear.tip'), false, 'remembered_assaults'],
       [L('side.field.coercions'), createLazyAdvInput(getSide, ensureSide, 'remembered_coercions', 0, 'number', null, [...baseP, 'remembered_coercions']), L('side.field.negative_clear.tip'), false, 'remembered_coercions'],
-      [L('rel.avoid_until'), createLazyAdvInput(getSide, ensureSide, 'avoid_until', 0, 'number', null, [...baseP, 'avoid_until']), L('tab1.hero.tip_avoid'), false, 'avoid_until'],
+      [L('rel.avoid_until'), createLazyAdvInput(getSide, ensureSide, 'avoid_until', 0, 'number', null, [...baseP, 'avoid_until']), L('char.hero.tip_avoid'), false, 'avoid_until'],
       [L('rel.lend_level'), createLazyAdvInput(getSide, ensureSide, 'lend_level', 'all', 'text', 'lend_level', [...baseP, 'lend_level']), null, false, 'lend_level']
     ];
     sideRows.forEach(([lblText, ctrlEl, tip, isBlock, paramKey]) => {
@@ -944,16 +944,16 @@ function renderManAdvancedModal(body, manKey) {
   heldStatusEl.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
   if (isHeld) {
     // B7A-BUG-08：使用 escapeHtml() 防自訂名稱注入
-    const aboutText = getHeroineName(curNoncon.held.about, true) || curNoncon.held.about || L('tab1.man.held_default');
+    const aboutText = getHeroineName(curNoncon.held.about, true) || curNoncon.held.about || L('char.man.held_default');
     const heldTag = document.createElement('span');
     heldTag.className = 'mini-tag warn';
-    heldTag.innerHTML = escapeHtml(L('tab1.man.held_on', { about: aboutText }));
+    heldTag.innerHTML = escapeHtml(L('char.man.held_on', { about: aboutText }));
     heldStatusEl.appendChild(heldTag);
 
     const relBtn = document.createElement('button');
     relBtn.type = 'button';
     relBtn.className = 'small-btn secondary';
-    relBtn.textContent = L('tab1.man.btn_release');
+    relBtn.textContent = L('char.man.btn_release');
     relBtn.onclick = () => {
       const nc = ensureManNoncon();
       nc.held = {};
@@ -965,13 +965,13 @@ function renderManAdvancedModal(body, manKey) {
   } else {
     const heldOffTag = document.createElement('span');
     heldOffTag.className = 'mini-tag';
-    heldOffTag.textContent = L('tab1.man.held_off');
+    heldOffTag.textContent = L('char.man.held_off');
     heldStatusEl.appendChild(heldOffTag);
 
     const forceHoldBtn = document.createElement('button');
     forceHoldBtn.type = 'button';
     forceHoldBtn.className = 'small-btn danger-btn';
-    forceHoldBtn.textContent = L('tab1.man.btn_force_hold');
+    forceHoldBtn.textContent = L('char.man.btn_force_hold');
     forceHoldBtn.onclick = () => {
       // B7A-ENH-02：動態回退首位女角，不硬寫特定女角 ID
       const nc = ensureManNoncon();
@@ -982,10 +982,10 @@ function renderManAdvancedModal(body, manKey) {
     heldStatusEl.appendChild(forceHoldBtn);
   }
 
-  grid.appendChild(buildCard(L('tab1.man.coerce_title'), [
-    [L('tab1.man.lbl_held'), heldStatusEl, L('tab1.man.tip_held'), false, 'pack.noncon.held'],
-    [L('tab1.man.lbl_steer'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'held_steer', '', 'text', 'target_heroine', ['men', manKey, 'pack', 'noncon', 'held_steer'], cleanManNoncon), null, false, 'pack.noncon.held_steer'],
-    [L('tab1.man.lbl_hands_off'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'held_hands_off', '', 'text', 'target_heroine', ['men', manKey, 'pack', 'noncon', 'held_hands_off'], cleanManNoncon), null, false, 'pack.noncon.held_hands_off']
+  grid.appendChild(buildCard(L('char.man.coerce_title'), [
+    [L('char.man.lbl_held'), heldStatusEl, L('char.man.tip_held'), false, 'pack.noncon.held'],
+    [L('char.man.lbl_steer'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'held_steer', '', 'text', 'target_heroine', ['men', manKey, 'pack', 'noncon', 'held_steer'], cleanManNoncon), null, false, 'pack.noncon.held_steer'],
+    [L('char.man.lbl_hands_off'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'held_hands_off', '', 'text', 'target_heroine', ['men', manKey, 'pack', 'noncon', 'held_hands_off'], cleanManNoncon), null, false, 'pack.noncon.held_hands_off']
   ]));
 
   body.appendChild(grid);

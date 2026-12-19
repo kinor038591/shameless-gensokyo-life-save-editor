@@ -38,31 +38,31 @@ function _hasNineTabRouting() {
 }
 
 function getScenarioDefinitions() {
-  const departLblLoc = L('macro.item.depart_man');
-  const departDescLoc = L('macro.desc.depart_man');
-  const dailyEvLblLoc = L('macro.item.daily_event');
-  const dailyEvDescLoc = L('macro.desc.daily_event');
+  const departLblLoc = L('scenario.item.depart_man');
+  const departDescLoc = L('scenario.desc.depart_man');
+  const dailyEvLblLoc = L('scenario.item.daily_event');
+  const dailyEvDescLoc = L('scenario.desc.daily_event');
   return [
-    { id: 'lover',         label: L('macro.item.lover'),         desc: L('macro.desc.lover') },
-    { id: 'housing',       label: L('macro.item.housing'),       desc: L('macro.desc.housing') },
-    { id: 'pregnancy',     label: L('macro.item.pregnancy'),     desc: L('macro.desc.pregnancy') },
-    { id: 'ntr_fall',      label: L('macro.item.ntr_fall'),      desc: L('macro.desc.ntr_fall') },
-    { id: 'harem',         label: L('macro.item.harem'),         desc: L('macro.desc.harem') },
-    { id: 'caught_drama',  label: L('macro.item.caught_drama'),  desc: L('macro.desc.caught_drama') },
-    { id: 'starter_boost', label: L('macro.item.starter_boost'), desc: L('macro.desc.starter_boost') },
-    { id: 'pure_reset',    label: L('macro.item.pure_reset'),    desc: L('macro.desc.pure_reset') },
-    { id: 'peace_reset',   label: L('macro.item.peace_reset'),   desc: L('macro.desc.peace_reset') },
+    { id: 'lover',         label: L('scenario.item.lover'),         desc: L('scenario.desc.lover') },
+    { id: 'housing',       label: L('scenario.item.housing'),       desc: L('scenario.desc.housing') },
+    { id: 'pregnancy',     label: L('scenario.item.pregnancy'),     desc: L('scenario.desc.pregnancy') },
+    { id: 'ntr_fall',      label: L('scenario.item.ntr_fall'),      desc: L('scenario.desc.ntr_fall') },
+    { id: 'harem',         label: L('scenario.item.harem'),         desc: L('scenario.desc.harem') },
+    { id: 'caught_drama',  label: L('scenario.item.caught_drama'),  desc: L('scenario.desc.caught_drama') },
+    { id: 'starter_boost', label: L('scenario.item.starter_boost'), desc: L('scenario.desc.starter_boost') },
+    { id: 'pure_reset',    label: L('scenario.item.pure_reset'),    desc: L('scenario.desc.pure_reset') },
+    { id: 'peace_reset',   label: L('scenario.item.peace_reset'),   desc: L('scenario.desc.peace_reset') },
     {
       id: 'depart_man',
-      label: (departLblLoc && departLblLoc !== 'macro.item.depart_man') ? departLblLoc : '🚪 請離房客',
-      desc: (departDescLoc && departDescLoc !== 'macro.desc.depart_man')
+      label: (departLblLoc && departLblLoc !== 'scenario.item.depart_man') ? departLblLoc : '🚪 請離房客',
+      desc: (departDescLoc && departDescLoc !== 'scenario.desc.depart_man')
         ? departDescLoc
         : '將指定在場房客請出幻想鄉（設為 gone: true、清空房間與目標、移除他男敵對、原戀人轉為 ex / faded 並寫入 reclaim），套用前可檢視影響清單並支援單步復原。'
     },
     {
       id: 'daily_event',
-      label: (dailyEvLblLoc && dailyEvLblLoc !== 'macro.item.daily_event') ? dailyEvLblLoc : '🎉 特殊日期事件',
-      desc: (dailyEvDescLoc && dailyEvDescLoc !== 'macro.desc.daily_event')
+      label: (dailyEvLblLoc && dailyEvLblLoc !== 'scenario.item.daily_event') ? dailyEvLblLoc : '🎉 特殊日期事件',
+      desc: (dailyEvDescLoc && dailyEvDescLoc !== 'scenario.desc.daily_event')
         ? dailyEvDescLoc
         : '建立或排程特殊日期事件（商店大減價 / 宴會 / 燥熱之日），自動檢查當日鎖定、單槽覆蓋與目標日約會衝突，並支援單步復原。'
     }
@@ -363,12 +363,12 @@ function _buildScenarioUndoBtn() {
   undoBtn.className = hasMacroUndo() ? 'small-btn purple-btn' : 'small-btn secondary';
   undoBtn.disabled = !hasMacroUndo();
   undoBtn.textContent = hasMacroUndo()
-    ? L('macro.btn_undo_named', { name: getLastMacroUndoLabel() })
-    : L('macro.btn_undo_empty');
+    ? L('scenario.btn_undo_named', { name: getLastMacroUndoLabel() })
+    : L('scenario.btn_undo_empty');
   const isDirtyUndo = hasMacroUndo() && typeof isMacroPostApplyDirty === 'function' && isMacroPostApplyDirty();
   if (isDirtyUndo) {
-    const dirtyTipLoc = L('macro.undo_dirty_tip');
-    undoBtn.title = (dirtyTipLoc && dirtyTipLoc !== 'macro.undo_dirty_tip')
+    const dirtyTipLoc = L('scenario.undo_dirty_tip');
+    undoBtn.title = (dirtyTipLoc && dirtyTipLoc !== 'scenario.undo_dirty_tip')
       ? dirtyTipLoc
       : '⚠️ 套用此情境設定後您已在其他分頁修改過存檔，復原將會一併覆蓋後續手動編輯';
   }
@@ -376,10 +376,10 @@ function _buildScenarioUndoBtn() {
     if (!hasMacroUndo()) return;
     const undoName = getLastMacroUndoLabel();
     const dirtyNow = typeof isMacroPostApplyDirty === 'function' && isMacroPostApplyDirty();
-    let confirmMsg = L('macro.confirm_undo', { name: undoName });
+    let confirmMsg = L('scenario.confirm_undo', { name: undoName });
     if (dirtyNow) {
-      const dirtyLoc = L('macro.confirm_undo_dirty', { name: undoName });
-      confirmMsg = (dirtyLoc && dirtyLoc !== 'macro.confirm_undo_dirty')
+      const dirtyLoc = L('scenario.confirm_undo_dirty', { name: undoName });
+      confirmMsg = (dirtyLoc && dirtyLoc !== 'scenario.confirm_undo_dirty')
         ? dirtyLoc
         : `⚠️ 偵測到您在套用「${undoName}」後，已在其他分頁進行過手動編輯。\n\n復原將會把整個存檔退回套用該情境前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？`;
     }
@@ -402,7 +402,7 @@ function _buildScenarioAppliedBanner() {
   const goOvBtn = document.createElement('button');
   goOvBtn.type = 'button';
   goOvBtn.className = 'small-btn green-btn';
-  goOvBtn.textContent = L('macro.btn_go_overview');
+  goOvBtn.textContent = L('scenario.btn_go_overview');
   goOvBtn.onclick = () => switchSection('overview', 'rel_matrix');
   okBar.appendChild(goOvBtn);
   return okBar;
@@ -442,7 +442,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
   const resetDefBtn = document.createElement('button');
   resetDefBtn.type = 'button';
   resetDefBtn.className = 'small-btn secondary';
-  resetDefBtn.textContent = L('macro.btn_reset_def');
+  resetDefBtn.textContent = L('scenario.btn_reset_def');
   resetDefBtn.onclick = () => {
     clearMacroPref(targetId);
     delete macroFormState[targetId];
@@ -588,7 +588,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     selAllBtn.type = 'button';
     selAllBtn.className = 'small-btn secondary';
     selAllBtn.style.padding = '2px 8px';
-    selAllBtn.textContent = L('macro.harem.btn_all');
+    selAllBtn.textContent = L('scenario.harem.btn_all');
     selAllBtn.onclick = () => { onUpdate([...allH]); onParamMutated(); };
     hWrap.appendChild(selAllBtn);
     return hWrap;
@@ -596,16 +596,16 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 
   // --- 各劇本專屬表單 ---
   if (targetId === 'lover') {
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
-    addField(L('macro.lbl.target_actor'), makeActorSelect(params.actor, v => { params.actor = v; }));
-    addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, -100, 100));
-    addField(L('macro.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
-    addField(L('macro.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }), L('macro.lover.is_public_tip'));
-    addField(L('macro.lover.clear_neg'), makeCheck(params.clearNegative, v => { params.clearNegative = v; }));
-    addField(L('macro.lover.sync_housing'), makeCheck(params.syncHousing, v => { params.syncHousing = v; }));
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('scenario.lbl.target_actor'), makeActorSelect(params.actor, v => { params.actor = v; }));
+    addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, -100, 100));
+    addField(L('scenario.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
+    addField(L('scenario.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }), L('scenario.lover.is_public_tip'));
+    addField(L('scenario.lover.clear_neg'), makeCheck(params.clearNegative, v => { params.clearNegative = v; }));
+    addField(L('scenario.lover.sync_housing'), makeCheck(params.syncHousing, v => { params.syncHousing = v; }));
     if (params.syncHousing && params.actor === 'pc') {
       addField(
-        L('macro.lover.pc_room'),
+        L('scenario.lover.pc_room'),
         makeRoomSelect(params.pcRoom || 'room_1', v => { params.pcRoom = v; }, { includePcRoom: true, excludeHeroKey: params.hKey })
       );
     }
@@ -616,26 +616,26 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 
     if (canFirstKiss) {
       addField(
-        L('macro.lover.add_first_kiss'),
+        L('scenario.lover.add_first_kiss'),
         makeCheck(params.addFirstKiss, v => { params.addFirstKiss = v; }),
-        L('macro.lover.add_first_kiss_tip')
+        L('scenario.lover.add_first_kiss_tip')
       );
     }
     if (canFirstSex) {
       addField(
-        L('macro.lover.add_first_sex'),
+        L('scenario.lover.add_first_sex'),
         makeCheck(params.addFirstSex, v => {
           params.addFirstSex = v;
           if (v && canFirstKiss) params.addFirstKiss = true;
         }),
-        L('macro.lover.add_first_sex_tip')
+        L('scenario.lover.add_first_sex_tip')
       );
       if (params.addFirstSex) {
         const styleWrap = document.createElement('div');
         styleWrap.className = 'pill-group';
         [
-          { id: 'gentle',     label: L('macro.lover.sex_gentle'),     tip: L('macro.lover.sex_gentle_tip') },
-          { id: 'passionate', label: L('macro.lover.sex_passionate'), tip: L('macro.lover.sex_passionate_tip') }
+          { id: 'gentle',     label: L('scenario.lover.sex_gentle'),     tip: L('scenario.lover.sex_gentle_tip') },
+          { id: 'passionate', label: L('scenario.lover.sex_passionate'), tip: L('scenario.lover.sex_passionate_tip') }
         ].forEach(opt => {
           const pEl = document.createElement('span');
           pEl.className = `pill ${params.firstSexIntensity === opt.id ? 'selected' : ''}`;
@@ -644,11 +644,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
           pEl.onclick = () => { params.firstSexIntensity = opt.id; onParamMutated(); };
           styleWrap.appendChild(pEl);
         });
-        addField(L('macro.lover.sex_style'), styleWrap, L('macro.lover.sex_style_tip'), true);
+        addField(L('scenario.lover.sex_style'), styleWrap, L('scenario.lover.sex_style_tip'), true);
       }
     }
   } else if (targetId === 'housing') {
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => {
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => {
       params.hKey = v;
       if (params.partnerHeroine === v) {
         params.partnerHeroine = allH.find(k => k !== v) || '';
@@ -658,11 +658,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     const modeWrap = document.createElement('div');
     modeWrap.className = 'pill-group';
     [
-      { id: 'pc_room',    label: L('macro.housing.mode_pc_room') },
-      { id: 'mansion',    label: L('macro.housing.mode_mansion') },
-      { id: 'hero_cohab', label: L('macro.housing.mode_hero_cohab') },
-      { id: 'man_lodge',  label: L('macro.housing.mode_man_lodge') },
-      { id: 'checkout',   label: L('macro.housing.mode_checkout') }
+      { id: 'pc_room',    label: L('scenario.housing.mode_pc_room') },
+      { id: 'mansion',    label: L('scenario.housing.mode_mansion') },
+      { id: 'hero_cohab', label: L('scenario.housing.mode_hero_cohab') },
+      { id: 'man_lodge',  label: L('scenario.housing.mode_man_lodge') },
+      { id: 'checkout',   label: L('scenario.housing.mode_checkout') }
     ].forEach(m => {
       const p = document.createElement('span');
       p.className = `pill ${params.mode === m.id ? 'selected' : ''}`;
@@ -670,15 +670,15 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       p.onclick = () => { params.mode = m.id; onParamMutated(); };
       modeWrap.appendChild(p);
     });
-    addField(L('macro.housing.mode_lbl'), modeWrap, '', true);
+    addField(L('scenario.housing.mode_lbl'), modeWrap, '', true);
 
     if (params.mode === 'pc_room') {
-      addField(L('macro.housing.sync_rel_pc'), makeCheck(params.syncRelation, v => { params.syncRelation = v; }));
-      addField(L('macro.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+      addField(L('scenario.housing.sync_rel_pc'), makeCheck(params.syncRelation, v => { params.syncRelation = v; }));
+      addField(L('scenario.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
     } else if (params.mode === 'mansion') {
       const pickedRoom = params.targetRoom || 'room_1';
       addField(
-        L('macro.housing.target_room'),
+        L('scenario.housing.target_room'),
         makeRoomSelect(pickedRoom, v => { params.targetRoom = v; }, { includePcRoom: false, includeNagaya: true, excludeHeroKey: params.hKey })
       );
       const sharedMen = activeMen.filter(mk => saveData.men?.[mk]?.own_room === pickedRoom).map(mk => saveData.men[mk].name || mk);
@@ -687,16 +687,16 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         const shNote = document.createElement('div');
         shNote.className = 'hint';
         shNote.style.cssText = 'border-left:3px solid #89dceb; color:#89dceb;';
-        const shLoc = L('macro.housing.shared_man_note', { room: fmtMacroRoom(pickedRoom), men: sharedMen.join(sep) });
-        shNote.textContent = (shLoc && shLoc !== 'macro.housing.shared_man_note')
+        const shLoc = L('scenario.housing.shared_man_note', { room: fmtMacroRoom(pickedRoom), men: sharedMen.join(sep) });
+        shNote.textContent = (shLoc && shLoc !== 'scenario.housing.shared_man_note')
           ? shLoc
           : `💡 ${fmtMacroRoom(pickedRoom)} 目前已有房客【${sharedMen.join(sep)}】入住，選擇此房將與其自然同房（共享 own_rooms）。`;
         formCard.appendChild(shNote);
       }
-      addField(L('macro.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+      addField(L('scenario.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
     } else if (params.mode === 'hero_cohab') {
       addField(
-        L('macro.housing.partner_hero'),
+        L('scenario.housing.partner_hero'),
         makeHeroSelect(params.partnerHeroine, v => { params.partnerHeroine = v; }, { excludeKey: params.hKey, showRoomTag: true })
       );
       const partnerOwn = saveData.own_rooms?.[params.partnerHeroine] || '';
@@ -707,43 +707,43 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         pcWarnBox.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af; background:rgba(249,226,175,0.08);';
         const partnerName = getHeroineName(params.partnerHeroine, true);
         const heroName = getHeroineName(params.hKey, true);
-        const warnLoc = L('macro.housing.cohab_pc_room_warn', { h1: heroName, h2: partnerName });
-        pcWarnBox.textContent = (warnLoc && warnLoc !== 'macro.housing.cohab_pc_room_warn')
+        const warnLoc = L('scenario.housing.cohab_pc_room_warn', { h1: heroName, h2: partnerName });
+        pcWarnBox.textContent = (warnLoc && warnLoc !== 'scenario.housing.cohab_pc_room_warn')
           ? warnLoc
           : `⚠️ 提醒：${partnerName} 目前住在「自己房間 (room_pc)」，套用後 ${heroName} 將一併搬入主角房間（三人同居於主角房）。若希望改住其他客房，請先調整 ${partnerName} 的住處。`;
         formCard.appendChild(pcWarnBox);
       } else if (partnerOwn) {
         const infoBox = document.createElement('div');
         infoBox.className = 'hint';
-        infoBox.textContent = L('macro.housing.partner_room_note', { room: fmtMacroRoom(partnerOwn) });
+        infoBox.textContent = L('scenario.housing.partner_room_note', { room: fmtMacroRoom(partnerOwn) });
         formCard.appendChild(infoBox);
       } else {
         addField(
-          L('macro.housing.shared_room'),
+          L('scenario.housing.shared_room'),
           makeRoomSelect(params.targetRoom || 'room_1', v => { params.targetRoom = v; }, { includePcRoom: false, includeNagaya: false, excludeHeroKey: params.hKey })
         );
       }
-      addField(L('macro.housing.boost_int'), makeCheck(params.boostIntimacy, v => { params.boostIntimacy = v; }));
-      addField(L('macro.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+      addField(L('scenario.housing.boost_int'), makeCheck(params.boostIntimacy, v => { params.boostIntimacy = v; }));
+      addField(L('scenario.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
     } else if (params.mode === 'man_lodge') {
       if (activeMen.length === 0) {
         const noMenHint = document.createElement('div');
         noMenHint.className = 'hint';
         noMenHint.style.cssText = 'border-left:3px solid #f38ba8; color:#f38ba8;';
-        noMenHint.textContent = L('macro.no_men_hint');
+        noMenHint.textContent = L('scenario.no_men_hint');
         formCard.appendChild(noMenHint);
       } else {
         addField(
-          L('macro.housing.partner_man'),
+          L('scenario.housing.partner_man'),
           makeActorSelect(params.partnerMan, v => { params.partnerMan = v; }, { includePc: false, showManRoom: true })
         );
-        addField(L('macro.housing.clear_own'), makeCheck(params.clearOwnRoom, v => { params.clearOwnRoom = v; }));
-        addField(L('macro.housing.sync_rel_man'), makeCheck(params.syncRelation, v => { params.syncRelation = v; }));
-        addField(L('macro.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+        addField(L('scenario.housing.clear_own'), makeCheck(params.clearOwnRoom, v => { params.clearOwnRoom = v; }));
+        addField(L('scenario.housing.sync_rel_man'), makeCheck(params.syncRelation, v => { params.syncRelation = v; }));
+        addField(L('scenario.housing.move_now'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
       }
     } else if (params.mode === 'checkout') {
       if (MACRO_HERO_HOME_ROOMS[params.hKey]) {
-        addField(L('macro.housing.move_home'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
+        addField(L('scenario.housing.move_home'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
       }
     }
   } else if (targetId === 'pregnancy') {
@@ -753,9 +753,9 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       ? clampMacroPregDays(v)
       : (Number.isFinite(Number(v)) ? Math.max(0, Math.min(13, Math.floor(Number(v)))) : 0);
 
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
-    addField(L('tab1.hero.preg_by'), makeActorSelect(params.byActor, v => { params.byActor = v; }), L('common.param_prefix', { param: 'pregnancy.by' }));
-    addField(L('tab1.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }), L('common.param_prefix', { param: 'pregnancy.believes' }));
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('char.hero.preg_by'), makeActorSelect(params.byActor, v => { params.byActor = v; }), L('common.param_prefix', { param: 'pregnancy.by' }));
+    addField(L('char.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }), L('common.param_prefix', { param: 'pregnancy.believes' }));
 
     // 懷孕天數（0–13 天：0＝受孕當日、7＝察覺與母乳、13＝次日生產）＋ 快捷階段膠囊
     const daysWrap = document.createElement('div');
@@ -768,15 +768,15 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 
     const daysPills = document.createElement('div');
     daysPills.className = 'macro-quick-pills';
-    const qDay0Loc = L('macro.preg.qday_0');
-    const qDay6Loc = L('macro.preg.qday_6');
-    const qDay7Loc = L('macro.preg.qday_7');
-    const qDay13Loc = L('macro.preg.qday_13');
+    const qDay0Loc = L('scenario.preg.qday_0');
+    const qDay6Loc = L('scenario.preg.qday_6');
+    const qDay7Loc = L('scenario.preg.qday_7');
+    const qDay13Loc = L('scenario.preg.qday_13');
     [
-      { d: 0,  label: (qDay0Loc && qDay0Loc !== 'macro.preg.qday_0') ? qDay0Loc : '0天 剛受孕' },
-      { d: 6,  label: (qDay6Loc && qDay6Loc !== 'macro.preg.qday_6') ? qDay6Loc : '6天 明日察覺' },
-      { d: 7,  label: (qDay7Loc && qDay7Loc !== 'macro.preg.qday_7') ? qDay7Loc : '7天 察覺' },
-      { d: 13, label: (qDay13Loc && qDay13Loc !== 'macro.preg.qday_13') ? qDay13Loc : '13天 明日生產' }
+      { d: 0,  label: (qDay0Loc && qDay0Loc !== 'scenario.preg.qday_0') ? qDay0Loc : '0天 剛受孕' },
+      { d: 6,  label: (qDay6Loc && qDay6Loc !== 'scenario.preg.qday_6') ? qDay6Loc : '6天 明日察覺' },
+      { d: 7,  label: (qDay7Loc && qDay7Loc !== 'scenario.preg.qday_7') ? qDay7Loc : '7天 察覺' },
+      { d: 13, label: (qDay13Loc && qDay13Loc !== 'scenario.preg.qday_13') ? qDay13Loc : '13天 明日生產' }
     ].forEach(qp => {
       const pill = document.createElement('span');
       pill.className = `pill ${clampDays(params.days) === qp.d ? 'selected' : ''}`;
@@ -789,20 +789,20 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       daysPills.appendChild(pill);
     });
     daysWrap.appendChild(daysPills);
-    const daysStageTipLoc = L('macro.preg.days_tip_v2');
-    const daysStageTip = (daysStageTipLoc && daysStageTipLoc !== 'macro.preg.days_tip_v2')
+    const daysStageTipLoc = L('scenario.preg.days_tip_v2');
+    const daysStageTip = (daysStageTipLoc && daysStageTipLoc !== 'scenario.preg.days_tip_v2')
       ? daysStageTipLoc
       : '有效範圍 0–13 天（0＝受孕當日、7＝察覺與母乳、13＝次日第 14 天生產）';
-    addField(L('tab1.hero.preg_days'), daysWrap, `${daysStageTip}｜${L('common.param_prefix', { param: 'pregnancy.days' })}`, true);
+    addField(L('char.hero.preg_days'), daysWrap, `${daysStageTip}｜${L('common.param_prefix', { param: 'pregnancy.days' })}`, true);
 
     // 受孕日（與懷孕天數嚴格雙向對齊：範圍 [curDay - 13, curDay]，確保懷孕天數恆落於 0–13 天）
     const minCDay = curDay - 13;
-    const cDayTipLoc = L('macro.preg.conceived_tip_v2', { min: minCDay, max: curDay });
-    const cDayTip = (cDayTipLoc && cDayTipLoc !== 'macro.preg.conceived_tip_v2')
+    const cDayTipLoc = L('scenario.preg.conceived_tip_v2', { min: minCDay, max: curDay });
+    const cDayTip = (cDayTipLoc && cDayTipLoc !== 'scenario.preg.conceived_tip_v2')
       ? cDayTipLoc
       : `與懷孕天數雙向連動（允許範圍 Day ${minCDay} ～ Day ${curDay}，對應懷孕 0–13 天；可為 0 或負數模擬開局前受孕）。`;
     addField(
-      stripKey(L('macro.preg.conceived_day')),
+      stripKey(L('scenario.preg.conceived_day')),
       makeNumInput(params.conceivedDay, v => {
         const n = Math.floor(Number(v));
         const clampedC = Number.isFinite(n)
@@ -822,8 +822,8 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       negWarn.className = 'hint';
       negWarn.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af; display:flex; flex-direction:column; gap:7px;';
       const negTxt = document.createElement('div');
-      const negLoc = L('macro.preg.neg_day_warn', { curDay, cDay: curCDay, d1Days });
-      negTxt.textContent = (negLoc && negLoc !== 'macro.preg.neg_day_warn')
+      const negLoc = L('scenario.preg.neg_day_warn', { curDay, cDay: curCDay, d1Days });
+      negTxt.textContent = (negLoc && negLoc !== 'scenario.preg.neg_day_warn')
         ? negLoc
         : `⚠️ 目前受孕日為 Day ${curCDay}（早於 Day 1，屬開局前受孕）；若欲避免負數日紀錄，可改為 Day 1（懷孕天數將同步調為 ${d1Days} 天）。`;
       const negActs = document.createElement('div');
@@ -831,8 +831,8 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       const setD1Btn = document.createElement('button');
       setD1Btn.type = 'button';
       setD1Btn.className = 'small-btn secondary';
-      const setD1Loc = L('macro.preg.btn_set_day1');
-      setD1Btn.textContent = (setD1Loc && setD1Loc !== 'macro.preg.btn_set_day1') ? setD1Loc : '↺ 設為 Day 1';
+      const setD1Loc = L('scenario.preg.btn_set_day1');
+      setD1Btn.textContent = (setD1Loc && setD1Loc !== 'scenario.preg.btn_set_day1') ? setD1Loc : '↺ 設為 Day 1';
       setD1Btn.onclick = () => {
         const clampedD1 = Math.max(minCDay, Math.min(curDay, 1));
         params.conceivedDay = clampedD1;
@@ -848,8 +848,8 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     const cModeWrap = document.createElement('div');
     cModeWrap.className = 'pill-group';
     [
-      { id: 'danger', label: stripKey(L('macro.preg.mode_danger')), tip: L('common.param_prefix', { param: 'danger_log.believed = danger' }) },
-      { id: 'ovul',   label: stripKey(L('macro.preg.mode_ovul')),   tip: `${L('macro.preg.conceive_mode_tip')}｜${L('common.param_prefix', { param: 'ovul / believed = normal' })}` }
+      { id: 'danger', label: stripKey(L('scenario.preg.mode_danger')), tip: L('common.param_prefix', { param: 'danger_log.believed = danger' }) },
+      { id: 'ovul',   label: stripKey(L('scenario.preg.mode_ovul')),   tip: `${L('scenario.preg.conceive_mode_tip')}｜${L('common.param_prefix', { param: 'ovul / believed = normal' })}` }
     ].forEach(opt => {
       const pEl = document.createElement('span');
       pEl.className = `pill ${params.conceiveMode === opt.id ? 'selected' : ''}`;
@@ -858,7 +858,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       pEl.onclick = () => { params.conceiveMode = opt.id; onParamMutated(); };
       cModeWrap.appendChild(pEl);
     });
-    addField(L('macro.preg.conceive_mode'), cModeWrap, `${L('macro.preg.conceive_mode_tip')}｜${L('common.param_prefix', { param: 'ovul / danger_log.believed' })}`, true);
+    addField(L('scenario.preg.conceive_mode'), cModeWrap, `${L('scenario.preg.conceive_mode_tip')}｜${L('common.param_prefix', { param: 'ovul / danger_log.believed' })}`, true);
 
     // 受孕日非該女角危險日週期提醒（僅於一般危險日內射模式顯示，附切換排卵藥與對齊危險日捷徑）
     const selHero = saveData.heroines?.[params.hKey];
@@ -878,13 +878,13 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 
       const cycTxt = document.createElement('div');
       if (!isUnknownBel) {
-        const cwLoc = L('macro.preg.non_danger_warn', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem, actor: candActorName });
-        cycTxt.textContent = (cwLoc && cwLoc !== 'macro.preg.non_danger_warn')
+        const cwLoc = L('scenario.preg.non_danger_warn', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem, actor: candActorName });
+        cycTxt.textContent = (cwLoc && cwLoc !== 'scenario.preg.non_danger_warn')
           ? cwLoc
           : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄，並於滿 7 天時將【${candActorName}】強制加入懷孕候選人名單。`;
       } else {
-        const cwUnkLoc = L('macro.preg.non_danger_warn_unk', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem });
-        cycTxt.textContent = (cwUnkLoc && cwUnkLoc !== 'macro.preg.non_danger_warn_unk')
+        const cwUnkLoc = L('scenario.preg.non_danger_warn_unk', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem });
+        cycTxt.textContent = (cwUnkLoc && cwUnkLoc !== 'scenario.preg.non_danger_warn_unk')
           ? cwUnkLoc
           : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄；因目前以為的父親為不明，滿 7 天時懷孕候選人名單將維持空白。`;
       }
@@ -896,9 +896,9 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       const useOvulBtn = document.createElement('button');
       useOvulBtn.type = 'button';
       useOvulBtn.className = 'small-btn secondary';
-      const uoLoc = L('macro.preg.btn_switch_ovul');
-      useOvulBtn.textContent = (uoLoc && uoLoc !== 'macro.preg.btn_switch_ovul') ? uoLoc : '💊 改用排卵藥';
-      useOvulBtn.title = L('macro.preg.conceive_mode_tip');
+      const uoLoc = L('scenario.preg.btn_switch_ovul');
+      useOvulBtn.textContent = (uoLoc && uoLoc !== 'scenario.preg.btn_switch_ovul') ? uoLoc : '💊 改用排卵藥';
+      useOvulBtn.title = L('scenario.preg.conceive_mode_tip');
       useOvulBtn.onclick = () => {
         params.conceiveMode = 'ovul';
         onParamMutated();
@@ -909,11 +909,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         const alignBtn = document.createElement('button');
         alignBtn.type = 'button';
         alignBtn.className = 'small-btn secondary';
-        const alLoc = L('macro.preg.btn_align_danger', { day: dangerCheck.nearestDay });
-        alignBtn.textContent = (alLoc && alLoc !== 'macro.preg.btn_align_danger')
+        const alLoc = L('scenario.preg.btn_align_danger', { day: dangerCheck.nearestDay });
+        alignBtn.textContent = (alLoc && alLoc !== 'scenario.preg.btn_align_danger')
           ? alLoc
           : `📅 對齊危險日 (Day ${dangerCheck.nearestDay})`;
-        alignBtn.title = `Day ${dangerCheck.nearestDay}（${L('tab1.hero.preg_days')}：${dangerCheck.nearestDays}）`;
+        alignBtn.title = `Day ${dangerCheck.nearestDay}（${L('char.hero.preg_days')}：${dangerCheck.nearestDays}）`;
         alignBtn.onclick = () => {
           const safeDay = Math.max(minCDay, Math.min(curDay, dangerCheck.nearestDay));
           params.conceivedDay = safeDay;
@@ -931,8 +931,8 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       const unawWrap = document.createElement('div');
       unawWrap.className = 'pill-group';
       [
-        { id: 'sleep', label: L('macro.preg.unaw_sleep'), tip: L('common.param_prefix', { param: 'pregnancy.conceived_how = sleep' }) },
-        { id: 'drunk', label: L('macro.preg.unaw_drunk'), tip: L('common.param_prefix', { param: 'pregnancy.conceived_how = drunk' }) }
+        { id: 'sleep', label: L('scenario.preg.unaw_sleep'), tip: L('common.param_prefix', { param: 'pregnancy.conceived_how = sleep' }) },
+        { id: 'drunk', label: L('scenario.preg.unaw_drunk'), tip: L('common.param_prefix', { param: 'pregnancy.conceived_how = drunk' }) }
       ].forEach(uOpt => {
         const pEl = document.createElement('span');
         pEl.className = `pill ${params.unawareMethod === uOpt.id ? 'selected' : ''}`;
@@ -941,15 +941,15 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         pEl.onclick = () => { params.unawareMethod = uOpt.id; onParamMutated(); };
         unawWrap.appendChild(pEl);
       });
-      addField(L('macro.preg.unaware_method'), unawWrap, `${L('macro.preg.unaware_method_tip')}｜${L('common.param_prefix', { param: 'pregnancy.conceived_how' })}`, true);
+      addField(L('scenario.preg.unaware_method'), unawWrap, `${L('scenario.preg.unaware_method_tip')}｜${L('common.param_prefix', { param: 'pregnancy.conceived_how' })}`, true);
     }
 
     if (clampDays(params.days) >= 7 && params.believesActor && params.believesActor !== 'unknown') {
       const notifyWrap = document.createElement('div');
       notifyWrap.className = 'pill-group';
       [
-        { id: 'reveal', label: stripKey(L('macro.preg.state_reveal')), tip: L('common.param_prefix', { param: 'pregnancy.reveal = true' }) },
-        { id: 'told',   label: stripKey(L('macro.preg.state_told')),   tip: L('common.param_prefix', { param: 'pregnancy.told = true' }) }
+        { id: 'reveal', label: stripKey(L('scenario.preg.state_reveal')), tip: L('common.param_prefix', { param: 'pregnancy.reveal = true' }) },
+        { id: 'told',   label: stripKey(L('scenario.preg.state_told')),   tip: L('common.param_prefix', { param: 'pregnancy.told = true' }) }
       ].forEach(nOpt => {
         const pEl = document.createElement('span');
         pEl.className = `pill ${params.notifyState === nOpt.id ? 'selected' : ''}`;
@@ -958,21 +958,21 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         pEl.onclick = () => { params.notifyState = nOpt.id; onParamMutated(); };
         notifyWrap.appendChild(pEl);
       });
-      addField(L('macro.preg.notify_state'), notifyWrap, `${L('macro.preg.notify_state_tip')}｜${L('common.param_prefix', { param: 'pregnancy.reveal / pregnancy.told' })}`, true);
+      addField(L('scenario.preg.notify_state'), notifyWrap, `${L('scenario.preg.notify_state_tip')}｜${L('common.param_prefix', { param: 'pregnancy.reveal / pregnancy.told' })}`, true);
 
       if (params.notifyState === 'told' && params.believesActor && params.believesActor !== 'unknown') {
-        addField(L('macro.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
+        addField(L('scenario.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
       }
     }
   } else if (targetId === 'ntr_fall') {
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
-    addField(L('macro.ntr.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('scenario.ntr.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
 
     const stageWrap = document.createElement('div');
     stageWrap.className = 'pill-group';
     [
-      { id: 'wavering', label: L('macro.ntr.stage_wavering') },
-      { id: 'fallen',   label: L('macro.ntr.stage_fallen') }
+      { id: 'wavering', label: L('scenario.ntr.stage_wavering') },
+      { id: 'fallen',   label: L('scenario.ntr.stage_fallen') }
     ].forEach(st => {
       const p = document.createElement('span');
       p.className = `pill ${params.stage === st.id ? 'selected' : ''}`;
@@ -989,9 +989,9 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       };
       stageWrap.appendChild(p);
     });
-    addField(L('macro.ntr.stage'), stageWrap, '', true);
+    addField(L('scenario.ntr.stage'), stageWrap, '', true);
 
-    addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
+    addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
 
     const devWrap = document.createElement('div');
     devWrap.className = 'macro-dev-wrap';
@@ -1006,31 +1006,31 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       qPills.appendChild(b);
     });
     devWrap.appendChild(qPills);
-    addField(L('rel.dev'), devWrap, L('macro.ntr.dev_tip'), true);
+    addField(L('rel.dev'), devWrap, L('scenario.ntr.dev_tip'), true);
 
     addField(L('side.field.surpass_count'), makeNumInput(params.surpass, v => { params.surpass = v; }, 0, 10));
 
     if (params.stage === 'fallen') {
       if (params.intruder !== 'pc') {
-        addField(L('macro.ntr.lodge_with'), makeCheck(params.lodgeWith, v => { params.lodgeWith = v; }));
+        addField(L('scenario.ntr.lodge_with'), makeCheck(params.lodgeWith, v => { params.lodgeWith = v; }));
       }
-      addField(L('macro.ntr.boost_counts'), makeCheck(params.boostCounts, v => { params.boostCounts = v; }), L('macro.ntr.boost_counts_tip'));
+      addField(L('scenario.ntr.boost_counts'), makeCheck(params.boostCounts, v => { params.boostCounts = v; }), L('scenario.ntr.boost_counts_tip'));
     }
     if (activeMen.length === 0) {
       const noMenHint = document.createElement('div');
       noMenHint.className = 'hint';
-      noMenHint.textContent = L('macro.no_men_hint');
+      noMenHint.textContent = L('scenario.no_men_hint');
       formCard.appendChild(noMenHint);
     }
   } else if (targetId === 'harem') {
-    addField(L('macro.harem.center'), makeActorSelect(params.actor, v => { params.actor = v; }));
-    addField(L('macro.harem.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), L('macro.harem.pick_tip'), true);
-    addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
-    addField(L('macro.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
-    addField(L('macro.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }));
-    addField(L('macro.harem.sync_intimacy'), makeCheck(params.syncIntimacy, v => { params.syncIntimacy = v; }), L('macro.harem.sync_intimacy_tip'));
+    addField(L('scenario.harem.center'), makeActorSelect(params.actor, v => { params.actor = v; }));
+    addField(L('scenario.harem.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), L('scenario.harem.pick_tip'), true);
+    addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
+    addField(L('scenario.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
+    addField(L('scenario.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }));
+    addField(L('scenario.harem.sync_intimacy'), makeCheck(params.syncIntimacy, v => { params.syncIntimacy = v; }), L('scenario.harem.sync_intimacy_tip'));
     if (params.syncIntimacy) {
-      addField(L('macro.harem.intimacy_val'), makeNumInput(params.intimacyVal, v => { params.intimacyVal = v; }, 0, 100));
+      addField(L('scenario.harem.intimacy_val'), makeNumInput(params.intimacyVal, v => { params.intimacyVal = v; }, 0, 100));
     }
   } else if (targetId === 'starter_boost') {
     // 展開即啟用、收合即關閉的統一列產生器
@@ -1044,7 +1044,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         btn.textContent = `${onSummary}${arrow}`;
       } else {
         btn.style.cssText = 'border:1px solid #45475a; color:#7f849c;';
-        btn.textContent = `${L('macro.boost.off_lbl')}${arrow}`;
+        btn.textContent = `${L('scenario.boost.off_lbl')}${arrow}`;
       }
       if (tip) btn.title = tip;
       btn.onclick = () => { onToggle(!isOn); onParamMutated(); };
@@ -1071,7 +1071,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 
     // 1) 調整所持金
     addExpandToggleSection({
-      label: L('macro.boost.money_on'),
+      label: L('scenario.boost.money_on'),
       isOn: Boolean(params.boostMoney),
       onSummary: `${Math.max(0, Number(params.money) || 0)}`,
       onToggle: (v) => { params.boostMoney = v; },
@@ -1085,14 +1085,14 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     const curPreset = MACRO_STAT_RANK_PRESETS[curRank];
     const apOverVal = parseMacroOptionalInt(params.apOverride, 0);
     const statSummary = apOverVal !== null
-      ? L('macro.boost.rank_summary_ap', { rank: curRank, ap: apOverVal })
-      : L('macro.boost.rank_summary', { rank: curRank });
+      ? L('scenario.boost.rank_summary_ap', { rank: curRank, ap: apOverVal })
+      : L('scenario.boost.rank_summary', { rank: curRank });
 
     addExpandToggleSection({
-      label: L('macro.boost.stats_on'),
+      label: L('scenario.boost.stats_on'),
       isOn: Boolean(params.boostStats),
       onSummary: statSummary,
-      tip: L('macro.boost.stats_tip'),
+      tip: L('scenario.boost.stats_tip'),
       onToggle: (v) => { params.boostStats = v; },
       buildBody: (box) => {
         const rankWrap = document.createElement('div');
@@ -1104,15 +1104,15 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
           p.style.minWidth = '2.4em';
           p.style.textAlign = 'center';
           p.textContent = rk;
-          p.title = L('macro.boost.rank_preview', { stat: pr.stat, stamina: pr.stamina, ap: pr.ap });
+          p.title = L('scenario.boost.rank_preview', { stat: pr.stat, stamina: pr.stamina, ap: pr.ap });
           p.onclick = () => { params.statRank = rk; onParamMutated(); };
           rankWrap.appendChild(p);
         });
-        addBoxRow(box, L('macro.boost.rank_lbl'), rankWrap, L('macro.boost.stats_tip'), true);
+        addBoxRow(box, L('scenario.boost.rank_lbl'), rankWrap, L('scenario.boost.stats_tip'), true);
 
         const prevHint = document.createElement('div');
         prevHint.style.cssText = 'font-size:0.78em; color:#89dceb; margin:-2px 0 8px 0;';
-        prevHint.textContent = L('macro.boost.rank_preview', {
+        prevHint.textContent = L('scenario.boost.rank_preview', {
           stat: curPreset.stat,
           stamina: curPreset.stamina,
           ap: apOverVal !== null ? apOverVal : curPreset.ap
@@ -1124,21 +1124,21 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         apInp.min = '0';
         apInp.max = '99999';
         apInp.value = params.apOverride === '' ? '' : String(params.apOverride);
-        apInp.placeholder = L('macro.boost.ap_override_ph', { ap: curPreset.ap });
+        apInp.placeholder = L('scenario.boost.ap_override_ph', { ap: curPreset.ap });
         apInp.onchange = (e) => {
           const raw = String(e.target.value || '').trim();
           params.apOverride = raw === '' ? '' : String(Math.max(0, Math.floor(Number(raw) || 0)));
           onParamMutated();
         };
-        addBoxRow(box, L('macro.boost.ap_override'), apInp, L('macro.boost.ap_override_tip'));
+        addBoxRow(box, L('scenario.boost.ap_override'), apInp, L('scenario.boost.ap_override_tip'));
       }
     });
 
     // 3) 解鎖全部屋敷裝修（純開關）
     addExpandToggleSection({
-      label: L('macro.boost.upgrades'),
+      label: L('scenario.boost.upgrades'),
       isOn: Boolean(params.unlockUpgrades),
-      onSummary: L('macro.boost.on_lbl'),
+      onSummary: L('scenario.boost.on_lbl'),
       hasBody: false,
       onToggle: (v) => { params.unlockUpgrades = v; }
     });
@@ -1147,11 +1147,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     const enabledCatCount = [params.giveTools, params.giveDrugs, params.giveConsumables, params.giveGifts].filter(Boolean).length;
     const hasAdjCats = Boolean(params.giveDrugs || params.giveConsumables || params.giveGifts);
     const overQtyVal = parseMacroOptionalInt(params.itemQtyOverride, 1);
-    let itemsSummary = L('macro.boost.items_summary_cap', { n: enabledCatCount });
+    let itemsSummary = L('scenario.boost.items_summary_cap', { n: enabledCatCount });
     if (enabledCatCount === 1 && params.giveTools) {
-      itemsSummary = L('macro.boost.items_summary_tools');
+      itemsSummary = L('scenario.boost.items_summary_tools');
     } else if (hasAdjCats && overQtyVal !== null) {
-      itemsSummary = L('macro.boost.items_summary_qty', { n: enabledCatCount, qty: overQtyVal });
+      itemsSummary = L('scenario.boost.items_summary_qty', { n: enabledCatCount, qty: overQtyVal });
     }
 
     const toggleItemCat = (prop) => {
@@ -1163,10 +1163,10 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     };
 
     addExpandToggleSection({
-      label: L('macro.boost.items_on'),
+      label: L('scenario.boost.items_on'),
       isOn: Boolean(params.boostItems),
       onSummary: itemsSummary,
-      tip: L('macro.boost.items_tip'),
+      tip: L('scenario.boost.items_tip'),
       onToggle: (v) => {
         params.boostItems = v;
         if (v && !params.giveTools && !params.giveDrugs && !params.giveConsumables && !params.giveGifts) {
@@ -1182,19 +1182,19 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         toolWrap.className = 'pill-group';
         const toolPill = document.createElement('span');
         toolPill.className = `pill ${params.giveTools ? 'selected' : ''}`;
-        toolPill.textContent = L('macro.boost.tools_pill');
-        toolPill.title = L('macro.boost.tools_pill_tip');
+        toolPill.textContent = L('scenario.boost.tools_pill');
+        toolPill.title = L('scenario.boost.tools_pill_tip');
         toolPill.onclick = () => toggleItemCat('giveTools');
         toolWrap.appendChild(toolPill);
-        addBoxRow(box, L('macro.boost.tools_lbl'), toolWrap, L('macro.boost.tools_pill_tip'), true);
+        addBoxRow(box, L('scenario.boost.tools_lbl'), toolWrap, L('scenario.boost.tools_pill_tip'), true);
 
         // 可套用覆寫數量的消耗類與禮物
         const adjWrap = document.createElement('div');
         adjWrap.className = 'pill-group';
         [
-          { prop: 'giveDrugs',       label: L('macro.boost.cat_drugs'),       tip: L('macro.boost.cat_drugs_tip') },
-          { prop: 'giveConsumables', label: L('macro.boost.cat_consumables'), tip: L('macro.boost.cat_consumables_tip') },
-          { prop: 'giveGifts',       label: L('macro.boost.cat_gifts'),       tip: L('macro.boost.cat_gifts_tip') }
+          { prop: 'giveDrugs',       label: L('scenario.boost.cat_drugs'),       tip: L('scenario.boost.cat_drugs_tip') },
+          { prop: 'giveConsumables', label: L('scenario.boost.cat_consumables'), tip: L('scenario.boost.cat_consumables_tip') },
+          { prop: 'giveGifts',       label: L('scenario.boost.cat_gifts'),       tip: L('scenario.boost.cat_gifts_tip') }
         ].forEach(cat => {
           const p = document.createElement('span');
           p.className = `pill ${params[cat.prop] ? 'selected' : ''}`;
@@ -1203,7 +1203,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
           p.onclick = () => toggleItemCat(cat.prop);
           adjWrap.appendChild(p);
         });
-        addBoxRow(box, L('macro.boost.adj_cats_lbl'), adjWrap, L('macro.boost.adj_cats_tip'), true);
+        addBoxRow(box, L('scenario.boost.adj_cats_lbl'), adjWrap, L('scenario.boost.adj_cats_tip'), true);
 
         // 數量覆寫輸入框（留空＝依各道具原生商店上限）
         const qtyInp = document.createElement('input');
@@ -1211,7 +1211,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         qtyInp.min = '1';
         qtyInp.max = '999';
         qtyInp.value = params.itemQtyOverride === '' ? '' : String(params.itemQtyOverride);
-        qtyInp.placeholder = L('macro.boost.qty_override_ph');
+        qtyInp.placeholder = L('scenario.boost.qty_override_ph');
         qtyInp.disabled = !hasAdjCats;
         if (!hasAdjCats) qtyInp.style.opacity = '0.45';
         qtyInp.onchange = (e) => {
@@ -1219,28 +1219,28 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
           params.itemQtyOverride = raw === '' ? '' : String(Math.max(1, Math.floor(Number(raw) || 1)));
           onParamMutated();
         };
-        addBoxRow(box, L('macro.boost.qty_override'), qtyInp, L('macro.boost.qty_override_tip'));
+        addBoxRow(box, L('scenario.boost.qty_override'), qtyInp, L('scenario.boost.qty_override_tip'));
       }
     });
   } else if (targetId === 'caught_drama') {
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
-    addField(L('macro.drama.victim'), makeActorSelect(params.victim, v => { params.victim = v; }));
-    addField(L('macro.drama.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('scenario.drama.victim'), makeActorSelect(params.victim, v => { params.victim = v; }));
+    addField(L('scenario.drama.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
 
     if (params.victim === params.intruder) {
       const sameWarn = document.createElement('div');
       sameWarn.className = 'hint';
       sameWarn.style.cssText = 'border-left:3px solid #f38ba8; color:#f38ba8;';
-      sameWarn.textContent = L('macro.drama.same_actor_warn');
+      sameWarn.textContent = L('scenario.drama.same_actor_warn');
       formCard.appendChild(sameWarn);
     }
 
     const relWrap = document.createElement('div');
     relWrap.className = 'pill-group';
     [
-      { id: 'quarrel',  label: L('macro.drama.rel_quarrel') },
-      { id: 'wavering', label: L('macro.drama.rel_wavering') },
-      { id: 'keep',     label: L('macro.drama.rel_keep') }
+      { id: 'quarrel',  label: L('scenario.drama.rel_quarrel') },
+      { id: 'wavering', label: L('scenario.drama.rel_wavering') },
+      { id: 'keep',     label: L('scenario.drama.rel_keep') }
     ].forEach(opt => {
       const p = document.createElement('span');
       p.className = `pill ${params.nextRelation === opt.id ? 'selected' : ''}`;
@@ -1248,21 +1248,21 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       p.onclick = () => { params.nextRelation = opt.id; onParamMutated(); };
       relWrap.appendChild(p);
     });
-    addField(L('macro.drama.next_rel'), relWrap, '', true);
+    addField(L('scenario.drama.next_rel'), relWrap, '', true);
 
-    addField(L('macro.drama.add_intel'), makeCheck(params.addIntel, v => { params.addIntel = v; }));
-    addField(L('macro.drama.cheat_open'), makeCheck(params.setCheatOpen, v => { params.setCheatOpen = v; }));
-    addField(L('macro.drama.drop_mood'), makeCheck(params.dropMood, v => { params.dropMood = v; }));
+    addField(L('scenario.drama.add_intel'), makeCheck(params.addIntel, v => { params.addIntel = v; }));
+    addField(L('scenario.drama.cheat_open'), makeCheck(params.setCheatOpen, v => { params.setCheatOpen = v; }));
+    addField(L('scenario.drama.drop_mood'), makeCheck(params.dropMood, v => { params.dropMood = v; }));
     if (params.victim !== 'pc' && params.intruder !== 'pc') {
-      addField(L('macro.drama.max_hos'), makeCheck(params.maxHostility, v => { params.maxHostility = v; }));
+      addField(L('scenario.drama.max_hos'), makeCheck(params.maxHostility, v => { params.maxHostility = v; }));
     }
   } else if (targetId === 'pure_reset') {
-    addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     const mWrap = document.createElement('div');
     mWrap.className = 'pill-group';
     [
-      { id: 'history_only', label: L('macro.pure.mode_history') },
-      { id: 'full_factory', label: L('macro.pure.mode_factory') }
+      { id: 'history_only', label: L('scenario.pure.mode_history') },
+      { id: 'full_factory', label: L('scenario.pure.mode_factory') }
     ].forEach(m => {
       const p = document.createElement('span');
       p.className = `pill ${params.mode === m.id ? 'selected' : ''}`;
@@ -1270,25 +1270,25 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       p.onclick = () => { params.mode = m.id; onParamMutated(); };
       mWrap.appendChild(p);
     });
-    addField(L('macro.pure.mode_lbl'), mWrap, '', true);
+    addField(L('scenario.pure.mode_lbl'), mWrap, '', true);
   } else if (targetId === 'peace_reset') {
-    addField(L('macro.peace.men_hos'), makeCheck(params.menHostility, v => { params.menHostility = v; }));
-    addField(L('macro.peace.hero_neg'), makeCheck(params.heroNegative, v => { params.heroNegative = v; }));
-    addField(L('macro.peace.debts'), makeCheck(params.debts, v => { params.debts = v; }));
-    addField(L('macro.peace.residuals'), makeCheck(params.residuals, v => { params.residuals = v; }));
+    addField(L('scenario.peace.men_hos'), makeCheck(params.menHostility, v => { params.menHostility = v; }));
+    addField(L('scenario.peace.hero_neg'), makeCheck(params.heroNegative, v => { params.heroNegative = v; }));
+    addField(L('scenario.peace.debts'), makeCheck(params.debts, v => { params.debts = v; }));
+    addField(L('scenario.peace.residuals'), makeCheck(params.residuals, v => { params.residuals = v; }));
   } else if (targetId === 'depart_man') {
     if (activeMen.length === 0) {
       const noMenHint = document.createElement('div');
       noMenHint.className = 'hint';
       noMenHint.style.cssText = 'border-left:3px solid #f38ba8; color:#f38ba8;';
-      const emptyDepartLoc = L('macro.depart.no_active_men');
-      noMenHint.textContent = (emptyDepartLoc && emptyDepartLoc !== 'macro.depart.no_active_men')
+      const emptyDepartLoc = L('scenario.depart.no_active_men');
+      noMenHint.textContent = (emptyDepartLoc && emptyDepartLoc !== 'scenario.depart.no_active_men')
         ? emptyDepartLoc
-        : L('macro.no_men_hint');
+        : L('scenario.no_men_hint');
       formCard.appendChild(noMenHint);
     } else {
-      const targetManLblLoc = L('macro.depart.target_man');
-      const targetManLbl = (targetManLblLoc && targetManLblLoc !== 'macro.depart.target_man')
+      const targetManLblLoc = L('scenario.depart.target_man');
+      const targetManLbl = (targetManLblLoc && targetManLblLoc !== 'scenario.depart.target_man')
         ? targetManLblLoc
         : '欲請離的在場房客';
       addField(
@@ -1304,13 +1304,13 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         noteEl.className = 'hint';
         noteEl.style.cssText = 'border-left:3px solid #89b4fa; color:#cdd6f4;';
         const roomStr = impact.prevRoom ? fmtMacroRoom(impact.prevRoom) : L('common.none');
-        const infoLoc = L('macro.depart.status_summary', {
+        const infoLoc = L('scenario.depart.status_summary', {
           name: impact.name,
           room: roomStr,
           lovers: impact.loverHeroines.length,
           kept: impact.keptOwnRoomHeroines.length
         });
-        noteEl.textContent = (infoLoc && infoLoc !== 'macro.depart.status_summary')
+        noteEl.textContent = (infoLoc && infoLoc !== 'scenario.depart.status_summary')
           ? infoLoc
           : `📌 ${impact.name} 目前住處：${roomStr}｜在場戀人：${impact.loverHeroines.length} 位｜自然同房保留女角：${impact.keptOwnRoomHeroines.length} 位。請離後將歸入「🚪 已離開男角」保留歷史紀錄，不會刪除過往性愛與流言資料。`;
         formCard.appendChild(noteEl);
@@ -1340,22 +1340,22 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     statusBox.style.cssText = todayEvDef
       ? 'border-left:3px solid #f9e2af; color:#cdd6f4;'
       : 'border-left:3px solid #a6e3a1; color:#cdd6f4;';
-    const statusLoc = L('macro.event.status_summary', { today: todayStr, next: nextStr });
-    statusBox.textContent = (statusLoc && statusLoc !== 'macro.event.status_summary')
+    const statusLoc = L('scenario.event.status_summary', { today: todayStr, next: nextStr });
+    statusBox.textContent = (statusLoc && statusLoc !== 'scenario.event.status_summary')
       ? statusLoc
       : `📌 目前狀態｜今日事件：${todayStr}｜已排程未來事件：${nextStr}`;
     formCard.appendChild(statusBox);
 
     // 2) 觸發時機膠囊（今日已有進行中事件時鎖定「今日立即生效」）
-    const modeLblLoc = L('macro.event.mode_lbl');
-    const modeLbl = (modeLblLoc && modeLblLoc !== 'macro.event.mode_lbl') ? modeLblLoc : '觸發時機';
-    const modeNextLoc = L('macro.event.mode_next', { day: targetDayNext });
-    const modeTodayLoc = L('macro.event.mode_today', { day: curDay });
+    const modeLblLoc = L('scenario.event.mode_lbl');
+    const modeLbl = (modeLblLoc && modeLblLoc !== 'scenario.event.mode_lbl') ? modeLblLoc : '觸發時機';
+    const modeNextLoc = L('scenario.event.mode_next', { day: targetDayNext });
+    const modeTodayLoc = L('scenario.event.mode_today', { day: curDay });
     const lockedLoc = todayEvDef
-      ? L('macro.event.mode_today_locked', { name: todayEvDef.label })
+      ? L('scenario.event.mode_today_locked', { name: todayEvDef.label })
       : '';
     const lockedTxt = todayEvDef
-      ? ((lockedLoc && lockedLoc !== 'macro.event.mode_today_locked')
+      ? ((lockedLoc && lockedLoc !== 'scenario.event.mode_today_locked')
         ? lockedLoc
         : `🔒 今日已有進行中事件（${todayEvDef.label}），不可覆蓋或移除`)
       : '';
@@ -1365,14 +1365,14 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     [
       {
         id: 'next',
-        label: (modeNextLoc && modeNextLoc !== 'macro.event.mode_next')
+        label: (modeNextLoc && modeNextLoc !== 'scenario.event.mode_next')
           ? modeNextLoc
           : `📅 預約未來日 (Day ${targetDayNext}，推薦)`,
         locked: false
       },
       {
         id: 'today',
-        label: (modeTodayLoc && modeTodayLoc !== 'macro.event.mode_today')
+        label: (modeTodayLoc && modeTodayLoc !== 'scenario.event.mode_today')
           ? modeTodayLoc
           : `☀️ 今日立即生效 (Day ${curDay})`,
         locked: Boolean(todayEvDef)
@@ -1414,8 +1414,8 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       evSel.appendChild(o);
     });
     evSel.onchange = (e) => { params.eventId = e.target.value; onParamMutated(); };
-    const typeLblLoc = L('macro.event.type_lbl');
-    addField((typeLblLoc && typeLblLoc !== 'macro.event.type_lbl') ? typeLblLoc : '事件類型', evSel);
+    const typeLblLoc = L('scenario.event.type_lbl');
+    addField((typeLblLoc && typeLblLoc !== 'scenario.event.type_lbl') ? typeLblLoc : '事件類型', evSel);
 
     const curEvDef = fmtEv(params.eventId);
     if (curEvDef.desc) {
@@ -1431,24 +1431,24 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       const offInp = makeNumInput(Math.max(1, Math.min(30, Math.floor(Number(params.targetDayOffset) || 1))), v => {
         params.targetDayOffset = Math.max(1, Math.min(30, Math.floor(v || 1)));
       }, 1, 30);
-      const offLblLoc = L('macro.event.day_offset_lbl');
-      const offTipLoc = L('macro.event.day_offset_tip', { curDay });
+      const offLblLoc = L('scenario.event.day_offset_lbl');
+      const offTipLoc = L('scenario.event.day_offset_tip', { curDay });
       addField(
-        (offLblLoc && offLblLoc !== 'macro.event.day_offset_lbl') ? offLblLoc : '幾天後觸發 (+天)',
+        (offLblLoc && offLblLoc !== 'scenario.event.day_offset_lbl') ? offLblLoc : '幾天後觸發 (+天)',
         offInp,
-        (offTipLoc && offTipLoc !== 'macro.event.day_offset_tip')
+        (offTipLoc && offTipLoc !== 'scenario.event.day_offset_tip')
           ? offTipLoc
           : `目前 Day ${curDay}，將寫入 flags.next_event.day（實檔常見為 +1 天）`
       );
     }
 
     if (params.eventId === 'banquet') {
-      const setGLblLoc = L('macro.event.set_guests_lbl');
-      const setGTipLoc = L('macro.event.set_guests_tip');
+      const setGLblLoc = L('scenario.event.set_guests_lbl');
+      const setGTipLoc = L('scenario.event.set_guests_tip');
       addField(
-        (setGLblLoc && setGLblLoc !== 'macro.event.set_guests_lbl') ? setGLblLoc : '自訂宴會賓客名單',
+        (setGLblLoc && setGLblLoc !== 'scenario.event.set_guests_lbl') ? setGLblLoc : '自訂宴會賓客名單',
         makeCheck(params.setBanquetGuests, v => { params.setBanquetGuests = v; }),
-        (setGTipLoc && setGTipLoc !== 'macro.event.set_guests_tip')
+        (setGTipLoc && setGTipLoc !== 'scenario.event.set_guests_tip')
           ? setGTipLoc
           : '預設不勾選交由遊戲引擎抽籤；勾選後可手動寫入 flags.banquet_guests.ids'
       );
@@ -1456,11 +1456,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         const gWrap = makeHeroMultiPills(params.banquetGuests, (nextArr) => {
           params.banquetGuests = nextArr;
         });
-        const gLblLoc = L('macro.event.guests_lbl', { n: params.banquetGuests.length });
+        const gLblLoc = L('scenario.event.guests_lbl', { n: params.banquetGuests.length });
         addField(
-          (gLblLoc && gLblLoc !== 'macro.event.guests_lbl') ? gLblLoc : `宴會邀請賓客 (${params.banquetGuests.length})`,
+          (gLblLoc && gLblLoc !== 'scenario.event.guests_lbl') ? gLblLoc : `宴會邀請賓客 (${params.banquetGuests.length})`,
           gWrap,
-          (setGTipLoc && setGTipLoc !== 'macro.event.set_guests_tip')
+          (setGTipLoc && setGTipLoc !== 'scenario.event.set_guests_tip')
             ? setGTipLoc
             : '預設不勾選交由遊戲引擎抽籤；勾選後可手動寫入 flags.banquet_guests.ids',
           true
@@ -1469,23 +1469,23 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     }
 
     if (params.targetMode === 'today' && params.eventId === 'heat') {
-      const heatLblLoc = L('macro.event.heat_lust_lbl');
-      const heatTipLoc = L('macro.event.heat_lust_tip');
+      const heatLblLoc = L('scenario.event.heat_lust_lbl');
+      const heatTipLoc = L('scenario.event.heat_lust_tip');
       addField(
-        (heatLblLoc && heatLblLoc !== 'macro.event.heat_lust_lbl') ? heatLblLoc : '補套用燥熱之日清晨效果（全體 lust +20）',
+        (heatLblLoc && heatLblLoc !== 'scenario.event.heat_lust_lbl') ? heatLblLoc : '補套用燥熱之日清晨效果（全體 lust +20）',
         makeCheck(params.applyHeatDawnLust, v => { params.applyHeatDawnLust = v; }),
-        (heatTipLoc && heatTipLoc !== 'macro.event.heat_lust_tip')
+        (heatTipLoc && heatTipLoc !== 'scenario.event.heat_lust_tip')
           ? heatTipLoc
           : '實檔驗證：燥熱之日於清晨轉入當日時會自動對全體女角與在場房客疊加性慾 +20（上限 100）'
       );
     }
 
-    const clrLblLoc = L('macro.event.clear_dates_lbl');
-    const clrTipLoc = L('macro.event.clear_dates_tip');
+    const clrLblLoc = L('scenario.event.clear_dates_lbl');
+    const clrTipLoc = L('scenario.event.clear_dates_tip');
     addField(
-      (clrLblLoc && clrLblLoc !== 'macro.event.clear_dates_lbl') ? clrLblLoc : '自動移除目標日衝突約會',
+      (clrLblLoc && clrLblLoc !== 'scenario.event.clear_dates_lbl') ? clrLblLoc : '自動移除目標日衝突約會',
       makeCheck(params.clearConflictDates, v => { params.clearConflictDates = v; }),
-      (clrTipLoc && clrTipLoc !== 'macro.event.clear_dates_tip')
+      (clrTipLoc && clrTipLoc !== 'scenario.event.clear_dates_tip')
         ? clrTipLoc
         : '勾選時自動移除目標日衝突之 date_plans（宴會限傍晚以後或受邀女角），並保留於單步復原快照'
     );
@@ -1504,13 +1504,13 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 
   const pHead = document.createElement('h3');
   const pHeadSpan = document.createElement('span');
-  pHeadSpan.textContent = L('macro.preview.title');
+  pHeadSpan.textContent = L('scenario.preview.title');
   pHead.appendChild(pHeadSpan);
   const countBadge = document.createElement('span');
   countBadge.className = displayChanges > 0 ? 'mini-tag info' : 'mini-tag';
   countBadge.textContent = displayChanges > 0
-    ? L('macro.preview.count', { n: displayChanges })
-    : L('macro.preview.none');
+    ? L('scenario.preview.count', { n: displayChanges })
+    : L('scenario.preview.none');
   pHead.appendChild(countBadge);
   previewCard.appendChild(pHead);
 
@@ -1529,13 +1529,13 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       const invEl = document.createElement('div');
       invEl.className = 'hint';
       invEl.style.color = '#f38ba8';
-      invEl.textContent = L('macro.preview.invalid');
+      invEl.textContent = L('scenario.preview.invalid');
       previewCard.appendChild(invEl);
     }
   } else if (totalChanges === 0) {
     const matchEl = document.createElement('div');
     matchEl.className = 'hint';
-    matchEl.textContent = L('macro.preview.already_match');
+    matchEl.textContent = L('scenario.preview.already_match');
     previewCard.appendChild(matchEl);
   } else {
     if (plan.diffs.length > 0) {
@@ -1565,7 +1565,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
     if (plan.effects.length > 0) {
       const effTitle = document.createElement('div');
       effTitle.style.cssText = 'font-size:0.82em; font-weight:bold; color:#89dceb; margin:12px 0 6px 0;';
-      effTitle.textContent = L('macro.preview.effects_title');
+      effTitle.textContent = L('scenario.preview.effects_title');
       previewCard.appendChild(effTitle);
 
       const effList = document.createElement('ul');
@@ -1585,11 +1585,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
   applyBtn.type = 'button';
   applyBtn.className = 'green-btn';
   applyBtn.disabled = !plan.valid || totalChanges === 0;
-  applyBtn.textContent = L('macro.btn_apply');
+  applyBtn.textContent = L('scenario.btn_apply');
   applyBtn.onclick = () => {
-    if (!confirm(L('macro.confirm_apply', { name: curDef.label }))) return;
+    if (!confirm(L('scenario.confirm_apply', { name: curDef.label }))) return;
     if (applyScenarioMacro(targetId, params, curDef.label)) {
-      lastAppliedBannerMsg = L('macro.applied_msg', { name: curDef.label });
+      lastAppliedBannerMsg = L('scenario.applied_msg', { name: curDef.label });
       lastAppliedMacroId = targetId;
       lastAppliedSaveRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
       renderEditor();
@@ -1609,7 +1609,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
 function renderEmbeddedScenarioPanel(container, scenarioId, opts = null) {
   if (!container) return;
   if (!saveData?.heroines) {
-    container.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    container.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
     return;
   }
   _syncScenarioBannerStaleState();
@@ -1627,7 +1627,7 @@ function renderEmbeddedScenarioPanel(container, scenarioId, opts = null) {
 // Tab 9-1「🎬 情境設定」主畫面（僅顯示 7 組純跨角色／批量情境設定）
 function renderScenariosTab(area) {
   if (!saveData?.heroines) {
-    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    area.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
     return;
   }
 
@@ -1639,7 +1639,7 @@ function renderScenariosTab(area) {
   // 頂部實驗性警示橫幅 ＋ 單步復原鈕
   const warnBar = document.createElement('div');
   warnBar.className = 'macro-warn-banner';
-  warnBar.innerHTML = `<div class="macro-warn-text">${L('macro.exp_banner_html')}</div>`;
+  warnBar.innerHTML = `<div class="macro-warn-text">${L('scenario.exp_banner_html')}</div>`;
   warnBar.appendChild(_buildScenarioUndoBtn());
   area.appendChild(warnBar);
 
@@ -1658,7 +1658,7 @@ function renderScenariosTab(area) {
   pickerCard.className = 'card macro-picker-card';
   const pickerHead = document.createElement('div');
   pickerHead.className = 'macro-picker-head';
-  pickerHead.textContent = L('macro.pick_title');
+  pickerHead.textContent = L('scenario.pick_title');
   pickerCard.appendChild(pickerHead);
 
   const navList = document.createElement('div');

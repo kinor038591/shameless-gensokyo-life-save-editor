@@ -406,8 +406,8 @@ function buildRerollManBlueprint(mode, targetObj, isRecruit = false, prevHeld = 
   const talents = tKeys.filter(k => Boolean(rolled[k]));
 
   const archLabel = rolledArch === 'chaos'
-    ? L('tab2.recruits.mode_chaos')
-    : L(`tab2.recruits.arch.${rolledArch}`);
+    ? L('recruit.mode_chaos')
+    : L(`recruit.arch.${rolledArch}`);
 
   const data = {
     schema: 'v14',

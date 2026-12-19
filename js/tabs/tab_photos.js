@@ -45,8 +45,8 @@ function formatPhotoRoomFull(roomId) {
 
 function formatPhotoKind(kind) {
   if (!kind) return '-';
-  const txt = L(`tab5.photo.kind.${kind}`);
-  return (txt && txt !== `tab5.photo.kind.${kind}`) ? txt : kind;
+  const txt = L(`photos.item.kind.${kind}`);
+  return (txt && txt !== `photos.item.kind.${kind}`) ? txt : kind;
 }
 
 function getCamRoomId(entry) {
@@ -55,7 +55,7 @@ function getCamRoomId(entry) {
 
 function renderPhotosManager(area) {
   if (!saveData?.pc) {
-    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    area.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
     return;
   }
   // B7B-BUG-08：純瀏覽唯讀回退空陣列，僅在實際新增／架設時才建立鍵
@@ -72,23 +72,23 @@ function renderPhotosManager(area) {
 
   const bagCount = Number(saveData.pc.items?.spy_camera) || 0;
   const camHead = document.createElement('h3');
-  camHead.innerHTML = `<span>${L('tab5.cam.title', { n: spyCams.length })}</span>`;
+  camHead.innerHTML = `<span>${L('photos.cam.title', { n: spyCams.length })}</span>`;
 
   const camHeadRight = document.createElement('div');
   camHeadRight.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
   const bagTag = document.createElement('span');
   bagTag.className = 'mini-tag info';
   bagTag.style.padding = '3px 8px';
-  bagTag.textContent = L('tab5.cam.bag_count', { n: bagCount });
+  bagTag.textContent = L('photos.cam.bag_count', { n: bagCount });
   camHeadRight.appendChild(bagTag);
 
   if (spyCams.length > 0) {
     const pickAllBtn = document.createElement('button');
     pickAllBtn.type = 'button';
     pickAllBtn.className = 'small-btn green-btn';
-    pickAllBtn.textContent = L('tab5.cam.btn_clear_pickup');
+    pickAllBtn.textContent = L('photos.cam.btn_clear_pickup');
     pickAllBtn.onclick = () => {
-      if (confirm(L('tab5.cam.confirm_clear_pickup', { n: spyCams.length }))) {
+      if (confirm(L('photos.cam.confirm_clear_pickup', { n: spyCams.length }))) {
         if (!saveData.pc.items) saveData.pc.items = {};
         saveData.pc.items.spy_camera = (Number(saveData.pc.items.spy_camera) || 0) + spyCams.length;
         saveData.pc.spy_cameras = [];
@@ -102,13 +102,13 @@ function renderPhotosManager(area) {
 
   const camHint = document.createElement('div');
   camHint.className = 'hint';
-  camHint.innerHTML = L('tab5.cam.hint');
+  camHint.innerHTML = L('photos.cam.hint');
   camCard.appendChild(camHint);
 
   if (spyCams.length === 0) {
     const emptyCam = document.createElement('div');
     emptyCam.style.cssText = 'color:#7f849c; font-size:0.86em; margin-bottom:10px;';
-    emptyCam.textContent = L('tab5.cam.empty');
+    emptyCam.textContent = L('photos.cam.empty');
     camCard.appendChild(emptyCam);
   } else {
     const camList = document.createElement('div');
@@ -139,7 +139,7 @@ function renderPhotosManager(area) {
       const pickupBtn = document.createElement('button');
       pickupBtn.type = 'button';
       pickupBtn.className = 'small-btn green-btn';
-      pickupBtn.textContent = L('tab5.cam.btn_pickup');
+      pickupBtn.textContent = L('photos.cam.btn_pickup');
       pickupBtn.onclick = () => {
         if (!saveData.pc.items) saveData.pc.items = {};
         saveData.pc.items.spy_camera = (Number(saveData.pc.items.spy_camera) || 0) + 1;
@@ -150,7 +150,7 @@ function renderPhotosManager(area) {
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
       rmBtn.className = 'danger-btn';
-      rmBtn.textContent = L('tab5.cam.btn_remove');
+      rmBtn.textContent = L('photos.cam.btn_remove');
       rmBtn.onclick = () => {
         spyCams.splice(idx, 1);
         notifyDataChanged();
@@ -175,7 +175,7 @@ function renderPhotosManager(area) {
   roomSel.style.minWidth = '240px';
   const defOpt = document.createElement('option');
   defOpt.value = '';
-  defOpt.textContent = availRooms.length > 0 ? L('tab5.cam.add_ph') : L('tab5.cam.all_installed');
+  defOpt.textContent = availRooms.length > 0 ? L('photos.cam.add_ph') : L('photos.cam.all_installed');
   roomSel.appendChild(defOpt);
   availRooms.forEach(o => {
     const opt = document.createElement('option');
@@ -187,10 +187,10 @@ function renderPhotosManager(area) {
   const addCamBtn = document.createElement('button');
   addCamBtn.type = 'button';
   addCamBtn.className = 'small-btn';
-  addCamBtn.textContent = L('tab5.cam.btn_install');
+  addCamBtn.textContent = L('photos.cam.btn_install');
   // B7B-BUG-12：明確提示直接架設不消耗主角背包庫存
-  const installTipLoc = L('tab5.cam.install_tip');
-  addCamBtn.title = (installTipLoc && installTipLoc !== 'tab5.cam.install_tip')
+  const installTipLoc = L('photos.cam.install_tip');
+  addCamBtn.title = (installTipLoc && installTipLoc !== 'photos.cam.install_tip')
     ? installTipLoc
     : '直接於選定房間架設偷拍相機，不會消耗主角背包內的相機庫存';
   addCamBtn.disabled = availRooms.length === 0;
@@ -292,8 +292,8 @@ function renderPhotosManager(area) {
 
   const pHead = document.createElement('h3');
   const pTitleSpan = document.createElement('span');
-  const titleUnifiedLoc = L('tab5.photo.title_unified', { p: photos.length, s: spyShots.length });
-  pTitleSpan.textContent = (titleUnifiedLoc && titleUnifiedLoc !== 'tab5.photo.title_unified')
+  const titleUnifiedLoc = L('photos.item.title_unified', { p: photos.length, s: spyShots.length });
+  pTitleSpan.textContent = (titleUnifiedLoc && titleUnifiedLoc !== 'photos.item.title_unified')
     ? titleUnifiedLoc
     : `📷 照片與偷拍整合相簿（相簿 ${photos.length} ＋ 偷拍暫存 ${spyShots.length}）`;
   pHead.appendChild(pTitleSpan);
@@ -304,12 +304,12 @@ function renderPhotosManager(area) {
   // 4 段來源膠囊
   const seg = document.createElement('div');
   seg.className = 'ov-seg-group';
-  const spyFilterLoc = L('tab5.photo.filter_spy_shots', { n: spyShots.length });
+  const spyFilterLoc = L('photos.item.filter_spy_shots', { n: spyShots.length });
   [
-    { id: 'all',       label: L('tab5.photo.filter_all', { n: allEntries.length }) },
-    { id: 'manual',    label: L('tab5.photo.filter_manual', { n: manualPhotoCount }) },
-    { id: 'camera',    label: L('tab5.photo.filter_cam', { n: camPhotoCount }) },
-    { id: 'spy_shots', label: (spyFilterLoc && spyFilterLoc !== 'tab5.photo.filter_spy_shots') ? spyFilterLoc : `🕵️ 偷拍暫存 (${spyShots.length})` }
+    { id: 'all',       label: L('photos.item.filter_all', { n: allEntries.length }) },
+    { id: 'manual',    label: L('photos.item.filter_manual', { n: manualPhotoCount }) },
+    { id: 'camera',    label: L('photos.item.filter_cam', { n: camPhotoCount }) },
+    { id: 'spy_shots', label: (spyFilterLoc && spyFilterLoc !== 'photos.item.filter_spy_shots') ? spyFilterLoc : `🕵️ 偷拍暫存 (${spyShots.length})` }
   ].forEach(f => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -323,8 +323,8 @@ function renderPhotosManager(area) {
   const addPhotoBtn = document.createElement('button');
   addPhotoBtn.type = 'button';
   addPhotoBtn.className = 'small-btn green-btn';
-  const btnAddLoc = L('tab5.photo.btn_add');
-  addPhotoBtn.textContent = (btnAddLoc && btnAddLoc !== 'tab5.photo.btn_add') ? btnAddLoc : '➕ 新增照片';
+  const btnAddLoc = L('photos.item.btn_add');
+  addPhotoBtn.textContent = (btnAddLoc && btnAddLoc !== 'photos.item.btn_add') ? btnAddLoc : '➕ 新增照片';
   addPhotoBtn.onclick = () => openPhotoEditorModal(null);
   pHeadRight.appendChild(addPhotoBtn);
 
@@ -333,7 +333,7 @@ function renderPhotosManager(area) {
 
   const pHint = document.createElement('div');
   pHint.className = 'hint';
-  pHint.innerHTML = L('tab5.photo.hint');
+  pHint.innerHTML = L('photos.item.hint');
   pCard.appendChild(pHint);
 
   // 多維條件篩選 ＋ 批次勾選操作列
@@ -343,8 +343,8 @@ function renderPhotosManager(area) {
   const filterWrap = document.createElement('div');
   filterWrap.style.cssText = 'display:flex; align-items:center; flex-wrap:wrap; gap:8px;';
 
-  const optAllLoc = L('tab5.photo.opt_all');
-  const optAllTxt = (optAllLoc && optAllLoc !== 'tab5.photo.opt_all') ? optAllLoc : '全部';
+  const optAllLoc = L('photos.item.opt_all');
+  const optAllTxt = (optAllLoc && optAllLoc !== 'photos.item.opt_all') ? optAllLoc : '全部';
 
   const makeFilterSel = (lblKey, lblFb, curVal, optionsMap, onPick) => {
     const box = document.createElement('div');
@@ -370,33 +370,33 @@ function renderPhotosManager(area) {
     return box;
   };
 
-  const lblHeroLoc = L('tab5.photo.lbl_hero');
-  const lblKindLoc = L('tab5.photo.lbl_kind');
-  const lblSpentLoc = L('tab5.photo.lbl_spent');
-  const spentUnLoc = L('tab5.photo.spent_unspent');
-  const spentDoneLoc = L('tab5.photo.spent_done');
+  const lblHeroLoc = L('photos.item.lbl_hero');
+  const lblKindLoc = L('photos.item.lbl_kind');
+  const lblSpentLoc = L('photos.item.lbl_spent');
+  const spentUnLoc = L('photos.item.spent_unspent');
+  const spentDoneLoc = L('photos.item.spent_done');
 
   filterWrap.appendChild(makeFilterSel(
-    'tab5.photo.lbl_hero',
-    (lblHeroLoc && lblHeroLoc !== 'tab5.photo.lbl_hero') ? lblHeroLoc : '女角',
+    'photos.item.lbl_hero',
+    (lblHeroLoc && lblHeroLoc !== 'photos.item.lbl_hero') ? lblHeroLoc : '女角',
     photoHeroFilter,
     heroOptMap,
     (v) => { photoHeroFilter = v; }
   ));
   filterWrap.appendChild(makeFilterSel(
-    'tab5.photo.lbl_kind',
-    (lblKindLoc && lblKindLoc !== 'tab5.photo.lbl_kind') ? lblKindLoc : '種類',
+    'photos.item.lbl_kind',
+    (lblKindLoc && lblKindLoc !== 'photos.item.lbl_kind') ? lblKindLoc : '種類',
     photoKindFilter,
     kindOptMap,
     (v) => { photoKindFilter = v; }
   ));
   filterWrap.appendChild(makeFilterSel(
-    'tab5.photo.lbl_spent',
-    (lblSpentLoc && lblSpentLoc !== 'tab5.photo.lbl_spent') ? lblSpentLoc : '消耗',
+    'photos.item.lbl_spent',
+    (lblSpentLoc && lblSpentLoc !== 'photos.item.lbl_spent') ? lblSpentLoc : '消耗',
     photoSpentFilter,
     new Map([
-      ['unspent', (spentUnLoc && spentUnLoc !== 'tab5.photo.spent_unspent') ? spentUnLoc : '未消耗'],
-      ['spent',   (spentDoneLoc && spentDoneLoc !== 'tab5.photo.spent_done') ? spentDoneLoc : '已消耗']
+      ['unspent', (spentUnLoc && spentUnLoc !== 'photos.item.spent_unspent') ? spentUnLoc : '未消耗'],
+      ['spent',   (spentDoneLoc && spentDoneLoc !== 'photos.item.spent_done') ? spentDoneLoc : '已消耗']
     ]),
     (v) => { photoSpentFilter = v; }
   ));
@@ -410,8 +410,8 @@ function renderPhotosManager(area) {
   const selFilteredBtn = document.createElement('button');
   selFilteredBtn.type = 'button';
   selFilteredBtn.className = 'small-btn secondary';
-  const selFiltLoc = L('tab5.photo.btn_sel_filtered', { n: filteredEntries.length });
-  selFilteredBtn.textContent = (selFiltLoc && selFiltLoc !== 'tab5.photo.btn_sel_filtered')
+  const selFiltLoc = L('photos.item.btn_sel_filtered', { n: filteredEntries.length });
+  selFilteredBtn.textContent = (selFiltLoc && selFiltLoc !== 'photos.item.btn_sel_filtered')
     ? selFiltLoc
     : `☑ 全選目前篩選 (${filteredEntries.length})`;
   selFilteredBtn.disabled = filteredEntries.length === 0;
@@ -423,8 +423,8 @@ function renderPhotosManager(area) {
   const unselFilteredBtn = document.createElement('button');
   unselFilteredBtn.type = 'button';
   unselFilteredBtn.className = 'small-btn secondary';
-  const unselFiltLoc = L('tab5.photo.btn_unsel_filtered');
-  unselFilteredBtn.textContent = (unselFiltLoc && unselFiltLoc !== 'tab5.photo.btn_unsel_filtered')
+  const unselFiltLoc = L('photos.item.btn_unsel_filtered');
+  unselFilteredBtn.textContent = (unselFiltLoc && unselFiltLoc !== 'photos.item.btn_unsel_filtered')
     ? unselFiltLoc
     : '☐ 取消全選';
   unselFilteredBtn.disabled = visibleSelectedCount === 0;
@@ -436,8 +436,8 @@ function renderPhotosManager(area) {
   const delSelBtn = document.createElement('button');
   delSelBtn.type = 'button';
   delSelBtn.className = 'danger-btn';
-  const delSelLoc = L('tab5.photo.btn_del_selected', { n: photoSelectedUids.size });
-  delSelBtn.textContent = (delSelLoc && delSelLoc !== 'tab5.photo.btn_del_selected')
+  const delSelLoc = L('photos.item.btn_del_selected', { n: photoSelectedUids.size });
+  delSelBtn.textContent = (delSelLoc && delSelLoc !== 'photos.item.btn_del_selected')
     ? delSelLoc
     : `🗑️ 刪除已勾選 (${photoSelectedUids.size})`;
   delSelBtn.disabled = photoSelectedUids.size === 0;
@@ -448,8 +448,8 @@ function renderPhotosManager(area) {
     const sIdxs = picked.filter(e => e.store === 'spy_shots').map(e => e.origIdx).sort((a, b) => b - a);
     const total = pIdxs.length + sIdxs.length;
     if (total === 0) return;
-    const cfDelLoc = L('tab5.photo.confirm_del_selected', { total, p: pIdxs.length, s: sIdxs.length });
-    const cfDelMsg = (cfDelLoc && cfDelLoc !== 'tab5.photo.confirm_del_selected')
+    const cfDelLoc = L('photos.item.confirm_del_selected', { total, p: pIdxs.length, s: sIdxs.length });
+    const cfDelMsg = (cfDelLoc && cfDelLoc !== 'photos.item.confirm_del_selected')
       ? cfDelLoc
       : `確定要刪除已勾選的 ${total} 張照片嗎？（pc.photos：${pIdxs.length} 張、pc.spy_shots：${sIdxs.length} 張）`;
     if (!confirm(cfDelMsg)) return;
@@ -473,12 +473,12 @@ function renderPhotosManager(area) {
   if (allEntries.length === 0) {
     const empty = document.createElement('div');
     empty.style.color = '#7f849c';
-    empty.textContent = L('tab5.photo.empty');
+    empty.textContent = L('photos.item.empty');
     pCard.appendChild(empty);
   } else if (filteredEntries.length === 0) {
     const empty = document.createElement('div');
     empty.style.color = '#7f849c';
-    empty.textContent = L('tab5.photo.filter_empty');
+    empty.textContent = L('photos.item.filter_empty');
     pCard.appendChild(empty);
   } else {
     const tbl = document.createElement('table');
@@ -504,15 +504,15 @@ function renderPhotosManager(area) {
     headTr.appendChild(thChk);
 
     [
-      [L('tab5.photo.th_time'), ''],
-      [L('tab5.photo.th_source'), L('common.param_prefix', { param: 'via / store' })],
-      [L('tab5.photo.th_about'), L('common.param_prefix', { param: 'about / with' })],
-      [L('tab5.photo.th_kind'), L('common.param_prefix', { param: 'kind / cg' })],
-      [L('tab5.photo.th_look'), L('common.param_prefix', { param: 'costume / face' })],
-      [L('tab5.photo.th_room'), L('common.param_prefix', { param: 'room' })],
-      [L('tab5.photo.th_preg'), L('common.param_prefix', { param: 'preg' })],
-      [L('tab5.photo.th_spent'), L('common.param_prefix', { param: 'spent' })],
-      [L('tab5.photo.th_act'), '']
+      [L('photos.item.th_time'), ''],
+      [L('photos.item.th_source'), L('common.param_prefix', { param: 'via / store' })],
+      [L('photos.item.th_about'), L('common.param_prefix', { param: 'about / with' })],
+      [L('photos.item.th_kind'), L('common.param_prefix', { param: 'kind / cg' })],
+      [L('photos.item.th_look'), L('common.param_prefix', { param: 'costume / face' })],
+      [L('photos.item.th_room'), L('common.param_prefix', { param: 'room' })],
+      [L('photos.item.th_preg'), L('common.param_prefix', { param: 'preg' })],
+      [L('photos.item.th_spent'), L('common.param_prefix', { param: 'spent' })],
+      [L('photos.item.th_act'), '']
     ].forEach(([lbl, tip]) => {
       const th = document.createElement('th');
       th.textContent = lbl;
@@ -523,10 +523,10 @@ function renderPhotosManager(area) {
     tbl.appendChild(thead);
 
     const tbody = document.createElement('tbody');
-    const srcSpyLoc = L('tab5.photo.src_spy_shots');
-    const srcSpyLbl = (srcSpyLoc && srcSpyLoc !== 'tab5.photo.src_spy_shots') ? srcSpyLoc : '🕵️ 偷拍暫存';
-    const editBtnLoc = L('tab5.photo.btn_edit');
-    const editBtnLbl = (editBtnLoc && editBtnLoc !== 'tab5.photo.btn_edit') ? editBtnLoc : '✏️ 編輯';
+    const srcSpyLoc = L('photos.item.src_spy_shots');
+    const srcSpyLbl = (srcSpyLoc && srcSpyLoc !== 'photos.item.src_spy_shots') ? srcSpyLoc : '🕵️ 偷拍暫存';
+    const editBtnLoc = L('photos.item.btn_edit');
+    const editBtnLbl = (editBtnLoc && editBtnLoc !== 'photos.item.btn_edit') ? editBtnLoc : '✏️ 編輯';
 
     filteredEntries.forEach(entry => {
       const { uid, store, ph } = entry;
@@ -551,7 +551,7 @@ function renderPhotosManager(area) {
       const tdTime = document.createElement('td');
       const daySpan = document.createElement('span');
       daySpan.className = 'badge-day';
-      daySpan.textContent = L('tab3.day_slot', { day: ph.day ?? '?', slot: formatPhotoSlot(ph.slot) });
+      daySpan.textContent = L('common.day_slot', { day: ph.day ?? '?', slot: formatPhotoSlot(ph.slot) });
       tdTime.appendChild(daySpan);
       tr.appendChild(tdTime);
 
@@ -564,7 +564,7 @@ function renderPhotosManager(area) {
         srcTag.title = `pc.spy_shots (via: ${ph.via || '-'})`;
       } else {
         srcTag.className = `mini-tag ${isSpyCam ? 'warn' : 'info'}`;
-        srcTag.textContent = isSpyCam ? L('tab5.photo.src_cam') : L('tab5.photo.src_manual');
+        srcTag.textContent = isSpyCam ? L('photos.item.src_cam') : L('photos.item.src_manual');
         if (isSpyCam) srcTag.title = 'pc.photos (via: camera)';
       }
       tdSrc.appendChild(srcTag);
@@ -572,7 +572,7 @@ function renderPhotosManager(area) {
         const secTag = document.createElement('span');
         secTag.className = 'mini-tag';
         secTag.style.marginLeft = '4px';
-        secTag.textContent = `🔒 ${L('tab5.photo.tag_secret')}`;
+        secTag.textContent = `🔒 ${L('photos.item.tag_secret')}`;
         secTag.title = 'secret: true';
         tdSrc.appendChild(secTag);
       }
@@ -634,7 +634,7 @@ function renderPhotosManager(area) {
 
       // ⑧ 孕肚
       const tdPreg = document.createElement('td');
-      tdPreg.textContent = ph.preg ? L('tab5.photo.preg_yes') : L('common.no');
+      tdPreg.textContent = ph.preg ? L('photos.item.preg_yes') : L('common.no');
       tr.appendChild(tdPreg);
 
       // ⑨ 已消耗（行內切換）
@@ -696,8 +696,8 @@ function openPhotoEditorModal(entry = null) {
     secret: isEdit ? Boolean(origPh.secret) : false
   };
 
-  const titleKey = isEdit ? 'tab5.photo.modal_edit_title' : 'tab5.photo.modal_add_title';
-  const titleLoc = isEdit ? L('tab5.photo.modal_edit_title') : L('tab5.photo.modal_add_title');
+  const titleKey = isEdit ? 'photos.item.modal_edit_title' : 'photos.item.modal_add_title';
+  const titleLoc = isEdit ? L('photos.item.modal_edit_title') : L('photos.item.modal_add_title');
   const modalTitle = (titleLoc && titleLoc !== titleKey)
     ? titleLoc
     : (isEdit ? '✏️ 編輯相簿照片' : '➕ 新增相簿照片');
@@ -722,11 +722,11 @@ function openPhotoEditorModal(entry = null) {
 
     // Row 1：儲存位置 (store) ｜ 拍攝來源 (via)
     const storeSel = document.createElement('select');
-    const stPhotosLoc = L('tab5.photo.store_photos');
-    const stSpyLoc = L('tab5.photo.store_spy_shots');
+    const stPhotosLoc = L('photos.item.store_photos');
+    const stSpyLoc = L('photos.item.store_spy_shots');
     [
-      ['photos',    (stPhotosLoc && stPhotosLoc !== 'tab5.photo.store_photos') ? stPhotosLoc : '一般相簿 (pc.photos)'],
-      ['spy_shots', (stSpyLoc && stSpyLoc !== 'tab5.photo.store_spy_shots') ? stSpyLoc : '偷拍暫存 (pc.spy_shots)']
+      ['photos',    (stPhotosLoc && stPhotosLoc !== 'photos.item.store_photos') ? stPhotosLoc : '一般相簿 (pc.photos)'],
+      ['spy_shots', (stSpyLoc && stSpyLoc !== 'photos.item.store_spy_shots') ? stSpyLoc : '偷拍暫存 (pc.spy_shots)']
     ].forEach(([val, txt]) => {
       const o = document.createElement('option');
       o.value = val;
@@ -734,8 +734,8 @@ function openPhotoEditorModal(entry = null) {
       if (draft.store === val) o.selected = true;
       storeSel.appendChild(o);
     });
-    const stLblLoc = L('tab5.photo.field_store');
-    addFieldCell((stLblLoc && stLblLoc !== 'tab5.photo.field_store') ? stLblLoc : '儲存位置', storeSel, 'pc.photos / pc.spy_shots');
+    const stLblLoc = L('photos.item.field_store');
+    addFieldCell((stLblLoc && stLblLoc !== 'photos.item.field_store') ? stLblLoc : '儲存位置', storeSel, 'pc.photos / pc.spy_shots');
 
     const viaSel = document.createElement('select');
     if (draft.via && draft.via !== 'camera') {
@@ -746,8 +746,8 @@ function openPhotoEditorModal(entry = null) {
       viaSel.appendChild(rawO);
     }
     [
-      ['',       L('tab5.photo.src_manual')],
-      ['camera', L('tab5.photo.src_cam')]
+      ['',       L('photos.item.src_manual')],
+      ['camera', L('photos.item.src_cam')]
     ].forEach(([val, txt]) => {
       const o = document.createElement('option');
       o.value = val;
@@ -756,7 +756,7 @@ function openPhotoEditorModal(entry = null) {
       viaSel.appendChild(o);
     });
     viaSel.onchange = (e) => { draft.via = e.target.value; };
-    addFieldCell(L('tab5.photo.th_source'), viaSel, 'via');
+    addFieldCell(L('photos.item.th_source'), viaSel, 'via');
 
     // Row 2：對象 (about) ｜ 同框對象 (with)
     const aboutSel = document.createElement('select');
@@ -775,7 +775,7 @@ function openPhotoEditorModal(entry = null) {
       aboutSel.appendChild(o);
     });
     aboutSel.onchange = (e) => { draft.about = e.target.value; };
-    addFieldCell(L('tab5.photo.th_about'), aboutSel, 'about');
+    addFieldCell(L('photos.item.th_about'), aboutSel, 'about');
 
     const withSel = document.createElement('select');
     const allMenKeys = Object.keys(saveData.men || {});
@@ -814,8 +814,8 @@ function openPhotoEditorModal(entry = null) {
       withSel.appendChild(o);
     });
     withSel.onchange = (e) => { draft.with = e.target.value; };
-    const withLblLoc = L('tab5.photo.field_with');
-    addFieldCell((withLblLoc && withLblLoc !== 'tab5.photo.field_with') ? withLblLoc : '同框對象', withSel, 'with');
+    const withLblLoc = L('photos.item.field_with');
+    addFieldCell((withLblLoc && withLblLoc !== 'photos.item.field_with') ? withLblLoc : '同框對象', withSel, 'with');
 
     // Row 3：日期 (day) ｜ 時段 (slot)
     const dayInp = document.createElement('input');
@@ -867,7 +867,7 @@ function openPhotoEditorModal(entry = null) {
       roomSel.appendChild(opt);
     });
     roomSel.onchange = (e) => { draft.room = e.target.value; };
-    addFieldCell(L('tab5.photo.th_room'), roomSel, 'room');
+    addFieldCell(L('photos.item.th_room'), roomSel, 'room');
 
     const kindSel = document.createElement('select');
     if (draft.kind && !PHOTO_KNOWN_KINDS.includes(draft.kind)) {
@@ -885,22 +885,22 @@ function openPhotoEditorModal(entry = null) {
       kindSel.appendChild(o);
     });
     kindSel.onchange = (e) => { draft.kind = e.target.value; };
-    addFieldCell(L('tab5.photo.th_kind'), kindSel, 'kind');
+    addFieldCell(L('photos.item.th_kind'), kindSel, 'kind');
 
     // Row 5：服裝 (costume) ｜ 表情 (face)
     const cosInp = document.createElement('input');
     cosInp.type = 'text';
     cosInp.value = draft.costume;
     cosInp.onchange = (e) => { draft.costume = e.target.value.trim(); };
-    const cosLblLoc = L('tab5.photo.field_costume');
-    addFieldCell((cosLblLoc && cosLblLoc !== 'tab5.photo.field_costume') ? cosLblLoc : '服裝', cosInp, 'costume');
+    const cosLblLoc = L('photos.item.field_costume');
+    addFieldCell((cosLblLoc && cosLblLoc !== 'photos.item.field_costume') ? cosLblLoc : '服裝', cosInp, 'costume');
 
     const faceInp = document.createElement('input');
     faceInp.type = 'text';
     faceInp.value = draft.face;
     faceInp.onchange = (e) => { draft.face = e.target.value.trim(); };
-    const faceLblLoc = L('tab5.photo.field_face');
-    addFieldCell((faceLblLoc && faceLblLoc !== 'tab5.photo.field_face') ? faceLblLoc : '表情', faceInp, 'face');
+    const faceLblLoc = L('photos.item.field_face');
+    addFieldCell((faceLblLoc && faceLblLoc !== 'photos.item.field_face') ? faceLblLoc : '表情', faceInp, 'face');
 
     wrap.appendChild(grid);
 
@@ -922,16 +922,16 @@ function openPhotoEditorModal(entry = null) {
       return lbl;
     };
 
-    flagsBar.appendChild(makeFlagPill(L('tab5.photo.th_preg'), draft.preg, 'preg', v => { draft.preg = v; }));
-    flagsBar.appendChild(makeFlagPill(L('tab5.photo.th_spent'), draft.spent, 'spent', v => { draft.spent = v; }));
+    flagsBar.appendChild(makeFlagPill(L('photos.item.th_preg'), draft.preg, 'preg', v => { draft.preg = v; }));
+    flagsBar.appendChild(makeFlagPill(L('photos.item.th_spent'), draft.spent, 'spent', v => { draft.spent = v; }));
 
-    const secretPill = makeFlagPill(`🔒 ${L('tab5.photo.tag_secret')}`, draft.secret, 'secret', v => { draft.secret = v; });
+    const secretPill = makeFlagPill(`🔒 ${L('photos.item.tag_secret')}`, draft.secret, 'secret', v => { draft.secret = v; });
     flagsBar.appendChild(secretPill);
 
     const spyNoSecretNote = document.createElement('span');
     spyNoSecretNote.className = 'photo-edit-flag-note';
-    const noSecLoc = L('tab5.photo.spy_no_secret_note');
-    spyNoSecretNote.textContent = (noSecLoc && noSecLoc !== 'tab5.photo.spy_no_secret_note')
+    const noSecLoc = L('photos.item.spy_no_secret_note');
+    spyNoSecretNote.textContent = (noSecLoc && noSecLoc !== 'photos.item.spy_no_secret_note')
       ? noSecLoc
       : '偷拍暫存不含 secret 鍵';
     flagsBar.appendChild(spyNoSecretNote);
@@ -952,8 +952,8 @@ function openPhotoEditorModal(entry = null) {
     const cgNote = document.createElement('div');
     cgNote.className = 'hint';
     cgNote.style.marginBottom = '0';
-    const cgNoteLoc = L('tab5.photo.cg_keep_note');
-    cgNote.textContent = (cgNoteLoc && cgNoteLoc !== 'tab5.photo.cg_keep_note')
+    const cgNoteLoc = L('photos.item.cg_keep_note');
+    cgNote.textContent = (cgNoteLoc && cgNoteLoc !== 'photos.item.cg_keep_note')
       ? cgNoteLoc
       : '💡 儲存時將完整保留原 cg 子物件欄位與所有未知鍵名。';
     wrap.appendChild(cgNote);
@@ -980,8 +980,8 @@ function openPhotoEditorModal(entry = null) {
     const saveBtn = document.createElement('button');
     saveBtn.type = 'button';
     saveBtn.className = 'small-btn green-btn';
-    const btnSaveLoc = L('tab5.photo.btn_save');
-    saveBtn.textContent = (btnSaveLoc && btnSaveLoc !== 'tab5.photo.btn_save') ? btnSaveLoc : '💾 儲存照片';
+    const btnSaveLoc = L('photos.item.btn_save');
+    saveBtn.textContent = (btnSaveLoc && btnSaveLoc !== 'photos.item.btn_save') ? btnSaveLoc : '💾 儲存照片';
     saveBtn.onclick = () => {
       const targetStore = draft.store === 'spy_shots' ? 'spy_shots' : 'photos';
       const editedCore = {
