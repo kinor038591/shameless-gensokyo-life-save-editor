@@ -1,4 +1,4 @@
-// === 第一主分頁（Tab 0）：📊 狀態與關係總覽（v4.9.2：Trial ver 0.5 唯讀門面 ＋ 懶寫入批次編輯彈窗） ===
+// === 主分頁「📊 總覽與戰況」（tab_overview.js）：狀態與關係總覽（純唯讀門面 ＋ 懶寫入批次編輯彈窗） ===
 
 const OV_REL_PREFS_KEY = 'sgl_editor_ov_rel_prefs_v1';
 const ovRelPrefs = (() => {

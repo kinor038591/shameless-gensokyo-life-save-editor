@@ -1,5 +1,5 @@
-// === Tab 0-5 視角 1：⚔️ 競爭與節奏（v4.9.2：女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0） ===
-// 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_0_charts.js 提供的共用輔助函式。
+// === 主分頁「📊 總覽與戰況」（tab_overview_charts_rivalry.js）：視角 1 ⚔️ 競爭與節奏（女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0） ===
+// 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_overview_charts.js 提供的共用輔助函式。
 
 let chartEffSubMode = 'table';    // 'table' (效率與滿足) | 'rhythm' (節奏與極限) | 'bars' (總量堆疊)
 let chartEffHeroFilter = 'all';   // 'all' | heroineKey

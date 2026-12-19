@@ -367,8 +367,9 @@ input[type="file"] { display: none; }
 }
 .revert-btn:hover { background: var(--accent-yellow); color: #11111b; }
 
-.main-nav { display: flex; gap: 7px; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; font-size: var(--chrome-fs, 16.8px); }
-.nav-btn { background: var(--bg-panel); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-nav-y) var(--pad-nav-x); border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.87em; white-space: nowrap; }
+.main-nav { display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; align-items: center; font-size: var(--chrome-fs, 16.8px); }
+.nav-btn { background: var(--bg-panel); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-nav-y) clamp(8px, 0.72rem, var(--pad-nav-x)); border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.84em; white-space: nowrap; line-height: 1.25; }
+.nav-btn-help { border-color: #45475a; }
 .nav-btn:hover { border-color: var(--accent-blue); color: var(--text-main); }
 .nav-btn.active { background: var(--accent-blue); color: #11111b; border-color: var(--accent-blue); }
 
@@ -3663,4 +3664,29 @@ button.notice-inline-link:hover {
 .lab-unknown-table td, .lab-unknown-table th {
   text-align: left;
   padding: 6px 8px;
+}
+
+/* === v4.11 Batch 5：9 大語意主分頁內嵌元件間距與版面收斂 === */
+.dates-embedded {
+  margin-bottom: 0;
+}
+.events-embedded {
+  margin-top: 6px;
+}
+.progress-embedded {
+  margin-top: 2px;
+}
+.residents-embedded {
+  margin-top: 6px;
+}
+.external-progress-subtab {
+  margin-bottom: 0;
+}
+.sys-titles-wrap > .card:last-child {
+  margin-bottom: 0;
+}
+.preg-hub-wrap .macro-layout,
+.housing-hub-wrap .macro-layout,
+.sys-events-wrap .macro-layout {
+  margin-top: 0;
 }

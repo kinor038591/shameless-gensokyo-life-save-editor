@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v4.10">
+<meta name="app-version" content="v4.11">
 <title>放蕩幻想鄉生活 — Save Editor</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -86,16 +86,18 @@
   </div>
 </div>
 
-<!-- 第一層：七大主功能區 -->
+<!-- 第一層：九大語意主功能區（依使用頻率排序，對應快捷鍵 1~9） -->
 <div class="main-nav" id="mainNav" style="display:none;">
-  <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 狀態與關係總覽</div>
-  <div class="nav-btn" data-sec="dynamic" onclick="switchSection('dynamic')" data-i18n="nav.dynamic">👤 角色動態編輯</div>
-  <div class="nav-btn" data-sec="compare" onclick="switchSection('compare')" data-i18n="nav.compare">🎛️ 角色人設與招募設計</div>
-  <div class="nav-btn" data-sec="audit" onclick="switchSection('audit')" data-i18n="nav.audit">📜 經歷稽核、把柄與紀錄</div>
-  <div class="nav-btn" data-sec="world" onclick="switchSection('world')" data-i18n="nav.world">🗺️ 地圖調度與系統規則</div>
-  <div class="nav-btn" data-sec="collection" onclick="switchSection('collection')" data-i18n="nav.collection">🔮 記憶寶珠與照片庫</div>
-  <div class="nav-btn" data-sec="lab" onclick="switchSection('lab')" data-i18n="nav.lab">🧪 實驗室與劇本</div>
-  <div class="nav-btn" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 說明</div>
+  <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 總覽與戰況</div>
+  <div class="nav-btn" data-sec="characters" onclick="switchSection('characters')" data-i18n="nav.characters">👤 角色狀態</div>
+  <div class="nav-btn" data-sec="intimacy" onclick="switchSection('intimacy')" data-i18n="nav.intimacy">💕 親密與懷孕</div>
+  <div class="nav-btn" data-sec="influence" onclick="switchSection('influence')" data-i18n="nav.influence">🎭 關係手段</div>
+  <div class="nav-btn" data-sec="map" onclick="switchSection('map')" data-i18n="nav.map">🗺️ 地圖與住房</div>
+  <div class="nav-btn" data-sec="design" onclick="switchSection('design')" data-i18n="nav.design">🎛️ 人設與招募</div>
+  <div class="nav-btn" data-sec="system" onclick="switchSection('system')" data-i18n="nav.system">⚙️ 系統與紀錄</div>
+  <div class="nav-btn" data-sec="external" onclick="switchSection('external')" data-i18n="nav.external">🔮 寶珠與進度檔</div>
+  <div class="nav-btn" data-sec="lab" onclick="switchSection('lab')" data-i18n="nav.lab">🧪 實驗與情境</div>
+  <div class="nav-btn nav-btn-help" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 說明</div>
 </div>
 
 <div class="sub-nav" id="subNav"></div>
@@ -121,7 +123,7 @@
 <script src="js/logic/game_logic.js"></script>
 <script src="js/logic/blueprint_manager.js"></script>
 <script src="js/logic/analytics_engine.js"></script>
-<script src="js/logic/scenario_macros.js"></script>
+<script src="js/logic/scenario_engine.js"></script>
 <script src="js/logic/save_diff.js"></script>
 <script src="js/logic/snapshot_manager.js"></script>
 <script src="js/logic/progress_manager.js"></script>
@@ -141,23 +143,28 @@
 <script src="js/modals/modal_progress.js"></script>
 <script src="js/modals/modal_help.js"></script>
 
-<!-- 5. 七大主分頁層 -->
-<script src="js/tabs/tab_0_overview.js"></script>
-<script src="js/tabs/tab_0_graph.js"></script>
-<script src="js/tabs/tab_0_charts_rivalry.js"></script>
-<script src="js/tabs/tab_0_charts_body.js"></script>
-<script src="js/tabs/tab_0_charts_timeline.js"></script>
-<script src="js/tabs/tab_0_charts.js"></script>
-<script src="js/tabs/tab_1_dynamic.js"></script>
-<script src="js/tabs/tab_1_macros.js"></script>
-<script src="js/tabs/tab_2_design.js"></script>
-<script src="js/tabs/tab_2_recruits.js"></script>
-<script src="js/tabs/tab_3_history.js"></script>
-<script src="js/tabs/tab_3_diff.js"></script>
-<script src="js/tabs/tab_4_map.js"></script>
-<script src="js/tabs/tab_4_rules.js"></script>
-<script src="js/tabs/tab_5_collection.js"></script>
-<script src="js/tabs/tab_6_lab.js"></script>
+<!-- 5. 九大主分頁層（純語意檔名，依 1~9 主分頁順序排列） -->
+<script src="js/tabs/tab_overview.js"></script>
+<script src="js/tabs/tab_overview_graph.js"></script>
+<script src="js/tabs/tab_overview_charts_rivalry.js"></script>
+<script src="js/tabs/tab_overview_charts_body.js"></script>
+<script src="js/tabs/tab_overview_charts_timeline.js"></script>
+<script src="js/tabs/tab_overview_charts.js"></script>
+<script src="js/tabs/tab_characters.js"></script>
+<script src="js/tabs/tab_intimacy.js"></script>
+<script src="js/tabs/tab_pregnancy.js"></script>
+<script src="js/tabs/tab_influence.js"></script>
+<script src="js/tabs/tab_photos.js"></script>
+<script src="js/tabs/tab_map.js"></script>
+<script src="js/tabs/tab_housing.js"></script>
+<script src="js/tabs/tab_design.js"></script>
+<script src="js/tabs/tab_recruits.js"></script>
+<script src="js/tabs/tab_save_diff.js"></script>
+<script src="js/tabs/tab_system.js"></script>
+<script src="js/tabs/tab_orbs.js"></script>
+<script src="js/tabs/tab_external_files.js"></script>
+<script src="js/tabs/tab_scenarios.js"></script>
+<script src="js/tabs/tab_lab.js"></script>
 
 <!-- 6. 入口與路由 -->
 <script src="js/main.js"></script>

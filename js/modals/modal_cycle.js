@@ -61,14 +61,18 @@ function openCycleAnchorModal(defaultHKey = null) {
   });
 }
 
-function buildCycleCalibratorCard(isModal = false) {
+function buildCycleCalibratorCard(isModal = false, opts = null) {
+  const isEmbedded = Boolean(opts && opts.embedded);
   const cycleCard = document.createElement('div');
-  cycleCard.className = isModal ? 'card cycle-modal-card' : 'card cycle-inline-card';
+  cycleCard.className = isModal
+    ? 'card cycle-modal-card'
+    : (isEmbedded ? 'card cycle-inline-card cycle-embedded-card' : 'card cycle-inline-card');
   const isManual = typeof isCycleManualMode === 'function' && isCycleManualMode();
   const manualInfo = typeof getManualCycleCalibrationInfo === 'function' ? getManualCycleCalibrationInfo() : null;
 
   if (!isModal) {
     cycleCard.style.borderColor = isManual ? '#f9e2af88' : '#313244';
+    if (isEmbedded) cycleCard.style.marginBottom = '0';
   }
 
   // 標題列（內嵌卡顯示標題；彈窗由外框顯示標題）

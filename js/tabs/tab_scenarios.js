@@ -1,41 +1,124 @@
-// === 第七主分頁（子頁 1）：🎬 情境劇本巨集（v4.10：獨立於 Tab 6 實驗室與劇本，承接 11 組劇本、單步復原與跨頁 openMacroWithPreset 跳轉） ===
+// === 主分頁「🧪 實驗與情境」（tab_scenarios.js）：🎬 情境設定與共用嵌入式情境面板（v4.11 去 macro 化） ===
+
+const SCENARIO_STANDALONE_IDS = [
+  'lover',
+  'ntr_fall',
+  'harem',
+  'starter_boost',
+  'caught_drama',
+  'pure_reset',
+  'peace_reset'
+];
+const SCENARIO_EMBEDDED_IDS = new Set(['housing', 'depart_man', 'pregnancy', 'daily_event']);
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
+let lastAppliedMacroId = '';
 let lastAppliedSaveRef = null;
 const macroFormState = {};
 
-// B3-BUG-04：換檔與全部復原時清空表單快取與成功橫幅（避免殘留舊檔受孕日或已不存在角色）
+// 換檔與全部復原時清空表單快取與成功橫幅（避免殘留舊檔受孕日或已不存在角色）
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
     Object.keys(macroFormState).forEach(k => { delete macroFormState[k]; });
     lastAppliedBannerMsg = '';
+    lastAppliedMacroId = '';
     lastAppliedSaveRef = null;
   });
 }
 
-// 決策 3：提供外部模組（如 modal_man_manage.js「↗ 前往請離」）跳轉並預填指定劇本參數
-function openMacroWithPreset(macroId, partialParams = null) {
+function _hasNineTabRouting() {
+  return Boolean(
+    typeof MAIN_SECTION_ORDER !== 'undefined' &&
+    Array.isArray(MAIN_SECTION_ORDER) &&
+    MAIN_SECTION_ORDER.includes('intimacy') &&
+    MAIN_SECTION_ORDER.includes('map') &&
+    MAIN_SECTION_ORDER.includes('system')
+  );
+}
+
+function getScenarioDefinitions() {
+  const departLblLoc = L('macro.item.depart_man');
+  const departDescLoc = L('macro.desc.depart_man');
+  const dailyEvLblLoc = L('macro.item.daily_event');
+  const dailyEvDescLoc = L('macro.desc.daily_event');
+  return [
+    { id: 'lover',         label: L('macro.item.lover'),         desc: L('macro.desc.lover') },
+    { id: 'housing',       label: L('macro.item.housing'),       desc: L('macro.desc.housing') },
+    { id: 'pregnancy',     label: L('macro.item.pregnancy'),     desc: L('macro.desc.pregnancy') },
+    { id: 'ntr_fall',      label: L('macro.item.ntr_fall'),      desc: L('macro.desc.ntr_fall') },
+    { id: 'harem',         label: L('macro.item.harem'),         desc: L('macro.desc.harem') },
+    { id: 'caught_drama',  label: L('macro.item.caught_drama'),  desc: L('macro.desc.caught_drama') },
+    { id: 'starter_boost', label: L('macro.item.starter_boost'), desc: L('macro.desc.starter_boost') },
+    { id: 'pure_reset',    label: L('macro.item.pure_reset'),    desc: L('macro.desc.pure_reset') },
+    { id: 'peace_reset',   label: L('macro.item.peace_reset'),   desc: L('macro.desc.peace_reset') },
+    {
+      id: 'depart_man',
+      label: (departLblLoc && departLblLoc !== 'macro.item.depart_man') ? departLblLoc : '🚪 請離房客',
+      desc: (departDescLoc && departDescLoc !== 'macro.desc.depart_man')
+        ? departDescLoc
+        : '將指定在場房客請出幻想鄉（設為 gone: true、清空房間與目標、移除他男敵對、原戀人轉為 ex / faded 並寫入 reclaim），套用前可檢視影響清單並支援單步復原。'
+    },
+    {
+      id: 'daily_event',
+      label: (dailyEvLblLoc && dailyEvLblLoc !== 'macro.item.daily_event') ? dailyEvLblLoc : '🎉 特殊日期事件',
+      desc: (dailyEvDescLoc && dailyEvDescLoc !== 'macro.desc.daily_event')
+        ? dailyEvDescLoc
+        : '建立或排程特殊日期事件（商店大減價 / 宴會 / 燥熱之日），自動檢查當日鎖定、單槽覆蓋與目標日約會衝突，並支援單步復原。'
+    }
+  ];
+}
+
+// 提供外部模組（如 modal_man_manage.js「↗ 前往請離」、modal_events.js「↗ 前往事件」）跳轉並預填指定情境參數
+function openScenarioWithPreset(scenarioId, partialParams = null) {
   const validList = (typeof MACRO_CATALOG !== 'undefined' && Array.isArray(MACRO_CATALOG))
     ? MACRO_CATALOG
     : ['lover', 'housing', 'pregnancy', 'ntr_fall', 'harem', 'starter_boost', 'caught_drama', 'pure_reset', 'peace_reset', 'depart_man', 'daily_event'];
-  if (!macroId || !validList.includes(macroId)) return false;
+  if (!scenarioId || !validList.includes(scenarioId)) return false;
 
-  activeMacroId = macroId;
   lastAppliedBannerMsg = '';
+  lastAppliedMacroId = '';
   lastAppliedSaveRef = null;
 
-  const p = getMacroParams(macroId);
+  const p = getMacroParams(scenarioId);
   if (partialParams && typeof partialParams === 'object') {
     Object.assign(p, partialParams);
   }
 
+  const useNewRoutes = _hasNineTabRouting();
+  if (useNewRoutes) {
+    if (scenarioId === 'housing' || scenarioId === 'depart_man') {
+      window._pendingHousingSection = scenarioId;
+      if (typeof switchSection === 'function') {
+        switchSection('map', 'housing_mgr');
+        return true;
+      }
+    } else if (scenarioId === 'pregnancy') {
+      window._pendingPregnancySection = 'pregnancy';
+      if (typeof switchSection === 'function') {
+        switchSection('intimacy', 'pregnancy_mgr');
+        return true;
+      }
+    } else if (scenarioId === 'daily_event') {
+      if (typeof switchSection === 'function') {
+        switchSection('system', 'sys_events');
+        return true;
+      }
+    }
+  }
+
+  activeMacroId = scenarioId;
   if (typeof switchSection === 'function') {
-    switchSection('lab', 'lab_macros');
+    switchSection('lab', useNewRoutes ? 'lab_scenarios' : 'lab_macros');
   } else if (typeof renderEditor === 'function') {
     renderEditor();
   }
   return true;
+}
+
+// 保留相容別名，確保既有呼叫端零斷裂
+function openMacroWithPreset(macroId, partialParams = null) {
+  return openScenarioWithPreset(macroId, partialParams);
 }
 
 function buildDefaultMacroParams(macroId) {
@@ -265,47 +348,16 @@ function getMacroRoomOccupantsStr(roomId, excludeHeroKey = null) {
   return names.length > 0 ? ` [${names.join(sep)}]` : '';
 }
 
-function renderScenarioMacrosTab(area) {
-  if (!saveData?.heroines) {
-    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
-    return;
+function _syncScenarioBannerStaleState() {
+  const curInitRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
+  if (!hasMacroUndo() || (lastAppliedSaveRef && curInitRef !== lastAppliedSaveRef)) {
+    lastAppliedBannerMsg = '';
+    lastAppliedMacroId = '';
+    lastAppliedSaveRef = null;
   }
+}
 
-  const departLblLoc = L('macro.item.depart_man');
-  const departDescLoc = L('macro.desc.depart_man');
-  const dailyEvLblLoc = L('macro.item.daily_event');
-  const dailyEvDescLoc = L('macro.desc.daily_event');
-  const macroDefs = [
-    { id: 'lover',         label: L('macro.item.lover'),         desc: L('macro.desc.lover') },
-    { id: 'housing',       label: L('macro.item.housing'),       desc: L('macro.desc.housing') },
-    { id: 'pregnancy',     label: L('macro.item.pregnancy'),     desc: L('macro.desc.pregnancy') },
-    { id: 'ntr_fall',      label: L('macro.item.ntr_fall'),      desc: L('macro.desc.ntr_fall') },
-    { id: 'harem',         label: L('macro.item.harem'),         desc: L('macro.desc.harem') },
-    { id: 'caught_drama',  label: L('macro.item.caught_drama'),  desc: L('macro.desc.caught_drama') },
-    { id: 'starter_boost', label: L('macro.item.starter_boost'), desc: L('macro.desc.starter_boost') },
-    { id: 'pure_reset',    label: L('macro.item.pure_reset'),    desc: L('macro.desc.pure_reset') },
-    { id: 'peace_reset',   label: L('macro.item.peace_reset'),   desc: L('macro.desc.peace_reset') },
-    {
-      id: 'depart_man',
-      label: (departLblLoc && departLblLoc !== 'macro.item.depart_man') ? departLblLoc : '🚪 請離房客',
-      desc: (departDescLoc && departDescLoc !== 'macro.desc.depart_man')
-        ? departDescLoc
-        : '將指定在場房客請出幻想鄉（設為 gone: true、清空房間與目標、移除他男敵對、原戀人轉為 ex / faded 並寫入 reclaim），套用前可檢視影響清單並支援單步復原。'
-    },
-    {
-      id: 'daily_event',
-      label: (dailyEvLblLoc && dailyEvLblLoc !== 'macro.item.daily_event') ? dailyEvLblLoc : '🎉 特殊日期事件',
-      desc: (dailyEvDescLoc && dailyEvDescLoc !== 'macro.desc.daily_event')
-        ? dailyEvDescLoc
-        : '建立或排程特殊日期事件（商店大減價 / 宴會 / 燥熱之日），自動檢查當日鎖定、單槽覆蓋與目標日約會衝突，並支援單步復原。'
-    }
-  ];
-
-  // 頂部實驗性警示橫幅 ＋ 單步復原鈕
-  const warnBar = document.createElement('div');
-  warnBar.className = 'macro-warn-banner';
-  warnBar.innerHTML = `<div class="macro-warn-text">${L('macro.exp_banner_html')}</div>`;
-
+function _buildScenarioUndoBtn() {
   const undoBtn = document.createElement('button');
   undoBtn.type = 'button';
   undoBtn.className = hasMacroUndo() ? 'small-btn purple-btn' : 'small-btn secondary';
@@ -318,7 +370,7 @@ function renderScenarioMacrosTab(area) {
     const dirtyTipLoc = L('macro.undo_dirty_tip');
     undoBtn.title = (dirtyTipLoc && dirtyTipLoc !== 'macro.undo_dirty_tip')
       ? dirtyTipLoc
-      : '⚠️ 套用此劇本後您已在其他分頁修改過存檔，復原將會一併覆蓋後續手動編輯';
+      : '⚠️ 套用此情境設定後您已在其他分頁修改過存檔，復原將會一併覆蓋後續手動編輯';
   }
   undoBtn.onclick = () => {
     if (!hasMacroUndo()) return;
@@ -329,76 +381,48 @@ function renderScenarioMacrosTab(area) {
       const dirtyLoc = L('macro.confirm_undo_dirty', { name: undoName });
       confirmMsg = (dirtyLoc && dirtyLoc !== 'macro.confirm_undo_dirty')
         ? dirtyLoc
-        : `⚠️ 偵測到您在套用「${undoName}」後，已在其他分頁進行過手動編輯。
-
-復原將會把整個存檔退回套用該劇本前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？`;
+        : `⚠️ 偵測到您在套用「${undoName}」後，已在其他分頁進行過手動編輯。\n\n復原將會把整個存檔退回套用該情境前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？`;
     }
     if (confirm(confirmMsg)) {
       lastAppliedBannerMsg = '';
+      lastAppliedMacroId = '';
       lastAppliedSaveRef = null;
       undoLastMacro();
     }
   };
-  warnBar.appendChild(undoBtn);
-  area.appendChild(warnBar);
+  return undoBtn;
+}
 
-  // 防呆：讀入新存檔或已清空復原快照時，同步清除殘留的套用成功提示條
-  const curInitRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
-  if (!hasMacroUndo() || (lastAppliedSaveRef && curInitRef !== lastAppliedSaveRef)) {
-    lastAppliedBannerMsg = '';
-    lastAppliedSaveRef = null;
-  }
+function _buildScenarioAppliedBanner() {
+  const okBar = document.createElement('div');
+  okBar.className = 'macro-ok-banner';
+  const okSpan = document.createElement('span');
+  okSpan.textContent = lastAppliedBannerMsg;
+  okBar.appendChild(okSpan);
+  const goOvBtn = document.createElement('button');
+  goOvBtn.type = 'button';
+  goOvBtn.className = 'small-btn green-btn';
+  goOvBtn.textContent = L('macro.btn_go_overview');
+  goOvBtn.onclick = () => switchSection('overview', 'rel_matrix');
+  okBar.appendChild(goOvBtn);
+  return okBar;
+}
 
-  // 套用成功快捷確認條（B3-BUG-10：改用 textContent 防自訂名稱 HTML 注入）
-  if (lastAppliedBannerMsg) {
-    const okBar = document.createElement('div');
-    okBar.className = 'macro-ok-banner';
-    const okSpan = document.createElement('span');
-    okSpan.textContent = lastAppliedBannerMsg;
-    okBar.appendChild(okSpan);
-    const goOvBtn = document.createElement('button');
-    goOvBtn.type = 'button';
-    goOvBtn.className = 'small-btn green-btn';
-    goOvBtn.textContent = L('macro.btn_go_overview');
-    goOvBtn.onclick = () => switchSection('overview', 'rel_matrix');
-    okBar.appendChild(goOvBtn);
-    area.appendChild(okBar);
-  }
+// 共用雙欄情境設定工作台（左：參數表單；右：即時變更差異預覽與套用）
+function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
+  const allDefs = getScenarioDefinitions();
+  const curDef = allDefs.find(d => d.id === targetId) || allDefs[0];
+  if (!curDef) return;
 
-  // --- 頂部滿版劇本橫排選擇列（取代原本擠在左側的 2 欄卡片，徹底消除長字爆框與左重右空） ---
-  if (!macroDefs.some(d => d.id === activeMacroId)) activeMacroId = macroDefs[0].id;
-  const curDef = macroDefs.find(d => d.id === activeMacroId) || macroDefs[0];
-
-  const pickerCard = document.createElement('div');
-  pickerCard.className = 'card macro-picker-card';
-  const pickerHead = document.createElement('div');
-  pickerHead.className = 'macro-picker-head';
-  pickerHead.textContent = L('macro.pick_title');
-  pickerCard.appendChild(pickerHead);
-
-  const navList = document.createElement('div');
-  navList.className = 'macro-picker-list';
-  macroDefs.forEach(def => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `macro-nav-btn ${activeMacroId === def.id ? 'active' : ''}`;
-    btn.textContent = def.label;
-    btn.onclick = () => { activeMacroId = def.id; lastAppliedBannerMsg = ''; lastAppliedSaveRef = null; renderEditor(); };
-    navList.appendChild(btn);
-  });
-  pickerCard.appendChild(navList);
-  area.appendChild(pickerCard);
-
-  // --- 下方等高雙欄工作台：左＝參數表單，右＝變更差異預覽與套用 ---
   const layout = document.createElement('div');
   layout.className = 'macro-layout';
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
 
-  const params = getMacroParams(activeMacroId);
+  const params = getMacroParams(targetId);
   const onParamMutated = () => {
-    saveMacroPref(activeMacroId, params);
+    saveMacroPref(targetId, params);
     renderEditor();
   };
 
@@ -407,23 +431,30 @@ function renderScenarioMacrosTab(area) {
 
   const formHead = document.createElement('h3');
   const formHeadSpan = document.createElement('span');
-  formHeadSpan.textContent = curDef.label;
+  formHeadSpan.textContent = (wbOpts && wbOpts.titleOverride) ? wbOpts.titleOverride : curDef.label;
   formHead.appendChild(formHeadSpan);
+
+  const headBtnBar = document.createElement('div');
+  headBtnBar.style.cssText = 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;';
+  if (wbOpts && wbOpts.isEmbedded && wbOpts.showUndoInHeader !== false) {
+    headBtnBar.appendChild(_buildScenarioUndoBtn());
+  }
   const resetDefBtn = document.createElement('button');
   resetDefBtn.type = 'button';
   resetDefBtn.className = 'small-btn secondary';
   resetDefBtn.textContent = L('macro.btn_reset_def');
   resetDefBtn.onclick = () => {
-    clearMacroPref(activeMacroId);
-    delete macroFormState[activeMacroId];
+    clearMacroPref(targetId);
+    delete macroFormState[targetId];
     renderEditor();
   };
-  formHead.appendChild(resetDefBtn);
+  headBtnBar.appendChild(resetDefBtn);
+  formHead.appendChild(headBtnBar);
   formCard.appendChild(formHead);
 
   const descEl = document.createElement('div');
   descEl.className = 'hint';
-  descEl.textContent = curDef.desc;
+  descEl.textContent = (wbOpts && wbOpts.descOverride) ? wbOpts.descOverride : curDef.desc;
   formCard.appendChild(descEl);
 
   const addField = (label, ctrlEl, tip = '', isBlock = false) => {
@@ -564,7 +595,7 @@ function renderScenarioMacrosTab(area) {
   };
 
   // --- 各劇本專屬表單 ---
-  if (activeMacroId === 'lover') {
+  if (targetId === 'lover') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     addField(L('macro.lbl.target_actor'), makeActorSelect(params.actor, v => { params.actor = v; }));
     addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, -100, 100));
@@ -616,7 +647,7 @@ function renderScenarioMacrosTab(area) {
         addField(L('macro.lover.sex_style'), styleWrap, L('macro.lover.sex_style_tip'), true);
       }
     }
-  } else if (activeMacroId === 'housing') {
+  } else if (targetId === 'housing') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => {
       params.hKey = v;
       if (params.partnerHeroine === v) {
@@ -715,7 +746,7 @@ function renderScenarioMacrosTab(area) {
         addField(L('macro.housing.move_home'), makeCheck(params.moveNow, v => { params.moveNow = v; }));
       }
     }
-  } else if (activeMacroId === 'pregnancy') {
+  } else if (targetId === 'pregnancy') {
     const curDay = Number(saveData.day) || 1;
     const stripKey = (s) => (typeof stripMacroKeySuffix === 'function') ? stripMacroKeySuffix(s) : String(s || '');
     const clampDays = (v) => (typeof clampMacroPregDays === 'function')
@@ -933,7 +964,7 @@ function renderScenarioMacrosTab(area) {
         addField(L('macro.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
       }
     }
-  } else if (activeMacroId === 'ntr_fall') {
+  } else if (targetId === 'ntr_fall') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     addField(L('macro.ntr.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
 
@@ -991,7 +1022,7 @@ function renderScenarioMacrosTab(area) {
       noMenHint.textContent = L('macro.no_men_hint');
       formCard.appendChild(noMenHint);
     }
-  } else if (activeMacroId === 'harem') {
+  } else if (targetId === 'harem') {
     addField(L('macro.harem.center'), makeActorSelect(params.actor, v => { params.actor = v; }));
     addField(L('macro.harem.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), L('macro.harem.pick_tip'), true);
     addField(L('macro.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
@@ -1001,7 +1032,7 @@ function renderScenarioMacrosTab(area) {
     if (params.syncIntimacy) {
       addField(L('macro.harem.intimacy_val'), makeNumInput(params.intimacyVal, v => { params.intimacyVal = v; }, 0, 100));
     }
-  } else if (activeMacroId === 'starter_boost') {
+  } else if (targetId === 'starter_boost') {
     // 展開即啟用、收合即關閉的統一列產生器
     const addExpandToggleSection = ({ label, isOn, onSummary, onToggle, tip = '', hasBody = true, buildBody = null }) => {
       const btn = document.createElement('button');
@@ -1191,7 +1222,7 @@ function renderScenarioMacrosTab(area) {
         addBoxRow(box, L('macro.boost.qty_override'), qtyInp, L('macro.boost.qty_override_tip'));
       }
     });
-  } else if (activeMacroId === 'caught_drama') {
+  } else if (targetId === 'caught_drama') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     addField(L('macro.drama.victim'), makeActorSelect(params.victim, v => { params.victim = v; }));
     addField(L('macro.drama.intruder'), makeActorSelect(params.intruder, v => { params.intruder = v; }));
@@ -1225,7 +1256,7 @@ function renderScenarioMacrosTab(area) {
     if (params.victim !== 'pc' && params.intruder !== 'pc') {
       addField(L('macro.drama.max_hos'), makeCheck(params.maxHostility, v => { params.maxHostility = v; }));
     }
-  } else if (activeMacroId === 'pure_reset') {
+  } else if (targetId === 'pure_reset') {
     addField(L('macro.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
     const mWrap = document.createElement('div');
     mWrap.className = 'pill-group';
@@ -1240,12 +1271,12 @@ function renderScenarioMacrosTab(area) {
       mWrap.appendChild(p);
     });
     addField(L('macro.pure.mode_lbl'), mWrap, '', true);
-  } else if (activeMacroId === 'peace_reset') {
+  } else if (targetId === 'peace_reset') {
     addField(L('macro.peace.men_hos'), makeCheck(params.menHostility, v => { params.menHostility = v; }));
     addField(L('macro.peace.hero_neg'), makeCheck(params.heroNegative, v => { params.heroNegative = v; }));
     addField(L('macro.peace.debts'), makeCheck(params.debts, v => { params.debts = v; }));
     addField(L('macro.peace.residuals'), makeCheck(params.residuals, v => { params.residuals = v; }));
-  } else if (activeMacroId === 'depart_man') {
+  } else if (targetId === 'depart_man') {
     if (activeMen.length === 0) {
       const noMenHint = document.createElement('div');
       noMenHint.className = 'hint';
@@ -1285,7 +1316,7 @@ function renderScenarioMacrosTab(area) {
         formCard.appendChild(noteEl);
       }
     }
-  } else if (activeMacroId === 'daily_event') {
+  } else if (targetId === 'daily_event') {
     const curDay = Number(saveData?.day) || 1;
     const evList = (typeof DAILY_EVENT_IDS !== 'undefined' && Array.isArray(DAILY_EVENT_IDS))
       ? DAILY_EVENT_IDS
@@ -1467,7 +1498,7 @@ function renderScenarioMacrosTab(area) {
   const previewCard = document.createElement('div');
   previewCard.className = 'card';
 
-  const plan = buildMacroPreviewPlan(activeMacroId, params);
+  const plan = buildMacroPreviewPlan(targetId, params);
   const totalChanges = plan.diffs.length + plan.effects.length;
   const displayChanges = plan.valid ? totalChanges : 0;
 
@@ -1557,8 +1588,9 @@ function renderScenarioMacrosTab(area) {
   applyBtn.textContent = L('macro.btn_apply');
   applyBtn.onclick = () => {
     if (!confirm(L('macro.confirm_apply', { name: curDef.label }))) return;
-    if (applyScenarioMacro(activeMacroId, params, curDef.label)) {
+    if (applyScenarioMacro(targetId, params, curDef.label)) {
       lastAppliedBannerMsg = L('macro.applied_msg', { name: curDef.label });
+      lastAppliedMacroId = targetId;
       lastAppliedSaveRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
       renderEditor();
     }
@@ -1570,5 +1602,88 @@ function renderScenarioMacrosTab(area) {
 
   layout.appendChild(leftCol);
   layout.appendChild(rightCol);
-  area.appendChild(layout);
+  container.appendChild(layout);
+}
+
+// 供正式主分頁（Tab 3-2 懷孕、Tab 5-2 住房／請離、Tab 7-2 特殊事件）直接內嵌指定情境面板
+function renderEmbeddedScenarioPanel(container, scenarioId, opts = null) {
+  if (!container) return;
+  if (!saveData?.heroines) {
+    container.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    return;
+  }
+  _syncScenarioBannerStaleState();
+  if (lastAppliedBannerMsg && lastAppliedMacroId === scenarioId) {
+    container.appendChild(_buildScenarioAppliedBanner());
+  }
+  _renderScenarioWorkbench(container, scenarioId, {
+    isEmbedded: true,
+    showUndoInHeader: opts?.showUndoInHeader !== false,
+    titleOverride: opts?.titleOverride || '',
+    descOverride: opts?.descOverride || ''
+  });
+}
+
+// Tab 9-1「🎬 情境設定」主畫面（僅顯示 7 組純跨角色／批量情境設定）
+function renderScenariosTab(area) {
+  if (!saveData?.heroines) {
+    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    return;
+  }
+
+  const allDefs = getScenarioDefinitions();
+  const standaloneDefs = SCENARIO_STANDALONE_IDS
+    .map(id => allDefs.find(d => d.id === id))
+    .filter(Boolean);
+
+  // 頂部實驗性警示橫幅 ＋ 單步復原鈕
+  const warnBar = document.createElement('div');
+  warnBar.className = 'macro-warn-banner';
+  warnBar.innerHTML = `<div class="macro-warn-text">${L('macro.exp_banner_html')}</div>`;
+  warnBar.appendChild(_buildScenarioUndoBtn());
+  area.appendChild(warnBar);
+
+  _syncScenarioBannerStaleState();
+  if (lastAppliedBannerMsg) {
+    area.appendChild(_buildScenarioAppliedBanner());
+  }
+
+  // 過渡期相容：若 Batch 3～4 期間由外部彈窗跳入已升格之 4 組情境，允許暫時顯示該工作台而不丟失預填
+  const isTransitionalEmbedded = !_hasNineTabRouting() && SCENARIO_EMBEDDED_IDS.has(activeMacroId);
+  if (!isTransitionalEmbedded && !standaloneDefs.some(d => d.id === activeMacroId)) {
+    activeMacroId = standaloneDefs[0]?.id || 'lover';
+  }
+
+  const pickerCard = document.createElement('div');
+  pickerCard.className = 'card macro-picker-card';
+  const pickerHead = document.createElement('div');
+  pickerHead.className = 'macro-picker-head';
+  pickerHead.textContent = L('macro.pick_title');
+  pickerCard.appendChild(pickerHead);
+
+  const navList = document.createElement('div');
+  navList.className = 'macro-picker-list';
+  standaloneDefs.forEach(def => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `macro-nav-btn ${activeMacroId === def.id ? 'active' : ''}`;
+    btn.textContent = def.label;
+    btn.onclick = () => {
+      activeMacroId = def.id;
+      lastAppliedBannerMsg = '';
+      lastAppliedMacroId = '';
+      lastAppliedSaveRef = null;
+      renderEditor();
+    };
+    navList.appendChild(btn);
+  });
+  pickerCard.appendChild(navList);
+  area.appendChild(pickerCard);
+
+  _renderScenarioWorkbench(area, activeMacroId, { isEmbedded: false });
+}
+
+// 相容舊入口函式名
+function renderScenarioMacrosTab(area) {
+  renderScenariosTab(area);
 }

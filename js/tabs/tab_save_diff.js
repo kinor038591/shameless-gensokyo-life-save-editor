@@ -1,4 +1,4 @@
-// === 第三主分頁（子分頁 6）：🔍 雙存檔差異比對器（v4.9.2：零死鎖 DOM ＋ IME 即時搜尋 ＋ 安全回寫防護） ===
+// === 主分頁「⚙️ 系統與紀錄」（tab_save_diff.js）：🔍 雙存檔差異比對器（零死鎖 DOM ＋ IME 即時搜尋 ＋ 安全回寫防護） ===
 
 const DIFF_PREFS_STORAGE_KEY = 'sgl_editor_diff_prefs_v1';
 

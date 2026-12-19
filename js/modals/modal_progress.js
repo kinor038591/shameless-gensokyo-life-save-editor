@@ -31,10 +31,13 @@ function _triggerProgressDownload() {
   URL.revokeObjectURL(url);
 }
 
-function _notifyProgressUiRefresh() {
+function _notifyProgressUiRefresh(isEmbedded = false) {
   if (typeof updateProgressStatusBadge === 'function') updateProgressStatusBadge();
-  if (typeof currentSection !== 'undefined' && currentSection === 'collection' && typeof renderEditor === 'function') {
-    renderEditor();
+  if (typeof currentSection !== 'undefined' && (currentSection === 'external' || currentSection === 'collection')) {
+    if (typeof renderSubNav === 'function') renderSubNav();
+    if (!isEmbedded && typeof renderEditor === 'function') {
+      renderEditor();
+    }
   }
 }
 
@@ -48,10 +51,11 @@ function openProgressManagerModal(defaultTab = null) {
   });
 }
 
-function renderProgressManagerModalBody(container) {
+function renderProgressManagerModalBody(container, opts = null) {
+  const isEmbedded = Boolean(opts && opts.embedded);
   container.innerHTML = '';
   const wrap = document.createElement('div');
-  wrap.className = 'progress-modal-body';
+  wrap.className = isEmbedded ? 'progress-modal-body progress-embedded' : 'progress-modal-body';
   container.appendChild(wrap);
 
   const loaded = typeof hasProgressData === 'function' && hasProgressData();
@@ -77,8 +81,8 @@ function renderProgressManagerModalBody(container) {
           return;
         }
         _progressModalLimit = 100;
-        _notifyProgressUiRefresh();
-        renderProgressManagerModalBody(container);
+        _notifyProgressUiRefresh(isEmbedded);
+        renderProgressManagerModalBody(container, opts);
       } catch (err) {
         alert(_pgL('modal.progress.err_json', 'JSON 解析失敗：{err}', { err: err.message }));
       }
@@ -151,8 +155,8 @@ function renderProgressManagerModalBody(container) {
     revertBtn.onclick = () => {
       if (!confirm(_pgL('modal.progress.confirm_revert', '確定捨棄對 progress.json 的所有修改並還原至載入時狀態嗎？'))) return;
       revertProgressDataToInitial();
-      _notifyProgressUiRefresh();
-      renderProgressManagerModalBody(container);
+      _notifyProgressUiRefresh(isEmbedded);
+      renderProgressManagerModalBody(container, opts);
     };
     btnBar.appendChild(revertBtn);
 
@@ -161,7 +165,7 @@ function renderProgressManagerModalBody(container) {
     jumpOrbBtn.className = 'small-btn info-btn';
     jumpOrbBtn.textContent = _pgL('modal.progress.btn_goto_orbs', '🔮 前往記憶寶珠頁 ({n})', { n: sum.orbsCount });
     jumpOrbBtn.onclick = () => {
-      if (typeof closeAllModals === 'function') closeAllModals(true);
+      if (!isEmbedded && typeof closeAllModals === 'function') closeAllModals(true);
       if (typeof switchSection === 'function') {
         if (!saveData) {
           saveData = { heroines: {}, men: {}, pc: { name: L('common.pc_default') }, orbs: [] };
@@ -169,7 +173,10 @@ function renderProgressManagerModalBody(container) {
           const nav = document.getElementById('mainNav');
           if (nav) nav.style.display = 'flex';
         }
-        switchSection('collection', 'orbs_mgr');
+        const targetSec = (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('external'))
+          ? 'external'
+          : 'collection';
+        switchSection(targetSec, 'orbs_mgr');
       }
     };
     btnBar.appendChild(jumpOrbBtn);
@@ -181,8 +188,8 @@ function renderProgressManagerModalBody(container) {
     closeFileBtn.onclick = () => {
       if (sum.hasChanges && !confirm(_pgL('modal.progress.confirm_unload', 'progress.json 尚有未匯出的修改，確定卸載關閉嗎？'))) return;
       resetProgressDataState();
-      _notifyProgressUiRefresh();
-      renderProgressManagerModalBody(container);
+      _notifyProgressUiRefresh(isEmbedded);
+      renderProgressManagerModalBody(container, opts);
     };
     btnBar.appendChild(closeFileBtn);
   }
@@ -284,8 +291,8 @@ function renderProgressManagerModalBody(container) {
     revGalBtn.title = L('common.revert_to', { val: String(initGalleryAll) });
     revGalBtn.onclick = () => {
       setProgressGalleryAll(st.data, initGalleryAll);
-      _notifyProgressUiRefresh();
-      renderProgressManagerModalBody(container);
+      _notifyProgressUiRefresh(isEmbedded);
+      renderProgressManagerModalBody(container, opts);
     };
     uRight.appendChild(revGalBtn);
   }
@@ -297,8 +304,8 @@ function renderProgressManagerModalBody(container) {
   uChk.checked = sum.galleryAll;
   uChk.onchange = (e) => {
     setProgressGalleryAll(st.data, e.target.checked);
-    _notifyProgressUiRefresh();
-    renderProgressManagerModalBody(container);
+    _notifyProgressUiRefresh(isEmbedded);
+    renderProgressManagerModalBody(container, opts);
   };
   const uChkTxt = document.createElement('span');
   uChkTxt.textContent = _pgL('modal.progress.gallery_all_chk', '啟用 gallery_all');

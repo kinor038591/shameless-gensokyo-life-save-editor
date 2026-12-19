@@ -1,8 +1,8 @@
-// === 第一主分頁（子分頁 5）：🏆 戰況排行與趨勢（v4.9.2：3 段專精視角切換 ＋ 表／裏模式 ＋ 共用白名單與懸停引擎） ===
+// === 主分頁「📊 總覽與戰況」（tab_overview_charts.js）：🏆 戰況排行與趨勢（3 段專精視角切換 ＋ 表／裏模式 ＋ 共用白名單與懸停引擎） ===
 // 子視角模組：
-//   1. tab_0_charts_rivalry.js  — ⚔️ 競爭與節奏（女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0）
-//   2. tab_0_charts_body.js     — 🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因）
-//   3. tab_0_charts_timeline.js — 📈 泳道與趨勢（逐日競爭里程碑泳道圖 2.0・多存檔折線圖・跨檔顯著變動與因果歸因報告）
+//   1. tab_overview_charts_rivalry.js  — ⚔️ 競爭與節奏（女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0）
+//   2. tab_overview_charts_body.js     — 🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因）
+//   3. tab_overview_charts_timeline.js — 📈 泳道與趨勢（逐日競爭里程碑泳道圖 2.0・多存檔折線圖・跨檔顯著變動與因果歸因報告）
 
 const CHART_SVG_NS = 'http://www.w3.org/2000/svg';
 const CHART_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, late: 5 };

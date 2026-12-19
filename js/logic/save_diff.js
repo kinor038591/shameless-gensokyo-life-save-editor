@@ -1171,7 +1171,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'town_rumors') return L('tab3.rumor.title');
     if (t1 === 'incense') return L('tab4.rules.incense');
     if (t1 === 'used_condoms') return L('tab4.rules.used_condoms');
-    if (t1 === 'text_days') return L('sub.dialogue');
+    if (t1 === 'text_days') return '已觸發台詞紀錄天數 (text_days)';
     if (t1 === 'recruits') return L('sub.recruits');
     return tokens.join('.');
   }
@@ -1273,10 +1273,10 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   const [t0, t1, t2, t3, t4] = tokens;
 
   if ((t0 === 'pc' && t1 === 'items') || (t0 === 'estate' && t1 === 'upgrades')) {
-    return { section: 'dynamic', subTab: 'pc', modalFn: 'openPcAssetsModal' };
+    return { section: 'characters', subTab: 'pc', modalFn: 'openPcAssetsModal' };
   }
   if (t0 === 'titles_open' || t0 === 'kokoroe_levels' || (t0 === 'pc' && t1 === 'title')) {
-    return { section: 'dynamic', subTab: 'pc', modalFn: 'openPcTitlesModal' };
+    return { section: 'system', subTab: 'sys_titles' };
   }
   if (t0 === 'pc' && t1 === 'date_plans') {
     return { modalFn: 'openDatePlansModal', modalArgs: ['pc'] };
@@ -1298,61 +1298,64 @@ function resolveChangeJumpTarget(tokens, curRoot) {
     return { modalFn: 'openKnowledgeModal', modalArgs: ['man', t1] };
   }
   if (t0 === 'pc' && t1 === 'drug_log') {
-    return { section: 'audit', subTab: 'drug_log' };
+    return { section: 'influence', subTab: 'drug_log' };
   }
   if (t0 === 'pc' && (t1 === 'photos' || t1 === 'spy_shots' || t1 === 'spy_cameras')) {
-    return { section: 'collection', subTab: 'photos_mgr' };
+    return { section: 'influence', subTab: 'photos_mgr' };
   }
   if (t0 === 'orbs' || t0 === 'orb_seq' || (t0 === 'flags' && t1 === 'orb_seq')) {
-    return { section: 'collection', subTab: 'orbs_mgr' };
+    return { section: 'external', subTab: 'orbs_mgr' };
   }
   if (t0 === 'flags' && (t1 === 'today_event' || t1 === 'next_event' || String(t1 || '').startsWith('banquet_'))) {
-    return { modalFn: 'openSpecialEventsModal' };
+    return { section: 'system', subTab: 'sys_events' };
   }
   if (t0 === 'flags' && t1 === 'town_rumors') {
-    return { section: 'audit', subTab: 'intel_lib' };
+    return { section: 'influence', subTab: 'intel_lib' };
   }
   if (t0 === 'flags' && t1 === 'text_days') {
-    return { section: 'audit', subTab: 'dialogue' };
+    return { section: 'system', subTab: 'sys_rules' };
   }
   if (t0 === 'recruits' || (t0 === 'flags' && t1 === 'recruits')) {
-    return { section: 'compare', subTab: 'recruits' };
+    return { section: 'design', subTab: 'recruits' };
   }
   if (t0 === 'heroines' && t1) {
-    if (t2 === 'traits') return { section: 'compare', subTab: 'hero_matrix' };
-    if (t2 === 'self' && t3 === 'cycle_phase') return { modalFn: 'openCycleAnchorModal', modalArgs: [t1] };
+    if (t2 === 'traits') return { section: 'design', subTab: 'hero_matrix' };
+    if (t2 === 'self' && t3 === 'cycle_phase') return { section: 'intimacy', subTab: 'pregnancy_mgr' };
     if (
       (t2 === 'self' && (t3 === 'sexlog' || t3 === 'danger_log')) ||
       t2 === 'talent_counts' ||
       (t2 === 'sides' && t4 && DIFF_SIDE_SEX_LEDGER_KEYS.has(t4))
     ) {
-      return { section: 'audit', subTab: 'sex_detail', preSelect: { auditHeroineKey: t1 } };
+      return { section: 'intimacy', subTab: 'sex_detail', preSelect: { auditHeroineKey: t1 } };
     }
     if (t2 === 'self' && t3 === 'pregnancy') {
-      return { section: 'dynamic', subTab: `hero:${t1}`, preSelect: { unfoldKey: `hero_${t1}_preg` } };
+      return { section: 'intimacy', subTab: 'pregnancy_mgr' };
     }
-    return { section: 'dynamic', subTab: `hero:${t1}` };
+    return { section: 'characters', subTab: `hero:${t1}` };
   }
   if (t0 === 'men' && t1) {
     if (curRoot?.men?.[t1]?.gone) {
       return { modalFn: 'openGoneMenModal', preSelect: { goneManKey: t1 } };
     }
     if (t2 && ['axes', 'pattern', 'power', 'size', 'cum_speed', 'natural_ntr', 'talents'].includes(t2)) {
-      return { section: 'compare', subTab: 'men_matrix' };
+      return { section: 'design', subTab: 'men_matrix' };
     }
-    return { section: 'dynamic', subTab: `man:${t1}` };
+    return { section: 'characters', subTab: `man:${t1}` };
   }
-  if (t0 === 'own_rooms' || t0 === 'locks') {
-    return { section: 'world', subTab: 'visual_map' };
+  if (t0 === 'own_rooms') {
+    return { section: 'map', subTab: 'housing_mgr' };
+  }
+  if (t0 === 'locks') {
+    return { section: 'map', subTab: 'visual_map' };
   }
   if (t0 === 'rules' || t0 === 'day' || t0 === 'slot' || t0 === 'tick' || t0 === 'log' || t0 === 'men_log' || t0 === 'flags') {
-    return { section: 'world', subTab: 'sys_rules' };
+    return { section: 'system', subTab: 'sys_rules' };
   }
   if (t0 === 'intimacy') {
     return { section: 'overview', subTab: 'same_sex_overview' };
   }
   if (t0 === 'pc' || t0 === 'ap') {
-    return { section: 'dynamic', subTab: 'pc' };
+    return { section: 'characters', subTab: 'pc' };
   }
   return null;
 }

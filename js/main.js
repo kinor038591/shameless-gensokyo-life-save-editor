@@ -1,6 +1,6 @@
-// === 主入口與七大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.10) ===
+// === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.10';
+const EDITOR_VERSION = 'v4.11';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -55,7 +55,7 @@ const mainNav = document.getElementById('mainNav');
 const subNav = document.getElementById('subNav');
 const editorArea = document.getElementById('editorArea');
 
-const MAIN_SECTION_ORDER = ['overview', 'dynamic', 'compare', 'audit', 'world', 'collection', 'lab'];
+const MAIN_SECTION_ORDER = ['overview', 'characters', 'intimacy', 'influence', 'map', 'design', 'system', 'external', 'lab'];
 const UI_PREFS_STORAGE_KEY = 'sgl_editor_ui_prefs_v1';
 const UI_PREFS_DEFAULT = { scale: 'md', density: 'normal', contrast: 'normal' };
 const UI_SCALE_VALID = new Set(['sm', 'md', 'lg', 'xl']);
@@ -345,11 +345,14 @@ function handleFile(file) {
             versionWarnDismissed = false;
             mainNav.style.display = 'flex';
             updateVersionWarnBanner();
-            switchSection('collection', 'orbs_mgr');
-            if (typeof openProgressManagerModal === 'function') openProgressManagerModal();
+            switchSection('external', 'progress_mgr');
           } else {
-            if (currentSection === 'collection') renderEditor();
-            if (typeof openProgressManagerModal === 'function') openProgressManagerModal();
+            if (currentSection === 'external') {
+              renderSubNav();
+              renderEditor();
+            } else if (typeof openProgressManagerModal === 'function') {
+              openProgressManagerModal();
+            }
           }
           return;
         }
@@ -365,7 +368,7 @@ function handleFile(file) {
         mainNav.style.display = 'flex';
         updateVersionWarnBanner();
         updateProgressStatusBadge();
-        switchSection('collection', 'orbs_mgr');
+        switchSection('external', 'orbs_mgr');
         return;
       }
 
@@ -453,7 +456,7 @@ function executeRevertAllChanges() {
   saveData = structuredClone(initialSaveData);
   if (typeof resetMacroUndo === 'function') resetMacroUndo();
   if (typeof resetSessionUiState === 'function') resetSessionUiState();
-  if (currentSection === 'dynamic') {
+  if (currentSection === 'characters') {
     const isValidCurrent =
       currentSubTab === 'pc' ||
       (currentSubTab.startsWith('hero:') && Boolean(saveData.heroines?.[currentSubTab.split(':')[1]])) ||
@@ -467,6 +470,7 @@ function executeRevertAllChanges() {
   notifyDataChanged();
   updateChangesReviewBadge();
   updateSnapshotsBtnBadge();
+  updateProgressStatusBadge();
   return true;
 }
 
@@ -702,6 +706,18 @@ function getValidLastDynamicSubTab() {
   return 'pc';
 }
 
+function _subLbl(key, fallback, vars = null) {
+  const v = L(key, vars);
+  if (v && v !== key) return v;
+  let out = String(fallback || '');
+  if (vars) {
+    Object.entries(vars).forEach(([k, val]) => {
+      out = out.replaceAll(`{${k}}`, String(val));
+    });
+  }
+  return out;
+}
+
 function getSubNavItems(sec) {
   if (!saveData) return [];
   const items = [];
@@ -711,7 +727,7 @@ function getSubNavItems(sec) {
     items.push({ id: 'rel_matrix', label: L("sub.rel_matrix") });
     items.push({ id: 'same_sex_overview', label: L("sub.same_sex_overview"), extraClass: 'man-sub' });
     items.push({ id: 'stats_charts', label: L("sub.stats_charts") });
-  } else if (sec === 'dynamic') {
+  } else if (sec === 'characters') {
     items.push({ id: 'pc', label: `👤 ${saveData.pc?.name || L('common.pc_default')}`, extraClass: 'pc-sub' });
     getAllHeroineKeys().forEach(k => {
       items.push({ id: `hero:${k}`, label: `🎀 ${getHeroineName(k, true)}` });
@@ -729,36 +745,51 @@ function getSubNavItems(sec) {
         onClick: () => openGoneMenModal()
       });
     }
-  } else if (sec === 'compare') {
+  } else if (sec === 'intimacy') {
+    items.push({ id: 'sex_detail', label: L("sub.sex_detail") });
+    items.push({ id: 'pregnancy_mgr', label: _subLbl('sub.pregnancy_mgr', '🤰 懷孕與危險日管理'), extraClass: 'pc-sub' });
+  } else if (sec === 'influence') {
+    const dateCount = (typeof collectAllDatePlans === 'function') ? collectAllDatePlans(saveData).length : 0;
+    const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
+    items.push({ id: 'dates_mgr', label: _subLbl('sub.dates_mgr', '📅 約會排程 ({n})', { n: dateCount }), extraClass: 'pc-sub' });
+    items.push({ id: 'drug_log', label: L("sub.drug_log", { n: saveData.pc?.drug_log?.length || 0 }) });
+    items.push({ id: 'intel_lib', label: L("sub.intel_lib") });
+    items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }) });
+  } else if (sec === 'map') {
+    items.push({ id: 'visual_map', label: L("sub.visual_map"), extraClass: 'pc-sub' });
+    items.push({ id: 'housing_mgr', label: _subLbl('sub.housing_mgr', '🏠 住房・同居與請離') });
+  } else if (sec === 'design') {
     items.push({ id: 'men_matrix', label: L("sub.men_matrix"), extraClass: 'man-sub' });
     items.push({ id: 'hero_matrix', label: L("sub.hero_matrix") });
     items.push({ id: 'recruits', label: L("sub.recruits"), extraClass: 'pc-sub' });
-  } else if (sec === 'audit') {
-    items.push({ id: 'sex_detail', label: L("sub.sex_detail") });
-    items.push({ id: 'intel_lib', label: L("sub.intel_lib") });
-    items.push({ id: 'drug_log', label: L("sub.drug_log", { n: saveData.pc?.drug_log?.length || 0 }) });
-    items.push({ id: 'timeline', label: L("sub.timeline") });
-    items.push({ id: 'dialogue', label: L("sub.dialogue") });
+  } else if (sec === 'system') {
+    items.push({ id: 'sys_rules', label: L("sub.sys_rules"), extraClass: 'pc-sub' });
+    items.push({ id: 'sys_events', label: _subLbl('sub.sys_events', '📅 特殊日期事件') });
+    items.push({ id: 'sys_titles', label: _subLbl('sub.sys_titles', '🏅 稱號與心得') });
     items.push({ id: 'save_diff', label: L("sub.save_diff") });
-  } else if (sec === 'world') {
-    items.push({ id: 'visual_map', label: L("sub.visual_map"), extraClass: 'pc-sub' });
-    items.push({ id: 'sys_rules', label: L("sub.sys_rules") });
-  } else if (sec === 'collection') {
-    const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
+  } else if (sec === 'external') {
     items.push({ id: 'orbs_mgr', label: L("sub.orbs_mgr", { n: saveData.orbs?.length || 0 }) });
-    items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }), extraClass: 'pc-sub' });
+    let progSuffix = '';
+    if (typeof hasProgressData === 'function' && hasProgressData() && typeof summarizeProgressData === 'function') {
+      const sum = summarizeProgressData();
+      if (sum) {
+        const flags = [];
+        if (sum.galleryAll) flags.push('✨');
+        if (sum.hasChanges) flags.push('*');
+        progSuffix = flags.length > 0 ? ` ${flags.join('')}` : ' ●';
+      }
+    }
+    items.push({ id: 'progress_mgr', label: `${_subLbl('sub.progress_mgr', '🗂️ 跨周目進度檔')}${progSuffix}`, extraClass: 'pc-sub' });
   } else if (sec === 'lab') {
-    const mLoc = L('sub.lab_macros');
-    const sLoc = L('sub.lab_sandbox');
-    items.push({ id: 'lab_macros', label: (mLoc && mLoc !== 'sub.lab_macros') ? mLoc : '🎬 情境劇本' });
+    items.push({ id: 'lab_scenarios', label: _subLbl('sub.lab_scenarios', '🎬 情境設定') });
     if (typeof isLabSandboxEnabled !== 'function' || isLabSandboxEnabled()) {
-      items.push({ id: 'lab_sandbox', label: (sLoc && sLoc !== 'sub.lab_sandbox') ? sLoc : '🔬 實機測試沙盒', extraClass: 'pc-sub' });
+      items.push({ id: 'lab_sandbox', label: _subLbl('sub.lab_sandbox', '🔬 實機測試沙盒'), extraClass: 'pc-sub' });
     }
   }
   return items;
 }
 
-// 全域鍵盤快捷鍵：1~7 切換七大主分頁、Q/E 循環子分頁、Esc 關閉彈窗與設定浮層
+// 全域鍵盤快捷鍵：1~9 切換九大主分頁、Q/E 循環子分頁、Esc 關閉彈窗與設定浮層
 document.addEventListener('keydown', (e) => {
   const modalOpen = Boolean(activeModalRenderer);
   if (e.key === 'Escape') {
@@ -792,37 +823,86 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-function switchSection(sec, sub = null) {
-  // 相容舊路徑防呆：若外部呼叫 switchSection('dynamic', 'macros') 自動轉向第 7 主分頁實驗室
-  if (sec === 'dynamic' && sub === 'macros') {
-    sec = 'lab';
-    sub = 'lab_macros';
+// 舊路由相容防呆別名轉接表（保護冷門或外部跳轉零斷裂）
+function normalizeSectionRoute(sec, sub = null) {
+  let s = sec;
+  let t = sub;
+  if (s === 'dynamic') {
+    if (t === 'macros') {
+      s = 'lab';
+      t = 'lab_scenarios';
+    } else {
+      s = 'characters';
+    }
+  } else if (s === 'compare') {
+    s = 'design';
+  } else if (s === 'audit') {
+    if (t === 'sex_detail') {
+      s = 'intimacy';
+    } else if (t === 'save_diff') {
+      s = 'system';
+    } else if (t === 'timeline' || t === 'dialogue') {
+      s = 'overview';
+      t = 'stats_charts';
+    } else {
+      s = 'influence';
+      if (!t) t = 'intel_lib';
+    }
+  } else if (s === 'world') {
+    if (t === 'sys_rules') {
+      s = 'system';
+    } else {
+      s = 'map';
+      if (!t) t = 'visual_map';
+    }
+  } else if (s === 'collection') {
+    if (t === 'photos_mgr') {
+      s = 'influence';
+    } else {
+      s = 'external';
+      if (!t) t = 'orbs_mgr';
+    }
+  } else if (s === 'lab' && t === 'lab_macros') {
+    t = 'lab_scenarios';
   }
+  return { sec: s, sub: t };
+}
+
+function switchSection(sec, sub = null) {
+  const norm = normalizeSectionRoute(sec, sub);
+  sec = norm.sec;
+  sub = norm.sub;
+
   const defaultSubs = {
     overview: 'status_board',
-    dynamic: getValidLastDynamicSubTab(),
-    compare: 'men_matrix',
-    audit: 'sex_detail',
-    world: 'visual_map',
-    collection: 'orbs_mgr',
-    lab: 'lab_macros'
+    characters: getValidLastDynamicSubTab(),
+    intimacy: 'sex_detail',
+    influence: 'dates_mgr',
+    map: 'visual_map',
+    design: 'men_matrix',
+    system: 'sys_rules',
+    external: 'orbs_mgr',
+    lab: 'lab_scenarios'
   };
-  currentSection = sec;
-  currentSubTab = sub || defaultSubs[sec];
-  if (sec === 'lab' && currentSubTab === 'lab_sandbox' && typeof isLabSandboxEnabled === 'function' && !isLabSandboxEnabled()) {
-    currentSubTab = 'lab_macros';
+  currentSection = defaultSubs[sec] ? sec : 'overview';
+  currentSubTab = sub || defaultSubs[currentSection];
+  if (currentSection === 'lab' && currentSubTab === 'lab_sandbox' && typeof isLabSandboxEnabled === 'function' && !isLabSandboxEnabled()) {
+    currentSubTab = 'lab_scenarios';
   }
-  if (sec === 'dynamic' && currentSubTab) lastDynamicSubTab = currentSubTab;
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+  if (currentSection === 'characters' && currentSubTab) lastDynamicSubTab = currentSubTab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === currentSection));
   renderSubNav();
   renderEditor();
 }
 
 function jumpToCharacter(subKey) {
-  switchSection('dynamic', subKey);
+  switchSection('characters', subKey);
 }
 
 function renderSubNav() {
+  if (currentSection === 'lab' && currentSubTab === 'lab_macros') {
+    currentSubTab = 'lab_scenarios';
+  }
   subNav.innerHTML = '';
   const items = getSubNavItems(currentSection);
 
@@ -838,7 +918,7 @@ function renderSubNav() {
         return;
       }
       currentSubTab = item.id;
-      if (currentSection === 'dynamic') lastDynamicSubTab = item.id;
+      if (currentSection === 'characters') lastDynamicSubTab = item.id;
       renderSubNav();
       renderEditor();
     };
@@ -857,24 +937,34 @@ function renderEditor() {
     else if (currentSubTab === 'same_sex_overview') renderSameSexOverview(editorArea);
     else if (currentSubTab === 'rel_graph') renderRelGraphOverview(editorArea);
     else if (currentSubTab === 'stats_charts') renderStatsChartsOverview(editorArea);
-  } else if (currentSection === 'dynamic') {
+  } else if (currentSection === 'characters') {
     if (currentSubTab === 'pc') renderPcEditor(editorArea);
     else if (currentSubTab.startsWith('hero:')) renderHeroineEditor(editorArea, currentSubTab.split(':')[1]);
     else if (currentSubTab.startsWith('man:')) renderManEditor(editorArea, currentSubTab.split(':')[1]);
-  } else if (currentSection === 'compare') {
+  } else if (currentSection === 'intimacy') {
+    if (currentSubTab === 'pregnancy_mgr' && typeof renderPregnancyTab === 'function') {
+      renderPregnancyTab(editorArea);
+    } else if (typeof renderSexDetailAuditor === 'function') {
+      renderSexDetailAuditor(editorArea);
+    }
+  } else if (currentSection === 'influence') {
+    if (typeof renderInfluenceTab === 'function') renderInfluenceTab(editorArea);
+  } else if (currentSection === 'map') {
+    if (typeof renderMapSectionTab === 'function') renderMapSectionTab(editorArea);
+    else renderFullWorldMapPage(editorArea);
+  } else if (currentSection === 'design') {
     if (currentSubTab === 'men_matrix') renderMenCompareMatrix(editorArea);
     else if (currentSubTab === 'hero_matrix') renderHeroCompareMatrix(editorArea);
     else if (currentSubTab === 'recruits') renderRecruitsEditor(editorArea);
-  } else if (currentSection === 'audit') {
-    renderHistoryAuditTab(editorArea);
-  } else if (currentSection === 'world') {
-    if (currentSubTab === 'visual_map') renderFullWorldMapPage(editorArea);
-    else if (currentSubTab === 'sys_rules') renderSysRulesEditor(editorArea);
-  } else if (currentSection === 'collection') {
-    renderCollectionTab(editorArea);
+  } else if (currentSection === 'system') {
+    if (typeof renderSystemTab === 'function') renderSystemTab(editorArea);
+    else renderSysRulesEditor(editorArea);
+  } else if (currentSection === 'external') {
+    if (typeof renderExternalFilesTab === 'function') renderExternalFilesTab(editorArea);
+    else renderOrbsManager(editorArea);
   } else if (currentSection === 'lab') {
     if (typeof renderLabTab === 'function') renderLabTab(editorArea);
-    else if (typeof renderScenarioMacrosTab === 'function') renderScenarioMacrosTab(editorArea);
+    else if (typeof renderScenariosTab === 'function') renderScenariosTab(editorArea);
   }
 }
 
@@ -884,7 +974,7 @@ function cycleSubTab(delta) {
   const curIdx = items.findIndex(it => it.id === currentSubTab);
   const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + items.length) % items.length;
   currentSubTab = items[nextIdx].id;
-  if (currentSection === 'dynamic') lastDynamicSubTab = currentSubTab;
+  if (currentSection === 'characters') lastDynamicSubTab = currentSubTab;
   renderSubNav();
   renderEditor();
 }

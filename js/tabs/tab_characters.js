@@ -1,4 +1,4 @@
-// === 第二主分頁：角色動態編輯（v4.9.2：懶寫入防汙染 ＋ 列表／卡片雙模式 ＋ 左側狀態欄收合） ===
+// === 主分頁「👤 角色狀態」（tab_characters.js）：角色動態編輯（懶寫入防汙染 ＋ 列表／卡片雙模式 ＋ 左側狀態欄收合） ===
 
 const TAB1_PREFS_KEY = 'sgl_editor_tab1_prefs_v1';
 const tab1Prefs = (() => {
@@ -177,7 +177,7 @@ function openKnowledgeModal(holderType, holderKey = null, opts = {}) {
       if (typeof openIntelHubForHolder === 'function') {
         openIntelHubForHolder(list.length > 0 ? targetHolderId : 'ALL');
       } else if (typeof switchSection === 'function') {
-        switchSection('audit', 'intel_lib');
+        switchSection('influence', 'intel_lib');
       }
     };
     rightGrp.appendChild(hubBtn);

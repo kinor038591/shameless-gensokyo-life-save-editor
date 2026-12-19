@@ -1,4 +1,4 @@
-// === 第四主分頁（子分頁 2）：⚙️ 系統規則、危險日校準、債務與實驗區（多語抽離版） ===
+// === 主分頁「⚙️ 系統與紀錄」（tab_system.js）：系統規則與債務、特殊日期事件、稱號與心得、雙存檔差異比對 ===
 
 function renderSysRulesEditor(area) {
   const grid = document.createElement('div');
@@ -77,21 +77,38 @@ function renderSysRulesEditor(area) {
     const viewBtnLoc = L('tab4.rules.btn_view_events');
     viewEvBtn.textContent = (viewBtnLoc && viewBtnLoc !== 'tab4.rules.btn_view_events') ? viewBtnLoc : '📅 檢視事件';
     viewEvBtn.onclick = () => {
-      if (typeof openSpecialEventsModal === 'function') openSpecialEventsModal();
+      if (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('system') && typeof switchSection === 'function') {
+        switchSection('system', 'sys_events');
+      } else if (typeof openSpecialEventsModal === 'function') {
+        openSpecialEventsModal();
+      }
     };
     evCtrlWrap.appendChild(viewEvBtn);
 
     const evRowLblLoc = L('tab4.rules.special_events');
     const evRowLbl = (evRowLblLoc && evRowLblLoc !== 'tab4.rules.special_events') ? evRowLblLoc : '特殊日期事件';
 
-    grid.appendChild(buildCard(L('tab4.rules.card_rules'), [
+    const ruleRows = [
       [L('tab4.rules.orb_days'), createInput(saveData.rules, "orb_days", "number", null, null, false, ["rules", "orb_days"]), null, false, "rules.orb_days"],
       [L('tab4.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"],
       [evRowLbl, evCtrlWrap, null, false, "flags.today_event / flags.next_event"]
-    ], v52RulesHint));
+    ];
+    if (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('intimacy')) {
+      const cycBtn = document.createElement('button');
+      cycBtn.type = 'button';
+      cycBtn.className = 'small-btn secondary';
+      const cycLoc = L('sub.pregnancy_mgr');
+      cycBtn.textContent = `${(cycLoc && cycLoc !== 'sub.pregnancy_mgr') ? cycLoc : '🤰 懷孕與危險日管理'} ↗`;
+      cycBtn.onclick = () => {
+        if (typeof switchSection === 'function') switchSection('intimacy', 'pregnancy_mgr');
+      };
+      ruleRows.push([L('modal.cycle.card_title'), cycBtn, null, false, 'heroines.*.self.cycle_phase']);
+    }
+    grid.appendChild(buildCard(L('tab4.rules.card_rules'), ruleRows, v52RulesHint));
   }
 
-  if (saveData.heroines) {
+  const _useNineTabSys = typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('intimacy');
+  if (saveData.heroines && !_useNineTabSys) {
     grid.appendChild(buildCycleCalibratorCard(false));
   }
 
@@ -173,4 +190,63 @@ function renderSysRulesEditor(area) {
   ]));
 
   area.appendChild(grid);
+}
+
+// Tab 7-2「📅 特殊日期事件」整合子頁（上方檢視／取消／清殘留 ＋ 下方建立與排程）
+function renderSystemEventsSubTab(area) {
+  if (!saveData) {
+    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    return;
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'sys-events-wrap';
+  wrap.style.cssText = 'display:flex; flex-direction:column; gap:14px;';
+
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.style.marginBottom = '0';
+  const topH3 = document.createElement('h3');
+  const evTitleLoc = L('modal.events.title');
+  topH3.textContent = (evTitleLoc && evTitleLoc !== 'modal.events.title') ? evTitleLoc : '📅 特殊日期事件排程總覽';
+  topCard.appendChild(topH3);
+  if (typeof renderSpecialEventsModalContent === 'function') {
+    renderSpecialEventsModalContent(topCard, { embedded: true });
+  }
+  wrap.appendChild(topCard);
+
+  const botHost = document.createElement('div');
+  botHost.className = 'sys-events-scenario-host';
+  if (typeof renderEmbeddedScenarioPanel === 'function') {
+    renderEmbeddedScenarioPanel(botHost, 'daily_event');
+  }
+  wrap.appendChild(botHost);
+
+  area.appendChild(wrap);
+}
+
+// Tab 7-3「🏅 稱號與心得」獨立子頁（直接複用 modal_titles.js 核心渲染）
+function renderSystemTitlesSubTab(area) {
+  if (!saveData?.pc) {
+    area.innerHTML = `<div class="card">${L('tab3.need_save')}</div>`;
+    return;
+  }
+  const host = document.createElement('div');
+  host.className = 'sys-titles-wrap';
+  if (typeof renderPcTitlesModal === 'function') {
+    renderPcTitlesModal(host);
+  }
+  area.appendChild(host);
+}
+
+// 主分頁「⚙️ 系統與紀錄」總入口（Batch 5 正式接軌）
+function renderSystemTab(area) {
+  if (currentSubTab === 'sys_events') {
+    renderSystemEventsSubTab(area);
+  } else if (currentSubTab === 'sys_titles') {
+    renderSystemTitlesSubTab(area);
+  } else if (currentSubTab === 'save_diff') {
+    if (typeof renderSaveDiffTab === 'function') renderSaveDiffTab(area);
+  } else {
+    renderSysRulesEditor(area);
+  }
 }

@@ -131,13 +131,13 @@ function renderSettingsModalContent(body) {
   const labRow = mkCheckRow(
     (optLabLoc && optLabLoc !== 'modal.settings.opt_lab_sandbox')
       ? optLabLoc
-      : '顯示第 7 分頁「🔬 實機測試沙盒」子頁（進階路徑探針與未知鍵偵察用）',
+      : '顯示第 9 分頁「🔬 實機測試沙盒」子頁（進階路徑探針與未知鍵偵察用）',
     prefs.showLabSandbox !== false,
     (v) => {
       if (typeof saveEditorGlobalPrefs === 'function') saveEditorGlobalPrefs({ showLabSandbox: v });
       if (typeof saveData !== 'undefined' && saveData && typeof currentSection !== 'undefined' && currentSection === 'lab') {
         if (!v && currentSubTab === 'lab_sandbox') {
-          currentSubTab = 'lab_macros';
+          currentSubTab = 'lab_scenarios';
         }
         if (typeof renderSubNav === 'function') renderSubNav();
         if (typeof renderEditor === 'function') renderEditor();

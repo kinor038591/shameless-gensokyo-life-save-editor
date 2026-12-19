@@ -357,7 +357,7 @@ function renderManManageModal(body) {
           if (typeof openMacroWithPreset === 'function') {
             openMacroWithPreset('depart_man', { mKey: mKeyTarget });
           } else if (typeof switchSection === 'function') {
-            switchSection('lab', 'lab_macros');
+            switchSection('map', 'housing_mgr');
           }
         };
         return goBtn;

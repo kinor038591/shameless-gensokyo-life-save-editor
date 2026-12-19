@@ -10,9 +10,10 @@ function openSpecialEventsModal() {
   });
 }
 
-function renderSpecialEventsModalContent(body) {
+function renderSpecialEventsModalContent(body, opts = null) {
+  const isEmbedded = Boolean(opts && opts.embedded);
   if (!saveData) {
-    if (typeof closeModal === 'function') closeModal();
+    if (!isEmbedded && typeof closeModal === 'function') closeModal();
     return;
   }
 
@@ -45,7 +46,7 @@ function renderSpecialEventsModalContent(body) {
   };
 
   const wrap = document.createElement('div');
-  wrap.className = 'events-modal-body';
+  wrap.className = isEmbedded ? 'events-modal-body events-embedded' : 'events-modal-body';
 
   // --- 頂部摘要列 ---
   const topBar = document.createElement('div');
@@ -68,7 +69,7 @@ function renderSpecialEventsModalContent(body) {
   leftTop.appendChild(hintSpan);
 
   topBar.appendChild(leftTop);
-  topBar.appendChild(makeGoMacroBtn());
+  if (!isEmbedded) topBar.appendChild(makeGoMacroBtn());
   wrap.appendChild(topBar);
 
   const flags = (saveData.flags && typeof saveData.flags === 'object') ? saveData.flags : {};
@@ -274,7 +275,8 @@ function renderSpecialEventsModalContent(body) {
     emptyNext.textContent = (emptyNextLoc && emptyNextLoc !== 'modal.events.next_empty')
       ? emptyNextLoc
       : '目前沒有排程中的未來事件。';
-    emptyRow.append(emptyNext, makeGoMacroBtn());
+    emptyRow.appendChild(emptyNext);
+    if (!isEmbedded) emptyRow.appendChild(makeGoMacroBtn());
     cardNext.appendChild(emptyRow);
   }
   wrap.appendChild(cardNext);

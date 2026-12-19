@@ -1,4 +1,4 @@
-// === 第三主分頁（子模組）：🏢 職業介紹所待招募候選人設計與組合紀錄（v4.7：純 v0.14+ 結構） ===
+// === 主分頁「🎛️ 人設與招募」（tab_recruits.js）：🏢 職業介紹所待招募候選人設計與組合紀錄 ===
 
 let recruitGenMode = 'random_archetype';
 let selectedRosterId = '';

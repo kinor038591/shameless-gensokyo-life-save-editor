@@ -1,4 +1,4 @@
-// === 第三主分頁：🎛️ 角色人設與招募設計（v4.9.2：Trial ver 0.5 / 12 女角 19 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
+// === 主分頁「🎛️ 人設與招募」（tab_design.js）：角色人設設計總表（12+ 女角 19 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
 
 // 對齊遊戲實機視覺分類與排序：先天・個性・素質 (14) ＋ 跨池開局 (motherly) ＋ 先天・性愛素質 (5)
 const HERO_INNATE_GENERAL_ORDER = [
@@ -182,7 +182,7 @@ function renderSingleHeroineDesignModal(body, hKey) {
   jumpAllBtn.onclick = () => {
     if (typeof closeAllModals === 'function') closeAllModals();
     else closeModal();
-    switchSection('compare', 'hero_matrix');
+    switchSection('design', 'hero_matrix');
   };
   btnGroup.appendChild(jumpAllBtn);
 
@@ -277,7 +277,7 @@ function renderSingleManDesignModal(body, mKey) {
   jumpAllBtn.onclick = () => {
     if (typeof closeAllModals === 'function') closeAllModals();
     else closeModal();
-    switchSection('compare', 'men_matrix');
+    switchSection('design', 'men_matrix');
   };
   btnGroup.appendChild(jumpAllBtn);
 

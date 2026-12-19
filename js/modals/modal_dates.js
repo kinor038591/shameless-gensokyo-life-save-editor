@@ -42,21 +42,22 @@ function openDatePlansModal(targetType = 'all', targetKey = null) {
   });
 }
 
-function renderDatePlansModalContent(body, targetType = 'all', targetKey = null) {
+function renderDatePlansModalContent(body, targetType = 'all', targetKey = null, opts = null) {
+  const isEmbedded = Boolean(opts && opts.embedded);
   if (!saveData) {
-    if (typeof closeModal === 'function') closeModal();
+    if (!isEmbedded && typeof closeModal === 'function') closeModal();
     return;
   }
 
   let targetName = '';
   if (targetType === 'pc') {
-    if (!saveData.pc) { if (typeof closeModal === 'function') closeModal(); return; }
+    if (!saveData.pc) { if (!isEmbedded && typeof closeModal === 'function') closeModal(); return; }
     targetName = saveData.pc.name || L('common.pc_default');
   } else if (targetType === 'man') {
-    if (!targetKey || !saveData.men?.[targetKey]) { if (typeof closeModal === 'function') closeModal(); return; }
+    if (!targetKey || !saveData.men?.[targetKey]) { if (!isEmbedded && typeof closeModal === 'function') closeModal(); return; }
     targetName = saveData.men[targetKey].name || targetKey;
   } else if (targetType === 'hero') {
-    if (!targetKey || !saveData.heroines?.[targetKey]) { if (typeof closeModal === 'function') closeModal(); return; }
+    if (!targetKey || !saveData.heroines?.[targetKey]) { if (!isEmbedded && typeof closeModal === 'function') closeModal(); return; }
     targetName = getHeroineName(targetKey, true);
   }
 
@@ -84,11 +85,18 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null)
     : { byUid: new Map(), totalConflictPlans: 0, hasAnyConflict: false };
 
   const rerenderSelf = () => {
+    if (isEmbedded) {
+      if (body) {
+        body.innerHTML = '';
+        renderDatePlansModalContent(body, targetType, targetKey, opts);
+      }
+      return;
+    }
     if (typeof activeModalRenderer === 'function' && activeModalRenderer) activeModalRenderer();
   };
 
   const wrap = document.createElement('div');
-  wrap.className = 'dates-modal-body';
+  wrap.className = isEmbedded ? 'card dates-modal-body dates-embedded' : 'dates-modal-body';
 
   // ==========================================
   // 1. 頂部列（對齊情報彈窗排版；純文字說明零 HTML 標籤）

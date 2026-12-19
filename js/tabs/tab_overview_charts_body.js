@@ -1,5 +1,5 @@
-// === Tab 0-5 視角 2：🤰 血統、風險與暗面（v4.9.2：懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因） ===
-// 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_0_charts.js 提供的共用輔助函式。
+// === 主分頁「📊 總覽與戰況」（tab_overview_charts_body.js）：視角 2 🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因） ===
+// 依賴：AnalyticsEngine (js/logic/analytics_engine.js) 與 tab_overview_charts.js 提供的共用輔助函式。
 
 let chartDangerScope = '7d';        // '7d' (近 7 日 / 受孕窗口) | 'all' (全生涯累計)
 let chartDangerView = 'actors';     // 'actors' (男方避孕習慣) | 'pairs_logged' (既有危險日紀錄) | 'pairs_potential' (全場潛在高危預警)

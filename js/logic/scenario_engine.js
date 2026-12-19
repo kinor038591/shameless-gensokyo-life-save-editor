@@ -1,6 +1,12 @@
-// === 共用遊戲邏輯層：[實驗性] 情境劇本巨集核心（v4.9.3：11 組劇本含「請離房客」與「特殊日期事件」 ＋ 共用住房指令層 ＋ 偏好記憶 ＋ 跨頁偵測單步復原） ===
+// === 共用遊戲邏輯層：scenario_engine.js — 情境設定引擎核心（11 組情境邏輯 ＋ 共用住房指令層 ＋ 偏好記憶 ＋ 跨頁偵測單步復原；嚴格零 DOM／零全域視窗依賴） ===
 
 const MACRO_PREFS_STORAGE_KEY = 'sgl_editor_macro_prefs_v1';
+
+// 純邏輯語系分隔符輔助（透過 globalThis 讀取語系代碼，維持 js/logic/ 嚴格零 DOM 與零瀏覽器視窗依賴）
+function _getScenarioListSep() {
+  const code = (typeof globalThis !== 'undefined' && globalThis.CURRENT_LANG_CODE) ? globalThis.CURRENT_LANG_CODE : '';
+  return code === 'en' ? ', ' : '、';
+}
 
 const MACRO_CATALOG = [
   'lover',
@@ -851,7 +857,7 @@ function buildMacroPreviewPlan(macroId, p) {
     const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
     const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
     const methodLbl = unawareMethod === 'drunk' ? L('macro.preg.unaw_drunk') : L('macro.preg.unaw_sleep');
-    const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+    const sep = _getScenarioListSep();
 
     const curCandArr = Array.isArray(preg.candidates) ? preg.candidates.filter(Boolean) : [];
     const nextCandArr = (nextKnown && !isUnknownBelieves) ? [p.believesActor] : [];
@@ -1128,7 +1134,7 @@ function buildMacroPreviewPlan(macroId, p) {
       if (p.giveConsumables) { adjSpecs.push(...MACRO_STARTER_CONSUMABLES); catNames.push(L('macro.boost.cat_consumables_short')); }
       if (p.giveGifts) { adjSpecs.push(...MACRO_STARTER_GIFTS); catNames.push(L('macro.boost.cat_gifts_short')); }
       if (adjSpecs.length > 0) {
-        const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+        const sep = _getScenarioListSep();
         if (overQty !== null) {
           const chgCnt = adjSpecs.filter(([id]) => (Number(items[id]) || 0) !== overQty).length;
           if (chgCnt > 0) {
@@ -1257,7 +1263,7 @@ function buildMacroPreviewPlan(macroId, p) {
       if (p.moveNow) pushDiff(`${hName}｜${L('ov.status.th_room')}`, fmtMacroRoom(h.room), fmtMacroRoom(targetRoom));
       const sharedMen = getRoomManNames(targetRoom);
       if (sharedMen.length > 0) {
-        const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+        const sep = _getScenarioListSep();
         const shLoc = L('macro.eff.housing_shared_man', { hero: hName, room: fmtMacroRoom(targetRoom), men: sharedMen.join(sep) });
         effects.push((shLoc && shLoc !== 'macro.eff.housing_shared_man')
           ? shLoc
@@ -1301,7 +1307,7 @@ function buildMacroPreviewPlan(macroId, p) {
       } else {
         const sharedMen = getRoomManNames(sharedRoom);
         if (sharedMen.length > 0) {
-          const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+          const sep = _getScenarioListSep();
           const shLoc = L('macro.eff.housing_shared_man', { hero: `${hName}、${phName}`, room: fmtMacroRoom(sharedRoom), men: sharedMen.join(sep) });
           effects.push((shLoc && shLoc !== 'macro.eff.housing_shared_man')
             ? shLoc
@@ -1375,7 +1381,7 @@ function buildMacroPreviewPlan(macroId, p) {
       : { ok: false };
     if (!impact.ok) return { diffs, effects, valid: false };
 
-    const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+    const sep = _getScenarioListSep();
     const mName = impact.name;
     const goneLblLoc = L('macro.depart.lbl_gone');
     const goneLbl = (goneLblLoc && goneLblLoc !== 'macro.depart.lbl_gone') ? goneLblLoc : '已離開 (gone)';
@@ -1470,7 +1476,7 @@ function buildMacroPreviewPlan(macroId, p) {
 
   if (macroId === 'daily_event') {
     const curDay = Number(saveData.day) || 1;
-    const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+    const sep = _getScenarioListSep();
     const evId = String(p.eventId || '').trim();
     if (!evId) return { diffs, effects, valid: false };
     const mode = p.targetMode === 'today' ? 'today' : 'next';
