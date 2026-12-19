@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11';
+const EDITOR_VERSION = 'v4.11.2';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -50,7 +50,6 @@ const exportBtn = document.getElementById('exportBtn');
 const changesReviewBtn = document.getElementById('changesReviewBtn');
 const snapshotsBtn = document.getElementById('snapshotsBtn');
 const revertAllBtn = document.getElementById('revertAllBtn');
-const progressStatusBtn = document.getElementById('progressStatusBtn');
 const mainNav = document.getElementById('mainNav');
 const subNav = document.getElementById('subNav');
 const editorArea = document.getElementById('editorArea');
@@ -492,23 +491,21 @@ function executeSaveFileExport() {
 let _lastAutoApplyUndo = null;
 
 function updateProgressStatusBadge() {
-  if (!progressStatusBtn) return;
-  if (typeof hasProgressData !== 'function' || !hasProgressData()) {
-    progressStatusBtn.style.display = 'none';
-    return;
+  const extNavBtn = document.querySelector('#mainNav .nav-btn[data-sec="external"]');
+  const loaded = (typeof hasProgressData === 'function' && hasProgressData());
+  if (extNavBtn) {
+    extNavBtn.classList.toggle('has-progress-loaded', loaded);
+    if (!loaded) {
+      extNavBtn.removeAttribute('title');
+    } else {
+      const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
+      if (sum) {
+        extNavBtn.title = `${sum.fileName} (v${sum.version ?? '?'}) | Orbs: ${sum.orbsCount} | gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? ` | *${sum.changedCount}` : ''}`;
+      } else {
+        extNavBtn.title = 'progress.json';
+      }
+    }
   }
-  const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
-  progressStatusBtn.style.display = 'inline-flex';
-  if (!sum) {
-    progressStatusBtn.textContent = '🗂️ progress.json';
-    return;
-  }
-  const tags = [];
-  if (sum.galleryAll) tags.push('✨');
-  if (sum.hasChanges) tags.push('*');
-  const suffix = tags.length > 0 ? ` ${tags.join('')}` : '';
-  progressStatusBtn.textContent = `🗂️ ${sum.fileName}${suffix}`;
-  progressStatusBtn.title = `已載入 ${sum.fileName} (v${sum.version ?? '?'})｜寶珠 ${sum.orbsCount}｜gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? `｜已變更 ${sum.changedCount} 項` : ''}（點擊管理）`;
 }
 
 function updateSnapshotsBtnBadge() {
@@ -754,7 +751,8 @@ function getSubNavItems(sec) {
     const dateCount = (typeof collectAllDatePlans === 'function') ? collectAllDatePlans(saveData).length : 0;
     const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
     items.push({ id: 'dates_mgr', label: _subLbl('sub.dates_mgr', '📅 約會排程 ({n})', { n: dateCount }), extraClass: 'pc-sub' });
-    items.push({ id: 'drug_log', label: L("sub.drug_log", { n: saveData.pc?.drug_log?.length || 0 }) });
+    const drugTotal = (saveData.pc?.drug_log?.length || 0) + Object.keys(saveData.flags?.incense || {}).length;
+    items.push({ id: 'drug_log', label: L("sub.drug_log", { n: drugTotal }) });
     items.push({ id: 'intel_lib', label: L("sub.intel_lib") });
     items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }) });
   } else if (sec === 'map') {

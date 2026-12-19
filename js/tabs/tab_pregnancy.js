@@ -1,12 +1,12 @@
 // === 主分頁「💕 親密與懷孕」（tab_pregnancy.js）：🤰 懷孕與危險日管理（危險日推算 ＋ 懷孕設定 ＋ 未滿 7 天生父認知微調） ===
 
-let _pregActiveView = 'all'; // 'all' | 'cycle' | 'pregnancy' | 'cognition'
+let _pregActiveView = 'cycle'; // 'cycle' | 'pregnancy' | 'cognition'
 let _pregCogSelectedHero = '';
 let _pregCogTargetActor = 'pc';
 
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
-    _pregActiveView = 'all';
+    _pregActiveView = 'cycle';
     _pregCogSelectedHero = '';
     _pregCogTargetActor = 'pc';
   });
@@ -300,23 +300,20 @@ function renderPregnancyTab(area) {
     }
   }
 
+  if (!['cycle', 'pregnancy', 'cognition'].includes(_pregActiveView)) {
+    _pregActiveView = 'cycle';
+  }
+
   const wrap = document.createElement('div');
   wrap.className = 'preg-hub-wrap';
-  wrap.style.cssText = 'display:flex; flex-direction:column; gap:14px;';
 
-  // 頂部分段聚焦切換列
-  const topBar = document.createElement('div');
-  topBar.className = 'card';
-  topBar.style.cssText = 'margin-bottom:0; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;';
-
-  const titleSpan = document.createElement('strong');
-  titleSpan.style.color = '#f5c2e7';
-  titleSpan.textContent = _pregL('sub.pregnancy_mgr', '🤰 懷孕與危險日管理');
+  // 第 3 層級切換列（對齊戰況排行與趨勢左上分段樣式）
+  const viewBar = document.createElement('div');
+  viewBar.className = 'chart-view-bar';
 
   const seg = document.createElement('div');
-  seg.className = 'ov-seg-group';
+  seg.className = 'ov-seg-group chart-view-seg';
   const viewDefs = [
-    { id: 'all',       label: _pregL('preg.view_all', '📋 全部展開') },
     { id: 'cycle',     label: _pregL('preg.view_cycle', '🩸 危險日管理') },
     { id: 'pregnancy', label: _pregL('preg.view_setup', '🤰 懷孕設定') },
     { id: 'cognition', label: _pregL('preg.view_cognition', '🧪 生父認知微調') }
@@ -333,28 +330,24 @@ function renderPregnancyTab(area) {
     seg.appendChild(b);
   });
 
-  topBar.append(titleSpan, seg);
-  wrap.appendChild(topBar);
+  viewBar.appendChild(seg);
+  wrap.appendChild(viewBar);
 
   // 區塊 1：🩸 危險日推算與相位管理
-  if (_pregActiveView === 'all' || _pregActiveView === 'cycle') {
+  if (_pregActiveView === 'cycle') {
     if (typeof buildCycleCalibratorCard === 'function') {
       wrap.appendChild(buildCycleCalibratorCard(false, { embedded: true }));
     }
-  }
-
-  // 區塊 2：🤰 懷孕設定與狀態調整（共用情境設定面板）
-  if (_pregActiveView === 'all' || _pregActiveView === 'pregnancy') {
+  } else if (_pregActiveView === 'pregnancy') {
+    // 區塊 2：🤰 懷孕設定與狀態調整（共用情境設定面板）
     const pregHost = document.createElement('div');
     pregHost.className = 'preg-scenario-host';
     if (typeof renderEmbeddedScenarioPanel === 'function') {
       renderEmbeddedScenarioPanel(pregHost, 'pregnancy');
     }
     wrap.appendChild(pregHost);
-  }
-
-  // 區塊 3：🧪 未滿 7 天懷孕生父認知微調
-  if (_pregActiveView === 'all' || _pregActiveView === 'cognition') {
+  } else if (_pregActiveView === 'cognition') {
+    // 區塊 3：🧪 未滿 7 天懷孕生父認知微調
     wrap.appendChild(buildPregCognitionCard());
   }
 

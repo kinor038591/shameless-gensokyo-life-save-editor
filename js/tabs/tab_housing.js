@@ -1,10 +1,10 @@
 // === 主分頁「🗺️ 地圖與住房」（tab_housing.js）：🏠 住房・同居與請離中心（住戶管理 ＋ 入住同居 ＋ 請離房客） ===
 
-let _housingActiveView = 'all'; // 'all' | 'residents' | 'housing' | 'depart_man'
+let _housingActiveView = 'residents'; // 'residents' | 'housing' | 'depart_man'
 
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
-    _housingActiveView = 'all';
+    _housingActiveView = 'residents';
   });
 }
 
@@ -51,7 +51,7 @@ function renderResidentsManagerModal(body, opts = null) {
   const totalCohab = cohabHeroSet.size;
 
   const wrap = document.createElement('div');
-  wrap.className = 'housing-modal-body';
+  wrap.className = isEmbedded ? 'housing-modal-body housing-embedded' : 'housing-modal-body';
 
   // 頂部房況與同居統計摘要條
   const summaryBar = document.createElement('div');
@@ -63,6 +63,9 @@ function renderResidentsManagerModal(body, opts = null) {
     <span class="housing-summary-tip">${L('map_ui.mgr_summary_tip')}</span>
   `;
   wrap.appendChild(summaryBar);
+
+  const tablesGrid = document.createElement('div');
+  tablesGrid.className = 'housing-tables-grid';
 
   // =========================================================
   // 區塊 1：女主角住處與同居管理
@@ -249,7 +252,7 @@ function renderResidentsManagerModal(body, opts = null) {
   hTbl.appendChild(hTbody);
   hTblWrap.appendChild(hTbl);
   hCard.appendChild(hTblWrap);
-  wrap.appendChild(hCard);
+  tablesGrid.appendChild(hCard);
 
   // =========================================================
   // 區塊 2：現存房客睡房管理（含搬至長屋 ⇄ 邀回宅邸、自然同房標示）
@@ -448,7 +451,8 @@ function renderResidentsManagerModal(body, opts = null) {
     mTblWrap.appendChild(mTbl);
     mCard.appendChild(mTblWrap);
   }
-  wrap.appendChild(mCard);
+  tablesGrid.appendChild(mCard);
+  wrap.appendChild(tablesGrid);
 
   body.appendChild(wrap);
 }
@@ -469,23 +473,20 @@ function renderHousingTab(area) {
     }
   }
 
+  if (!['residents', 'housing', 'depart_man'].includes(_housingActiveView)) {
+    _housingActiveView = 'residents';
+  }
+
   const wrap = document.createElement('div');
   wrap.className = 'housing-hub-wrap';
-  wrap.style.cssText = 'display:flex; flex-direction:column; gap:14px;';
 
-  // 頂部分段聚焦列
-  const topBar = document.createElement('div');
-  topBar.className = 'card';
-  topBar.style.cssText = 'margin-bottom:0; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;';
-
-  const titleSpan = document.createElement('strong');
-  titleSpan.style.color = '#89dceb';
-  titleSpan.textContent = _housingL('sub.housing_mgr', '🏠 住房・同居與請離中心');
+  // 第 3 層級切換列（對齊戰況排行與趨勢左上分段樣式）
+  const viewBar = document.createElement('div');
+  viewBar.className = 'chart-view-bar';
 
   const seg = document.createElement('div');
-  seg.className = 'ov-seg-group';
+  seg.className = 'ov-seg-group chart-view-seg';
   const viewDefs = [
-    { id: 'all',        label: _housingL('housing.view_all', '📋 全部展開') },
     { id: 'residents',  label: _housingL('housing.view_residents', '🛎️ 住戶入住／退房') },
     { id: 'housing',    label: _housingL('housing.view_cohab', '💕 入住與同居安排') },
     { id: 'depart_man', label: _housingL('housing.view_depart', '🚪 請離房客') }
@@ -502,11 +503,11 @@ function renderHousingTab(area) {
     seg.appendChild(b);
   });
 
-  topBar.append(titleSpan, seg);
-  wrap.appendChild(topBar);
+  viewBar.appendChild(seg);
+  wrap.appendChild(viewBar);
 
   // 區塊 1：🛎️ 住戶入住／退房管理
-  if (_housingActiveView === 'all' || _housingActiveView === 'residents') {
+  if (_housingActiveView === 'residents') {
     const resCard = document.createElement('div');
     resCard.className = 'card';
     resCard.style.marginBottom = '0';
@@ -515,20 +516,16 @@ function renderHousingTab(area) {
     resCard.appendChild(resHead);
     renderResidentsManagerModal(resCard, { embedded: true });
     wrap.appendChild(resCard);
-  }
-
-  // 區塊 2：💕 入住與同居安排（共用情境設定面板）
-  if (_housingActiveView === 'all' || _housingActiveView === 'housing') {
+  } else if (_housingActiveView === 'housing') {
+    // 區塊 2：💕 入住與同居安排（共用情境設定面板）
     const hHost = document.createElement('div');
     hHost.className = 'housing-scenario-host';
     if (typeof renderEmbeddedScenarioPanel === 'function') {
       renderEmbeddedScenarioPanel(hHost, 'housing');
     }
     wrap.appendChild(hHost);
-  }
-
-  // 區塊 3：🚪 請離房客（請出幻想鄉）（共用情境設定面板）
-  if (_housingActiveView === 'all' || _housingActiveView === 'depart_man') {
+  } else if (_housingActiveView === 'depart_man') {
+    // 區塊 3：🚪 請離房客（請出幻想鄉）（共用情境設定面板）
     const dHost = document.createElement('div');
     dHost.className = 'depart-scenario-host';
     if (typeof renderEmbeddedScenarioPanel === 'function') {

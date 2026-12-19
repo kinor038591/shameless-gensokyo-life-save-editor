@@ -223,6 +223,9 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
   // 是否顯示 cycle_phase 數值：獨立彈窗固定顯示；內嵌卡僅於手動校準模式顯示
   const showPhaseBadge = isModal || isManual;
 
+  const rowsWrap = document.createElement('div');
+  rowsWrap.className = 'cycle-rows-grid';
+
   hKeys.forEach(hKey => {
     const h = saveData.heroines[hKey];
     if (!h || !h.self) return;
@@ -327,8 +330,9 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
     }
 
     row.appendChild(rightGrp);
-    cycleCard.appendChild(row);
+    rowsWrap.appendChild(row);
   });
 
+  cycleCard.appendChild(rowsWrap);
   return cycleCard;
 }

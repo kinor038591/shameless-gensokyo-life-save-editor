@@ -3,12 +3,16 @@
 let _dateModalScope = 'target';       // 'target' | 'all'
 let _dateModalShowHistory = false;    // 是否展開「📍 約會地點歷史」
 let _dateModalHistoryHero = '';       // 主角／全部視角下檢視地點歷史所選女角 ID
+let _lastAddedDatePlanRef = null;     // 標記本次剛新增的約會物件參考（高光＋NEW 徽章）
+let _shouldScrollToNewDatePlan = false;
 
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
     _dateModalScope = 'target';
     _dateModalShowHistory = false;
     _dateModalHistoryHero = '';
+    _lastAddedDatePlanRef = null;
+    _shouldScrollToNewDatePlan = false;
   });
 }
 
@@ -35,6 +39,8 @@ function openDatePlansModal(targetType = 'all', targetKey = null) {
 
   _dateModalScope = (effType === 'all') ? 'all' : 'target';
   _dateModalShowHistory = false;
+  _lastAddedDatePlanRef = null;
+  _shouldScrollToNewDatePlan = false;
 
   // B7A-BUG-03：僅傳入識別鍵，每次重繪皆即時自 saveData 讀取最新資料防閉包鎖死
   openModal(modalTitle, (modalBody) => {
@@ -171,30 +177,35 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
   addBtn.disabled = hKeys.length === 0;
   addBtn.onclick = () => {
     if (hKeys.length === 0) return;
+    let createdPlan = null;
     if (targetType === 'man' && !isAllScope) {
       const mObj = saveData.men?.[targetKey];
       if (!mObj) return;
       if (!Array.isArray(mObj.date_plans)) mObj.date_plans = [];
-      mObj.date_plans.push({
+      createdPlan = {
         day: curDay + 1,
         slot: 'evening',
         with: hKeys[0],
         met: false
-      });
+      };
+      mObj.date_plans.push(createdPlan);
     } else {
       if (!saveData.pc) return;
       if (!Array.isArray(saveData.pc.date_plans)) saveData.pc.date_plans = [];
       const pickedWith = (targetType === 'hero' && targetKey && hKeys.includes(targetKey))
         ? targetKey
         : hKeys[0];
-      saveData.pc.date_plans.push({
+      createdPlan = {
         day: curDay + 1,
         slot: 'evening',
         with: pickedWith,
         met: false,
         made: `${curDay}:${curSlot}`
-      });
+      };
+      saveData.pc.date_plans.push(createdPlan);
     }
+    _lastAddedDatePlanRef = createdPlan;
+    _shouldScrollToNewDatePlan = true;
     notifyDataChanged();
   };
   rightGrp.appendChild(addBtn);
@@ -403,10 +414,17 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
   const tagOwnerCfLoc = L('modal.dates.tag_owner_conflict');
   const tagOwnerCfLbl = (tagOwnerCfLoc && tagOwnerCfLoc !== 'modal.dates.tag_owner_conflict') ? tagOwnerCfLoc : '⚠️ 重複邀約';
 
+  let newlyAddedRowEl = null;
+
   shownPlans.forEach(entry => {
     const plan = entry.plan;
     const rowConflict = conflicts.byUid.get(entry.uid) || null;
+    const isNewAdded = Boolean(_lastAddedDatePlanRef && plan === _lastAddedDatePlanRef);
     const tr = document.createElement('tr');
+    if (isNewAdded) {
+      tr.classList.add('date-new-row');
+      newlyAddedRowEl = tr;
+    }
     if (rowConflict) {
       tr.classList.add('date-conflict-row');
       tr.style.backgroundColor = 'rgba(243, 139, 168, 0.10)';
@@ -451,7 +469,17 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
           if (res.ok) notifyDataChanged();
         }
       };
-      tdOwner.appendChild(ownerSel);
+      if (isNewAdded) {
+        const ownerWrap = document.createElement('div');
+        ownerWrap.style.cssText = 'display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap;';
+        const newTag = document.createElement('span');
+        newTag.className = 'mini-tag date-new-badge';
+        newTag.textContent = 'NEW';
+        ownerWrap.append(newTag, ownerSel);
+        tdOwner.appendChild(ownerWrap);
+      } else {
+        tdOwner.appendChild(ownerSel);
+      }
       tr.appendChild(tdOwner);
     }
 
@@ -466,7 +494,17 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
       plan.day = Math.max(1, Math.floor(Number(e.target.value) || 1));
       notifyDataChanged();
     };
-    tdDay.appendChild(dayInp);
+    if (isNewAdded && !showOwnerCol) {
+      const dayWrap = document.createElement('div');
+      dayWrap.style.cssText = 'display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap;';
+      const newTag = document.createElement('span');
+      newTag.className = 'mini-tag date-new-badge';
+      newTag.textContent = 'NEW';
+      dayWrap.append(newTag, dayInp);
+      tdDay.appendChild(dayWrap);
+    } else {
+      tdDay.appendChild(dayInp);
+    }
     if (rowConflict?.ownerConflict) {
       const badgeWrap = document.createElement('div');
       badgeWrap.style.marginTop = '3px';
@@ -574,6 +612,7 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
     delBtn.textContent = L('modal.dates.btn_cancel');
     delBtn.onclick = () => {
       const ownerObj = entry.ownerType === 'pc' ? saveData.pc : saveData.men?.[entry.ownerKey];
+      if (plan === _lastAddedDatePlanRef) _lastAddedDatePlanRef = null;
       if (ownerObj && Array.isArray(ownerObj.date_plans) && entry.planIdx >= 0 && entry.planIdx < ownerObj.date_plans.length) {
         ownerObj.date_plans.splice(entry.planIdx, 1);
         if (ownerObj.date_plans.length === 0) {
@@ -596,4 +635,11 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
   tblWrap.appendChild(tbl);
   wrap.appendChild(tblWrap);
   body.appendChild(wrap);
+
+  if (newlyAddedRowEl && _shouldScrollToNewDatePlan) {
+    _shouldScrollToNewDatePlan = false;
+    requestAnimationFrame(() => {
+      newlyAddedRowEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    });
+  }
 }

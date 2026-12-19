@@ -279,6 +279,7 @@ function renderPcAdvancedModal(body) {
     [L('pc.field.build'), createLazyAdvInput(() => pc, () => pc, 'build', '', 'text', null, ['pc', 'build']), L('pc.field.build.tip'), false, 'pc.build'],
     [L('pc.field.title'), createLazyAdvInput(() => pc, () => pc, 'title', '', 'text', null, ['pc', 'title']), L('pc.field.title.tip'), false, 'pc.title'],
     [L('pc.field.skip_days'), createLazyAdvInput(() => pc, () => pc, 'skip_days', 0, 'number', null, ['pc', 'skip_days']), null, false, 'pc.skip_days'],
+    [L('pc.field.stamina_day'), createLazyAdvInput(() => pc, () => pc, 'stamina_day', 0, 'number', null, ['pc', 'stamina_day']), L('pc.field.stamina_day.tip'), false, 'pc.stamina_day'],
     [L('pc.field.companion'), createLazyAdvInput(() => pc, () => pc, 'companion', '', 'text', null, ['pc', 'companion']), L('pc.field.companion.tip'), false, 'pc.companion'],
     [L('pc.field.companion_mode'), createLazyAdvInput(() => pc, () => pc, 'companion_mode', '', 'text', null, ['pc', 'companion_mode']), null, false, 'pc.companion_mode'],
     [L('pc.field.exp_count'), createLazyAdvInput(getExpPast, ensureExpPast, 'count', 0, 'number', null, ['pc', 'exp_past', 'count'], cleanExpPast), null, false, 'pc.exp_past.count'],
@@ -532,7 +533,8 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('hero.field.leaving'), leavingWrap, L('hero.field.leaving.tip'), false, 'leaving'],
     [L('stat.hypno'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'hypno', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'hypno'], cleanHNoncon), null, false, 'pack.noncon.hypno'],
     [L('hero.field.hypno_depth'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'depth', 0, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'depth'], cleanHNoncon), null, false, 'pack.noncon.depth'],
-    [L('stat.sleep_drug'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'sleep_drug', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug'], cleanHNoncon), null, false, 'pack.noncon.sleep_drug']
+    [L('stat.sleep_drug'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'sleep_drug', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug'], cleanHNoncon), null, false, 'pack.noncon.sleep_drug'],
+    [L('hero.field.nap_day'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'nap_day', -1, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'nap_day'], cleanHNoncon), L('hero.field.nap_day.tip'), false, 'pack.noncon.nap_day']
   ]));
 
   // --- 卡片 2：後天素質計數、吻痕痕跡與傾訴排程 ---
@@ -871,7 +873,8 @@ function renderManAdvancedModal(body, manKey) {
   ]));
 
   const manStatusRows = [
-    [L('man.field.numbed_day'), createLazyAdvInput(() => man, () => man, 'numbed_day', 0, 'number', null, ['men', manKey, 'numbed_day']), L('man.field.numbed_day.tip'), false, 'numbed_day'],
+    [L('man.field.numbed_day'), createLazyAdvInput(() => man, () => man, 'numbed_day', -1, 'number', null, ['men', manKey, 'numbed_day']), L('man.field.numbed_day.tip'), false, 'numbed_day'],
+    [L('man.field.stamina_day'), createLazyAdvInput(() => man, () => man, 'stamina_day', 0, 'number', null, ['men', manKey, 'stamina_day']), L('man.field.stamina_day.tip'), false, 'stamina_day'],
     [L('man.field.gone'), goneRo, L('man.field.gone.tip'), false, 'gone'],
     [L('stat.hypno'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'hypno', false, 'boolean', null, ['men', manKey, 'pack', 'noncon', 'hypno'], cleanManNoncon), null, false, 'pack.noncon.hypno'],
     [L('stat.sleep_drug'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'sleep_drug', false, 'boolean', null, ['men', manKey, 'pack', 'noncon', 'sleep_drug'], cleanManNoncon), null, false, 'pack.noncon.sleep_drug']

@@ -756,9 +756,9 @@ function buildMacroPreviewPlan(macroId, p) {
   const diffs = [];
   const effects = [];
 
-  const pushDiff = (label, curVal, nextVal) => {
+  const pushDiff = (label, curVal, nextVal, tip = '') => {
     if (String(curVal) !== String(nextVal)) {
-      diffs.push({ label, cur: fmtMacroVal(curVal), next: fmtMacroVal(nextVal) });
+      diffs.push({ label, cur: fmtMacroVal(curVal), next: fmtMacroVal(nextVal), tip: tip || '' });
     }
   };
 
@@ -1524,21 +1524,28 @@ function buildMacroPreviewPlan(macroId, p) {
     const curTodayId = String(saveData.flags?.today_event?.id || '').trim();
     const curNextObj = saveData.flags?.next_event || null;
 
+    const todayEvLoc = L('modal.events.sec_today');
+    const todayEvLbl = (todayEvLoc && todayEvLoc !== 'modal.events.sec_today') ? todayEvLoc : '☀️ 當日進行中事件';
+    const nextEvLoc = L('modal.events.sec_next');
+    const nextEvLbl = (nextEvLoc && nextEvLoc !== 'modal.events.sec_next') ? nextEvLoc : '📅 已排程之未來事件';
+    const guestsLoc = L('modal.events.banquet_guests_lbl');
+    const guestsLbl = (guestsLoc && guestsLoc !== 'modal.events.banquet_guests_lbl') ? guestsLoc : '宴會賓客';
+
     if (mode === 'today') {
       const curStr = curTodayId
         ? ((typeof getDailyEventDef === 'function') ? getDailyEventDef(curTodayId).label : curTodayId)
         : L('common.none');
-      pushDiff('flags.today_event', curStr, `${evDef.icon} ${evDef.label}`);
+      pushDiff(todayEvLbl, curStr, `${evDef.icon} ${evDef.label}`, L('common.param_prefix', { param: 'flags.today_event' }));
       if (curNextObj?.id && Number(curNextObj.day) <= curDay) {
         const oldNDef = (typeof getDailyEventDef === 'function') ? getDailyEventDef(curNextObj.id) : { label: curNextObj.id };
-        pushDiff('flags.next_event', `Day ${curNextObj.day} ${oldNDef.label}`, L('common.none'));
+        pushDiff(nextEvLbl, `Day ${curNextObj.day} ${oldNDef.label}`, L('common.none'), L('common.param_prefix', { param: 'flags.next_event' }));
       }
     } else {
       const oldNLabel = curNextObj?.id
         ? ((typeof getDailyEventDef === 'function') ? getDailyEventDef(curNextObj.id).label : curNextObj.id)
         : '';
       const curStr = curNextObj?.id ? `Day ${curNextObj.day ?? '?'} ${oldNLabel}` : L('common.none');
-      pushDiff('flags.next_event', curStr, `Day ${targetDay} ${evDef.icon} ${evDef.label}`);
+      pushDiff(nextEvLbl, curStr, `Day ${targetDay} ${evDef.icon} ${evDef.label}`, L('common.param_prefix', { param: 'flags.next_event' }));
     }
 
     if (useGuests && guests.length > 0) {
@@ -1548,7 +1555,7 @@ function buildMacroPreviewPlan(macroId, p) {
         ? `${prevDay ? `Day ${prevDay}: ` : ''}${prevIds.map(k => getHeroineName(k, true)).join(sep)}`
         : L('common.none');
       const nextStr = `Day ${targetDay}: ${guests.map(k => getHeroineName(k, true)).join(sep)}`;
-      pushDiff('flags.banquet_guests', prevStr, nextStr);
+      pushDiff(`🍶 ${guestsLbl}`, prevStr, nextStr, L('common.param_prefix', { param: 'flags.banquet_guests' }));
     }
 
     if (evDef.desc) {
@@ -1592,7 +1599,9 @@ function buildMacroPreviewPlan(macroId, p) {
       const formatDateList = (arr) => arr.map(dc => {
         const slotTxt = L(`slot.${dc.slot}`);
         const hTxt = getHeroineName(dc.withKey, true);
-        return `${dc.ownerName}×${hTxt}(Day ${dc.day} ${slotTxt}${dc.severity === 'high' ? '·高衝突' : ''})`;
+        const hcLoc = L('scenario.eff.event_high_conflict');
+        const hcTag = (hcLoc && hcLoc !== 'scenario.eff.event_high_conflict') ? hcLoc : '·高衝突';
+        return `${dc.ownerName}×${hTxt}(Day ${dc.day} ${slotTxt}${dc.severity === 'high' ? hcTag : ''})`;
       }).join(sep);
 
       if (p.clearConflictDates && removableDates.length > 0) {
@@ -1619,7 +1628,11 @@ function buildMacroPreviewPlan(macroId, p) {
     }
 
     if (conflicts.liveConflicts.length > 0) {
-      const liveStr = conflicts.liveConflicts.map(lc => `${fmtMacroActor(lc.actorKey)}×${fmtMacroActor(lc.heroKey)}(${lc.kind === 'ongoing_sex' ? '親密中' : '約會中'})`).join(sep);
+      const sexLoc = L('scenario.eff.event_live_sex');
+      const dateLoc = L('scenario.eff.event_live_date');
+      const liveSexTxt = (sexLoc && sexLoc !== 'scenario.eff.event_live_sex') ? sexLoc : '親密中';
+      const liveDateTxt = (dateLoc && dateLoc !== 'scenario.eff.event_live_date') ? dateLoc : '約會中';
+      const liveStr = conflicts.liveConflicts.map(lc => `${fmtMacroActor(lc.actorKey)}×${fmtMacroActor(lc.heroKey)}(${lc.kind === 'ongoing_sex' ? liveSexTxt : liveDateTxt})`).join(sep);
       const lwLoc = L('scenario.eff.event_live_warn', { list: liveStr });
       effects.push((lwLoc && lwLoc !== 'scenario.eff.event_live_warn')
         ? lwLoc
@@ -1627,7 +1640,13 @@ function buildMacroPreviewPlan(macroId, p) {
     }
 
     if (conflicts.guestWarnings.length > 0) {
-      const reasonMap = { asleep: '熟睡中', dead_drunk: '醉倒中', near_birth: '臨近預產期', leaving: '準備離開' };
+      const _rLoc = (k, fb) => { const v = L(k); return (v && v !== k) ? v : fb; };
+      const reasonMap = {
+        asleep:     _rLoc('scenario.eff.event_reason_asleep', '熟睡中'),
+        dead_drunk: _rLoc('scenario.eff.event_reason_dead_drunk', '醉倒中'),
+        near_birth: _rLoc('scenario.eff.event_reason_near_birth', '臨近預產期'),
+        leaving:    _rLoc('scenario.eff.event_reason_leaving', '準備離開')
+      };
       const gwStr = conflicts.guestWarnings.map(g => `${getHeroineName(g.hKey, true)}(${g.reasons.map(r => reasonMap[r] || r).join('/')})`).join(sep);
       const gwLoc = L('scenario.eff.event_guest_warn', { list: gwStr });
       effects.push((gwLoc && gwLoc !== 'scenario.eff.event_guest_warn')
@@ -2332,6 +2351,715 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         });
       });
     }
+  }
+
+  macroPostApplyDirty = false;
+  notifyDataChanged({ fromMacro: true });
+  return true;
+}
+
+// ============================================================================
+// Tab 4-2 施藥與薰香工坊純邏輯引擎（嚴格零 DOM／零全域視窗依賴）
+// 實測基準：save_62~65 / save_71~80 / save_82~85
+// ============================================================================
+
+const APHRO_LUST_BY_LIBIDO = {
+  low: 20,
+  modest: 32,
+  high: 50,
+  insatiable: 60
+};
+
+const DRUG_WORKSHOP_SLOT_KEYS = ['early', 'morning', 'noon', 'evening', 'night', 'late'];
+
+function getHeroineAphroLustDelta(hObj) {
+  const lib = String(hObj?.traits?.libido || 'modest');
+  return Object.prototype.hasOwnProperty.call(APHRO_LUST_BY_LIBIDO, lib)
+    ? APHRO_LUST_BY_LIBIDO[lib]
+    : 32;
+}
+
+function getCharacterDefaultHomeRoom(charKey, root = saveData) {
+  const r = root || saveData;
+  if (!r || !charKey) return '';
+  if (charKey === 'pc') return 'room_pc';
+  if (r.heroines?.[charKey]) {
+    if (r.own_rooms?.[charKey]) return r.own_rooms[charKey];
+    if (r.heroines[charKey].home_room) return r.heroines[charKey].home_room;
+    if (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined' && HERO_DEFAULT_HOME_ROOMS[charKey]) {
+      return HERO_DEFAULT_HOME_ROOMS[charKey];
+    }
+    return '';
+  }
+  if (r.men?.[charKey]) {
+    return r.men[charKey].own_room || '';
+  }
+  return '';
+}
+
+function getCharacterActiveDrugBadges(charKey, root = saveData) {
+  const r = root || saveData;
+  const out = [];
+  if (!r || !charKey) return out;
+  const curDay = Number(r.day) || 1;
+
+  if (charKey === 'pc') {
+    if (Number(r.pc?.stamina_day) === curDay) {
+      out.push({ id: 'stamina', icon: '🔥', labelKey: 'item.stamina', tone: 'warn' });
+    }
+    return out;
+  }
+
+  const h = r.heroines?.[charKey];
+  if (h) {
+    const drugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+    if (drugs.includes('aphro')) out.push({ id: 'aphro', icon: '💗', labelKey: 'item.aphro', tone: 'pink' });
+    if (drugs.includes('ovul')) out.push({ id: 'ovul', icon: '🥚', labelKey: 'item.ovul', tone: 'purple' });
+    if (h.pack?.noncon?.sleep_drug) out.push({ id: 'sleep_drug', icon: '💤', labelKey: 'stat.sleep_drug', tone: 'info' });
+    else if (h.self?.asleep) out.push({ id: 'asleep', icon: '💤', labelKey: 'hero.flag.asleep', tone: 'info' });
+    if (Number(h.pack?.noncon?.nap_day) === curDay) out.push({ id: 'nap', icon: '😴', labelKey: 'influence.ws.badge_nap', tone: 'info' });
+    return out;
+  }
+
+  const m = r.men?.[charKey];
+  if (m) {
+    if (Number(m.numbed_day) === curDay) out.push({ id: 'sedative', icon: '🧊', labelKey: 'item.sedative', tone: 'warn' });
+    if (Number(m.stamina_day) === curDay) out.push({ id: 'stamina', icon: '🔥', labelKey: 'item.stamina', tone: 'warn' });
+    if (m.pack?.noncon?.sleep_drug) out.push({ id: 'sleep_drug', icon: '💤', labelKey: 'stat.sleep_drug', tone: 'info' });
+  }
+  return out;
+}
+
+function _formatWorkshopRoomLabel(roomId) {
+  if (!roomId) return L('common.none');
+  const loc = L(`map.room.${roomId}`);
+  return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
+}
+
+function _resolveWorkshopTargetRoom(charKey, moveMode, customRoom, root) {
+  if (moveMode === 'home') return getCharacterDefaultHomeRoom(charKey, root);
+  if (moveMode === 'pc_room') return 'room_pc';
+  if (moveMode === 'custom') return String(customRoom || '').trim();
+  return '';
+}
+
+function _getRoomNonPcOccupants(roomId, root) {
+  const occupants = [];
+  if (!roomId || !root) return occupants;
+  const activeMen = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys(root)
+    : Object.keys(root.men || {}).filter(k => root.men[k] && !root.men[k].gone);
+  activeMen.forEach(mk => {
+    if (root.men[mk]?.room === roomId) occupants.push(mk);
+  });
+  const hKeys = (typeof getAllHeroineKeys === 'function') ? getAllHeroineKeys() : Object.keys(root.heroines || {});
+  hKeys.forEach(hk => {
+    if (root.heroines?.[hk]?.room === roomId) occupants.push(hk);
+  });
+  return occupants;
+}
+
+function buildDrugWorkshopPlan(params, root = saveData) {
+  const r = root || saveData;
+  const diffs = [];
+  const effects = [];
+  const warnings = [];
+  const actions = [];
+  const logEntries = [];
+  const sep = _getScenarioListSep();
+
+  if (!r || !r.pc || !params) {
+    return { valid: false, diffs, effects, warnings, actions, logEntries };
+  }
+
+  const curDay = Number(r.day) || 1;
+  const curSlotStr = DRUG_WORKSHOP_SLOT_KEYS.includes(String(r.slot || '')) ? String(r.slot) : 'early';
+  const curSlotIdx = Math.max(0, DRUG_WORKSHOP_SLOT_KEYS.indexOf(curSlotStr));
+
+  const pushDiff = (label, curVal, nextVal, tip = '') => {
+    if (String(curVal) !== String(nextVal)) {
+      diffs.push({ label, cur: String(curVal), next: String(nextVal), tip: tip || '' });
+    }
+  };
+
+  const mode = params.mode || 'apply_drug';
+
+  // ========================================================
+  // 模式 1：👤 指定角色施藥
+  // ========================================================
+  if (mode === 'apply_drug') {
+    const rawTargets = Array.isArray(params.targetIds) ? params.targetIds.filter(Boolean) : [];
+    const drugType = String(params.drugType || 'aphro');
+    const aphroBoostLust = params.aphroBoostLust !== false;
+    const sleepMode = params.sleepMode === 'nap' ? 'nap' : 'instant';
+    const moveMode = String(params.moveMode || 'none');
+    const customRoom = String(params.customRoom || '');
+    const writeDrugLog = Boolean(params.writeDrugLog);
+    const drugVia = String(params.drugVia || 'feed');
+
+    if (rawTargets.length === 0) {
+      warnings.push(L('influence.ws.warn_no_target'));
+      return { valid: false, diffs, effects, warnings, actions, logEntries };
+    }
+
+    const skippedIncompat = [];
+    const skippedPreg = [];
+    const alreadyAphro = [];
+    let hasManSleepNote = false;
+
+    rawTargets.forEach(charKey => {
+      const isPc = charKey === 'pc';
+      const h = !isPc ? r.heroines?.[charKey] : null;
+      const m = (!isPc && !h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
+      if (!isPc && !h && !m) return;
+
+      const actorName = fmtMacroActor(charKey);
+      let appliedDrug = false;
+
+      if (drugType === 'aphro') {
+        if (isPc) {
+          skippedIncompat.push(actorName);
+          return;
+        }
+        if (h) {
+          const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+          if (curDrugs.includes('aphro')) {
+            alreadyAphro.push(actorName);
+          } else {
+            appliedDrug = true;
+            const nextDrugs = [...curDrugs, 'aphro'];
+            pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+            actions.push({ type: 'hero_add_drug', key: charKey, drug: 'aphro', nextDrugs });
+            if (aphroBoostLust) {
+              const curLust = Number(h.self?.lust ?? 0);
+              const delta = getHeroineAphroLustDelta(h);
+              const nextLust = Math.min(100, curLust + delta);
+              pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+${delta})`, L('common.param_prefix', { param: `heroines.${charKey}.self.lust` }));
+              actions.push({ type: 'hero_set_lust', key: charKey, val: nextLust });
+            }
+            if (writeDrugLog) {
+              logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: drugVia });
+            }
+          }
+        } else if (m) {
+          appliedDrug = true;
+          const curLust = Number(m.lust ?? 0);
+          if (aphroBoostLust) {
+            const nextLust = Math.min(100, curLust + 40);
+            pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
+            actions.push({ type: 'man_set_lust', key: charKey, val: nextLust });
+          } else {
+            effects.push(L('influence.ws.eff_man_aphro_no_lust', { name: actorName }));
+          }
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: drugVia });
+          }
+        }
+      } else if (drugType === 'ovul') {
+        if (!h) {
+          skippedIncompat.push(actorName);
+          return;
+        }
+        const isPreg = (Number(h.self?.pregnancy?.days) || 0) > 0 || Boolean(h.self?.pregnancy?.by);
+        if (isPreg) {
+          skippedPreg.push(actorName);
+          return;
+        }
+        const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+        if (!curDrugs.includes('ovul')) {
+          appliedDrug = true;
+          pushDiff(`${actorName} · ${L('item.ovul')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+          actions.push({ type: 'hero_add_drug', key: charKey, drug: 'ovul' });
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'ovul', id: charKey, slot: curSlotIdx, via: drugVia });
+          }
+        }
+      } else if (drugType === 'sleep') {
+        if (isPc) {
+          skippedIncompat.push(actorName);
+          return;
+        }
+        if (h) {
+          appliedDrug = true;
+          if (sleepMode === 'instant') {
+            const curSD = Boolean(h.pack?.noncon?.sleep_drug);
+            const curAs = Boolean(h.self?.asleep);
+            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
+            pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, curAs ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
+            actions.push({ type: 'hero_sleep_instant', key: charKey });
+          } else {
+            const curNap = Number(h.pack?.noncon?.nap_day ?? -1);
+            pushDiff(`${actorName} · ${L('hero.field.nap_day')}`, curNap < 0 ? L('common.none') : `Day ${curNap}`, `Day ${curDay}`, L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.nap_day` }));
+            actions.push({ type: 'hero_sleep_nap', key: charKey, day: curDay });
+          }
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: drugVia });
+          }
+        } else if (m) {
+          appliedDrug = true;
+          hasManSleepNote = true;
+          const curSD = Boolean(m.pack?.noncon?.sleep_drug);
+          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
+          actions.push({ type: 'man_sleep_drug', key: charKey, val: true });
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: drugVia });
+          }
+        }
+      } else if (drugType === 'sedative') {
+        if (!m) {
+          skippedIncompat.push(actorName);
+          return;
+        }
+        appliedDrug = true;
+        const curNumbed = Number(m.numbed_day ?? -1);
+        pushDiff(`${actorName} · ${L('man.field.numbed_day')}`, curNumbed < 0 ? L('common.none') : `Day ${curNumbed}`, `Day ${curDay}`, L('common.param_prefix', { param: `men.${charKey}.numbed_day` }));
+        actions.push({ type: 'man_sedative', key: charKey, day: curDay });
+        if (m.target) {
+          pushDiff(`${actorName} · ${L('char.man.lbl_target')}`, fmtMacroActor(m.target), L('common.none'), L('common.param_prefix', { param: `men.${charKey}.target` }));
+          actions.push({ type: 'man_clear_target', key: charKey });
+        }
+        // 實機驗證（save_77）：麻痺藥立即令房客回自己房間；若未另指定移動則自動退回 own_room
+        if (moveMode === 'none' && m.own_room && m.room !== m.own_room) {
+          pushDiff(`${actorName} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(m.room), _formatWorkshopRoomLabel(m.own_room), L('common.param_prefix', { param: `men.${charKey}.room` }));
+          actions.push({ type: 'move_char', key: charKey, room: m.own_room });
+        }
+        if (writeDrugLog) {
+          logEntries.push({ day: curDay, drug: 'sedative', id: charKey, slot: curSlotIdx, via: drugVia });
+        }
+      } else if (drugType === 'stamina') {
+        if (h) {
+          skippedIncompat.push(actorName);
+          return;
+        }
+        appliedDrug = true;
+        if (isPc) {
+          const curDayVal = r.pc.stamina_day;
+          pushDiff(`${actorName} · ${L('pc.field.stamina_day')}`, curDayVal === undefined ? L('common.none') : `Day ${curDayVal}`, `Day ${curDay}`, L('common.param_prefix', { param: 'pc.stamina_day' }));
+          actions.push({ type: 'pc_stamina', day: curDay });
+        } else if (m) {
+          const curDayVal = m.stamina_day;
+          const curLust = Number(m.lust ?? 0);
+          const nextLust = Math.min(100, curLust + 40);
+          pushDiff(`${actorName} · ${L('man.field.stamina_day')}`, curDayVal === undefined ? L('common.none') : `Day ${curDayVal}`, `Day ${curDay}`, L('common.param_prefix', { param: `men.${charKey}.stamina_day` }));
+          pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
+          actions.push({ type: 'man_stamina', key: charKey, day: curDay, lust: nextLust });
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'stamina', id: charKey, slot: curSlotIdx, via: drugVia });
+          }
+        }
+      }
+
+      // 選填同步移動（僅對成功套用此藥或可移動對象執行）
+      if (appliedDrug && moveMode !== 'none') {
+        const dest = _resolveWorkshopTargetRoom(charKey, moveMode, customRoom, r);
+        const curRoom = isPc ? r.pc.room : (h ? h.room : m.room);
+        if (dest && curRoom !== dest) {
+          pushDiff(`${actorName} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(curRoom), _formatWorkshopRoomLabel(dest), L('common.param_prefix', { param: isPc ? 'pc.room' : (h ? `heroines.${charKey}.room` : `men.${charKey}.room`) }));
+          actions.push({ type: 'move_char', key: charKey, room: dest });
+        }
+      }
+    });
+
+    if (skippedIncompat.length > 0) {
+      warnings.push(L('influence.ws.warn_incompat', { list: skippedIncompat.join(sep) }));
+    }
+    if (skippedPreg.length > 0) {
+      warnings.push(L('influence.ws.warn_preg_ovul', { list: skippedPreg.join(sep) }));
+    }
+    if (alreadyAphro.length > 0) {
+      effects.push(L('influence.ws.eff_already_aphro', { list: alreadyAphro.join(sep) }));
+    }
+    if (hasManSleepNote) {
+      warnings.push(L('influence.ws.warn_man_sleep_noop'));
+    }
+    if (logEntries.length > 0) {
+      effects.push(L('influence.ws.eff_append_log', { n: logEntries.length }));
+    }
+
+    return {
+      valid: actions.length > 0 || logEntries.length > 0,
+      diffs,
+      effects,
+      warnings,
+      actions,
+      logEntries
+    };
+  }
+
+  // ========================================================
+  // 模式 2：🕯️ 房間放置薰香（連動房內角色生效）
+  // ========================================================
+  if (mode === 'place_incense') {
+    const roomId = String(params.roomId || '').trim();
+    const incenseItem = params.incenseItem === 'sleep_incense' ? 'sleep_incense' : 'aphro_incense';
+    const pullIds = Array.isArray(params.pullActorIds) ? params.pullActorIds.filter(k => k && k !== 'pc' && (r.heroines?.[k] || (r.men?.[k] && !r.men[k].gone))) : [];
+    const applyToOccupants = params.applyToOccupants !== false;
+    const writeDrugLog = Boolean(params.writeDrugLog);
+
+    if (!roomId) {
+      warnings.push(L('influence.ws.warn_no_room'));
+      return { valid: false, diffs, effects, warnings, actions, logEntries };
+    }
+
+    const roomLabel = _formatWorkshopRoomLabel(roomId);
+    const curIncense = r.flags?.incense?.[roomId] || null;
+    if (curIncense) {
+      const oldLbl = L(`item.${curIncense.item}`);
+      warnings.push(L('influence.ws.warn_incense_overwrite', {
+        room: roomLabel,
+        item: (oldLbl && oldLbl !== `item.${curIncense.item}`) ? oldLbl : curIncense.item
+      }));
+    }
+
+    // 1) 選填：將指定角色先移入目標房間
+    pullIds.forEach(charKey => {
+      const curRoom = r.heroines?.[charKey] ? r.heroines[charKey].room : r.men?.[charKey]?.room;
+      if (curRoom !== roomId) {
+        pushDiff(`${fmtMacroActor(charKey)} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(curRoom), roomLabel, L('common.param_prefix', { param: r.heroines?.[charKey] ? `heroines.${charKey}.room` : `men.${charKey}.room` }));
+        actions.push({ type: 'move_char', key: charKey, room: roomId });
+      }
+    });
+
+    // 2) 計算最終房內所有非主角、在場對象
+    const baseOcc = _getRoomNonPcOccupants(roomId, r);
+    const finalOccSet = new Set(baseOcc);
+    pullIds.forEach(k => finalOccSet.add(k));
+    const finalOcc = Array.from(finalOccSet);
+
+    const hitList = applyToOccupants ? [...finalOcc] : [];
+    const dosedList = (applyToOccupants && incenseItem === 'sleep_incense') ? [...finalOcc] : [];
+    const nextIncenseObj = {
+      dosed: dosedList,
+      hit: hitList,
+      item: incenseItem,
+      stamp: `${curDay}:${curSlotStr}`
+    };
+
+    const itemDisp = L(`item.${incenseItem}`);
+    const curDesc = curIncense
+      ? `${(L(`item.${curIncense.item}`) !== `item.${curIncense.item}` ? L(`item.${curIncense.item}`) : curIncense.item)} (${curIncense.stamp || '?'})`
+      : L('common.none');
+    pushDiff(
+      `🕯️ ${roomLabel}`,
+      curDesc,
+      `${itemDisp} (Day ${curDay} · ${L(`slot.${curSlotStr}`)})`,
+      L('common.param_prefix', { param: `flags.incense.${roomId}` })
+    );
+    actions.push({ type: 'set_incense', roomId, value: nextIncenseObj });
+
+    // 3) 依實機機制對房內角色套用連動效果
+    if (applyToOccupants && finalOcc.length > 0) {
+      const alreadyAphro = [];
+      let hasManSleepNote = false;
+
+      if (incenseItem === 'aphro_incense') {
+        effects.push(L('influence.ws.eff_incense_aphro_struct', { n: hitList.length }));
+      } else {
+        effects.push(L('influence.ws.eff_incense_sleep_struct', { n: dosedList.length }));
+      }
+
+      finalOcc.forEach(charKey => {
+        const h = r.heroines?.[charKey];
+        const m = (!h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
+        const actorName = fmtMacroActor(charKey);
+
+        if (incenseItem === 'aphro_incense') {
+          if (h) {
+            const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+            if (curDrugs.includes('aphro')) {
+              alreadyAphro.push(actorName);
+            } else {
+              const curLust = Number(h.self?.lust ?? 0);
+              const delta = getHeroineAphroLustDelta(h);
+              const nextLust = Math.min(100, curLust + delta);
+              pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+              pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+${delta})`, L('common.param_prefix', { param: `heroines.${charKey}.self.lust` }));
+              actions.push({ type: 'hero_add_drug', key: charKey, drug: 'aphro' });
+              actions.push({ type: 'hero_set_lust', key: charKey, val: nextLust });
+              if (writeDrugLog) {
+                logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: 'incense' });
+              }
+            }
+          } else if (m) {
+            const curLust = Number(m.lust ?? 0);
+            const nextLust = Math.min(100, curLust + 40);
+            pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
+            actions.push({ type: 'man_set_lust', key: charKey, val: nextLust });
+            if (writeDrugLog) {
+              logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: 'incense' });
+            }
+          }
+        } else {
+          // sleep_incense
+          if (h) {
+            const curSD = Boolean(h.pack?.noncon?.sleep_drug);
+            const curAs = Boolean(h.self?.asleep);
+            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
+            pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, curAs ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
+            actions.push({ type: 'hero_sleep_instant', key: charKey });
+            if (writeDrugLog) {
+              logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: 'incense' });
+            }
+          } else if (m) {
+            hasManSleepNote = true;
+            const curSD = Boolean(m.pack?.noncon?.sleep_drug);
+            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
+            actions.push({ type: 'man_sleep_drug', key: charKey, val: true });
+            if (writeDrugLog) {
+              logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: 'incense' });
+            }
+          }
+        }
+      });
+
+      if (alreadyAphro.length > 0) {
+        effects.push(L('influence.ws.eff_already_aphro', { list: alreadyAphro.join(sep) }));
+      }
+      if (hasManSleepNote) {
+        warnings.push(L('influence.ws.warn_man_sleep_noop'));
+      }
+    } else if (finalOcc.length === 0) {
+      effects.push(L('influence.ws.eff_incense_empty_room'));
+    }
+
+    if (logEntries.length > 0) {
+      effects.push(L('influence.ws.eff_append_log', { n: logEntries.length }));
+    }
+
+    return { valid: true, diffs, effects, warnings, actions, logEntries, finalOcc };
+  }
+
+  // ========================================================
+  // 模式 3：🧹 解除角色藥效狀態
+  // ========================================================
+  if (mode === 'clear_status') {
+    const rawTargets = Array.isArray(params.targetIds) ? params.targetIds.filter(Boolean) : [];
+    const clr = params.clearOpts || { aphro: true, ovul: true, sleep: true, nap: true, sedative: true, stamina: true };
+
+    if (rawTargets.length === 0) {
+      warnings.push(L('influence.ws.warn_no_target'));
+      return { valid: false, diffs, effects, warnings, actions, logEntries };
+    }
+
+    rawTargets.forEach(charKey => {
+      const isPc = charKey === 'pc';
+      const h = !isPc ? r.heroines?.[charKey] : null;
+      const m = (!isPc && !h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
+      const actorName = fmtMacroActor(charKey);
+
+      if (isPc) {
+        if (clr.stamina && r.pc.stamina_day !== undefined) {
+          pushDiff(`${actorName} · ${L('pc.field.stamina_day')}`, `Day ${r.pc.stamina_day}`, L('common.none'), L('common.param_prefix', { param: 'pc.stamina_day' }));
+          actions.push({ type: 'pc_clear_stamina' });
+        }
+        return;
+      }
+
+      if (h) {
+        const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+        if (clr.aphro && curDrugs.includes('aphro')) {
+          pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+          actions.push({ type: 'hero_rem_drug', key: charKey, drug: 'aphro' });
+        }
+        if (clr.ovul && curDrugs.includes('ovul')) {
+          pushDiff(`${actorName} · ${L('item.ovul')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+          actions.push({ type: 'hero_rem_drug', key: charKey, drug: 'ovul' });
+        }
+        if (clr.sleep && (h.pack?.noncon?.sleep_drug || h.self?.asleep)) {
+          if (h.pack?.noncon?.sleep_drug) {
+            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
+          }
+          if (h.self?.asleep) {
+            pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
+          }
+          actions.push({ type: 'hero_clear_sleep', key: charKey });
+        }
+        if (clr.nap && Number(h.pack?.noncon?.nap_day ?? -1) >= 0) {
+          pushDiff(`${actorName} · ${L('hero.field.nap_day')}`, `Day ${h.pack.noncon.nap_day}`, L('common.none'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.nap_day` }));
+          actions.push({ type: 'hero_clear_nap', key: charKey });
+        }
+        return;
+      }
+
+      if (m) {
+        if (clr.sedative && Number(m.numbed_day ?? -1) >= 0) {
+          pushDiff(`${actorName} · ${L('man.field.numbed_day')}`, `Day ${m.numbed_day}`, L('common.none'), L('common.param_prefix', { param: `men.${charKey}.numbed_day` }));
+          actions.push({ type: 'man_clear_sedative', key: charKey });
+        }
+        if (clr.stamina && m.stamina_day !== undefined) {
+          pushDiff(`${actorName} · ${L('man.field.stamina_day')}`, `Day ${m.stamina_day}`, L('common.none'), L('common.param_prefix', { param: `men.${charKey}.stamina_day` }));
+          actions.push({ type: 'man_clear_stamina', key: charKey });
+        }
+        if (clr.sleep && m.pack?.noncon?.sleep_drug) {
+          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
+          actions.push({ type: 'man_sleep_drug', key: charKey, val: false });
+        }
+      }
+    });
+
+    return { valid: actions.length > 0, diffs, effects, warnings, actions, logEntries };
+  }
+
+  return { valid: false, diffs, effects, warnings, actions, logEntries };
+}
+
+function applyDrugWorkshopPlan(params, displayLabel = '') {
+  if (!saveData) return false;
+  const plan = buildDrugWorkshopPlan(params, saveData);
+  if (!plan.valid) return false;
+
+  lastMacroSnapshot = structuredClone(saveData);
+  lastMacroLabel = displayLabel || L('influence.ws.undo_default_lbl');
+
+  const ensureHeroSelf = (hk) => {
+    const h = saveData.heroines?.[hk];
+    if (!h) return null;
+    if (!h.self || typeof h.self !== 'object') h.self = {};
+    return h.self;
+  };
+  const ensureHeroNoncon = (hk) => {
+    const h = saveData.heroines?.[hk];
+    if (!h) return null;
+    if (!h.pack || typeof h.pack !== 'object') h.pack = {};
+    if (!h.pack.noncon || typeof h.pack.noncon !== 'object') h.pack.noncon = {};
+    return h.pack.noncon;
+  };
+  const ensureManNoncon = (mk) => {
+    const m = saveData.men?.[mk];
+    if (!m) return null;
+    if (!m.pack || typeof m.pack !== 'object') m.pack = {};
+    if (!m.pack.noncon || typeof m.pack.noncon !== 'object') m.pack.noncon = {};
+    return m.pack.noncon;
+  };
+
+  plan.actions.forEach(act => {
+    switch (act.type) {
+      case 'hero_add_drug': {
+        const s = ensureHeroSelf(act.key);
+        if (!s) break;
+        if (!Array.isArray(s.drugs)) s.drugs = [];
+        if (!s.drugs.includes(act.drug)) s.drugs.push(act.drug);
+        break;
+      }
+      case 'hero_rem_drug': {
+        const s = saveData.heroines?.[act.key]?.self;
+        if (s && Array.isArray(s.drugs)) {
+          s.drugs = s.drugs.filter(d => d !== act.drug);
+        }
+        break;
+      }
+      case 'hero_set_lust': {
+        const s = ensureHeroSelf(act.key);
+        if (s) s.lust = act.val;
+        break;
+      }
+      case 'hero_sleep_instant': {
+        const nc = ensureHeroNoncon(act.key);
+        const s = ensureHeroSelf(act.key);
+        if (nc) nc.sleep_drug = true;
+        if (s) s.asleep = true;
+        break;
+      }
+      case 'hero_sleep_nap': {
+        const nc = ensureHeroNoncon(act.key);
+        if (nc) nc.nap_day = act.day;
+        break;
+      }
+      case 'hero_clear_sleep': {
+        const h = saveData.heroines?.[act.key];
+        if (h?.pack?.noncon && Object.prototype.hasOwnProperty.call(h.pack.noncon, 'sleep_drug')) {
+          h.pack.noncon.sleep_drug = false;
+        }
+        if (h?.self && Object.prototype.hasOwnProperty.call(h.self, 'asleep')) {
+          h.self.asleep = false;
+        }
+        break;
+      }
+      case 'hero_clear_nap': {
+        const h = saveData.heroines?.[act.key];
+        if (h?.pack?.noncon && Object.prototype.hasOwnProperty.call(h.pack.noncon, 'nap_day')) {
+          h.pack.noncon.nap_day = -1;
+        }
+        break;
+      }
+      case 'man_set_lust': {
+        const m = saveData.men?.[act.key];
+        if (m) m.lust = act.val;
+        break;
+      }
+      case 'man_sleep_drug': {
+        if (act.val) {
+          const nc = ensureManNoncon(act.key);
+          if (nc) nc.sleep_drug = true;
+        } else if (saveData.men?.[act.key]?.pack?.noncon) {
+          saveData.men[act.key].pack.noncon.sleep_drug = false;
+        }
+        break;
+      }
+      case 'man_sedative': {
+        const m = saveData.men?.[act.key];
+        if (m) m.numbed_day = act.day;
+        break;
+      }
+      case 'man_clear_sedative': {
+        const m = saveData.men?.[act.key];
+        if (m) m.numbed_day = -1;
+        break;
+      }
+      case 'man_clear_target': {
+        const m = saveData.men?.[act.key];
+        if (m) m.target = '';
+        break;
+      }
+      case 'man_stamina': {
+        const m = saveData.men?.[act.key];
+        if (m) {
+          m.stamina_day = act.day;
+          m.lust = act.lust;
+        }
+        break;
+      }
+      case 'man_clear_stamina': {
+        const m = saveData.men?.[act.key];
+        if (m) delete m.stamina_day;
+        break;
+      }
+      case 'pc_stamina': {
+        if (saveData.pc) saveData.pc.stamina_day = act.day;
+        break;
+      }
+      case 'pc_clear_stamina': {
+        if (saveData.pc) delete saveData.pc.stamina_day;
+        break;
+      }
+      case 'move_char': {
+        if (act.key === 'pc' && saveData.pc) {
+          saveData.pc.room = act.room;
+        } else if (saveData.heroines?.[act.key]) {
+          saveData.heroines[act.key].room = act.room;
+        } else if (saveData.men?.[act.key]) {
+          saveData.men[act.key].room = act.room;
+        }
+        break;
+      }
+      case 'set_incense': {
+        if (!saveData.flags || typeof saveData.flags !== 'object') saveData.flags = {};
+        if (!saveData.flags.incense || typeof saveData.flags.incense !== 'object') saveData.flags.incense = {};
+        saveData.flags.incense[act.roomId] = structuredClone(act.value);
+        break;
+      }
+      default:
+        break;
+    }
+  });
+
+  if (plan.logEntries.length > 0 && saveData.pc) {
+    if (!Array.isArray(saveData.pc.drug_log)) saveData.pc.drug_log = [];
+    plan.logEntries.forEach(entry => {
+      const rec = { day: entry.day, drug: entry.drug, id: entry.id, slot: entry.slot };
+      if (entry.via) rec.via = entry.via;
+      saveData.pc.drug_log.push(rec);
+    });
   }
 
   macroPostApplyDirty = false;

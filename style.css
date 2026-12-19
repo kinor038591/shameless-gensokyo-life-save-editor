@@ -115,6 +115,17 @@ body { font-family: system-ui, -apple-system, sans-serif; font-size: 1rem; backg
   border: 1px solid var(--border);
   font-size: var(--chrome-fs, 16.8px);
 }
+.toolbar-lang-select {
+  width: auto !important;
+  padding: 5px 10px !important;
+  margin-left: 4px;
+  background: #313244 !important;
+  color: #f9e2af !important;
+  border: 1px solid #89b4fa !important;
+  border-radius: 6px !important;
+  font-weight: bold;
+  cursor: pointer;
+}
 .app-brand { display: flex; flex-direction: column; gap: 2px; margin-right: 4px; min-width: 0; }
 .brand-title { font-weight: bold; font-size: 1em; color: var(--accent-pink); letter-spacing: 0.2px; }
 .brand-sub { font-size: 0.72em; color: var(--text-sub); line-height: 1.3; }
@@ -133,7 +144,7 @@ input[type="file"] { display: none; }
 
 .lang-select { width: auto !important; background: #11111b !important; border: 1px solid #45475a !important; color: var(--text-main) !important; font-size: 0.82em !important; padding: 5px 8px !important; }
 .export-group { display: inline-flex; align-items: center; gap: 6px; background: #11111b; padding: 4px 6px; border-radius: 6px; border: 1px solid #45475a; flex-wrap: wrap; }
-.filename-input { width: clamp(112px, 7.6em, 148px) !important; background: #1e1e2e !important; border: 1px solid #585b70 !important; color: var(--accent-green) !important; font-family: monospace; font-weight: bold; }
+.filename-input { width: clamp(132px, 8.8em, 172px) !important; background: #1e1e2e !important; border: 1px solid #585b70 !important; color: var(--accent-green) !important; font-family: monospace; font-weight: bold; }
 
 .meta-bar { margin-left: auto; text-align: right; font-size: 0.78em; color: var(--text-sub); line-height: 1.4; }
 .meta-bar strong { color: var(--accent-green); }
@@ -367,9 +378,8 @@ input[type="file"] { display: none; }
 }
 .revert-btn:hover { background: var(--accent-yellow); color: #11111b; }
 
-.main-nav { display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; align-items: center; font-size: var(--chrome-fs, 16.8px); }
-.nav-btn { background: var(--bg-panel); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-nav-y) clamp(8px, 0.72rem, var(--pad-nav-x)); border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.84em; white-space: nowrap; line-height: 1.25; }
-.nav-btn-help { border-color: #45475a; }
+.main-nav { display: flex; gap: 7px; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; align-items: center; font-size: var(--chrome-fs, 16.8px); }
+.nav-btn { background: var(--bg-panel); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-nav-y) var(--pad-nav-x); border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.87em; white-space: nowrap; }
 .nav-btn:hover { border-color: var(--accent-blue); color: var(--text-main); }
 .nav-btn.active { background: var(--accent-blue); color: #11111b; border-color: var(--accent-blue); }
 
@@ -3273,6 +3283,21 @@ tr.date-conflict-row td {
 tr.date-conflict-row td:first-child {
   box-shadow: inset 3px 0 0 #f38ba8;
 }
+tr.date-new-row td {
+  background: rgba(166, 227, 161, 0.11);
+  border-top: 1px solid rgba(166, 227, 161, 0.45);
+  border-bottom: 1px solid rgba(166, 227, 161, 0.45);
+}
+tr.date-new-row td:first-child {
+  box-shadow: inset 3px 0 0 #a6e3a1;
+}
+.date-new-badge {
+  background: rgba(166, 227, 161, 0.22) !important;
+  color: #a6e3a1 !important;
+  border-color: #a6e3a1 !important;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+}
 .date-history-panel {
   background: #11111b;
   border: 1px solid #45475a;
@@ -3666,27 +3691,268 @@ button.notice-inline-link:hover {
   padding: 6px 8px;
 }
 
-/* === v4.11 Batch 5：9 大語意主分頁內嵌元件間距與版面收斂 === */
-.dates-embedded {
-  margin-bottom: 0;
-}
-.events-embedded {
-  margin-top: 6px;
-}
-.progress-embedded {
-  margin-top: 2px;
-}
-.residents-embedded {
-  margin-top: 6px;
-}
+/* === v4.11 Batch 5：9 大語意主分頁內嵌子頁統一樣式微調 === */
+.dates-embedded,
 .external-progress-subtab {
   margin-bottom: 0;
 }
-.sys-titles-wrap > .card:last-child {
+.residents-embedded,
+.events-embedded,
+.progress-embedded {
+  max-height: none;
+  overflow: visible;
+}
+.cycle-embedded-card {
   margin-bottom: 0;
 }
-.preg-hub-wrap .macro-layout,
-.housing-hub-wrap .macro-layout,
-.sys-events-wrap .macro-layout {
+.sys-titles-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.preg-scenario-host > .macro-layout,
+.housing-scenario-host > .macro-layout,
+.depart-scenario-host > .macro-layout,
+.sys-events-scenario-host > .macro-layout {
   margin-top: 0;
+}
+
+/* === v4.11 UI Polish：工具列極簡化 ＋ 內嵌子分頁雙／三欄響應式排版（不影響原彈窗） === */
+.nav-btn[data-sec="external"].has-progress-loaded:not(.active) {
+  border-color: #cba6f799;
+}
+.nav-btn[data-sec="external"].has-progress-loaded::after {
+  content: '●';
+  margin-left: 5px;
+  font-size: 0.72em;
+  color: var(--accent-purple);
+  vertical-align: 1px;
+}
+.nav-btn[data-sec="external"].has-progress-loaded.active::after {
+  color: #11111b;
+}
+
+/* Tab 3-2 危險日內嵌卡：12 女角改為響應式 2~3 欄網格，徹底消除超寬留白（原彈窗維持單欄） */
+.cycle-rows-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cycle-embedded-card .cycle-rows-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 8px 14px;
+}
+.cycle-embedded-card .cycle-rows-grid .field {
+  margin-bottom: 0;
+  padding: 6px 10px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  gap: 8px;
+}
+
+/* Tab 7-2 特殊日期事件內嵌：當日事件與未來排程改為並排雙欄，大幅縮短高度 */
+.events-embedded .events-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.events-embedded .events-status-grid .card {
+  margin-bottom: 0 !important;
+}
+.events-embedded .card {
+  background: #11111b;
+}
+
+/* 內嵌情境設定標題列按鈕換行整齊化 */
+.preg-scenario-host .card h3,
+.housing-scenario-host .card h3,
+.depart-scenario-host .card h3,
+.sys-events-scenario-host .card h3 {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+/* Tab 8-2 跨周目進度檔內嵌檢視列：收斂鍵值對比例避免眼球橫跨全螢幕 */
+.progress-embedded .progress-viewer-row {
+  justify-content: flex-start;
+  gap: 14px;
+}
+.progress-embedded .progress-viewer-key {
+  flex: 0 1 420px;
+  min-width: 200px;
+}
+.progress-embedded .progress-viewer-val {
+  flex: 1 1 280px;
+  text-align: left;
+}
+
+/* Tab 5-2 住房・同居與請離中心：內嵌住戶管理兩張表寬螢幕並排雙欄收斂留白（原彈窗維持單欄） */
+.housing-tables-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.housing-embedded .housing-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.housing-embedded .housing-section-card {
+  margin-bottom: 0;
+  padding: 10px 12px;
+  background: #11111b;
+}
+.housing-embedded table.housing-table th,
+.housing-embedded table.housing-table td {
+  padding: 5px 6px;
+}
+.housing-embedded table.housing-table td.housing-char-cell {
+  width: auto;
+  min-width: 96px;
+}
+.housing-embedded table.housing-table td.housing-status-cell {
+  min-width: 120px;
+}
+.housing-embedded select.housing-room-select {
+  min-width: clamp(180px, 13.5em, 245px);
+}
+
+/* Tab 7-3 稱號與心得獨立子頁：3 欄平衡網格 ＋ 頂部控制列緊湊化 */
+.titles-quick-bar.is-inline {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+.titles-grid-embedded {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1360px) {
+  .titles-grid-embedded {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .titles-grid-embedded {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Tab 4 關係手段：用藥薰香左右雙欄 ＋ 統一表格式（把柄／流言／保險套／用藥歷史） === */
+.drug-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1280px) {
+  .drug-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.drug-split-col {
+  min-width: 0;
+}
+.influence-table-wrap {
+  max-height: 560px;
+  overflow: auto;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  background: #11111b;
+}
+table.influence-table {
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+table.influence-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #181825;
+  border-bottom: 1px solid #45475a;
+  white-space: nowrap;
+}
+table.influence-table {
+  font-size: 0.88rem;
+}
+table.influence-table th,
+table.influence-table td {
+  padding: 6px 10px;
+  vertical-align: middle;
+}
+table.influence-table code {
+  font-size: 0.94em;
+}
+table.influence-table button.danger-btn {
+  font-size: max(12.5px, 0.78rem);
+  padding: 4px 10px;
+}
+table.influence-table input[type="number"],
+table.influence-table select {
+  font-size: max(13px, 0.84rem);
+}
+table.rel-table .badge-day {
+  font-size: max(12.5px, 0.78rem);
+  padding: 2px 7px;
+}
+.inf-actor-name {
+  font-weight: 700;
+  cursor: help;
+}
+.inf-actor-pc {
+  color: var(--accent-blue);
+}
+.inf-actor-man {
+  color: var(--accent-yellow);
+}
+
+/* === Tab 4-2 施藥與薰香工坊 ＋ 紀錄與現場薰香（左 1.35fr 歷史表 ｜ 右 1fr 唯讀薰香清理） === */
+.drug-records-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1280px) {
+  .drug-records-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.drug-ws-mode-bar {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #313244;
+}
+.drug-ws-mode-bar .pill {
+  padding: 5px 11px;
+  font-size: 0.84em;
+}
+.drug-ws-actor-pill {
+  padding: 4px 9px;
+}
+.drug-ws-occ-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+.drug-ro-incense-card {
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.88rem;
 }

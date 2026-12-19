@@ -1189,6 +1189,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'room') return `${pcName} · ${L('ov.status.th_room')}`;
     if (t1 === 'size') return `${pcName} · ${L('man.field.size')}`;
     if (t1 === 'cum_speed') return `${pcName} · ${L('man.field.cum_speed')}`;
+    if (t1 === 'stamina_day') return `${pcName} · ${L('pc.field.stamina_day')}`;
     const statLoc = L(`stat.${t1}`);
     if (statLoc && statLoc !== `stat.${t1}`) return `${pcName} · ${statLoc}`;
     return `${pcName} · ${tokens.slice(1).join('.')}`;
@@ -1233,6 +1234,8 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
         return `${hName} · ${(hf && hf !== `hero.flag.${t3}`) ? hf : t3}`;
       }
     }
+    if (t2 === 'pack' && t3 === 'noncon' && t4 === 'sleep_drug') return `${hName} · ${L('stat.sleep_drug')}`;
+    if (t2 === 'pack' && t3 === 'noncon' && t4 === 'nap_day') return `${hName} · ${L('hero.field.nap_day')}`;
     return `${hName} · ${tokens.slice(2).join('.')}`;
   }
 
@@ -1260,6 +1263,9 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       return `${mName} · ${(mf && mf !== `man.field.${t2}`) ? mf : t2}`;
     }
     if (t2 === 'natural_ntr') return `${mName} · ${L('man.flag.natural_ntr')}`;
+    if (t2 === 'numbed_day') return `${mName} · ${L('man.field.numbed_day')}`;
+    if (t2 === 'stamina_day') return `${mName} · ${L('man.field.stamina_day')}`;
+    if (t2 === 'pack' && t3 === 'noncon' && t4 === 'sleep_drug') return `${mName} · ${L('stat.sleep_drug')}`;
     const stLoc = t2 ? L(`stat.${t2}`) : '';
     if (stLoc && stLoc !== `stat.${t2}`) return `${mName} · ${stLoc}`;
     return `${mName} · ${tokens.slice(2).join('.')}`;
@@ -1297,8 +1303,8 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   if (t0 === 'men' && t1 && t2 === 'knowledge') {
     return { modalFn: 'openKnowledgeModal', modalArgs: ['man', t1] };
   }
-  if (t0 === 'pc' && t1 === 'drug_log') {
-    return { section: 'influence', subTab: 'drug_log' };
+  if ((t0 === 'pc' && t1 === 'drug_log') || (t0 === 'flags' && t1 === 'incense')) {
+    return { section: 'influence', subTab: 'drug_log', preSelect: { drugSubView: 'records' } };
   }
   if (t0 === 'pc' && (t1 === 'photos' || t1 === 'spy_shots' || t1 === 'spy_cameras')) {
     return { section: 'influence', subTab: 'photos_mgr' };
@@ -1310,7 +1316,10 @@ function resolveChangeJumpTarget(tokens, curRoot) {
     return { section: 'system', subTab: 'sys_events' };
   }
   if (t0 === 'flags' && t1 === 'town_rumors') {
-    return { section: 'influence', subTab: 'intel_lib' };
+    return { section: 'influence', subTab: 'intel_lib', preSelect: { intelSubView: 'rumors' } };
+  }
+  if (t0 === 'flags' && t1 === 'used_condoms') {
+    return { section: 'influence', subTab: 'intel_lib', preSelect: { intelSubView: 'condoms' } };
   }
   if (t0 === 'flags' && t1 === 'text_days') {
     return { section: 'system', subTab: 'sys_rules' };

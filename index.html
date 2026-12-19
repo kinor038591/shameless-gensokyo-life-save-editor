@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v4.11">
+<meta name="app-version" content="v4.11.2">
 <title>放蕩幻想鄉生活 — Save Editor</title>
 <link rel="stylesheet" href="style.css">
 <script>
@@ -29,7 +29,7 @@
   </div>
 
   <label class="btn">
-    <span data-i18n="app.load_save">📂 載入存檔 (save_*.json)</span>
+    <span data-i18n="app.load_save">📂 載入存檔</span>
     <input type="file" id="fileInput" accept=".json,.save,.txt">
   </label>
 
@@ -41,7 +41,7 @@
     <button type="button" id="revertAllBtn" class="small-btn secondary" data-i18n="app.revert_all">↺ 全部復原</button>
   </div>
 
-  <select id="langSelect" style="width:auto; padding:5px 10px; margin-left:4px; background:#313244; color:#f9e2af; border:1px solid #89b4fa; border-radius:6px; font-weight:bold; cursor:pointer;" title="Language / 語言 / 言語">
+  <select id="langSelect" class="toolbar-lang-select" title="Language / 語言 / 言語">
     <option value="zh_tw">🌐 繁體中文</option>
     <option value="zh_cn">🌐 简体中文</option>
     <option value="ja">🌐 日本語</option>
@@ -83,7 +83,6 @@
     </div>
   </div>
 
-  <button type="button" id="progressStatusBtn" class="small-btn purple-btn" style="display:none;" onclick="if(typeof openProgressManagerModal==='function') openProgressManagerModal()" title="管理已載入的跨周目進度檔 (progress.json)">🗂️ progress.json</button>
   <button type="button" id="toolbarSettingsBtn" class="ui-prefs-btn" onclick="openSettingsModal()" data-i18n-title="nav.settings_tip" title="設定與瀏覽器記憶管理中心">⚙️</button>
 
   <div class="meta-bar" id="metaInfo" data-i18n="app.meta_empty">尚未載入檔案（支援點擊載入或直接拖曳 JSON 至視窗）</div>

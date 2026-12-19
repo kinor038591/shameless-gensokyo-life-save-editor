@@ -4,15 +4,17 @@ let photoSourceFilter = 'all'; // 'all' | 'manual' | 'camera' | 'spy_shots'
 let photoHeroFilter = 'ALL';
 let photoKindFilter = 'ALL';
 let photoSpentFilter = 'ALL'; // 'ALL' | 'unspent' | 'spent'
+let spyCamPanelExpanded = false; // 預設摺疊已架設偷拍相機面板
 const photoSelectedUids = new Set();
 
-// 換檔與全部復原時自動重置相簿篩選與勾選狀態
+// 換檔與全部復原時自動重置相簿篩選、勾選與相機摺疊狀態
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
     photoSourceFilter = 'all';
     photoHeroFilter = 'ALL';
     photoKindFilter = 'ALL';
     photoSpentFilter = 'ALL';
+    spyCamPanelExpanded = false;
     photoSelectedUids.clear();
   });
 }
@@ -64,15 +66,24 @@ function renderPhotosManager(area) {
   const spyShots = Array.isArray(saveData.pc.spy_shots) ? saveData.pc.spy_shots : [];
 
   // ------------------------------------------
-  // 1) 已架設偷拍相機管理 (pc.spy_cameras)
+  // 1) 已架設偷拍相機管理（預設摺疊，鍵名改由懸停提示）
   // ------------------------------------------
   const camCard = document.createElement('div');
   camCard.className = 'card';
-  camCard.style.marginBottom = '16px';
+  camCard.style.marginBottom = '14px';
 
   const bagCount = Number(saveData.pc.items?.spy_camera) || 0;
   const camHead = document.createElement('h3');
-  camHead.innerHTML = `<span>${L('photos.cam.title', { n: spyCams.length })}</span>`;
+  camHead.style.cursor = 'pointer';
+  if (!spyCamPanelExpanded) {
+    camHead.style.marginBottom = '0';
+    camHead.style.borderBottom = 'none';
+    camHead.style.paddingBottom = '0';
+  }
+  const camTitleSpan = document.createElement('span');
+  camTitleSpan.textContent = `${spyCamPanelExpanded ? '▾' : '▸'} ${L('photos.cam.title', { n: spyCams.length })}`;
+  camTitleSpan.title = L('common.param_prefix', { param: 'pc.spy_cameras' });
+  camHead.appendChild(camTitleSpan);
 
   const camHeadRight = document.createElement('div');
   camHeadRight.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
@@ -82,12 +93,13 @@ function renderPhotosManager(area) {
   bagTag.textContent = L('photos.cam.bag_count', { n: bagCount });
   camHeadRight.appendChild(bagTag);
 
-  if (spyCams.length > 0) {
+  if (spyCamPanelExpanded && spyCams.length > 0) {
     const pickAllBtn = document.createElement('button');
     pickAllBtn.type = 'button';
     pickAllBtn.className = 'small-btn green-btn';
     pickAllBtn.textContent = L('photos.cam.btn_clear_pickup');
-    pickAllBtn.onclick = () => {
+    pickAllBtn.onclick = (e) => {
+      e.stopPropagation();
       if (confirm(L('photos.cam.confirm_clear_pickup', { n: spyCams.length }))) {
         if (!saveData.pc.items) saveData.pc.items = {};
         saveData.pc.items.spy_camera = (Number(saveData.pc.items.spy_camera) || 0) + spyCams.length;
@@ -97,9 +109,27 @@ function renderPhotosManager(area) {
     };
     camHeadRight.appendChild(pickAllBtn);
   }
+
+  const camToggleBtn = document.createElement('button');
+  camToggleBtn.type = 'button';
+  camToggleBtn.className = 'small-btn secondary';
+  camToggleBtn.textContent = spyCamPanelExpanded ? L('common.btn_collapse') : L('common.btn_expand');
+  camToggleBtn.onclick = (e) => {
+    e.stopPropagation();
+    spyCamPanelExpanded = !spyCamPanelExpanded;
+    renderEditor();
+  };
+  camHeadRight.appendChild(camToggleBtn);
+
+  camHead.onclick = () => {
+    spyCamPanelExpanded = !spyCamPanelExpanded;
+    renderEditor();
+  };
+
   camHead.appendChild(camHeadRight);
   camCard.appendChild(camHead);
 
+  if (spyCamPanelExpanded) {
   const camHint = document.createElement('div');
   camHint.className = 'hint';
   camHint.innerHTML = L('photos.cam.hint');
@@ -205,6 +235,7 @@ function renderPhotosManager(area) {
   addBar.appendChild(roomSel);
   addBar.appendChild(addCamBtn);
   camCard.appendChild(addBar);
+  }
   area.appendChild(camCard);
 
   // ------------------------------------------

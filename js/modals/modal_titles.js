@@ -197,7 +197,8 @@ function getSkillLevelDisplayName(skill, st) {
   return (loc && loc !== `kokoroe.${skill.id}.lv.${st.lv}`) ? loc : `Lv ${st.lv}`;
 }
 
-function renderPcTitlesModal(body) {
+function renderPcTitlesModal(body, opts = null) {
+  const isEmbedded = Boolean(opts && opts.embedded);
   if (!saveData?.pc) return;
   const curTitlesOpen = Array.isArray(saveData.titles_open) ? saveData.titles_open : [];
   const curEquippedTitle = saveData.pc.title || 'landlord';
@@ -298,12 +299,9 @@ function renderPcTitlesModal(body) {
     <span class="mini-tag titles-rem-badge ${remCls}">${isOver ? L('modal.titles.pts_over', { rem: pts.rem }) : L('modal.titles.pts_rem', { rem: pts.rem })}</span>
   `;
 
-  topRow.append(eqWrap, ptsBar);
-  topCard.appendChild(topRow);
-
-  // 快捷操作鈕列
+  // 快捷操作鈕列（內嵌寬螢幕時併入頂部單列，窄螢幕與彈窗自動換行）
   const actRow = document.createElement('div');
-  actRow.className = 'titles-quick-bar';
+  actRow.className = isEmbedded ? 'titles-quick-bar is-inline' : 'titles-quick-bar';
 
   const unlockAllBtn = document.createElement('button');
   unlockAllBtn.type = 'button';
@@ -350,7 +348,14 @@ function renderPcTitlesModal(body) {
   };
 
   actRow.append(unlockAllBtn, maxAllBtn, resetLvBtn, revertBtn);
-  topCard.appendChild(actRow);
+  if (isEmbedded) {
+    topRow.append(eqWrap, actRow, ptsBar);
+    topCard.appendChild(topRow);
+  } else {
+    topRow.append(eqWrap, ptsBar);
+    topCard.appendChild(topRow);
+    topCard.appendChild(actRow);
+  }
 
   // 點數來源說明條
   const noteText = L('modal.titles.v14_decoupled_note');
@@ -373,7 +378,7 @@ function renderPcTitlesModal(body) {
 
   // --- 2. 主網格（左欄：生活 3 ＋ 社交 6；右欄：潛行 3 ＋ 催眠 1 ＋ 番外 4 ＋ 稱號解鎖 15 項） ---
   const mainGrid = document.createElement('div');
-  mainGrid.className = 'titles-grid';
+  mainGrid.className = isEmbedded ? 'titles-grid titles-grid-embedded' : 'titles-grid';
 
   const buildSkillRow = (skill) => {
     const curLv = Number(levelsObj[skill.id]) || 0;
@@ -466,24 +471,19 @@ function renderPcTitlesModal(body) {
     return card;
   };
 
-  const leftCol = document.createElement('div');
-  leftCol.className = 'titles-col';
-  leftCol.appendChild(buildCatCard('life', L('kokoroe.cat.life')));
-  leftCol.appendChild(buildCatCard('social', L('kokoroe.cat.social')));
-
-  const rightCol = document.createElement('div');
-  rightCol.className = 'titles-col';
-  rightCol.appendChild(buildCatCard('stealth', L('kokoroe.cat.stealth')));
-  rightCol.appendChild(buildCatCard('hypno', L('kokoroe.cat.hypno')));
+  const lifeCard = buildCatCard('life', L('kokoroe.cat.life'));
+  const socialCard = buildCatCard('social', L('kokoroe.cat.social'));
+  const stealthCard = buildCatCard('stealth', L('kokoroe.cat.stealth'));
+  const hypnoCard = buildCatCard('hypno', L('kokoroe.cat.hypno'));
   const extraCatLoc = L('kokoroe.cat.extra');
   const extraNoteLoc = L('modal.titles.extra_note');
-  rightCol.appendChild(buildCatCard(
+  const extraCard = buildCatCard(
     'extra',
     (extraCatLoc && extraCatLoc !== 'kokoroe.cat.extra') ? extraCatLoc : '番外',
     (extraNoteLoc && extraNoteLoc !== 'modal.titles.extra_note')
       ? extraNoteLoc
-      : '原舊版規則覆寫移入此區（遊戲內原需「十種結局」成就解鎖）；「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。'
-  ));
+      : '「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。'
+  );
 
   // 右欄下方：獨立「🏅 稱號解鎖（15 項：一般稱號 12 ＋ 屋敷裝修稱號 3）」
   const titlesCard = document.createElement('div');
@@ -557,9 +557,34 @@ function renderPcTitlesModal(body) {
     estList.appendChild(row);
   });
   titlesCard.appendChild(estList);
-  rightCol.appendChild(titlesCard);
 
-  mainGrid.append(leftCol, rightCol);
+  if (isEmbedded) {
+    // 內嵌寬版 3 欄平衡排版：欄1 生活+暗中 | 欄2 社交+催眠 | 欄3 稱號解鎖+番外（各欄高度相近，單屏可盡覽）
+    const col1 = document.createElement('div');
+    col1.className = 'titles-col';
+    col1.append(lifeCard, stealthCard);
+
+    const col2 = document.createElement('div');
+    col2.className = 'titles-col';
+    col2.append(socialCard, hypnoCard);
+
+    const col3 = document.createElement('div');
+    col3.className = 'titles-col';
+    col3.append(titlesCard, extraCard);
+
+    mainGrid.append(col1, col2, col3);
+  } else {
+    // 彈窗 2 欄平衡排版：左欄 生活+社交+催眠 | 右欄 暗中+稱號解鎖+番外
+    const leftCol = document.createElement('div');
+    leftCol.className = 'titles-col';
+    leftCol.append(lifeCard, socialCard, hypnoCard);
+
+    const rightCol = document.createElement('div');
+    rightCol.className = 'titles-col';
+    rightCol.append(stealthCard, titlesCard, extraCard);
+
+    mainGrid.append(leftCol, rightCol);
+  }
   body.appendChild(mainGrid);
 
   // --- 3. 存檔偵測到的未知稱號與未知心得（動態相容未來版本） ---

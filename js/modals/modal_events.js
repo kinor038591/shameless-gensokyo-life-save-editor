@@ -60,13 +60,15 @@ function renderSpecialEventsModalContent(body, opts = null) {
   dayBadge.textContent = `${L('modal.intel.cur_day_tag', { day: curDay })} (${curSlotLbl})`;
   leftTop.appendChild(dayBadge);
 
-  const hintSpan = document.createElement('span');
-  hintSpan.style.cssText = 'font-size:0.83em; color:#a6adc8;';
-  const hintLoc = L('modal.events.hint');
-  hintSpan.textContent = (hintLoc && hintLoc !== 'modal.events.hint')
-    ? hintLoc
-    : '檢視當日與未來已排程之特殊日期事件；建立或調整排程請使用情境劇本。';
-  leftTop.appendChild(hintSpan);
+  if (!isEmbedded) {
+    const hintSpan = document.createElement('span');
+    hintSpan.style.cssText = 'font-size:0.83em; color:#a6adc8;';
+    const hintLoc = L('modal.events.hint');
+    hintSpan.textContent = (hintLoc && hintLoc !== 'modal.events.hint')
+      ? hintLoc
+      : '檢視當日與未來已排程之特殊日期事件；建立或調整排程請前往「⚙️ 系統與紀錄 ➔ 📅 特殊日期事件」。';
+    leftTop.appendChild(hintSpan);
+  }
 
   topBar.appendChild(leftTop);
   if (!isEmbedded) topBar.appendChild(makeGoMacroBtn());
@@ -83,6 +85,12 @@ function renderSpecialEventsModalContent(body, opts = null) {
   const banquetGuestIds = Array.isArray(banquetGuestsObj?.ids) ? banquetGuestsObj.ids.filter(Boolean) : [];
   const hasBanquetLineDay = Object.prototype.hasOwnProperty.call(flags, 'banquet_line_day');
 
+  const statusHost = isEmbedded ? document.createElement('div') : wrap;
+  if (isEmbedded) {
+    statusHost.className = 'events-status-grid';
+    wrap.appendChild(statusHost);
+  }
+
   // --- 區塊 A：☀️ 當日進行中事件（嚴格唯讀鎖定，禁止修改或移除） ---
   const cardToday = document.createElement('div');
   cardToday.className = 'card';
@@ -93,7 +101,8 @@ function renderSpecialEventsModalContent(body, opts = null) {
   const secTodayLoc = L('modal.events.sec_today');
   hTodaySpan.textContent = (secTodayLoc && secTodayLoc !== 'modal.events.sec_today')
     ? secTodayLoc
-    : '☀️ 當日進行中事件 (flags.today_event)';
+    : '☀️ 當日進行中事件';
+  hTodaySpan.title = L('common.param_prefix', { param: 'flags.today_event' });
   hToday.appendChild(hTodaySpan);
 
   if (todayEvId) {
@@ -138,7 +147,10 @@ function renderSpecialEventsModalContent(body, opts = null) {
       const guestLine = document.createElement('div');
       guestLine.style.cssText = 'font-size:0.82em; color:#89dceb; margin-top:2px;';
       const names = banquetGuestIds.map(hk => getHeroineName(hk, true)).join(sep);
-      guestLine.textContent = `🍶 banquet_guests (Day ${curDay}): ${names}`;
+      const bgLblLoc = L('modal.events.banquet_guests_lbl');
+      const bgLbl = (bgLblLoc && bgLblLoc !== 'modal.events.banquet_guests_lbl') ? bgLblLoc : '宴會賓客';
+      guestLine.textContent = `🍶 ${bgLbl} (Day ${curDay}): ${names}`;
+      guestLine.title = L('common.param_prefix', { param: 'flags.banquet_guests' });
       infoBox.appendChild(guestLine);
     }
 
@@ -152,7 +164,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
       : '今日沒有進行中的特殊日期事件。';
     cardToday.appendChild(emptyToday);
   }
-  wrap.appendChild(cardToday);
+  statusHost.appendChild(cardToday);
 
   // --- 區塊 B：📅 已排程之未來事件（檢視 ＋ 取消排程） ---
   const cardNext = document.createElement('div');
@@ -164,7 +176,8 @@ function renderSpecialEventsModalContent(body, opts = null) {
   const secNextLoc = L('modal.events.sec_next');
   hNextSpan.textContent = (secNextLoc && secNextLoc !== 'modal.events.sec_next')
     ? secNextLoc
-    : '📅 已排程之未來事件 (flags.next_event)';
+    : '📅 已排程之未來事件';
+  hNextSpan.title = L('common.param_prefix', { param: 'flags.next_event' });
   hNext.appendChild(hNextSpan);
 
   if (nextEvId) {
@@ -189,7 +202,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
         const cfGuestLoc = L('modal.events.confirm_cancel_next_guests', { day: nextEvDay });
         const cfGuestMsg = (cfGuestLoc && cfGuestLoc !== 'modal.events.confirm_cancel_next_guests')
           ? cfGuestLoc
-          : `偵測到同日（Day ${nextEvDay}）預寫之宴會賓客名單 (flags.banquet_guests)，是否一併移除？`;
+          : `偵測到同日（Day ${nextEvDay}）預寫之宴會賓客名單，是否一併移除？`;
         if (confirm(cfGuestMsg)) {
           delete saveData.flags.banquet_guests;
         }
@@ -236,7 +249,10 @@ function renderSpecialEventsModalContent(body, opts = null) {
     if (nextGuests.length > 0) {
       const guestLine = document.createElement('div');
       guestLine.style.cssText = 'font-size:0.82em; color:#89dceb;';
-      guestLine.textContent = `🍶 banquet_guests (Day ${nextEvDay}): ${nextGuests.map(hk => getHeroineName(hk, true)).join(sep)}`;
+      const bgLblLoc = L('modal.events.banquet_guests_lbl');
+      const bgLbl = (bgLblLoc && bgLblLoc !== 'modal.events.banquet_guests_lbl') ? bgLblLoc : '宴會賓客';
+      guestLine.textContent = `🍶 ${bgLbl} (Day ${nextEvDay}): ${nextGuests.map(hk => getHeroineName(hk, true)).join(sep)}`;
+      guestLine.title = L('common.param_prefix', { param: 'flags.banquet_guests' });
       infoBox.appendChild(guestLine);
     }
 
@@ -276,10 +292,9 @@ function renderSpecialEventsModalContent(body, opts = null) {
       ? emptyNextLoc
       : '目前沒有排程中的未來事件。';
     emptyRow.appendChild(emptyNext);
-    if (!isEmbedded) emptyRow.appendChild(makeGoMacroBtn());
     cardNext.appendChild(emptyRow);
   }
-  wrap.appendChild(cardNext);
+  statusHost.appendChild(cardNext);
 
   // --- 區塊 C：📜 上次宴會歷史殘留（非今日且非已排程日之 banquet_guests / banquet_line_day） ---
   const hasStaleGuests = Boolean(banquetGuestsObj && banquetGuestDay !== curDay && banquetGuestDay !== nextEvDay);
@@ -306,7 +321,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
       const cfHistLoc = L('modal.events.confirm_clear_history');
       const cfHistMsg = (cfHistLoc && cfHistLoc !== 'modal.events.confirm_clear_history')
         ? cfHistLoc
-        : '確定要清除舊日宴會殘留紀錄（banquet_guests / banquet_line_day）嗎？不影響今日事件。';
+        : '確定要清除舊日宴會殘留紀錄嗎？不影響今日事件。';
       if (!confirm(cfHistMsg)) return;
       if (saveData.flags) {
         if (hasStaleGuests) delete saveData.flags.banquet_guests;
@@ -324,7 +339,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
     const hdLoc = L('modal.events.history_desc');
     histDesc.textContent = (hdLoc && hdLoc !== 'modal.events.history_desc')
       ? hdLoc
-      : '遊戲在宴會結束後不會自動清空 banquet_guests / banquet_line_day，以下為歷史紀錄。';
+      : '遊戲在宴會結束後不會自動清空賓客與台詞紀錄，以下為上次宴會歷史。';
     cardHist.appendChild(histDesc);
 
     const histBox = document.createElement('div');
@@ -334,12 +349,18 @@ function renderSpecialEventsModalContent(body, opts = null) {
       const gNames = banquetGuestIds.length > 0
         ? banquetGuestIds.map(hk => getHeroineName(hk, true)).join(sep)
         : L('common.none');
-      gRow.textContent = `• flags.banquet_guests — Day ${Number.isFinite(banquetGuestDay) ? banquetGuestDay : '?'}：${gNames}`;
+      const bgLblLoc = L('modal.events.banquet_guests_lbl');
+      const bgLbl = (bgLblLoc && bgLblLoc !== 'modal.events.banquet_guests_lbl') ? bgLblLoc : '宴會賓客';
+      gRow.textContent = `• ${bgLbl} — Day ${Number.isFinite(banquetGuestDay) ? banquetGuestDay : '?'}：${gNames}`;
+      gRow.title = L('common.param_prefix', { param: 'flags.banquet_guests' });
       histBox.appendChild(gRow);
     }
     if (hasBanquetLineDay) {
       const lRow = document.createElement('div');
-      lRow.textContent = `• flags.banquet_line_day — Day ${flags.banquet_line_day}`;
+      const blLblLoc = L('modal.events.banquet_line_day_lbl');
+      const blLbl = (blLblLoc && blLblLoc !== 'modal.events.banquet_line_day_lbl') ? blLblLoc : '上次宴會台詞紀錄日';
+      lRow.textContent = `• ${blLbl} — Day ${flags.banquet_line_day}`;
+      lRow.title = L('common.param_prefix', { param: 'flags.banquet_line_day' });
       histBox.appendChild(lRow);
     }
     cardHist.appendChild(histBox);

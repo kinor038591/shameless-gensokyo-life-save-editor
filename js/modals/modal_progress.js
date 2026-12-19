@@ -160,26 +160,28 @@ function renderProgressManagerModalBody(container, opts = null) {
     };
     btnBar.appendChild(revertBtn);
 
-    const jumpOrbBtn = document.createElement('button');
-    jumpOrbBtn.type = 'button';
-    jumpOrbBtn.className = 'small-btn info-btn';
-    jumpOrbBtn.textContent = _pgL('modal.progress.btn_goto_orbs', '🔮 前往記憶寶珠頁 ({n})', { n: sum.orbsCount });
-    jumpOrbBtn.onclick = () => {
-      if (!isEmbedded && typeof closeAllModals === 'function') closeAllModals(true);
-      if (typeof switchSection === 'function') {
-        if (!saveData) {
-          saveData = { heroines: {}, men: {}, pc: { name: L('common.pc_default') }, orbs: [] };
-          initialSaveData = structuredClone(saveData);
-          const nav = document.getElementById('mainNav');
-          if (nav) nav.style.display = 'flex';
+    if (!isEmbedded) {
+      const jumpOrbBtn = document.createElement('button');
+      jumpOrbBtn.type = 'button';
+      jumpOrbBtn.className = 'small-btn info-btn';
+      jumpOrbBtn.textContent = _pgL('modal.progress.btn_goto_orbs', '🔮 前往記憶寶珠頁 ({n})', { n: sum.orbsCount });
+      jumpOrbBtn.onclick = () => {
+        if (typeof closeAllModals === 'function') closeAllModals(true);
+        if (typeof switchSection === 'function') {
+          if (!saveData) {
+            saveData = { heroines: {}, men: {}, pc: { name: L('common.pc_default') }, orbs: [] };
+            initialSaveData = structuredClone(saveData);
+            const nav = document.getElementById('mainNav');
+            if (nav) nav.style.display = 'flex';
+          }
+          const targetSec = (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('external'))
+            ? 'external'
+            : 'collection';
+          switchSection(targetSec, 'orbs_mgr');
         }
-        const targetSec = (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('external'))
-          ? 'external'
-          : 'collection';
-        switchSection(targetSec, 'orbs_mgr');
-      }
-    };
-    btnBar.appendChild(jumpOrbBtn);
+      };
+      btnBar.appendChild(jumpOrbBtn);
+    }
 
     const closeFileBtn = document.createElement('button');
     closeFileBtn.type = 'button';

@@ -194,9 +194,15 @@ function renderOrbsManager(area) {
       ? progLblBase
       : '🗂️ 管理進度檔 (progress.json)';
     progMgrBtn.textContent = progSum
-      ? `${progLbl}${progSum.galleryAll ? ' · 全解鎖ON' : ''}${progSum.hasChanges ? ' *' : ''}`
+      ? `${progLbl}${progSum.galleryAll ? ' ✨' : ''}${progSum.hasChanges ? ' *' : ''}`
       : progLbl;
-    progMgrBtn.onclick = () => openProgressManagerModal();
+    progMgrBtn.onclick = () => {
+      if (typeof switchSection === 'function' && typeof MAIN_SECTION_ORDER !== 'undefined' && MAIN_SECTION_ORDER.includes('external')) {
+        switchSection('external', 'progress_mgr');
+      } else {
+        openProgressManagerModal();
+      }
+    };
     extBtnBar.appendChild(progMgrBtn);
   }
 
@@ -435,8 +441,8 @@ function buildOrbSummaryHeader(orb, idx, isExpanded, onToggleEdit, onExportSingl
     🎀 <strong>${escapeHtml(hName)}</strong> × 🧑 <strong>${escapeHtml(mName)}</strong>
     <span style="font-size:0.8em; color:#a6adc8; margin-left:6px;">
       ${escapeHtml(metaStr)}
-      ${orb.noncon ? escapeHtml(L('orbs.tag_noncon')) : ''}
-      ${getOrbWatched(orb) ? escapeHtml(L('orbs.tag_watched')) : ''}
+      ${orb.noncon ? L('orbs.tag_noncon') : ''}
+      ${getOrbWatched(orb) ? L('orbs.tag_watched') : ''}
     </span>
   `;
   leftInfo.appendChild(topLine);

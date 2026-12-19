@@ -30,86 +30,10 @@ function renderSysRulesEditor(area) {
   ], L('system.rules.save_info_hint')));
 
   if (saveData.rules) {
-    const v52RulesHintLoc = L('system.rules.v52_removed_hint');
-    const v52RulesHint = (v52RulesHintLoc && v52RulesHintLoc !== 'system.rules.v52_removed_hint')
-      ? v52RulesHintLoc
-      : '💡 體驗版 ver 0.5（Save v52）已將舊版無消耗行動／體力與必定成功／失敗移至「🏅 稱號與心得 ➔ 🎲 番外」（kokoroe_levels），規則區目前僅保留難度與記憶寶珠有效天數。';
-
-    // v4.9.3 方案 B：規則卡內僅附 1 列精簡特殊日期事件狀態與彈窗入口（純瀏覽零寫入）
-    const evCtrlWrap = document.createElement('div');
-    evCtrlWrap.style.cssText = 'display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex-shrink:0;';
-
-    const fmtEv = (id) => (typeof getDailyEventDef === 'function')
-      ? getDailyEventDef(id)
-      : { id, icon: '📅', label: id, desc: '' };
-    const todayEvId = String(saveData.flags?.today_event?.id || '').trim();
-    const nextEvObj = (saveData.flags?.next_event && typeof saveData.flags.next_event === 'object') ? saveData.flags.next_event : null;
-    const nextEvId = String(nextEvObj?.id || '').trim();
-    const nextEvDay = nextEvId ? (Number(nextEvObj.day) || ((Number(saveData.day) || 1) + 1)) : 0;
-
-    const evTag = document.createElement('span');
-    if (todayEvId) {
-      const tDef = fmtEv(todayEvId);
-      evTag.className = 'mini-tag warn';
-      const tTagLoc = L('system.rules.event_today_tag', { icon: tDef.icon, name: tDef.label });
-      evTag.textContent = (tTagLoc && tTagLoc !== 'system.rules.event_today_tag')
-        ? tTagLoc
-        : `${tDef.icon} 今日：${tDef.label}`;
-      if (tDef.desc) evTag.title = tDef.desc;
-    } else if (nextEvId) {
-      const nDef = fmtEv(nextEvId);
-      evTag.className = 'mini-tag info';
-      const nTagLoc = L('system.rules.event_next_tag', { icon: nDef.icon, day: nextEvDay, name: nDef.label });
-      evTag.textContent = (nTagLoc && nTagLoc !== 'system.rules.event_next_tag')
-        ? nTagLoc
-        : `${nDef.icon} Day ${nextEvDay}：${nDef.label}`;
-      if (nDef.desc) evTag.title = nDef.desc;
-    } else {
-      evTag.className = 'mini-tag';
-      const noneLoc = L('system.rules.event_none');
-      evTag.textContent = (noneLoc && noneLoc !== 'system.rules.event_none') ? noneLoc : '無事件';
-    }
-    evCtrlWrap.appendChild(evTag);
-
-    const viewEvBtn = document.createElement('button');
-    viewEvBtn.type = 'button';
-    viewEvBtn.className = 'small-btn secondary';
-    const viewBtnLoc = L('system.rules.btn_view_events');
-    viewEvBtn.textContent = (viewBtnLoc && viewBtnLoc !== 'system.rules.btn_view_events') ? viewBtnLoc : '📅 檢視事件';
-    viewEvBtn.onclick = () => {
-      if (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('system') && typeof switchSection === 'function') {
-        switchSection('system', 'sys_events');
-      } else if (typeof openSpecialEventsModal === 'function') {
-        openSpecialEventsModal();
-      }
-    };
-    evCtrlWrap.appendChild(viewEvBtn);
-
-    const evRowLblLoc = L('system.rules.special_events');
-    const evRowLbl = (evRowLblLoc && evRowLblLoc !== 'system.rules.special_events') ? evRowLblLoc : '特殊日期事件';
-
-    const ruleRows = [
+    grid.appendChild(buildCard(L('system.rules.card_rules'), [
       [L('system.rules.orb_days'), createInput(saveData.rules, "orb_days", "number", null, null, false, ["rules", "orb_days"]), null, false, "rules.orb_days"],
-      [L('system.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"],
-      [evRowLbl, evCtrlWrap, null, false, "flags.today_event / flags.next_event"]
-    ];
-    if (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('intimacy')) {
-      const cycBtn = document.createElement('button');
-      cycBtn.type = 'button';
-      cycBtn.className = 'small-btn secondary';
-      const cycLoc = L('sub.pregnancy_mgr');
-      cycBtn.textContent = `${(cycLoc && cycLoc !== 'sub.pregnancy_mgr') ? cycLoc : '🤰 懷孕與危險日管理'} ↗`;
-      cycBtn.onclick = () => {
-        if (typeof switchSection === 'function') switchSection('intimacy', 'pregnancy_mgr');
-      };
-      ruleRows.push([L('modal.cycle.card_title'), cycBtn, null, false, 'heroines.*.self.cycle_phase']);
-    }
-    grid.appendChild(buildCard(L('system.rules.card_rules'), ruleRows, v52RulesHint));
-  }
-
-  const _useNineTabSys = typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('intimacy');
-  if (saveData.heroines && !_useNineTabSys) {
-    grid.appendChild(buildCycleCalibratorCard(false));
+      [L('system.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"]
+    ]));
   }
 
   if (saveData.heroines) {
@@ -177,14 +101,10 @@ function renderSysRulesEditor(area) {
     return wrap;
   };
 
-  const incenseCount = Object.keys(saveData.flags?.incense || {}).length;
-  const condomCount = Object.keys(saveData.flags?.used_condoms || {}).length;
   const logCount = Array.isArray(saveData.log) ? saveData.log.length : 0;
   const menLogCount = Array.isArray(saveData.men_log) ? saveData.men_log.length : 0;
 
   grid.appendChild(buildCard(L('system.rules.card_cleanup'), [
-    [L('system.rules.incense'), makeClearCtrl(L('system.rules.count_places', { n: incenseCount }), () => { if (saveData.flags) saveData.flags.incense = {}; notifyDataChanged(); }, incenseCount === 0), L('system.rules.incense_tip'), false, "flags.incense"],
-    [L('system.rules.used_condoms'), makeClearCtrl(L('system.rules.count_places', { n: condomCount }), () => { if (saveData.flags) saveData.flags.used_condoms = {}; notifyDataChanged(); }, condomCount === 0), L('system.rules.used_condoms_tip'), false, "flags.used_condoms"],
     [L('system.rules.log'), makeClearCtrl(L('system.rules.count_items', { n: logCount }), () => { saveData.log = []; notifyDataChanged(); }, logCount === 0), L('system.rules.log_tip'), false, "log"],
     [L('system.rules.men_log'), makeClearCtrl(L('system.rules.count_items', { n: menLogCount }), () => { saveData.men_log = []; notifyDataChanged(); }, menLogCount === 0), L('system.rules.men_log_tip'), false, "men_log"]
   ]));
@@ -233,7 +153,7 @@ function renderSystemTitlesSubTab(area) {
   const host = document.createElement('div');
   host.className = 'sys-titles-wrap';
   if (typeof renderPcTitlesModal === 'function') {
-    renderPcTitlesModal(host);
+    renderPcTitlesModal(host, { embedded: true });
   }
   area.appendChild(host);
 }

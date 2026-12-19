@@ -1409,13 +1409,19 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       const def = fmtEv(evId);
       const o = document.createElement('option');
       o.value = evId;
-      o.textContent = `${def.icon} ${def.label} (${evId})`;
+      o.textContent = `${def.icon} ${def.label}`;
+      o.title = L('common.param_prefix', { param: evId });
       if (evId === params.eventId) o.selected = true;
       evSel.appendChild(o);
     });
+    evSel.title = L('common.param_prefix', { param: params.eventId });
     evSel.onchange = (e) => { params.eventId = e.target.value; onParamMutated(); };
     const typeLblLoc = L('scenario.event.type_lbl');
-    addField((typeLblLoc && typeLblLoc !== 'scenario.event.type_lbl') ? typeLblLoc : '事件類型', evSel);
+    addField(
+      (typeLblLoc && typeLblLoc !== 'scenario.event.type_lbl') ? typeLblLoc : '事件類型',
+      evSel,
+      L('common.param_prefix', { param: 'flags.today_event.id / flags.next_event.id' })
+    );
 
     const curEvDef = fmtEv(params.eventId);
     if (curEvDef.desc) {
@@ -1548,6 +1554,10 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
         const lblSpan = document.createElement('span');
         lblSpan.className = 'bp-lbl';
         lblSpan.textContent = String(d.label ?? '');
+        if (d.tip) {
+          lblSpan.title = String(d.tip);
+          lblSpan.style.cursor = 'help';
+        }
         const valWrap = document.createElement('span');
         const curSpan = document.createElement('span');
         curSpan.className = 'bp-cur';

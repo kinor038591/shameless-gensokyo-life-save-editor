@@ -40,6 +40,12 @@ function executeChangeJumpTarget(jt) {
     if (jt.preSelect.goneManKey && typeof selectedGoneManKey !== 'undefined') {
       selectedGoneManKey = jt.preSelect.goneManKey;
     }
+    if (jt.preSelect.intelSubView && typeof _intelActiveSubView !== 'undefined') {
+      _intelActiveSubView = jt.preSelect.intelSubView;
+    }
+    if (jt.preSelect.drugSubView && typeof _drugActiveSubView !== 'undefined') {
+      _drugActiveSubView = jt.preSelect.drugSubView;
+    }
   }
 
   if (jt.section && typeof switchSection === 'function') {
