@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11.2';
+const EDITOR_VERSION = 'v4.11.3';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -414,9 +414,56 @@ fileInput.addEventListener('change', (e) => {
   e.target.value = '';
 });
 document.body.addEventListener('dragover', (e) => e.preventDefault());
+function handleDroppedFiles(fileList) {
+  const arr = Array.from(fileList || []);
+  if (arr.length === 0) return;
+  if (arr.length === 1) {
+    handleFile(arr[0]);
+    return;
+  }
+  // 多檔拖曳：批次讀取所有 JSON（支援一次拖入多個 orbs/*.json 形成外部寶珠列表）
+  Promise.all(arr.map(file => new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        resolve({ ok: true, parsed: JSON.parse(ev.target.result), fileName: file.name });
+      } catch (err) {
+        resolve({ ok: false, error: err.message, fileName: file.name });
+      }
+    };
+    reader.onerror = () => resolve({ ok: false, error: 'File read error', fileName: file.name });
+    reader.readAsText(file);
+  }))).then(results => {
+    const valid = results.filter(r => r.ok);
+    if (valid.length === 0) {
+      alert(L("msg.json_parse_err", { err: results[0]?.error || 'Invalid JSON' }));
+      return;
+    }
+    const orbOrProgItems = valid.filter(r => !r.parsed?.heroines);
+    if (orbOrProgItems.length > 0 && typeof loadExternalOrbBatch === 'function') {
+      const res = loadExternalOrbBatch(orbOrProgItems, { autoOpenIfSingle: false });
+      if (res.ok) {
+        if (typeof closeAllModals === 'function') closeAllModals(true);
+        if (!saveData) {
+          saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
+          initialSaveData = structuredClone(saveData);
+        }
+        versionWarnDismissed = false;
+        mainNav.style.display = 'flex';
+        updateVersionWarnBanner();
+        updateProgressStatusBadge();
+        switchSection('external', 'orbs_mgr');
+        return;
+      }
+    }
+    // 若皆為主存檔則載入首份
+    handleFile(arr[0]);
+  });
+}
+
 document.body.addEventListener('drop', (e) => {
   e.preventDefault();
-  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files.length) handleDroppedFiles(e.dataTransfer.files);
 });
 
 let _changesBadgeTimer = null;
@@ -768,7 +815,8 @@ function getSubNavItems(sec) {
     items.push({ id: 'sys_titles', label: _subLbl('sub.sys_titles', '🏅 稱號與心得') });
     items.push({ id: 'save_diff', label: L("sub.save_diff") });
   } else if (sec === 'external') {
-    items.push({ id: 'orbs_mgr', label: L("sub.orbs_mgr", { n: saveData.orbs?.length || 0 }) });
+    const orbBadgeTotal = (saveData.orbs?.length || 0) + (typeof getExternalOrbPoolCount === 'function' ? getExternalOrbPoolCount() : 0);
+    items.push({ id: 'orbs_mgr', label: L("sub.orbs_mgr", { n: orbBadgeTotal }) });
     let progSuffix = '';
     if (typeof hasProgressData === 'function' && hasProgressData() && typeof summarizeProgressData === 'function') {
       const sum = summarizeProgressData();
@@ -800,6 +848,17 @@ document.addEventListener('keydown', (e) => {
     }
     if (modalOpen) {
       closeModal();
+      return;
+    }
+    const escTag = (e.target?.tagName || '').toLowerCase();
+    if (
+      escTag !== 'input' && escTag !== 'textarea' && escTag !== 'select' &&
+      currentSection === 'external' && currentSubTab === 'orbs_mgr' &&
+      typeof isOrbViewerActive === 'function' && isOrbViewerActive() &&
+      typeof closeOrbViewer === 'function'
+    ) {
+      closeOrbViewer();
+      renderEditor();
       return;
     }
   }
@@ -884,8 +943,19 @@ function switchSection(sec, sub = null) {
     external: 'orbs_mgr',
     lab: 'lab_scenarios'
   };
-  currentSection = defaultSubs[sec] ? sec : 'overview';
-  currentSubTab = sub || defaultSubs[currentSection];
+  const nextSec = defaultSubs[sec] ? sec : 'overview';
+  const nextSub = sub || defaultSubs[nextSec];
+  if (
+    currentSection === 'external' && nextSec === 'external' &&
+    currentSubTab === 'orbs_mgr' && nextSub === 'orbs_mgr' &&
+    typeof isOrbViewerActive === 'function' && isOrbViewerActive() &&
+    typeof closeOrbViewer === 'function' && !sub
+  ) {
+    closeOrbViewer();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  currentSection = nextSec;
+  currentSubTab = nextSub;
   if (currentSection === 'lab' && currentSubTab === 'lab_sandbox' && typeof isLabSandboxEnabled === 'function' && !isLabSandboxEnabled()) {
     currentSubTab = 'lab_scenarios';
   }
@@ -916,6 +986,15 @@ function renderSubNav() {
       if (item.isAction && typeof item.onClick === 'function') {
         item.onClick();
         return;
+      }
+      if (
+        currentSection === 'external' &&
+        item.id === 'orbs_mgr' &&
+        typeof isOrbViewerActive === 'function' && isOrbViewerActive() &&
+        typeof closeOrbViewer === 'function'
+      ) {
+        closeOrbViewer();
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
       currentSubTab = item.id;
       if (currentSection === 'characters') lastDynamicSubTab = item.id;
