@@ -11,6 +11,9 @@ const PROGRESS_KNOWN_TOP_KEYS = [
   'orbs', 'records'
 ];
 
+const PROGRESS_MAX_ABILITY_KEYS = ['charm', 'stealth', 'skill', 'stamina_max'];
+const PROGRESS_PEAK_KEYS = ['money_reached'];
+
 function _progressDeepClone(obj) {
   if (obj === null || obj === undefined) return obj;
   if (typeof structuredClone === 'function') {
@@ -101,6 +104,120 @@ function setProgressGalleryAll(prog, enabled) {
   const target = prog || progressData;
   if (!target || typeof target !== 'object') return false;
   target.gallery_all = Boolean(enabled);
+  return true;
+}
+
+function _progressSafeNonNegInt(val) {
+  const n = Math.round(Number(val));
+  return Number.isFinite(n) ? Math.max(0, n) : 0;
+}
+
+function setProgressCleared(prog, value) {
+  const target = prog || progressData;
+  if (!target || typeof target !== 'object') return false;
+  target.cleared = _progressSafeNonNegInt(value);
+  return true;
+}
+
+function setProgressMaxSkill(prog, value) {
+  const target = prog || progressData;
+  if (!target || typeof target !== 'object') return false;
+  target.max_skill = _progressSafeNonNegInt(value);
+  return true;
+}
+
+function setProgressMaxAbility(prog, key, value) {
+  const target = prog || progressData;
+  const k = String(key || '').trim();
+  if (!target || typeof target !== 'object' || !k) return false;
+  if (!target.max_abilities || typeof target.max_abilities !== 'object' || Array.isArray(target.max_abilities)) {
+    target.max_abilities = {};
+  }
+  target.max_abilities[k] = _progressSafeNonNegInt(value);
+  return true;
+}
+
+function setProgressPeakValue(prog, peakKey, value) {
+  const target = prog || progressData;
+  const k = String(peakKey || '').trim();
+  if (!target || typeof target !== 'object' || !k) return false;
+  if (!target.peaks || typeof target.peaks !== 'object' || Array.isArray(target.peaks)) {
+    target.peaks = {};
+  }
+  target.peaks[k] = _progressSafeNonNegInt(value);
+  return true;
+}
+
+function deleteProgressPeakKey(prog, peakKey) {
+  const target = prog || progressData;
+  const k = String(peakKey || '').trim();
+  if (!target || !target.peaks || typeof target.peaks !== 'object' || !k) return false;
+  if (!Object.prototype.hasOwnProperty.call(target.peaks, k)) return false;
+  delete target.peaks[k];
+  if (initialProgressData?.peaks === undefined && Object.keys(target.peaks).length === 0) {
+    delete target.peaks;
+  }
+  return true;
+}
+
+function setProgressCarryValue(prog, key, rawValue, valType = null) {
+  const target = prog || progressData;
+  const k = String(key || '').trim();
+  if (!target || typeof target !== 'object' || !k) return false;
+  if (!target.carry || typeof target.carry !== 'object' || Array.isArray(target.carry)) {
+    target.carry = {};
+  }
+  const existingType = Object.prototype.hasOwnProperty.call(target.carry, k) ? typeof target.carry[k] : '';
+  const effType = valType || existingType || 'number';
+  if (effType === 'boolean') {
+    target.carry[k] = Boolean(rawValue === true || rawValue === 'true' || rawValue === 1 || rawValue === '1');
+  } else if (effType === 'string') {
+    target.carry[k] = String(rawValue ?? '');
+  } else {
+    const num = Number(rawValue);
+    target.carry[k] = Number.isFinite(num) ? Math.round(num * 10000) / 10000 : 0;
+  }
+  return true;
+}
+
+function deleteProgressCarryKey(prog, key) {
+  const target = prog || progressData;
+  const k = String(key || '').trim();
+  if (!target || !target.carry || typeof target.carry !== 'object' || !k) return false;
+  if (!Object.prototype.hasOwnProperty.call(target.carry, k)) return false;
+  delete target.carry[k];
+  if (initialProgressData?.carry === undefined && Object.keys(target.carry).length === 0) {
+    delete target.carry;
+  }
+  return true;
+}
+
+function revertProgressTopField(prog, fieldKey) {
+  const target = prog || progressData;
+  if (!target || typeof target !== 'object' || !initialProgressData || !fieldKey) return false;
+  if (Object.prototype.hasOwnProperty.call(initialProgressData, fieldKey)) {
+    target[fieldKey] = _progressDeepClone(initialProgressData[fieldKey]);
+  } else {
+    delete target[fieldKey];
+  }
+  return true;
+}
+
+function revertProgressNestedField(prog, parentKey, childKey) {
+  const target = prog || progressData;
+  if (!target || typeof target !== 'object' || !initialProgressData || !parentKey || !childKey) return false;
+  const initParent = initialProgressData[parentKey];
+  if (initParent && typeof initParent === 'object' && Object.prototype.hasOwnProperty.call(initParent, childKey)) {
+    if (!target[parentKey] || typeof target[parentKey] !== 'object' || Array.isArray(target[parentKey])) {
+      target[parentKey] = {};
+    }
+    target[parentKey][childKey] = _progressDeepClone(initParent[childKey]);
+  } else if (target[parentKey] && typeof target[parentKey] === 'object') {
+    delete target[parentKey][childKey];
+    if (initParent === undefined && Object.keys(target[parentKey]).length === 0) {
+      delete target[parentKey];
+    }
+  }
   return true;
 }
 
@@ -256,6 +373,8 @@ function summarizeProgressData(prog = null) {
     recordsTotalHits: recStats.totalHits,
     maxSkill: Number(target.max_skill) || 0,
     maxAbilities: (target.max_abilities && typeof target.max_abilities === 'object') ? { ...target.max_abilities } : {},
+    peaksObj: (target.peaks && typeof target.peaks === 'object' && !Array.isArray(target.peaks)) ? { ...target.peaks } : {},
+    carryObj: (target.carry && typeof target.carry === 'object' && !Array.isArray(target.carry)) ? { ...target.carry } : {},
     hasChanges: diff.hasChanges,
     changedCount: diff.changedCount,
     diffItems: diff.items

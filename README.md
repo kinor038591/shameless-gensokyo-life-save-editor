@@ -13,7 +13,7 @@
 
 ### ⚠️ 使用前須知與權利聲明
 
-- **對應版本**：現行版本（**v4.11.3**）專注支援體驗版 **ver 0.5 / 0.51（`Save v52`）**，並於讀入低於 `v52` 或高於已驗證上限之存檔時自動顯示相容提醒。
+- **對應版本**：現行版本（**v4.11.4**）專注支援體驗版 **ver 0.5 / 0.51（`Save v52`）**，並於讀入低於 `v52` 或高於已驗證上限之存檔時自動顯示相容提醒。
   - 若需編輯舊版測試體驗版存檔，請至 GitHub 下載對應離線封存版：**Alpha ver 0.14（Save `v49`）** 請用 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**；**Alpha ver 0.13（Save `v45`）** 請用 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **工具作者與問題回報**：本存檔編輯器由個人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）製作維護，與遊戲原作者「**大アザラシ帝国**」無任何關聯。若遇到本工具的操作異常或因修改存檔導致的遊戲問題，請至本專案 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 回報，請勿向遊戲原作者反映編輯器相關問題。
 - **非反編譯與權利尊重**：本工具為第三方非官方作品，僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材**；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
@@ -38,7 +38,7 @@
   - **🏠 住房・同居與請離中心**：整併住戶入住／退房管理（房客一鍵「**🛖 搬至長屋 ⇄ 🏠 邀回宅邸**」）、三種同居安排（`room_pc`／女角同房／房客 `lodge_with`）與 **🚪 請離房客（請出幻想鄉）**。
 - **6. 🎛️ 人設與招募**：全 12 女角九大個性刻度條（多鍵記憶排序）與 19 項先天／跨池開局素質矩陣（保留 `serves` 等素質 `arg` 屬性）、房客六軸／11 素質橫向對比表、草稿制 **⚙️ 房客管理**、角色純淨範本 (**Blueprint**) 與 **🎲 依原型重骰**，以及 **🏢 職業介紹所**（5 組平衡原型與五語名稱池）。
 - **7. ⚙️ 系統與紀錄**：整合 `Save v52` 系統規則與債務／訊息流水帳清理、**📅 特殊日期事件**（檢視當日鎖定事件、取消未來排程、清理宴會歷史與新建事件）、**🏅 稱號與心得（技能樹）**（15 項稱號 ＋ 13 條常規／4 項番外心得），以及 **🔍 雙存檔差異比對器 (Save Diff)**（雙向增刪偵測、IME 即時搜尋與安全解鎖局部回寫）。
-- **8. 🔮 寶珠與進度檔**：分流為全新 **🔮 記憶寶珠專注檢視器**（列表 ⇄ 全寬專注檢視頁、支援多選／批次拖曳多顆 `orbs/*.json` 去重比較與篩選排序、雙軸互動折線圖〔女角快感／男方興奮／滿足度 `%` 與絕對值即時切換、高潮・寸止・昏厥異形異色標記與點跳步〕、逐步影格時間軸與收合式角色名批量替換／台詞微調抽屜）與獨立 **🗂️ 跨周目進度檔 (`progress.json`)** 子分頁（通關／成就／畫廊／紀錄檢視與 `gallery_all` 全解鎖模式開關）。
+- **8. 🔮 寶珠與進度檔**：分流為全新 **🔮 記憶寶珠專注檢視器**（列表 ⇄ 全寬專注檢視頁、支援多選／批次拖曳多顆 `orbs/*.json` 去重比較與篩選排序、雙軸互動折線圖〔女角快感／男方興奮／滿足度 `%` 與絕對值即時切換、高潮・寸止・昏厥異形異色標記與點跳步〕、逐步影格時間軸與收合式角色名批量替換／台詞微調抽屜）、獨立 **🗂️ 跨周目進度檔 (`progress.json`)** 子分頁（含 `gallery_all` 全解鎖開關、通關次數／最高性技／最高能力／巔峰紀錄／`carry` 繼承編輯與 6 分類搜尋檢視），以及獨立 **⚙️ 系統設定檔 (`options.json`)** 子分頁（語言、顯示尺寸、4 軌音量、演出通知、自訂快捷鍵覆寫清除與一鍵開啟實測輔助開關）。
 - **9. 🧪 實驗與情境**：
   - **🎬 情境設定**：精簡保留 **7 組**純跨角色／批量情境設定（確立戀人、NTR 淪陷、後宮默許、開局強化、修羅場抓姦、純潔還原、和平重置），具差異預覽與單步復原。
   - **🔬 實機測試沙盒**：提供 JSON 路徑即時探針與受異動追蹤之實驗寫入，以及 `Save v52` 未知新鍵偵察器（可於「⚙️ 設定中心」自由開關）。
@@ -70,7 +70,7 @@
 
 ### ⚠️ 使用前须知与权利声明
 
-- **对应版本**：现行版本（**v4.11.3**）专注支持体验版 **ver 0.5 / 0.51（`Save v52`）**，并在读入低于 `v52` 或高于已验证上限的存档时自动显示兼容提醒。
+- **对应版本**：现行版本（**v4.11.4**）专注支持体验版 **ver 0.5 / 0.51（`Save v52`）**，并在读入低于 `v52` 或高于已验证上限的存档时自动显示兼容提醒。
   - 若需编辑旧版测试体验版存档，请前往 GitHub 下载对应离线封存版：**Alpha ver 0.14（Save `v49`）** 请用 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**；**Alpha ver 0.13（Save `v45`）** 请用 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **工具作者与问题反馈**：本存档编辑器由个人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）制作维护，与游戏原作者「**大アザラシ帝国**」无任何关联。若遇到本工具的操作异常或因修改存档导致的游戏问题，请至本项目 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 反馈，请勿向游戏原作者反馈编辑器相关问题。
 - **非反编译与权利尊重**：本工具为第三方非官方作品，仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材**；若游戏原作者提出停止公开或删除要求，将立即配合处理。
@@ -95,7 +95,7 @@
   - **🏠 住房・同居与请离中心**：整并住户入住／退房管理（房客一键「**🛖 搬至长屋 ⇄ 🏠 邀回宅邸**」）、三种同居安排（`room_pc`／女角同房／房客 `lodge_with`）与 **🚪 请离房客（请出幻想乡）**。
 - **6. 🎛️ 人设与招募**：全 12 女角九大个性刻度条（多键记忆排序）与 19 项先天／跨池开局素质矩阵（保留 `serves` 等素质 `arg` 属性）、房客六轴／11 素质横向对比表、草稿制 **⚙️ 房客管理**、角色纯净模板 (**Blueprint**) 与 **🎲 依原型重骰**，以及 **🏢 职业介绍所**（5 组平衡原型与五语名称池）。
 - **7. ⚙️ 系统与记录**：整合 `Save v52` 系统规则与债务／讯息流水账清理、**📅 特殊日期事件**（检视当日锁定事件、取消未来排程、清理宴会历史与新建事件）、**🏅 称号与心得（技能树）**（15 项称号 ＋ 13 条常规／4 项番外心得），以及 **🔍 双存档差异对比器 (Save Diff)**（双向增删侦测、IME 即时搜索与安全解锁局部回写）。
-- **8. 🔮 宝珠与进度档**：分流为全新 **🔮 记忆宝珠专注检视器**（列表 ⇄ 全宽专注检视页、支持多选／批量拖拽多颗 `orbs/*.json` 去重比较与筛选排序、双轴互动折线图〔女角快感／男方兴奋／满足度 `%` 与绝对值即时切换、高潮・寸止・昏厥异形异色标记与点跳步〕、逐步影格时间轴与收合式角色名批量替换／台词微调抽屉）与独立 **🗂️ 跨周目进度档 (`progress.json`)** 子标签页（通关／成就／画廊／记录检视与 `gallery_all` 全解锁模式开关）。
+- **8. 🔮 宝珠与进度档**：分流为全新 **🔮 记忆宝珠专注检视器**（列表 ⇄ 全宽专注检视页、支持多选／批量拖拽多颗 `orbs/*.json` 去重比较与筛选排序、双轴互动折线图〔女角快感／男方兴奋／满足度 `%` 与绝对值即时切换、高潮・寸止・昏厥异形异色标记与点跳步〕、逐步影格时间轴与收合式角色名批量替换／台词微调抽屉）、独立 **🗂️ 跨周目进度档 (`progress.json`)** 子标签页（含 `gallery_all` 全解锁开关、通关次数／最高性技／最高能力／巅峰记录／`carry` 继承编辑与 6 分类搜索检视），以及独立 **⚙️ 系统设置档 (`options.json`)** 子标签页（语言、显示尺寸、4 轨音量、演出通知、自定义快捷键覆写清除与一键开启实测辅助开关）。
 - **9. 🧪 实验与情境**：
   - **🎬 情境设置**：精简保留 **7 组**纯跨角色／批量情境设置（确立恋人、NTR 沦陷、后宫默许、开局强化、修罗场抓奸、纯洁还原、和平重置），具差异预览与单步恢复。
   - **🔬 实机测试沙盒**：提供 JSON 路径即时探针与受异动追踪之实验写入，以及 `Save v52` 未知新键侦察器（可于“⚙️ 设置中心”自由开关）。
@@ -127,7 +127,7 @@
 
 ### ⚠️ ご利用にあたって・権利表記
 
-- **対応バージョン**：現行版（**v4.11.3**）は体験版 **ver 0.5 / 0.51（`Save v52`）** 専用です。`v52` 未満または検証上限を超えるセーブを読み込むと自動で通知バナーを表示します。
+- **対応バージョン**：現行版（**v4.11.4**）は体験版 **ver 0.5 / 0.51（`Save v52`）** 専用です。`v52` 未満または検証上限を超えるセーブを読み込むと自動で通知バナーを表示します。
   - 旧テスト体験版セーブの編集には GitHub オフライン版をご利用ください：**Alpha ver 0.14（Save `v49`）** は **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**、**Alpha ver 0.13（Save `v45`）** は **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **ツール制作者・不具合報告先**：本セーブエディタは個人（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）が制作・管理しており、ゲーム原作者「**大アザラシ帝国**」様とは無関係です。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** へご報告ください。
 - **非公式・非逆コンパイルについて**：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が個人で制作したものであり、通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。** ゲーム原作者様より公開停止や削除のご要請があった場合は速やかに対応いたします。
@@ -151,7 +151,7 @@
   - **🏠 居住・同棲・退去センター**：住人入居／退去管理（下宿人の「**🛖 長屋へ移動 ⇄ 🏠 屋敷へ戻す**」）、3種の同棲設定（`room_pc`／ヒロイン同室／`lodge_with`）、および **🚪 下宿人の退去**（実機準拠の `gone`・`ex / faded`・`reclaim` 連動）を統合。
 - **6. 🎛️ 設定・募集**：全12ヒロイン性格スケール表＆19先天／クロスプール初期素質マトリクス（`serves` の `arg` 保護対応）、下宿人6軸／11素質比較表、下書き制 **⚙️ 下宿人管理**、キャラテンプレート (**Blueprint**)＆**🎲 タイプ別再抽選**、および **🏢 口入れ屋**（5タイプ生成＆セット保存）。
 - **7. ⚙️ システム・記録**：`Save v52` ルール設定・借金・メッセージ＆行動ログ消去、**📅 特殊日付イベント**（当日ロック・予約キャンセル・過去宴会履歴消去＆新規予約）、**🏅 称号・心得（スキルツリー）**（15称号＋通常13／番外4心得）、および **🔍 2つのセーブ差分比較 (Save Diff)**（双方向増減検知・IME検索・安全解除書き戻し）。
-- **8. 🔮 宝珠・進捗**：刷新された **🔮 記憶の宝珠フォーカスビューア**（一覧 ⇄ 全幅フォーカス閲覧、複数 `orbs/*.json` の一括読込＆重複除外比較、2軸インタラクティブグラフ〔快感／興奮／満足度 `%`・絶対値切替＆クリック移動〕、ステップ別タイムライン＆折りたたみ名前置換ツール）と独立 **🗂️ 周回進捗ファイル (`progress.json`)** サブタブに分離。
+- **8. 🔮 宝珠・進捗**：刷新された **🔮 記憶の宝珠フォーカスビューア**（一覧 ⇄ 全幅フォーカス閲覧、複数 `orbs/*.json` の一括読込＆重複除外比較、2軸インタラクティブグラフ〔快感／興奮／満足度 `%`・絶対値切替＆クリック移動〕、ステップ別タイムライン＆折りたたみ名前置換ツール）、独立 **🗂️ 周回進捗ファイル (`progress.json`)** サブタブ（`gallery_all` 全解放・クリア回数／最高性技／最高能力／ピーク記録／引き継ぎ編集＆6分類検索）、および **⚙️ システム設定 (`options.json`)** サブタブ（言語・画面・4系統音量・演出通知・キー変更リセット＆検証アシスト一括オン）に統合。
 - **9. 🧪 ラボ・設定**：
   - **🎬 シチュエーション設定**：純粋な一括・クロスキャラ設定 **7 種**（恋人確立・NTR陥落・ハーレム黙認・序盤ブースト・修羅場・純潔リセット・平和リセット）を差分プレビュー＆1ステップ復元で適用可能。
   - **🔬 実機テストサンドボックス**：JSON パス即時探査＆変更追跡付き実験書き込み、`Save v52` 未知キー検出器を搭載（「⚙️ 設定センター」から表示切替可能）。
@@ -183,7 +183,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ Notice & Rights
 
-- **Supported Version**: This release (**v4.11.3**) is dedicated to Trial **ver 0.5 / 0.51 (`Save v52`)**. Automatic notices appear when loading saves below `v52` or newer than the verified build.
+- **Supported Version**: This release (**v4.11.4**) is dedicated to Trial **ver 0.5 / 0.51 (`Save v52`)**. Automatic notices appear when loading saves below `v52` or newer than the verified build.
   - To edit legacy Alpha saves, please download the offline archives from GitHub: **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)** for **Alpha ver 0.14 (`Save v49`)**, or **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)** for **Alpha ver 0.13 (`Save v45`)**.
 - **Tool Maintainer & Bug Reports**: This save editor is independently maintained by **[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)** and is unaffiliated with the game creator (**大アザラシ帝国**). Please report bugs in this editor or issues caused by edited saves via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** rather than asking the game creator for support.
 - **No Decompiling & Creator Rights**: This is an independent, unofficial third-party tool built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or extraction of game files was performed, and no game assets (images, audio, or scripts) are included or redistributed.** Any request from the game creator to cease distribution or remove this tool will be complied with promptly.
@@ -207,7 +207,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
   - **🏠 Housing & Depart Center**: Unifies Resident Check-in/out (**🛖 Move to Nagaya ⇄ 🏠 Invite to Mansion**), 3-mode Cohabitation Setup (`room_pc` / same-room heroines / `lodge_with`), and **🚪 Depart Resident** (`gone: true`, `ex / faded` & `reclaim` alignment).
 - **6. 🎛️ Design**: Transposed 12-Heroine 9-dimension personality scales (multi-key memory sort) & 19 innate + cross-pool starter talent matrix (preserving parameterized talents like Ran's `serves` `arg`), Resident 6-axis & 11-talent comparison table, draft-based **⚙️ Resident Manager**, **Blueprints** & **🎲 Archetype Reroll**, plus **🏢 Job Broker**.
 - **7. ⚙️ System**: Integrates `Save v52` system rules, debt & message/action log cleanup, **📅 Special Events** (locked today's event, cancel future schedules, banquet residue cleanup & new event scheduling), **🏅 Titles & Know-How** (15 titles + 13 standard / 4 Extra `kokoroe_levels`), and **🔍 Two-Save Diff Inspector** (two-way diff, IME-safe search & guarded opt-in write-back).
-- **8. 🔮 Orbs & Progress**: Split into the revamped **🔮 Memory Orb Focus Viewer** (List ⇄ Full-Width Viewer, multi-file drag & drop deduplicated comparison list, dual-axis interactive chart with Pleasure/Arousal and toggleable Satisfaction % / Raw Score plus click-to-jump markers, step-by-step timeline, and collapsible name-replace/dialogue drawer) and a standalone **🗂️ Progress File (`progress.json`)** sub-tab.
+- **8. 🔮 Orbs & Progress**: Split into the revamped **🔮 Memory Orb Focus Viewer** (List ⇄ Full-Width Viewer, multi-file drag & drop deduplicated comparison list, dual-axis interactive chart with Pleasure/Arousal and toggleable Satisfaction % / Raw Score plus click-to-jump markers, step-by-step timeline, and collapsible name-replace/dialogue drawer) a standalone **🗂️ Progress File (`progress.json`)** sub-tab (with `gallery_all` toggle, clear count / max technique / max abilities / peak / carry-over editing & 6-section search viewer), and a standalone **⚙️ Options File (`options.json`)** sub-tab (language, display, 4 volume sliders, alerts, keybind override reset & one-click testing aids).
 - **9. 🧪 Lab & Presets**:
   - **🎬 Scenario Presets**: Streamlined **7** cross-character / batch presets (Establish Lovers, NTR Fall, Accepted Harem, Starter Boost, Caught Drama, Pure Reset, Mansion Peace Reset) with live diff previews and single-step undo.
   - **🔬 Live Test Sandbox**: Live JSON path probe with change-tracked experimental writes and a `Save v52` unknown-key scanner (toggleable in **⚙️ Settings Center**).
@@ -239,7 +239,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ 사용 전 안내 및 권리 표기
 
-- **지원 버전**: 현행 버전(**v4.11.3**)은 체험판 **ver 0.5 / 0.51(`Save v52`)** 전용입니다. `v52` 미만 또는 검증 상한을 초과하는 세이브를 불러오면 자동으로 안내 배너가 표시됩니다.
+- **지원 버전**: 현행 버전(**v4.11.4**)은 체험판 **ver 0.5 / 0.51(`Save v52`)** 전용입니다. `v52` 미만 또는 검증 상한을 초과하는 세이브를 불러오면 자동으로 안내 배너가 표시됩니다.
   - 구버전 Alpha 세이브 편집은 GitHub 오프라인 보관판을 이용해 주세요: **Alpha ver 0.14(`Save v49`)**는 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**, **Alpha ver 0.13(`Save v45`)**는 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**.
 - **도구 제작자 및 오류 제보**: 본 세이브 에디터는 개인(**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**)이 제작·관리하며 게임 원작자(**大アザラシ帝国**)와 무관합니다. 에디터의 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 본 프로젝트의 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**로 제보해 주세요.
 - **비역컴파일 및 권리 존중**: 본 도구는 게임 원작자(大アザラシ帝国)와 무관한 제3자가 제작한 비공식 도구이며, 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다.** 게임 원작자로부터 공개 중단이나 삭제 요청이 있을 경우 즉시 조치하겠습니다.
@@ -263,7 +263,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
   - **🏠 거주・동거・퇴거 센터**: 입주자 입실/퇴실 관리(하숙인 「**🛖 나가야 이동 ⇄ 🏠 저택 초대**」), 3종 동거 배치(`room_pc` / 히로인 동실 / `lodge_with`) 및 **🚪 하숙인 퇴거**(실기 `gone`·`ex / faded`·`reclaim` 연동)를 통합했습니다.
 - **6. 🎛️ 설정・모집**: 전치된 12히로인 9대 성향 스케일바(다중 키 기억 정렬) 및 19종 선천·교차 풀 초기 소질 매트릭스(`serves` `arg` 보호), 하숙인 6축/11소질 비교표, 초안식 **⚙️ 하숙인 관리**, 캐릭터 프리셋(**Blueprint**) 및 **🎲 원형별 리롤**, **🏢 직업소개소**(5종 균형 원형 및 조합 저장).
 - **7. ⚙️ 시스템・기록**: `Save v52` 시스템 규칙·부채·메시지 및 행동 로그 정리, **📅 특수 날짜 이벤트**(당일 잠금·예약 취소·이전 연회 잔류 정리 및 신규 예약), **🏅 칭호・비결(스킬 트리)**(15종 칭호＋일반 13종·번외 4종 비결) 및 **🔍 두 세이브 차이 비교 (Save Diff)**(양방향 증감 감지·IME 검색·안전 부분 되돌리기).
-- **8. 🔮 보주・진행**: 새롭게 개편된 **🔮 기억의 보주 집중 뷰어**(목록 ⇄ 전체 폭 뷰어, 다중 `orbs/*.json` 드래그 중복 제거 비교 목록, 2축 인터랙티브 그래프〔쾌감·흥분·만족도 `%`/절대값 전환 및 클릭 이동〕, 단계별 타임라인 및 접이식 이름 치환/대사 도구)와 독립 **🗂️ 회차 진행 파일 (`progress.json`)** 서브 탭으로 구성됩니다.
+- **8. 🔮 보주・진행**: 새롭게 개편된 **🔮 기억의 보주 집중 뷰어**(목록 ⇄ 전체 폭 뷰어, 다중 `orbs/*.json` 드래그 중복 제거 비교 목록, 2축 인터랙티브 그래프〔쾌감·흥분·만족도 `%`/절대값 전환 및 클릭 이동〕, 단계별 타임라인 및 접이식 이름 치환/대사 도구), 독립 **🗂️ 회차 진행 파일 (`progress.json`)** 서브 탭(`gallery_all` 전체 해금, 클리어 횟수/최고 성기술/최고 능력/최고 기록/계승 편집 및 6개 섹션 검색), 그리고 **⚙️ 시스템 설정 (`options.json`)** 서브 탭(언어, 화면 크기, 4채널 볼륨, 연출 알림, 단축키 초기화 및 테스트 보조 원클릭 켜기)으로 구성됩니다.
 - **9. 🧪 실험・시나리오**:
   - **🎬 시나리오 설정**: 순수 일괄·교차 캐릭터 설정 **7종**(연인 성립, NTR 타락, 하렘 묵인, 초반 부스트, 수라장, 순결 복원, 평화 초기화)을 차이 미리보기 및 1단계 되돌리기와 함께 제공합니다.
   - **🔬 실기 테스트 샌드박스**: JSON 경로 실시간 탐색 및 변경 추적 실험 쓰기, `Save v52` 미지 신규 키 스캐너를 지원합니다(「⚙️ 설정 센터」에서 표시 전환 가능).

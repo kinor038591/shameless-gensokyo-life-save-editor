@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11.3';
+const EDITOR_VERSION = 'v4.11.4';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -359,6 +359,31 @@ function handleFile(file) {
         }
       }
 
+      if (!parsed.heroines && typeof validateOptionsJson === 'function' && validateOptionsJson(parsed).ok) {
+        const hasRealSave = Boolean(saveData && saveData.heroines && Object.keys(saveData.heroines).length > 0);
+        const res = loadOptionsDataIntoState(parsed, file.name);
+        if (res.ok) {
+          updateProgressStatusBadge();
+          if (!hasRealSave) {
+            if (typeof closeAllModals === 'function') closeAllModals(true);
+            saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
+            initialSaveData = structuredClone(saveData);
+            versionWarnDismissed = false;
+            mainNav.style.display = 'flex';
+            updateVersionWarnBanner();
+            switchSection('external', 'options_mgr');
+          } else {
+            if (currentSection === 'external') {
+              renderSubNav();
+              renderEditor();
+            } else if (typeof openOptionsManagerModal === 'function') {
+              openOptionsManagerModal();
+            }
+          }
+          return;
+        }
+      }
+
       if (!parsed.heroines && typeof loadExternalOrbJson === 'function' && loadExternalOrbJson(parsed, file.name)) {
         if (typeof closeAllModals === 'function') closeAllModals(true);
         if (!saveData) {
@@ -439,7 +464,16 @@ function handleDroppedFiles(fileList) {
       alert(L("msg.json_parse_err", { err: results[0]?.error || 'Invalid JSON' }));
       return;
     }
-    const orbOrProgItems = valid.filter(r => !r.parsed?.heroines);
+    let loadedAnyOptions = false;
+    const orbOrProgItems = [];
+    valid.forEach(r => {
+      if (r.parsed?.heroines) return;
+      if (typeof validateOptionsJson === 'function' && validateOptionsJson(r.parsed).ok && typeof loadOptionsDataIntoState === 'function') {
+        if (loadOptionsDataIntoState(r.parsed, r.fileName).ok) loadedAnyOptions = true;
+        return;
+      }
+      orbOrProgItems.push(r);
+    });
     if (orbOrProgItems.length > 0 && typeof loadExternalOrbBatch === 'function') {
       const res = loadExternalOrbBatch(orbOrProgItems, { autoOpenIfSingle: false });
       if (res.ok) {
@@ -455,6 +489,19 @@ function handleDroppedFiles(fileList) {
         switchSection('external', 'orbs_mgr');
         return;
       }
+    }
+    if (loadedAnyOptions) {
+      if (typeof closeAllModals === 'function') closeAllModals(true);
+      if (!saveData) {
+        saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
+        initialSaveData = structuredClone(saveData);
+      }
+      versionWarnDismissed = false;
+      mainNav.style.display = 'flex';
+      updateVersionWarnBanner();
+      updateProgressStatusBadge();
+      switchSection('external', 'options_mgr');
+      return;
     }
     // 若皆為主存檔則載入首份
     handleFile(arr[0]);
@@ -539,18 +586,28 @@ let _lastAutoApplyUndo = null;
 
 function updateProgressStatusBadge() {
   const extNavBtn = document.querySelector('#mainNav .nav-btn[data-sec="external"]');
-  const loaded = (typeof hasProgressData === 'function' && hasProgressData());
+  const progLoaded = (typeof hasProgressData === 'function' && hasProgressData());
+  const optLoaded = (typeof hasOptionsData === 'function' && hasOptionsData());
+  const anyLoaded = progLoaded || optLoaded;
   if (extNavBtn) {
-    extNavBtn.classList.toggle('has-progress-loaded', loaded);
-    if (!loaded) {
+    extNavBtn.classList.toggle('has-progress-loaded', anyLoaded);
+    if (!anyLoaded) {
       extNavBtn.removeAttribute('title');
     } else {
-      const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
-      if (sum) {
-        extNavBtn.title = `${sum.fileName} (v${sum.version ?? '?'}) | Orbs: ${sum.orbsCount} | gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? ` | *${sum.changedCount}` : ''}`;
-      } else {
-        extNavBtn.title = 'progress.json';
+      const parts = [];
+      if (progLoaded) {
+        const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
+        parts.push(sum
+          ? `${sum.fileName} (v${sum.version ?? '?'}) | Orbs: ${sum.orbsCount} | gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? ` | *${sum.changedCount}` : ''}`
+          : 'progress.json');
       }
+      if (optLoaded) {
+        const osum = typeof summarizeOptionsData === 'function' ? summarizeOptionsData() : null;
+        parts.push(osum
+          ? `${osum.fileName} (v${osum.version ?? '?'})${osum.hasChanges ? ` | *${osum.changedCount}` : ''}`
+          : 'options.json');
+      }
+      extNavBtn.title = parts.join('\n');
     }
   }
 }
@@ -828,6 +885,14 @@ function getSubNavItems(sec) {
       }
     }
     items.push({ id: 'progress_mgr', label: `${_subLbl('sub.progress_mgr', '🗂️ 跨周目進度檔')}${progSuffix}`, extraClass: 'pc-sub' });
+    let optSuffix = '';
+    if (typeof hasOptionsData === 'function' && hasOptionsData() && typeof summarizeOptionsData === 'function') {
+      const osum = summarizeOptionsData();
+      if (osum) {
+        optSuffix = osum.hasChanges ? ' *' : ' ●';
+      }
+    }
+    items.push({ id: 'options_mgr', label: `${_subLbl('sub.options_mgr', '⚙️ 系統設定檔')}${optSuffix}`, extraClass: 'pc-sub' });
   } else if (sec === 'lab') {
     items.push({ id: 'lab_scenarios', label: _subLbl('sub.lab_scenarios', '🎬 情境設定') });
     if (typeof isLabSandboxEnabled !== 'function' || isLabSandboxEnabled()) {

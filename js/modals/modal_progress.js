@@ -3,6 +3,23 @@
 let _progressModalActiveTab = 'achievements';
 let _progressModalSearch = '';
 let _progressModalLimit = 100;
+let _progressNewPeakKey = '';
+let _progressNewPeakVal = '';
+let _progressNewCarryKey = '';
+let _progressNewCarryType = 'number';
+let _progressNewCarryVal = '';
+
+if (typeof registerSessionResetHook === 'function') {
+  registerSessionResetHook(() => {
+    _progressModalSearch = '';
+    _progressModalLimit = 100;
+    _progressNewPeakKey = '';
+    _progressNewPeakVal = '';
+    _progressNewCarryKey = '';
+    _progressNewCarryType = 'number';
+    _progressNewCarryVal = '';
+  });
+}
 
 function _pgL(key, fallback, vars = null) {
   if (typeof L === 'function') {
@@ -317,6 +334,386 @@ function renderProgressManagerModalBody(container, opts = null) {
   uRow.append(uLeft, uRight);
   unlockCard.appendChild(uRow);
   wrap.appendChild(unlockCard);
+
+  // --- 跨周目繼承與能力高峰編輯卡（cleared / max_skill / max_abilities / peaks / carry；全欄位懶寫入零汙染） ---
+  const initProg = st.initial || {};
+  const rerenderProg = () => {
+    _notifyProgressUiRefresh(isEmbedded);
+    renderProgressManagerModalBody(container, opts);
+  };
+  const isProgTopChanged = (k) => _progressStableJson(initProg[k]) !== _progressStableJson(st.data[k]);
+  const isProgNestedChanged = (pk, ck) => {
+    const iv = (initProg[pk] && typeof initProg[pk] === 'object') ? initProg[pk][ck] : undefined;
+    const cv = (st.data[pk] && typeof st.data[pk] === 'object') ? st.data[pk][ck] : undefined;
+    return _progressStableJson(iv) !== _progressStableJson(cv);
+  };
+  const makeTopRevertBtn = (k) => {
+    if (!isProgTopChanged(k)) return null;
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'revert-btn';
+    rb.textContent = '↺';
+    const iv = initProg[k];
+    rb.title = L('common.revert_to', { val: iv === undefined ? _pgL('modal.progress.val_unset', '未設定') : String(iv) });
+    rb.onclick = () => {
+      revertProgressTopField(st.data, k);
+      rerenderProg();
+    };
+    return rb;
+  };
+  const makeNestedRevertBtn = (pk, ck) => {
+    if (!isProgNestedChanged(pk, ck)) return null;
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'revert-btn';
+    rb.textContent = '↺';
+    const iv = (initProg[pk] && typeof initProg[pk] === 'object') ? initProg[pk][ck] : undefined;
+    rb.title = L('common.revert_to', { val: iv === undefined ? _pgL('modal.progress.val_unset', '未設定') : String(iv) });
+    rb.onclick = () => {
+      revertProgressNestedField(st.data, pk, ck);
+      rerenderProg();
+    };
+    return rb;
+  };
+
+  const editCard = document.createElement('div');
+  editCard.className = 'card progress-edit-card';
+  editCard.style.cssText = 'background:#11111b; margin-bottom:0;';
+
+  const eHead = document.createElement('h3');
+  const eTitle = document.createElement('span');
+  eTitle.textContent = _pgL('modal.progress.edit_title', '🎒 跨周目繼承與能力高峰編輯');
+  eHead.appendChild(eTitle);
+  editCard.appendChild(eHead);
+
+  const eHint = document.createElement('div');
+  eHint.className = 'hint';
+  eHint.style.marginBottom = '10px';
+  eHint.textContent = _pgL(
+    'modal.progress.edit_hint',
+    '直接調整通關次數、最高性技／能力、巔峰紀錄與跨周目繼承數值；僅在實際修改時寫入欄位，支援單項 ↺ 還原並完整保留未識別鍵。'
+  );
+  editCard.appendChild(eHint);
+
+  // A) cleared + max_skill
+  const baseGrid = document.createElement('div');
+  baseGrid.className = 'progress-edit-grid progress-edit-grid-2';
+
+  const buildTopNumField = (fieldKey, labelTxt, setterFn) => {
+    const f = document.createElement('div');
+    f.className = 'progress-edit-field';
+    const l = document.createElement('span');
+    l.className = 'progress-edit-lbl';
+    l.textContent = labelTxt;
+    const c = document.createElement('div');
+    c.className = 'progress-edit-ctrl';
+    const rb = makeTopRevertBtn(fieldKey);
+    if (rb) c.appendChild(rb);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '1';
+    inp.className = 'w-sm';
+    inp.placeholder = '—';
+    const hasKey = Object.prototype.hasOwnProperty.call(st.data, fieldKey) && st.data[fieldKey] !== undefined && st.data[fieldKey] !== null;
+    inp.value = hasKey ? String(st.data[fieldKey]) : '';
+    inp.onchange = (e) => {
+      if (e.target.value.trim() === '') return;
+      setterFn(st.data, e.target.value);
+      rerenderProg();
+    };
+    c.appendChild(inp);
+    f.append(l, c);
+    return f;
+  };
+
+  baseGrid.appendChild(buildTopNumField('cleared', _pgL('modal.progress.edit_cleared', '通關次數 (cleared)'), setProgressCleared));
+  baseGrid.appendChild(buildTopNumField('max_skill', _pgL('modal.progress.edit_max_skill', '最高性技 (max_skill)'), setProgressMaxSkill));
+  editCard.appendChild(baseGrid);
+
+  // B) max_abilities
+  const abHead = document.createElement('div');
+  abHead.className = 'progress-sub-heading';
+  abHead.textContent = _pgL('modal.progress.sec_max_abilities', '📈 最高能力紀錄 (max_abilities)');
+  editCard.appendChild(abHead);
+
+  const abCur = (st.data.max_abilities && typeof st.data.max_abilities === 'object' && !Array.isArray(st.data.max_abilities)) ? st.data.max_abilities : {};
+  const abInit = (initProg.max_abilities && typeof initProg.max_abilities === 'object' && !Array.isArray(initProg.max_abilities)) ? initProg.max_abilities : {};
+  const abKnown = (typeof PROGRESS_MAX_ABILITY_KEYS !== 'undefined') ? PROGRESS_MAX_ABILITY_KEYS : ['charm', 'stealth', 'skill', 'stamina_max'];
+  const abExtra = Array.from(new Set([...Object.keys(abCur), ...Object.keys(abInit)])).filter(k => !abKnown.includes(k)).sort();
+  const abAllKeys = [...abKnown, ...abExtra];
+
+  const abGrid = document.createElement('div');
+  abGrid.className = 'progress-edit-grid';
+  const abLabelMap = {
+    charm:       () => L('stat.charm'),
+    stealth:     () => L('stat.stealth'),
+    skill:       () => L('stat.skill'),
+    stamina_max: () => L('stat.stamina_max')
+  };
+  abAllKeys.forEach(ak => {
+    const f = document.createElement('div');
+    f.className = 'progress-edit-field';
+    const l = document.createElement('span');
+    l.className = 'progress-edit-lbl';
+    const friendly = abLabelMap[ak] ? abLabelMap[ak]() : ak;
+    l.textContent = abLabelMap[ak] ? `${friendly} (${ak})` : ak;
+    const c = document.createElement('div');
+    c.className = 'progress-edit-ctrl';
+    const rb = makeNestedRevertBtn('max_abilities', ak);
+    if (rb) c.appendChild(rb);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '1';
+    inp.className = 'w-sm';
+    inp.placeholder = '—';
+    const hasK = Object.prototype.hasOwnProperty.call(abCur, ak) && abCur[ak] !== undefined && abCur[ak] !== null;
+    inp.value = hasK ? String(abCur[ak]) : '';
+    inp.onchange = (e) => {
+      if (e.target.value.trim() === '') return;
+      setProgressMaxAbility(st.data, ak, e.target.value);
+      rerenderProg();
+    };
+    c.appendChild(inp);
+    f.append(l, c);
+    abGrid.appendChild(f);
+  });
+  editCard.appendChild(abGrid);
+
+  // C) peaks
+  const pkHead = document.createElement('div');
+  pkHead.className = 'progress-sub-heading';
+  pkHead.textContent = _pgL('modal.progress.sec_peaks', '🏔️ 巔峰紀錄 (peaks)');
+  editCard.appendChild(pkHead);
+
+  const pkCur = (st.data.peaks && typeof st.data.peaks === 'object' && !Array.isArray(st.data.peaks)) ? st.data.peaks : {};
+  const pkInit = (initProg.peaks && typeof initProg.peaks === 'object' && !Array.isArray(initProg.peaks)) ? initProg.peaks : {};
+  const pkKnown = (typeof PROGRESS_PEAK_KEYS !== 'undefined') ? PROGRESS_PEAK_KEYS : ['money_reached'];
+  const pkExtra = Array.from(new Set([...Object.keys(pkCur), ...Object.keys(pkInit)])).filter(k => !pkKnown.includes(k)).sort();
+  const pkAllKeys = [...pkKnown, ...pkExtra];
+
+  const pkGrid = document.createElement('div');
+  pkGrid.className = 'progress-edit-grid progress-edit-grid-2';
+  pkAllKeys.forEach(pk => {
+    const f = document.createElement('div');
+    f.className = 'progress-edit-field';
+    const l = document.createElement('span');
+    l.className = 'progress-edit-lbl';
+    l.textContent = pk === 'money_reached'
+      ? _pgL('modal.progress.peak_money_reached', '最高持有金錢 (money_reached)')
+      : pk;
+    const c = document.createElement('div');
+    c.className = 'progress-edit-ctrl';
+    const rb = makeNestedRevertBtn('peaks', pk);
+    if (rb) c.appendChild(rb);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '1';
+    inp.className = 'w-sm';
+    inp.placeholder = '—';
+    const hasK = Object.prototype.hasOwnProperty.call(pkCur, pk) && pkCur[pk] !== undefined && pkCur[pk] !== null;
+    inp.value = hasK ? String(pkCur[pk]) : '';
+    inp.onchange = (e) => {
+      if (e.target.value.trim() === '') return;
+      setProgressPeakValue(st.data, pk, e.target.value);
+      rerenderProg();
+    };
+    c.appendChild(inp);
+    if (!pkKnown.includes(pk) && hasK && !Object.prototype.hasOwnProperty.call(pkInit, pk)) {
+      const delPkBtn = document.createElement('button');
+      delPkBtn.type = 'button';
+      delPkBtn.className = 'small-btn danger-btn';
+      delPkBtn.textContent = '✕';
+      delPkBtn.title = L('common.btn_delete');
+      delPkBtn.onclick = () => {
+        deleteProgressPeakKey(st.data, pk);
+        rerenderProg();
+      };
+      c.appendChild(delPkBtn);
+    }
+    f.append(l, c);
+    pkGrid.appendChild(f);
+  });
+  editCard.appendChild(pkGrid);
+
+  const pkAddRow = document.createElement('div');
+  pkAddRow.className = 'progress-add-row';
+  const pkKeyInp = document.createElement('input');
+  pkKeyInp.type = 'text';
+  pkKeyInp.className = 'w-sel-sm';
+  pkKeyInp.placeholder = _pgL('modal.progress.ph_peak_key', '新增 peaks 鍵名...');
+  pkKeyInp.value = _progressNewPeakKey;
+  pkKeyInp.oninput = (e) => { _progressNewPeakKey = e.target.value; };
+  const pkValInp = document.createElement('input');
+  pkValInp.type = 'number';
+  pkValInp.min = '0';
+  pkValInp.step = '1';
+  pkValInp.className = 'w-sm';
+  pkValInp.placeholder = '0';
+  pkValInp.value = _progressNewPeakVal;
+  pkValInp.oninput = (e) => { _progressNewPeakVal = e.target.value; };
+  const pkAddBtn = document.createElement('button');
+  pkAddBtn.type = 'button';
+  pkAddBtn.className = 'small-btn secondary';
+  pkAddBtn.textContent = _pgL('modal.progress.btn_add_peak', '➕ 新增巔峰鍵');
+  pkAddBtn.onclick = () => {
+    const k = _progressNewPeakKey.trim();
+    if (!k) {
+      alert(_pgL('modal.progress.err_empty_key', '請先輸入欄位鍵名。'));
+      return;
+    }
+    setProgressPeakValue(st.data, k, _progressNewPeakVal || 0);
+    _progressNewPeakKey = '';
+    _progressNewPeakVal = '';
+    rerenderProg();
+  };
+  pkAddRow.append(pkKeyInp, pkValInp, pkAddBtn);
+  editCard.appendChild(pkAddRow);
+
+  // D) carry (跨周目繼承資料)
+  const cyHead = document.createElement('div');
+  cyHead.className = 'progress-sub-heading';
+  cyHead.textContent = _pgL('modal.progress.sec_carry', '🎒 跨周目繼承資料 (carry)');
+  editCard.appendChild(cyHead);
+
+  const cyCur = (st.data.carry && typeof st.data.carry === 'object' && !Array.isArray(st.data.carry)) ? st.data.carry : {};
+  const cyKeys = Object.keys(cyCur).sort();
+
+  if (cyKeys.length === 0) {
+    const cyEmp = document.createElement('div');
+    cyEmp.style.cssText = 'font-size:0.8em; color:var(--text-muted); margin-bottom:6px;';
+    cyEmp.textContent = _pgL(
+      'modal.progress.carry_empty_edit',
+      '目前 carry 為空（體驗版尚未開放通關繼承）；載入含繼承資料的 progress.json 後會自動展開對應欄位供直接編輯，亦可於下方手動新增鍵值。'
+    );
+    editCard.appendChild(cyEmp);
+  } else {
+    const cyList = document.createElement('div');
+    cyList.className = 'progress-carry-list';
+    cyKeys.forEach(ck => {
+      const val = cyCur[ck];
+      const row = document.createElement('div');
+      row.className = 'progress-carry-row';
+
+      const kCode = document.createElement('code');
+      kCode.className = 'progress-viewer-key';
+      kCode.textContent = ck;
+
+      const ctrl = document.createElement('div');
+      ctrl.className = 'progress-edit-ctrl';
+      const rb = makeNestedRevertBtn('carry', ck);
+      if (rb) ctrl.appendChild(rb);
+
+      if (typeof val === 'boolean') {
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = val;
+        chk.onchange = (e) => {
+          setProgressCarryValue(st.data, ck, e.target.checked, 'boolean');
+          rerenderProg();
+        };
+        ctrl.appendChild(chk);
+      } else if (typeof val === 'number') {
+        const nInp = document.createElement('input');
+        nInp.type = 'number';
+        nInp.step = 'any';
+        nInp.className = 'w-sm';
+        nInp.value = String(val);
+        nInp.onchange = (e) => {
+          setProgressCarryValue(st.data, ck, e.target.value, 'number');
+          rerenderProg();
+        };
+        ctrl.appendChild(nInp);
+      } else if (typeof val === 'string') {
+        const tInp = document.createElement('input');
+        tInp.type = 'text';
+        tInp.className = 'w-sel-sm';
+        tInp.value = val;
+        tInp.onchange = (e) => {
+          setProgressCarryValue(st.data, ck, e.target.value, 'string');
+          rerenderProg();
+        };
+        ctrl.appendChild(tInp);
+      } else {
+        const roTag = document.createElement('span');
+        roTag.className = 'mini-tag';
+        const preview = JSON.stringify(val);
+        roTag.textContent = preview.length > 48 ? `${preview.slice(0, 48)}…` : preview;
+        roTag.title = preview;
+        ctrl.appendChild(roTag);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'small-btn danger-btn';
+      delBtn.textContent = '✕';
+      delBtn.title = L('common.btn_delete');
+      delBtn.onclick = () => {
+        deleteProgressCarryKey(st.data, ck);
+        rerenderProg();
+      };
+      ctrl.appendChild(delBtn);
+
+      row.append(kCode, ctrl);
+      cyList.appendChild(row);
+    });
+    editCard.appendChild(cyList);
+  }
+
+  const cyAddRow = document.createElement('div');
+  cyAddRow.className = 'progress-add-row';
+  const cyKeyInp = document.createElement('input');
+  cyKeyInp.type = 'text';
+  cyKeyInp.className = 'w-sel-sm';
+  cyKeyInp.placeholder = _pgL('modal.progress.ph_carry_key', '新增 carry 鍵名...');
+  cyKeyInp.value = _progressNewCarryKey;
+  cyKeyInp.oninput = (e) => { _progressNewCarryKey = e.target.value; };
+
+  const cyTypeSel = document.createElement('select');
+  cyTypeSel.className = 'w-xs';
+  cyTypeSel.style.width = 'auto';
+  ['number', 'boolean', 'string'].forEach(tp => {
+    const o = document.createElement('option');
+    o.value = tp;
+    o.textContent = tp;
+    if (_progressNewCarryType === tp) o.selected = true;
+    cyTypeSel.appendChild(o);
+  });
+
+  const cyValInp = document.createElement('input');
+  cyValInp.type = _progressNewCarryType === 'number' ? 'number' : 'text';
+  cyValInp.className = 'w-sm';
+  cyValInp.placeholder = _progressNewCarryType === 'boolean' ? 'true / false' : (_progressNewCarryType === 'number' ? '0' : 'text');
+  cyValInp.value = _progressNewCarryVal;
+  cyValInp.oninput = (e) => { _progressNewCarryVal = e.target.value; };
+
+  cyTypeSel.onchange = (e) => {
+    _progressNewCarryType = e.target.value;
+    cyValInp.type = _progressNewCarryType === 'number' ? 'number' : 'text';
+    cyValInp.placeholder = _progressNewCarryType === 'boolean' ? 'true / false' : (_progressNewCarryType === 'number' ? '0' : 'text');
+  };
+
+  const cyAddBtn = document.createElement('button');
+  cyAddBtn.type = 'button';
+  cyAddBtn.className = 'small-btn secondary';
+  cyAddBtn.textContent = _pgL('modal.progress.btn_add_carry', '➕ 新增繼承鍵');
+  cyAddBtn.onclick = () => {
+    const k = _progressNewCarryKey.trim();
+    if (!k) {
+      alert(_pgL('modal.progress.err_empty_key', '請先輸入欄位鍵名。'));
+      return;
+    }
+    setProgressCarryValue(st.data, k, _progressNewCarryVal, _progressNewCarryType);
+    _progressNewCarryKey = '';
+    _progressNewCarryVal = '';
+    rerenderProg();
+  };
+  cyAddRow.append(cyKeyInp, cyTypeSel, cyValInp, cyAddBtn);
+  editCard.appendChild(cyAddRow);
+
+  wrap.appendChild(editCard);
 
   // --- 本次修改預覽條（僅有異動時顯示） ---
   if (sum.hasChanges && sum.diffItems.length > 0) {
