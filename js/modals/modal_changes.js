@@ -46,6 +46,9 @@ function executeChangeJumpTarget(jt) {
     if (jt.preSelect.drugSubView && typeof _drugActiveSubView !== 'undefined') {
       _drugActiveSubView = jt.preSelect.drugSubView;
     }
+    if (jt.preSelect.ongoingActorKey && typeof _ongoingSelectedActor !== 'undefined') {
+      _ongoingSelectedActor = jt.preSelect.ongoingActorKey;
+    }
   }
 
   if (jt.section && typeof switchSection === 'function') {

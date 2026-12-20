@@ -13,7 +13,7 @@
 
 ### ⚠️ 使用前須知與權利聲明
 
-- **對應版本**：現行版本（**v4.11.4**）專注支援體驗版 **ver 0.5 / 0.51（`Save v52`）**，並於讀入低於 `v52` 或高於已驗證上限之存檔時自動顯示相容提醒。
+- **對應版本**：現行版本（**v4.11.5**）專注支援體驗版 **ver 0.5 / 0.51（`Save v52`）**，並於讀入低於 `v52` 或高於已驗證上限之存檔時自動顯示相容提醒。
   - 若需編輯舊版測試體驗版存檔，請至 GitHub 下載對應離線封存版：**Alpha ver 0.14（Save `v49`）** 請用 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**；**Alpha ver 0.13（Save `v45`）** 請用 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **工具作者與問題回報**：本存檔編輯器由個人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）製作維護，與遊戲原作者「**大アザラシ帝国**」無任何關聯。若遇到本工具的操作異常或因修改存檔導致的遊戲問題，請至本專案 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 回報，請勿向遊戲原作者反映編輯器相關問題。
 - **非反編譯與權利尊重**：本工具為第三方非官方作品，僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材**；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
@@ -32,6 +32,7 @@
 - **3. 💕 親密與懷孕**：
   - **📊 親密經歷明細**：親密經歷總帳（含無意識次數與初吻／初體驗地點摘要）、單場快照與輕量危險期紀錄 (`danger_log`)。
   - **🤰 懷孕與危險日管理**：一站整合免手動定位危險日自動推算（附三模式隨機相位與排卵藥快切）、懷孕狀態設定（0–13 天與受孕日雙向連動、排卵藥受孕、滿 7 天母乳與狀態機）與未滿 7 天生父認知微調。
+  - **🔥 進行中實況 (`ongoing_sex`)**：即時檢視進行中的親密場次（支援多組並行與預備／進行雙態、即時預測滿足度、直連進行中寶珠與偷窺台詞／流水帳），提供 4 項安全一鍵介入（轉無套內射／安全戴套／雙滿臨界／加速自然收尾）、避孕・體力・量表微調與可切換之「🧪 進階實驗模式」。
 - **4. 🎭 關係手段**：集中所有間接操控與影響關係之工具——**📅 約會排程**（全存檔視角、同日同時段雙向撞期警告、新增列 `NEW` 標記與地點歷史）、**💊 用藥與薰香**（雙視角：**💉 施藥與薰香工坊**支援單／多人施用 5 種藥品與房間薰香連動、選填移動角色與一鍵解除並附預覽復原；**📜 紀錄與現場薰香**提供篩選排序表格與唯讀薰香清理）、**🕵️ 把柄與流言庫**（統一表格式整合「角色把柄與秘密〔含地點欄與批次刪除〕」「人里流言資料庫〔含篩選排序與行內擴散度〕」「🔍 現場用過保險套」），以及 **📷 偷拍相機（預設摺疊）與整合照片相簿**（合併 `pc.photos` 與 `pc.spy_shots`，支援 4 來源多維篩選、勾選批次刪除與新增／編輯彈窗）。
 - **5. 🗺️ 地圖與住房**：
   - **🗺️ 幻想鄉全圖**：**8 區 49 房**（含第 8 區 **🏯 迷途之家**、長屋 `🛖`、宅邸 `🏠`）視覺化移動、23 間可上鎖房單鍵 `🔒/🔓` 管理與女主預設自宅標示。
@@ -70,7 +71,7 @@
 
 ### ⚠️ 使用前须知与权利声明
 
-- **对应版本**：现行版本（**v4.11.4**）专注支持体验版 **ver 0.5 / 0.51（`Save v52`）**，并在读入低于 `v52` 或高于已验证上限的存档时自动显示兼容提醒。
+- **对应版本**：现行版本（**v4.11.5**）专注支持体验版 **ver 0.5 / 0.51（`Save v52`）**，并在读入低于 `v52` 或高于已验证上限的存档时自动显示兼容提醒。
   - 若需编辑旧版测试体验版存档，请前往 GitHub 下载对应离线封存版：**Alpha ver 0.14（Save `v49`）** 请用 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**；**Alpha ver 0.13（Save `v45`）** 请用 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **工具作者与问题反馈**：本存档编辑器由个人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）制作维护，与游戏原作者「**大アザラシ帝国**」无任何关联。若遇到本工具的操作异常或因修改存档导致的游戏问题，请至本项目 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 反馈，请勿向游戏原作者反馈编辑器相关问题。
 - **非反编译与权利尊重**：本工具为第三方非官方作品，仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材**；若游戏原作者提出停止公开或删除要求，将立即配合处理。
@@ -89,6 +90,7 @@
 - **3. 💕 亲密与怀孕**：
   - **📊 亲密经历明细**：亲密经历总账（含无意识次数与初吻／初体验地点摘要）、单场快照与轻量危险期记录 (`danger_log`)。
   - **🤰 怀孕与危险日管理**：一站整合免手动定位危险日自动推算（附三模式随机相位与排卵药快切）、怀孕状态设置（0–13 天与受孕日双向联动、排卵药受孕、满 7 天母乳与状态机）与未满 7 天生父认知微调。
+  - **🔥 进行中实况 (`ongoing_sex`)**：即时检视进行中的亲密场次（支持多组并行与预备／进行双态、即时预测满足度、直连进行中宝珠与偷窥台词／流水账），提供 4 项安全一键介入（转无套内射／安全戴套／双满临界／加速自然收尾）、避孕・体力・量表微调与可切换之“🧪 进阶实验模式”。
 - **4. 🎭 关系手段**：集中所有间接操控与影响关系的工具——**📅 约会排程**（全存档视角、同日同时段双向撞期警告、新增列 `NEW` 标记与地点历史）、**💊 用药与熏香**（双视角：**💉 施药与熏香工坊**支持单／多人施用 5 种药品与房间熏香联动、选填移动角色与一键解除并附预览恢复；**📜 记录与现场熏香**提供筛选排序表格与只读熏香清理）、**🕵️ 把柄与流言库**（统一表格式整合“角色把柄与秘密〔含地点栏与批量删除〕”“人里流言数据库〔含筛选排序与行内扩散度〕”“🔍 现场用过避孕套”），以及 **📷 偷拍相机（默认折叠）与整合照片相册**（合并 `pc.photos` 与 `pc.spy_shots`，支持 4 来源多维筛选、勾选批量删除与新增／编辑弹窗）。
 - **5. 🗺️ 地图与住房**：
   - **🗺️ 幻想乡全图**：**8 区 49 房**（含第 8 区 **🏯 迷途之家**、长屋 `🛖`、宅邸 `🏠`）可视化移动、23 间可上锁房单键 `🔒/🔓` 管理与女主默认自宅标示。
@@ -127,7 +129,7 @@
 
 ### ⚠️ ご利用にあたって・権利表記
 
-- **対応バージョン**：現行版（**v4.11.4**）は体験版 **ver 0.5 / 0.51（`Save v52`）** 専用です。`v52` 未満または検証上限を超えるセーブを読み込むと自動で通知バナーを表示します。
+- **対応バージョン**：現行版（**v4.11.5**）は体験版 **ver 0.5 / 0.51（`Save v52`）** 専用です。`v52` 未満または検証上限を超えるセーブを読み込むと自動で通知バナーを表示します。
   - 旧テスト体験版セーブの編集には GitHub オフライン版をご利用ください：**Alpha ver 0.14（Save `v49`）** は **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**、**Alpha ver 0.13（Save `v45`）** は **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **ツール制作者・不具合報告先**：本セーブエディタは個人（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）が制作・管理しており、ゲーム原作者「**大アザラシ帝国**」様とは無関係です。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** へご報告ください。
 - **非公式・非逆コンパイルについて**：本ツールはゲーム原作者「大アザラシ帝国」様とは無関係の第三者が個人で制作したものであり、通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。** ゲーム原作者様より公開停止や削除のご要請があった場合は速やかに対応いたします。
@@ -145,6 +147,7 @@
 - **3. 💕 親密・妊娠**：
   - **📊 性交履歴明細**：無自覚回数・初キス／初えっち場所要約付きの明細・個別スナップショット＆危険日ログ (`danger_log`) 整理。
   - **🤰 妊娠・危険日管理**：自動算出対応の危険日調整（3種シャッフル＆排卵誘発トグル）、妊娠設定（0〜13日・受精日連動・排卵剤・母乳／発覚状態）と妊娠7日未満の父親認知調整を一元管理。
+  - **🔥 進行中の行為 (`ongoing_sex`)**：セーブ時点で進行中の親密シーン（複数同時対応・現在予測満足度・進行中宝珠への直結・覗き台詞＆履歴）をリアルタイム監視し、4 種の安全クイック介入・避妊／AI スタミナ／ゲージ微調整と「🧪 検証用モード」を提供。
 - **4. 🎭 関係工作**：関係や状態へ間接的に働きかける機能を統合——**📅 デート予定**（全セーブ一覧・双方向重複警告・新規行 `NEW` 表示・場所履歴）、**💊 薬・お香**（2視点：**💉 投薬・お香ワークベンチ**で 5 種投薬・部屋お香連動・任意移動・状態解除を差分プレビュー＆復元付きで操作；**📜 履歴・現場お香**で履歴テーブル＆お香消去）、**🕵️ 弱み・噂ライブラリ**（表形式で「把握情報〔場所列＆一括削除〕」「人里の噂〔絞込＆拡散度直接編集〕」「🔍 使用済みゴム痕跡」を統合）、および **📷 盗撮カメラ（初期折りたたみ）＆統合写真アルバム**。
 - **5. 🗺️ マップ・居住**：
   - **🗺️ 幻想郷全体マップ**：**8 エリア 49 室**（**🏯 マヨヒガ**・長屋 `🛖`・屋敷 `🏠`）の視覚的移動、23室のワンクリック `🔒/🔓` 施錠管理とヒロイン自室表示。
@@ -183,7 +186,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ Notice & Rights
 
-- **Supported Version**: This release (**v4.11.4**) is dedicated to Trial **ver 0.5 / 0.51 (`Save v52`)**. Automatic notices appear when loading saves below `v52` or newer than the verified build.
+- **Supported Version**: This release (**v4.11.5**) is dedicated to Trial **ver 0.5 / 0.51 (`Save v52`)**. Automatic notices appear when loading saves below `v52` or newer than the verified build.
   - To edit legacy Alpha saves, please download the offline archives from GitHub: **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)** for **Alpha ver 0.14 (`Save v49`)**, or **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)** for **Alpha ver 0.13 (`Save v45`)**.
 - **Tool Maintainer & Bug Reports**: This save editor is independently maintained by **[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)** and is unaffiliated with the game creator (**大アザラシ帝国**). Please report bugs in this editor or issues caused by edited saves via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** rather than asking the game creator for support.
 - **No Decompiling & Creator Rights**: This is an independent, unofficial third-party tool built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or extraction of game files was performed, and no game assets (images, audio, or scripts) are included or redistributed.** Any request from the game creator to cease distribution or remove this tool will be complied with promptly.
@@ -201,6 +204,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 - **3. 💕 Intimacy**:
   - **📊 Intimacy Ledger**: Full sex history ledger (unaware counts, First Kiss / First Time locations), session snapshots, and lightweight `danger_log` cleaner.
   - **🤰 Pregnancy & Cycle**: Unified workspace combining the verified auto danger-day formula (3-mode phase randomizer & ovulation drug toggle), Pregnancy Setup (0–13d bidirectional sync, ovulation drug mode, Day 7+ lactation & disclosure states), and pre-Day-7 father perception tuning.
+  - **🔥 Ongoing Scenes (`ongoing_sex`)**: Live monitor and mid-scene editor for active intimate sessions (multi-session support, live estimated satisfaction, jump to in-progress orb, peeping lines & logs), featuring 4 safe quick interventions, contraception/stamina/gauge tuning, and a toggleable **Lab Mode** for raw keys and full AI/scene flags.
 - **4. 🎭 Influence**: Consolidates all indirect relationship-manipulation tools—**📅 Date Plans** (all-save scope, bidirectional conflict alerts, `NEW` row highlight & date spots history), **💊 Drugs & Incense** (dual-view: interactive **💉 Medication & Incense Workshop** for 5 medications, room incense sync, optional movement & bulk status clear with live preview/undo + read-only **📜 History & Room Incense** view), **🕵️ Intel & Rumors** (unified sticky-header tables for Character Intel with clickable Locations & Delete Filtered, Village Rumors with filters & inline Spread editing, and **🔍 Used Condom Traces**), and **📷 Hidden Cameras (collapsed by default) & Unified Photo Album**.
 - **5. 🗺️ Map & Housing**:
   - **🗺️ Gensokyo Map**: Visual **8-zone 49-room** map (including Zone 8 **🏯 Mayohiga**, Row House `🛖`, Mansion `🏠`), 23-room one-click `🔒/🔓` lock management & heroine default-home indicators.
@@ -239,7 +243,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ 사용 전 안내 및 권리 표기
 
-- **지원 버전**: 현행 버전(**v4.11.4**)은 체험판 **ver 0.5 / 0.51(`Save v52`)** 전용입니다. `v52` 미만 또는 검증 상한을 초과하는 세이브를 불러오면 자동으로 안내 배너가 표시됩니다.
+- **지원 버전**: 현행 버전(**v4.11.5**)은 체험판 **ver 0.5 / 0.51(`Save v52`)** 전용입니다. `v52` 미만 또는 검증 상한을 초과하는 세이브를 불러오면 자동으로 안내 배너가 표시됩니다.
   - 구버전 Alpha 세이브 편집은 GitHub 오프라인 보관판을 이용해 주세요: **Alpha ver 0.14(`Save v49`)**는 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**, **Alpha ver 0.13(`Save v45`)**는 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**.
 - **도구 제작자 및 오류 제보**: 본 세이브 에디터는 개인(**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**)이 제작·관리하며 게임 원작자(**大アザラシ帝国**)와 무관합니다. 에디터의 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 본 프로젝트의 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**로 제보해 주세요.
 - **비역컴파일 및 권리 존중**: 본 도구는 게임 원작자(大アザラシ帝国)와 무관한 제3자가 제작한 비공식 도구이며, 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다.** 게임 원작자로부터 공개 중단이나 삭제 요청이 있을 경우 즉시 조치하겠습니다.
@@ -257,6 +261,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 - **3. 💕 친밀・임신**:
   - **📊 친밀 경력 내역**: 무자각 횟수·첫 키스/첫 경험 장소 요약이 포함된 상세 내역, 개별 스냅샷 및 위험일 기록(`danger_log`) 정리.
   - **🤰 임신・위험일 관리**: 자동 계산 위험일 보정(3종 위상 리롤·배란유발제 토글), 임신 설정(0–13일·수태일 연동·배란유발제·7일 이상 모유 및 발각 상태)과 임신 7일 미만 생부 인지 조정을 한곳에 통합했습니다.
+  - **🔥 진행 중 상황 (`ongoing_sex`)**: 진행 중인 친밀 상황(다중 동시 지원·예상 만족도·진행 중 보주 바로가기·엿보기 대사 및 기록)을 실시간 확인하고 4종 안전 원클릭 개입, 피임/AI 스태미나/게이지 조정 및 「🧪 고급 테스트 모드」를 제공합니다.
 - **4. 🎭 관계 수단**: 관계와 상태에 간접 영향을 주는 도구를 집약——**📅 데이트 일정**(전체 세이브 전환, 양방향 충돌 경고, 새 항목 `NEW` 강조 및 장소 이력), **💊 약물 및 향**(2가지 뷰: 5종 투약·방 향 연동·선택 이동·약효 일괄 해제를 차이 미리보기 및 되돌리기와 함께 제공하는 **💉 투약 및 향 공방** ＋ 읽기 전용 **📜 기록 및 현장 향** 정리), **🕵️ 약점 및 소문 보관함**(고정 헤더 테이블로 캐릭터 약점〔장소 열·일괄 삭제〕·마을 소문〔필터·확산도 인라인 편집〕·**🔍 현장 사용 콘돔** 통합), **📷 몰래카메라(기본 접기) 및 통합 사진첩**.
 - **5. 🗺️ 지도・거주**:
   - **🗺️ 환상향 전체 지도**: **8구역 49실**(제8구역 **🏯 마요이가**, 나가야 `🛖`·저택 `🏠`) 시각화 이동, 23실 원클릭 `🔒/🔓` 잠금 관리 및 히로인 자택 표시.

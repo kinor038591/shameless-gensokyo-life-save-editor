@@ -1078,6 +1078,16 @@ function _classifyChangeGroup(tokens, curRoot, initRoot) {
       groupLabel: `🧑 ${getDiffActorName(t1, initRoot, curRoot)}`
     };
   }
+  if (t0 === 'ongoing_sex') {
+    const actName = t1 ? getDiffActorName(t1, initRoot, curRoot) : '';
+    const heroId = curRoot?.ongoing_sex?.[t1]?.id || initRoot?.ongoing_sex?.[t1]?.id || '';
+    const hSuffix = heroId ? ` × ${getHeroineName(heroId, true)}` : '';
+    return {
+      groupId: t1 ? `ongoing_sex:${t1}` : 'ongoing_sex',
+      category: 'hero',
+      groupLabel: `${_fbDiff(typeof L === 'function' ? L('sub.ongoing_sex') : '', 'sub.ongoing_sex', '🔥 進行中實況')}${actName ? ` · ${actName}${hSuffix}` : ''}`
+    };
+  }
   if (t0 === 'intimacy') {
     return {
       groupId: 'hero_intimacy',
@@ -1142,6 +1152,13 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
   if (t0 === 'rng_state') return L('system.rules.rng_state');
   if (t0 === 'titles_open') return _fbDiff(L('modal.titles.cat.titles_pool'), 'modal.titles.cat.titles_pool', '已解鎖稱號');
   if (t0 === 'orbs') return _fbDiff(L('sub.orbs_mgr', { n: '' }), 'sub.orbs_mgr', '記憶寶珠').replace(/\s*\(\)\s*$/, '');
+  if (t0 === 'ongoing_sex' && t1) {
+    const aName = getDiffActorName(t1, initRoot, curRoot);
+    const hId = curRoot?.ongoing_sex?.[t1]?.id || initRoot?.ongoing_sex?.[t1]?.id || '';
+    const pairStr = hId ? `${aName} × ${getHeroineName(hId, true)}` : aName;
+    const subPath = tokens.slice(2).join('.');
+    return subPath ? `🔥 ${pairStr} · ${subPath}` : `🔥 ${pairStr}`;
+  }
   if (t0 === 'log') return L('system.rules.log');
   if (t0 === 'men_log') return L('system.rules.men_log');
 
@@ -1308,6 +1325,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'pc' && (t1 === 'photos' || t1 === 'spy_shots' || t1 === 'spy_cameras')) {
     return { section: 'influence', subTab: 'photos_mgr' };
+  }
+  if (t0 === 'ongoing_sex') {
+    return { section: 'intimacy', subTab: 'ongoing_sex', preSelect: t1 ? { ongoingActorKey: t1 } : null };
   }
   if (t0 === 'orbs' || t0 === 'orb_seq' || (t0 === 'flags' && t1 === 'orb_seq')) {
     return { section: 'external', subTab: 'orbs_mgr' };

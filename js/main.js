@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11.4';
+const EDITOR_VERSION = 'v4.11.5';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -851,6 +851,9 @@ function getSubNavItems(sec) {
   } else if (sec === 'intimacy') {
     items.push({ id: 'sex_detail', label: L("sub.sex_detail") });
     items.push({ id: 'pregnancy_mgr', label: _subLbl('sub.pregnancy_mgr', '🤰 懷孕與危險日管理'), extraClass: 'pc-sub' });
+    const ogCnt = (typeof getOngoingSexCount === 'function') ? getOngoingSexCount(saveData) : Object.keys(saveData?.ongoing_sex || {}).length;
+    const ogSuffix = ogCnt > 0 ? ` (${ogCnt})` : '';
+    items.push({ id: 'ongoing_sex', label: `${_subLbl('sub.ongoing_sex', '🔥 進行中實況')}${ogSuffix}`, extraClass: ogCnt > 0 ? 'pc-sub' : '' });
   } else if (sec === 'influence') {
     const dateCount = (typeof collectAllDatePlans === 'function') ? collectAllDatePlans(saveData).length : 0;
     const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
@@ -1088,6 +1091,8 @@ function renderEditor() {
   } else if (currentSection === 'intimacy') {
     if (currentSubTab === 'pregnancy_mgr' && typeof renderPregnancyTab === 'function') {
       renderPregnancyTab(editorArea);
+    } else if (currentSubTab === 'ongoing_sex' && typeof renderOngoingSexTab === 'function') {
+      renderOngoingSexTab(editorArea);
     } else if (typeof renderSexDetailAuditor === 'function') {
       renderSexDetailAuditor(editorArea);
     }
