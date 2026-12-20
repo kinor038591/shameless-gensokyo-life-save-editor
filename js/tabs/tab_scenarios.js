@@ -6,10 +6,9 @@ const SCENARIO_STANDALONE_IDS = [
   'harem',
   'starter_boost',
   'caught_drama',
-  'pure_reset',
   'peace_reset'
 ];
-const SCENARIO_EMBEDDED_IDS = new Set(['housing', 'depart_man', 'pregnancy', 'daily_event']);
+const SCENARIO_EMBEDDED_IDS = new Set(['housing', 'depart_man', 'pregnancy', 'daily_event', 'pure_reset']);
 
 let activeMacroId = 'lover';
 let lastAppliedBannerMsg = '';
@@ -104,6 +103,12 @@ function openScenarioWithPreset(scenarioId, partialParams = null) {
         switchSection('system', 'sys_events');
         return true;
       }
+    } else if (scenarioId === 'pure_reset') {
+      window._pendingIntimacySubView = 'cleanup';
+      if (typeof switchSection === 'function') {
+        switchSection('intimacy', 'sex_detail');
+        return true;
+      }
     }
   }
 
@@ -155,8 +160,12 @@ function buildDefaultMacroParams(macroId) {
   }
   if (macroId === 'pregnancy') {
     const d = (typeof clampMacroPregDays === 'function') ? clampMacroPregDays(MACRO_DEFAULTS.pregnancy.days) : 7;
+    const firstNonPreg = hKeys.find(hk => {
+      const pObj = saveData?.heroines?.[hk]?.self?.pregnancy;
+      return !(pObj && ((Number(pObj.days) || 0) > 0 || pObj.by));
+    });
     return {
-      hKey: defH,
+      hKey: firstNonPreg || defH,
       byActor: 'pc',
       believesActor: 'unknown',
       days: d,
@@ -165,7 +174,8 @@ function buildDefaultMacroParams(macroId) {
       notifyState: MACRO_DEFAULTS.pregnancy.notifyState,
       alsoLover: MACRO_DEFAULTS.pregnancy.alsoLover,
       conceiveMode: MACRO_DEFAULTS.pregnancy.conceiveMode,
-      unawareMethod: MACRO_DEFAULTS.pregnancy.unawareMethod
+      unawareMethod: MACRO_DEFAULTS.pregnancy.unawareMethod,
+      allowOverwrite: false
     };
   }
   if (macroId === 'ntr_fall') {
@@ -471,7 +481,7 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
   const allH = getMacroHeroKeys();
   const activeMen = getActiveManKeys();
 
-  const makeHeroSelect = (val, onChange, { excludeKey = null, showRoomTag = false } = {}) => {
+  const makeHeroSelect = (val, onChange, { excludeKey = null, showRoomTag = false, showPregTag = false } = {}) => {
     const sel = document.createElement('select');
     sel.className = 'macro-select';
     allH.forEach(k => {
@@ -482,6 +492,14 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       if (showRoomTag) {
         const rId = saveData.own_rooms?.[k];
         if (rId) label += ` (${fmtMacroRoom(rId)})`;
+      }
+      if (showPregTag) {
+        const pObj = saveData.heroines?.[k]?.self?.pregnancy;
+        if (pObj && ((Number(pObj.days) || 0) > 0 || pObj.by)) {
+          const pTagLoc = L('scenario.preg.tag_already', { d: Number(pObj.days) || 0 });
+          const pTag = (pTagLoc && pTagLoc !== 'scenario.preg.tag_already') ? pTagLoc : `已懷孕 D${Number(pObj.days) || 0}`;
+          label += ` (${pTag})`;
+        }
       }
       o.textContent = label;
       if (k === val) o.selected = true;
@@ -753,7 +771,57 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       ? clampMacroPregDays(v)
       : (Number.isFinite(Number(v)) ? Math.max(0, Math.min(13, Math.floor(Number(v)))) : 0);
 
-    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
+    addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => {
+      params.hKey = v;
+      params.allowOverwrite = false;
+    }, { showPregTag: true }));
+
+    const curTargetPreg = saveData.heroines?.[params.hKey]?.self?.pregnancy;
+    const isTargetAlreadyPreg = Boolean(curTargetPreg && ((Number(curTargetPreg.days) || 0) > 0 || curTargetPreg.by));
+    if (isTargetAlreadyPreg) {
+      const owBox = document.createElement('div');
+      owBox.className = 'preg-overwrite-warn';
+      const owTxt = document.createElement('div');
+      const owMsgLoc = L('scenario.preg.overwrite_warn', {
+        hero: getHeroineName(params.hKey, true),
+        days: Number(curTargetPreg.days) || 0,
+        by: fmtMacroActor(curTargetPreg.by)
+      });
+      owTxt.textContent = (owMsgLoc && owMsgLoc !== 'scenario.preg.overwrite_warn')
+        ? owMsgLoc
+        : `⚠️ ${getHeroineName(params.hKey, true)} 目前已懷孕第 ${Number(curTargetPreg.days) || 0} 天（生父：${fmtMacroActor(curTargetPreg.by)}），若僅需微調請前往「🤱 現行懷孕與產後」。`;
+
+      const owActRow = document.createElement('div');
+      owActRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px;';
+
+      const owLbl = document.createElement('label');
+      owLbl.style.cssText = 'display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:bold; color:#f38ba8;';
+      const owChk = document.createElement('input');
+      owChk.type = 'checkbox';
+      owChk.checked = Boolean(params.allowOverwrite);
+      owChk.onchange = (e) => {
+        params.allowOverwrite = e.target.checked;
+        onParamMutated();
+      };
+      const owChkSp = document.createElement('span');
+      const owChkLoc = L('scenario.preg.allow_overwrite');
+      owChkSp.textContent = (owChkLoc && owChkLoc !== 'scenario.preg.allow_overwrite') ? owChkLoc : '強制覆寫現有懷孕狀態';
+      owLbl.append(owChk, owChkSp);
+
+      const jumpActiveBtn = document.createElement('button');
+      jumpActiveBtn.type = 'button';
+      jumpActiveBtn.className = 'small-btn info-btn';
+      const jLoc = L('scenario.preg.btn_goto_active');
+      jumpActiveBtn.textContent = (jLoc && jLoc !== 'scenario.preg.btn_goto_active') ? jLoc : '🤱 前往現行懷孕與產後 ↗';
+      jumpActiveBtn.onclick = () => {
+        window._pendingPregnancySection = 'active_preg';
+        if (typeof switchSection === 'function') switchSection('intimacy', 'pregnancy_mgr');
+      };
+
+      owActRow.append(owLbl, jumpActiveBtn);
+      owBox.append(owTxt, owActRow);
+      formCard.appendChild(owBox);
+    }
     addField(L('char.hero.preg_by'), makeActorSelect(params.byActor, v => { params.byActor = v; }), L('common.param_prefix', { param: 'pregnancy.by' }));
     addField(L('char.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }), L('common.param_prefix', { param: 'pregnancy.believes' }));
 

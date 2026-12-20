@@ -840,12 +840,24 @@ function buildMacroPreviewPlan(macroId, p) {
     return { diffs, effects, valid: true };
   }
 
-  // 2) 懷孕（0–13 天，受孕日開放 <= 0 並支援非危險日週期提醒與候選人預覽）
+  // 2) 懷孕（0–13 天，受孕日開放 <= 0 並支援非危險日週期提醒、既有懷孕覆寫防呆與候選人預覽）
   if (macroId === 'pregnancy') {
     const h = saveData.heroines?.[p.hKey];
     if (!h) return { diffs, effects, valid: false };
     const hName = getHeroineName(p.hKey, true);
     const preg = h.self?.pregnancy || {};
+    const alreadyPregnant = Boolean((Number(preg.days) || 0) > 0 || preg.by);
+    if (alreadyPregnant && !p.allowOverwrite) {
+      const warnLoc = L('scenario.preg.err_already_pregnant', {
+        hero: hName,
+        days: Number(preg.days) || 0,
+        by: fmtMacroActor(preg.by)
+      });
+      effects.push((warnLoc && warnLoc !== 'scenario.preg.err_already_pregnant')
+        ? warnLoc
+        : `⚠️ 【${hName}】目前已處於懷孕第 ${Number(preg.days) || 0} 天（生父：${fmtMacroActor(preg.by)}）。為避免誤蓋現有懷孕狀態，請改至「🤱 現行懷孕與產後」直接微調；若確實要整包覆寫重設，請於左側勾選「強制覆寫現有懷孕狀態」。`);
+      return { diffs: [], effects, valid: false, blockedByExistingPreg: true };
+    }
     const curDay = Number(saveData.day) || 1;
     const { days, cDay } = resolveMacroPregDayPair(p, curDay);
     const nextKnown = days >= 7;
@@ -1739,6 +1751,10 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     }
   } else if (macroId === 'pregnancy') {
     const h = saveData.heroines[p.hKey];
+    const existingPreg = h?.self?.pregnancy || {};
+    if (((Number(existingPreg.days) || 0) > 0 || existingPreg.by) && !p.allowOverwrite) {
+      return { ok: false, error: 'already_pregnant' };
+    }
     if (!h.self) h.self = {};
     if (!h.self.pregnancy) h.self.pregnancy = {};
     const { days, cDay } = resolveMacroPregDayPair(p, curDay);

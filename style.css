@@ -4935,3 +4935,173 @@ table.rel-table .badge-day {
   color: #cdd6f4;
   white-space: pre;
 }
+
+/* === v4.11.6：Tab 3-1 現行懷孕與產後直編 ＋ Tab 3-3 經歷清理與還原樣式 === */
+.preg-view-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.preg-active-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 4px solid #f5c2e7;
+}
+.preg-active-card.is-early {
+  border-left-color: #f9e2af;
+}
+.preg-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #313244;
+}
+.preg-card-head-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.preg-core-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1080px) {
+  .preg-core-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .preg-core-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.preg-early-cog-details {
+  background: rgba(249, 226, 175, 0.05);
+  border: 1px dashed rgba(249, 226, 175, 0.45);
+  border-radius: 7px;
+  padding: 8px 11px;
+}
+.preg-early-cog-details > summary {
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: #f9e2af;
+  user-select: none;
+}
+.preg-early-cog-body {
+  margin-top: 8px;
+}
+.preg-early-cand-bar {
+  padding: 7px 10px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 0.84em;
+}
+.preg-children-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 4px solid #89dceb;
+}
+.preg-mother-block {
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 7px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.preg-mother-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.intimacy-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.intimacy-wipe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+@media (max-width: 820px) {
+  .intimacy-wipe-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.intimacy-wipe-box {
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 8px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intimacy-wipe-box.is-recommended {
+  border-left: 4px solid #89dceb;
+}
+.intimacy-wipe-box.is-caution {
+  border-left: 4px solid #f38ba8;
+}
+
+/* === v4.11.6 Batch 2：自適應下拉、既有懷孕覆寫警示、殘留清理總表與定向抹除影響警示 === */
+.w-sel-auto {
+  width: auto;
+  min-width: 110px;
+  max-width: 100%;
+}
+.preg-overwrite-warn {
+  margin: 4px 0 10px 0;
+  padding: 9px 12px;
+  background: rgba(243, 139, 168, 0.10);
+  border: 1px solid rgba(243, 139, 168, 0.55);
+  border-left: 4px solid #f38ba8;
+  border-radius: 6px;
+  font-size: 0.82em;
+  color: #f9e2af;
+  line-height: 1.5;
+}
+.intimacy-table-wrap {
+  max-height: 58vh;
+  overflow: auto;
+  border: 1px solid #313244;
+  border-radius: 6px;
+}
+.intimacy-table-wrap .rel-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #181825;
+}
+.intimacy-impact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  background: rgba(243, 139, 168, 0.08);
+  border: 1px dashed rgba(243, 139, 168, 0.45);
+  border-radius: 6px;
+  font-size: 0.79em;
+  color: #f9e2af;
+  line-height: 1.45;
+}

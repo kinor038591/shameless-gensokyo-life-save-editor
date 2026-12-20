@@ -1241,7 +1241,10 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       if (t3 === 'heartbroken_days') return `${hName} · ${L('char.hero.lbl_heartbroken')}`;
       if (t3 === 'sexlog') return `${hName} · 親密紀錄 (sexlog)`;
       if (t3 === 'danger_log') return `${hName} · 危險期紀錄 (danger_log)`;
-      if (t3 === 'pregnancy') return `${hName} · ${L('char.hero.lbl_preg')}${t4 ? ` (${t4})` : ''}`;
+      if (t3 === 'pregnancy') return `${hName} · ${L('char.hero.lbl_preg')}${t4 ? ` (${tokens.slice(4).join('.')})` : ''}`;
+      if (t3 === 'children') return `${hName} · 子嗣紀錄 (self.children)`;
+      if (t3 === 'birth_days') return `${hName} · 產後天數 (self.birth_days)`;
+      if (t3 === 'child_talk_day') return `${hName} · 談論孩子日 (self.child_talk_day)`;
       if (t3 === 'parts' && t4) {
         const pMap = { mouth: L('ov.chart.part_m'), breast: L('ov.chart.part_b'), pussy: L('ov.chart.part_p') };
         return `${hName} · ${L('char.hero.parts_lbl')} · ${pMap[t4] || t4}`;
@@ -1253,6 +1256,9 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     }
     if (t2 === 'pack' && t3 === 'noncon' && t4 === 'sleep_drug') return `${hName} · ${L('stat.sleep_drug')}`;
     if (t2 === 'pack' && t3 === 'noncon' && t4 === 'nap_day') return `${hName} · ${L('hero.field.nap_day')}`;
+    if (t2 === 'pack' && t3 === 'noncon' && t4 && String(t4).startsWith('preg_')) {
+      return `${hName} · ${L('char.hero.lbl_preg')} (${t4})`;
+    }
     return `${hName} · ${tokens.slice(2).join('.')}`;
   }
 
@@ -1349,15 +1355,29 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'heroines' && t1) {
     if (t2 === 'traits') return { section: 'design', subTab: 'hero_matrix' };
-    if (t2 === 'self' && (t3 === 'cycle_phase' || t3 === 'pregnancy')) {
-      return { section: 'intimacy', subTab: 'pregnancy_mgr' };
+    if (t2 === 'self' && t3 === 'cycle_phase') {
+      return { section: 'intimacy', subTab: 'pregnancy_mgr', preSelect: { pregSubView: 'cycle' } };
     }
     if (
-      (t2 === 'self' && (t3 === 'sexlog' || t3 === 'danger_log')) ||
+      (t2 === 'self' && (t3 === 'pregnancy' || t3 === 'children' || t3 === 'birth_days' || t3 === 'child_talk_day')) ||
+      (t2 === 'pack' && t3 === 'noncon' && t4 && String(t4).startsWith('preg_')) ||
+      (t2 === 'talent_counts' && t3 === 'births')
+    ) {
+      return { section: 'intimacy', subTab: 'pregnancy_mgr', preSelect: { pregSubView: 'active_preg' } };
+    }
+    if (
+      t2 === 'forced_by' ||
+      (t2 === 'self' && ['cum_left', 'mark', 'mark_seen', 'sleep_trace_day', 'sleep_trace_drunk', 'assaulted_by', 'assaulted_days', 'spite_days', 'heartbroken_days', 'body_lean', 'danger_log'].includes(t3)) ||
+      (t2 === 'sides' && t4 && ['remembered_assaults', 'remembered_coercions', 'repelled_day', 'cheat_days', 'cheat_ok', 'cheat_confronted', 'cheat_open', 'last_cheat_day'].includes(t4))
+    ) {
+      return { section: 'intimacy', subTab: 'sex_detail', preSelect: { intimacySubView: 'traces', auditHeroineKey: t1 } };
+    }
+    if (
+      (t2 === 'self' && t3 === 'sexlog') ||
       t2 === 'talent_counts' ||
       (t2 === 'sides' && t4 && DIFF_SIDE_SEX_LEDGER_KEYS.has(t4))
     ) {
-      return { section: 'intimacy', subTab: 'sex_detail', preSelect: { auditHeroineKey: t1 } };
+      return { section: 'intimacy', subTab: 'sex_detail', preSelect: { intimacySubView: 'cleanup', auditHeroineKey: t1 } };
     }
     return { section: 'characters', subTab: `hero:${t1}` };
   }

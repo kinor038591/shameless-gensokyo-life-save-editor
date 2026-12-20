@@ -49,6 +49,12 @@ function executeChangeJumpTarget(jt) {
     if (jt.preSelect.ongoingActorKey && typeof _ongoingSelectedActor !== 'undefined') {
       _ongoingSelectedActor = jt.preSelect.ongoingActorKey;
     }
+    if (jt.preSelect.pregSubView) {
+      window._pendingPregnancySection = jt.preSelect.pregSubView;
+    }
+    if (jt.preSelect.intimacySubView) {
+      window._pendingIntimacySubView = jt.preSelect.intimacySubView;
+    }
   }
 
   if (jt.section && typeof switchSection === 'function') {
