@@ -5105,3 +5105,160 @@ table.rel-table .badge-day {
   color: #f9e2af;
   line-height: 1.45;
 }
+
+/* === v4.11.6 修補：Tab 4-1 進行中約會 (date_now) 實況面板樣式 === */
+.date-now-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: rgba(249, 226, 175, 0.05);
+  border: 1px solid rgba(249, 226, 175, 0.35);
+  border-left: 4px solid #f9e2af;
+  border-radius: 8px;
+}
+.date-now-sec-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.9em;
+}
+.date-now-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px 12px;
+  background: #11111b;
+  border: 1px solid #313244;
+  border-radius: 7px;
+}
+.date-now-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #2b2d42;
+}
+.date-now-head-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.date-now-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.date-now-course {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.date-now-course-lbl {
+  font-size: 0.82em;
+  font-weight: bold;
+  color: var(--text-sub);
+}
+.date-now-arrow {
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+.date-now-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  background: #181825;
+  border: 1px solid #313244;
+  border-radius: 6px;
+}
+.date-now-stop.is-current {
+  border-color: #f9e2af;
+  background: rgba(249, 226, 175, 0.12);
+}
+.date-now-stop.is-done {
+  opacity: 0.78;
+}
+.date-now-stop-idx {
+  border: 1px solid #45475a;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.76em;
+  font-weight: bold;
+  cursor: pointer;
+}
+.date-now-stop.is-current .date-now-stop-idx {
+  background: #f9e2af;
+  color: #11111b;
+  border-color: #f9e2af;
+}
+.date-now-stop-sel {
+  font-size: 0.82em;
+  padding: 2px 6px;
+  min-width: 96px;
+}
+.date-now-stop-del {
+  border: none;
+  background: transparent;
+  color: #f38ba8;
+  font-size: 0.8em;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.date-now-stop-del:hover {
+  background: rgba(243, 139, 168, 0.16);
+}
+.date-now-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 4px;
+}
+.date-now-ctrl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.date-now-ctrl-lbl {
+  font-size: 0.82em;
+  color: var(--text-sub);
+  cursor: help;
+}
+
+/* === v4.11.6 收尾修補：進階彈窗頂部捷徑列與原始鍵名開關樣式 === */
+.adv-topbar-wrap {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+.adv-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adv-shortcuts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adv-field-lbl {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}

@@ -1702,6 +1702,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     if (p.clearNegative) {
       s.disdain = false; s.foul = false; s.cheat_open = false; s.last_dumped = false;
       s.avoid_until = 0; s.remembered_assaults = 0; s.remembered_coercions = 0;
+      if (s.broken_promise !== undefined) s.broken_promise = 0;
+      if (s.pushed_day !== undefined) delete s.pushed_day;
       s.jealous_days = 0; s.atone_days = 0; s.low_mood_days = 0; s.mood_block_days = 0;
       if (h.self) { h.self.spite_days = 0; h.self.heartbroken_days = 0; }
       if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
@@ -2138,6 +2140,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         s.accepted = []; s.accept_how = {};
         s.jealous_days = 0; s.atone_days = 0; s.low_mood_days = 0; s.mood_block_days = 0;
         s.remembered_assaults = 0; s.remembered_coercions = 0;
+        if (s.broken_promise !== undefined) s.broken_promise = 0;
+        if (s.pushed_day !== undefined) delete s.pushed_day;
         s.unaware_sex_count = 0;
         // B3-BUG-01：approach_days 在 Save v52 為字典物件，絕不可覆寫為數字 0
         if (s.approach_days && typeof s.approach_days === 'object' && !Array.isArray(s.approach_days)) {
@@ -2279,6 +2283,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
           s.low_mood_days = 0; s.mood_block_days = 0;
           s.remembered_assaults = 0; s.remembered_coercions = 0;
           s.disdain = false; s.foul = false;
+          if (s.broken_promise !== undefined) s.broken_promise = 0;
+          if (s.pushed_day !== undefined) delete s.pushed_day;
         });
       });
     }

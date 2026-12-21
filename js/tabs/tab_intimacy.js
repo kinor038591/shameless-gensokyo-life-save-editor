@@ -86,6 +86,10 @@ function _intFormatResidualDesc(item) {
       return _intL('intimacy.traces.desc_rem_coercions', '記憶中遭脅迫次數：{n} 次', { n: m.count || 0 });
     case 'repelled_day':
       return _intL('intimacy.traces.desc_repelled', '排斥拒絕紀錄日');
+    case 'foul':
+      return _intL('intimacy.traces.desc_foul', '非合意親密紀錄（趁睡／灌醉／催眠／強迫）');
+    case 'broken_promise':
+      return _intL('intimacy.traces.desc_broken_promise', '親密違約／失信紀錄（{n} 次，如偷拔套被發現）', { n: m.count || 0 });
     case 'cheat_days':
       return _intL('intimacy.traces.desc_cheat_days', '對 {actor} 隱瞞與 {other} 出軌日', { actor: aName, other: tName });
     case 'cheat_ok':

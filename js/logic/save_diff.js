@@ -1122,6 +1122,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (p === 'surpass_count') return L('side.field.surpass_count');
     if (p === 'waver_to') return L('side.field.waver_to');
     if (p === 'ex_reason') return L('side.field.ex_reason');
+    if (p === 'broken_promise') return _fbDiff(L('side.field.broken_promise'), 'side.field.broken_promise', '親密違約／失信次數 (broken_promise)');
     if (p === 'is_public' || p === 'disdain' || p === 'foul' || p === 'cheat_open' || p === 'self_confessed' || p === 'last_dumped') {
       const fLoc = L(`side.flag.${p}`);
       return (fLoc && fLoc !== `side.flag.${p}`) ? fLoc : p;
@@ -1272,6 +1273,10 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     }
     if (t2 === 'talents') return `${mName} · ${L('bp.preview.talents')}`;
     if (t2 === 'date_plans') return `${mName} · ${L('modal.dates.th_day')}`;
+    if (t2 === 'date_now') {
+      const dnLbl = _fbDiff(L('modal.dates.ongoing.diff_lbl'), 'modal.dates.ongoing.diff_lbl', '進行中約會');
+      return `${mName} · ${dnLbl}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    }
     if (t2 === 'knowledge') return `${mName} · ${L('influence.intel.title')}`;
     if (t2 === 'own_room') return `${mName} · ${L('map_ui.th_own_room')}`;
     if (t2 === 'room') return `${mName} · ${L('ov.status.th_room')}`;
@@ -1313,6 +1318,10 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   if (t0 === 'men' && t1 && t2 === 'date_plans') {
     if (curRoot?.men?.[t1]?.gone) return { modalFn: 'openGoneMenModal', preSelect: { goneManKey: t1 } };
     return { modalFn: 'openDatePlansModal', modalArgs: ['man', t1] };
+  }
+  if (t0 === 'men' && t1 && t2 === 'date_now') {
+    if (curRoot?.men?.[t1]?.gone) return { modalFn: 'openGoneMenModal', preSelect: { goneManKey: t1 } };
+    return { section: 'influence', subTab: 'dates_mgr' };
   }
   if (t0 === 'heroines' && t1 && t2 === 'dates') {
     return { modalFn: 'openDatePlansModal', modalArgs: ['hero', t1] };
@@ -1368,7 +1377,7 @@ function resolveChangeJumpTarget(tokens, curRoot) {
     if (
       t2 === 'forced_by' ||
       (t2 === 'self' && ['cum_left', 'mark', 'mark_seen', 'sleep_trace_day', 'sleep_trace_drunk', 'assaulted_by', 'assaulted_days', 'spite_days', 'heartbroken_days', 'body_lean', 'danger_log'].includes(t3)) ||
-      (t2 === 'sides' && t4 && ['remembered_assaults', 'remembered_coercions', 'repelled_day', 'cheat_days', 'cheat_ok', 'cheat_confronted', 'cheat_open', 'last_cheat_day'].includes(t4))
+      (t2 === 'sides' && t4 && ['remembered_assaults', 'remembered_coercions', 'repelled_day', 'foul', 'broken_promise', 'pushed_day', 'cheat_days', 'cheat_ok', 'cheat_confronted', 'cheat_open', 'last_cheat_day'].includes(t4))
     ) {
       return { section: 'intimacy', subTab: 'sex_detail', preSelect: { intimacySubView: 'traces', auditHeroineKey: t1 } };
     }

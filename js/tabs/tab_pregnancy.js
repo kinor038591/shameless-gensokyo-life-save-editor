@@ -560,29 +560,31 @@ function _buildActivePregnancyCard(rec) {
     c.className = 'ongoing-field-ctrl';
     const rb = _pregMakeRevertBtn(hKey, ['self', 'pregnancy', 'conceived_how']);
     if (rb) c.appendChild(rb);
-    const sel = document.createElement('select');
-    sel.className = 'w-sel-auto';
-    const curHow = String(p.conceived_how || '');
+    const listId = `preg_how_dl_${hKey}`;
+    const dl = document.createElement('datalist');
+    dl.id = listId;
     const howMap = {
-      '':       _pregL('preg.val.how_normal', '一般／未標記'),
-      sleep:    _pregL('preg.val.how_sleep', '趁睡受孕 (sleep)'),
-      drunk:    _pregL('preg.val.how_drunk', '醉倒受孕 (drunk)'),
-      forced:   _pregL('preg.val.how_forced', '強迫受孕 (forced)')
+      drunk:  _pregL('preg.val.how_drunk', '醉倒受孕 (drunk)'),
+      forced: _pregL('preg.val.how_forced', '強迫受孕 (forced)')
     };
-    const opts = PREG_CONCEIVED_HOW_VALUES.slice();
-    if (curHow && !opts.includes(curHow)) opts.push(curHow);
-    opts.forEach(v => {
+    PREG_CONCEIVED_HOW_VALUES.forEach(v => {
+      if (!v) return;
       const o = document.createElement('option');
       o.value = v;
       o.textContent = howMap[v] || v;
-      if (v === curHow) o.selected = true;
-      sel.appendChild(o);
+      dl.appendChild(o);
     });
-    sel.onchange = (e) => {
-      setHeroinePregnancyPathValue(saveData, hKey, ['self', 'pregnancy', 'conceived_how'], e.target.value, { type: 'string' }, initialSaveData);
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'w-sel-sm';
+    inp.setAttribute('list', listId);
+    inp.placeholder = _pregL('preg.val.how_normal', '一般／未標記');
+    inp.value = String(p.conceived_how || '');
+    inp.onchange = (e) => {
+      setHeroinePregnancyPathValue(saveData, hKey, ['self', 'pregnancy', 'conceived_how'], e.target.value.trim(), { type: 'string' }, initialSaveData);
       notifyDataChanged();
     };
-    c.appendChild(sel);
+    c.append(inp, dl);
     r.appendChild(c);
     col1.appendChild(r);
   }
@@ -688,7 +690,7 @@ function _buildPregnancyAdvancedSection(hKey, hero) {
   banner.className = 'ongoing-adv-banner';
   banner.textContent = _pregL(
     'preg.adv.banner',
-    '🧪 進階實驗模式已開啟 — 以下為底層懷孕狀態機、男戀人事件 (man_lover) 與產後追蹤鍵 (pack.noncon.preg_*)；部分欄位仍屬實測觀察期，僅於實際修改時懶寫入並支援單項 ↺ 還原。'
+    '🧪 進階實驗模式已開啟 — 本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試（僅於實際修改時懶寫入並支援單項 ↺ 還原）。'
   );
   wrap.appendChild(banner);
 

@@ -1,5 +1,343 @@
 // === 共用彈窗：全角色約會計畫 (date_plans) 編輯器（v4.9.3：四視角切換 ＋ 雙向撞期警告 ＋ 條件鍵保留 ＋ 女角約會地點歷史） ===
 
+function _dtL(key, fallback, vars = null) {
+  if (typeof L === 'function') {
+    const val = L(key, vars);
+    if (val && val !== key) return val;
+  }
+  let out = String(fallback || '');
+  if (vars) {
+    Object.entries(vars).forEach(([k, v]) => {
+      out = out.replaceAll(`{${k}}`, String(v));
+    });
+  }
+  return out;
+}
+
+function _dtRoomLabel(roomId) {
+  if (!roomId) return '—';
+  const loc = (typeof L === 'function') ? L(`map.room.${roomId}`) : '';
+  return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
+}
+
+function _buildOngoingDatesSection(shownOngoing, rerenderSelf, isEmbedded) {
+  const sec = document.createElement('div');
+  sec.className = 'date-now-section';
+
+  const head = document.createElement('div');
+  head.className = 'date-now-sec-head';
+  const hTitle = document.createElement('strong');
+  hTitle.style.color = '#f9e2af';
+  hTitle.textContent = _dtL('modal.dates.ongoing.sec_title', '☕ 進行中約會（{n} 組）', { n: shownOngoing.length });
+  const hSub = document.createElement('span');
+  hSub.className = 'hint';
+  hSub.style.margin = '0';
+  hSub.textContent = _dtL('modal.dates.ongoing.sec_hint', '可直接增減行程站點、調整目前站數 (at)／氣氛 (fun)／主角目擊，或安全中斷約會；行程換站時遊戲會自動讓雙方匯合。');
+  head.append(hTitle, hSub);
+  sec.appendChild(head);
+
+  const spotBase = (typeof ONGOING_DATE_SPOT_POOL !== 'undefined' && Array.isArray(ONGOING_DATE_SPOT_POOL))
+    ? ONGOING_DATE_SPOT_POOL
+    : (typeof KNOWN_DATE_SPOT_IDS !== 'undefined' && Array.isArray(KNOWN_DATE_SPOT_IDS) ? KNOWN_DATE_SPOT_IDS : []);
+
+  const afterMutate = () => {
+    notifyDataChanged();
+    rerenderSelf();
+  };
+
+  shownOngoing.forEach(item => {
+    const { manKey, heroKey, course, at, isPastLastStop, currentRoom, manRoom, heroRoom, isLocationSynced, fun, seenPc, hasChanges, initDateNow } = item;
+    const mName = saveData?.men?.[manKey]?.name || manKey;
+    const hName = getHeroineName(heroKey, true);
+
+    const card = document.createElement('div');
+    card.className = 'date-now-card';
+
+    // Top header row
+    const top = document.createElement('div');
+    top.className = 'date-now-head';
+
+    const left = document.createElement('div');
+    left.className = 'date-now-head-left';
+
+    const liveBadge = document.createElement('span');
+    liveBadge.className = 'mini-tag warn';
+    liveBadge.textContent = _dtL('modal.dates.ongoing.badge_live', '☕ 約會中');
+
+    const mLink = document.createElement('span');
+    mLink.className = 'char-link';
+    mLink.style.fontWeight = 'bold';
+    mLink.textContent = `🧑 ${mName}`;
+    mLink.onclick = () => {
+      if (!isEmbedded && typeof closeAllModals === 'function') closeAllModals(true);
+      if (typeof switchSection === 'function') switchSection('characters', `man:${manKey}`);
+    };
+
+    const cross = document.createElement('span');
+    cross.style.color = 'var(--text-muted)';
+    cross.textContent = '×';
+
+    const hLink = document.createElement('span');
+    hLink.className = `char-link hc-${heroKey}`;
+    hLink.style.fontWeight = 'bold';
+    hLink.textContent = `🎀 ${hName}`;
+    hLink.onclick = () => {
+      if (!isEmbedded && typeof closeAllModals === 'function') closeAllModals(true);
+      if (typeof switchSection === 'function') switchSection('characters', `hero:${heroKey}`);
+    };
+
+    const progTag = document.createElement('span');
+    progTag.className = `mini-tag ${isPastLastStop ? 'warn' : 'info'}`;
+    progTag.textContent = isPastLastStop
+      ? _dtL('modal.dates.ongoing.progress_end', '🏁 已達末站外（at={at}/{len} · 待結算）', { at, len: course.length })
+      : _dtL('modal.dates.ongoing.progress_at', '📍 第 {cur} / {len} 站：{room}', { cur: at + 1, len: course.length, room: _dtRoomLabel(currentRoom) });
+
+    left.append(liveBadge, mLink, cross, hLink, progTag);
+
+    if (!isLocationSynced && currentRoom) {
+      const unsyncTag = document.createElement('span');
+      unsyncTag.className = 'mini-tag';
+      unsyncTag.title = _dtL('modal.dates.ongoing.unsync_tip', '目前位置：男方 {mRoom} ／ 女方 {hRoom}（換站時遊戲會自動匯合，或可按右側同步移動）', {
+        mRoom: _dtRoomLabel(manRoom),
+        hRoom: _dtRoomLabel(heroRoom)
+      });
+      unsyncTag.textContent = _dtL('modal.dates.ongoing.unsync_badge', '🧭 雙方暫不同室');
+      left.appendChild(unsyncTag);
+    }
+
+    const right = document.createElement('div');
+    right.className = 'date-now-head-actions';
+
+    if (currentRoom) {
+      const syncBtn = document.createElement('button');
+      syncBtn.type = 'button';
+      syncBtn.className = 'small-btn secondary';
+      syncBtn.textContent = _dtL('modal.dates.ongoing.btn_sync_room', '📍 同步雙方至此站');
+      syncBtn.disabled = isLocationSynced;
+      syncBtn.onclick = () => {
+        if (syncOngoingDateParticipantsRoom(saveData, manKey)) afterMutate();
+      };
+      right.appendChild(syncBtn);
+    }
+
+    const endSoonBtn = document.createElement('button');
+    endSoonBtn.type = 'button';
+    endSoonBtn.className = 'small-btn info-btn';
+    endSoonBtn.textContent = _dtL('modal.dates.ongoing.btn_end_soon', '⏭️ 設為末站待結束');
+    endSoonBtn.title = _dtL('modal.dates.ongoing.btn_end_soon.tip', '將進度設為超過最後一站（at = 總站數），推進數個 tick 後將自然走完並結算');
+    endSoonBtn.disabled = isPastLastStop;
+    endSoonBtn.onclick = () => {
+      if (setOngoingDateAt(saveData, manKey, course.length)) afterMutate();
+    };
+    right.appendChild(endSoonBtn);
+
+    if (hasChanges) {
+      const revAllBtn = document.createElement('button');
+      revAllBtn.type = 'button';
+      revAllBtn.className = 'small-btn secondary';
+      revAllBtn.textContent = _dtL('modal.dates.ongoing.btn_revert', '↺ 還原');
+      revAllBtn.onclick = () => {
+        revertOngoingDate(saveData, initialSaveData, manKey);
+        afterMutate();
+      };
+      right.appendChild(revAllBtn);
+    }
+
+    const stopBtn = document.createElement('button');
+    stopBtn.type = 'button';
+    stopBtn.className = 'small-btn danger-btn';
+    stopBtn.textContent = _dtL('modal.dates.ongoing.btn_abort', '🛑 中斷約會');
+    stopBtn.title = _dtL('modal.dates.ongoing.btn_abort.tip', '直接刪除進行中約會紀錄 (date_now)，雙方立即恢復自由互動');
+    stopBtn.onclick = () => {
+      if (!confirm(_dtL('modal.dates.ongoing.confirm_abort', '確定要立即中斷【{man} × {hero}】的進行中約會嗎？（雙方將恢復一般互動，可由本次異動確認還原）', { man: mName, hero: hName }))) return;
+      if (cancelOngoingDate(saveData, manKey)) afterMutate();
+    };
+    right.appendChild(stopBtn);
+
+    top.append(left, right);
+    card.appendChild(top);
+
+    // Course route editor strip
+    const courseWrap = document.createElement('div');
+    courseWrap.className = 'date-now-course';
+
+    const cLbl = document.createElement('span');
+    cLbl.className = 'date-now-course-lbl';
+    cLbl.textContent = _dtL('modal.dates.ongoing.course_lbl', '🗺️ 約會行程：');
+    courseWrap.appendChild(cLbl);
+
+    if (isOngoingDateFieldChanged(initialSaveData, saveData, manKey, 'course')) {
+      const cRev = document.createElement('button');
+      cRev.type = 'button';
+      cRev.className = 'revert-btn';
+      cRev.textContent = '↺';
+      cRev.title = L('common.revert_to', { val: Array.isArray(initDateNow?.course) ? initDateNow.course.join(' → ') : '' });
+      cRev.onclick = () => {
+        revertOngoingDateField(saveData, initialSaveData, manKey, 'course');
+        afterMutate();
+      };
+      courseWrap.appendChild(cRev);
+    }
+
+    course.forEach((spotId, idx) => {
+      if (idx > 0) {
+        const arr = document.createElement('span');
+        arr.className = 'date-now-arrow';
+        arr.textContent = '➔';
+        courseWrap.appendChild(arr);
+      }
+
+      const stopBox = document.createElement('div');
+      const isCur = idx === at;
+      const isDone = idx < at;
+      stopBox.className = `date-now-stop ${isCur ? 'is-current' : (isDone ? 'is-done' : '')}`;
+
+      const idxBtn = document.createElement('button');
+      idxBtn.type = 'button';
+      idxBtn.className = 'date-now-stop-idx';
+      idxBtn.textContent = `#${idx + 1}`;
+      idxBtn.title = _dtL('modal.dates.ongoing.set_at_tip', '點擊切換目前進度至此站 (at = {n})', { n: idx });
+      idxBtn.onclick = () => {
+        if (setOngoingDateAt(saveData, manKey, idx)) afterMutate();
+      };
+
+      const sel = document.createElement('select');
+      sel.className = 'w-sel-auto date-now-stop-sel';
+      const choices = spotBase.slice();
+      if (spotId && !choices.includes(spotId)) choices.unshift(spotId);
+      choices.forEach(rid => {
+        const o = document.createElement('option');
+        o.value = rid;
+        o.textContent = _dtRoomLabel(rid);
+        if (rid === spotId) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.onchange = (e) => {
+        if (setOngoingDateCourseStop(saveData, manKey, idx, e.target.value)) afterMutate();
+      };
+
+      stopBox.append(idxBtn, sel);
+
+      if (course.length > 1) {
+        const delStopBtn = document.createElement('button');
+        delStopBtn.type = 'button';
+        delStopBtn.className = 'date-now-stop-del';
+        delStopBtn.textContent = '✕';
+        delStopBtn.title = _dtL('modal.dates.ongoing.del_stop_tip', '移除此行程站點');
+        delStopBtn.onclick = () => {
+          if (removeOngoingDateCourseStop(saveData, manKey, idx)) afterMutate();
+        };
+        stopBox.appendChild(delStopBtn);
+      }
+
+      courseWrap.appendChild(stopBox);
+    });
+
+    const addStopBtn = document.createElement('button');
+    addStopBtn.type = 'button';
+    addStopBtn.className = 'small-btn green-btn';
+    addStopBtn.textContent = _dtL('modal.dates.ongoing.btn_add_stop', '➕ 加長一站');
+    addStopBtn.onclick = () => {
+      if (addOngoingDateCourseStop(saveData, manKey)) afterMutate();
+    };
+    courseWrap.appendChild(addStopBtn);
+    card.appendChild(courseWrap);
+
+    // Controls row: at / fun / seen_pc
+    const ctrlRow = document.createElement('div');
+    ctrlRow.className = 'date-now-controls';
+
+    // at
+    const atItem = document.createElement('div');
+    atItem.className = 'date-now-ctrl-item';
+    const atLbl = document.createElement('span');
+    atLbl.className = 'date-now-ctrl-lbl';
+    atLbl.textContent = _dtL('modal.dates.ongoing.lbl_at', '目前站別索引 (at)');
+    atLbl.title = _dtL('modal.dates.ongoing.tip_at', '0 起算；調小會重跑後續站點，設等於總站數會在數個 tick 後自然結束');
+    atItem.appendChild(atLbl);
+    if (isOngoingDateFieldChanged(initialSaveData, saveData, manKey, 'at')) {
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'revert-btn';
+      rb.textContent = '↺';
+      rb.title = L('common.revert_to', { val: String(initDateNow?.at ?? 0) });
+      rb.onclick = () => { revertOngoingDateField(saveData, initialSaveData, manKey, 'at'); afterMutate(); };
+      atItem.appendChild(rb);
+    }
+    const atInp = document.createElement('input');
+    atInp.type = 'number';
+    atInp.min = '0';
+    atInp.max = String(course.length);
+    atInp.step = '1';
+    atInp.className = 'w-xs';
+    atInp.value = String(at);
+    atInp.onchange = (e) => {
+      if (setOngoingDateAt(saveData, manKey, e.target.value)) afterMutate();
+    };
+    atItem.appendChild(atInp);
+
+    // fun
+    const funItem = document.createElement('div');
+    funItem.className = 'date-now-ctrl-item';
+    const funLbl = document.createElement('span');
+    funLbl.className = 'date-now-ctrl-lbl';
+    funLbl.textContent = _dtL('modal.dates.ongoing.lbl_fun', '氣氛／開心度 (fun)');
+    funLbl.title = _dtL('modal.dates.ongoing.tip_fun', '行程推進時累計；推測影響約會結束後是否銜接接吻、告白或親密等進階行動');
+    funItem.appendChild(funLbl);
+    if (isOngoingDateFieldChanged(initialSaveData, saveData, manKey, 'fun')) {
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'revert-btn';
+      rb.textContent = '↺';
+      rb.title = L('common.revert_to', { val: String(initDateNow?.fun ?? 0) });
+      rb.onclick = () => { revertOngoingDateField(saveData, initialSaveData, manKey, 'fun'); afterMutate(); };
+      funItem.appendChild(rb);
+    }
+    const funInp = document.createElement('input');
+    funInp.type = 'number';
+    funInp.min = '-99';
+    funInp.max = '999';
+    funInp.step = '1';
+    funInp.className = 'w-xs';
+    funInp.value = String(fun);
+    funInp.onchange = (e) => {
+      if (setOngoingDateFun(saveData, manKey, e.target.value)) afterMutate();
+    };
+    funItem.appendChild(funInp);
+
+    // seen_pc
+    const seenItem = document.createElement('div');
+    seenItem.className = 'date-now-ctrl-item';
+    if (isOngoingDateFieldChanged(initialSaveData, saveData, manKey, 'seen_pc')) {
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'revert-btn';
+      rb.textContent = '↺';
+      rb.title = L('common.revert_to', { val: String(Boolean(initDateNow?.seen_pc)) });
+      rb.onclick = () => { revertOngoingDateField(saveData, initialSaveData, manKey, 'seen_pc'); afterMutate(); };
+      seenItem.appendChild(rb);
+    }
+    const seenLbl = document.createElement('label');
+    seenLbl.style.cssText = 'display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:0.84em; color:var(--text-main);';
+    const seenChk = document.createElement('input');
+    seenChk.type = 'checkbox';
+    seenChk.checked = seenPc;
+    seenChk.onchange = (e) => {
+      if (setOngoingDateSeenPc(saveData, manKey, e.target.checked)) afterMutate();
+    };
+    const seenSp = document.createElement('span');
+    seenSp.textContent = _dtL('modal.dates.ongoing.lbl_seen_pc', '主角已目擊 (seen_pc)');
+    seenLbl.append(seenChk, seenSp);
+    seenItem.appendChild(seenLbl);
+
+    ctrlRow.append(atItem, funItem, seenItem);
+    card.appendChild(ctrlRow);
+    sec.appendChild(card);
+  });
+
+  return sec;
+}
+
 let _dateModalScope = 'target';       // 'target' | 'all'
 let _dateModalShowHistory = false;    // 是否展開「📍 約會地點歷史」
 let _dateModalHistoryHero = '';       // 主角／全部視角下檢視地點歷史所選女角 ID
@@ -327,6 +665,23 @@ function renderDatePlansModalContent(body, targetType = 'all', targetKey = null,
     }
     histCard.appendChild(unvisRow);
     wrap.appendChild(histCard);
+  }
+
+  // ==========================================
+  // 2.5 ☕ 進行中約會 (men.*.date_now) 實況面板（有進行中約會才顯示，純瀏覽零寫入）
+  // ==========================================
+  const allOngoingDates = (typeof collectOngoingDates === 'function')
+    ? collectOngoingDates(saveData, initialSaveData)
+    : [];
+  const shownOngoingDates = isAllScope
+    ? allOngoingDates
+    : allOngoingDates.filter(d => {
+        if (targetType === 'man') return d.manKey === targetKey;
+        if (targetType === 'hero') return d.heroKey === targetKey;
+        return false;
+      });
+  if (shownOngoingDates.length > 0) {
+    wrap.appendChild(_buildOngoingDatesSection(shownOngoingDates, rerenderSelf, isEmbedded));
   }
 
   // ==========================================

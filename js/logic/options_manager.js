@@ -25,7 +25,7 @@ const OPTIONS_ENUM_VALUES = {
   effects:          ['normal', 'reduced', 'none'],
   alert_strength:   ['none', 'hint', 'clear'],
   scene_text:       ['normal', 'fast', 'all'],
-  scene_auto_speed: ['slow', 'normal', 'fast']
+  scene_auto_speed: ['normal'] // 實檔僅觀測到 normal，UI 採自由輸入＋datalist 供測試
 };
 
 const OPTIONS_VOLUME_KEYS = ['volume_master', 'volume_bgm', 'volume_se', 'volume_ero'];

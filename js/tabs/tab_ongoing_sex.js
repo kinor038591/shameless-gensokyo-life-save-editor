@@ -965,7 +965,7 @@ function _buildAdvancedLabSection(item, area) {
   banner.className = 'ongoing-adv-banner';
   banner.textContent = _ogL(
     'ongoing.adv.banner',
-    '🧪 進階實驗模式已開啟 — 下方欄位直接對應底層 AI 決策與場景內部狀態，適合測試 AI 體位引導與邊界觸發；修改前建議先留存原始存檔備份。'
+    '🧪 進階實驗模式已開啟 — 本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試。'
   );
   wrap.appendChild(banner);
 
@@ -1005,6 +1005,32 @@ function _buildAdvancedLabSection(item, area) {
         _ogNotifyAndRefresh(area);
       };
       ctrl.appendChild(chk);
+    } else if (spec.type === 'datalist') {
+      const listId = `og_dl_${actorKey}_${parentKey}_${spec.key}`;
+      const dl = document.createElement('datalist');
+      dl.id = listId;
+      (spec.options || []).forEach(v => {
+        if (!v) return;
+        const o = document.createElement('option');
+        o.value = v;
+        if (spec.key === 'position' || spec.key === 'pending_position') {
+          o.textContent = `${_ogPosLabel(v)} (${v})`;
+        } else if (spec.key === 'face') {
+          o.textContent = `${_ogFaceLabel(v)} (${v})`;
+        }
+        dl.appendChild(o);
+      });
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'w-sel-sm';
+      inp.setAttribute('list', listId);
+      inp.placeholder = _ogL('ongoing.val.unset', '未設定');
+      inp.value = hasVal ? String(obj[spec.key]) : '';
+      inp.onchange = (e) => {
+        setterFn(spec.key, e.target.value.trim(), { type: 'string' });
+        _ogNotifyAndRefresh(area);
+      };
+      ctrl.append(inp, dl);
     } else if (spec.type === 'select') {
       const sel = document.createElement('select');
       sel.className = 'w-sel-sm';

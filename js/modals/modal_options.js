@@ -24,7 +24,7 @@ const OPTIONS_ENUM_FALLBACKS = {
   effects: { normal: '普通', reduced: '減少', none: '無' },
   alert_strength: { none: '無', hint: '暗示（不寫是誰）', clear: '明確（寫出誰在哪裡）' },
   scene_text: { normal: '普通', fast: '快', all: '一次顯示' },
-  scene_auto_speed: { slow: '慢 (slow)', normal: '普通 (normal)', fast: '快 (fast)' }
+  scene_auto_speed: { normal: '普通 (normal)' }
 };
 
 const OPTIONS_KEYBIND_FALLBACKS = {
@@ -367,6 +367,50 @@ function renderOptionsManagerModalBody(container, opts = null) {
     return row;
   };
 
+  const buildDatalistRow = (fieldKey, labelText, tipText = '') => {
+    const row = document.createElement('div');
+    row.className = 'options-field-row';
+    const lblWrap = document.createElement('div');
+    lblWrap.className = 'options-field-lbl';
+    const lblSpan = document.createElement('span');
+    lblSpan.textContent = labelText;
+    lblWrap.appendChild(lblSpan);
+    if (tipText) {
+      const sub = document.createElement('div');
+      sub.className = 'options-field-tip';
+      sub.textContent = tipText;
+      lblWrap.appendChild(sub);
+    }
+
+    const ctrlWrap = document.createElement('div');
+    ctrlWrap.className = 'options-field-ctrl';
+    const rb = makeRevertBtnIfChanged(fieldKey);
+    if (rb) ctrlWrap.appendChild(rb);
+
+    const listId = `opt_dl_${fieldKey}`;
+    const dl = document.createElement('datalist');
+    dl.id = listId;
+    (OPTIONS_ENUM_VALUES[fieldKey] || []).forEach(v => {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = _optEnumLabel(fieldKey, v);
+      dl.appendChild(o);
+    });
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'w-sel-sm';
+    inp.setAttribute('list', listId);
+    inp.value = data[fieldKey] !== undefined ? String(data[fieldKey]) : '';
+    inp.onchange = (e) => {
+      setOptionsFieldValue(data, fieldKey, e.target.value.trim());
+      rerender();
+    };
+    ctrlWrap.append(inp, dl);
+    row.append(lblWrap, ctrlWrap);
+    return row;
+  };
+
   const buildBoolRow = (fieldKey, labelText, tipText = '') => {
     const row = document.createElement('div');
     row.className = 'options-field-row';
@@ -486,7 +530,7 @@ function renderOptionsManagerModalBody(container, opts = null) {
   presCard.appendChild(buildBoolRow('erostat_alert', _optL('options.field.erostat_alert', '親密節點通知'), _optL('options.field.erostat_alert.tip', '初體驗、開發度升段、第 10 次等')));
   presCard.appendChild(buildBoolRow('cross_section', _optL('options.field.cross_section', '顯示斷面圖小窗')));
   presCard.appendChild(buildSelectRow('scene_text', _optL('options.field.scene_text', '親密文字推進速度')));
-  presCard.appendChild(buildSelectRow('scene_auto_speed', _optL('options.field.scene_auto_speed', '場景自動推進速度'), _optL('options.field.scene_auto_speed.tip', '親密場景內工具列自動推進速度')));
+  presCard.appendChild(buildDatalistRow('scene_auto_speed', _optL('options.field.scene_auto_speed', '場景自動推進速度'), _optL('options.field.scene_auto_speed.tip', '親密場景內工具列自動推進速度（實檔已觀測值：normal；支援自由輸入測試其他字串）')));
 
   mainGrid.append(genCard, presCard);
   wrap.appendChild(mainGrid);

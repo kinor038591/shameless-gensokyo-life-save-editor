@@ -2122,7 +2122,10 @@ function detectDailyEventConflicts(root = null, opts = {}) {
     activeMen.forEach(mKey => {
       const dn = r.men?.[mKey]?.date_now;
       if (dn && dn.with) {
-        liveConflicts.push({ kind: 'date_now', heroKey: dn.with, actorKey: mKey, room: dn.at || '' });
+        const curRoom = (Array.isArray(dn.course) && dn.course[Number(dn.at)])
+          ? dn.course[Number(dn.at)]
+          : (r.men?.[mKey]?.room || '');
+        liveConflicts.push({ kind: 'date_now', heroKey: dn.with, actorKey: mKey, room: curRoom });
       }
     });
   }
@@ -2333,4 +2336,207 @@ function getHeroineDateSpotStats(hKey, root = null) {
     totalVisits,
     visitedSpotCount: visited.length
   };
+}
+
+
+// ============================================================================
+// 進行中約會 (men.<man>.date_now) 純邏輯層（嚴格零 DOM／零全域視窗依賴）
+// ============================================================================
+const ONGOING_DATE_SPOT_POOL = [
+  'village_market', 'village_street', 'village_bamboo',
+  'shrine_grounds', 'shrine_woods',
+  'forest_path', 'forest_mushroom',
+  'mountain_trail', 'mountain_river', 'mountain_moriya',
+  'scarlet_gate', 'scarlet_hall', 'scarlet_library', 'scarlet_lake',
+  'mayohiga_garden', 'mayohiga_engawa'
+];
+
+function _cloneDateNowVal(val) {
+  if (val === null || val === undefined || typeof val !== 'object') return val;
+  if (typeof structuredClone === 'function') {
+    try { return structuredClone(val); } catch (_) {}
+  }
+  return JSON.parse(JSON.stringify(val));
+}
+
+function _stableDateNowJson(val) {
+  if (val === undefined) return '__UNDEF__';
+  if (val === null || typeof val !== 'object') return JSON.stringify(val);
+  if (Array.isArray(val)) return '[' + val.map(_stableDateNowJson).join(',') + ']';
+  const ks = Object.keys(val).sort();
+  return '{' + ks.map(k => JSON.stringify(k) + ':' + _stableDateNowJson(val[k])).join(',') + '}';
+}
+
+function collectOngoingDates(root = null, initRoot = null) {
+  const r = root || saveData;
+  const ir = initRoot || (typeof initialSaveData !== 'undefined' ? initialSaveData : null);
+  if (!r || !r.men || typeof r.men !== 'object') return [];
+
+  const activeMen = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys(r)
+    : Object.keys(r.men).filter(k => r.men[k] && !r.men[k].gone).sort(_compareManKeysLogic);
+
+  const list = [];
+  activeMen.forEach(mKey => {
+    const m = r.men[mKey];
+    const dn = m?.date_now;
+    if (!dn || typeof dn !== 'object' || !dn.with) return;
+
+    const course = Array.isArray(dn.course) ? dn.course.slice() : [];
+    const at = Number.isFinite(Number(dn.at)) ? Math.max(0, Math.round(Number(dn.at))) : 0;
+    const clampedIdx = course.length > 0 ? Math.min(at, course.length - 1) : -1;
+    const currentRoom = clampedIdx >= 0 ? String(course[clampedIdx] || '') : '';
+    const heroKey = String(dn.with);
+    const manRoom = String(m.room || '');
+    const heroRoom = String(r.heroines?.[heroKey]?.room || '');
+    const initDn = ir?.men?.[mKey]?.date_now;
+
+    list.push({
+      manKey: mKey,
+      heroKey,
+      dateNow: dn,
+      course,
+      at,
+      isPastLastStop: course.length > 0 && at >= course.length,
+      currentRoom,
+      manRoom,
+      heroRoom,
+      isLocationSynced: Boolean(currentRoom && manRoom === currentRoom && (!r.heroines?.[heroKey] || heroRoom === currentRoom)),
+      fun: Number.isFinite(Number(dn.fun)) ? Number(dn.fun) : 0,
+      seenPc: Boolean(dn.seen_pc),
+      initDateNow: initDn,
+      hasChanges: _stableDateNowJson(initDn) !== _stableDateNowJson(dn)
+    });
+  });
+
+  return list;
+}
+
+function isOngoingDateFieldChanged(initRoot, curRoot, manKey, field) {
+  const iDn = initRoot?.men?.[manKey]?.date_now;
+  const cDn = curRoot?.men?.[manKey]?.date_now;
+  return _stableDateNowJson(iDn?.[field]) !== _stableDateNowJson(cDn?.[field]);
+}
+
+function setOngoingDateAt(root, manKey, nextAt) {
+  const r = root || saveData;
+  const dn = r?.men?.[manKey]?.date_now;
+  if (!dn || typeof dn !== 'object') return false;
+  const maxAt = Array.isArray(dn.course) ? dn.course.length : 10;
+  const n = Math.round(Number(nextAt));
+  if (!Number.isFinite(n)) return false;
+  dn.at = Math.max(0, Math.min(maxAt, n));
+  return true;
+}
+
+function setOngoingDateFun(root, manKey, val) {
+  const r = root || saveData;
+  const dn = r?.men?.[manKey]?.date_now;
+  if (!dn || typeof dn !== 'object') return false;
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) return false;
+  dn.fun = Math.max(-99, Math.min(999, n));
+  return true;
+}
+
+function setOngoingDateSeenPc(root, manKey, seen) {
+  const r = root || saveData;
+  const dn = r?.men?.[manKey]?.date_now;
+  if (!dn || typeof dn !== 'object') return false;
+  dn.seen_pc = Boolean(seen);
+  return true;
+}
+
+function setOngoingDateCourseStop(root, manKey, stopIdx, roomId) {
+  const r = root || saveData;
+  const dn = r?.men?.[manKey]?.date_now;
+  const idx = Number(stopIdx);
+  const rid = String(roomId || '').trim();
+  if (!dn || !Array.isArray(dn.course) || !Number.isInteger(idx) || idx < 0 || idx >= dn.course.length || !rid) {
+    return false;
+  }
+  dn.course[idx] = rid;
+  return true;
+}
+
+function addOngoingDateCourseStop(root, manKey, roomId = '') {
+  const r = root || saveData;
+  const dn = r?.men?.[manKey]?.date_now;
+  if (!dn || typeof dn !== 'object') return false;
+  if (!Array.isArray(dn.course)) dn.course = [];
+  let nextSpot = String(roomId || '').trim();
+  if (!nextSpot) {
+    const lastSpot = dn.course[dn.course.length - 1] || '';
+    const candidate = ONGOING_DATE_SPOT_POOL.find(sp => !dn.course.includes(sp))
+      || ONGOING_DATE_SPOT_POOL.find(sp => sp !== lastSpot)
+      || 'village_market';
+    nextSpot = candidate;
+  }
+  dn.course.push(nextSpot);
+  return true;
+}
+
+function removeOngoingDateCourseStop(root, manKey, stopIdx) {
+  const r = root || saveData;
+  const dn = r?.men?.[manKey]?.date_now;
+  const idx = Number(stopIdx);
+  if (!dn || !Array.isArray(dn.course) || dn.course.length <= 1 || !Number.isInteger(idx) || idx < 0 || idx >= dn.course.length) {
+    return false;
+  }
+  dn.course.splice(idx, 1);
+  if (Number(dn.at) > dn.course.length) {
+    dn.at = dn.course.length;
+  }
+  return true;
+}
+
+function syncOngoingDateParticipantsRoom(root, manKey) {
+  const r = root || saveData;
+  const m = r?.men?.[manKey];
+  const dn = m?.date_now;
+  if (!dn || typeof dn !== 'object' || !Array.isArray(dn.course) || dn.course.length === 0) return false;
+  const idx = Math.max(0, Math.min(Math.round(Number(dn.at) || 0), dn.course.length - 1));
+  const targetRoom = String(dn.course[idx] || '');
+  if (!targetRoom) return false;
+  m.room = targetRoom;
+  if (dn.with && r.heroines?.[dn.with]) {
+    r.heroines[dn.with].room = targetRoom;
+  }
+  return true;
+}
+
+function cancelOngoingDate(root, manKey) {
+  const r = root || saveData;
+  const m = r?.men?.[manKey];
+  if (!m || !m.date_now) return false;
+  delete m.date_now;
+  return true;
+}
+
+function revertOngoingDateField(root, initRoot, manKey, field) {
+  const r = root || saveData;
+  const ir = initRoot || (typeof initialSaveData !== 'undefined' ? initialSaveData : null);
+  const dn = r?.men?.[manKey]?.date_now;
+  if (!dn || typeof dn !== 'object' || !field) return false;
+  const initDn = ir?.men?.[manKey]?.date_now;
+  if (initDn && Object.prototype.hasOwnProperty.call(initDn, field)) {
+    dn[field] = _cloneDateNowVal(initDn[field]);
+  } else {
+    delete dn[field];
+  }
+  return true;
+}
+
+function revertOngoingDate(root, initRoot, manKey) {
+  const r = root || saveData;
+  const ir = initRoot || (typeof initialSaveData !== 'undefined' ? initialSaveData : null);
+  const m = r?.men?.[manKey];
+  if (!m) return false;
+  const initDn = ir?.men?.[manKey]?.date_now;
+  if (initDn === undefined) {
+    delete m.date_now;
+  } else {
+    m.date_now = _cloneDateNowVal(initDn);
+  }
+  return true;
 }

@@ -1,6 +1,6 @@
 // === 共用遊戲邏輯層：intimacy_logic.js（v4.11.6：現行懷孕與產後直編 ＋ 全女角殘留／創傷／出軌掃描與定向抹除預檢，嚴格零 DOM／零全域視窗依賴／零 alert・confirm） ===
 
-const PREG_CONCEIVED_HOW_VALUES = ['', 'sleep', 'drunk', 'forced'];
+const PREG_CONCEIVED_HOW_VALUES = ['drunk', 'forced']; // 實檔已觀測值（空字串表一般／未標記）
 
 // 進階實驗模式用：懷孕與產後進階／待驗證欄位資料驅動規格表
 const PREG_ADV_FIELD_SPECS = [
@@ -486,6 +486,19 @@ function collectAllHeroineResidualStates(root = null) {
           keyPath: `sides.${actorKey}.repelled_day`
         });
       }
+      if (side.foul === true) {
+        pushRow({
+          hKey, category: 'trauma_lock', kind: 'foul',
+          actorKey, keyPath: `sides.${actorKey}.foul`
+        });
+      }
+      if (Number(side.broken_promise) > 0) {
+        pushRow({
+          hKey, category: 'trauma_lock', kind: 'broken_promise',
+          actorKey, keyPath: `sides.${actorKey}.broken_promise`,
+          meta: { count: Number(side.broken_promise) }
+        });
+      }
 
       // 3) cheat_trace: cheat_days, cheat_ok, cheat_confronted, cheat_open, last_cheat_day（註：self_confessed 實為女方主動告白紀錄，非出軌殘留）
       if (side.cheat_days && typeof side.cheat_days === 'object' && !Array.isArray(side.cheat_days)) {
@@ -629,6 +642,16 @@ function clearHeroineResidualItem(root, item, initRoot = null) {
       if (side) {
         if (ih?.sides?.[item.actorKey]?.repelled_day === undefined) delete side.repelled_day;
         else side.repelled_day = 0;
+        return true;
+      }
+      return false;
+    case 'foul':
+      if (side) { side.foul = false; return true; }
+      return false;
+    case 'broken_promise':
+      if (side) {
+        if (ih?.sides?.[item.actorKey]?.broken_promise === undefined) delete side.broken_promise;
+        else side.broken_promise = 0;
         return true;
       }
       return false;

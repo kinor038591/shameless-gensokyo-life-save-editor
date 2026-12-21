@@ -4,9 +4,9 @@ const ONGOING_CREAMPIE_STANCES = ['', 'ok', 'wants', 'refuse'];
 const ONGOING_AI_ANSWERS = ['', 'condom_yes', 'condom_no'];
 const ONGOING_AI_STAGES = ['pen', 'mouth'];
 const ONGOING_DOOR_HEARD_VALUES = ['', 'progress_undress', 'progress_inserted'];
-const ONGOING_POSITIONS = ['missionary', 'doggy', 'cowgirl', 'oral', 'paizuri', 'handjob', 'finger', 'breast'];
-const ONGOING_PHASES = ['intimate', 'cg'];
-const ONGOING_LAST_THRUSTS = ['', 'slow', 'normal', 'fast'];
+const ONGOING_POSITIONS = ['missionary', 'doggy', 'oral', 'paizuri', 'handjob', 'finger', 'breast'];
+const ONGOING_PHASES = ['cg'];
+const ONGOING_LAST_THRUSTS = ['slow', 'fast'];
 const ONGOING_FACES = [
   'normal', 'blush', 'kiss', 'pout', 'drunk', 'drunk_pleasure', 'pain',
   'endure', 'pleasure', 'melt', 'peak_scream', 'smile_tears', 'cry_pleasure',
@@ -31,11 +31,11 @@ const ONGOING_ADV_AI_FIELD_SPECS = [
 
 // 進階實驗模式用：進階場景狀態與實驗旗標定義（資料驅動）
 const ONGOING_ADV_SCENE_FIELD_SPECS = [
-  { key: 'position',         type: 'select',  options: ONGOING_POSITIONS,    labelKey: 'ongoing.adv.sc_position', tipKey: 'ongoing.adv.sc_position.tip',         fallback: '目前體位',           tip: '強改體位時建議同步檢查 inserted 與 ai.stage，避免狀態矛盾' },
-  { key: 'pending_position', type: 'select',  options: ['', ...ONGOING_POSITIONS], labelKey: 'ongoing.adv.sc_pending_pos', tipKey: 'ongoing.adv.sc_pending_pos.tip', fallback: '待切換體位',         tip: '排程下一步預計切換之體位' },
-  { key: 'phase',            type: 'select',  options: ONGOING_PHASES,       labelKey: 'ongoing.adv.sc_phase', tipKey: 'ongoing.adv.sc_phase.tip',            fallback: '場景階段',           tip: 'intimate（前戲）／cg（正戲）' },
-  { key: 'face',             type: 'select',  options: ONGOING_FACES,        labelKey: 'ongoing.adv.sc_face', tipKey: 'ongoing.adv.sc_face.tip',             fallback: '立繪表情',           tip: '女角當下立繪表情代碼' },
-  { key: 'last_thrust',      type: 'select',  options: ONGOING_LAST_THRUSTS, labelKey: 'ongoing.adv.sc_last_thrust', tipKey: 'ongoing.adv.sc_last_thrust.tip',      fallback: '上次抽插速度',       tip: 'slow / normal / fast' },
+  { key: 'position',         type: 'datalist', options: ONGOING_POSITIONS,    labelKey: 'ongoing.adv.sc_position', tipKey: 'ongoing.adv.sc_position.tip',         fallback: '目前體位',           tip: '強改體位時建議同步檢查 inserted 與 ai.stage，避免狀態矛盾' },
+  { key: 'pending_position', type: 'datalist', options: ONGOING_POSITIONS, labelKey: 'ongoing.adv.sc_pending_pos', tipKey: 'ongoing.adv.sc_pending_pos.tip', fallback: '待切換體位',         tip: '排程下一步預計切換之體位' },
+  { key: 'phase',            type: 'datalist', options: ONGOING_PHASES,       labelKey: 'ongoing.adv.sc_phase', tipKey: 'ongoing.adv.sc_phase.tip',            fallback: '場景階段',           tip: 'ongoing_sex 實檔觀測值：cg（支援自由輸入測試）' },
+  { key: 'face',             type: 'datalist', options: ONGOING_FACES,        labelKey: 'ongoing.adv.sc_face', tipKey: 'ongoing.adv.sc_face.tip',             fallback: '立繪表情',           tip: '女角當下立繪表情代碼' },
+  { key: 'last_thrust',      type: 'datalist', options: ONGOING_LAST_THRUSTS, labelKey: 'ongoing.adv.sc_last_thrust', tipKey: 'ongoing.adv.sc_last_thrust.tip',      fallback: '上次抽插速度',       tip: '已觀測值：slow / fast（支援自由輸入測試）' },
   { key: 'lust_need',        type: 'number',  min: 1, max: 999,              labelKey: 'ongoing.adv.sc_lust_need', tipKey: 'ongoing.adv.sc_lust_need.tip',        fallback: '滿足度需求分母',     tip: 'pct% = round(satisfaction / lust_need × 100)' },
   { key: 'afterglow',        type: 'number',  min: 0, max: 99,               labelKey: 'ongoing.adv.sc_afterglow', tipKey: 'ongoing.adv.sc_afterglow.tip',        fallback: '餘韻計數',           tip: '高潮後餘韻步數' },
   { key: 'chain',            type: 'number',  min: 0, max: 99,               labelKey: 'ongoing.adv.sc_chain', tipKey: 'ongoing.adv.sc_chain.tip',            fallback: '連擊／連續高潮數',   tip: '連續推進或高潮鏈計數' },
