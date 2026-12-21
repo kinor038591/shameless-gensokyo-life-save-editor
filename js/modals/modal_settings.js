@@ -59,7 +59,7 @@ function renderSettingsModalContent(body) {
 
   const optWlLoc = L('modal.settings.opt_whitelist');
   sec1.appendChild(mkCheckRow(
-    (optWlLoc && optWlLoc !== 'modal.settings.opt_whitelist') ? optWlLoc : '戰況 2.0 預設僅顯示體驗版可親密白名單（跨重整記憶）',
+    (optWlLoc && optWlLoc !== 'modal.settings.opt_whitelist') ? optWlLoc : '戰況排行預設僅顯示體驗版可親密白名單（跨重整記憶）',
     prefs.chartWhitelistOnly,
     (v) => {
       if (typeof setChartWhitelistOnly === 'function') setChartWhitelistOnly(v);

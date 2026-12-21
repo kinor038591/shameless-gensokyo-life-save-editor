@@ -507,32 +507,8 @@ function renderPcAdvancedModal(body) {
     }
   };
 
-  const getNoncon = () => saveData.pack?.noncon || null;
-  const ensureNoncon = () => {
-    if (!saveData.pack || typeof saveData.pack !== 'object') saveData.pack = {};
-    if (!saveData.pack.noncon || typeof saveData.pack.noncon !== 'object') saveData.pack.noncon = {};
-    return saveData.pack.noncon;
-  };
-  const getDevice = () => saveData.pack?.noncon?.device || null;
-  const ensureDevice = () => {
-    const nc = ensureNoncon();
-    if (!nc.device || typeof nc.device !== 'object') nc.device = {};
-    return nc.device;
-  };
-  const cleanDevice = () => {
-    const nc = getNoncon();
-    if (initialSaveData?.pack?.noncon?.device === undefined && nc?.device && Object.keys(nc.device).length === 0) {
-      delete nc.device;
-    }
-    if (initialSaveData?.pack?.noncon === undefined && nc && Object.keys(nc).length === 0) {
-      delete saveData.pack.noncon;
-    }
-    if (initialSaveData?.pack === undefined && saveData.pack && Object.keys(saveData.pack).length === 0) {
-      delete saveData.pack;
-    }
-  };
-
   body.appendChild(_buildAdvTopBar(L('modal.adv.pc_banner'), [
+    { label: _advL('modal.adv.jump_hypno', '🌀 前往催眠系統 ↗'), section: 'influence', subTab: 'hypno_mgr' },
     { label: _advL('modal.adv.jump_titles', '🏅 前往稱號與心得 ↗'), section: 'system', subTab: 'sys_titles' },
     { label: _advL('modal.adv.jump_drugs', '💊 施藥與薰香工坊 ↗'), section: 'influence', subTab: 'drug_log' }
   ]));
@@ -544,7 +520,7 @@ function renderPcAdvancedModal(body) {
   ];
 
   const grid = document.createElement('div');
-  grid.className = 'grid modal-grid-2';
+  grid.className = 'grid';
 
   grid.appendChild(_buildAdvCard(L('modal.adv.pc_card_extra'), [
     [L('pc.field.build'), createAdvDatalistInput(() => pc, () => pc, 'build', buildSuggestions, { defaultVal: '', initPath: ['pc', 'build'] }), L('pc.field.build.tip'), false, 'pc.build'],
@@ -555,13 +531,6 @@ function renderPcAdvancedModal(body) {
     [L('pc.field.companion_mode'), createLazyAdvInput(() => pc, () => pc, 'companion_mode', '', 'text', null, ['pc', 'companion_mode']), null, false, 'pc.companion_mode'],
     [L('pc.field.exp_count'), createLazyAdvInput(getExpPast, ensureExpPast, 'count', 0, 'number', null, ['pc', 'exp_past', 'count'], cleanExpPast), null, false, 'pc.exp_past.count'],
     [L('pc.field.exp_partners'), createLazyAdvInput(getExpPast, ensureExpPast, 'partners', 0, 'number', null, ['pc', 'exp_past', 'partners'], cleanExpPast), null, false, 'pc.exp_past.partners']
-  ]));
-
-  grid.appendChild(_buildAdvCard(L('modal.adv.pc_card_noncon'), [
-    [L('pc.field.hypno_cast'), createLazyAdvInput(getNoncon, ensureNoncon, 'hypno_cast', false, 'boolean', null, ['pack', 'noncon', 'hypno_cast'], cleanDevice), null, false, 'pack.noncon.hypno_cast'],
-    [L('pc.field.dev_owned'), createLazyAdvInput(getDevice, ensureDevice, 'owned', false, 'boolean', null, ['pack', 'noncon', 'device', 'owned'], cleanDevice), null, false, 'pack.noncon.device.owned'],
-    [L('pc.field.dev_stage'), createLazyAdvInput(getDevice, ensureDevice, 'stage', 0, 'number', null, ['pack', 'noncon', 'device', 'stage'], cleanDevice), _advL('pc.field.dev_stage.tip', '體驗版 ver 0.5 / 0.51 讀檔時遊戲引擎會強制收斂上限為 2'), false, 'pack.noncon.device.stage'],
-    [L('pc.field.dev_full'), createLazyAdvInput(getDevice, ensureDevice, 'full', false, 'boolean', null, ['pack', 'noncon', 'device', 'full'], cleanDevice), null, false, 'pack.noncon.device.full']
   ]));
 
   body.appendChild(grid);
@@ -626,6 +595,12 @@ function renderHeroineAdvancedModal(body, hKey) {
       section: 'intimacy',
       subTab: 'sex_detail',
       beforeJump: () => { window._pendingIntimacySubView = 'traces'; }
+    },
+    {
+      label: _advL('modal.adv.jump_hypno', '🌀 前往催眠系統 ↗'),
+      section: 'influence',
+      subTab: 'hypno_mgr',
+      beforeJump: () => { window._pendingHypnoHeroKey = hKey; }
     },
     { label: _advL('modal.adv.jump_drugs', '💊 施藥與薰香工坊 ↗'), section: 'influence', subTab: 'drug_log' }
   ]));
@@ -714,8 +689,6 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('char.hero.lbl_heartbroken'), createLazyAdvInput(getSelf, ensureSelf, 'heartbroken_days', 0, 'number', null, ['heroines', hKey, 'self', 'heartbroken_days']), L('char.hero.tip_heartbroken'), false, 'self.heartbroken_days'],
     [L('hero.field.leave_grace'), createLazyAdvInput(() => h, () => h, 'leave_grace_until', -1, 'number', null, ['heroines', hKey, 'leave_grace_until']), L('hero.field.leave_grace.tip'), false, 'leave_grace_until'],
     [L('hero.field.leaving'), leavingWrap, L('hero.field.leaving.tip'), false, 'leaving'],
-    [L('stat.hypno'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'hypno', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'hypno'], cleanHNoncon), null, false, 'pack.noncon.hypno'],
-    [L('hero.field.hypno_depth'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'depth', 0, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'depth'], cleanHNoncon), null, false, 'pack.noncon.depth'],
     [L('stat.sleep_drug'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'sleep_drug', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug'], cleanHNoncon), null, false, 'pack.noncon.sleep_drug'],
     [L('hero.field.nap_day'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'nap_day', -1, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'nap_day'], cleanHNoncon), L('hero.field.nap_day.tip'), false, 'pack.noncon.nap_day']
   ]));
@@ -882,6 +855,7 @@ function renderHeroineAdvancedModal(body, hKey) {
       { val: 'faded',   label: `${L('side.ex_reason.faded')} (faded)` }
     ];
     const hateTierSuggestions = [
+      { val: 'mild',   label: _advL('side.hate_tier.mild', '輕度厭惡 (mild)') },
       { val: 'severe', label: _advL('side.hate_tier.severe', '重度厭惡 (severe)') }
     ];
 
@@ -990,6 +964,7 @@ function renderManAdvancedModal(body, manKey) {
 
   body.appendChild(_buildAdvTopBar(L('modal.adv.man_banner'), [
     { label: _advL('modal.adv.jump_housing', '🏠 前往住房與請離 ↗'), section: 'map', subTab: 'housing_mgr' },
+    { label: _advL('modal.adv.jump_hypno', '🌀 前往催眠系統 ↗'), section: 'influence', subTab: 'hypno_mgr' },
     { label: _advL('modal.adv.jump_drugs', '💊 施藥與薰香工坊 ↗'), section: 'influence', subTab: 'drug_log' }
   ]));
 
@@ -1021,7 +996,7 @@ function renderManAdvancedModal(body, manKey) {
     [L('man.field.stamina_day'), createLazyAdvInput(() => man, () => man, 'stamina_day', 0, 'number', null, ['men', manKey, 'stamina_day']), L('man.field.stamina_day.tip'), false, 'stamina_day'],
     [L('man.field.left_manor'), leftManorRo, null, false, 'left_manor'],
     [L('man.field.gone'), goneRo, L('man.field.gone.tip'), false, 'gone'],
-    [L('stat.hypno'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'hypno', false, 'boolean', null, ['men', manKey, 'pack', 'noncon', 'hypno'], cleanManNoncon), null, false, 'pack.noncon.hypno'],
+    [L('stat.hypno'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'hypno', false, 'boolean', null, ['men', manKey, 'pack', 'noncon', 'hypno'], cleanManNoncon), _advL('man.field.hypno_trial_tip', '體驗版房客催眠位於裝置階段 3（尚未開放），此項僅供實驗測試'), false, 'pack.noncon.hypno'],
     [L('stat.sleep_drug'), createLazyAdvInput(getManNoncon, ensureManNoncon, 'sleep_drug', false, 'boolean', null, ['men', manKey, 'pack', 'noncon', 'sleep_drug'], cleanManNoncon), null, false, 'pack.noncon.sleep_drug']
   ];
 

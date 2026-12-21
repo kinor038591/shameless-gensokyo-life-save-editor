@@ -55,6 +55,9 @@ function executeChangeJumpTarget(jt) {
     if (jt.preSelect.intimacySubView) {
       window._pendingIntimacySubView = jt.preSelect.intimacySubView;
     }
+    if (jt.preSelect.hypnoHeroKey) {
+      window._pendingHypnoHeroKey = jt.preSelect.hypnoHeroKey;
+    }
   }
 
   if (jt.section && typeof switchSection === 'function') {

@@ -34,7 +34,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_11_6', 'v4_11_5', 'v4_11_4', 'v4_11_3', 'v4_11_2', 'v4_11', 'v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_11_7', 'v4_11_6', 'v4_11_5', 'v4_11_4', 'v4_11_3', 'v4_11_2', 'v4_11', 'v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -288,7 +288,7 @@ function renderChangelogBox(container) {
 // ==========================================
 function renderHelpAboutBox(container) {
   const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s ?? ''));
-  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.11.6';
+  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.11.7';
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 
@@ -437,6 +437,128 @@ function openHelpModal(defaultTab = "guide") {
   openModal(L('help.modal.title'), renderHelpModalContent);
 }
 
+function _resolveCurrentHelpGuideSectionId() {
+  if (typeof saveData === 'undefined' || !saveData) return '';
+  const sec = (typeof currentSection === 'string') ? currentSection : '';
+  const sub = (typeof currentSubTab === 'string') ? currentSubTab : '';
+
+  if (sec === 'design') return 'sec1';
+  if ((sec === 'intimacy' && (sub === 'pregnancy_mgr' || sub === 'ongoing_sex')) || (sec === 'influence' && sub === 'dates_mgr')) return 'sec2';
+  if ((sec === 'intimacy' && sub === 'sex_detail') || (sec === 'lab' && sub === 'scenarios')) return 'sec3';
+  if (sec === 'influence' && (sub === 'hypno_mgr' || sub === 'drug_log')) return 'sec4';
+  if ((sec === 'system' && sub === 'sys_diff') || (sec === 'lab' && sub === 'lab_sandbox')) return 'sec5';
+  if (sec === 'external' || (sec === 'system' && sub === 'sys_titles')) return 'sec6';
+  return '';
+}
+
+function renderHelpGuideBox(container) {
+  const wrap = document.createElement('div');
+  wrap.className = 'help-guide-wrap';
+
+  // 1) 頂部常駐卡：快速上手與快捷鍵
+  const quickCard = document.createElement('div');
+  quickCard.className = 'card';
+  quickCard.style.cssText = 'background:#11111b; margin-bottom:0;';
+  const qH3 = document.createElement('h3');
+  qH3.style.marginBottom = '6px';
+  qH3.textContent = L('help.guide.quick_title');
+  const qBody = document.createElement('div');
+  qBody.className = 'help-guide-accordion-body';
+  qBody.innerHTML = L('help.guide.quick_html');
+  quickCard.append(qH3, qBody);
+  wrap.appendChild(quickCard);
+
+  // 2) 偵測目前所在頁面是否有對應指南條目（有則自動展開該項，無則預設全收合）
+  const matchedId = _resolveCurrentHelpGuideSectionId();
+  const accList = [];
+  let matchedDet = null;
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'help-guide-toolbar';
+
+  const leftTools = document.createElement('div');
+  leftTools.style.cssText = 'display:flex; align-items:center; flex-wrap:wrap; gap:8px;';
+
+  const hintSpan = document.createElement('span');
+  hintSpan.className = 'hint';
+  hintSpan.style.margin = '0';
+  hintSpan.textContent = L('help.guide.sec_hint');
+  leftTools.appendChild(hintSpan);
+
+  const jumpMatchBtn = document.createElement('button');
+  jumpMatchBtn.type = 'button';
+  jumpMatchBtn.className = 'small-btn info-btn';
+  jumpMatchBtn.style.display = 'none';
+  jumpMatchBtn.textContent = L('help.guide.btn_jump_current');
+  jumpMatchBtn.onclick = () => {
+    if (matchedDet) {
+      matchedDet.open = true;
+      matchedDet.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
+  };
+  leftTools.appendChild(jumpMatchBtn);
+
+  const toggleAllBtn = document.createElement('button');
+  toggleAllBtn.type = 'button';
+  toggleAllBtn.className = 'small-btn secondary';
+  const syncToggleBtnLabel = () => {
+    const allOpen = accList.length > 0 && accList.every(d => d.open);
+    toggleAllBtn.textContent = allOpen ? L('help.guide.btn_collapse_all') : L('help.guide.btn_expand_all');
+  };
+  toggleAllBtn.onclick = () => {
+    const allOpen = accList.length > 0 && accList.every(d => d.open);
+    accList.forEach(d => { d.open = !allOpen; });
+    syncToggleBtnLabel();
+  };
+  toolbar.append(leftTools, toggleAllBtn);
+  wrap.appendChild(toolbar);
+
+  // 3) 六大情境實戰指南（單層摺疊，內部採概念＋範例清晰排版；有對應目前分頁則自動展開）
+  [
+    { id: 'sec1', titleKey: 'help.guide.sec1_title', htmlKey: 'help.guide.sec1_html' },
+    { id: 'sec2', titleKey: 'help.guide.sec2_title', htmlKey: 'help.guide.sec2_html' },
+    { id: 'sec3', titleKey: 'help.guide.sec3_title', htmlKey: 'help.guide.sec3_html' },
+    { id: 'sec4', titleKey: 'help.guide.sec4_title', htmlKey: 'help.guide.sec4_html' },
+    { id: 'sec5', titleKey: 'help.guide.sec5_title', htmlKey: 'help.guide.sec5_html' },
+    { id: 'sec6', titleKey: 'help.guide.sec6_title', htmlKey: 'help.guide.sec6_html' }
+  ].forEach(sec => {
+    const isMatched = Boolean(matchedId && matchedId === sec.id);
+    const det = document.createElement('details');
+    det.className = `help-guide-accordion${isMatched ? ' is-context-match' : ''}`;
+    if (isMatched) {
+      det.open = true;
+      matchedDet = det;
+    }
+    det.ontoggle = syncToggleBtnLabel;
+
+    const sum = document.createElement('summary');
+    const sumLeft = document.createElement('span');
+    sumLeft.className = 'help-guide-sum-title';
+    sumLeft.textContent = L(sec.titleKey);
+    if (isMatched) {
+      const badge = document.createElement('span');
+      badge.className = 'mini-tag info';
+      badge.textContent = L('help.guide.badge_current_page');
+      sumLeft.appendChild(badge);
+    }
+    sum.appendChild(sumLeft);
+
+    const body = document.createElement('div');
+    body.className = 'help-guide-accordion-body';
+    body.innerHTML = L(sec.htmlKey);
+
+    det.append(sum, body);
+    accList.push(det);
+    wrap.appendChild(det);
+  });
+
+  if (matchedDet) {
+    jumpMatchBtn.style.display = 'inline-flex';
+  }
+  syncToggleBtnLabel();
+  container.appendChild(wrap);
+}
+
 function renderHelpModalContent(container) {
   // B7A-BUG-01：保留外層 container 不覆寫，分頁切換一律重繪外層容器，杜絕 .help-modal-body 無限巢狀堆疊
   container.innerHTML = '';
@@ -459,16 +581,14 @@ function renderHelpModalContent(container) {
     p.onclick = () => {
       currentHelpTab = t.id;
       renderHelpModalContent(container);
+      container.scrollTop = 0;
     };
     tabBar.appendChild(p);
   });
   helpWrap.appendChild(tabBar);
 
   if (currentHelpTab === 'guide') {
-    const box = document.createElement('div');
-    box.style.cssText = 'display:flex; flex-direction:column; gap:12px; font-size:0.86em; line-height:1.7; color:var(--text-main);';
-    box.innerHTML = L('help.guide.content_html');
-    helpWrap.appendChild(box);
+    renderHelpGuideBox(helpWrap);
   } else if (currentHelpTab === 'changelog') {
     renderChangelogBox(helpWrap);
   } else if (currentHelpTab === 'about') {

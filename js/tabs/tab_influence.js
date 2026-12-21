@@ -76,6 +76,8 @@ function renderInfluenceTab(area) {
     renderIntelEditor(area);
   } else if (currentSubTab === "photos_mgr") {
     if (typeof renderPhotosManager === 'function') renderPhotosManager(area);
+  } else if (currentSubTab === "hypno_mgr") {
+    if (typeof renderHypnoTab === 'function') renderHypnoTab(area);
   }
 }
 

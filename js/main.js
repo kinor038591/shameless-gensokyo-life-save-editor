@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11.6';
+const EDITOR_VERSION = 'v4.11.7';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -866,6 +866,11 @@ function getSubNavItems(sec) {
     items.push({ id: 'drug_log', label: L("sub.drug_log", { n: drugTotal }) });
     items.push({ id: 'intel_lib', label: L("sub.intel_lib") });
     items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }) });
+    const hypSummary = (typeof getHypnoDeviceSummary === 'function') ? getHypnoDeviceSummary(saveData, initialSaveData) : null;
+    const hypActive = hypSummary ? hypSummary.activeHeroCount : 0;
+    const hypStage = hypSummary ? hypSummary.stage : 0;
+    const hypSuffix = hypActive > 0 ? ` (${hypActive})` : (hypStage > 0 ? ` (S${hypStage})` : '');
+    items.push({ id: 'hypno_mgr', label: `${_subLbl('sub.hypno_mgr', '🌀 催眠系統')}${hypSuffix}`, extraClass: hypActive > 0 ? 'pc-sub' : '' });
   } else if (sec === 'map') {
     items.push({ id: 'visual_map', label: L("sub.visual_map"), extraClass: 'pc-sub' });
     items.push({ id: 'housing_mgr', label: _subLbl('sub.housing_mgr', '🏠 住房・同居與請離') });

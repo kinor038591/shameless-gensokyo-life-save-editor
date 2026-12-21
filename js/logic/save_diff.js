@@ -1057,7 +1057,7 @@ function _classifyChangeGroup(tokens, curRoot, initRoot) {
       groupLabel: _fbDiff(typeof L === 'function' ? L('modal.changes.cat_collection') : '', 'modal.changes.cat_collection', '🔮 寶珠與相簿')
     };
   }
-  if (t0 === 'pc' || t0 === 'ap' || t0 === 'estate' || t0 === 'titles_open' || t0 === 'kokoroe_levels') {
+  if (t0 === 'pc' || t0 === 'ap' || t0 === 'estate' || t0 === 'titles_open' || t0 === 'kokoroe_levels' || t0 === 'pack') {
     return {
       groupId: 'pc',
       category: 'pc',
@@ -1123,6 +1123,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (p === 'waver_to') return L('side.field.waver_to');
     if (p === 'ex_reason') return L('side.field.ex_reason');
     if (p === 'broken_promise') return _fbDiff(L('side.field.broken_promise'), 'side.field.broken_promise', '親密違約／失信次數 (broken_promise)');
+    if (p === 'hypno_quarrel_day') return _fbDiff(L('intimacy.traces.desc_hypno_quarrel'), 'intimacy.traces.desc_hypno_quarrel', '催眠命令吵架日 (hypno_quarrel_day)');
     if (p === 'is_public' || p === 'disdain' || p === 'foul' || p === 'cheat_open' || p === 'self_confessed' || p === 'last_dumped') {
       const fLoc = L(`side.flag.${p}`);
       return (fLoc && fLoc !== `side.flag.${p}`) ? fLoc : p;
@@ -1194,6 +1195,24 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     return tokens.join('.');
   }
 
+  if (t0 === 'pack' && t1 === 'noncon') {
+    const hypTitle = _fbDiff(L('sub.hypno_mgr'), 'sub.hypno_mgr', '🌀 催眠系統');
+    if (t2 === 'hypno_cast') return `${hypTitle} · ${L('pc.field.hypno_cast')}`;
+    if (t2 === 'device') {
+      if (t3 === 'stage') return `${hypTitle} · ${_fbDiff(L('hypno.device.stage_lbl'), 'hypno.device.stage_lbl', '裝置階段 (0–2)')}`;
+      if (t3 === 'depth_base') return `${hypTitle} · ${_fbDiff(L('hypno.adv.depth_base'), 'hypno.adv.depth_base', '基礎深度基準')}`;
+      if (t3 === 'owned') return `${hypTitle} · ${L('pc.field.dev_owned')}`;
+      if (t3 === 'full') return `${hypTitle} · ${L('pc.field.dev_full')}`;
+      if (t3 === 'taken' && t4) {
+        const skLoc = L(`hypno.skill.${t4}`);
+        const skName = (skLoc && skLoc !== `hypno.skill.${t4}`) ? skLoc : t4;
+        return `${hypTitle} · ${skName} (taken.${t4})`;
+      }
+      return `${hypTitle} · ${tokens.slice(2).join('.')}`;
+    }
+    return `${hypTitle} · ${tokens.slice(2).join('.')}`;
+  }
+
   if (t0 === 'pc' && t1) {
     if (t1 === 'items' && t2) return `${pcName} · ${L('diff.sum.item')} · ${getDiffItemLabel(t2)}`;
     if (t1 === 'reputation' && t2 === 'trust') return `${pcName} · ${L('stat.trust')}`;
@@ -1259,6 +1278,16 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'pack' && t3 === 'noncon' && t4 === 'nap_day') return `${hName} · ${L('hero.field.nap_day')}`;
     if (t2 === 'pack' && t3 === 'noncon' && t4 && String(t4).startsWith('preg_')) {
       return `${hName} · ${L('char.hero.lbl_preg')} (${t4})`;
+    }
+    if (t2 === 'pack' && t3 === 'noncon') {
+      const hypLbl = _fbDiff(L('sub.hypno_mgr'), 'sub.hypno_mgr', '🌀 催眠系統');
+      if (t4 === 'hypno') return `${hName} · ${L('stat.hypno')}`;
+      if (t4 === 'depth') return `${hName} · ${L('hero.field.hypno_depth')}`;
+      if (t4 === 'hypno_used') return `${hName} · ${_fbDiff(L('hypno.adv.hypno_used'), 'hypno.adv.hypno_used', '已開啟催眠選單')}`;
+      if (t4 === 'hypno_rel') return `${hName} · ${_fbDiff(L('hypno.adv.hypno_rel'), 'hypno.adv.hypno_rel', '催眠前關係快照')}`;
+      if (t4 === 'perception') return `${hName} · ${hypLbl} (${tokens.slice(4).join('.')})`;
+      if (t4 === 'rewrite_day' || t4 === 'rewrite_used') return `${hName} · ${hypLbl} (${tokens.slice(4).join('.')})`;
+      return `${hName} · ${hypLbl}${t4 ? ` (${tokens.slice(4).join('.')})` : ''}`;
     }
     return `${hName} · ${tokens.slice(2).join('.')}`;
   }
@@ -1341,6 +1370,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   if (t0 === 'pc' && (t1 === 'photos' || t1 === 'spy_shots' || t1 === 'spy_cameras')) {
     return { section: 'influence', subTab: 'photos_mgr' };
   }
+  if (t0 === 'pack' && t1 === 'noncon') {
+    return { section: 'influence', subTab: 'hypno_mgr' };
+  }
   if (t0 === 'ongoing_sex') {
     return { section: 'intimacy', subTab: 'ongoing_sex', preSelect: t1 ? { ongoingActorKey: t1 } : null };
   }
@@ -1374,10 +1406,13 @@ function resolveChangeJumpTarget(tokens, curRoot) {
     ) {
       return { section: 'intimacy', subTab: 'pregnancy_mgr', preSelect: { pregSubView: 'active_preg' } };
     }
+    if (t2 === 'pack' && t3 === 'noncon' && t4 && t4 !== 'sleep_drug' && t4 !== 'nap_day' && !String(t4).startsWith('preg_')) {
+      return { section: 'influence', subTab: 'hypno_mgr', preSelect: { hypnoHeroKey: t1 } };
+    }
     if (
       t2 === 'forced_by' ||
       (t2 === 'self' && ['cum_left', 'mark', 'mark_seen', 'sleep_trace_day', 'sleep_trace_drunk', 'assaulted_by', 'assaulted_days', 'spite_days', 'heartbroken_days', 'body_lean', 'danger_log'].includes(t3)) ||
-      (t2 === 'sides' && t4 && ['remembered_assaults', 'remembered_coercions', 'repelled_day', 'foul', 'broken_promise', 'pushed_day', 'cheat_days', 'cheat_ok', 'cheat_confronted', 'cheat_open', 'last_cheat_day'].includes(t4))
+      (t2 === 'sides' && t4 && ['remembered_assaults', 'remembered_coercions', 'repelled_day', 'foul', 'broken_promise', 'pushed_day', 'hypno_quarrel_day', 'cheat_days', 'cheat_ok', 'cheat_confronted', 'cheat_open', 'last_cheat_day'].includes(t4))
     ) {
       return { section: 'intimacy', subTab: 'sex_detail', preSelect: { intimacySubView: 'traces', auditHeroineKey: t1 } };
     }

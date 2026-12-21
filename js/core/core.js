@@ -154,6 +154,7 @@ function openModal(title, renderFn, opts = null) {
   activeModalEntry = entry;
   activeModalRenderer = () => applyModalRender(entry);
   applyModalRender(entry);
+  bodyEl.scrollTop = 0;
 }
 
 function closeModal(force = false) {
@@ -178,7 +179,10 @@ function closeModal(force = false) {
   }
 
   if (overlay) overlay.style.display = 'none';
-  if (bodyEl) bodyEl.innerHTML = '';
+  if (bodyEl) {
+    bodyEl.innerHTML = '';
+    bodyEl.scrollTop = 0;
+  }
   activeModalRenderer = null;
   activeModalEntry = null;
   modalStack = [];
@@ -209,7 +213,10 @@ function closeAllModals(force = false) {
   const overlay = document.getElementById('globalModalOverlay');
   const bodyEl = document.getElementById('globalModalBody');
   if (overlay) overlay.style.display = 'none';
-  if (bodyEl) bodyEl.innerHTML = '';
+  if (bodyEl) {
+    bodyEl.innerHTML = '';
+    bodyEl.scrollTop = 0;
+  }
   activeModalRenderer = null;
   activeModalEntry = null;
   modalStack = [];

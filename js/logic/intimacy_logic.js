@@ -499,6 +499,13 @@ function collectAllHeroineResidualStates(root = null) {
           meta: { count: Number(side.broken_promise) }
         });
       }
+      if (Number(side.hypno_quarrel_day) > 0) {
+        pushRow({
+          hKey, category: 'trauma_lock', kind: 'hypno_quarrel_day',
+          actorKey, day: Number(side.hypno_quarrel_day),
+          keyPath: `sides.${actorKey}.hypno_quarrel_day`
+        });
+      }
 
       // 3) cheat_trace: cheat_days, cheat_ok, cheat_confronted, cheat_open, last_cheat_day（註：self_confessed 實為女方主動告白紀錄，非出軌殘留）
       if (side.cheat_days && typeof side.cheat_days === 'object' && !Array.isArray(side.cheat_days)) {
@@ -652,6 +659,13 @@ function clearHeroineResidualItem(root, item, initRoot = null) {
       if (side) {
         if (ih?.sides?.[item.actorKey]?.broken_promise === undefined) delete side.broken_promise;
         else side.broken_promise = 0;
+        return true;
+      }
+      return false;
+    case 'hypno_quarrel_day':
+      if (side) {
+        if (ih?.sides?.[item.actorKey]?.hypno_quarrel_day === undefined) delete side.hypno_quarrel_day;
+        else side.hypno_quarrel_day = 0;
         return true;
       }
       return false;
