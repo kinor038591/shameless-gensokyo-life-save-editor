@@ -28,6 +28,9 @@ function _ogL(key, fallback, vars = null) {
 
 function _ogRoomLabel(roomId) {
   if (!roomId) return '—';
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const loc = (typeof L === 'function') ? L(`map.room.${roomId}`) : '';
   return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
 }

@@ -45,6 +45,9 @@ function getDiffSlotLabel(slot) {
 
 function getDiffRoomLabel(roomId) {
   if (!roomId) return L('common.none');
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const t = L(`map.room.${roomId}`);
   return (t && t !== `map.room.${roomId}`) ? t : roomId;
 }

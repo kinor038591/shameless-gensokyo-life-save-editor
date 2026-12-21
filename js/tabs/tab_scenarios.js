@@ -550,7 +550,11 @@ function _renderScenarioWorkbench(container, targetId, wbOpts = null) {
       ids.forEach(rId => {
         const o = document.createElement('option');
         o.value = rId;
-        o.textContent = `${L(`map.permanent_room.${rId}`)}${getMacroRoomOccupantsStr(rId, excludeHeroKey)}`;
+        o.textContent = (rId === 'room_pc')
+          ? L('map.room.room_pc')
+          : (typeof formatDynamicRoomLabel === 'function'
+              ? formatDynamicRoomLabel(rId, { withBuildingPrefix: false })
+              : `${L(`map.permanent_room.${rId}`)}${getMacroRoomOccupantsStr(rId, excludeHeroKey)}`);
         if (val === rId) o.selected = true;
         og.appendChild(o);
       });

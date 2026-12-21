@@ -2540,3 +2540,150 @@ function revertOngoingDate(root, initRoot, manKey) {
   }
   return true;
 }
+
+
+// ============================================================================
+// 全站動態房名與建築前綴統一引擎（v4.11.8；嚴格零 DOM／零全域視窗依賴）
+// - 宅邸空房 (room_1~5) 與長屋 (nagaya_room_1~5) 依實際住戶動態顯示（room_pc 固定不變）
+// - 支援「區域名稱內脈絡 (withBuildingPrefix: false)」與「獨立地點脈絡 (withBuildingPrefix: true)」
+// - 獨立地點脈絡亦自動區分宅邸起居室 (living) 與長屋起居室 (nagaya_living)
+// - 3 人以上自動截斷為前 2 人 ＋ "+N" 防爆版，並提供完整名單懸停提示
+// ============================================================================
+function _dynRoomL(key, fallback, vars = null) {
+  if (typeof L === 'function') {
+    const val = L(key, vars);
+    if (val && val !== key) return val;
+  }
+  let out = String(fallback || '');
+  if (vars && typeof vars === 'object') {
+    Object.entries(vars).forEach(([k, v]) => {
+      out = out.replaceAll(`{${k}}`, String(v ?? ''));
+    });
+  }
+  return out;
+}
+
+function parseDynamicGuestRoomId(roomId) {
+  const id = String(roomId || '');
+  let m = id.match(/^room_([1-5])$/);
+  if (m) return { building: 'house', num: Number(m[1]), id };
+  m = id.match(/^nagaya_room_([1-5])$/);
+  if (m) return { building: 'nagaya', num: Number(m[1]), id };
+  return null;
+}
+
+function isDynamicGuestRoomId(roomId) {
+  return parseDynamicGuestRoomId(roomId) !== null;
+}
+
+function getRoomResidentsList(roomId, root = null, opts = null) {
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const rid = String(roomId || '');
+  if (!rid || !r || typeof r !== 'object') return [];
+
+  const exHero = opts?.excludeHeroKey ? String(opts.excludeHeroKey) : '';
+  const exMan = opts?.excludeManKey ? String(opts.excludeManKey) : '';
+  const exTag = opts?.excludeTag ? String(opts.excludeTag) : '';
+
+  const list = [];
+  const heroKeys = (typeof getAllHeroineKeys === 'function')
+    ? getAllHeroineKeys(r)
+    : Object.keys(r.heroines || {});
+
+  heroKeys.forEach(hKey => {
+    if (hKey === exHero || `hero:${hKey}` === exTag) return;
+    if (r.own_rooms?.[hKey] === rid && r.heroines?.[hKey]) {
+      const name = (typeof getHeroineName === 'function') ? getHeroineName(hKey, true) : hKey;
+      list.push({ kind: 'hero', key: hKey, name });
+    }
+  });
+
+  const activeMen = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys(r)
+    : Object.keys(r.men || {}).filter(k => r.men[k] && !r.men[k].gone).sort(_compareManKeysLogic);
+
+  activeMen.forEach(mKey => {
+    if (mKey === exMan || `man:${mKey}` === exTag) return;
+    const m = r.men?.[mKey];
+    if (m && !m.gone && m.own_room === rid) {
+      list.push({ kind: 'man', key: mKey, name: m.name || mKey });
+    }
+  });
+
+  return list;
+}
+
+function formatDynamicRoomLabel(roomId, opts = null) {
+  const rid = String(roomId || '');
+  if (!rid) return '';
+
+  const o = opts || {};
+  const r = o.root || (typeof saveData !== 'undefined' ? saveData : null);
+  const withZonePrefix = Boolean(o.withZonePrefix);
+  const withBuildingPrefix = withZonePrefix ? false : Boolean(o.withBuildingPrefix);
+  const maxNames = Number.isFinite(Number(o.maxNames)) ? Math.max(1, Math.round(Number(o.maxNames))) : 2;
+  const sep = _dynRoomL('map.dyn.sep', '、');
+
+  const getBldgShort = (bldg) => (
+    bldg === 'nagaya'
+      ? _dynRoomL('map.bldg.nagaya_short', '長屋')
+      : _dynRoomL('map.bldg.house_short', '宅邸')
+  );
+
+  let coreLabel = '';
+  const guestInfo = parseDynamicGuestRoomId(rid);
+  if (guestInfo) {
+    const residents = getRoomResidentsList(rid, r, o);
+    const bldg = getBldgShort(guestInfo.building);
+    if (residents.length === 0) {
+      coreLabel = withBuildingPrefix
+        ? _dynRoomL('map.dyn.bldg_empty', '{bldg} 空{n}', { bldg, n: guestInfo.num })
+        : _dynRoomL('map.dyn.room_empty', '空房 {n}', { n: guestInfo.num });
+    } else {
+      const shown = residents.slice(0, maxNames).map(x => x.name).join(sep);
+      const rest = residents.length - maxNames;
+      const namesText = rest > 0 ? `${shown} +${rest}` : shown;
+      coreLabel = withBuildingPrefix
+        ? _dynRoomL('map.dyn.bldg_occ', '{bldg}{n} ({names})', { bldg, n: guestInfo.num, names: namesText })
+        : _dynRoomL('map.dyn.room_occ', '房{n} ({names})', { n: guestInfo.num, names: namesText });
+    }
+  } else {
+    const rawLoc = (typeof L === 'function') ? L(`map.room.${rid}`) : '';
+    const baseName = (rawLoc && rawLoc !== `map.room.${rid}`) ? rawLoc : rid;
+    if (withBuildingPrefix && (rid === 'living' || rid === 'nagaya_living')) {
+      const bldg = getBldgShort(rid === 'nagaya_living' ? 'nagaya' : 'house');
+      coreLabel = _dynRoomL('map.dyn.bldg_room', '{bldg}·{room}', { bldg, room: baseName });
+    } else {
+      coreLabel = baseName;
+    }
+  }
+
+  if (withZonePrefix) {
+    const rMeta = (typeof getRoomMetaById === 'function') ? getRoomMetaById(rid) : null;
+    const zId = rMeta?.zoneId || '';
+    if (zId && typeof getMapZoneLabel === 'function') {
+      return `${getMapZoneLabel(zId, true)}｜${coreLabel}`;
+    }
+  }
+  return coreLabel;
+}
+
+function getDynamicRoomTooltip(roomId, root = null) {
+  const rid = String(roomId || '');
+  if (!rid) return '';
+  const guestInfo = parseDynamicGuestRoomId(rid);
+  if (!guestInfo) {
+    const lbl = formatDynamicRoomLabel(rid, { root, withBuildingPrefix: true });
+    return `${lbl} (${rid})`;
+  }
+  const residents = getRoomResidentsList(rid, root);
+  const sep = _dynRoomL('map.dyn.sep', '、');
+  const bldg = guestInfo.building === 'nagaya'
+    ? _dynRoomL('map.bldg.nagaya_short', '長屋')
+    : _dynRoomL('map.bldg.house_short', '宅邸');
+  if (residents.length === 0) {
+    return `${_dynRoomL('map.dyn.bldg_empty', '{bldg} 空{n}', { bldg, n: guestInfo.num })} (${rid})`;
+  }
+  const allNames = residents.map(x => x.name).join(sep);
+  return `${_dynRoomL('map.dyn.bldg_occ', '{bldg}{n} ({names})', { bldg, n: guestInfo.num, names: allNames })} (${rid})`;
+}

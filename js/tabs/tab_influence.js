@@ -83,6 +83,9 @@ function renderInfluenceTab(area) {
 
 function _formatInfluenceRoomShort(roomId) {
   if (!roomId) return '—';
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const loc = L(`map.room.${roomId}`);
   return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
 }

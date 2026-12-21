@@ -143,14 +143,35 @@ const VERIFIED_OPTIONS = {
       ...ids.map(id => ({ val: id, label: getHeroineName(id, true) }))
     ];
   },
-  permanent_room: _buildOpts("map.permanent_room", [
-    "", "room_1", "room_2", "room_3", "room_4", "room_5", "room_pc",
-    "nagaya_room_1", "nagaya_room_2", "nagaya_room_3", "nagaya_room_4", "nagaya_room_5"
-  ]),
-  map_location: _MAP_LOCATION_PAIRS.map(([zId, rId]) => ({
-    val: rId,
-    label: `${getMapZoneLabel(zId, true)}｜${_T(`map.room.${rId}`)}`
-  })),
+  get permanent_room() {
+    const emptyLabel = (typeof L === 'function') ? L("map.permanent_room.empty") : _T("map.permanent_room.empty");
+    const pcLabel = (typeof L === 'function') ? L("map.permanent_room.room_pc") : _T("map.permanent_room.room_pc");
+    const ids = [
+      "room_1", "room_2", "room_3", "room_4", "room_5", "room_pc",
+      "nagaya_room_1", "nagaya_room_2", "nagaya_room_3", "nagaya_room_4", "nagaya_room_5"
+    ];
+    return [
+      { val: "", label: emptyLabel },
+      ...ids.map(rId => {
+        if (rId === "room_pc") return { val: rId, label: pcLabel };
+        const dynLbl = (typeof formatDynamicRoomLabel === 'function')
+          ? formatDynamicRoomLabel(rId, { withBuildingPrefix: true })
+          : _T(`map.permanent_room.${rId}`);
+        return { val: rId, label: dynLbl };
+      })
+    ];
+  },
+  get map_location() {
+    return _MAP_LOCATION_PAIRS.map(([zId, rId]) => {
+      const rLbl = (typeof formatDynamicRoomLabel === 'function')
+        ? formatDynamicRoomLabel(rId, { withBuildingPrefix: false })
+        : _T(`map.room.${rId}`);
+      return {
+        val: rId,
+        label: `${getMapZoneLabel(zId, true)}｜${rLbl}`
+      };
+    });
+  },
   size: PILL_OPTIONS.size.map(o => ({ val: o.val, label: o.label })),
   cum_speed: PILL_OPTIONS.cum_speed.map(o => ({ val: o.val, label: o.label })),
   pattern: PILL_OPTIONS.pattern.map(o => ({ val: o.val, label: o.label })),

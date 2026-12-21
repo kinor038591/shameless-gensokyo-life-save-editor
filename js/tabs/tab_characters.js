@@ -213,6 +213,9 @@ function openKnowledgeModal(holderType, holderKey = null, opts = {}) {
 
     const formatRoom = (rId) => {
       if (!rId) return '—';
+      if (typeof formatDynamicRoomLabel === 'function') {
+        return formatDynamicRoomLabel(rId, { withBuildingPrefix: true });
+      }
       const txt = L(`map.room.${rId}`);
       return (txt && txt !== `map.room.${rId}`) ? txt : rId;
     };

@@ -2249,6 +2249,14 @@ const LANG_KO = {
   "housing.view_residents": "🛎️ 입주자 입실/퇴실",
   "housing.view_cohab": "💕 입주 및 동거 설정",
   "housing.view_depart": "🚪 하숙인 퇴거",
+  "map.bldg.house_short": "저택",
+  "map.bldg.nagaya_short": "연립",
+  "map.dyn.sep": ", ",
+  "map.dyn.room_empty": "빈방 {n}",
+  "map.dyn.room_occ": "방{n} ({names})",
+  "map.dyn.bldg_empty": "{bldg} 빈{n}",
+  "map.dyn.bldg_occ": "{bldg}{n} ({names})",
+  "map.dyn.bldg_room": "{bldg} {room}",
 
   // ui_design
   "design.talent.on": "✓ 보유함",
@@ -2652,6 +2660,17 @@ const LANG_KO = {
   "orbs.phase.cg": "본편",
   "orbs.metric.tip_orgasm_ready": "절정 임계 (쾌감 100% 도달)",
   "orbs.metric.tip_burst_ready": "사정 임계 (흥분 120 한계 도달)",
+  "orbs.viewer.lbl_replace_hero": "🎀 히로인 대사 이름 변환:",
+  "orbs.viewer.lbl_hero_full": "전체 이름",
+  "orbs.viewer.lbl_hero_short": "약칭",
+  "orbs.viewer.ph_hero_full_from": "기존 전체 이름(선택)",
+  "orbs.viewer.ph_hero_full_to": "새 전체 이름",
+  "orbs.viewer.ph_hero_short_from": "기존 약칭",
+  "orbs.viewer.ph_hero_short_to": "새 약칭",
+  "orbs.viewer.btn_replace_hero": "🎀 히로인 이름 변환",
+  "orbs.viewer.hero_replace_same": "히로인 전체 이름과 약칭이 모두 변경되지 않았거나 비어 있습니다.",
+  "orbs.viewer.hero_replace_none": "대사에서 일치하는 히로인 이름을 찾지 못했습니다.",
+  "orbs.viewer.hero_replace_ok": "✅ 히로인 이름 변환 완료 (대사 {lines}줄, 요약 {meta}건 업데이트).",
 
   // ui_scenarios
   "scenario.exp_banner_html": "⚠️ <strong>[실험적 기능]</strong> 시나리오 설정은 여러 관계, 고급 카운트 및 이벤트 기록을 한 번에 연동 수정하므로 수동으로 되돌리기 어려운 연쇄 영향이 발생할 수 있습니다. <strong>적용 전 반드시 원본 세이브를 백업하세요</strong>. 결과가 기대와 다르면 우측 버튼으로 직전 적용을 즉시 되돌릴 수 있습니다.",
@@ -3471,7 +3490,7 @@ const LANG_KO = {
   "help.about.creator_line": "게임 원작자: {creator} (체험판 다운로드 및 전작 구매는 아래 공식 페이지를 이용해 주세요)",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">전작 『ふしだら幻想郷ルームシェア』의 후속작으로 개발 중인 『문란한 환상향 생활』(체험판)입니다.</p>
 <p style="margin:0;">저택을 거점으로 환상향 곳곳을 돌아다니며 만난 캐릭터들과 함께 일하고 데이트하며 친밀도를 쌓고, 가까워지면 저택에 초대해 한 지붕 아래에서 동거 생활을 즐길 수 있는 생활 시뮬레이션 게임입니다.</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>비공식 개인 제작 도구</strong>: 본 세이브 에디터는 개인(<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub: kinor038591</a>)이 제작·관리하며 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 에디터의 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 본 프로젝트의 GitHub로 제보해 주세요.</li><li><strong>역컴파일·소재 수록 없음</strong>: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 게임 본체의 역컴파일이나 이미지·음성·시나리오 등 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li><strong>지원 버전 및 유지보수</strong>: 현 버전(<code>v4.11.7</code>)은 체험판 <strong>ver 0.5 / 0.51</strong>(<code>Save v52</code>) 전용입니다. 아직 체험해 보지 못한 게임 메커니즘이 많아 일부 기능이 미완성이거나 표기가 실기와 다소 다를 수 있으며, 개인 취미로 <strong>비정기적으로 업데이트</strong>됩니다. <button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 도구 정보 및 구버전 ↗</button></li></ul>",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>비공식 개인 제작 도구</strong>: 본 세이브 에디터는 개인(<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub: kinor038591</a>)이 제작·관리하며 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 에디터의 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 본 프로젝트의 GitHub로 제보해 주세요.</li><li><strong>역컴파일·소재 수록 없음</strong>: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 게임 본체의 역컴파일이나 이미지·음성·시나리오 등 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li><strong>지원 버전 및 유지보수</strong>: 현 버전(<code>v4.11.8</code>)은 체험판 <strong>ver 0.5 / 0.51</strong>(<code>Save v52</code>) 전용입니다. 아직 체험해 보지 못한 게임 메커니즘이 많아 일부 기능이 미완성이거나 표기가 실기와 다소 다를 수 있으며, 개인 취미로 <strong>비정기적으로 업데이트</strong>됩니다. <button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 도구 정보 및 구버전 ↗</button></li></ul>",
   "help.link.demo": "⬇️ 본작 체험판 다운로드 (Ci-en)",
   "help.link.prev_work": "🛒 전작 《ルームシェア》 구매 (DLsite)",
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
@@ -3572,5 +3591,7 @@ const LANG_KO = {
   "help.guide.sec5_title": "📸 스냅샷 자동 적용·📋 이번 변경·🔍 2개 세이브 비교 활용법",
   "help.guide.sec5_html": "<ul><li><strong>📋 이번 변경으로 실수 방지:</strong> 내보내기 전에 이번 세션에서 바꾼 모든 항목을 확인하고, 항목별 <code>↺ 되돌리기</code>나 <code>↗ 바로가기</code>를 쓸 수 있습니다.</li><li><strong>📸 스냅샷으로 반복 작업 자동화:</strong> 새 회차마다 소지금·체력·칭호를 매번 바꾼다면 스냅샷으로 저장하고 <strong>불러오기 시 자동 적용</strong>을 켜 두세요(실수 시 상단 배너에서 즉시 취소 가능).</li><li><strong>🔍 2개 세이브 비교로 숨은 변화 추적:</strong> 이전 세이브를 슬롯 A에 넣으면 며칠 사이 바뀐 호감·관계·임신 변화를 한눈에 찾고, 잠금 해제로 과거 값을 부분 복사해 올 수 있습니다.</li></ul><div class=\"help-guide-example\"><strong>🎯 실전 예시:</strong> 매번 「소지금 50,000＋전 칭호/비결」로 시작하고 싶다면 ➔ 한 번 수정 후 스냅샷 저장 ➔ 자동 적용을 켜 두면 다음부터 불러오기만 하면 끝납니다.</div>",
   "help.guide.sec6_title": "🔮 번외 비결 해금(progress.json)·수치 표시(options.json)·기억의 보주 비교",
-  "help.guide.sec6_html": "<ul><li><strong>번외 비결(체력/AP 무제한·필중) 해금 방법:</strong> 세이브 폴더의 <code>progress.json</code>을 창에 끌어다 놓고 <strong>갤러리 전체 해금(gallery_all)</strong>을 켠 뒤 덮어쓰면 4종 번외 비결과 잠긴 Lv3 비결이 즉시 열립니다.</li><li><strong>게임 내 성공률 <code>%</code>와 게이지 숫자 표시:</strong> <code>options.json</code>을 끌어다 놓고 상단 <strong>🔬 테스트 보조 일괄 켜기</strong>를 눌러 저장하세요.</li><li><strong>기억의 보주 비교 및 이름 치환:</strong> 여러 <code>orbs/*.json</code>을 한꺼번에 끌어다 비교 목록을 만들고, 만족도 그래프 점을 클릭해 해당 스텝으로 점프하거나 우측 상단 이름/대사 도구로 대사 속 캐릭터 이름을 일괄 변경할 수 있습니다.</li></ul><div class=\"help-guide-example\"><strong>🎯 실전 예시:</strong> 편한 테스트 환경을 만들려면 ➔ <code>progress.json</code> 전체 해금 켜기 ＋ <code>options.json</code> 테스트 보조 일괄 켜기 후 덮어쓰기만 하면 끝납니다.</div>"
+  "help.guide.sec6_html": "<ul><li><strong>번외 비결(체력/AP 무제한·필중) 해금 방법:</strong> 세이브 폴더의 <code>progress.json</code>을 창에 끌어다 놓고 <strong>갤러리 전체 해금(gallery_all)</strong>을 켠 뒤 덮어쓰면 4종 번외 비결과 잠긴 Lv3 비결이 즉시 열립니다.</li><li><strong>게임 내 성공률 <code>%</code>와 게이지 숫자 표시:</strong> <code>options.json</code>을 끌어다 놓고 상단 <strong>🔬 테스트 보조 일괄 켜기</strong>를 눌러 저장하세요.</li><li><strong>기억의 보주 비교 및 이름 치환:</strong> 여러 <code>orbs/*.json</code>을 한꺼번에 끌어다 비교 목록을 만들고, 만족도 그래프 점을 클릭해 해당 스텝으로 점프하거나 우측 상단 이름/대사 도구로 대사 속 캐릭터 이름을 일괄 변경할 수 있습니다.</li></ul><div class=\"help-guide-example\"><strong>🎯 실전 예시:</strong> 편한 테스트 환경을 만들려면 ➔ <code>progress.json</code> 전체 해금 켜기 ＋ <code>options.json</code> 테스트 보조 일괄 켜기 후 덮어쓰기만 하면 끝납니다.</div>",
+  "help.changelog.v4_11_8.title": "✨ v4.11.8 — 전체 화면 동적 방 이름 및 저택/연립주택 구분, 기억의 보주 5개 언어 표시 및 히로인 이름 자동 변환",
+  "help.changelog.v4_11_8_html": "<li><strong>🏠 전체 화면 동적 방 이름 및 저택/연립주택 명확 구분</strong>: 저택과 연립주택 객실 10곳이 실제 입주자에 따라 「빈방 N」 또는 「방N (입주자)」로 실시간 표시되며(3명 이상은 <code>+N</code> 생략, 호버 시 전체 명단 표시), 단독 장소 표시에서는 「저택/연립」 접두사로 두 거실까지 명확히 구분하고 주거 드롭다운의 중복 표기를 정리했습니다.</li><li><strong>🔮 기억의 보주 5개 언어 표시 전면 대응</strong>: 목록 및 집중 뷰어의 당시 관계·시간대·발생 장소가 현재 인터페이스 언어로 자동 표시됩니다(원본 세이브 미변경). 과거 객실 기록은 해당 보주에 기록된 당시 입주자만 추출해 현재 언어 형식으로 표시하여 현 입주자와 혼동되지 않습니다.</li><li><strong>🎀 히로인 대사 이름 자동 변환 추가</strong>: 이름 및 대사 도구에 히로인 전용 변환 행을 추가했습니다. 기존 전체 이름·약칭을 자동 감지하고 현재 UI 언어 이름으로 미리 채워 전체 이름 우선 방식으로 안전하게 치환합니다(남성 캐릭터는 수동 입력 유지).</li>"
 };

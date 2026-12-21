@@ -35,6 +35,9 @@ function formatPhotoSlot(slot) {
 
 function formatPhotoRoom(roomId) {
   if (!roomId) return '-';
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const txt = L(`map.room.${roomId}`);
   return (txt && txt !== `map.room.${roomId}`) ? txt : roomId;
 }

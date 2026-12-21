@@ -460,6 +460,8 @@ function replayOrbSteps(orb) {
   const summary = {
     loop: orb.loop ?? 1,
     day: orb.day !== undefined ? orb.day : null,
+    slot: (orb.slot !== undefined && orb.slot !== null && orb.slot !== '') ? Number(orb.slot) : null,
+    endSlot: (orb.end_slot !== undefined && orb.end_slot !== null && orb.end_slot !== '') ? Number(orb.end_slot) : null,
     from: String(orb.from || ''),
     to: String(orb.to || ''),
     place: String(orb.place || ''),
@@ -773,4 +775,222 @@ function replaceOrbCharacterName(orb, fromName, toName, syncMetaNames = false) {
     replacedOccurrences,
     replacedMetaFields
   };
+}
+
+
+// ============================================================================
+// 記憶寶珠時段索引與 12 女角五語名稱偵測／全名優先安全替換（v4.11.8；嚴格零 DOM）
+// ============================================================================
+const ORB_SLOT_KEYS = ['early', 'morning', 'noon', 'evening', 'night', 'late'];
+
+// 全 12 位女主角在五語（繁／簡／日／英／韓）實檔中已知之全名與簡稱對照（源自 i18n_db.json）
+const ORB_KNOWN_HERO_NAMES = {
+  reimu:   { full: ['Reimu Hakurei', '하쿠레이 레이무', '博麗靈夢', '博丽灵梦', '博麗霊夢'], short: ['Reimu', '레이무', '靈夢', '灵梦', '霊夢'] },
+  marisa:  { full: ['Marisa Kirisame', '키리사메 마리사', '霧雨魔理沙', '雾雨魔理沙'], short: ['Marisa', '마리사', '魔理沙'] },
+  sanae:   { full: ['Sanae Kochiya', '코치야 사나에', '東風谷早苗', '东风谷早苗'], short: ['Sanae', '사나에', '早苗'] },
+  sakuya:  { full: ['Sakuya Izayoi', '이자요이 사쿠야', '十六夜咲夜'], short: ['Sakuya', '사쿠야', '咲夜'] },
+  yukari:  { full: ['Yukari Yakumo', '야쿠모 유카리', '八雲紫', '八云紫'], short: ['Yukari', '유카리', '紫'] },
+  ran:     { full: ['Ran Yakumo', '야쿠모 란', '八雲藍', '八云蓝'], short: ['Ran', '란', '藍', '蓝'] },
+  alice:   { full: ['Alice Margatroid', '앨리스 마가트로이드', 'アリス・マーガトロイド', '愛麗絲·瑪格特羅依德', '爱丽丝·玛格特罗依德'], short: ['Alice', '앨리스', 'アリス', '愛麗絲', '爱丽丝'] },
+  kasen:   { full: ['Kasen Ibaraki', '이바라키 카센', '茨木華扇', '茨木华扇'], short: ['Kasen', '카센', '華扇', '华扇'] },
+  keine:   { full: ['Keine Kamishirasawa', '카미시라사와 케이네', '上白澤慧音', '上白泽慧音', '上白沢慧音'], short: ['Keine', '케이네', '慧音'] },
+  mokou:   { full: ['Fujiwara no Mokou', '후지와라노 모코우', '藤原妹紅', '藤原妹红'], short: ['Mokou', '모코우', '妹紅', '妹红'] },
+  nitori:  { full: ['Nitori Kawashiro', '카와시로 니토리', '河城にとり', '河城荷取'], short: ['Nitori', '니토리', 'にとり', '荷取'] },
+  meiling: { full: ['Hong Meiling', '홍 메이린', '紅美鈴', '红美铃'], short: ['Meiling', '메이린', '美鈴', '美铃'] }
+};
+
+function getOrbSlotKeyByIndex(slotVal) {
+  if (slotVal === null || slotVal === undefined || slotVal === '') return '';
+  if (typeof slotVal === 'string' && ORB_SLOT_KEYS.includes(slotVal.trim())) {
+    return slotVal.trim();
+  }
+  const idx = Number(slotVal);
+  if (Number.isInteger(idx) && idx >= 0 && idx < ORB_SLOT_KEYS.length) {
+    return ORB_SLOT_KEYS[idx];
+  }
+  return '';
+}
+
+function detectOrbHeroineNameVariants(orb) {
+  if (!orb || typeof orb !== 'object') return { heroId: '', full: '', short: '' };
+  const heroId = String(orb.heroine || orb.steps?.[0]?.diff?.id || '');
+  const recordedShort = (_isOrbPlainObj(orb.names) && typeof orb.names[heroId] === 'string')
+    ? orb.names[heroId].trim()
+    : '';
+
+  const allLines = [];
+  if (Array.isArray(orb.steps)) {
+    orb.steps.forEach(st => {
+      if (Array.isArray(st?.lines)) {
+        st.lines.forEach(ln => { if (typeof ln === 'string') allLines.push(ln); });
+      }
+    });
+  }
+  const corpus = allLines.join('\n');
+  const known = ORB_KNOWN_HERO_NAMES[heroId] || null;
+
+  let detectedFull = '';
+  let detectedShort = recordedShort;
+
+  if (known) {
+    const fullSorted = [...known.full].sort((a, b) => b.length - a.length);
+    for (let i = 0; i < fullSorted.length; i++) {
+      if (corpus.includes(fullSorted[i])) {
+        detectedFull = fullSorted[i];
+        break;
+      }
+    }
+    if (!detectedShort) {
+      const shortSorted = [...known.short].sort((a, b) => b.length - a.length);
+      for (let i = 0; i < shortSorted.length; i++) {
+        if (corpus.includes(shortSorted[i])) {
+          detectedShort = shortSorted[i];
+          break;
+        }
+      }
+    }
+    if (!detectedFull && detectedShort) {
+      const matchFull = fullSorted.find(f => f.includes(detectedShort));
+      if (matchFull) detectedFull = matchFull;
+    }
+  }
+
+  return {
+    heroId,
+    full: detectedFull,
+    short: detectedShort
+  };
+}
+
+/**
+ * 女角名稱雙軌安全替換（強制全名優先、暫存權杖隔離防子字串交錯、再替換簡稱）
+ */
+function replaceOrbHeroineNamePair(orb, { fromFull = '', toFull = '', fromShort = '', toShort = '', syncMetaNames = false } = {}) {
+  const fFull = String(fromFull || '').trim();
+  const tFull = String(toFull || '').trim();
+  const fShort = String(fromShort || '').trim();
+  const tShort = String(toShort || '').trim();
+
+  const doFull = Boolean(fFull && tFull && fFull !== tFull);
+  const doShort = Boolean(fShort && tShort && fShort !== tShort);
+  if (!orb || !Array.isArray(orb.steps) || (!doFull && !doShort)) {
+    return { ok: false, replacedLines: 0, replacedOccurrences: 0, replacedMetaFields: 0 };
+  }
+
+  const TOKEN = '\uE000ORB_HERO_FULL_TOKEN\uE001';
+  let replacedLines = 0;
+  let replacedOccurrences = 0;
+  let replacedMetaFields = 0;
+
+  const transformStr = (src) => {
+    let cur = src;
+    let cnt = 0;
+    let usedToken = false;
+
+    if (doFull && cur.includes(fFull)) {
+      const parts = cur.split(fFull);
+      cnt += parts.length - 1;
+      cur = parts.join(TOKEN);
+      usedToken = true;
+    }
+    if (doShort && cur.includes(fShort)) {
+      const parts = cur.split(fShort);
+      cnt += parts.length - 1;
+      cur = parts.join(tShort);
+    }
+    if (usedToken) {
+      cur = cur.split(TOKEN).join(tFull);
+    }
+    return { changed: cnt > 0 && cur !== src, count: cnt, text: cur };
+  };
+
+  orb.steps.forEach(st => {
+    if (Array.isArray(st?.lines)) {
+      for (let i = 0; i < st.lines.length; i++) {
+        if (typeof st.lines[i] !== 'string') continue;
+        const r = transformStr(st.lines[i]);
+        if (r.changed) {
+          st.lines[i] = r.text;
+          replacedLines++;
+          replacedOccurrences += r.count;
+        }
+      }
+    }
+    if (syncMetaNames && typeof st?.diff?.surpass_note === 'string') {
+      const r = transformStr(st.diff.surpass_note);
+      if (r.changed) {
+        st.diff.surpass_note = r.text;
+        replacedMetaFields++;
+        replacedOccurrences += r.count;
+      }
+    }
+  });
+
+  if (syncMetaNames) {
+    if (_isOrbPlainObj(orb.names)) {
+      Object.keys(orb.names).forEach(k => {
+        if (typeof orb.names[k] !== 'string') return;
+        const r = transformStr(orb.names[k]);
+        if (r.changed) {
+          orb.names[k] = r.text;
+          replacedMetaFields++;
+          replacedOccurrences += r.count;
+        }
+      });
+    }
+    if (typeof orb.place === 'string') {
+      const r = transformStr(orb.place);
+      if (r.changed) {
+        orb.place = r.text;
+        replacedMetaFields++;
+        replacedOccurrences += r.count;
+      }
+    }
+  }
+
+  return {
+    ok: (replacedLines > 0 || replacedMetaFields > 0),
+    replacedLines,
+    replacedOccurrences,
+    replacedMetaFields
+  };
+}
+
+
+/**
+ * 解析歷史記憶寶珠中寫死之住戶房名（對齊實機四語格式：zh 的房间/的房間、ja の部屋、en 's room、ko 의 방）
+ * 不套用現任房客，僅從該顆寶珠本身的 place 萃取出當時住戶名稱陣列（已知女角名稱自動對應 heroId）
+ */
+function parseOrbHistoricalRoomOwners(rawPlace) {
+  const src = String(rawPlace || '').trim();
+  if (!src) return { isNamedRoom: false, owners: [] };
+
+  const suffixRe = /(?:的房间|的房間|の部屋|'s\s+room|’s\s+room|의\s*방)\s*$/i;
+  if (!suffixRe.test(src)) {
+    return { isNamedRoom: false, owners: [] };
+  }
+
+  const body = src.replace(suffixRe, '').trim();
+  if (!body) return { isNamedRoom: false, owners: [] };
+
+  // 先保護日文「にとり」避免內含之「と」被誤拆，再依實機四語連接詞拆出多住戶
+  const NITORI_TOKEN = '\uE000NITORI_PROTECT\uE001';
+  const safeBody = body.split('にとり').join(NITORI_TOKEN);
+  const parts = safeBody
+    .split(/(?:\s+and\s+|하고\s+|と|和|與|、|,\s*)/)
+    .map(s => s.split(NITORI_TOKEN).join('にとり').trim())
+    .filter(Boolean);
+
+  // 建立「所有已知女角全名／簡稱 -> heroId」快速反查表
+  const nameToHeroId = new Map();
+  Object.entries(ORB_KNOWN_HERO_NAMES).forEach(([hId, spec]) => {
+    (spec.full || []).forEach(n => nameToHeroId.set(n, hId));
+    (spec.short || []).forEach(n => nameToHeroId.set(n, hId));
+  });
+
+  const owners = parts.map(raw => ({
+    raw,
+    heroId: nameToHeroId.get(raw) || ''
+  }));
+  return { isNamedRoom: owners.length > 0, owners };
 }

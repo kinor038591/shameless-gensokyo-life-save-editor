@@ -16,6 +16,9 @@ function _dtL(key, fallback, vars = null) {
 
 function _dtRoomLabel(roomId) {
   if (!roomId) return '—';
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const loc = (typeof L === 'function') ? L(`map.room.${roomId}`) : '';
   return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
 }

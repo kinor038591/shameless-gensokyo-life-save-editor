@@ -27,6 +27,11 @@ function _makeDefaultOrbViewerState() {
     editLinesMode: false,
     replaceFrom: '',
     replaceTo: '',
+    heroFromFull: '',
+    heroToFull: '',
+    heroFromShort: '',
+    heroToShort: '',
+    lastLangCode: '',
     replaceSyncMeta: true,
     replaceFeedback: null,
     highlightStepIdx: -1
@@ -195,8 +200,8 @@ function _formatOrbRelationBadge(relCode, relLabel) {
   if (!code && !relLabel) return null;
   let txt = '';
   if (code && typeof L === 'function') {
-    const loc = L(`side.field.relation.${code}`);
-    if (loc && loc !== `side.field.relation.${code}`) txt = loc;
+    const loc = L(`side.rel.${code}`);
+    if (loc && loc !== `side.rel.${code}`) txt = loc;
   }
   if (!txt) txt = String(relLabel || code);
   const clsMap = {
@@ -212,6 +217,70 @@ function _formatOrbRelationBadge(relCode, relLabel) {
     stranger: 'rel-stranger'
   };
   return { text: txt, cls: clsMap[code] || 'rel-stranger' };
+}
+
+function _formatOrbTimeRange(orb, summary = null) {
+  const s = summary || {};
+  const startRaw = (orb?.slot !== undefined && orb?.slot !== null && orb?.slot !== '') ? orb.slot : s.slot;
+  const endRaw = (orb?.end_slot !== undefined && orb?.end_slot !== null && orb?.end_slot !== '') ? orb.end_slot : s.endSlot;
+  const startKey = (typeof getOrbSlotKeyByIndex === 'function') ? getOrbSlotKeyByIndex(startRaw) : '';
+  const endKey = (typeof getOrbSlotKeyByIndex === 'function') ? getOrbSlotKeyByIndex(endRaw) : '';
+
+  const locSlot = (k) => {
+    if (!k || typeof L !== 'function') return '';
+    const v = L(`slot.${k}`);
+    return (v && v !== `slot.${k}`) ? v : '';
+  };
+
+  const startLbl = locSlot(startKey) || String(s.from || orb?.from || '');
+  const endLbl = locSlot(endKey) || String(s.to || orb?.to || '');
+  if (startLbl && endLbl && startLbl !== endLbl) return `${startLbl}→${endLbl}`;
+  return startLbl || endLbl || '';
+}
+
+function _formatOrbPlaceInfo(orb) {
+  const rId = String(orb?.room || '').trim();
+  const rawPlace = String(orb?.place || '').trim();
+
+  // 歷史寶珠中的空房編號 (room_1~5 / nagaya_room_1~5)：從該顆寶珠本身的 place 萃取當時住戶並以當前語系建築房號格式化，絕不誤套現任房客
+  if (rId && typeof parseDynamicGuestRoomId === 'function') {
+    const guestInfo = parseDynamicGuestRoomId(rId);
+    if (guestInfo) {
+      const sep = _orbL('map.dyn.sep', '、');
+      const bldg = guestInfo.building === 'nagaya'
+        ? _orbL('map.bldg.nagaya_short', '長屋')
+        : _orbL('map.bldg.house_short', '宅邸');
+      const parsed = (typeof parseOrbHistoricalRoomOwners === 'function')
+        ? parseOrbHistoricalRoomOwners(rawPlace)
+        : { isNamedRoom: false, owners: [] };
+
+      let text = '';
+      if (parsed.isNamedRoom && parsed.owners.length > 0) {
+        const dispNames = parsed.owners.map(o => (
+          o.heroId && typeof getHeroineName === 'function'
+            ? getHeroineName(o.heroId, true)
+            : o.raw
+        ));
+        const shown = dispNames.slice(0, 2).join(sep);
+        const rest = dispNames.length - 2;
+        const namesText = rest > 0 ? `${shown} +${rest}` : shown;
+        text = _orbL('map.dyn.bldg_occ', '{bldg}{n} ({names})', { bldg, n: guestInfo.num, names: namesText });
+      } else {
+        text = _orbL('map.dyn.bldg_empty', '{bldg} 空{n}', { bldg, n: guestInfo.num });
+      }
+      const tip = rawPlace ? `${text} (${rId} / ${rawPlace})` : `${text} (${rId})`;
+      return { text, tip };
+    }
+  }
+  if (rId) {
+    const localized = (typeof formatDynamicRoomLabel === 'function')
+      ? formatDynamicRoomLabel(rId, { withBuildingPrefix: true })
+      : ((typeof L === 'function' && L(`map.room.${rId}`) !== `map.room.${rId}`) ? L(`map.room.${rId}`) : '');
+    if (localized) {
+      return { text: localized, tip: rawPlace && rawPlace !== localized ? `${localized} (${rId} / ${rawPlace})` : `${localized} (${rId})` };
+    }
+  }
+  return { text: rawPlace || rId || L('orbs.unknown_place'), tip: rId || '' };
 }
 
 function _resolveOrbDisplayNames(orb) {
@@ -398,8 +467,19 @@ function openOrbViewer(orb, meta = null) {
   _orbViewerState.showRawDiff = false;
   _orbViewerState.drawerOpen = false;
   _orbViewerState.editLinesMode = false;
+  const detectedHero = (typeof detectOrbHeroineNameVariants === 'function')
+    ? detectOrbHeroineNameVariants(orb)
+    : { heroId: names.heroId, full: '', short: orb.names?.[names.heroId] || '' };
+  const targetHeroFull = (names.heroId && typeof getHeroineName === 'function') ? getHeroineName(names.heroId, false) : '';
+  const targetHeroShort = (names.heroId && typeof getHeroineName === 'function') ? getHeroineName(names.heroId, true) : '';
+
   _orbViewerState.replaceFrom = defaultFrom;
   _orbViewerState.replaceTo = '';
+  _orbViewerState.heroFromFull = detectedHero.full || '';
+  _orbViewerState.heroToFull = targetHeroFull || '';
+  _orbViewerState.heroFromShort = detectedHero.short || '';
+  _orbViewerState.heroToShort = targetHeroShort || '';
+  _orbViewerState.lastLangCode = (typeof CURRENT_LANG_CODE === 'string') ? CURRENT_LANG_CODE : '';
   _orbViewerState.replaceSyncMeta = true;
   _orbViewerState.replaceFeedback = null;
   _orbViewerState.highlightStepIdx = -1;
@@ -1021,7 +1101,7 @@ function buildOrbSummaryHeader(orb, summary, fileNameLabel, onOpenView, onExport
   const s = summary || {};
   const stepCount = s.totalSteps ?? (Array.isArray(orb.steps) ? orb.steps.length : 0);
   const resultLine = s.resultLine || extractOrbResultLine(orb);
-  const timeRange = (s.from && s.to && s.from !== s.to) ? `${s.from}→${s.to}` : (s.from || '');
+  const timeRange = _formatOrbTimeRange(orb, s);
   const relBadge = _formatOrbRelationBadge(s.relCode, s.relLabel);
 
   const header = document.createElement('div');
@@ -1136,8 +1216,10 @@ function buildOrbSummaryHeader(orb, summary, fileNameLabel, onOpenView, onExport
 
   const metaTxt = document.createElement('span');
   metaTxt.className = 'orb-summary-meta';
+  const placeInfo = _formatOrbPlaceInfo(orb);
+  if (placeInfo.tip) metaTxt.title = placeInfo.tip;
   metaTxt.textContent = _orbL('orbs.summary.meta_v2', '📍 {place} ｜ 高潮 {orgasms} 次 ｜ 昏厥 {faints} 次 ｜ 共 {steps} 步', {
-    place: orb.place || orb.room || L('orbs.unknown_place'),
+    place: placeInfo.text,
     orgasms: s.orgasms ?? orb.orgasms ?? 0,
     faints: s.faints ?? orb.faints ?? 0,
     steps: stepCount
@@ -1191,8 +1273,16 @@ function renderOrbFocusViewer(area) {
     ? buildOrbChartSeries(replay)
     : { ok: false, totalSteps: 0, series: {}, keyMarkers: [], stepSnapshots: [] };
   const sum = replay.summary || {};
-  const { hName, mName, heroColorCls } = _resolveOrbDisplayNames(orb);
-  const timeRange = (sum.from && sum.to && sum.from !== sum.to) ? `${sum.from}→${sum.to}` : (sum.from || '');
+  const { heroId, hName, mName, heroColorCls } = _resolveOrbDisplayNames(orb);
+  const curLang = (typeof CURRENT_LANG_CODE === 'string') ? CURRENT_LANG_CODE : '';
+  if (curLang && _orbViewerState.lastLangCode !== curLang) {
+    _orbViewerState.lastLangCode = curLang;
+    if (heroId && typeof getHeroineName === 'function') {
+      _orbViewerState.heroToFull = getHeroineName(heroId, false) || '';
+      _orbViewerState.heroToShort = getHeroineName(heroId, true) || '';
+    }
+  }
+  const timeRange = _formatOrbTimeRange(orb, sum);
   const relBadge = _formatOrbRelationBadge(sum.relCode, sum.relLabel);
 
   const wrap = document.createElement('div');
@@ -1248,7 +1338,9 @@ function renderOrbFocusViewer(area) {
   }
   const placeSp = document.createElement('span');
   placeSp.className = 'orb-viewer-place';
-  placeSp.textContent = `📍 ${orb.place || orb.room || L('orbs.unknown_place')}`;
+  const viewerPlaceInfo = _formatOrbPlaceInfo(orb);
+  placeSp.textContent = `📍 ${viewerPlaceInfo.text}`;
+  if (viewerPlaceInfo.tip) placeSp.title = viewerPlaceInfo.tip;
   titleEl.appendChild(placeSp);
   leftNav.appendChild(titleEl);
 
@@ -1444,6 +1536,119 @@ function _buildOrbImmersionDrawer(orb, sourceType) {
 
   repRow.append(repLbl, oldInp, arrow, newInp, syncLbl, repBtn);
   box.appendChild(repRow);
+
+  // 女角名稱替換列（依目前編輯器語系自動預填全名與簡稱；全名優先、簡稱其次防半截殘名）
+  const heroRow = document.createElement('div');
+  heroRow.className = 'orb-drawer-row orb-drawer-hero-row';
+
+  const heroLbl = document.createElement('span');
+  heroLbl.style.cssText = 'color:#f5c2e7; font-weight:bold;';
+  heroLbl.textContent = _orbL('orbs.viewer.lbl_replace_hero', '🎀 女角台詞名稱轉換：');
+
+  const fullTag = document.createElement('span');
+  fullTag.className = 'orb-drawer-sub-lbl';
+  fullTag.textContent = _orbL('orbs.viewer.lbl_hero_full', '全名');
+
+  const hfFromInp = document.createElement('input');
+  hfFromInp.type = 'text';
+  hfFromInp.className = 'w-sel-sm';
+  hfFromInp.placeholder = _orbL('orbs.viewer.ph_hero_full_from', '原全名（選填）');
+  hfFromInp.value = _orbViewerState.heroFromFull;
+  hfFromInp.oninput = (e) => { _orbViewerState.heroFromFull = e.target.value; };
+
+  const arrF = document.createElement('span');
+  arrF.textContent = '➔';
+
+  const hfToInp = document.createElement('input');
+  hfToInp.type = 'text';
+  hfToInp.className = 'w-sel-sm';
+  hfToInp.placeholder = _orbL('orbs.viewer.ph_hero_full_to', '新全名');
+  hfToInp.value = _orbViewerState.heroToFull;
+  hfToInp.oninput = (e) => { _orbViewerState.heroToFull = e.target.value; };
+
+  const shortTag = document.createElement('span');
+  shortTag.className = 'orb-drawer-sub-lbl';
+  shortTag.textContent = _orbL('orbs.viewer.lbl_hero_short', '簡稱');
+
+  const hsFromInp = document.createElement('input');
+  hsFromInp.type = 'text';
+  hsFromInp.className = 'w-sel-xs';
+  hsFromInp.placeholder = _orbL('orbs.viewer.ph_hero_short_from', '原簡稱');
+  hsFromInp.value = _orbViewerState.heroFromShort;
+  hsFromInp.oninput = (e) => { _orbViewerState.heroFromShort = e.target.value; };
+
+  const arrS = document.createElement('span');
+  arrS.textContent = '➔';
+
+  const hsToInp = document.createElement('input');
+  hsToInp.type = 'text';
+  hsToInp.className = 'w-sel-xs';
+  hsToInp.placeholder = _orbL('orbs.viewer.ph_hero_short_to', '新簡稱');
+  hsToInp.value = _orbViewerState.heroToShort;
+  hsToInp.oninput = (e) => { _orbViewerState.heroToShort = e.target.value; };
+
+  const heroRepBtn = document.createElement('button');
+  heroRepBtn.type = 'button';
+  heroRepBtn.className = 'small-btn';
+  heroRepBtn.textContent = _orbL('orbs.viewer.btn_replace_hero', '🎀 轉換女角名稱');
+  const syncHeroRepBtnState = () => {
+    const fF = hfFromInp.value.trim();
+    const tF = hfToInp.value.trim();
+    const fS = hsFromInp.value.trim();
+    const tS = hsToInp.value.trim();
+    const canConvert = Boolean((fF && tF && fF !== tF) || (fS && tS && fS !== tS));
+    heroRepBtn.disabled = !canConvert;
+  };
+  [hfFromInp, hfToInp, hsFromInp, hsToInp].forEach(inp => {
+    inp.addEventListener('input', syncHeroRepBtnState);
+  });
+  syncHeroRepBtnState();
+  heroRepBtn.onclick = () => {
+    const fFull = hfFromInp.value.trim();
+    const tFull = hfToInp.value.trim();
+    const fShort = hsFromInp.value.trim();
+    const tShort = hsToInp.value.trim();
+    const hasFullWork = Boolean(fFull && tFull && fFull !== tFull);
+    const hasShortWork = Boolean(fShort && tShort && fShort !== tShort);
+    if (!hasFullWork && !hasShortWork) {
+      _orbViewerState.replaceFeedback = {
+        kind: 'warn',
+        msg: _orbL('orbs.viewer.hero_replace_same', '女角全名與簡稱皆未變動（或尚未填入對應名稱）。')
+      };
+      renderEditor();
+      return;
+    }
+    const res = (typeof replaceOrbHeroineNamePair === 'function')
+      ? replaceOrbHeroineNamePair(orb, {
+          fromFull: fFull,
+          toFull: tFull,
+          fromShort: fShort,
+          toShort: tShort,
+          syncMetaNames: _orbViewerState.replaceSyncMeta
+        })
+      : { ok: false, replacedLines: 0, replacedMetaFields: 0 };
+    if (!res.ok) {
+      _orbViewerState.replaceFeedback = {
+        kind: 'warn',
+        msg: _orbL('orbs.viewer.hero_replace_none', '台詞中找不到相符的女角名稱。')
+      };
+      renderEditor();
+      return;
+    }
+    if (hasFullWork) _orbViewerState.heroFromFull = tFull;
+    if (hasShortWork) _orbViewerState.heroFromShort = tShort;
+    _orbViewerState.replaceFeedback = {
+      kind: 'ok',
+      msg: _orbL('orbs.viewer.hero_replace_ok', '✅ 已完成女角名稱轉換（更新 {lines} 句台詞、{meta} 處摘要稱呼）。', {
+        lines: res.replacedLines,
+        meta: res.replacedMetaFields
+      })
+    };
+    _triggerOrbSourceMutation(sourceType);
+  };
+
+  heroRow.append(heroLbl, fullTag, hfFromInp, arrF, hfToInp, shortTag, hsFromInp, arrS, hsToInp, heroRepBtn);
+  box.appendChild(heroRow);
 
   if (_orbViewerState.replaceFeedback) {
     const fb = document.createElement('div');

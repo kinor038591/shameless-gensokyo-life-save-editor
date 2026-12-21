@@ -2249,6 +2249,14 @@ const LANG_JA = {
   "housing.view_residents": "🛎️ 住人の入居・退去",
   "housing.view_cohab": "💕 入居・同棲設定",
   "housing.view_depart": "🚪 下宿人の退去",
+  "map.bldg.house_short": "屋敷",
+  "map.bldg.nagaya_short": "長屋",
+  "map.dyn.sep": "・",
+  "map.dyn.room_empty": "空き{n}",
+  "map.dyn.room_occ": "部屋{n} ({names})",
+  "map.dyn.bldg_empty": "{bldg} 空き{n}",
+  "map.dyn.bldg_occ": "{bldg}{n} ({names})",
+  "map.dyn.bldg_room": "{bldg}・{room}",
 
   // ui_design
   "design.talent.on": "✓ 所持",
@@ -2652,6 +2660,17 @@ const LANG_JA = {
   "orbs.phase.cg": "本番",
   "orbs.metric.tip_orgasm_ready": "絶頂寸前（快感 100% 到達）",
   "orbs.metric.tip_burst_ready": "射精限界（興奮 120 到達）",
+  "orbs.viewer.lbl_replace_hero": "🎀 ヒロイン台詞名の変換：",
+  "orbs.viewer.lbl_hero_full": "フルネーム",
+  "orbs.viewer.lbl_hero_short": "略称",
+  "orbs.viewer.ph_hero_full_from": "元のフルネーム（任意）",
+  "orbs.viewer.ph_hero_full_to": "新しいフルネーム",
+  "orbs.viewer.ph_hero_short_from": "元の略称",
+  "orbs.viewer.ph_hero_short_to": "新しい略称",
+  "orbs.viewer.btn_replace_hero": "🎀 ヒロイン名を変換",
+  "orbs.viewer.hero_replace_same": "フルネーム・略称ともに変更がありません（または未入力です）。",
+  "orbs.viewer.hero_replace_none": "台詞内に一致するヒロイン名が見つかりませんでした。",
+  "orbs.viewer.hero_replace_ok": "✅ ヒロイン名を変換しました（台詞 {lines} 行・概要 {meta} 件を更新）。",
 
   // ui_scenarios
   "scenario.exp_banner_html": "⚠️ <strong>[実験的機能]</strong> シチュエーション設定は複数の関係・詳細カウント・履歴を連動して書き換えます。元に戻しにくい変化が起きる場合があるため、<strong>適用前に必ず元セーブをバックアップ</strong>してください。",
@@ -3471,7 +3490,7 @@ const LANG_JA = {
   "help.about.creator_line": "ゲーム原作者：{creator} 様（体験版のダウンロードや前作のご購入は下記公式ページよりお願いいたします）",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">『ふしだら幻想郷ルームシェア』の続編として開発中の作品『ふしだら幻想郷生活』（体験版）です。</p>
 <p style="margin:0;">屋敷を拠点に幻想郷を巡り、出会ったキャラクターと働いたりデートしたりして交流を深め、仲良くなれば屋敷に招いて一緒に暮らせる生活シミュレーションゲームです。</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>非公式の個人制作ツール</strong>：本セーブエディタは個人（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）が制作・管理しており、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの GitHub へご報告ください。</li><li><strong>解析・素材収録なし</strong>：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや画像・音声・シナリオ等の素材収録は一切行っていません。</li><li><strong>対応版と開発状況</strong>：現行版（<code>v4.11.7</code>）は体験版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）対応です。未体験の仕様も多いため一部機能が不完全であったり、表記が実機と異なる場合があります。個人制作のため<strong>更新は不定期</strong>です。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 詳細・旧版ダウンロード ↗</button></li></ul>",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>非公式の個人制作ツール</strong>：本セーブエディタは個人（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）が制作・管理しており、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの GitHub へご報告ください。</li><li><strong>解析・素材収録なし</strong>：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや画像・音声・シナリオ等の素材収録は一切行っていません。</li><li><strong>対応版と開発状況</strong>：現行版（<code>v4.11.8</code>）は体験版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）対応です。未体験の仕様も多いため一部機能が不完全であったり、表記が実機と異なる場合があります。個人制作のため<strong>更新は不定期</strong>です。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 詳細・旧版ダウンロード ↗</button></li></ul>",
   "help.link.demo": "⬇️ 体験版ダウンロード (Ci-en)",
   "help.link.prev_work": "🛒 前作『ルームシェア』購入 (DLsite)",
   "help.link.cien": "📰 ゲーム原作者 Ci-en ページ（更新情報）",
@@ -3572,5 +3591,7 @@ const LANG_JA = {
   "help.guide.sec5_title": "📸 スナップショット自動適用・📋 今回の変更・🔍 2 セーブ差分比較の使い分け",
   "help.guide.sec5_html": "<ul><li><strong>「📋 今回の変更」で編集ミス防止：</strong>出力前に変更一覧を確認でき、項目ごとに <code>↺ 復元</code> や <code>↗ 該当箇所へ移動</code> が可能です。</li><li><strong>「📸 スナップショット」で毎回同じ調整を自動化：</strong>所持金・体力・称号心得など毎回の定番調整を保存し「<strong>読込時に自動適用</strong>」をオンにしておけば、次のセーブを開いた瞬間に反映されます（上部バナーから即取消可）。</li><li><strong>「🔍 2 セーブ差分比較」で裏の変化を追跡：</strong>過去セーブをスロット A へ入れると、日付経過で起きた好感・関係・妊娠などの変化を一覧でき、ロック解除で旧セーブの値を部分的に書き戻すこともできます。</li></ul><div class=\"help-guide-example\"><strong>🎯 活用例：</strong>毎回「所持金 50,000＋全称号心得」で始めたい ➔ 1 度編集してスナップショット保存 ➔ 自動適用をオンにすれば以後は読込だけで完了します。</div>",
   "help.guide.sec6_title": "🔮 番外心得解放 (progress.json)・数値表示 (options.json)・記憶の宝珠比較",
-  "help.guide.sec6_html": "<ul><li><strong>「体力・AP 消費なし／必ず成功」番外心得を解放するには？</strong>セーブフォルダ内の <code>progress.json</code> をドラッグ＆ドロップし、「<strong>ギャラリー全解放 (gallery_all)</strong>」をオンにして書き出すと、番外 4 種と Lv3 心得が解放されます。</li><li><strong>ゲーム内で成功率 <code>%</code> やゲージ数値を表示するには？</strong><code>options.json</code> をドロップし、上部の「<strong>🔬 検証補助を一括オン</strong>」を押して保存します。</li><li><strong>記憶の宝珠ビューアの活用：</strong>複数の <code>orbs/*.json</code> をまとめてドロップして比較でき、グラフ上の点クリックで該当ステップへ即ジャンプ。右上の「名前＆台詞ツール」で台詞内のキャラ名を一括置換できます。</li></ul><div class=\"help-guide-example\"><strong>🎯 活用例：</strong>検証しやすい環境を作る ➔ <code>progress.json</code> で全解放をオン ＋ <code>options.json</code> で検証補助をオンにして上書き保存するだけ。</div>"
+  "help.guide.sec6_html": "<ul><li><strong>「体力・AP 消費なし／必ず成功」番外心得を解放するには？</strong>セーブフォルダ内の <code>progress.json</code> をドラッグ＆ドロップし、「<strong>ギャラリー全解放 (gallery_all)</strong>」をオンにして書き出すと、番外 4 種と Lv3 心得が解放されます。</li><li><strong>ゲーム内で成功率 <code>%</code> やゲージ数値を表示するには？</strong><code>options.json</code> をドロップし、上部の「<strong>🔬 検証補助を一括オン</strong>」を押して保存します。</li><li><strong>記憶の宝珠ビューアの活用：</strong>複数の <code>orbs/*.json</code> をまとめてドロップして比較でき、グラフ上の点クリックで該当ステップへ即ジャンプ。右上の「名前＆台詞ツール」で台詞内のキャラ名を一括置換できます。</li></ul><div class=\"help-guide-example\"><strong>🎯 活用例：</strong>検証しやすい環境を作る ➔ <code>progress.json</code> で全解放をオン ＋ <code>options.json</code> で検証補助をオンにして上書き保存するだけ。</div>",
+  "help.changelog.v4_11_8.title": "✨ v4.11.8 — 全画面の動的部屋名＆屋敷／長屋の明確区別、記憶の宝珠 5 言語表示＆ヒロイン名自動変換",
+  "help.changelog.v4_11_8_html": "<li><strong>🏠 全画面で動的部屋名＆屋敷／長屋を明確に区別</strong>：屋敷・長屋の客室 10 室が実際の入居者に合わせて「空き N」「部屋N (入居者)」へ自動反映されるようになり（3 名以上は <code>+N</code> で省略、ホバーで全員表示）、単独の場所表示では「屋敷／長屋」の短縮接頭辞付きで 2 つの居間も明確に区別されます。居住・下宿人管理プルダウンの重複表記も整理しました。</li><li><strong>🔮 記憶の宝珠ビューアの 5 言語表示対応</strong>：一覧・詳細画面の当時の関係・時間帯・場所が選択中の UI 言語へ自動反映されます（元セーブデータは改変しません）。過去の客室記録は当時の入居者名のみを抽出して現在言語形式で表示するため、現在の入居者と混同しません。</li><li><strong>🎀 ヒロイン台詞名のワンクリック言語変換</strong>：名前＆台詞ツールにヒロイン専用変換行を追加。元のフルネーム・略称を自動検出し現在言語の名称を自動入力するため、フルネーム優先の安全な置換が行えます（男キャラは自由入力を維持）。</li>"
 };

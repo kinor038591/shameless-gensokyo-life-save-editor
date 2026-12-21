@@ -13,7 +13,7 @@
 
 ### ⚠️ 使用前須知與權利聲明
 
-- **對應版本**：現行版本（**v4.11.7**）專注支援體驗版 **ver 0.5 / 0.51（`Save v52`）**，讀入不相容版本時會自動顯示提醒。
+- **對應版本**：現行版本（**v4.11.8**）專注支援體驗版 **ver 0.5 / 0.51（`Save v52`）**，讀入不相容版本時會自動顯示提醒。
   - 舊版測試體驗版離線封存：**Alpha ver 0.14（Save `v49`）** 請用 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**；**Alpha ver 0.13（Save `v45`）** 請用 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **工具作者與問題回報**：本工具由個人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）製作維護，與遊戲原作者「**大アザラシ帝国**」無任何關聯。若遇到本工具的操作異常或因修改存檔導致的遊戲問題，請至本專案 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 回報，請勿向遊戲原作者反映編輯器相關問題。
 - **非反編譯與權利尊重**：僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材**；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
@@ -60,7 +60,7 @@
 
 ### ⚠️ 使用前须知与权利声明
 
-- **对应版本**：现行版本（**v4.11.7**）专注支持体验版 **ver 0.5 / 0.51（`Save v52`）**，读入不兼容版本时会自动显示提醒。
+- **对应版本**：现行版本（**v4.11.8**）专注支持体验版 **ver 0.5 / 0.51（`Save v52`）**，读入不兼容版本时会自动显示提醒。
   - 旧版测试体验版离线封存：**Alpha ver 0.14（Save `v49`）** 请用 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**；**Alpha ver 0.13（Save `v45`）** 请用 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **工具作者与问题反馈**：本工具由个人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）制作维护，与游戏原作者「**大アザラシ帝国**」无任何关联。若遇到本工具的操作异常或因修改存档导致的游戏问题，请至本项目 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 反馈，请勿向游戏原作者反馈编辑器相关问题。
 - **非反编译与权利尊重**：仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材**；若游戏原作者提出停止公开或删除要求，将立即配合处理。
@@ -107,7 +107,7 @@
 
 ### ⚠️ ご利用にあたって・権利表記
 
-- **対応バージョン**：現行版（**v4.11.7**）は体験版 **ver 0.5 / 0.51（`Save v52`）** 専用です。非対応バージョン読込時は自動で通知します。
+- **対応バージョン**：現行版（**v4.11.8**）は体験版 **ver 0.5 / 0.51（`Save v52`）** 専用です。非対応バージョン読込時は自動で通知します。
   - 旧テスト体験版アーカイブ：**Alpha ver 0.14（Save `v49`）** は **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**、**Alpha ver 0.13（Save `v45`）** は **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**。
 - **ツール制作者・不具合報告先**：本ツールは個人（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）が制作・管理しており、ゲーム原作者「**大アザラシ帝国**」様とは無関係です。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** へご報告ください。
 - **非公式・非逆コンパイルについて**：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等のゲーム素材の収録・再配布は一切行っていません。** ゲーム原作者様より公開停止や削除のご要請があった場合は速やかに対応いたします。
@@ -154,7 +154,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ Notice & Rights
 
-- **Supported Version**: **v4.11.7** is dedicated to Trial **ver 0.5 / 0.51 (`Save v52`)**, with automatic alerts for mismatched save versions.
+- **Supported Version**: **v4.11.8** is dedicated to Trial **ver 0.5 / 0.51 (`Save v52`)**, with automatic alerts for mismatched save versions.
   - Legacy offline archives: **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)** for **Alpha ver 0.14 (`Save v49`)**, **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)** for **Alpha ver 0.13 (`Save v45`)**.
 - **Tool Maintainer & Bug Reports**: Independently maintained by **[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)** and unaffiliated with the game creator (**大アザラシ帝国**). Please report editor bugs or issues caused by edited saves via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** rather than contacting the game creator.
 - **No Decompiling & Creator Rights**: Built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or game assets (images, audio, scripts) are included or redistributed.** Any request from the game creator to cease distribution or remove this tool will be honored promptly.
@@ -201,7 +201,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ 사용 전 안내 및 권리 표기
 
-- **지원 버전**: 현행 버전(**v4.11.7**)은 체험판 **ver 0.5 / 0.51(`Save v52`)** 전용이며, 버전 불일치 시 자동으로 안내를 표시합니다.
+- **지원 버전**: 현행 버전(**v4.11.8**)은 체험판 **ver 0.5 / 0.51(`Save v52`)** 전용이며, 버전 불일치 시 자동으로 안내를 표시합니다.
   - 구버전 오프라인 보관판: **Alpha ver 0.14(`Save v49`)**는 **[v4.8.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1)**, **Alpha ver 0.13(`Save v45`)**는 **[v4.5.1 Release](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1)**.
 - **도구 제작자 및 오류 제보**: 본 도구는 개인(**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**)이 제작·관리하며 게임 원작자(**大アザラシ帝国**)와 무관합니다. 에디터 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**로 제보해 주세요.
 - **비역컴파일 및 권리 존중**: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다.** 원작자의 공개 중단 또는 삭제 요청 시 즉시 조치하겠습니다.

@@ -243,8 +243,11 @@ function renderChartsRivalryView(host, ctx) {
       const pct = Number(best.pct) || 0;
       const actorDisp = getChartActorDisplay(best.actor);
       const isNotLead = contenders.length > 0 && contenders[0].p.actorId !== best.actor;
-      const rawRoomLbl = best.room ? L(`map.room.${best.room}`) : '';
-      const roomLbl = (best.room && rawRoomLbl !== `map.room.${best.room}`) ? rawRoomLbl : (best.room || L('common.unknown'));
+      const roomLbl = best.room
+        ? (typeof formatDynamicRoomLabel === 'function'
+            ? formatDynamicRoomLabel(best.room, { withBuildingPrefix: true })
+            : ((L(`map.room.${best.room}`) !== `map.room.${best.room}`) ? L(`map.room.${best.room}`) : best.room))
+        : L('common.unknown');
       const relLbl = REL_LABELS[best.relation] || best.relation || '-';
       const flags = buildChartBestFlags(best);
 

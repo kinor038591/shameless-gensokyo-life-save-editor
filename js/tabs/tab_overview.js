@@ -96,7 +96,9 @@ function getRoomSightLabel(sightKey) {
 function formatRoomLocationMeta(roomId) {
   if (!roomId) return { zoneShort: '', roomTitle: '—', fullTip: '', sight: '', sightLabel: '', isLocked: false };
   const rawRoom = L(`map.room.${roomId}`);
-  const roomTitle = (rawRoom && rawRoom !== `map.room.${roomId}`) ? rawRoom : roomId;
+  const roomTitle = (typeof formatDynamicRoomLabel === 'function')
+    ? formatDynamicRoomLabel(roomId, { withBuildingPrefix: false })
+    : ((rawRoom && rawRoom !== `map.room.${roomId}`) ? rawRoom : roomId);
 
   // B5-ENH-01：直接複用 getRoomMetaById(roomId) 的 zoneId，省去雙層線性掃描
   const rMeta = typeof getRoomMetaById === 'function' ? getRoomMetaById(roomId) : null;
@@ -117,7 +119,10 @@ function formatRoomLocationMeta(roomId) {
   const sightLabel = getRoomSightLabel(sight);
   const isLocked = Boolean(saveData?.locks?.[roomId]);
 
-  const tipParts = [zoneTitle ? `${zoneTitle}｜${roomTitle} (${roomId})` : `${roomTitle} (${roomId})`];
+  const fullRoomTitle = (typeof isDynamicGuestRoomId === 'function' && isDynamicGuestRoomId(roomId) && typeof formatDynamicRoomLabel === 'function')
+    ? formatDynamicRoomLabel(roomId, { withBuildingPrefix: false, maxNames: 99 })
+    : roomTitle;
+  const tipParts = [zoneTitle ? `${zoneTitle}｜${fullRoomTitle} (${roomId})` : `${fullRoomTitle} (${roomId})`];
   if (sightLabel) tipParts.push(`${L('map.sight.prefix')}${sightLabel}`);
   if (isLocked) tipParts.push(L('ov.status.loc_locked_note'));
 

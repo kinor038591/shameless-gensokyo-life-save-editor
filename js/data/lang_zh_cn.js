@@ -2249,6 +2249,14 @@ const LANG_ZH_CN = {
   "housing.view_residents": "🛎️ 住户入住／退房",
   "housing.view_cohab": "💕 入住与同居安排",
   "housing.view_depart": "🚪 请离房客",
+  "map.bldg.house_short": "宅邸",
+  "map.bldg.nagaya_short": "长屋",
+  "map.dyn.sep": "、",
+  "map.dyn.room_empty": "空房 {n}",
+  "map.dyn.room_occ": "房{n} ({names})",
+  "map.dyn.bldg_empty": "{bldg} 空{n}",
+  "map.dyn.bldg_occ": "{bldg}{n} ({names})",
+  "map.dyn.bldg_room": "{bldg}·{room}",
 
   // ui_design
   "design.talent.on": "✓ 已具备",
@@ -2652,6 +2660,17 @@ const LANG_ZH_CN = {
   "orbs.phase.cg": "正戏",
   "orbs.metric.tip_orgasm_ready": "高潮临界（快感已满 100%）",
   "orbs.metric.tip_burst_ready": "射精临界（兴奋已达 120 极限）",
+  "orbs.viewer.lbl_replace_hero": "🎀 女角台词名称转换：",
+  "orbs.viewer.lbl_hero_full": "全名",
+  "orbs.viewer.lbl_hero_short": "简称",
+  "orbs.viewer.ph_hero_full_from": "原全名（选填）",
+  "orbs.viewer.ph_hero_full_to": "新全名",
+  "orbs.viewer.ph_hero_short_from": "原简称",
+  "orbs.viewer.ph_hero_short_to": "新简称",
+  "orbs.viewer.btn_replace_hero": "🎀 转换女角名称",
+  "orbs.viewer.hero_replace_same": "女角全名与简称皆未变动（或尚未填入对应名称）。",
+  "orbs.viewer.hero_replace_none": "台词中找不到相符的女角名称。",
+  "orbs.viewer.hero_replace_ok": "✅ 已完成女角名称转换（更新 {lines} 句台词、{meta} 处摘要称呼）。",
 
   // ui_scenarios
   "scenario.exp_banner_html": "⚠️ <strong>[实验性功能]</strong> 情境设置会一次联动改写多项关系、进阶计数与事件记录，可能产生难以手动还原的联动影响。<strong>套用前请务必备份原始存档</strong>；若结果不符预期，可立即点击右侧按钮恢复上一次套用。",
@@ -3471,7 +3490,7 @@ const LANG_ZH_CN = {
   "help.about.creator_line": "游戏原作者：{creator}（支持游戏原作者请至下方官方页面下载试玩版或购买前作）",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的续篇作品《放荡幻想乡生活》（体验版）。</p>
 <p style="margin:0;">以宅邸为据点在幻想乡四处走动，与相遇的女孩一起工作、约会；感情变好后能邀请进宅邸展开同居生活，体验充满日常互动与各种展开的幻想乡生活模拟游戏。</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方个人制作</strong>：本存档编辑器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）制作维护，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。若遇到本工具的操作异常，或因修改存档导致的游戏问题，请至本项目 GitHub 反馈，请勿向游戏原作者反馈编辑器相关问题。</li><li><strong>纯观察无拆包</strong>：仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li><strong>对应版本与维护状态</strong>：现行版（<code>v4.11.7</code>）对应体验版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）。因尚有许多未体验的游戏机制，部分功能可能尚不完整、译名亦可能与实机略有差异；本项目为个人兴趣维护，<strong>将视情况不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 关于本工具与旧版下载 ↗</button></li></ul>",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方个人制作</strong>：本存档编辑器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）制作维护，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。若遇到本工具的操作异常，或因修改存档导致的游戏问题，请至本项目 GitHub 反馈，请勿向游戏原作者反馈编辑器相关问题。</li><li><strong>纯观察无拆包</strong>：仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li><strong>对应版本与维护状态</strong>：现行版（<code>v4.11.8</code>）对应体验版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）。因尚有许多未体验的游戏机制，部分功能可能尚不完整、译名亦可能与实机略有差异；本项目为个人兴趣维护，<strong>将视情况不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 关于本工具与旧版下载 ↗</button></li></ul>",
   "help.link.demo": "⬇️ 下载本作体验版 (Ci-en)",
   "help.link.prev_work": "🛒 购买前作《ルームシェア》 (DLsite)",
   "help.link.cien": "📰 游戏原作者 Ci-en 专页（更新信息）",
@@ -3572,5 +3591,7 @@ const LANG_ZH_CN = {
   "help.guide.sec5_title": "📸 数值快照自动套用、📋 本次异动与 🔍 双档比对怎么搭配？",
   "help.guide.sec5_html": "<ul><li><strong>“📋 本次异动”用来防改错</strong>：编辑完导出前，点顶部“📋 本次异动”就能看到这轮改过的所有项目；任何一项都能按 <code>↺ 还原</code> 单独退回，或按 <code>↗ 前往查看</code> 直接跳回该字段。</li><li><strong>“📸 数值快照”用来省重复操作</strong>：如果每次开新局你都会调金钱、体力、称号心得或特定属性，可在“本次异动”或“📸 快照”里把当前修改存成快照，并开启“<strong>读档自动套用</strong>”。以后加载新档就会自动套好，后悔也能点顶部横幅一键撤销。</li><li><strong>“🔍 双存档差异比对”用来查变化与抄资料</strong>：到“⚙️ 系统与记录 ➔ 🔍 存档差异比对”，拖进旧存档至槽位 A，就能一眼揪出几天之间游戏暗中改变了哪些好感、关系或怀孕记录；开启“解锁回写”后还能把旧档的特定数值抄回现档。</li></ul><div class=\"help-guide-example\"><strong>🎯 实战范例：</strong>开新档都想固定带“金钱 50000＋全称号心得”➔ 调好一次后点“📸 快照 ➔ 存为修改后快照”➔ 勾选读档自动套用，下次拖进新开局存档立刻完成设置。</div>",
   "help.guide.sec6_title": "🔮 解锁番外无限体力（progress.json）、显示数值（options.json）与宝珠比较",
-  "help.guide.sec6_html": "<ul><li><strong>如何解锁“无限体力／行动力／必成功”番外心得？</strong>直接将存档文件夹里的 <code>progress.json</code> 拖进窗口，把“<strong>全画廊解锁 (gallery_all)</strong>”切为开启并导出覆盖，进游戏即可直接选用 4 项番外与原带锁的 Lv3 心得（同页也可调整跨周目继承数值）。</li><li><strong>想在游戏里直接看到检定成功率 <code>%</code> 与量表数字？</strong>将 <code>options.json</code> 拖进窗口，点顶部“<strong>🔬 实测辅助一键全开</strong>”导出覆盖即可（亦可查看并清除自定义快捷键覆写）。</li><li><strong>记忆宝珠检视器怎么用？</strong>到“🔮 宝珠与进度档 ➔ 记忆宝珠”，一次多选或拖进多颗 <code>orbs/*.json</code> 就能建立比较清单；点开单颗可看女角快感／男方兴奋／满足度折线图（点击图上圆点可瞬间跳步），展开右上“名称与台词工具”还可一键把台词里的角色名改成自定义名字。</li></ul><div class=\"help-guide-example\"><strong>🎯 实战范例：</strong>想做无压力测试环境 ➔ 拖入 <code>progress.json</code> 开全解锁（开启无限 AP／体力／必成功）＋ 拖入 <code>options.json</code> 点实测辅助全开 ➔ 进游戏马上看见精确数值与成功率。</div>"
+  "help.guide.sec6_html": "<ul><li><strong>如何解锁“无限体力／行动力／必成功”番外心得？</strong>直接将存档文件夹里的 <code>progress.json</code> 拖进窗口，把“<strong>全画廊解锁 (gallery_all)</strong>”切为开启并导出覆盖，进游戏即可直接选用 4 项番外与原带锁的 Lv3 心得（同页也可调整跨周目继承数值）。</li><li><strong>想在游戏里直接看到检定成功率 <code>%</code> 与量表数字？</strong>将 <code>options.json</code> 拖进窗口，点顶部“<strong>🔬 实测辅助一键全开</strong>”导出覆盖即可（亦可查看并清除自定义快捷键覆写）。</li><li><strong>记忆宝珠检视器怎么用？</strong>到“🔮 宝珠与进度档 ➔ 记忆宝珠”，一次多选或拖进多颗 <code>orbs/*.json</code> 就能建立比较清单；点开单颗可看女角快感／男方兴奋／满足度折线图（点击图上圆点可瞬间跳步），展开右上“名称与台词工具”还可一键把台词里的角色名改成自定义名字。</li></ul><div class=\"help-guide-example\"><strong>🎯 实战范例：</strong>想做无压力测试环境 ➔ 拖入 <code>progress.json</code> 开全解锁（开启无限 AP／体力／必成功）＋ 拖入 <code>options.json</code> 点实测辅助全开 ➔ 进游戏马上看见精确数值与成功率。</div>",
+  "help.changelog.v4_11_8.title": "✨ v4.11.8 — 全站动态住户房名与宅邸／长屋清晰区分、记忆宝珠显示层五语化与女角名称自动转换",
+  "help.changelog.v4_11_8_html": "<li><strong>🏠 全站动态住户房名与建筑区分</strong>：宅邸与长屋的 10 间客房现改依实际住户实时显示为“空房 N”或“房N (住户)”（超过 2 人自动收敛为 <code>+N</code>，鼠标悬停查看完整名单），在总览、约会、相册、用药、实况与异动比对等独立地点显示中自动补上“宅邸／长屋”短前缀并一并区分两处起居室；同时统一去除住房与房客管理下拉选单的重复住户标记。</li><li><strong>🔮 记忆宝珠显示层全面五语化</strong>：列表与专注检视页的当时关系、起讫时段与发生地点现皆自动跟随当前界面语言显示（不改写存档原数据）；历史宝珠中的住户房名会直接解析该颗宝珠当时记载的住户并以当前语系格式呈现，绝不误套现任房客。</li><li><strong>🎀 记忆宝珠新增“女角台词名称转换”</strong>：于代入与台词抽屉新增独立女角转换列，开启宝珠或切换界面语言时自动检测台词内的原全名／简称并预填目标语言名称，执行时采全名优先、简称其次避免半截残名；男角则维持弹性手动输入。</li>"
 };

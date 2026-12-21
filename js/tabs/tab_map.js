@@ -1,6 +1,10 @@
 // === 主分頁「🗺️ 地圖與住房」（tab_map.js）：🗺️ 幻想鄉 8 區 49 房視覺化全圖與門鎖調度 ===
 const getZoneTitle = (z) => (typeof getMapZoneLabel === 'function' ? getMapZoneLabel(z.id, true) : `${z.icon ? z.icon + ' ' : ''}${L(`map.zone.${z.id}`)}`);
-const getRoomTitle = (rm) => L(`map.room.${rm.id}`);
+const getRoomTitle = (rm) => (
+  typeof formatDynamicRoomLabel === 'function'
+    ? formatDynamicRoomLabel(rm.id, { withBuildingPrefix: false })
+    : L(`map.room.${rm.id}`)
+);
 const getRoomNote = (rm) => rm.noteKey ? L(rm.noteKey) : '';
 
 let modalMapMode = "zone"; // "zone" | "world"
@@ -325,7 +329,11 @@ function buildRoomTileElement(rm, allChars) {
     tile.style.borderColor = '#f38ba8aa';
     tile.style.boxShadow = 'inset 0 0 0 1px #f38ba844';
   }
-  if (noteText) tile.title = noteText;
+  const dynTip = (typeof isDynamicGuestRoomId === 'function' && isDynamicGuestRoomId(rm.id) && typeof getDynamicRoomTooltip === 'function')
+    ? getDynamicRoomTooltip(rm.id, saveData)
+    : '';
+  const combinedTileTip = [dynTip, noteText].filter(Boolean).join('｜');
+  if (combinedTileTip) tile.title = combinedTileTip;
 
   const orbCount = (saveData.orbs || []).filter(o => o.room === rm.id).length;
   const spyCams = Array.isArray(saveData.pc?.spy_cameras) ? saveData.pc.spy_cameras : [];
@@ -527,8 +535,12 @@ function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, includeP
   const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
 
   const fmtRoomOpt = (rId) => {
+    if (!rId) return labelByVal.get('') || L('common.none');
+    if (rId === 'room_pc') return L('map.room.room_pc');
+    if (typeof formatDynamicRoomLabel === 'function') {
+      return formatDynamicRoomLabel(rId, { withBuildingPrefix: false });
+    }
     const baseLbl = labelByVal.get(rId) || rId;
-    if (!rId) return baseLbl;
     const others = (occMap.get(rId) || []).filter(o => o.id !== selfTag).map(o => o.name);
     return others.length > 0 ? `${baseLbl} [${others.join(sep)}]` : baseLbl;
   };

@@ -13,6 +13,9 @@ if (typeof registerSessionResetHook === 'function') {
 
 function formatRoomLabelSimple(roomId) {
   if (!roomId) return L('common.none');
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const t = L(`map.room.${roomId}`);
   return (t && t !== `map.room.${roomId}`) ? t : roomId;
 }
@@ -147,12 +150,12 @@ function _buildSessionRoomSelect(mKey, currentRoomId, disabled, disabledTip, onR
       const o = document.createElement('option');
       o.value = rId;
       const occ = (typeof getRoomOccupantInfo === 'function') ? getRoomOccupantInfo(rId, mKey, saveData) : null;
-      const roomLbl = formatRoomLabelSimple(rId);
+      const roomLbl = (typeof formatDynamicRoomLabel === 'function')
+        ? formatDynamicRoomLabel(rId, { withBuildingPrefix: false })
+        : formatRoomLabelSimple(rId);
+      o.textContent = `${icon} ${roomLbl}`;
       if (occ) {
-        o.textContent = `${icon} ${roomLbl}（${occ.name}）`;
         o.disabled = true;
-      } else {
-        o.textContent = `${icon} ${roomLbl}`;
       }
       if (rId === currentRoomId) o.selected = true;
       og.appendChild(o);

@@ -415,6 +415,9 @@ function collectMacroPregConflictLogs(hObj, cDay, believesActor, isUnknownBeliev
 
 function fmtMacroRoom(rId) {
   if (!rId) return L('common.none');
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(rId, { withBuildingPrefix: true });
+  }
   const t = L(`map.room.${rId}`);
   return (t && t !== `map.room.${rId}`) ? t : rId;
 }
@@ -2454,6 +2457,9 @@ function getCharacterActiveDrugBadges(charKey, root = saveData) {
 
 function _formatWorkshopRoomLabel(roomId) {
   if (!roomId) return L('common.none');
+  if (typeof formatDynamicRoomLabel === 'function') {
+    return formatDynamicRoomLabel(roomId, { withBuildingPrefix: true });
+  }
   const loc = L(`map.room.${roomId}`);
   return (loc && loc !== `map.room.${roomId}`) ? loc : roomId;
 }
