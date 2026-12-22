@@ -163,6 +163,7 @@ function renderSettingsModalContent(body) {
 
   const manBpCount = (typeof loadBlueprints === 'function') ? loadBlueprints('man').length : 0;
   const heroBpCount = (typeof loadBlueprints === 'function') ? loadBlueprints('hero').length : 0;
+  const pcBpCount = (typeof loadBlueprints === 'function') ? loadBlueprints('pc').length : 0;
   let rosterCount = 0;
   try {
     const rArr = JSON.parse(localStorage.getItem(typeof BP_ROSTER_STORAGE_KEY !== 'undefined' ? BP_ROSTER_STORAGE_KEY : 'sgl_editor_recruit_rosters') || '[]');
@@ -188,7 +189,7 @@ function renderSettingsModalContent(body) {
     return c;
   };
   const stBpTitleLoc = L('modal.settings.stat_bp_title');
-  const stBpValLoc = L('modal.settings.stat_bp_val', { man: manBpCount, hero: heroBpCount, roster: rosterCount });
+  const stBpValLoc = L('modal.settings.stat_bp_val', { man: manBpCount, hero: heroBpCount, pc: pcBpCount, roster: rosterCount });
   const stSnapTitleLoc = L('modal.settings.stat_snap_title');
   const stSnapValLoc = L('modal.settings.stat_snap_val', { total: allSnaps.length, auto: autoSnapsN });
   const stPrefTitleLoc = L('modal.settings.stat_pref_title');
@@ -196,7 +197,7 @@ function renderSettingsModalContent(body) {
   statsGrid.append(
     mkStatCard(
       (stBpTitleLoc && stBpTitleLoc !== 'modal.settings.stat_bp_title') ? stBpTitleLoc : '📋 藍圖與招募組合',
-      (stBpValLoc && stBpValLoc !== 'modal.settings.stat_bp_val') ? stBpValLoc : `房客 ${manBpCount} · 女角 ${heroBpCount} · 組合 ${rosterCount}`
+      (stBpValLoc && stBpValLoc !== 'modal.settings.stat_bp_val') ? (pcBpCount > 0 && !String(stBpValLoc).includes(String(pcBpCount)) ? `${stBpValLoc} · PC ${pcBpCount}` : stBpValLoc) : `主角 ${pcBpCount} · 房客 ${manBpCount} · 女角 ${heroBpCount} · 組合 ${rosterCount}`
     ),
     mkStatCard(
       (stSnapTitleLoc && stSnapTitleLoc !== 'modal.settings.stat_snap_title') ? stSnapTitleLoc : '📸 數值快照',
@@ -264,7 +265,7 @@ function renderSettingsModalContent(body) {
             if (parsed.blueprintsPayload && typeof importAllBlueprintsPayload === 'function') {
               const br = importAllBlueprintsPayload(parsed.blueprintsPayload);
               if (br.ok) {
-                bpCount = br.manCount + br.heroCount;
+                bpCount = br.manCount + br.heroCount + (br.pcCount || 0);
                 rCount = br.rosterCount;
               }
             }
@@ -298,10 +299,10 @@ function renderSettingsModalContent(body) {
               ? fbSnLoc
               : `✓ 已辨識並匯入獨立快照備份（${sr.count} 組）。`;
             rerenderSelf();
-          } else if (parsed.format === 'sgl_editor_blueprints_v1' || Array.isArray(parsed.manBlueprints) || Array.isArray(parsed.heroBlueprints) || Array.isArray(parsed.recruitRosters)) {
+          } else if (parsed.format === 'sgl_editor_blueprints_v1' || Array.isArray(parsed.manBlueprints) || Array.isArray(parsed.heroBlueprints) || Array.isArray(parsed.pcBlueprints) || Array.isArray(parsed.recruitRosters)) {
             const br = (typeof importAllBlueprintsPayload === 'function') ? importAllBlueprintsPayload(parsed) : { ok: false };
             if (!br.ok) { alert(L('bp.import_invalid')); return; }
-            const fbBpLoc = L('modal.settings.msg_import_bps', { man: br.manCount, hero: br.heroCount, roster: br.rosterCount });
+            const fbBpLoc = L('modal.settings.msg_import_bps', { man: br.manCount, hero: br.heroCount, pc: br.pcCount || 0, roster: br.rosterCount });
             _settingsFeedbackMsg = (fbBpLoc && fbBpLoc !== 'modal.settings.msg_import_bps')
               ? fbBpLoc
               : `✓ 已辨識並匯入藍圖備份（房客 ${br.manCount} · 女角 ${br.heroCount} · 組合 ${br.rosterCount}）。`;

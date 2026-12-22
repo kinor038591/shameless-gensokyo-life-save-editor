@@ -1227,9 +1227,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'spy_cameras') return `${pcName} · ${L('photos.cam.title', { n: '' }).replace(/\s*\([^)]*\)\s*$/, '')}`;
     if (t1 === 'title') return `${pcName} · ${L('modal.titles.equipped_lbl')}`;
     if (t1 === 'room') return `${pcName} · ${L('ov.status.th_room')}`;
+    if (t1 === 'build') return `${pcName} · ${L('pc.field.build')}`;
     if (t1 === 'size') return `${pcName} · ${L('man.field.size')}`;
     if (t1 === 'cum_speed') return `${pcName} · ${L('man.field.cum_speed')}`;
     if (t1 === 'stamina_day') return `${pcName} · ${L('pc.field.stamina_day')}`;
+    if (t1 === 'talents') return `${pcName} · ${L('bp.preview.talents')}`;
     const statLoc = L(`stat.${t1}`);
     if (statLoc && statLoc !== `stat.${t1}`) return `${pcName} · ${statLoc}`;
     return `${pcName} · ${tokens.slice(1).join('.')}`;
@@ -1448,6 +1450,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'intimacy') {
     return { section: 'overview', subTab: 'same_sex_overview' };
+  }
+  if (t0 === 'pc' && (t1 === 'talents' || t1 === 'build')) {
+    return { section: 'design', subTab: 'pc_design' };
   }
   if (t0 === 'pc' || t0 === 'ap') {
     return { section: 'characters', subTab: 'pc' };

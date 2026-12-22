@@ -1,14 +1,13 @@
-// === 主分頁「👤 角色狀態」（tab_characters.js）：角色動態編輯（懶寫入防汙染 ＋ 列表／卡片雙模式 ＋ 左側狀態欄收合） ===
+// === 主分頁「👤 角色狀態」（tab_characters.js）：左側即時狀態欄（含單顆強精開關）＋ 右側「對象關係 ⇄ 個性與素質」雙視角（懶寫入防汙染） ===
 
 const TAB1_PREFS_KEY = 'sgl_editor_tab1_prefs_v1';
 const tab1Prefs = (() => {
-  const def = { viewMode: 'list', leftCollapsed: false };
+  const def = { rightTab: 'relations' };
   try {
     const saved = JSON.parse(localStorage.getItem(TAB1_PREFS_KEY) || 'null');
     if (saved && typeof saved === 'object') {
       return {
-        viewMode: saved.viewMode === 'card' ? 'card' : 'list',
-        leftCollapsed: Boolean(saved.leftCollapsed)
+        rightTab: saved.rightTab === 'design' ? 'design' : 'relations'
       };
     }
   } catch (_) {}
@@ -302,63 +301,44 @@ function makeCompactRelCtrl(ctrlEl, isSelect = false) {
 }
 
 // 共用元件：Tab 1 右側控制列（收合／展開左側狀態欄 ＋ 列表／卡片雙模式切換）
-function buildTab1RightPane({ charName, relCount, buildCards, buildTable }) {
+function buildTab1RightPane({ charName, relCount, buildTable, buildDesign }) {
   const wrap = document.createElement('div');
   wrap.className = 'split-right-wrap';
 
   const bar = document.createElement('div');
   bar.className = 'tab1-rel-toolbar';
 
-  const leftGrp = document.createElement('div');
-  leftGrp.className = 'tab1-rel-toolbar-left';
-
-  const toggleLeftBtn = document.createElement('button');
-  toggleLeftBtn.type = 'button';
-  toggleLeftBtn.className = `small-btn tab1-collapse-btn ${tab1Prefs.leftCollapsed ? 'info-btn' : 'secondary'}`;
-  toggleLeftBtn.textContent = tab1Prefs.leftCollapsed
-    ? L('char.rel_bar.expand_left', { name: charName })
-    : L('char.rel_bar.collapse_left');
-  toggleLeftBtn.onclick = () => {
-    tab1Prefs.leftCollapsed = !tab1Prefs.leftCollapsed;
-    saveTab1Prefs();
-    refreshTab1View();
-  };
-  leftGrp.appendChild(toggleLeftBtn);
-
-  const titleEl = document.createElement('span');
-  titleEl.className = 'tab1-rel-toolbar-title';
-  titleEl.textContent = L('char.rel_bar.title', { n: relCount });
-  leftGrp.appendChild(titleEl);
-
   const seg = document.createElement('div');
   seg.className = 'ov-seg-group';
+  const curRightTab = (tab1Prefs.rightTab === 'design' && typeof buildDesign === 'function') ? 'design' : 'relations';
+
   [
-    { id: 'list', label: L('char.rel_bar.view_list') },
-    { id: 'card', label: L('char.rel_bar.view_card') }
+    { id: 'relations', label: L('char.rel_bar.title', { n: relCount }) },
+    { id: 'design',    label: _charL('char.rel_bar.tab_design', '🎛️ 個性與素質') }
   ].forEach(m => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `ov-seg-btn ${tab1Prefs.viewMode === m.id ? 'active' : ''}`;
+    b.className = `ov-seg-btn ${curRightTab === m.id ? 'active' : ''}`;
     b.textContent = m.label;
     b.onclick = () => {
-      if (tab1Prefs.viewMode === m.id) return;
-      tab1Prefs.viewMode = m.id;
+      if (tab1Prefs.rightTab === m.id) return;
+      tab1Prefs.rightTab = m.id;
       saveTab1Prefs();
       refreshTab1View();
     };
     seg.appendChild(b);
   });
 
-  bar.append(leftGrp, seg);
+  const actionsSlot = document.createElement('div');
+  actionsSlot.className = 'tab1-rel-toolbar-actions';
+
+  bar.append(seg, actionsSlot);
   wrap.appendChild(bar);
 
-  if (tab1Prefs.viewMode === 'list') {
-    wrap.appendChild(buildTable());
+  if (curRightTab === 'design' && typeof buildDesign === 'function') {
+    buildDesign(wrap, actionsSlot);
   } else {
-    const rightGrid = document.createElement('div');
-    rightGrid.className = 'split-right';
-    buildCards(rightGrid);
-    wrap.appendChild(rightGrid);
+    wrap.appendChild(buildTable());
   }
 
   return wrap;
@@ -553,13 +533,99 @@ function buildHeroManRelCard(hKey, mKey, viewMode = 'hero') {
 // ==========================================
 // 3. 主角 (PC) 頁面
 // ==========================================
+
+// ==========================================
+// v4.11.9：主角與房客共用單顆「💊 強精劑」當日開關（尺寸與快慢統一置於右側「個性與素質」）
+// ==========================================
+function _charL(key, fallback, vars = null) {
+  let out = fallback;
+  if (typeof L === 'function') {
+    const v = L(key, vars);
+    if (v && v !== key) out = v;
+  }
+  if (vars && typeof out === 'string') {
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
+  }
+  return out;
+}
+
+function buildStaminaToggleControl({
+  actorObj,
+  initActorObj = null,
+  onRefresh = null
+}) {
+  const sizeInfo = (typeof getEffectiveSizeInfo === 'function')
+    ? getEffectiveSizeInfo(actorObj, saveData)
+    : {
+        baseSize: actorObj?.size || 'small',
+        effectiveSize: actorObj?.size || 'small',
+        boosted: Number(actorObj?.stamina_day) === (Number(saveData?.day) || 1),
+        upgraded: false,
+        capped: false,
+        curDay: Number(saveData?.day) || 1
+      };
+
+  const getSizeText = (sz) => {
+    if (!sz) return L('common.none');
+    const loc = L(`man.field.size.${sz}`);
+    return (loc && loc !== `man.field.size.${sz}`) ? loc : sz;
+  };
+  const baseSizeTxt = getSizeText(sizeInfo.baseSize);
+  const effSizeTxt = getSizeText(sizeInfo.effectiveSize);
+  const isBoosted = Boolean(sizeInfo.boosted);
+
+  const stamWrap = document.createElement('div');
+  stamWrap.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; gap:4px;';
+
+  const stamToggleBtn = document.createElement('button');
+  stamToggleBtn.type = 'button';
+  stamToggleBtn.className = isBoosted ? 'small-btn' : 'small-btn secondary';
+  stamToggleBtn.style.cssText = isBoosted
+    ? 'background:#fab38729; border:1px solid #fab387; color:#fab387; font-weight:bold; box-shadow:0 0 0 1px #fab38733;'
+    : 'border:1px solid #45475a; color:#a6adc8;';
+  stamToggleBtn.textContent = isBoosted
+    ? _charL('char.stamina_phys.btn_on', '💊 當日生效中 (Day {day}) ✓', { day: sizeInfo.curDay })
+    : _charL('char.stamina_phys.btn_off', '💊 啟用當日強精劑');
+  stamToggleBtn.title = isBoosted
+    ? _charL('char.stamina_phys.btn_on_tip', '點擊取消：還原載入前原值或移除當日強精劑狀態')
+    : _charL('char.stamina_phys.btn_off_tip', '點擊開啟：寫入當前天數 Day {day}，尺寸臨時 +1 級（封頂特大）且射精量 +5', { day: sizeInfo.curDay });
+  stamToggleBtn.onclick = () => {
+    if (typeof toggleActorStaminaDay === 'function') {
+      toggleActorStaminaDay(actorObj, !isBoosted, initActorObj, saveData);
+    } else if (!isBoosted) {
+      actorObj.stamina_day = sizeInfo.curDay;
+    } else {
+      delete actorObj.stamina_day;
+    }
+    notifyDataChanged();
+    if (typeof onRefresh === 'function') onRefresh();
+  };
+  stamWrap.appendChild(stamToggleBtn);
+
+  if (isBoosted) {
+    const boostNote = document.createElement('div');
+    boostNote.className = 'tab1-size-boost-note';
+    boostNote.textContent = sizeInfo.upgraded
+      ? _charL('char.stamina_phys.note_upgraded', '實戰尺寸：{base} ➔ {eff}（強精劑 +1 級・射精量 +5）', { base: baseSizeTxt, eff: effSizeTxt })
+      : _charL('char.stamina_phys.note_capped', '實戰尺寸：{eff}（已達上限・射精量 +5）', { eff: effSizeTxt });
+    stamWrap.appendChild(boostNote);
+  } else if (actorObj?.stamina_day !== undefined && actorObj?.stamina_day !== null && actorObj?.stamina_day !== '') {
+    const histNote = document.createElement('div');
+    histNote.style.cssText = 'font-size:0.74em; color:var(--text-muted); text-align:right;';
+    histNote.textContent = _charL('char.stamina_phys.note_hist', '歷史紀錄：Day {day}（非今日，未生效）', { day: actorObj.stamina_day });
+    stamWrap.appendChild(histNote);
+  }
+
+  return stamWrap;
+}
+
 function renderPcEditor(area) {
   const pc = saveData.pc;
   if (!pc) return;
 
   const pcName = pc.name || L('common.pc_default');
   const layout = document.createElement('div');
-  layout.className = `split-layout${tab1Prefs.leftCollapsed ? ' is-left-collapsed' : ''}`;
+  layout.className = 'split-layout';
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
@@ -567,19 +633,18 @@ function renderPcEditor(area) {
   const pcDateCount = Array.isArray(pc.date_plans) ? pc.date_plans.length : 0;
   const pcIntelCount = Array.isArray(pc.knowledge) ? pc.knowledge.length : 0;
 
+  const pcStamCtrl = buildStaminaToggleControl({
+    actorObj: pc,
+    initActorObj: (typeof initialSaveData !== 'undefined' && initialSaveData?.pc) ? initialSaveData.pc : null
+  });
+
   const pcCard = buildCard(L('char.pc.card_title', { name: pcName }), [
-    [L("stat.ap"), createInput(saveData, "ap", "number", null, null, false, ["ap"]), L('char.pc.ap_tip'), false, "ap"],
     [L("stat.name"), createInput(pc, "name", "text", null, () => renderSubNav(), false, ["pc", "name"]), null, false, "pc.name"],
+    [L("stat.ap"), createInput(saveData, "ap", "number", null, null, false, ["ap"]), L('char.pc.ap_tip'), false, "ap"],
+    [L("stat.stamina"), createInput(pc, "stamina", "number", null, null, false, ["pc", "stamina"]), `${L("stat.stamina_max")}: ${pc.stamina_max ?? 0}`, false, "pc.stamina"],
     [L("stat.money"), createInput(pc, "money", "number", null, null, false, ["pc", "money"]), null, false, "pc.money"],
     [L("stat.condoms"), createTab1LazyNumInput(() => pc, () => pc, "condoms", 2, ["pc", "condoms"]), L('char.pc.condoms_tip'), false, "pc.condoms"],
-    [L("stat.charm"), createInput(pc, "charm", "number", null, null, false, ["pc", "charm"]), L('char.pc.charm_tip'), false, "pc.charm"],
-    [L("stat.skill"), createInput(pc, "skill", "number", null, null, false, ["pc", "skill"]), L('char.pc.skill_tip'), false, "pc.skill"],
-    [L("stat.stealth"), createInput(pc, "stealth", "number", null, null, false, ["pc", "stealth"]), L('char.pc.stealth_tip'), false, "pc.stealth"],
-    [L("stat.stamina"), createInput(pc, "stamina", "number", null, null, false, ["pc", "stamina"]), null, false, "pc.stamina"],
-    [L("stat.stamina_max"), createInput(pc, "stamina_max", "number", null, null, false, ["pc", "stamina_max"]), L('char.pc.stamina_max_tip'), false, "pc.stamina_max"],
-    [L("stat.trust"), pc.reputation ? createInput(pc.reputation, "trust", "number", null, null, false, ["pc", "reputation", "trust"]) : document.createTextNode("-"), L('char.pc.trust_tip'), false, "pc.reputation.trust"],
-    [L("man.field.size"), createInput(pc, "size", "text", "size", null, false, ["pc", "size"]), null, false, "pc.size"],
-    [L("man.field.cum_speed"), createInput(pc, "cum_speed", "text", "cum_speed", null, false, ["pc", "cum_speed"]), null, false, "pc.cum_speed"]
+    [_charL('char.stamina_phys.lbl_stamina', '💊 強精劑'), pcStamCtrl, _charL('char.stamina_phys.stamina_tip', '當日啟用強精劑時：陰莖尺寸臨時 +1 級（封頂特大）、射精量 +5（不改寫存檔原尺寸）'), false, "pc.stamina_day"]
   ]);
 
   const titlePts = (typeof getPcTitlePointsInfo === 'function')
@@ -620,30 +685,10 @@ function renderPcEditor(area) {
         actorKey: "pc"
       }))
     }),
-    buildCards: (rightCol) => {
-      heroKeys.forEach(hKey => {
-        const side = saveData.heroines[hKey].sides.pc;
-        const hShort = getHeroineName(hKey, true);
-        const flagsFold = createFoldableFlagPills({
-          targetObj: side,
-          flagSpecs: SIDE_FLAG_SPECS,
-          initPath: ["heroines", hKey, "sides", "pc"],
-          stateKey: `pc_${hKey}_flags`,
-          tooltip: L("rel.flags_tip"),
-          onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
-        });
-        const relCard = buildCard(L('char.pc.rel_card_title', { name: hShort }), [
-          [L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('char.hero.tip_hate'), false, "relation"],
-          [L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false],
-          [L("rel.f2pc_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
-          [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
-          [L("rel.dev"), createInput(side, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
-        ]);
-        if (flagsFold.detailBox) {
-          flagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', flagsFold.detailBox);
-        }
-        rightCol.appendChild(relCard);
-      });
+    buildDesign: (designHost, actionsSlot) => {
+      if (typeof renderSinglePcDesignModal === 'function') {
+        renderSinglePcDesignModal(designHost, { embeddedInCharTab: true, toolbarSlot: actionsSlot });
+      }
     }
   });
 
@@ -664,39 +709,14 @@ function renderHeroineEditor(area, hKey) {
     return h.self;
   };
   const hPreg = hSelf.pregnancy || {};
-  const ensureHPreg = () => {
-    const s = ensureHSelf();
-    if (!s.pregnancy || typeof s.pregnancy !== 'object') s.pregnancy = {};
-    return s.pregnancy;
-  };
   // flags.unpaid_today 採懶寫入（Save v52 新存檔預設不建立此鍵，僅於使用者實際異動非 0 時寫入）
 
   const hShort = getHeroineName(hKey, true);
   const layout = document.createElement('div');
-  layout.className = `split-layout${tab1Prefs.leftCollapsed ? ' is-left-collapsed' : ''}`;
+  layout.className = 'split-layout';
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
-
-  const formatReadOnlyActor = (actorVal) => {
-    if (!actorVal) return L('char.hero.ro_empty');
-    if (actorVal === "unknown") return `❓ ${L('common.unclear')}`;
-    if (actorVal === "pc") return `👤 ${saveData.pc?.name || L('common.pc_default')} (pc)`;
-    if (saveData.men?.[actorVal]) return `🧑 ${saveData.men[actorVal].name || actorVal} (${actorVal})`;
-    return actorVal;
-  };
-
-  const makeReadOnlyFieldEl = (textVal) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'ctrl-wrap';
-    const inp = document.createElement('input');
-    inp.type = 'text';
-    inp.readOnly = true;
-    inp.value = textVal;
-    inp.title = L('char.hero.ro_tip');
-    wrap.appendChild(inp);
-    return wrap;
-  };
 
   const appendSubRowToBox = (boxEl, labelText, inputEl, tooltip = null, isBlock = false, paramKey = null) => {
     const row = document.createElement('div');
@@ -709,18 +729,6 @@ function renderHeroineEditor(area, hKey) {
     row.appendChild(inputEl);
     boxEl.appendChild(row);
   };
-
-  // 拆分為「開發敏感素質 (3 項)」與「後天素質 (8 項 + 存檔偵測未知項)」
-  const hTalents = Array.isArray(h.talents) ? h.talents : [];
-  const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
-  const sensIds = new Set(['sensitive_mouth', 'sensitive_breast', 'sensitive_pussy']);
-  const sensSpecs = ACQUIRED_HEROINE_TALENTS.filter(t => sensIds.has(t.id));
-  const acqEventSpecs = ACQUIRED_HEROINE_TALENTS.filter(t => !sensIds.has(t.id));
-  hTalents.forEach(t => {
-    if (t?.id && !innateIds.has(t.id) && !sensIds.has(t.id) && !acqEventSpecs.some(x => x.id === t.id)) {
-      acqEventSpecs.push({ id: t.id, label: L('char.hero.detected_talent', { id: t.id }) });
-    }
-  });
 
   const dailyInc = HEROINE_DAILY_INCOME[hKey];
   const moneyLabel = dailyInc ? L('char.hero.money_daily', { inc: dailyInc }) : L("stat.money");
@@ -839,39 +847,24 @@ function renderHeroineEditor(area, hKey) {
   calBtn.onclick = () => openCycleAnchorModal(hKey);
   dangerCtrlEl.appendChild(calBtn);
 
-  // 3) 懷孕狀態折疊按鈕
+  // 3) 懷孕狀態直連按鈕（點擊直接跳往 Tab 3-1「現行懷孕與產後」）
   const isPregnant = (Number(hPreg.days) || 0) > 0 || Boolean(hPreg.by);
   const fatherShort = hPreg.by ? getHeroineShortActorName(hPreg.by) : L('char.hero.father_unset');
-  const pregFold = createFoldableSummaryBtn({
-    stateKey: `hero_${hKey}_preg`,
-    label: isPregnant
-      ? L('char.hero.preg_btn_on', { days: hPreg.days || 0, father: fatherShort })
-      : L('char.hero.btn_none_fold'),
-    tooltip: L('char.hero.tip_preg'),
-    style: isPregnant
-      ? 'border:1px solid #cba6f788; color:#f5c2e7; background:#cba6f718; font-weight:bold;'
-      : 'border:1px solid #45475a; color:#a6adc8; font-weight:normal;'
-  });
-
-  let pregDetailBox = null;
-  if (pregFold.isOpen) {
-    pregDetailBox = document.createElement('div');
-    pregDetailBox.className = 'inline-collapse-body';
-    if (isPregnant) pregDetailBox.style.borderColor = '#cba6f766';
-
-    appendSubRowToBox(pregDetailBox, L('char.hero.preg_days'), createTab1LazyNumInput(() => h.self?.pregnancy || null, ensureHPreg, "days", 0, ["heroines", hKey, "self", "pregnancy", "days"]), L('char.hero.preg_stage_tip'), false, "pregnancy.days");
-
-    const daysStageHint = document.createElement('div');
-    daysStageHint.style.cssText = 'font-size:0.75em; color:#a6adc8; margin:-4px 0 8px 0;';
-    daysStageHint.textContent = L('char.hero.preg_stage_hint');
-    pregDetailBox.appendChild(daysStageHint);
-
-    const pregTarget = h.self?.pregnancy || ensureHPreg();
-    appendSubRowToBox(pregDetailBox, L('char.hero.preg_flags'), createMultiTogglePills(pregTarget, HEROINE_PREG_FLAG_SPECS, ["heroines", hKey, "self", "pregnancy"]), null, true);
-    appendSubRowToBox(pregDetailBox, L('char.hero.preg_by'), makeReadOnlyFieldEl(formatReadOnlyActor(hPreg.by)), null, false, "pregnancy.by");
-    appendSubRowToBox(pregDetailBox, L('char.hero.preg_believes'), makeReadOnlyFieldEl(formatReadOnlyActor(hPreg.believes)), null, false, "pregnancy.believes");
-    appendSubRowToBox(pregDetailBox, L('char.hero.preg_raised_by'), makeReadOnlyFieldEl(formatReadOnlyActor(hPreg.raised_by)), null, false, "pregnancy.raised_by");
-  }
+  const pregJumpBtn = document.createElement('button');
+  pregJumpBtn.type = 'button';
+  pregJumpBtn.className = 'small-btn secondary';
+  pregJumpBtn.style.cssText = isPregnant
+    ? 'border:1px solid #cba6f788; color:#f5c2e7; background:#cba6f718; font-weight:bold;'
+    : 'border:1px solid #45475a; color:#a6adc8; font-weight:normal;';
+  const pregBaseLbl = isPregnant
+    ? String(L('char.hero.preg_btn_on', { days: hPreg.days || 0, father: fatherShort })).replace(/\s*[▸▾]\s*$/, '')
+    : L('common.none');
+  pregJumpBtn.textContent = `${pregBaseLbl} ↗`;
+  pregJumpBtn.title = L('char.hero.tip_preg');
+  pregJumpBtn.onclick = () => {
+    if (typeof window !== 'undefined') window._pendingPregnancySection = 'active_preg';
+    if (typeof switchSection === 'function') switchSection('intimacy', 'pregnancy_mgr');
+  };
 
   // 4) 即時狀態標籤（方案 A 多選摺疊）
   const selfFlagsFold = createFoldableFlagPills({
@@ -882,71 +875,15 @@ function renderHeroineEditor(area, hKey) {
     tooltip: L('char.hero.tip_self_flags')
   });
 
-  // 5) 後天素質（方案 A 多選摺疊，不含 3 項部位敏感）
-  const acqTalentsFold = createFoldableTalentPills({
-    targetObj: h,
-    prop: "talents",
-    itemSpecs: acqEventSpecs,
-    initPath: ["heroines", hKey, "talents"],
-    stateKey: `hero_${hKey}_acqTalents`,
-    tooltip: L('char.hero.tip_acq_talents')
-  });
-
-  // 6) 部位開發程度 Lv（部位名旁顯示 ★ 敏感標記，展開內含 3 項敏感素質開關）
-  let partsFold = null;
-  let partsDetailBox = null;
-  if (h.self.parts) {
-    const mLv = Number(h.self.parts.mouth) || 0;
-    const bLv = Number(h.self.parts.breast) || 0;
-    const pLv = Number(h.self.parts.pussy) || 0;
-    const hasSensM = hTalents.some(t => t?.id === 'sensitive_mouth');
-    const hasSensB = hTalents.some(t => t?.id === 'sensitive_breast');
-    const hasSensP = hTalents.some(t => t?.id === 'sensitive_pussy');
-
-    const hasAnySens = hasSensM || hasSensB || hasSensP;
-    const fmtPartSeg = (lbl, lv, isSens) => isSens
-      ? `<span style="color:#f9e2af; font-weight:bold;">${lbl}★ ${lv}</span>`
-      : `<span>${lbl} ${lv}</span>`;
-
-    const partsHtml = [
-      fmtPartSeg(L('ov.chart.part_m'), mLv, hasSensM),
-      fmtPartSeg(L('ov.chart.part_b'), bLv, hasSensB),
-      fmtPartSeg(L('ov.chart.part_p'), pLv, hasSensP)
-    ].join(' <span style="color:#585b70;">/</span> ');
-
-    partsFold = createFoldableSummaryBtn({
-      stateKey: `hero_${hKey}_parts`,
-      labelHtml: partsHtml,
-      tooltip: L('char.hero.parts_tip'),
-      style: hasAnySens
-        ? 'border:1px solid #f9e2afaa; color:#cdd6f4; background:#f9e2af14;'
-        : 'border:1px solid #45475a; color:#cdd6f4;'
-    });
-
-    if (partsFold.isOpen) {
-      partsDetailBox = document.createElement('div');
-      partsDetailBox.className = 'inline-collapse-body';
-      appendSubRowToBox(partsDetailBox, L('char.hero.parts_mouth'), createInput(h.self.parts, "mouth", "number", null, null, false, ["heroines", hKey, "self", "parts", "mouth"]), null, false, "parts.mouth");
-      appendSubRowToBox(partsDetailBox, L('char.hero.parts_breast'), createInput(h.self.parts, "breast", "number", null, null, false, ["heroines", hKey, "self", "parts", "breast"]), null, false, "parts.breast");
-      appendSubRowToBox(partsDetailBox, L('char.hero.parts_pussy'), createInput(h.self.parts, "pussy", "number", null, null, false, ["heroines", hKey, "self", "parts", "pussy"]), null, false, "parts.pussy");
-      appendSubRowToBox(partsDetailBox, L('char.hero.parts_sens_lbl'), createScopedTalentPills(h, "talents", sensSpecs, ["heroines", hKey, "talents"]), null, true, "talents");
-    }
-  }
-
   const statusRows = [
     [L('char.hero.lbl_finance'), financeFold.btn, L('char.hero.finance_tip')],
     [L("rel.loneliness"), createTab1LazyNumInput(() => h.self || null, ensureHSelf, "loneliness", 0, ["heroines", hKey, "self", "loneliness"]), L('char.hero.tip_loneliness'), false, "self.loneliness"],
     [L("stat.lust"), createInput(h.self, "lust", "number", null, null, false, ["heroines", hKey, "self", "lust"]), null, false, "self.lust"],
     [L("stat.drunk"), createDrunkSelect(h.self, "drunk", ["heroines", hKey, "self", "drunk"]), null, false, "self.drunk"],
-    [L('char.hero.lbl_fertility'), createInput(h.self, "fertility", "text", "fertility", null, false, ["heroines", hKey, "self", "fertility"]), null, false, "self.fertility"],
     [L('char.hero.lbl_danger_cal'), dangerCtrlEl, null, false, "self.cycle_phase"],
-    [L('char.hero.lbl_preg'), pregFold.btn, L('char.hero.tip_preg')],
-    [L('char.hero.lbl_self_flags'), selfFlagsFold.btn, L('char.hero.tip_self_flags')],
-    [L('char.hero.lbl_acq_talents'), acqTalentsFold.btn, L('char.hero.tip_acq_talents'), false, "talents"]
+    [L('char.hero.lbl_preg'), pregJumpBtn, L('char.hero.tip_preg')],
+    [L('char.hero.lbl_self_flags'), selfFlagsFold.btn, L('char.hero.tip_self_flags')]
   ];
-  if (partsFold) {
-    statusRows.push([L('char.hero.parts_lbl'), partsFold.btn, L('char.hero.parts_tip'), false, "self.parts"]);
-  }
 
   if (typeof createTasteMatchChipsEl === 'function') {
     const tasteWrap = createTasteMatchChipsEl({
@@ -975,7 +912,6 @@ function renderHeroineEditor(area, hKey) {
   const heroIntelCount = Array.isArray(h.knowledge) ? h.knowledge.length : 0;
   const hActionBtns = [
     { label: L("btn.map"), className: 'small-btn green-btn', onClick: () => openCharacterMapModal(h.room) },
-    { label: L("btn.hero_design"), className: 'small-btn secondary', onClick: () => openModal(L('char.hero.design_modal_title', { name: getHeroineName(hKey) }), (b) => renderSingleHeroineDesignModal(b, hKey)) },
     { label: L("btn.dates", { n: heroDateCount }), className: heroDateCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openDatePlansModal('hero', hKey) },
     { label: L("btn.intel", { n: heroIntelCount }), className: heroIntelCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openKnowledgeModal('hero', hKey) },
     { label: L("btn.advanced"), className: 'small-btn secondary', onClick: () => openHeroineAdvancedModal(hKey) }
@@ -1006,10 +942,8 @@ function renderHeroineEditor(area, hKey) {
   statusCard.querySelector('h3').insertAdjacentElement('afterend', hActionBar);
 
   if (financeDetailBox) financeFold.btn.closest('.field')?.insertAdjacentElement('afterend', financeDetailBox);
-  if (pregDetailBox) pregFold.btn.closest('.field')?.insertAdjacentElement('afterend', pregDetailBox);
   if (selfFlagsFold.detailBox) selfFlagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', selfFlagsFold.detailBox);
-  if (acqTalentsFold.detailBox) acqTalentsFold.btn.closest('.field')?.insertAdjacentElement('afterend', acqTalentsFold.detailBox);
-  if (partsDetailBox && partsFold) partsFold.btn.closest('.field')?.insertAdjacentElement('afterend', partsDetailBox);
+
 
   leftCol.appendChild(statusCard);
 
@@ -1050,34 +984,10 @@ function renderHeroineEditor(area, hKey) {
       isPcView: activeManSideKeys.length === 0,
       rowsSpec: relRowsSpec
     }),
-    buildCards: (rightCol) => {
-      if (h.sides?.pc) {
-        const pcSide = h.sides.pc;
-        const pcActorName = `👤 ${saveData.pc?.name || L('common.pc_default')}`;
-        const pcFlagsFold = createFoldableFlagPills({
-          targetObj: pcSide,
-          flagSpecs: SIDE_FLAG_SPECS,
-          initPath: ["heroines", hKey, "sides", "pc"],
-          stateKey: `hero_${hKey}_pc_flags`,
-          tooltip: L("rel.flags_tip"),
-          onToggle: (prop, val) => { if (prop === "is_public") syncPublicLoverKnowledge(hKey, "pc", val); }
-        });
-        const pcRelCard = buildCard(L('char.hero.rel_card_title', { actor: pcActorName }), [
-          [L("rel.relation"), createInput(pcSide, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", "pc", "relation"]), L('char.hero.tip_hate'), false, "relation"],
-          [L("rel.flags"), pcFlagsFold.btn, L("rel.flags_tip"), false],
-          [L("rel.f2pc_aff", { name: hShort }), createInput(pcSide, "affection", "number", null, null, false, ["heroines", hKey, "sides", "pc", "affection"]), null, false, "affection", "lbl-f2m"],
-          [L("rel.f2pc_mood", { name: hShort }), createMoodInputWithWarn(pcSide, "mood", ["heroines", hKey, "sides", "pc", "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"],
-          [L("rel.dev"), createInput(pcSide, "dev", "number", null, null, false, ["heroines", hKey, "sides", "pc", "dev"]), null, false, "dev"]
-        ]);
-        if (pcFlagsFold.detailBox) {
-          pcFlagsFold.btn.closest('.field')?.insertAdjacentElement('afterend', pcFlagsFold.detailBox);
-        }
-        rightCol.appendChild(pcRelCard);
+    buildDesign: (designHost, actionsSlot) => {
+      if (typeof renderSingleHeroineDesignModal === 'function') {
+        renderSingleHeroineDesignModal(designHost, hKey, { embeddedInCharTab: true, toolbarSlot: actionsSlot });
       }
-
-      activeManSideKeys.forEach(mKey => {
-        rightCol.appendChild(buildHeroManRelCard(hKey, mKey, 'hero'));
-      });
     }
   });
 
@@ -1096,24 +1006,13 @@ function renderManEditor(area, manKey, opts = {}) {
 
   const manName = man.name || manKey;
   const layout = document.createElement('div');
-  layout.className = `split-layout${tab1Prefs.leftCollapsed ? ' is-left-collapsed' : ''}`;
+  layout.className = 'split-layout';
 
   const leftCol = document.createElement('div');
   leftCol.className = 'split-left';
 
   const manDateCount = Array.isArray(man.date_plans) ? man.date_plans.length : 0;
   const manIntelCount = Array.isArray(man.knowledge) ? man.knowledge.length : 0;
-
-  // 1) 四維數值折疊按鈕
-  const stats4Fold = createFoldableSummaryBtn({
-    stateKey: `man_${manKey}_stats4`,
-    label: L('char.man.stats4_btn', {
-      c: Number(man.charm) || 0,
-      s: Number(man.skill) || 0,
-      v: Number(man.vitality) || 0,
-      st: Number(man.stealth) || 0
-    })
-  });
 
   // 2) 財務狀況折疊按鈕（合併所持金與借款，有欠款時局部高亮並套用警示外框）
   const curMoney = Number(man.money) || 0;
@@ -1141,39 +1040,15 @@ function renderManEditor(area, manKey, opts = {}) {
     tooltip: L('char.man.flags_tip')
   });
 
-  // 房客偏好摘要按鈕（點擊直開特質設計彈窗；B7A-ENH-03 直呼 L(`man.axes.*`) 對齊靜態偵測）
-  const rawTrait = man.axes?.taste_trait;
-  const rawScene = man.axes?.taste_scene;
-  const locTrait = rawTrait ? L(`man.axes.taste_trait.${rawTrait}`) : '';
-  const locScene = rawScene ? L(`man.axes.taste_scene.${rawScene}`) : '';
-  const traitTxt = rawTrait ? ((locTrait && locTrait !== `man.axes.taste_trait.${rawTrait}`) ? locTrait : rawTrait) : L('common.none');
-  const sceneTxt = rawScene ? ((locScene && locScene !== `man.axes.taste_scene.${rawScene}`) ? locScene : rawScene) : L('common.none');
-  const tasteBtn = document.createElement('button');
-  tasteBtn.type = 'button';
-  tasteBtn.className = 'small-btn secondary';
-  tasteBtn.style.cssText = 'border:1px solid #45475a; color:#f9e2af; font-weight:normal; white-space:normal; text-align:right; line-height:1.35;';
-  tasteBtn.textContent = `${traitTxt} · ${sceneTxt} ↗`;
-  tasteBtn.title = L('char.man.taste_tip');
-  tasteBtn.onclick = () => openModal(L('char.man.design_modal_title', { name: manName }), (b) => renderSingleManDesignModal(b, manKey));
-  const tasteCol = document.createElement('div');
-  tasteCol.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; gap:5px; max-width:100%;';
-  tasteCol.appendChild(tasteBtn);
-  if (typeof createTasteMatchChipsEl === 'function') {
-    tasteCol.appendChild(createTasteMatchChipsEl({
-      mode: 'man_to_hero',
-      targetKey: manKey,
-      foldStrategy: 'both_first',
-      foldKey: `tab1_man_taste_${manKey}`,
-      align: 'right'
-    }));
-  }
-  const tasteRow = [L('char.man.lbl_taste'), tasteCol, L('char.man.taste_tip'), false, "axes.taste_trait / axes.taste_scene"];
+  // 4) 單顆「💊 強精劑」當日開關（尺寸與快慢統一置於右側「個性與素質」）
+  const manStamCtrl = buildStaminaToggleControl({
+    actorObj: man,
+    initActorObj: (typeof initialSaveData !== 'undefined' && initialSaveData?.men?.[manKey]) ? initialSaveData.men[manKey] : null
+  });
 
   const statusCard = buildCard(L('char.man.card_title', { name: manName }), [
     [L("stat.name"), createInput(man, "name", "text", null, (v) => { man.short = v; renderSubNav(); }, false, ["men", manKey, "name"]), null, false, "name & short"],
-    tasteRow,
     [L('char.man.lbl_target'), createInput(man, "target", "text", "target_heroine", null, false, ["men", manKey, "target"]), null, false, "target"],
-    [L('char.man.stats4_lbl'), stats4Fold.btn, null, false, "charm / skill / vitality / stealth"],
     [L("stat.self_trust"), man.reputation ? createInput(man.reputation, "trust", "number", null, null, false, ["men", manKey, "reputation", "trust"]) : document.createTextNode("-"), null, false, "reputation.trust"],
     [L("ov.samesex.th_mood"), (() => {
       const ctrl = createTab1LazyNumInput(() => man, () => man, "mood", 50, ["men", manKey, "mood"]);
@@ -1186,7 +1061,8 @@ function renderManEditor(area, manKey, opts = {}) {
     [L("stat.lust"), createInput(man, "lust", "number", null, null, false, ["men", manKey, "lust"]), null, false, "lust"],
     [L("stat.drunk"), createDrunkSelect(man, "drunk", ["men", manKey, "drunk"]), L('char.man.tip_drunk'), false, "drunk"],
     [L('char.hero.lbl_finance'), manFinanceFold.btn, L('char.man.finance_tip')],
-    [L('char.man.lbl_flags'), manFlagsFold.btn, L('char.man.flags_tip'), false]
+    [L('char.man.lbl_flags'), manFlagsFold.btn, L('char.man.flags_tip'), false],
+    [_charL('char.stamina_phys.lbl_stamina', '💊 強精劑'), manStamCtrl, _charL('char.stamina_phys.stamina_tip', '當日啟用強精劑時：陰莖尺寸臨時 +1 級（封頂特大）、射精量 +5（不改寫存檔原尺寸）'), false, "stamina_day"]
   ]);
 
   // B7A-BUG-04：已離開男角彈窗內（inModal）隱藏無意義之「🗺️ 地圖」按鈕
@@ -1195,7 +1071,6 @@ function renderManEditor(area, manKey, opts = {}) {
     mActionItems.push({ label: L("btn.map"), className: 'small-btn green-btn', onClick: () => openCharacterMapModal(man.room) });
   }
   mActionItems.push(
-    { label: L("btn.man_design"), className: 'small-btn secondary', onClick: () => openModal(L('char.man.design_modal_title', { name: manName }), (b) => renderSingleManDesignModal(b, manKey)) },
     { label: L("btn.dates", { n: manDateCount }), className: manDateCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openDatePlansModal('man', manKey) },
     { label: L("btn.intel", { n: manIntelCount }), className: manIntelCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openKnowledgeModal('man', manKey) },
     { label: L("btn.advanced"), className: 'small-btn secondary', onClick: () => openManAdvancedModal(manKey) }
@@ -1214,16 +1089,6 @@ function renderManEditor(area, manKey, opts = {}) {
     r.appendChild(ctrlEl);
     box.appendChild(r);
   };
-
-  if (stats4Fold.isOpen) {
-    const stats4Box = document.createElement('div');
-    stats4Box.className = 'inline-collapse-body';
-    appendMiniRow(stats4Box, L("stat.charm"), createInput(man, "charm", "number", null, null, false, ["men", manKey, "charm"]), "charm");
-    appendMiniRow(stats4Box, L("stat.skill"), createInput(man, "skill", "number", null, null, false, ["men", manKey, "skill"]), "skill");
-    appendMiniRow(stats4Box, L("stat.vitality"), createInput(man, "vitality", "number", null, null, false, ["men", manKey, "vitality"]), "vitality");
-    appendMiniRow(stats4Box, L("stat.stealth"), createInput(man, "stealth", "number", null, null, false, ["men", manKey, "stealth"]), "stealth");
-    stats4Fold.btn.closest('.field')?.insertAdjacentElement('afterend', stats4Box);
-  }
 
   if (manFinanceFold.isOpen) {
     const finBox = document.createElement('div');
@@ -1263,10 +1128,10 @@ function renderManEditor(area, manKey, opts = {}) {
         };
       })
     }),
-    buildCards: (rightCol) => {
-      heroKeys.forEach(hKey => {
-        rightCol.appendChild(buildHeroManRelCard(hKey, manKey, 'man'));
-      });
+    buildDesign: (designHost, actionsSlot) => {
+      if (typeof renderSingleManDesignModal === 'function') {
+        renderSingleManDesignModal(designHost, manKey, { embeddedInCharTab: true, toolbarSlot: actionsSlot });
+      }
     }
   });
 

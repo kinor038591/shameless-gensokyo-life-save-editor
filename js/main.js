@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11.8';
+const EDITOR_VERSION = 'v4.11.9';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -875,6 +875,7 @@ function getSubNavItems(sec) {
     items.push({ id: 'visual_map', label: L("sub.visual_map"), extraClass: 'pc-sub' });
     items.push({ id: 'housing_mgr', label: _subLbl('sub.housing_mgr', '🏠 住房・同居與請離') });
   } else if (sec === 'design') {
+    items.push({ id: 'pc_design', label: _subLbl('sub.pc_design', '👤 主角設計表'), extraClass: 'pc-sub' });
     items.push({ id: 'men_matrix', label: L("sub.men_matrix"), extraClass: 'man-sub' });
     items.push({ id: 'hero_matrix', label: L("sub.hero_matrix") });
     items.push({ id: 'recruits', label: L("sub.recruits"), extraClass: 'pc-sub' });
@@ -1111,7 +1112,8 @@ function renderEditor() {
     if (typeof renderMapSectionTab === 'function') renderMapSectionTab(editorArea);
     else renderFullWorldMapPage(editorArea);
   } else if (currentSection === 'design') {
-    if (currentSubTab === 'men_matrix') renderMenCompareMatrix(editorArea);
+    if (currentSubTab === 'pc_design' && typeof renderPcDesignPage === 'function') renderPcDesignPage(editorArea);
+    else if (currentSubTab === 'men_matrix') renderMenCompareMatrix(editorArea);
     else if (currentSubTab === 'hero_matrix') renderHeroCompareMatrix(editorArea);
     else if (currentSubTab === 'recruits') renderRecruitsEditor(editorArea);
   } else if (currentSection === 'system') {

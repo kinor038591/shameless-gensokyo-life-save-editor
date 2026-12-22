@@ -709,12 +709,26 @@ function renderStatusBoardOverview(area) {
 
     const leftPart = document.createElement('div');
     leftPart.className = 'ov-pc-bar-items';
+    const pcStaminaBoosted = (typeof isActorStaminaBoostActive === 'function')
+      ? isActorStaminaBoostActive(pc, saveData)
+      : (Number(pc.stamina_day) === (Number(saveData?.day) || 1));
+    let pcStaminaTagHtml = '';
+    if (pcStaminaBoosted) {
+      const stLbl = typeof getDrugDisplayLabel === 'function' ? getDrugDisplayLabel('stamina') : L('item.stamina');
+      const szInfo = (typeof getEffectiveSizeInfo === 'function') ? getEffectiveSizeInfo(pc, saveData) : null;
+      const effSz = szInfo ? (L(`man.field.size.${szInfo.effectiveSize}`) || szInfo.effectiveSize) : '';
+      const tipTxt = effSz
+        ? `${L('ov.status.alert_drug_tip', { drug: stLbl })} (${effSz}★ · +5)`
+        : L('ov.status.alert_drug_tip', { drug: stLbl });
+      pcStaminaTagHtml = buildOverviewDrugTagHtml('stamina', `💊 ${stLbl}`, tipTxt);
+    }
     leftPart.innerHTML = `
       <span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(pc.name || L('common.pc_default'))}</span>
       <span class="mini-tag info">${escapeHtml(L('stat.ap'))}: <strong>${escapeHtml(saveData.ap ?? 0)}</strong></span>
       <span class="mini-tag">${escapeHtml(L('stat.stamina'))}: <strong>${escapeHtml(pc.stamina ?? 0)}/${escapeHtml(pc.stamina_max ?? 0)}</strong></span>
       <span class="mini-tag">${escapeHtml(L('stat.money'))}: <strong>${escapeHtml(pc.money ?? 0)}</strong></span>
       <span class="mini-tag">${escapeHtml(L('stat.condoms'))}: <strong>${escapeHtml(pc.condoms ?? 0)}</strong></span>
+      ${pcStaminaTagHtml}
     `;
     leftPart.appendChild(createRoomJumpBtn(pc.room));
     pcBar.appendChild(leftPart);

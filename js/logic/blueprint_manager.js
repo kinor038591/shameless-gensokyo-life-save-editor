@@ -2,7 +2,11 @@
 
 const BP_MAN_STORAGE_KEY = 'sgl_editor_blueprints_man';
 const BP_HERO_STORAGE_KEY = 'sgl_editor_blueprints_hero';
+const BP_PC_STORAGE_KEY = 'sgl_editor_blueprints_pc';
 const BP_ROSTER_STORAGE_KEY = 'sgl_editor_recruit_rosters';
+const PC_EFFECTIVE_TALENT_IDS = ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill', 'potent', 'leads', 'wants_led'];
+const PC_NPC_ONLY_TALENT_IDS = ['night_raid', 'ply_drink', 'blackmail', 'ntr_hobby'];
+const PC_VALID_BUILDS = ['small', 'medium', 'large'];
 const LEGACY_STARTER_IDS = new Set(['starter_tech_master', 'starter_stamina_tank', 'starter_stealth_pro']);
 const _bpSessionOrigByObj = new WeakMap(); // 本次新增房客／候選人的初始快照（防無存檔原值導致預覽空白或無法還原）
 
@@ -107,7 +111,7 @@ const DEFAULT_HERO_PRESETS = (typeof getHeroineDefaultPresetsMap === 'function')
   : {};
 
 function loadBlueprints(type) {
-  const key = type === 'hero' ? BP_HERO_STORAGE_KEY : BP_MAN_STORAGE_KEY;
+  const key = type === 'hero' ? BP_HERO_STORAGE_KEY : (type === 'pc' ? BP_PC_STORAGE_KEY : BP_MAN_STORAGE_KEY);
   try {
     const raw = localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
@@ -126,7 +130,7 @@ function loadBlueprints(type) {
 }
 
 function saveBlueprints(type, list) {
-  const key = type === 'hero' ? BP_HERO_STORAGE_KEY : BP_MAN_STORAGE_KEY;
+  const key = type === 'hero' ? BP_HERO_STORAGE_KEY : (type === 'pc' ? BP_PC_STORAGE_KEY : BP_MAN_STORAGE_KEY);
   try {
     localStorage.setItem(key, JSON.stringify(list));
   } catch (_) {}
@@ -173,6 +177,21 @@ function getGroupedBlueprints(type, targetKey = null, isRecruit = false, targetO
       readOnlyList,
       all: [...customExclusive, ...customUniversal, ...starters, ...readOnlyList]
     };
+  }
+
+  if (type === 'pc') {
+    const starters = getStarterPcBlueprints();
+    const saveOrig = [];
+    const origPc = origRoot?.pc || targetObj;
+    if (origPc) {
+      saveOrig.push({
+        id: 'orig_pc_current',
+        name: origPc.name || ((typeof L === 'function') ? L('common.pc_default') : '主角'),
+        readOnly: true,
+        ...extractPcBlueprint(origPc, origRoot)
+      });
+    }
+    return { custom, starters, saveOrig, all: [...custom, ...starters, ...saveOrig] };
   }
 
   // 房客分群：自訂範本（全房客共用）＋ 僅當前房客／候選人的存檔原值
@@ -607,6 +626,352 @@ function applyHeroBlueprint(hObj, bp, options = {}) {
 }
 
 // ==========================================
+// 2.5. 主角純淨範本與重骰引擎（v4.11.9：支援分區套用、單項保留／留牌鎖定與零靜默汙染）
+// ==========================================
+function _bpPcL(key, fallback) {
+  if (typeof L !== 'function') return fallback;
+  const v = L(key);
+  return (v && v !== key) ? v : fallback;
+}
+
+function getStarterPcBlueprints() {
+  return [
+    {
+      id: 'starter_pc_balanced',
+      name: _bpPcL('bp.starter.pc_balanced', '🌱 均衡標準開局'),
+      readOnly: true,
+      data: {
+        build: 'medium',
+        size: 'small',
+        cum_speed: 'normal',
+        charm: 30,
+        skill: 30,
+        stealth: 30,
+        stamina: 250,
+        stamina_max: 250,
+        ap: 5,
+        money: 5000,
+        condoms: 5,
+        trust: 30,
+        talents: ['grow_vitality']
+      }
+    },
+    {
+      id: 'starter_pc_growth',
+      name: _bpPcL('bp.starter.pc_growth', '📈 四維高速成長型'),
+      readOnly: true,
+      data: {
+        build: 'medium',
+        size: 'large',
+        cum_speed: 'normal',
+        charm: 50,
+        skill: 50,
+        stealth: 50,
+        stamina: 400,
+        stamina_max: 400,
+        ap: 6,
+        money: 10000,
+        condoms: 10,
+        trust: 50,
+        talents: ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill']
+      }
+    },
+    {
+      id: 'starter_pc_potent',
+      name: _bpPcL('bp.starter.pc_potent', '🔥 精力強勢主導型'),
+      readOnly: true,
+      data: {
+        build: 'large',
+        size: 'huge',
+        cum_speed: 'late',
+        charm: 75,
+        skill: 80,
+        stealth: 60,
+        stamina: 600,
+        stamina_max: 600,
+        ap: 6,
+        money: 30000,
+        condoms: 15,
+        trust: 75,
+        talents: ['potent', 'leads', 'grow_vitality', 'grow_skill']
+      }
+    }
+  ];
+}
+
+function extractPcBlueprint(pcObj, rootObj = null) {
+  const r = rootObj || (typeof saveData !== 'undefined' ? saveData : null);
+  const p = pcObj || r?.pc || {};
+  const tIds = Array.isArray(p.talents)
+    ? Array.from(new Set(p.talents.map(t => (typeof t === 'string' ? t : t?.id)).filter(Boolean)))
+    : [];
+  return {
+    charName: p.name || '',
+    data: {
+      build: typeof p.build === 'string' ? p.build : 'medium',
+      size: typeof p.size === 'string' && p.size ? p.size : 'small',
+      cum_speed: typeof p.cum_speed === 'string' && p.cum_speed ? p.cum_speed : 'normal',
+      charm: Number(p.charm ?? 0),
+      skill: Number(p.skill ?? 0),
+      stealth: Number(p.stealth ?? 0),
+      stamina: Number(p.stamina ?? 100),
+      stamina_max: Number(p.stamina_max ?? 100),
+      ap: Number(r?.ap ?? 5),
+      money: Number(p.money ?? 0),
+      condoms: Number(p.condoms ?? 0),
+      trust: Number(p.reputation?.trust ?? 0),
+      talents: tIds
+    }
+  };
+}
+
+function applyPcBlueprint(pcObj, bp, {
+  rootObj = null,
+  applyName = false,
+  applyResources = false,
+  applyStats = true,
+  applyTalents = true,
+  skipFields = null,
+  skipTalents = null
+} = {}) {
+  if (!pcObj || !bp?.data) return;
+  const r = rootObj || (typeof saveData !== 'undefined' ? saveData : null);
+  const d = bp.data;
+  const skipF = skipFields instanceof Set ? skipFields : null;
+  const skipT = skipTalents instanceof Set ? skipTalents : null;
+  const isFSkipped = (k) => Boolean(skipF && skipF.has(k));
+
+  if (applyName && bp.charName && !isFSkipped('name')) {
+    pcObj.name = bp.charName;
+  }
+  if (d.build !== undefined && !isFSkipped('build')) {
+    pcObj.build = String(d.build);
+  }
+  if (d.size !== undefined && !isFSkipped('size')) {
+    pcObj.size = d.size;
+  }
+  if (d.cum_speed !== undefined && !isFSkipped('cum_speed')) {
+    pcObj.cum_speed = d.cum_speed;
+  }
+
+  if (applyStats) {
+    if (d.charm !== undefined && !isFSkipped('charm')) pcObj.charm = Number(d.charm);
+    if (d.skill !== undefined && !isFSkipped('skill')) pcObj.skill = Number(d.skill);
+    if (d.stealth !== undefined && !isFSkipped('stealth')) pcObj.stealth = Number(d.stealth);
+    if (d.stamina_max !== undefined && !isFSkipped('stamina_max')) pcObj.stamina_max = Number(d.stamina_max);
+    if (d.stamina !== undefined && !isFSkipped('stamina')) {
+      const cap = Number(pcObj.stamina_max ?? d.stamina_max ?? d.stamina);
+      pcObj.stamina = Math.min(Number(d.stamina), Math.max(cap, 0));
+    }
+  }
+
+  if (applyResources) {
+    if (r && d.ap !== undefined && !isFSkipped('ap')) r.ap = Number(d.ap);
+    if (d.money !== undefined && !isFSkipped('money')) pcObj.money = Number(d.money);
+    if (d.condoms !== undefined && !isFSkipped('condoms')) pcObj.condoms = Number(d.condoms);
+    if (d.trust !== undefined && !isFSkipped('trust')) {
+      if (!pcObj.reputation || typeof pcObj.reputation !== 'object') pcObj.reputation = {};
+      pcObj.reputation.trust = Number(d.trust);
+    }
+  }
+
+  if (applyTalents && Array.isArray(d.talents)) {
+    const bpIds = filterManBpTalents(d.talents);
+    const bpSet = new Set(bpIds);
+    const existingList = Array.isArray(pcObj.talents) ? pcObj.talents : [];
+    const existingById = new Map();
+    existingList.forEach(t => {
+      const id = (typeof t === 'string') ? t : t?.id;
+      if (id) existingById.set(id, (typeof t === 'object' && t) ? { ...t } : { id, day: 0 });
+    });
+
+    const allKnownIds = new Set([...existingById.keys(), ...bpIds]);
+    const nextList = [];
+    allKnownIds.forEach(id => {
+      const curHas = existingById.has(id);
+      const bpHas = bpSet.has(id);
+      const shouldHave = (skipT && skipT.has(id)) ? curHas : bpHas;
+      if (shouldHave) {
+        nextList.push(curHas ? existingById.get(id) : { id, day: 0 });
+      }
+    });
+    pcObj.talents = nextList;
+  }
+}
+
+function buildPcNameOnlyRerollBlueprint(pcObj, rootObj = null, extraAvoidNames = []) {
+  const r = rootObj || (typeof saveData !== 'undefined' ? saveData : null);
+  const p = pcObj || r?.pc;
+  if (!p) return null;
+  const avoid = collectBlueprintAvoidNames(p, false, extraAvoidNames);
+  const nextName = (typeof pickRandomRecruitName === 'function')
+    ? pickRandomRecruitName(avoid)
+    : (p.name || '');
+  const extracted = extractPcBlueprint(p, r);
+  return {
+    id: `reroll_pc_name_${Date.now()}`,
+    name: _bpPcL('bp.reroll.name_preview_title', '🎲 隨機換名預覽'),
+    charName: nextName,
+    isRerollPreview: true,
+    isNameOnlyPreview: true,
+    readOnly: true,
+    data: extracted.data
+  };
+}
+
+function buildRerollPcBlueprint(mode = 'balanced', pcObj = null, rootObj = null, prevHeld = null) {
+  const r = rootObj || (typeof saveData !== 'undefined' ? saveData : null);
+  const p = pcObj || r?.pc || {};
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pickWeightedLocal = (entries) => {
+    const total = entries.reduce((acc, x) => acc + x[1], 0);
+    let roll = Math.random() * total;
+    for (let i = 0; i < entries.length; i++) {
+      roll -= entries[i][1];
+      if (roll <= 0) return entries[i][0];
+    }
+    return entries[entries.length - 1][0];
+  };
+
+  let statRange = [20, 65];
+  let stamRange = [180, 420];
+  let growCountRange = [1, 2];
+  let potentProb = 0.25;
+  let leadProb = 0.45;
+  let sizeWeights = [['tiny', 8], ['small', 32], ['large', 42], ['huge', 18]];
+  let speedWeights = [['early', 20], ['normal', 50], ['late', 30]];
+
+  if (mode === 'growth') {
+    statRange = [35, 75];
+    stamRange = [260, 520];
+    growCountRange = [2, 4];
+    potentProb = 0.35;
+  } else if (mode === 'potent') {
+    statRange = [55, 95];
+    stamRange = [400, 750];
+    growCountRange = [1, 3];
+    potentProb = 0.90;
+    leadProb = 0.70;
+    sizeWeights = [['tiny', 0], ['small', 10], ['large', 45], ['huge', 45]];
+    speedWeights = [['early', 10], ['normal', 35], ['late', 55]];
+  } else if (mode === 'all') {
+    statRange = [10, 100];
+    stamRange = [120, 800];
+    growCountRange = [0, 4];
+    potentProb = 0.40;
+    sizeWeights = [['tiny', 25], ['small', 25], ['large', 25], ['huge', 25]];
+    speedWeights = [['early', 33], ['normal', 34], ['late', 33]];
+  }
+
+  const build = pickWeightedLocal([['small', 22], ['medium', 50], ['large', 28]]);
+  const size = pickWeightedLocal(sizeWeights);
+  const cum_speed = pickWeightedLocal(speedWeights);
+  const charm = randInt(statRange[0], statRange[1]);
+  const skill = randInt(statRange[0], statRange[1]);
+  const stealth = randInt(statRange[0], statRange[1]);
+  const stamina_max = Math.round(randInt(stamRange[0], stamRange[1]) / 10) * 10;
+
+  // 從實測對主角有效的 7 項素質抽樣（不隨機塞入 NPC AI 專用 4 項）
+  const growPool = ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill'];
+  for (let i = growPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [growPool[i], growPool[j]] = [growPool[j], growPool[i]];
+  }
+  const growN = randInt(growCountRange[0], growCountRange[1]);
+  const rolledTalents = growPool.slice(0, growN);
+  if (Math.random() < potentProb) rolledTalents.push('potent');
+  if (Math.random() < leadProb) {
+    rolledTalents.push(Math.random() < 0.6 ? 'leads' : 'wants_led');
+  }
+
+  const avoidNames = collectBlueprintAvoidNames(p, false);
+  const randName = (typeof pickRandomRecruitName === 'function')
+    ? pickRandomRecruitName(avoidNames)
+    : (p.name || '');
+
+  const data = {
+    build,
+    size,
+    cum_speed,
+    charm,
+    skill,
+    stealth,
+    stamina: stamina_max,
+    stamina_max,
+    ap: Number(r?.ap ?? 5),
+    money: Number(p.money ?? 0),
+    condoms: Number(p.condoms ?? 0),
+    trust: Number(p.reputation?.trust ?? 0),
+    talents: rolledTalents
+  };
+
+  let finalCharName = randName || p.name || '';
+  if (prevHeld && prevHeld.prevBp && prevHeld.prevBp.data) {
+    const lf = prevHeld.lockedFields instanceof Set ? prevHeld.lockedFields : new Set();
+    const lt = prevHeld.lockedTalents instanceof Set ? prevHeld.lockedTalents : new Set();
+    const prevD = prevHeld.prevBp.data;
+
+    if (lf.has('name') && prevHeld.prevBp.charName) finalCharName = prevHeld.prevBp.charName;
+    ['build', 'size', 'cum_speed', 'charm', 'skill', 'stealth', 'stamina', 'stamina_max', 'ap', 'money', 'condoms', 'trust'].forEach(fk => {
+      if (lf.has(fk) && prevD[fk] !== undefined) data[fk] = prevD[fk];
+    });
+    if (lt.size > 0) {
+      const prevTSet = new Set(Array.isArray(prevD.talents) ? prevD.talents : []);
+      const curTSet = new Set(data.talents);
+      lt.forEach(tid => {
+        if (prevTSet.has(tid)) curTSet.add(tid);
+        else curTSet.delete(tid);
+      });
+      data.talents = Array.from(curTSet);
+    }
+  }
+
+  return {
+    id: `reroll_pc_${Date.now()}`,
+    name: _bpPcL('bp.pc_reroll_label', '🎲 隨機重骰預覽'),
+    charName: finalCharName,
+    isRerollPreview: true,
+    rerollMode: mode,
+    readOnly: true,
+    data
+  };
+}
+
+function countPcBlueprintDiffs(pcObj, bp, { rootObj = null, applyName = false, applyResources = false, applyStats = true, applyTalents = true } = {}) {
+  if (!pcObj || !bp?.data) return 0;
+  const r = rootObj || (typeof saveData !== 'undefined' ? saveData : null);
+  const d = bp.data;
+  let diffs = 0;
+  const cmp = (a, b) => { if (String(a ?? '') !== String(b ?? '')) diffs++; };
+
+  if (applyName && bp.charName) cmp(pcObj.name || '', bp.charName);
+  if (d.build !== undefined) cmp(pcObj.build ?? '', d.build);
+  if (d.size !== undefined) cmp(pcObj.size ?? '', d.size);
+  if (d.cum_speed !== undefined) cmp(pcObj.cum_speed ?? '', d.cum_speed);
+
+  if (applyStats) {
+    if (d.charm !== undefined) cmp(pcObj.charm ?? 0, d.charm);
+    if (d.skill !== undefined) cmp(pcObj.skill ?? 0, d.skill);
+    if (d.stealth !== undefined) cmp(pcObj.stealth ?? 0, d.stealth);
+    if (d.stamina_max !== undefined) cmp(pcObj.stamina_max ?? 0, d.stamina_max);
+    if (d.stamina !== undefined) cmp(pcObj.stamina ?? 0, d.stamina);
+  }
+  if (applyResources) {
+    if (r && d.ap !== undefined) cmp(r.ap ?? 0, d.ap);
+    if (d.money !== undefined) cmp(pcObj.money ?? 0, d.money);
+    if (d.condoms !== undefined) cmp(pcObj.condoms ?? 0, d.condoms);
+    if (d.trust !== undefined) cmp(pcObj.reputation?.trust ?? 0, d.trust);
+  }
+  if (applyTalents && Array.isArray(d.talents)) {
+    const bpSet = new Set(filterManBpTalents(d.talents));
+    const curSet = new Set((Array.isArray(pcObj.talents) ? pcObj.talents : []).map(t => (typeof t === 'string' ? t : t?.id)).filter(Boolean));
+    bpSet.forEach(id => { if (!curSet.has(id)) diffs++; });
+    curSet.forEach(id => { if (!bpSet.has(id)) diffs++; });
+  }
+  return diffs;
+}
+
+// ==========================================
 // 3. 整包 JSON 備份建構與驗證合併（純資料層；檔案下載／挑選對話框位於 modal_blueprint.js）
 // ==========================================
 function buildAllBlueprintsExportPayload() {
@@ -620,13 +985,14 @@ function buildAllBlueprintsExportPayload() {
     exported_at: new Date().toISOString(),
     manBlueprints: loadBlueprints('man'),
     heroBlueprints: loadBlueprints('hero'),
+    pcBlueprints: loadBlueprints('pc'),
     recruitRosters: Array.isArray(rosters) ? rosters : []
   };
 }
 
 function importAllBlueprintsPayload(parsed) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-      (!Array.isArray(parsed.manBlueprints) && !Array.isArray(parsed.heroBlueprints) && !Array.isArray(parsed.recruitRosters))) {
+      (!Array.isArray(parsed.manBlueprints) && !Array.isArray(parsed.heroBlueprints) && !Array.isArray(parsed.pcBlueprints) && !Array.isArray(parsed.recruitRosters))) {
     return { ok: false, reason: 'invalid_format' };
   }
 
@@ -638,7 +1004,7 @@ function importAllBlueprintsPayload(parsed) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) return;
       const cleanName = String(item.name || '').trim();
       if (!cleanName) return;
-      if (type === 'man' || type === 'hero') {
+      if (type === 'man' || type === 'hero' || type === 'pc') {
         if (!item.data || typeof item.data !== 'object' || Array.isArray(item.data)) return;
         if (type === 'man' && LEGACY_STARTER_IDS.has(item.id)) return;
         const nextItem = {
@@ -673,6 +1039,7 @@ function importAllBlueprintsPayload(parsed) {
 
   let manCount = 0;
   let heroCount = 0;
+  let pcCount = 0;
   let rosterCount = 0;
 
   if (Array.isArray(parsed.manBlueprints)) {
@@ -685,6 +1052,11 @@ function importAllBlueprintsPayload(parsed) {
     saveBlueprints('hero', mergeByKey('hero', loadBlueprints('hero'), validHeroes));
     heroCount = validHeroes.length;
   }
+  if (Array.isArray(parsed.pcBlueprints)) {
+    const validPc = normalizeEntries('pc', parsed.pcBlueprints);
+    saveBlueprints('pc', mergeByKey('pc', loadBlueprints('pc'), validPc));
+    pcCount = validPc.length;
+  }
   if (Array.isArray(parsed.recruitRosters)) {
     let curR = [];
     try { curR = JSON.parse(localStorage.getItem(BP_ROSTER_STORAGE_KEY) || '[]'); } catch (_) {}
@@ -695,7 +1067,7 @@ function importAllBlueprintsPayload(parsed) {
     rosterCount = validRosters.length;
   }
 
-  return { ok: true, manCount, heroCount, rosterCount };
+  return { ok: true, manCount, heroCount, pcCount, rosterCount };
 }
 
 // v4.9.3 共用契約：清除全部範本與候選人組合（含防禦性清理遺留鍵 sgl_editor_blueprints_v1；供 Batch 4 設定中心呼叫，嚴格零 DOM）
@@ -703,6 +1075,7 @@ function resetAllBlueprintsAndRosters() {
   const keys = [
     BP_MAN_STORAGE_KEY,
     BP_HERO_STORAGE_KEY,
+    BP_PC_STORAGE_KEY,
     BP_ROSTER_STORAGE_KEY,
     'sgl_editor_blueprints_v1'
   ];

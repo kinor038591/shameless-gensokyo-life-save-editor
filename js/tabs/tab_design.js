@@ -146,25 +146,52 @@ function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
 // ==========================================
 // 彈窗專用：單一女主角個性與先天素質設計視窗（不跳離原分頁）
 // ==========================================
-function renderSingleHeroineDesignModal(body, hKey) {
+
+
+function _buildCompactStatsGrid(specs) {
+  const grid = document.createElement('div');
+  grid.className = 'tab1-stats-grid';
+  specs.forEach(({ label, ctrl, tip = null, paramKey = null }) => {
+    const cell = document.createElement('div');
+    cell.className = 'tab1-stat-cell';
+    const lbl = document.createElement('label');
+    lbl.className = 'tab1-stat-lbl';
+    lbl.textContent = label;
+    const tipParts = [];
+    if (tip) tipParts.push(tip);
+    if (paramKey) tipParts.push(L('common.param_prefix', { param: paramKey }));
+    if (tipParts.length > 0) lbl.title = tipParts.join('｜');
+    cell.append(lbl, ctrl);
+    grid.appendChild(cell);
+  });
+  return grid;
+}
+function _buildSizeBoostNoteEl(actorObj) {
+  const info = (typeof getEffectiveSizeInfo === 'function') ? getEffectiveSizeInfo(actorObj, saveData) : null;
+  if (!info || !info.boosted) return null;
+  const getSz = (sz) => {
+    const loc = L(`man.field.size.${sz}`);
+    return (loc && loc !== `man.field.size.${sz}`) ? loc : sz;
+  };
+  const note = document.createElement('div');
+  note.className = 'tab1-size-boost-note';
+  note.style.marginTop = '4px';
+  note.textContent = info.upgraded
+    ? _designPcL('char.stamina_phys.note_upgraded', '實戰尺寸：{base} ➔ {eff}（強精劑 +1 級・射精量 +5）', { base: getSz(info.baseSize), eff: getSz(info.effectiveSize) })
+    : _designPcL('char.stamina_phys.note_capped', '實戰尺寸：{eff}（已達上限・射精量 +5）', { eff: getSz(info.effectiveSize) });
+  return note;
+}
+function renderSingleHeroineDesignModal(body, hKey, opts = {}) {
+  const embeddedInCharTab = Boolean(opts && opts.embeddedInCharTab);
+  const toolbarSlot = opts?.toolbarSlot || null;
   const hObj = saveData.heroines?.[hKey];
   if (!hObj) return;
   if (!hObj.traits) hObj.traits = {};
   if (!hObj.self) hObj.self = {};
 
-  const topBar = document.createElement('div');
-  topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
-  const heroHintSpan = document.createElement('span');
-  heroHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
-  heroHintSpan.textContent = L('design.hero_modal.hint', { name: getHeroineName(hKey) });
-  topBar.appendChild(heroHintSpan);
-
-  const btnGroup = document.createElement('div');
-  btnGroup.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
-
   const bpBtn = document.createElement('button');
   bpBtn.type = 'button';
-  bpBtn.className = 'small-btn secondary';
+  bpBtn.className = 'small-btn purple-btn';
   bpBtn.textContent = L('bp.btn_open_modal');
   bpBtn.onclick = () => openBlueprintModal({
     type: 'hero',
@@ -173,7 +200,6 @@ function renderSingleHeroineDesignModal(body, hKey) {
     targetObj: hObj,
     heroKey: hKey
   });
-  btnGroup.appendChild(bpBtn);
 
   const jumpAllBtn = document.createElement('button');
   jumpAllBtn.type = 'button';
@@ -184,25 +210,36 @@ function renderSingleHeroineDesignModal(body, hKey) {
     else closeModal();
     switchSection('design', 'hero_matrix');
   };
-  btnGroup.appendChild(jumpAllBtn);
 
-  topBar.appendChild(btnGroup);
-  body.appendChild(topBar);
+  if (embeddedInCharTab && toolbarSlot) {
+    toolbarSlot.append(bpBtn, jumpAllBtn);
+  } else {
+    const topBar = document.createElement('div');
+    topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
+    const heroHintSpan = document.createElement('span');
+    heroHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
+    heroHintSpan.textContent = L('design.hero_modal.hint', { name: getHeroineName(hKey) });
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
+    btnGroup.append(bpBtn, jumpAllBtn);
+    topBar.append(heroHintSpan, btnGroup);
+    body.appendChild(topBar);
+  }
 
   const grid = document.createElement('div');
-  grid.className = 'grid modal-grid-2';
+  grid.className = embeddedInCharTab ? 'grid tab1-design-grid' : 'grid modal-grid-2';
 
   const traitRows = [
-    [L('hero.field.fertility'), createPillGroup(hObj.self, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), true, "self.fertility"],
-    [L('hero.traits.sociability'), createPillGroup(hObj.traits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, true, "traits.sociability"],
-    [L('hero.traits.chastity'), createPillGroup(hObj.traits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, true, "traits.chastity"],
-    [L('hero.traits.fickleness'), createPillGroup(hObj.traits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, true, "traits.fickleness"],
-    [L('hero.traits.jealousy'), createPillGroup(hObj.traits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, true, "traits.jealousy"],
-    [L('hero.traits.initiative'), createPillGroup(hObj.traits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, true, "traits.initiative"],
-    [L('hero.traits.sensitivity'), createPillGroup(hObj.traits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, true, "traits.sensitivity"],
-    [L('hero.traits.loneliness'), createPillGroup(hObj.traits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, true, "traits.loneliness"],
-    [L('hero.traits.libido'), createPillGroup(hObj.traits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, true, "traits.libido"],
-    [L('hero.traits.shyness'), createPillGroup(hObj.traits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, true, "traits.shyness"]
+    [L('hero.field.fertility'), createPillGroup(hObj.self, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), false, "self.fertility"],
+    [L('hero.traits.sociability'), createPillGroup(hObj.traits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, false, "traits.sociability"],
+    [L('hero.traits.chastity'), createPillGroup(hObj.traits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, false, "traits.chastity"],
+    [L('hero.traits.fickleness'), createPillGroup(hObj.traits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, false, "traits.fickleness"],
+    [L('hero.traits.jealousy'), createPillGroup(hObj.traits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, false, "traits.jealousy"],
+    [L('hero.traits.initiative'), createPillGroup(hObj.traits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, false, "traits.initiative"],
+    [L('hero.traits.sensitivity'), createPillGroup(hObj.traits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, false, "traits.sensitivity"],
+    [L('hero.traits.loneliness'), createPillGroup(hObj.traits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, false, "traits.loneliness"],
+    [L('hero.traits.libido'), createPillGroup(hObj.traits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, false, "traits.libido"],
+    [L('hero.traits.shyness'), createPillGroup(hObj.traits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, false, "traits.shyness"]
   ];
   grid.appendChild(buildCard(L('design.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
@@ -223,17 +260,82 @@ function renderSingleHeroineDesignModal(body, hKey) {
       "talents[serves].arg"
     ]);
   }
-  if (sensTalentSpecs.length > 0) {
-    talentCardRows.push([
-      L('char.hero.parts_sens_lbl'),
-      createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }),
-      L('char.hero.parts_tip'),
-      true,
-      "talents"
-    ]);
+  if (embeddedInCharTab) {
+    // 欄 2：先天素質 ＋ 侍奉主人
+    const innateCard = buildCard(L('design.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), talentCardRows);
+    grid.appendChild(innateCard);
+
+    // 欄 3：後天素質 ＋ 部位開發度 ＋ 開發敏感素質
+    const hTalents = Array.isArray(hObj.talents) ? hObj.talents : [];
+    const innateAndCrossIds = new Set(allInnateOrdered.map(t => t.id));
+    const sensIds = new Set(['sensitive_mouth', 'sensitive_breast', 'sensitive_pussy']);
+    const acqEventSpecs = ACQUIRED_HEROINE_TALENTS.filter(t => !sensIds.has(t.id) && !innateAndCrossIds.has(t.id));
+    hTalents.forEach(t => {
+      if (t?.id && !innateAndCrossIds.has(t.id) && !sensIds.has(t.id) && !acqEventSpecs.some(x => x.id === t.id)) {
+        acqEventSpecs.push({ id: t.id, label: L('char.hero.detected_talent', { id: t.id }) });
+      }
+    });
+    const acqPartsRows = [
+      [
+        L('char.hero.lbl_acq_talents'),
+        createScopedTalentPills(hObj, "talents", acqEventSpecs, ["heroines", hKey, "talents"]),
+        L('char.hero.tip_acq_talents'),
+        true,
+        "talents"
+      ]
+    ];
+    if (hObj.self?.parts) {
+      const partsWrap = document.createElement('div');
+      partsWrap.className = 'tab1-parts-grid';
+      [
+        ['mouth',  L('char.hero.parts_mouth'),  'sensitive_mouth'],
+        ['breast', L('char.hero.parts_breast'), 'sensitive_breast'],
+        ['pussy',  L('char.hero.parts_pussy'),  'sensitive_pussy']
+      ].forEach(([partKey, partLbl, sensId]) => {
+        const hasSens = hTalents.some(t => t?.id === sensId);
+        const cell = document.createElement('div');
+        cell.className = 'tab1-part-cell';
+        const lbl = document.createElement('span');
+        lbl.className = `tab1-part-lbl${hasSens ? ' is-sens' : ''}`;
+        lbl.textContent = hasSens ? `${partLbl} ★` : partLbl;
+        cell.append(lbl, createInput(hObj.self.parts, partKey, "number", null, null, false, ["heroines", hKey, "self", "parts", partKey]));
+        partsWrap.appendChild(cell);
+      });
+      acqPartsRows.push([
+        L('char.hero.parts_lbl'),
+        partsWrap,
+        L('char.hero.parts_tip'),
+        true,
+        "self.parts"
+      ]);
+    }
+    if (sensTalentSpecs.length > 0) {
+      acqPartsRows.push([
+        L('char.hero.parts_sens_lbl'),
+        createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }),
+        L('char.hero.parts_tip'),
+        true,
+        "talents"
+      ]);
+    }
+    const acqPartsCard = buildCard(
+      _designPcL('design.hero_modal.card_acq_parts', '💎 【{name}】後天素質與部位開發', { name: getHeroineName(hKey, true) }),
+      acqPartsRows
+    );
+    grid.appendChild(acqPartsCard);
+  } else {
+    if (sensTalentSpecs.length > 0) {
+      talentCardRows.push([
+        L('char.hero.parts_sens_lbl'),
+        createScopedTalentPills(hObj, "talents", sensTalentSpecs, ["heroines", hKey, "talents"], { defaultDay: 0 }),
+        L('char.hero.parts_tip'),
+        true,
+        "talents"
+      ]);
+    }
+    const talentCard = buildCard(L('design.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), talentCardRows);
+    grid.appendChild(talentCard);
   }
-  const talentCard = buildCard(L('design.hero_modal.card_talents', { name: getHeroineName(hKey, true) }), talentCardRows);
-  grid.appendChild(talentCard);
 
   body.appendChild(grid);
 }
@@ -241,20 +343,12 @@ function renderSingleHeroineDesignModal(body, hKey) {
 // ==========================================
 // 彈窗專用：單一房客（男角）特質與能力設計視窗（不跳離原分頁）
 // ==========================================
-function renderSingleManDesignModal(body, mKey) {
+function renderSingleManDesignModal(body, mKey, opts = {}) {
+  const embeddedInCharTab = Boolean(opts && opts.embeddedInCharTab);
+  const toolbarSlot = opts?.toolbarSlot || null;
   const m = saveData.men?.[mKey];
   if (!m) return;
   if (!m.axes) m.axes = {};
-
-  const topBar = document.createElement('div');
-  topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
-  const manHintSpan = document.createElement('span');
-  manHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
-  manHintSpan.textContent = L('design.man_modal.hint', { name: m.name || mKey });
-  topBar.appendChild(manHintSpan);
-
-  const btnGroup = document.createElement('div');
-  btnGroup.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
 
   const bpBtn = document.createElement('button');
   bpBtn.type = 'button';
@@ -268,7 +362,6 @@ function renderSingleManDesignModal(body, mKey) {
     targetKey: mKey,
     isRecruit: false
   });
-  btnGroup.appendChild(bpBtn);
 
   const jumpAllBtn = document.createElement('button');
   jumpAllBtn.type = 'button';
@@ -279,39 +372,127 @@ function renderSingleManDesignModal(body, mKey) {
     else closeModal();
     switchSection('design', 'men_matrix');
   };
-  btnGroup.appendChild(jumpAllBtn);
 
-  topBar.appendChild(btnGroup);
-  body.appendChild(topBar);
+  if (embeddedInCharTab && toolbarSlot) {
+    toolbarSlot.append(bpBtn, jumpAllBtn);
+  } else {
+    const topBar = document.createElement('div');
+    topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
+    const manHintSpan = document.createElement('span');
+    manHintSpan.style.cssText = 'font-size:0.84em; color:#89dceb;';
+    manHintSpan.textContent = L('design.man_modal.hint', { name: m.name || mKey });
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap;';
+    btnGroup.append(bpBtn, jumpAllBtn);
+    topBar.append(manHintSpan, btnGroup);
+    body.appendChild(topBar);
+  }
 
   const grid = document.createElement('div');
-  grid.className = 'grid modal-grid-2';
+  grid.className = embeddedInCharTab ? 'grid tab1-design-grid' : 'grid modal-grid-2';
 
-  const baseRows = [
-    [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), true, "pattern"],
-    [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), true, "power"],
-    [L('man.field.size'), createPillGroup(m, "size", "size", null, ["men", mKey, "size"]), L('man.field.size.tip'), true, "size"],
-    [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), true, "cum_speed"],
-    [L('stat.charm'), createInput(m, "charm", "number", null, null, false, ["men", mKey, "charm"]), null, false, "charm"],
-    [L('stat.skill'), createInput(m, "skill", "number", null, null, false, ["men", mKey, "skill"]), null, false, "skill"],
-    [L('stat.vitality'), createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), null, false, "vitality"],
-    [L('stat.stealth'), createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]), null, false, "stealth"]
-  ];
-  grid.appendChild(buildCard(L('design.man_modal.card_base', { name: m.name || mKey }), baseRows));
+  const manSizeCtrl = (() => {
+    const pills = createPillGroup(m, "size", "size", null, ["men", mKey, "size"]);
+    const boostNote = _buildSizeBoostNoteEl(m);
+    if (!boostNote) return pills;
+    const box = document.createElement('div');
+    box.className = 'tab1-size-boost-wrap';
+    box.append(pills, boostNote);
+    return box;
+  })();
 
   const talentPool = getMenTalentsWithDetected([m]);
-  const axesRows = [
-    [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), true, "axes.taste_trait"],
-    [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), true, "axes.taste_scene"],
-    ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
-    [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), true, "axes.approach"],
-    [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), true, "axes.keep"],
-    [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), true, "axes.stance"],
-    [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), true, "axes.roughness"],
-    [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"],
-    [L('design.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
-  ];
-  grid.appendChild(buildCard(L('design.man_modal.card_axes_v14'), axesRows));
+
+  if (embeddedInCharTab) {
+    // 欄 1：基礎設定 ＋ 2×2 緊湊四維格
+    const manStatsGrid = _buildCompactStatsGrid([
+      { label: L('stat.charm'),    ctrl: createInput(m, "charm", "number", null, null, false, ["men", mKey, "charm"]),       paramKey: "charm" },
+      { label: L('stat.skill'),    ctrl: createInput(m, "skill", "number", null, null, false, ["men", mKey, "skill"]),       paramKey: "skill" },
+      { label: L('stat.vitality'), ctrl: createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), paramKey: "vitality" },
+      { label: L('stat.stealth'),  ctrl: createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]),   paramKey: "stealth" }
+    ]);
+    const baseRows = [
+      [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), false, "pattern"],
+      [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), false, "power"],
+      [L('man.field.size'), manSizeCtrl, L('man.field.size.tip'), false, "size"],
+      [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), false, "cum_speed"],
+      [L('bp.preview.sec_stats'), manStatsGrid, null, true, "charm / skill / vitality / stealth"]
+    ];
+    grid.appendChild(buildCard(L('design.man_modal.card_base', { name: m.name || mKey }), baseRows));
+
+    // 欄 2：偏好、偏好命中預覽與行為六軸
+    const axesOnlyRows = [
+      [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), false, "axes.taste_trait"],
+      [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), false, "axes.taste_scene"],
+      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
+      [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), false, "axes.approach"],
+      [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), false, "axes.keep"],
+      [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
+      [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
+      [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"]
+    ];
+    grid.appendChild(buildCard(_designPcL('design.man_modal.card_axes_only', '🎭 偏好與行為六軸'), axesOnlyRows));
+
+    // 欄 3：具備素質（成長・精力・互動 7 項 ＋ 自主行為 AI 4 項）
+    const coreIds = (typeof PC_EFFECTIVE_TALENT_IDS !== 'undefined')
+      ? PC_EFFECTIVE_TALENT_IDS
+      : ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill', 'potent', 'leads', 'wants_led'];
+    const aiIds = (typeof PC_NPC_ONLY_TALENT_IDS !== 'undefined')
+      ? PC_NPC_ONLY_TALENT_IDS
+      : ['night_raid', 'ply_drink', 'blackmail', 'ntr_hobby'];
+    const poolMap = new Map(talentPool.map(t => [t.id, t]));
+    const coreSpecs = coreIds.map(id => poolMap.get(id)).filter(Boolean);
+    const aiSpecs = aiIds.map(id => poolMap.get(id)).filter(Boolean);
+    const knownSet = new Set([...coreIds, ...aiIds]);
+    const extraSpecs = talentPool.filter(t => !knownSet.has(t.id));
+
+    const manTalentRows = [
+      [
+        _designPcL('design.man_modal.talents_core_lbl', '📈 成長、精力與互動'),
+        (typeof createScopedTalentPills === 'function')
+          ? createScopedTalentPills(m, "talents", [...coreSpecs, ...extraSpecs], ["men", mKey, "talents"], { defaultDay: 0 })
+          : createArrayTogglePills(m, "talents", [...coreSpecs, ...extraSpecs], ["men", mKey, "talents"], true),
+        null,
+        true,
+        "talents"
+      ],
+      [
+        _designPcL('design.man_modal.talents_ai_lbl', '🕵️ 自主行為 (AI)'),
+        (typeof createScopedTalentPills === 'function')
+          ? createScopedTalentPills(m, "talents", aiSpecs, ["men", mKey, "talents"], { defaultDay: 0 })
+          : createArrayTogglePills(m, "talents", aiSpecs, ["men", mKey, "talents"], true),
+        null,
+        true,
+        "talents"
+      ]
+    ];
+    grid.appendChild(buildCard(_designPcL('design.man_modal.card_talents', '✨ 【{name}】具備素質', { name: m.name || mKey }), manTalentRows));
+  } else {
+    const baseRows = [
+      [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), false, "pattern"],
+      [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), false, "power"],
+      [L('man.field.size'), manSizeCtrl, L('man.field.size.tip'), false, "size"],
+      [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), false, "cum_speed"],
+      [L('stat.charm'), createInput(m, "charm", "number", null, null, false, ["men", mKey, "charm"]), null, false, "charm"],
+      [L('stat.skill'), createInput(m, "skill", "number", null, null, false, ["men", mKey, "skill"]), null, false, "skill"],
+      [L('stat.vitality'), createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), null, false, "vitality"],
+      [L('stat.stealth'), createInput(m, "stealth", "number", null, null, false, ["men", mKey, "stealth"]), null, false, "stealth"]
+    ];
+    grid.appendChild(buildCard(L('design.man_modal.card_base', { name: m.name || mKey }), baseRows));
+
+    const axesRows = [
+      [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), false, "axes.taste_trait"],
+      [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), false, "axes.taste_scene"],
+      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
+      [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), false, "axes.approach"],
+      [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), false, "axes.keep"],
+      [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
+      [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
+      [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"],
+      [L('design.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
+    ];
+    grid.appendChild(buildCard(L('design.man_modal.card_axes_v14'), axesRows));
+  }
 
   body.appendChild(grid);
 }
@@ -1119,4 +1300,348 @@ function renderHeroCompareMatrix(area) {
   wrapTalents.appendChild(tblTalents);
   area.appendChild(wrapTalents);
   attachCompareScrollControls(area, wrapTalents, talentActions);
+}
+
+
+// ==========================================
+// v4.11.9：主角設計表（Tab 6 獨立子頁 ＋ Tab 2 右側「個性與素質」共用）
+// ==========================================
+function _designPcL(key, fallback, vars = null) {
+  let out = fallback;
+  if (typeof L === 'function') {
+    const v = L(key, vars);
+    if (v && v !== key) out = v;
+  }
+  if (vars && typeof out === 'string') {
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
+  }
+  return out;
+}
+
+function _buildPcBuildControl(pc, onUpdated = null) {
+  const knownSpecs = [
+    { val: 'small',  rawLbl: _designPcL('pc.build.small',  '身材矮小 (small)') },
+    { val: 'medium', rawLbl: _designPcL('pc.build.medium', '身材中等 (medium)') },
+    { val: 'large',  rawLbl: _designPcL('pc.build.large',  '身材高大 (large)') }
+  ];
+  const knownVals = new Set(knownSpecs.map(s => s.val));
+  const curVal = String(pc?.build ?? '');
+  const initVal = getInitialByPath(['pc', 'build']);
+  const hadInit = initVal !== undefined;
+  const normInit = hadInit ? String(initVal ?? '') : '';
+  const isUnknown = Boolean(curVal && !knownVals.has(curVal));
+  const isChanged = curVal !== normInit;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  wrap.style.flexWrap = 'wrap';
+
+  if (isChanged) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    revBtn.textContent = '↺';
+    revBtn.title = L('common.revert_to', { val: normInit || L('common.none') });
+    revBtn.onclick = () => {
+      if (!hadInit) delete pc.build;
+      else pc.build = initVal;
+      notifyDataChanged();
+      if (typeof onUpdated === 'function') onUpdated();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  const group = document.createElement('div');
+  group.className = 'pill-group';
+
+  knownSpecs.forEach(sp => {
+    const shortLbl = sp.rawLbl.replace(/\s*\([^)]+\)\s*$/, '').trim() || sp.val;
+    const pill = document.createElement('span');
+    pill.className = `pill${curVal === sp.val ? ' selected' : ''}`;
+    pill.textContent = shortLbl;
+    pill.title = sp.rawLbl;
+    pill.onclick = () => {
+      pc.build = sp.val;
+      notifyDataChanged();
+      if (typeof onUpdated === 'function') onUpdated();
+    };
+    group.appendChild(pill);
+  });
+
+  if (isUnknown) {
+    const rawInp = document.createElement('input');
+    rawInp.type = 'text';
+    rawInp.className = 'tab1-build-unknown-inp';
+    rawInp.value = curVal;
+    rawInp.title = _designPcL('pc.build.unknown_tip', '偵測到存檔含未收錄之體型值「{val}」，可直接手動編輯或點擊左側標準體型膠囊切換', { val: curVal });
+    rawInp.onchange = (e) => {
+      const nv = e.target.value.trim();
+      if (!nv && !hadInit) delete pc.build;
+      else pc.build = nv;
+      notifyDataChanged();
+      if (typeof onUpdated === 'function') onUpdated();
+    };
+    group.appendChild(rawInp);
+  }
+
+  wrap.appendChild(group);
+  return wrap;
+}
+
+function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab = false, toolbarSlot = null } = {}) {
+  const pc = saveData?.pc;
+  if (!pc) return;
+  const pcName = pc.name || L('common.pc_default');
+  const rerenderSelf = () => {
+    if (embeddedInCharTab && typeof refreshTab1View === 'function') {
+      refreshTab1View();
+      return;
+    }
+    container.innerHTML = '';
+    _buildPcDesignContent(container, { inModal, embeddedInCharTab, toolbarSlot: null });
+  };
+
+  const bpBtn = document.createElement('button');
+  bpBtn.type = 'button';
+  bpBtn.className = 'small-btn purple-btn';
+  bpBtn.textContent = _designPcL('bp.btn_open_pc_modal', '📋 主角範本 / 重骰');
+  bpBtn.onclick = () => {
+    if (typeof openBlueprintModal === 'function') {
+      openBlueprintModal({
+        type: 'pc',
+        title: _designPcL('bp.pc_modal_title', '📋 主角範本與重骰：{name}', { name: pcName }),
+        hint: _designPcL('bp.pc_modal_hint', '可將目前主角存成範本、套用內建或自訂範本，或依偏向隨機重骰並逐項鎖定留牌。'),
+        targetObj: pc,
+        targetKey: 'pc',
+        isRecruit: false
+      });
+    }
+  };
+
+  const navBtn = document.createElement('button');
+  navBtn.type = 'button';
+  navBtn.className = 'small-btn secondary';
+  if (inModal || embeddedInCharTab) {
+    navBtn.textContent = _designPcL('design.pc.btn_open_page', '↗ 前往主角設計表');
+    navBtn.onclick = () => {
+      if (typeof closeAllModals === 'function') closeAllModals();
+      else closeModal();
+      switchSection('design', 'pc_design');
+    };
+  } else {
+    navBtn.textContent = _designPcL('design.pc.btn_back_status', '👤 返回主角動態頁');
+    navBtn.onclick = () => switchSection('characters', 'pc');
+  }
+
+  if (embeddedInCharTab && toolbarSlot) {
+    toolbarSlot.append(bpBtn, navBtn);
+  } else {
+    const topBar = document.createElement('div');
+    topBar.className = 'tab1-rel-toolbar';
+    topBar.style.marginBottom = '10px';
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:inline-flex; gap:6px; flex-wrap:wrap; align-items:center;';
+    btnGroup.append(bpBtn, navBtn);
+    const hintSpan = document.createElement('span');
+    hintSpan.style.cssText = 'font-size:0.82em; color:#89dceb; padding-left:10px; border-left:1px solid #313244;';
+    hintSpan.textContent = _designPcL(
+      'design.pc.hint',
+      '集中調整主角外觀、能力、資源與天賦素質（天賦實測即時生效，遊戲內狀態欄不顯示）。'
+    );
+    topBar.append(btnGroup, hintSpan);
+    container.appendChild(topBar);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = inModal ? 'grid modal-grid-2' : 'grid tab1-design-grid';
+
+  const sizeInfo = (typeof getEffectiveSizeInfo === 'function')
+    ? getEffectiveSizeInfo(pc, saveData)
+    : {
+        baseSize: pc.size || 'small',
+        effectiveSize: pc.size || 'small',
+        boosted: Number(pc.stamina_day) === (Number(saveData?.day) || 1),
+        upgraded: false,
+        capped: false,
+        curDay: Number(saveData?.day) || 1
+      };
+
+  const getSzLbl = (sz) => {
+    const loc = L(`man.field.size.${sz}`);
+    return (loc && loc !== `man.field.size.${sz}`) ? loc : sz;
+  };
+  const baseSzTxt = getSzLbl(sizeInfo.baseSize);
+  const effSzTxt = getSzLbl(sizeInfo.effectiveSize);
+
+  const pcSizeCtrl = (() => {
+    const pills = createPillGroup(pc, 'size', 'size', () => rerenderSelf(), ['pc', 'size']);
+    const boostNote = _buildSizeBoostNoteEl(pc);
+    if (!boostNote) return pills;
+    const box = document.createElement('div');
+    box.className = 'tab1-size-boost-wrap';
+    box.append(pills, boostNote);
+    return box;
+  })();
+
+  // 天賦素質區塊（Tab 2 右卡獨立顯示 / Tab 6 併於右卡下方）
+  const effIds = (typeof PC_EFFECTIVE_TALENT_IDS !== 'undefined')
+    ? PC_EFFECTIVE_TALENT_IDS
+    : ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill', 'potent', 'leads', 'wants_led'];
+  const npcIds = (typeof PC_NPC_ONLY_TALENT_IDS !== 'undefined')
+    ? PC_NPC_ONLY_TALENT_IDS
+    : ['night_raid', 'ply_drink', 'blackmail', 'ntr_hobby'];
+
+  const allManSpecs = getMenTalentsWithDetected([pc]);
+  const specById = new Map(allManSpecs.map(s => [s.id, s]));
+  const effSpecs = effIds.map(id => specById.get(id)).filter(Boolean);
+  const npcSpecs = npcIds.map(id => specById.get(id)).filter(Boolean);
+  const knownSet = new Set([...effIds, ...npcIds]);
+  const extraSpecs = allManSpecs.filter(s => !knownSet.has(s.id));
+
+  const talentArea = document.createElement('div');
+  talentArea.style.cssText = 'display:flex; flex-direction:column; gap:8px; width:100%;';
+
+  const effHint = document.createElement('div');
+  effHint.style.cssText = 'font-size:0.78em; color:var(--text-sub); line-height:1.45;';
+  effHint.textContent = _designPcL(
+    'design.pc.talents_eff_hint',
+    '實測對主角即時生效（成長類 +50%、主導/被主導自身量表 +30%、精力強射精量 +5 且與強精劑疊加）；遊戲狀態欄不顯示。'
+  );
+  talentArea.appendChild(effHint);
+
+  const effPills = (typeof createScopedTalentPills === 'function')
+    ? createScopedTalentPills(pc, 'talents', [...effSpecs, ...extraSpecs], ['pc', 'talents'], { defaultDay: 0 })
+    : createArrayTogglePills(pc, 'talents', [...effSpecs, ...extraSpecs], ['pc', 'talents'], true);
+  talentArea.appendChild(effPills);
+
+  const hasAnyNpcTalent = Array.isArray(pc.talents) && pc.talents.some(t => npcIds.includes(t?.id));
+  const npcDetails = document.createElement('details');
+  npcDetails.style.cssText = 'margin-top:4px; padding:6px 8px; background:#11111b; border:1px dashed #313244; border-radius:6px;';
+  if (hasAnyNpcTalent) npcDetails.open = true;
+
+  const npcSum = document.createElement('summary');
+  npcSum.style.cssText = 'cursor:pointer; font-size:0.78em; color:var(--text-muted); user-select:none;';
+  npcSum.textContent = _designPcL(
+    'design.pc.talents_npc_summary',
+    '🧪 NPC 自主行為素質（4 項・對玩家主控無顯著效果，僅供研究留存）'
+  );
+  npcDetails.appendChild(npcSum);
+
+  const npcBody = document.createElement('div');
+  npcBody.style.marginTop = '8px';
+  const npcPills = (typeof createScopedTalentPills === 'function')
+    ? createScopedTalentPills(pc, 'talents', npcSpecs, ['pc', 'talents'], { defaultDay: 0 })
+    : createArrayTogglePills(pc, 'talents', npcSpecs, ['pc', 'talents'], true);
+  npcBody.appendChild(npcPills);
+  npcDetails.appendChild(npcBody);
+  talentArea.appendChild(npcDetails);
+
+  const buildStandalonePcTalentCard = () => {
+    const card = buildCard(_designPcL('design.pc.lbl_talents', '✨ 主角天賦素質'), []);
+    card.appendChild(talentArea);
+    return card;
+  };
+
+  if (embeddedInCharTab) {
+    // Tab 2 三欄均衡：欄 1 外觀與生理 ｜ 欄 2 基礎能力 (2×2) ｜ 欄 3 ✨ 主角天賦素質
+    const physRows = [
+      [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
+      [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
+      [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed']
+    ];
+    grid.appendChild(buildCard(_designPcL('design.pc.card_phys', '👤 外觀與生理'), physRows));
+
+    const pcStatsCard = buildCard(_designPcL('design.pc.card_stats', '📊 基礎能力'), []);
+    pcStatsCard.appendChild(_buildCompactStatsGrid([
+      { label: L('stat.charm'),       ctrl: createInput(pc, 'charm', 'number', null, null, false, ['pc', 'charm']),             tip: L('char.pc.charm_tip'),       paramKey: 'pc.charm' },
+      { label: L('stat.skill'),       ctrl: createInput(pc, 'skill', 'number', null, null, false, ['pc', 'skill']),             tip: L('char.pc.skill_tip'),       paramKey: 'pc.skill' },
+      { label: L('stat.stealth'),     ctrl: createInput(pc, 'stealth', 'number', null, null, false, ['pc', 'stealth']),         tip: L('char.pc.stealth_tip'),     paramKey: 'pc.stealth' },
+      { label: L('stat.stamina_max'), ctrl: createInput(pc, 'stamina_max', 'number', null, null, false, ['pc', 'stamina_max']), tip: L('char.pc.stamina_max_tip'), paramKey: 'pc.stamina_max' },
+      { label: L('stat.trust'),       ctrl: pc.reputation ? createInput(pc.reputation, 'trust', 'number', null, null, false, ['pc', 'reputation', 'trust']) : document.createTextNode('-'), tip: L('char.pc.trust_tip'), paramKey: 'pc.reputation.trust' }
+    ]));
+    grid.appendChild(pcStatsCard);
+
+    grid.appendChild(buildStandalonePcTalentCard());
+  } else {
+    // Tab 6 完整頁：同樣採 3 欄寬版（基本與資源 ｜ 生理與能力 ｜ 天賦素質），零大塊留白
+    const stamCtrl = document.createElement('div');
+    stamCtrl.className = 'tab1-size-boost-wrap';
+    const stamBtn = document.createElement('button');
+    stamBtn.type = 'button';
+    stamBtn.className = sizeInfo.boosted ? 'small-btn' : 'small-btn secondary';
+    stamBtn.style.cssText = sizeInfo.boosted
+      ? 'background:#fab38729; border:1px solid #fab387; color:#fab387; font-weight:bold;'
+      : 'border:1px solid #45475a; color:#a6adc8;';
+    stamBtn.textContent = sizeInfo.boosted
+      ? _designPcL('char.stamina_phys.btn_on', '💊 當日生效中 (Day {day}) ✓', { day: sizeInfo.curDay })
+      : _designPcL('char.stamina_phys.btn_off', '💊 啟用當日強精劑');
+    stamBtn.onclick = () => {
+      if (typeof toggleActorStaminaDay === 'function') {
+        toggleActorStaminaDay(pc, !sizeInfo.boosted, (typeof initialSaveData !== 'undefined' ? initialSaveData?.pc : null), saveData);
+      } else if (!sizeInfo.boosted) {
+        pc.stamina_day = sizeInfo.curDay;
+      } else {
+        delete pc.stamina_day;
+      }
+      notifyDataChanged();
+      rerenderSelf();
+    };
+    stamCtrl.appendChild(stamBtn);
+    if (sizeInfo.boosted) {
+      const bNote = document.createElement('div');
+      bNote.className = 'tab1-size-boost-note';
+      bNote.textContent = sizeInfo.upgraded
+        ? _designPcL('char.stamina_phys.note_upgraded', '實戰尺寸：{base} ➔ {eff}（強精劑 +1 級・射精量 +5）', { base: baseSzTxt, eff: effSzTxt })
+        : _designPcL('char.stamina_phys.note_capped', '實戰尺寸：{eff}（已達上限・射精量 +5）', { eff: effSzTxt });
+      stamCtrl.appendChild(bNote);
+    }
+
+    const condomsCtrl = (typeof createTab1LazyNumInput === 'function')
+      ? createTab1LazyNumInput(() => pc, () => pc, 'condoms', 2, ['pc', 'condoms'])
+      : createInput(pc, 'condoms', 'number', null, null, false, ['pc', 'condoms']);
+
+    const baseRows = [
+      [L('stat.name'), createInput(pc, 'name', 'text', null, () => { if (typeof renderSubNav === 'function') renderSubNav(); }, false, ['pc', 'name']), null, false, 'pc.name'],
+      [L('stat.ap'), createInput(saveData, 'ap', 'number', null, null, false, ['ap']), L('char.pc.ap_tip'), false, 'ap'],
+      [L('stat.stamina'), createInput(pc, 'stamina', 'number', null, null, false, ['pc', 'stamina']), `${L('stat.stamina_max')}: ${pc.stamina_max ?? 0}`, false, 'pc.stamina'],
+      [L('stat.money'), createInput(pc, 'money', 'number', null, null, false, ['pc', 'money']), null, false, 'pc.money'],
+      [L('stat.condoms'), condomsCtrl, L('char.pc.condoms_tip'), false, 'pc.condoms'],
+      [_designPcL('char.stamina_phys.lbl_stamina', '💊 強精劑'), stamCtrl, _designPcL('char.stamina_phys.stamina_tip', '當日啟用強精劑時：陰莖尺寸臨時 +1 級（封頂特大）、射精量 +5（不改寫存檔原尺寸）'), false, 'pc.stamina_day']
+    ];
+    grid.appendChild(buildCard(_designPcL('design.pc.card_base', '👤 基本與資源'), baseRows));
+
+    const physStatsRows = [
+      [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
+      [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
+      [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed'],
+      [
+        _designPcL('design.pc.card_stats', '📊 基礎能力'),
+        _buildCompactStatsGrid([
+          { label: L('stat.charm'),       ctrl: createInput(pc, 'charm', 'number', null, null, false, ['pc', 'charm']),             tip: L('char.pc.charm_tip'),       paramKey: 'pc.charm' },
+          { label: L('stat.skill'),       ctrl: createInput(pc, 'skill', 'number', null, null, false, ['pc', 'skill']),             tip: L('char.pc.skill_tip'),       paramKey: 'pc.skill' },
+          { label: L('stat.stealth'),     ctrl: createInput(pc, 'stealth', 'number', null, null, false, ['pc', 'stealth']),         tip: L('char.pc.stealth_tip'),     paramKey: 'pc.stealth' },
+          { label: L('stat.stamina_max'), ctrl: createInput(pc, 'stamina_max', 'number', null, null, false, ['pc', 'stamina_max']), tip: L('char.pc.stamina_max_tip'), paramKey: 'pc.stamina_max' },
+          { label: L('stat.trust'),       ctrl: pc.reputation ? createInput(pc.reputation, 'trust', 'number', null, null, false, ['pc', 'reputation', 'trust']) : document.createTextNode('-'), tip: L('char.pc.trust_tip'), paramKey: 'pc.reputation.trust' }
+        ]),
+        null,
+        true,
+        'pc.charm / pc.skill / pc.stealth / pc.stamina_max / pc.reputation.trust'
+      ]
+    ];
+    grid.appendChild(buildCard(_designPcL('design.pc.card_phys_stats', '👤 外觀、生理與能力'), physStatsRows));
+
+    grid.appendChild(buildStandalonePcTalentCard());
+  }
+
+  container.appendChild(grid);
+}
+
+function renderPcDesignPage(area) {
+  _buildPcDesignContent(area, { inModal: false, embeddedInCharTab: false });
+}
+
+function renderSinglePcDesignModal(body, opts = {}) {
+  const embeddedInCharTab = Boolean(opts && opts.embeddedInCharTab);
+  const toolbarSlot = opts?.toolbarSlot || null;
+  _buildPcDesignContent(body, { inModal: !embeddedInCharTab, embeddedInCharTab, toolbarSlot });
 }

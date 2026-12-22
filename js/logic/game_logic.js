@@ -2687,3 +2687,67 @@ function getDynamicRoomTooltip(roomId, root = null) {
   const allNames = residents.map(x => x.name).join(sep);
   return `${_dynRoomL('map.dyn.bldg_occ', '{bldg}{n} ({names})', { bldg, n: guestInfo.num, names: allNames })} (${rid})`;
 }
+
+
+// ==========================================
+// v4.11.9：主角與房客強精劑生效判定、尺寸升階計算與開關懶寫入（嚴格零 DOM）
+// ==========================================
+const PENIS_SIZE_ORDER = ['tiny', 'small', 'large', 'huge'];
+
+function isActorStaminaBoostActive(actor, root = null) {
+  if (!actor || typeof actor !== 'object') return false;
+  if (actor.stamina_day === undefined || actor.stamina_day === null || actor.stamina_day === '') return false;
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const curDay = Number(r?.day) || 1;
+  return Number(actor.stamina_day) === curDay;
+}
+
+function getEffectiveSizeInfo(actor, root = null) {
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const curDay = Number(r?.day) || 1;
+  const rawSize = (actor && typeof actor.size === 'string' && actor.size.trim()) ? actor.size.trim() : 'small';
+  const boosted = isActorStaminaBoostActive(actor, r);
+  const idx = PENIS_SIZE_ORDER.indexOf(rawSize);
+  let effectiveSize = rawSize;
+  let upgraded = false;
+  let capped = false;
+
+  if (boosted && idx >= 0) {
+    if (idx < PENIS_SIZE_ORDER.length - 1) {
+      effectiveSize = PENIS_SIZE_ORDER[idx + 1];
+      upgraded = true;
+    } else {
+      effectiveSize = PENIS_SIZE_ORDER[idx];
+      capped = true;
+    }
+  }
+
+  return {
+    baseSize: rawSize,
+    effectiveSize,
+    boosted,
+    upgraded,
+    capped,
+    curDay
+  };
+}
+
+function toggleActorStaminaDay(actor, enable, initActor = null, root = null) {
+  if (!actor || typeof actor !== 'object') return { active: false, value: undefined };
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const curDay = Number(r?.day) || 1;
+
+  if (enable) {
+    actor.stamina_day = curDay;
+    return { active: true, value: curDay };
+  }
+
+  const hasInitVal = initActor && initActor.stamina_day !== undefined && initActor.stamina_day !== null && initActor.stamina_day !== '';
+  if (hasInitVal && Number(initActor.stamina_day) !== curDay) {
+    actor.stamina_day = initActor.stamina_day;
+    return { active: false, value: actor.stamina_day, restoredInit: true };
+  }
+
+  delete actor.stamina_day;
+  return { active: false, value: undefined, restoredInit: false };
+}

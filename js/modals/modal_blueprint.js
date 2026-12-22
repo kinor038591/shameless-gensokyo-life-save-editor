@@ -5,9 +5,24 @@ const _bpPendingRerollByKey = {}; // { [selKey]: { bp, saveRef, objRef, lockedFi
 let _bpApplyName = false;
 let _bpHeroUniversal = false;
 let _bpRerollMode = 'random_archetype';
+let _bpPcRerollMode = 'balanced';
 let _bpRerollStats = true;
 let _bpRerollTalents = true;
 let _bpRerollName = false;
+let _bpApplyResources = false;
+let _bpRerollResources = false;
+
+function _bpL(key, fallback, vars = null) {
+  let out = fallback;
+  if (typeof L === 'function') {
+    const v = L(key, vars);
+    if (v && v !== key) out = v;
+  }
+  if (vars && typeof out === 'string') {
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
+  }
+  return out;
+}
 
 function getBpSelKey(type, effectiveKey, isRecruit = false) {
   return (effectiveKey !== null && effectiveKey !== undefined)
@@ -123,7 +138,7 @@ function triggerImportBlueprintsJSON(onImported) {
           alert(L('bp.import_invalid'));
           return;
         }
-        alert(L('bp.import_ok', { man: res.manCount, hero: res.heroCount, roster: res.rosterCount }));
+        alert(L('bp.import_ok', { man: res.manCount, hero: res.heroCount, pc: res.pcCount || 0, roster: res.rosterCount }));
         if (typeof onImported === 'function') onImported();
       } catch (err) {
         alert(L('msg.json_parse_err', { err: err.message }));
@@ -249,11 +264,15 @@ function buildBlueprintToolbar({
     const curList = loadBlueprints(type);
     const defaultName = type === 'man'
       ? (targetObj.name || L('bp.default_man_name', { idx: curList.length + 1 }))
-      : L('bp.default_hero_name', { idx: curList.length + 1 });
+      : (type === 'pc'
+        ? (targetObj.name || _bpL('bp.default_pc_name', '主角範本 #{idx}', { idx: curList.length + 1 }))
+        : L('bp.default_hero_name', { idx: curList.length + 1 }));
     const bpName = (nameInp.value || '').trim() || defaultName;
     const extracted = type === 'man'
       ? extractManBlueprint(targetObj, isRecruit)
-      : { ...extractHeroBlueprint(targetObj), scope: (_bpHeroUniversal || !heroKey) ? 'all' : heroKey };
+      : (type === 'pc'
+        ? extractPcBlueprint(targetObj, saveData)
+        : { ...extractHeroBlueprint(targetObj), scope: (_bpHeroUniversal || !heroKey) ? 'all' : heroKey });
 
     // B4-BUG-05：女角範本以 (scope || 'all')::name 檢查同名，不跨女角覆寫他人專屬範本
     const nextUniqueKey = getBlueprintUniqueKey(type, { ...extracted, name: bpName });
@@ -323,6 +342,11 @@ function buildBlueprintToolbar({
       b.kind === 'default' ? L('bp.opt_default_fmt', { name: b.name }) : L('bp.opt_orig_fmt', { name: b.name })
     ));
     sel.value = _bpSelectedId[selKey];
+  } else if (type === 'pc') {
+    appendOptGroup(L('bp.group_custom'), grouped.custom, b => `👤 ${b.name}`);
+    appendOptGroup(L('bp.group_starters'), grouped.starters, b => b.name);
+    appendOptGroup(L('bp.group_save_orig'), grouped.saveOrig, b => L('bp.opt_orig_fmt', { name: b.name }));
+    sel.value = _bpSelectedId[selKey];
   } else {
     appendOptGroup(L('bp.group_custom'), grouped.custom, b => `📋 ${b.name}`);
     appendOptGroup(L('bp.group_save_orig'), grouped.saveOrig, b => L('bp.opt_orig_fmt', { name: b.name }));
@@ -346,6 +370,17 @@ function buildBlueprintToolbar({
       applyManBlueprint(targetObj, bp, {
         isRecruit,
         applyName: _bpApplyName,
+        applyStats: true,
+        applyTalents: true,
+        skipFields,
+        skipTalents
+      });
+      if (typeof renderSubNav === 'function' && _bpApplyName && !(skipFields && skipFields.has('name'))) renderSubNav();
+    } else if (type === 'pc') {
+      applyPcBlueprint(targetObj, bp, {
+        rootObj: saveData,
+        applyName: _bpApplyName,
+        applyResources: _bpApplyResources,
         applyStats: true,
         applyTalents: true,
         skipFields,
@@ -378,6 +413,10 @@ function buildBlueprintToolbar({
     if (!pendingRerollBp?.data || !targetObj) return;
     if (fieldKey === 'name') {
       pendingRerollBp.charName = targetObj.name || '';
+    } else if (type === 'pc' && fieldKey === 'ap') {
+      pendingRerollBp.data.ap = Number(saveData?.ap ?? 5);
+    } else if (type === 'pc' && fieldKey === 'trust') {
+      pendingRerollBp.data.trust = Number(targetObj.reputation?.trust ?? 0);
     } else if (fieldKey === 'natural_ntr') {
       pendingRerollBp.data.natural_ntr = Boolean(targetObj.natural_ntr ?? true);
     } else if (fieldKey.startsWith('axes.')) {
@@ -415,6 +454,7 @@ function buildBlueprintToolbar({
       isRecruit,
       isReroll,
       applyName: isReroll ? _bpRerollName : _bpApplyName,
+      applyResources: isReroll ? _bpRerollResources : _bpApplyResources,
       applyStats: isReroll ? _bpRerollStats : true,
       applyTalents: isReroll ? _bpRerollTalents : true,
       lockedFields: isReroll ? rerollLockedFields : templateSkipped?.fields,
@@ -505,7 +545,7 @@ function buildBlueprintToolbar({
   row.appendChild(sel);
   row.appendChild(applyBtn);
 
-  if (type === 'man') {
+  if (type === 'man' || type === 'pc') {
     const chkLbl = document.createElement('label');
     chkLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.82em; color:#cdd6f4; cursor:pointer; user-select:none;';
     const chk = document.createElement('input');
@@ -515,6 +555,17 @@ function buildBlueprintToolbar({
     chkLbl.appendChild(chk);
     chkLbl.appendChild(document.createTextNode(L('bp.apply_name')));
     row.appendChild(chkLbl);
+  }
+  if (type === 'pc') {
+    const resLbl = document.createElement('label');
+    resLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.82em; color:#cdd6f4; cursor:pointer; user-select:none;';
+    resLbl.title = _bpL('bp.apply_resources_tip', '勾選後同步覆寫 AP、金錢、保險套與信賴度（預設僅套用外觀、能力與素質）');
+    const resChk = document.createElement('input');
+    resChk.type = 'checkbox';
+    resChk.checked = _bpApplyResources;
+    resChk.onchange = (e) => { _bpApplyResources = e.target.checked; updatePreview(); };
+    resLbl.append(resChk, document.createTextNode(_bpL('bp.apply_resources', '套用資源 (AP/金錢/套/信賴)')));
+    row.appendChild(resLbl);
   }
 
   row.appendChild(delBtn);
@@ -674,6 +725,114 @@ function buildBlueprintToolbar({
     wrap.appendChild(rerollBar);
   }
 
+  // 主角專屬：🎲 依風格隨機重骰列 ＋ 🎲 隨機換名預覽 ＋ 能力／素質／換名獨立開關
+  if (type === 'pc' && typeof buildRerollPcBlueprint === 'function' && typeof onSetPendingReroll === 'function') {
+    const pcRerollBar = document.createElement('div');
+    pcRerollBar.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed #313244;';
+
+    const titleSpan = document.createElement('span');
+    titleSpan.style.cssText = 'font-size:0.84em; font-weight:bold; color:#cba6f7;';
+    titleSpan.textContent = _bpL('bp.pc_reroll.title', '🎲 主角隨機重骰：');
+    pcRerollBar.appendChild(titleSpan);
+
+    const modeSel = document.createElement('select');
+    modeSel.style.cssText = 'width:auto; min-width:165px; padding:5px 8px;';
+    [
+      ['balanced', _bpL('bp.pc_reroll.mode_balanced', '🌱 均衡標準')],
+      ['growth',   _bpL('bp.pc_reroll.mode_growth',   '📈 高速成長偏向')],
+      ['potent',   _bpL('bp.pc_reroll.mode_potent',   '🔥 精力強勢偏向')],
+      ['all',      _bpL('bp.pc_reroll.mode_all',      '🎲 完全隨機')]
+    ].forEach(([val, lbl]) => {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = lbl;
+      modeSel.appendChild(o);
+    });
+    modeSel.value = _bpPcRerollMode;
+    modeSel.onchange = (e) => { _bpPcRerollMode = e.target.value; };
+    pcRerollBar.appendChild(modeSel);
+
+    const rollBtn = document.createElement('button');
+    rollBtn.type = 'button';
+    rollBtn.className = 'small-btn purple-btn';
+    rollBtn.textContent = L('bp.reroll.btn_roll');
+    rollBtn.onclick = () => {
+      const prevHeld = pendingEntry
+        ? { bp: pendingRerollBp, prevBp: pendingRerollBp, lockedFields: rerollLockedFields, lockedTalents: rerollLockedTalents }
+        : null;
+      const nextPreview = buildRerollPcBlueprint(_bpPcRerollMode, targetObj, saveData, prevHeld);
+      if (nextPreview) onSetPendingReroll(nextPreview, true);
+    };
+    pcRerollBar.appendChild(rollBtn);
+
+    const rollNameBtn = document.createElement('button');
+    rollNameBtn.type = 'button';
+    rollNameBtn.className = 'small-btn secondary';
+    rollNameBtn.textContent = L('bp.reroll.btn_roll_name');
+    rollNameBtn.title = L('bp.reroll.btn_roll_name_tip');
+    rollNameBtn.onclick = () => {
+      _bpRerollName = true;
+      if (pendingRerollBp) {
+        if (rerollLockedFields) rerollLockedFields.delete('name');
+        const avoid = collectBlueprintAvoidNames(targetObj, false, [pendingRerollBp.charName || '']);
+        const nextName = (typeof pickRandomRecruitName === 'function')
+          ? pickRandomRecruitName(avoid)
+          : (targetObj?.name || '');
+        pendingRerollBp.charName = nextName;
+        onSetPendingReroll(pendingRerollBp, true);
+      } else if (typeof buildPcNameOnlyRerollBlueprint === 'function') {
+        const namePreview = buildPcNameOnlyRerollBlueprint(targetObj, saveData);
+        if (namePreview) onSetPendingReroll(namePreview, false);
+      }
+    };
+    pcRerollBar.appendChild(rollNameBtn);
+
+    const mkRerollChk = (lblTxt, checked, onChg) => {
+      const l = document.createElement('label');
+      l.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.82em; color:#cdd6f4; cursor:pointer; user-select:none;';
+      const c = document.createElement('input');
+      c.type = 'checkbox';
+      c.checked = checked;
+      c.onchange = (e) => { onChg(e.target.checked); updatePreview(); };
+      l.append(c, document.createTextNode(lblTxt));
+      return l;
+    };
+    pcRerollBar.append(
+      mkRerollChk(L('bp.reroll.chk_stats'), _bpRerollStats, v => { _bpRerollStats = v; }),
+      mkRerollChk(L('bp.reroll.chk_talents'), _bpRerollTalents, v => { _bpRerollTalents = v; }),
+      mkRerollChk(L('bp.reroll.chk_name'), _bpRerollName, v => { _bpRerollName = v; })
+    );
+
+    if (pendingRerollBp) {
+      const applyRollBtn = document.createElement('button');
+      applyRollBtn.type = 'button';
+      applyRollBtn.className = 'small-btn green-btn';
+      applyRollBtn.textContent = L('bp.reroll.btn_apply');
+      applyRollBtn.onclick = () => {
+        applyPcBlueprint(targetObj, pendingRerollBp, {
+          rootObj: saveData,
+          applyName: _bpRerollName,
+          applyResources: _bpRerollResources,
+          applyStats: _bpRerollStats,
+          applyTalents: _bpRerollTalents
+        });
+        if (typeof renderSubNav === 'function' && _bpRerollName) renderSubNav();
+        if (typeof onRefresh === 'function') onRefresh(true);
+      };
+      applyRollBtnRef = applyRollBtn;
+
+      const cancelRollBtn = document.createElement('button');
+      cancelRollBtn.type = 'button';
+      cancelRollBtn.className = 'small-btn secondary';
+      cancelRollBtn.textContent = L('bp.reroll.btn_cancel');
+      cancelRollBtn.onclick = () => onSetPendingReroll(null, false);
+
+      pcRerollBar.append(applyRollBtn, cancelRollBtn);
+    }
+
+    wrap.appendChild(pcRerollBar);
+  }
+
   updatePreview();
   wrap.appendChild(previewBox);
   return wrap;
@@ -690,6 +849,7 @@ function renderBlueprintDiffPreview(container, {
   isRecruit = false,
   isReroll = false,
   applyName = false,
+  applyResources = false,
   applyStats = true,
   applyTalents = true,
   lockedFields = null,
@@ -830,6 +990,50 @@ function renderBlueprintDiffPreview(container, {
     if (isRecruit) {
       VERIFIED_MEN_TALENTS.forEach(t => { if (targetObj[t.id]) curTalents.add(t.id); });
     } else if (Array.isArray(targetObj.talents)) {
+      targetObj.talents.forEach(t => { if (t?.id) curTalents.add(t.id); });
+    }
+  } else if (type === 'pc') {
+    bpTalents = new Set(filterManBpTalents(d.talents));
+    const fmtBuildOpt = (val) => {
+      if (!val) return L('common.none');
+      const k = `pc.build.${val}`;
+      const loc = L(k);
+      return (loc && loc !== k) ? loc : String(val);
+    };
+    sections.push({
+      title: L('bp.preview.sec_base'),
+      active: true,
+      rows: [
+        makeRow('name', L('stat.name'), targetObj.name || '', bp.charName || targetObj.name || '', { active: Boolean(applyName && bp.charName), fullWidth: true }),
+        makeRow('build', L('pc.field.build'), targetObj.build || '', d.build ?? '', { formatter: fmtBuildOpt }),
+        makeRow('size', L('man.field.size'), targetObj.size, d.size, { formatter: v => fmtManFieldOpt('size', v) }),
+        makeRow('cum_speed', L('man.field.cum_speed'), targetObj.cum_speed, d.cum_speed, { formatter: v => fmtManFieldOpt('cum_speed', v) })
+      ]
+    });
+    sections.push({
+      title: L('bp.preview.sec_stats'),
+      active: applyStats,
+      inactiveNote: L('bp.preview.sec_skipped_note'),
+      rows: [
+        makeRow('charm', L('stat.charm'), targetObj.charm ?? 0, d.charm ?? 0, { active: applyStats }),
+        makeRow('skill', L('stat.skill'), targetObj.skill ?? 0, d.skill ?? 0, { active: applyStats }),
+        makeRow('stealth', L('stat.stealth'), targetObj.stealth ?? 0, d.stealth ?? 0, { active: applyStats }),
+        makeRow('stamina', L('stat.stamina'), targetObj.stamina ?? 0, d.stamina ?? 0, { active: applyStats }),
+        makeRow('stamina_max', L('stat.stamina_max'), targetObj.stamina_max ?? 0, d.stamina_max ?? 0, { active: applyStats })
+      ]
+    });
+    sections.push({
+      title: _bpL('bp.preview.sec_resources', '💰 資源與信賴'),
+      active: applyResources,
+      inactiveNote: L('bp.preview.sec_skipped_note'),
+      rows: [
+        makeRow('ap', L('stat.ap'), saveData?.ap ?? 0, d.ap ?? (saveData?.ap ?? 0), { active: applyResources }),
+        makeRow('money', L('stat.money'), targetObj.money ?? 0, d.money ?? 0, { active: applyResources }),
+        makeRow('condoms', L('stat.condoms'), targetObj.condoms ?? 0, d.condoms ?? 0, { active: applyResources }),
+        makeRow('trust', L('stat.trust'), targetObj.reputation?.trust ?? 0, d.trust ?? 0, { active: applyResources })
+      ]
+    });
+    if (Array.isArray(targetObj.talents)) {
       targetObj.talents.forEach(t => { if (t?.id) curTalents.add(t.id); });
     }
   } else {
@@ -1065,7 +1269,7 @@ function renderBlueprintDiffPreview(container, {
   // B4-ENH-04：直呼 L(`man.talent.${id}`) / L(`hero.talent.innate.${id}`) / L(`hero.talent.acq.${id}`)
   const tName = (id, source = 'bp') => {
     let baseLbl = id;
-    if (type === 'man') {
+    if (type === 'man' || type === 'pc') {
       const mLbl = L(`man.talent.${id}`);
       if (mLbl && mLbl !== `man.talent.${id}`) baseLbl = mLbl;
     } else {
