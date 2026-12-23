@@ -133,15 +133,14 @@ function resolveChartActLabel(actKey) {
   return actKey;
 }
 
-// 1.13 房客對主角好感狀態分級（依實測：-20 反感、0 有距離感；≤-40 討厭）
+// 1.13 房客對主角好感狀態分級（ver 0.5/0.51 實測鎖定 5 階：≤-41 討厭 / -40~-1 反感 / 0~39 有距離感 / 40~79 被吸引著 / ≥80 喜歡）
 function getManToPcAffTier(val) {
   const n = Number(val) || 0;
-  if (n <= -40) return { tier: 'hate',     label: L('char.rel.hate_deep') };
-  if (n < 0)    return { tier: 'wary',     label: L('char.rel.hate_mild') };
-  if (n < 20)   return { tier: 'distant',  label: L('ov.m2pc.distant') };
-  if (n < 50)   return { tier: 'normal',   label: L('ov.m2pc.normal') };
-  if (n < 80)   return { tier: 'friendly', label: L('ov.m2pc.friendly') };
-  return { tier: 'trust', label: L('ov.m2pc.trust') };
+  if (n < -40) return { tier: 'hate',    label: L('char.rel.hate_deep') };
+  if (n < 0)   return { tier: 'wary',    label: L('char.rel.hate_mild') };
+  if (n < 40)  return { tier: 'distant', label: L('ov.m2pc.distant') };
+  if (n < 80)  return { tier: 'drawn',   label: L('ov.m2pc.drawn') };
+  return { tier: 'love', label: L('ov.m2pc.love') };
 }
 
 // 1.15 夜間散步中判定（實測：當日觸發 exhibit_day、全裸且於晚上／深夜；同行帶進密室仍保留，手動脫衣不觸發）
@@ -2750,4 +2749,88 @@ function toggleActorStaminaDay(actor, enable, initActor = null, root = null) {
 
   delete actor.stamina_day;
   return { active: false, value: undefined, restoredInit: false };
+}
+
+
+// ==========================================
+// v4.11.10：「和他可以」出借許可 (sides.pc.man_ok) 與人里流言建構純邏輯（嚴格零 DOM）
+// ==========================================
+const MAN_OK_LEVELS = ['', 'oral', 'condom', 'all'];
+
+function getHeroineManOkLevel(root, hKey, mKey) {
+  const val = root?.heroines?.[hKey]?.sides?.pc?.man_ok?.[mKey];
+  return (typeof val === 'string') ? val : '';
+}
+
+function setHeroineManOkLevel(root, initRoot, hKey, mKey, nextLevel) {
+  const h = root?.heroines?.[hKey];
+  if (!h || !mKey) return false;
+  if (!h.sides || typeof h.sides !== 'object') h.sides = {};
+  if (!h.sides.pc || typeof h.sides.pc !== 'object') h.sides.pc = {};
+  const pcSide = h.sides.pc;
+  const cleanLv = String(nextLevel || '').trim();
+  const hadInitMap = initRoot?.heroines?.[hKey]?.sides?.pc?.man_ok !== undefined;
+
+  if (!cleanLv) {
+    if (pcSide.man_ok && Object.prototype.hasOwnProperty.call(pcSide.man_ok, mKey)) {
+      delete pcSide.man_ok[mKey];
+    }
+    if (!hadInitMap && pcSide.man_ok && Object.keys(pcSide.man_ok).length === 0) {
+      delete pcSide.man_ok;
+    }
+    return true;
+  }
+
+  if (!pcSide.man_ok || typeof pcSide.man_ok !== 'object' || Array.isArray(pcSide.man_ok)) {
+    pcSide.man_ok = {};
+  }
+  pcSide.man_ok[mKey] = cleanLv;
+  return true;
+}
+
+function countTotalManOkPermissions(root) {
+  const heroines = root?.heroines;
+  if (!heroines || typeof heroines !== 'object') return 0;
+  let total = 0;
+  Object.values(heroines).forEach(h => {
+    const map = h?.sides?.pc?.man_ok;
+    if (map && typeof map === 'object') {
+      Object.values(map).forEach(v => {
+        if (v) total++;
+      });
+    }
+  });
+  return total;
+}
+
+function appendTownRumorEntry(root, {
+  actor = '',
+  about = '',
+  kind = 'sex',
+  fake = false,
+  place = '',
+  power = 10,
+  via = 'pc',
+  day = null,
+  deductActorTrust = false
+} = {}) {
+  if (!root || !actor || !about) return null;
+  if (!root.flags || typeof root.flags !== 'object') root.flags = {};
+  if (!Array.isArray(root.flags.town_rumors)) root.flags.town_rumors = [];
+  const isFake = Boolean(fake);
+  const entry = {
+    about: String(about),
+    actor: String(actor),
+    day: Number.isFinite(Number(day)) && Number(day) > 0 ? Number(day) : (Number(root.day) || 1),
+    fake: isFake,
+    kind: String(kind || 'sex'),
+    place: isFake ? '' : String(place || ''),
+    power: Math.max(0, parseInt(power, 10) || 10),
+    via: String(via || 'pc')
+  };
+  root.flags.town_rumors.push(entry);
+  if (deductActorTrust && root.men?.[actor]?.reputation && typeof root.men[actor].reputation.trust === 'number') {
+    root.men[actor].reputation.trust = Math.max(0, root.men[actor].reputation.trust - 10);
+  }
+  return entry;
 }

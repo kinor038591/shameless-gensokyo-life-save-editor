@@ -1133,6 +1133,8 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     }
     if (p === 'accepted') return '默許對象 (accepted)';
     if (p === 'lend_level') return L('side.field.lend_level');
+    if (p === 'man_ok') return _fbDiff(L('side.field.man_ok'), 'side.field.man_ok', '「和他可以」出借許可 (man_ok)');
+    if (p === 'promise_broken_day') return _fbDiff(L('side.field.promise_broken_day'), 'side.field.promise_broken_day', '出借破戒日 (promise_broken_day)');
     if (p === 'best_sex') return '最佳親密紀錄 (best_sex)';
     if (p === 'recent_sex') return '最近親密紀錄 (recent_sex)';
     if (p === 'acts') return '體位／動作計數 (acts)';
@@ -1252,6 +1254,9 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'money') return `${hName} · ${L('stat.money')}`;
     if (t2 === 'owed') return `${hName} · ${L('char.hero.owed_lbl')}`;
     if (t2 === 'lodge_with') return `${hName} · ${L('hero.field.lodge_with')}`;
+    if (t2 === 'sent_to_man') return `${hName} · ${_fbDiff(L('hero.field.sent_to_man'), 'hero.field.sent_to_man', '派去讓房客抱紀錄 (sent_to_man)')}`;
+    if (t2 === 'loan_broken') return `${hName} · ${_fbDiff(L('hero.field.loan_broken'), 'hero.field.loan_broken', '出借破戒紀錄 (loan_broken)')}`;
+    if (t2 === 'loan_accepted') return `${hName} · ${_fbDiff(L('hero.field.loan_accepted'), 'hero.field.loan_accepted', '累計接受出借次數 (loan_accepted)')}`;
     if (t2 === 'knowledge') return `${hName} · ${L('influence.intel.title')}`;
     if (t2 === 'dates' && t3) return `${hName} · ${getDiffRoomLabel(t3)}`;
     if (t2 === 'self' && t3) {
@@ -1401,6 +1406,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'heroines' && t1) {
     if (t2 === 'traits') return { section: 'design', subTab: 'hero_matrix' };
+    if ((t2 === 'sides' && t3 === 'pc' && t4 === 'man_ok') || t2 === 'sent_to_man' || t2 === 'loan_broken') {
+      return { section: 'influence', subTab: 'man_ok_mgr' };
+    }
     if (t2 === 'self' && t3 === 'cycle_phase') {
       return { section: 'intimacy', subTab: 'pregnancy_mgr', preSelect: { pregSubView: 'cycle' } };
     }

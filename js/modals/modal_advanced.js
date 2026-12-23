@@ -510,7 +510,8 @@ function renderPcAdvancedModal(body) {
   body.appendChild(_buildAdvTopBar(L('modal.adv.pc_banner'), [
     { label: _advL('modal.adv.jump_hypno', '🌀 前往催眠系統 ↗'), section: 'influence', subTab: 'hypno_mgr' },
     { label: _advL('modal.adv.jump_titles', '🏅 前往稱號與心得 ↗'), section: 'system', subTab: 'sys_titles' },
-    { label: _advL('modal.adv.jump_drugs', '💊 施藥與薰香工坊 ↗'), section: 'influence', subTab: 'drug_log' }
+    { label: _advL('modal.adv.jump_drugs', '💊 施藥與薰香工坊 ↗'), section: 'influence', subTab: 'drug_log' },
+    { label: _advL('modal.adv.jump_man_ok', '🤝 出借許可 ↗'), section: 'influence', subTab: 'man_ok_mgr' }
   ]));
 
   const buildSuggestions = [
@@ -527,8 +528,13 @@ function renderPcAdvancedModal(body) {
     [L('pc.field.skip_days'), createLazyAdvInput(() => pc, () => pc, 'skip_days', 0, 'number', null, ['pc', 'skip_days']), null, false, 'pc.skip_days'],
     [L('pc.field.stamina_day'), createLazyAdvInput(() => pc, () => pc, 'stamina_day', 0, 'number', null, ['pc', 'stamina_day']), L('pc.field.stamina_day.tip'), false, 'pc.stamina_day'],
     [L('pc.field.companion'), createAdvHeroineSelect(() => pc, () => pc, 'companion', ['pc', 'companion']), L('pc.field.companion.tip'), false, 'pc.companion'],
-    [_advL('pc.field.companion_by', '同行發起方'), createLazyAdvInput(() => pc, () => pc, 'companion_by', '', 'text', null, ['pc', 'companion_by']), _advL('pc.field.companion_by.tip', '與 companion、companion_mode 同組之同行來源標記（待驗證）'), false, 'pc.companion_by'],
-    [L('pc.field.companion_mode'), createLazyAdvInput(() => pc, () => pc, 'companion_mode', '', 'text', null, ['pc', 'companion_mode']), null, false, 'pc.companion_mode'],
+    [_advL('pc.field.companion_by', '同行發起方'), createAdvDatalistInput(() => pc, () => pc, 'companion_by', [
+      { val: 'pc', label: _advL('pc.companion_by.pc', '主角發起 (pc)') }
+    ], { defaultVal: '', initPath: ['pc', 'companion_by'] }), _advL('pc.field.companion_by.tip', '已實測值：pc（主角發起邀請／強迫帶走）；留空代表未同行'), false, 'pc.companion_by'],
+    [L('pc.field.companion_mode'), createAdvDatalistInput(() => pc, () => pc, 'companion_mode', [
+      { val: 'invite', label: _advL('pc.companion_mode.invite', '邀請同行／洗澡 (invite)') },
+      { val: 'drag',   label: _advL('pc.companion_mode.drag',   '強迫帶著到處走 (drag)') }
+    ], { defaultVal: '', initPath: ['pc', 'companion_mode'] }), _advL('pc.field.companion_mode.tip', '已實測值：invite（邀請同行／邀請洗澡）、drag（強迫帶著到處走）'), false, 'pc.companion_mode'],
     [L('pc.field.exp_count'), createLazyAdvInput(getExpPast, ensureExpPast, 'count', 0, 'number', null, ['pc', 'exp_past', 'count'], cleanExpPast), null, false, 'pc.exp_past.count'],
     [L('pc.field.exp_partners'), createLazyAdvInput(getExpPast, ensureExpPast, 'partners', 0, 'number', null, ['pc', 'exp_past', 'partners'], cleanExpPast), null, false, 'pc.exp_past.partners']
   ]));
@@ -690,7 +696,8 @@ function renderHeroineAdvancedModal(body, hKey) {
     [L('hero.field.leave_grace'), createLazyAdvInput(() => h, () => h, 'leave_grace_until', -1, 'number', null, ['heroines', hKey, 'leave_grace_until']), L('hero.field.leave_grace.tip'), false, 'leave_grace_until'],
     [L('hero.field.leaving'), leavingWrap, L('hero.field.leaving.tip'), false, 'leaving'],
     [L('stat.sleep_drug'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'sleep_drug', false, 'boolean', null, ['heroines', hKey, 'pack', 'noncon', 'sleep_drug'], cleanHNoncon), null, false, 'pack.noncon.sleep_drug'],
-    [L('hero.field.nap_day'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'nap_day', -1, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'nap_day'], cleanHNoncon), L('hero.field.nap_day.tip'), false, 'pack.noncon.nap_day']
+    [L('hero.field.nap_day'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'nap_day', -1, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'nap_day'], cleanHNoncon), L('hero.field.nap_day.tip'), false, 'pack.noncon.nap_day'],
+    [_advL('hero.field.threatened', '被威脅階段'), createLazyAdvInput(getHNoncon, ensureHNoncon, 'threatened', 0, 'number', null, ['heroines', hKey, 'pack', 'noncon', 'threatened'], cleanHNoncon), _advL('hero.field.threatened.tip', '強迫「威脅」成功後寫入 1（同步轉為 coerced 狀態並降好感至 -100）'), false, 'pack.noncon.threatened']
   ]));
 
   // --- 卡片 2：後天素質計數與待觸發排程（懷孕與吻痕已歸位 Tab 3，精簡聚焦） ---
@@ -850,8 +857,10 @@ function renderHeroineAdvancedModal(body, hKey) {
       { val: 'back',     label: `${L('side.how.back')} (back)` }
     ];
     const exReasonSuggestions = [
-      { val: 'cheated', label: `${L('side.ex_reason.cheated')} (cheated)` },
+      { val: 'dumper',  label: `${L('side.ex_reason.dumper')} (dumper)` },
       { val: 'dumped',  label: `${L('side.ex_reason.dumped')} (dumped)` },
+      { val: 'cheated', label: `${L('side.ex_reason.cheated')} (cheated)` },
+      { val: 'strayed', label: `${L('side.ex_reason.strayed')} (strayed)` },
       { val: 'faded',   label: `${L('side.ex_reason.faded')} (faded)` }
     ];
     const hateTierSuggestions = [
@@ -881,7 +890,8 @@ function renderHeroineAdvancedModal(body, hKey) {
       [L('side.field.coercions'), createLazyAdvInput(getSide, ensureSide, 'remembered_coercions', 0, 'number', null, [...baseP, 'remembered_coercions']), L('side.field.negative_clear.tip'), false, 'remembered_coercions'],
       [L('side.field.broken_promise'), createLazyAdvInput(getSide, ensureSide, 'broken_promise', 0, 'number', null, [...baseP, 'broken_promise']), L('side.field.broken_promise.tip'), false, 'broken_promise'],
       [L('rel.avoid_until'), createLazyAdvInput(getSide, ensureSide, 'avoid_until', 0, 'number', null, [...baseP, 'avoid_until']), L('char.hero.tip_avoid'), false, 'avoid_until'],
-      [L('rel.lend_level'), createLazyAdvInput(getSide, ensureSide, 'lend_level', 'all', 'text', 'lend_level', [...baseP, 'lend_level']), null, false, 'lend_level']
+      [_advL('side.field.promise_broken_day', '出借破戒日'), createLazyAdvInput(getSide, ensureSide, 'promise_broken_day', -99, 'number', null, [...baseP, 'promise_broken_day']), _advL('side.field.promise_broken_day.tip', '「去讓他抱」過程中女角違反約定上限（如戴套改無套）時寫入當日天數（預設 -99）'), false, 'promise_broken_day'],
+      [L('rel.lend_level'), createLazyAdvInput(getSide, ensureSide, 'lend_level', 'all', 'text', 'lend_level', [...baseP, 'lend_level']), _advL('side.field.lend_level.tip', '舊側邊欄位；遊戲內「“和他可以”」實際寫入 sides.pc.man_ok，請前往「🎭 關係手段 ➔ 🤝 出借許可」設定'), false, 'lend_level']
     ];
     sideRows.forEach(([lblText, ctrlEl, tip, isBlock, paramKey]) => {
       const row = document.createElement('div');

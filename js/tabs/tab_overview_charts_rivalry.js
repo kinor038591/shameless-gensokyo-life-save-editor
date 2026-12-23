@@ -320,7 +320,7 @@ function renderChartsRivalryView(host, ctx) {
 
         let relLbl = REL_LABELS[rel] || rel;
         if (rel === 'hate') {
-          relLbl = aff <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
+          relLbl = aff < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
         }
         const pubTag = (rel === 'lover' || rel === 'wavering')
           ? (p.relation.isPublic ? L('char.rel.public_suffix') : L('char.rel.secret_suffix'))
@@ -685,7 +685,7 @@ function renderChartsRivalryView(host, ctx) {
         const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
         const rel = p.relation.relation;
         const relLbl = rel === 'hate'
-          ? (p.relation.affection <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
+          ? (p.relation.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
           : (REL_LABELS[rel] || rel);
 
         const sx = mSex(p);
@@ -779,7 +779,7 @@ function renderChartsRivalryView(host, ctx) {
         const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
         const rel = p.relation.relation;
         const relLbl = rel === 'hate'
-          ? (p.relation.affection <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
+          ? (p.relation.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
           : (REL_LABELS[rel] || rel);
 
         const sx = mSex(p);

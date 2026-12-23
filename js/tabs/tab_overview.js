@@ -169,7 +169,7 @@ function getF2MRelMeta(sideObj) {
   if (rel === 'lover' || rel === 'wavering') {
     label += sideObj.is_public ? L('char.rel.public_suffix') : L('char.rel.secret_suffix');
   } else if (rel === 'hate') {
-    label = aff <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
+    label = aff < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
   }
 
   let heatCls = 'heat-rel-stranger';
@@ -179,7 +179,7 @@ function getF2MRelMeta(sideObj) {
   else if (rel === 'quarrel') heatCls = 'heat-rel-quarrel';
   else if (rel === 'friend') heatCls = 'heat-rel-friend';
   else if (rel === 'ex') heatCls = 'heat-rel-ex';
-  else if (rel === 'hate') heatCls = aff <= -40 ? 'heat-rel-hate-deep' : 'heat-rel-hate-mild';
+  else if (rel === 'hate') heatCls = aff < -40 ? 'heat-rel-hate-deep' : 'heat-rel-hate-mild';
   else if (rel === 'coerced') heatCls = 'heat-rel-coerced';
   else if (rel === 'submit') heatCls = 'heat-rel-submit';
   else if (aff >= 80) heatCls = 'heat-rel-crush';
@@ -222,7 +222,7 @@ function getF2MRelMeta(sideObj) {
 
 function getManAffHeatClass(val) {
   const n = Number(val) || 0;
-  if (n <= -40) return 'heat-m2f-neg-deep';
+  if (n < -40) return 'heat-m2f-neg-deep';
   if (n < 0) return 'heat-m2f-neg';
   if (n === 0) return 'heat-m2f-zero';
   if (n < 40) return 'heat-m2f-low';

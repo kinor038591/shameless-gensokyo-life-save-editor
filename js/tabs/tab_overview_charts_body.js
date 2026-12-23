@@ -542,7 +542,7 @@ function renderChartsBodyView(host, ctx) {
 
         // B6B-BUG-09：補齊 hate_deep / hate_mild 雙階顯示
         const relLbl = pr.relation === 'hate'
-          ? (pr.affection <= -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
+          ? (pr.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
           : (REL_LABELS[pr.relation] || pr.relation);
         const fertLbl = L(`hero.field.fertility.${pr.fertility}`);
 

@@ -65,6 +65,19 @@ if (typeof registerSessionResetHook === 'function') {
 }
 
 // 新主分頁「🎭 關係手段」總入口
+
+function _infL(key, fallback, vars = null) {
+  let out = fallback;
+  if (typeof L === 'function') {
+    const v = L(key, vars);
+    if (v && v !== key) out = v;
+  }
+  if (vars && typeof out === 'string') {
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
+  }
+  return out;
+}
+
 function renderInfluenceTab(area) {
   if (currentSubTab === "dates_mgr") {
     if (typeof renderDatePlansModalContent === 'function') {
@@ -74,6 +87,8 @@ function renderInfluenceTab(area) {
     renderDrugLogEditor(area);
   } else if (currentSubTab === "intel_lib") {
     renderIntelEditor(area);
+  } else if (currentSubTab === "man_ok_mgr") {
+    renderManOkManager(area);
   } else if (currentSubTab === "photos_mgr") {
     if (typeof renderPhotosManager === 'function') renderPhotosManager(area);
   } else if (currentSubTab === "hypno_mgr") {
@@ -488,6 +503,124 @@ function renderIntelEditor(area) {
     }
     rCard.appendChild(rHead);
 
+    // v4.11.10：新增／捏造人里流言列（依 save_22 實檔格式：{ about, actor, day, fake, kind, place, power: 10, via: "pc" }）
+    const allHeroIdsR = (typeof getAllHeroineKeys === 'function' ? getAllHeroineKeys() : Object.keys(saveData?.heroines || {}))
+      .filter(k => Boolean(saveData?.heroines?.[k]));
+    const activeManIdsR = (typeof getActiveManKeys === 'function' ? getActiveManKeys() : Object.keys(saveData?.men || {}));
+    const actorChoicesR = [...activeManIdsR, 'pc'];
+    const rumorKindOpts = ['sex', 'date', 'date_plan', 'kissed', 'lover', 'broke_up', 'entered', 'paid', 'force', 'pregnancy', 'pregnant_look', 'trace'];
+    const allRoomOptsR = (typeof VERIFIED_OPTIONS !== 'undefined' && Array.isArray(VERIFIED_OPTIONS.map_location))
+      ? VERIFIED_OPTIONS.map_location
+      : [];
+
+    const addRBar = document.createElement('div');
+    addRBar.className = 'rumor-add-bar';
+
+    const addActorSel = document.createElement('select');
+    addActorSel.style.width = 'auto';
+    addActorSel.title = L('influence.intel.lbl_actor');
+    actorChoicesR.forEach(aid => {
+      const o = document.createElement('option');
+      o.value = aid;
+      o.textContent = _getInfluenceActorOptionLabel(aid);
+      addActorSel.appendChild(o);
+    });
+
+    const addAboutSel = document.createElement('select');
+    addAboutSel.style.width = 'auto';
+    addAboutSel.title = L('influence.intel.lbl_about');
+    allHeroIdsR.forEach(hk => {
+      const o = document.createElement('option');
+      o.value = hk;
+      o.textContent = `🎀 ${getHeroineName(hk, true)}`;
+      addAboutSel.appendChild(o);
+    });
+
+    const addKindSel = document.createElement('select');
+    addKindSel.style.width = 'auto';
+    addKindSel.title = L('influence.intel.lbl_kind');
+    rumorKindOpts.forEach(kd => {
+      const o = document.createElement('option');
+      o.value = kd;
+      o.textContent = (typeof SPECIAL_EVENT_LABELS !== 'undefined' && SPECIAL_EVENT_LABELS[kd]) ? SPECIAL_EVENT_LABELS[kd] : kd;
+      addKindSel.appendChild(o);
+    });
+
+    const addFakeSel = document.createElement('select');
+    addFakeSel.style.width = 'auto';
+    addFakeSel.title = L('common.param_prefix', { param: 'fake' });
+    [
+      { val: 'false', label: _infL('influence.rumor.opt_real', '真實流言 (fake: false)') },
+      { val: 'true',  label: _infL('influence.rumor.opt_fake', '捏造流言 (fake: true)') }
+    ].forEach(it => {
+      const o = document.createElement('option');
+      o.value = it.val;
+      o.textContent = it.label;
+      addFakeSel.appendChild(o);
+    });
+
+    const addPlaceSel = document.createElement('select');
+    addPlaceSel.style.cssText = 'width:auto; min-width:165px;';
+    addPlaceSel.title = L('common.param_prefix', { param: 'place' });
+    const emptyPlaceOpt = document.createElement('option');
+    emptyPlaceOpt.value = '';
+    emptyPlaceOpt.textContent = _infL('influence.rumor.place_none', '地點：不指定');
+    addPlaceSel.appendChild(emptyPlaceOpt);
+    allRoomOptsR.forEach(ro => {
+      const o = document.createElement('option');
+      o.value = ro.val;
+      o.textContent = ro.label;
+      addPlaceSel.appendChild(o);
+    });
+    addFakeSel.onchange = () => {
+      const isFake = addFakeSel.value === 'true';
+      addPlaceSel.disabled = isFake;
+      if (isFake) addPlaceSel.value = '';
+    };
+
+    const addPowInp = document.createElement('input');
+    addPowInp.type = 'number';
+    addPowInp.min = '1';
+    addPowInp.max = '99';
+    addPowInp.className = 'w-num-sm';
+    addPowInp.value = '10';
+    addPowInp.title = `${L('influence.rumor.th_power')} (power)`;
+
+    const deductLbl = document.createElement('label');
+    deductLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.8em; color:var(--text-sub); cursor:pointer; user-select:none;';
+    deductLbl.title = _infL('influence.rumor.deduct_trust_tip', '依實測規則同步扣除涉事房客信用 10 點（僅對象為房客時生效）');
+    const deductChk = document.createElement('input');
+    deductChk.type = 'checkbox';
+    deductChk.checked = false;
+    deductLbl.append(deductChk, document.createTextNode(_infL('influence.rumor.deduct_trust', '涉事房客信用 -10')));
+
+    const addRBtn = document.createElement('button');
+    addRBtn.type = 'button';
+    addRBtn.className = 'small-btn';
+    addRBtn.textContent = _infL('influence.rumor.btn_add', '➕ 散播流言');
+    addRBtn.disabled = actorChoicesR.length === 0 || allHeroIdsR.length === 0;
+    addRBtn.onclick = () => {
+      const actId = addActorSel.value;
+      const abtId = addAboutSel.value;
+      if (!actId || !abtId) return;
+      if (typeof appendTownRumorEntry === 'function') {
+        appendTownRumorEntry(saveData, {
+          actor: actId,
+          about: abtId,
+          kind: addKindSel.value || 'sex',
+          fake: addFakeSel.value === 'true',
+          place: addFakeSel.value === 'true' ? '' : (addPlaceSel.value || ''),
+          power: parseInt(addPowInp.value, 10) || 10,
+          via: 'pc',
+          deductActorTrust: deductChk.checked
+        });
+      }
+      notifyDataChanged();
+    };
+
+    addRBar.append(addActorSel, addAboutSel, addKindSel, addFakeSel, addPlaceSel, addPowInp, deductLbl, addRBtn);
+    rCard.appendChild(addRBar);
+
     if (rumors.length === 0) {
       const emp = document.createElement('div');
       emp.style.color = '#7f849c';
@@ -525,6 +658,7 @@ function renderIntelEditor(area) {
         <th>${escapeHtml(L('modal.intel.th_actor'))}</th>
         <th>${escapeHtml(L('modal.intel.th_about'))}</th>
         <th>${escapeHtml(L('modal.intel.th_kind'))}</th>
+        <th>${escapeHtml(_infL('influence.rumor.th_meta', '性質 / 地點 / 來源'))}</th>
         <th title="${escapeHtml(L('common.param_prefix', { param: 'flags.town_rumors[].power' }))}">${escapeHtml(L('influence.rumor.th_power'))}</th>
         <th>${escapeHtml(L('modal.intel.th_act'))}</th>
       </tr></thead>`;
@@ -547,6 +681,33 @@ function renderIntelEditor(area) {
         kindCode.textContent = SPECIAL_EVENT_LABELS[r.kind] || r.kind || L('common.unknown');
         if (r.kind) kindCode.title = L('common.param_prefix', { param: r.kind });
         tdKind.appendChild(kindCode);
+
+        const tdMeta = document.createElement('td');
+        const metaWrap = document.createElement('div');
+        metaWrap.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center;';
+        const fakeTag = document.createElement('span');
+        fakeTag.className = r.fake ? 'mini-tag warn' : 'mini-tag';
+        fakeTag.textContent = r.fake
+          ? _infL('influence.rumor.badge_fake', '捏造')
+          : _infL('influence.rumor.badge_real', '真實');
+        metaWrap.appendChild(fakeTag);
+        if (r.place) {
+          const plTag = document.createElement('span');
+          plTag.className = 'mini-tag';
+          plTag.textContent = _formatInfluenceRoomShort(r.place);
+          plTag.title = _formatInfluenceRoomFull(r.place);
+          metaWrap.appendChild(plTag);
+        }
+        if (r.via) {
+          const viaTag = document.createElement('span');
+          viaTag.className = r.via === 'pc' ? 'mini-tag info' : 'mini-tag';
+          viaTag.textContent = r.via === 'pc'
+            ? `👤 ${saveData.pc?.name || L('common.pc_default')}`
+            : String(r.via);
+          viaTag.title = L('common.param_prefix', { param: `via: ${r.via}` });
+          metaWrap.appendChild(viaTag);
+        }
+        tdMeta.appendChild(metaWrap);
 
         const tdPower = document.createElement('td');
         const powInp = document.createElement('input');
@@ -573,7 +734,7 @@ function renderIntelEditor(area) {
         };
         tdAct.appendChild(del);
 
-        tr.append(tdDay, tdActor, tdAbout, tdKind, tdPower, tdAct);
+        tr.append(tdDay, tdActor, tdAbout, tdKind, tdMeta, tdPower, tdAct);
         tbody.appendChild(tr);
       });
       tbl.appendChild(tbody);
@@ -1802,5 +1963,257 @@ function renderDrugHistoryListCard(area, logs) {
       card.appendChild(tblWrap);
     }
   }
+  area.appendChild(card);
+}
+
+
+// ==========================================
+// v4.11.10：「“和他可以” 出借許可矩陣」（heroines.<h>.sides.pc.man_ok）
+// ==========================================
+function renderManOkManager(area) {
+  if (!saveData?.heroines) {
+    area.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
+    return;
+  }
+
+  const heroKeys = (typeof getAllHeroineKeys === 'function')
+    ? getAllHeroineKeys()
+    : Object.keys(saveData.heroines || {});
+  const manKeys = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys()
+    : Object.keys(saveData.men || {}).filter(k => !saveData.men[k]?.gone);
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const h3 = document.createElement('h3');
+  const hSpan = document.createElement('span');
+  hSpan.textContent = _infL('influence.man_ok.title', '🤝 「和他可以」出借許可矩陣');
+  hSpan.title = L('common.param_prefix', { param: 'heroines.<hero>.sides.pc.man_ok' });
+  h3.appendChild(hSpan);
+
+  const topActs = document.createElement('div');
+  topActs.style.cssText = 'display:inline-flex; gap:6px; flex-wrap:wrap;';
+  const totalOn = (typeof countTotalManOkPermissions === 'function') ? countTotalManOkPermissions(saveData) : 0;
+
+  if (totalOn > 0) {
+    const clrAllBtn = document.createElement('button');
+    clrAllBtn.type = 'button';
+    clrAllBtn.className = 'danger-btn';
+    clrAllBtn.textContent = _infL('influence.man_ok.btn_clear_all', '🗑️ 全部設為不允許 ({n})', { n: totalOn });
+    clrAllBtn.onclick = () => {
+      if (!confirm(_infL('influence.man_ok.confirm_clear_all', '確定要清除全部 {n} 條「和他可以」出借許可設定嗎？', { n: totalOn }))) return;
+      heroKeys.forEach(hk => {
+        const map = saveData.heroines?.[hk]?.sides?.pc?.man_ok;
+        if (map && typeof map === 'object') {
+          Object.keys(map).forEach(mk => {
+            if (typeof setHeroineManOkLevel === 'function') {
+              setHeroineManOkLevel(saveData, initialSaveData, hk, mk, '');
+            } else {
+              delete map[mk];
+            }
+          });
+        }
+      });
+      notifyDataChanged();
+    };
+    topActs.appendChild(clrAllBtn);
+  }
+  h3.appendChild(topActs);
+  card.appendChild(h3);
+
+  const hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.textContent = _infL(
+    'influence.man_ok.hint',
+    '💡 對應遊戲內印象操縱「“和他可以”」設定：為每位女主角分別決定允許哪位房客做到哪一步（只到用嘴 / 戴套 / 全部）；與允許的房客上床不算出軌。設為「不允許」會保持零鍵不汙染存檔。'
+  );
+  card.appendChild(hint);
+
+  if (manKeys.length === 0) {
+    const emp = document.createElement('div');
+    emp.style.color = '#7f849c';
+    emp.textContent = L('ov.samesex.men_empty');
+    card.appendChild(emp);
+    area.appendChild(card);
+    return;
+  }
+
+  const levelSpecs = [
+    { val: '',       label: _infL('influence.man_ok.lv_none',   '不允許') },
+    { val: 'oral',   label: _infL('influence.man_ok.lv_oral',   '只到用嘴') },
+    { val: 'condom', label: _infL('influence.man_ok.lv_condom', '戴套') },
+    { val: 'all',    label: _infL('influence.man_ok.lv_all',    '全部') }
+  ];
+
+  const tblWrap = document.createElement('div');
+  tblWrap.className = 'influence-table-wrap';
+  const tbl = document.createElement('table');
+  tbl.className = 'rel-table man-ok-matrix-table';
+
+  const thead = document.createElement('thead');
+  const headTr = document.createElement('tr');
+  const thHero = document.createElement('th');
+  thHero.textContent = L('ov.rel_matrix.th_hero');
+  headTr.appendChild(thHero);
+
+  manKeys.forEach(mk => {
+    const th = document.createElement('th');
+    const mName = saveData.men?.[mk]?.name || mk;
+    th.innerHTML = `<span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(mk)}')">🧑 ${escapeHtml(mName)}</span>`;
+    headTr.appendChild(th);
+  });
+
+  const thStat = document.createElement('th');
+  thStat.textContent = _infL('influence.man_ok.th_status', '出借狀態與快捷');
+  headTr.appendChild(thStat);
+  thead.appendChild(headTr);
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  heroKeys.forEach(hk => {
+    const h = saveData.heroines?.[hk];
+    if (!h) return;
+    const tr = document.createElement('tr');
+
+    const tdHero = document.createElement('td');
+    tdHero.className = 'man-ok-hero-cell';
+    const relPc = h.sides?.pc?.relation || 'stranger';
+    const relLbl = (typeof REL_LABELS !== 'undefined' && REL_LABELS[relPc]) ? REL_LABELS[relPc] : relPc;
+    const heroLink = (typeof getHeroNameLinkHtml === 'function')
+      ? getHeroNameLinkHtml(hk, false)
+      : `<span class="char-link" onclick="jumpToCharacter('hero:${escapeHtml(hk)}')">${escapeHtml(getHeroineName(hk, true))}</span>`;
+    tdHero.innerHTML = `<div>🎀 ${heroLink}</div><div style="font-size:0.75em; color:var(--text-muted); margin-top:2px;">${escapeHtml(relLbl)}</div>`;
+    tr.appendChild(tdHero);
+
+    manKeys.forEach(mk => {
+      const td = document.createElement('td');
+      const curLv = (typeof getHeroineManOkLevel === 'function')
+        ? getHeroineManOkLevel(saveData, hk, mk)
+        : (h.sides?.pc?.man_ok?.[mk] || '');
+      const initLv = (typeof getHeroineManOkLevel === 'function' && typeof initialSaveData !== 'undefined')
+        ? getHeroineManOkLevel(initialSaveData, hk, mk)
+        : '';
+
+      const pGroup = document.createElement('div');
+      pGroup.className = 'pill-group man-ok-pills';
+
+      levelSpecs.forEach(sp => {
+        const pill = document.createElement('span');
+        const isSel = curLv === sp.val;
+        pill.className = `pill${isSel ? ' selected' : ''}${sp.val && isSel ? ` is-lv-${sp.val}` : ''}`;
+        pill.textContent = sp.label;
+        pill.title = sp.val ? `sides.pc.man_ok.${mk} = "${sp.val}"` : `sides.pc.man_ok.${mk}: ${sp.label}`;
+        pill.onclick = () => {
+          if (curLv === sp.val) return;
+          if (typeof setHeroineManOkLevel === 'function') {
+            setHeroineManOkLevel(saveData, initialSaveData, hk, mk, sp.val);
+          }
+          notifyDataChanged();
+        };
+        pGroup.appendChild(pill);
+      });
+
+      if (curLv && !levelSpecs.some(s => s.val === curLv)) {
+        const rawP = document.createElement('span');
+        rawP.className = 'pill selected';
+        rawP.style.borderStyle = 'dashed';
+        rawP.textContent = L('common.raw_val', { val: curLv });
+        pGroup.appendChild(rawP);
+      }
+
+      if (curLv !== initLv) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'revert-btn';
+        revBtn.textContent = '↺';
+        revBtn.title = L('common.revert_to', { val: initLv || levelSpecs[0].label });
+        revBtn.onclick = () => {
+          if (typeof setHeroineManOkLevel === 'function') {
+            setHeroineManOkLevel(saveData, initialSaveData, hk, mk, initLv);
+          }
+          notifyDataChanged();
+        };
+        pGroup.appendChild(revBtn);
+      }
+
+      td.appendChild(pGroup);
+      tr.appendChild(td);
+    });
+
+    const tdStat = document.createElement('td');
+    const stWrap = document.createElement('div');
+    stWrap.className = 'man-ok-status-col';
+
+    const quickRow = document.createElement('div');
+    quickRow.style.cssText = 'display:inline-flex; gap:4px; flex-wrap:wrap; justify-content:center;';
+    [
+      { lv: '',       lbl: _infL('influence.man_ok.q_none',   '全關') },
+      { lv: 'condom', lbl: _infL('influence.man_ok.q_condom', '全戴套') },
+      { lv: 'all',    lbl: _infL('influence.man_ok.q_all',    '全允許') }
+    ].forEach(q => {
+      const qb = document.createElement('button');
+      qb.type = 'button';
+      qb.className = 'small-btn secondary';
+      qb.style.cssText = 'padding:2px 6px; font-size:0.74em;';
+      qb.textContent = q.lbl;
+      qb.onclick = () => {
+        manKeys.forEach(mk => {
+          if (typeof setHeroineManOkLevel === 'function') {
+            setHeroineManOkLevel(saveData, initialSaveData, hk, mk, q.lv);
+          }
+        });
+        notifyDataChanged();
+      };
+      quickRow.appendChild(qb);
+    });
+    stWrap.appendChild(quickRow);
+
+    const badgeRow = document.createElement('div');
+    badgeRow.style.cssText = 'display:inline-flex; gap:4px; flex-wrap:wrap; justify-content:center; margin-top:4px;';
+    if (Number(h.loan_accepted) > 0) {
+      const accTag = document.createElement('span');
+      accTag.className = 'mini-tag info';
+      accTag.textContent = _infL('influence.man_ok.badge_accepted', '接受 {n} 次', { n: h.loan_accepted });
+      accTag.title = L('common.param_prefix', { param: 'loan_accepted' });
+      badgeRow.appendChild(accTag);
+    }
+    if (h.sent_to_man && typeof h.sent_to_man === 'object' && h.sent_to_man.man) {
+      const sObj = h.sent_to_man;
+      const mShort = saveData.men?.[sObj.man]?.name || sObj.man;
+      const sTag = document.createElement('span');
+      sTag.className = sObj.broken ? 'mini-tag warn' : 'mini-tag';
+      sTag.textContent = _infL('influence.man_ok.badge_sent', '派往 {man} ({lv})', { man: mShort, lv: sObj.level || '?' });
+      sTag.title = `sent_to_man: ${JSON.stringify(sObj)}`;
+      badgeRow.appendChild(sTag);
+    }
+    if (h.loan_broken && typeof h.loan_broken === 'object' && h.loan_broken.man) {
+      const bObj = h.loan_broken;
+      const mShort = saveData.men?.[bObj.man]?.name || bObj.man;
+      const bBtn = document.createElement('button');
+      bBtn.type = 'button';
+      bBtn.className = 'small-btn danger-btn';
+      bBtn.style.cssText = 'padding:1px 6px; font-size:0.74em;';
+      bBtn.textContent = _infL('influence.man_ok.badge_broken', '⚠️ 破戒 ({man}) ✕', { man: mShort });
+      bBtn.title = _infL('influence.man_ok.clear_broken_tip', '點擊清除此女角的出借破戒紀錄 (loan_broken)');
+      bBtn.onclick = () => {
+        delete h.loan_broken;
+        if (h.sent_to_man && typeof h.sent_to_man === 'object' && h.sent_to_man.broken) {
+          delete h.sent_to_man.broken;
+        }
+        notifyDataChanged();
+      };
+      badgeRow.appendChild(bBtn);
+    }
+    if (badgeRow.childNodes.length > 0) stWrap.appendChild(badgeRow);
+
+    tdStat.appendChild(stWrap);
+    tr.appendChild(tdStat);
+    tbody.appendChild(tr);
+  });
+
+  tbl.appendChild(tbody);
+  tblWrap.appendChild(tbl);
+  card.appendChild(tblWrap);
   area.appendChild(card);
 }

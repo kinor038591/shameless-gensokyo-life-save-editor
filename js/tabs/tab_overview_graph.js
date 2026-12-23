@@ -328,7 +328,7 @@ function buildGraphEdges(nodeMap) {
                 detail: `${affStr}｜${devStr}`
               });
             } else if (rel === 'hate') {
-              const deep = aff <= -40;
+              const deep = aff < -40;
               const lbl = deep ? L('char.rel.hate_deep') : L('char.rel.hate_mild');
               edges.push({
                 from: hKey, to: aKey, layer: 'romance', kind: deep ? 'hate_deep' : 'hate_mild',
@@ -569,7 +569,7 @@ function buildGraphEdges(nodeMap) {
       const mObj = saveData.men[mKey];
       const mName = mObj?.name || mKey;
       const mMood = Number(mObj?.mood ?? 50);
-      const isDeepNeg = aff <= -40;
+      const isDeepNeg = aff < -40;
       const isNeg = aff < 0;
       const tier = typeof getManToPcAffTier === 'function' ? getManToPcAffTier(aff) : null;
       const tierTxt = tier ? `（${tier.label}）` : '';
@@ -579,11 +579,11 @@ function buildGraphEdges(nodeMap) {
         kind: isDeepNeg ? 'm2pc_hate' : (isNeg ? 'm2pc_wary' : 'm2pc_pos'),
         shape: isNeg ? 'zigzag' : 'line',
         dash: isDeepNeg ? '5 2' : (isNeg ? '6 3' : null),
-        color: isDeepNeg ? '#ff5c77' : (isNeg ? '#fab387' : (aff >= 50 ? '#89dceb' : '#9399b2')),
-        width: isDeepNeg ? 2.3 : (isNeg ? 1.8 : (aff >= 50 ? 2.2 : 1.6)),
+        color: isDeepNeg ? '#ff5c77' : (isNeg ? '#fab387' : (aff >= 40 ? '#89dceb' : '#9399b2')),
+        width: isDeepNeg ? 2.3 : (isNeg ? 1.8 : (aff >= 40 ? 2.2 : 1.6)),
         opacity: isDeepNeg ? 0.96 : (isNeg ? 0.88 : 0.85),
         zOrder: isDeepNeg ? 3 : 2,
-        arrowEnd: isDeepNeg ? 'red' : (isNeg ? 'orange' : (aff >= 50 ? 'cyan' : 'muted')),
+        arrowEnd: isDeepNeg ? 'red' : (isNeg ? 'orange' : (aff >= 40 ? 'cyan' : 'muted')),
         title: `${mName} ➔ ${pcName}`,
         badgeText: `${L('ov.samesex.th_aff_pc', { name: pcName })} ${aff}${tierTxt}`,
         detail: `${mName} ➔ ${pcName}｜${L('scenario.lbl.aff')} ${aff}${tierTxt}｜${L('ov.status.th_mood')} ${mMood}`
@@ -737,8 +737,8 @@ function buildDynamicGraphLegend(edges = []) {
     );
     if (graphIncludePcInMen) {
       items.push(
-        { color: '#9399b2', w: 1.6, arrow: true, label: `${L('ov.graph.leg_m2pc')} (1–49)` },
-        { color: '#89dceb', w: 2.2, arrow: true, label: `${L('ov.graph.leg_m2pc')} (≥50)` },
+        { color: '#9399b2', w: 1.6, arrow: true, label: `${L('ov.graph.leg_m2pc')} (1–39)` },
+        { color: '#89dceb', w: 2.2, arrow: true, label: `${L('ov.graph.leg_m2pc')} (≥40)` },
         { color: '#fab387', w: 1.8, shape: 'zigzag', dash: '6 3', arrow: true, label: L('ov.graph.leg_m2pc_wary') },
         { color: '#ff5c77', w: 2.3, shape: 'zigzag', dash: '5 2', arrow: true, label: L('ov.graph.leg_m2pc_hate') }
       );

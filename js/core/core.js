@@ -293,7 +293,7 @@ function resolveNumericInputTone(category, rawVal) {
   if (!Number.isFinite(n)) return '';
   switch (category) {
     case 'affection':
-      if (n <= -40) return 'num-tone-red';
+      if (n < -40) return 'num-tone-red';
       if (n < 0) return 'num-tone-blue';
       if (n >= 80) return 'num-tone-pink';
       if (n >= 40) return 'num-tone-orange';
