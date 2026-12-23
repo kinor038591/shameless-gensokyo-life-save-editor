@@ -1460,7 +1460,7 @@ function resolveChangeJumpTarget(tokens, curRoot) {
     return { section: 'overview', subTab: 'same_sex_overview' };
   }
   if (t0 === 'pc' && (t1 === 'talents' || t1 === 'build')) {
-    return { section: 'design', subTab: 'pc_design' };
+    return { section: 'characters', subTab: 'pc', preSelect: { tab1RightTab: 'design' } };
   }
   if (t0 === 'pc' || t0 === 'ap') {
     return { section: 'characters', subTab: 'pc' };

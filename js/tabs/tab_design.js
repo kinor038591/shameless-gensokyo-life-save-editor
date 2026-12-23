@@ -1335,7 +1335,7 @@ function renderHeroCompareMatrix(area) {
 
 
 // ==========================================
-// v4.11.9：主角設計表（Tab 6 獨立子頁 ＋ Tab 2 右側「個性與素質」共用）
+// 主角設計表（Tab 2 主角右側「個性與素質」共用元件）
 // ==========================================
 function _designPcL(key, fallback, vars = null) {
   let out = fallback;
@@ -1449,60 +1449,21 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
     }
   };
 
-  const navBtn = document.createElement('button');
-  navBtn.type = 'button';
-  navBtn.className = 'small-btn secondary';
-  if (inModal || embeddedInCharTab) {
-    navBtn.textContent = _designPcL('design.pc.btn_open_page', '↗ 前往主角設計表');
-    navBtn.onclick = () => {
-      if (typeof closeAllModals === 'function') closeAllModals();
-      else closeModal();
-      switchSection('design', 'pc_design');
-    };
-  } else {
-    navBtn.textContent = _designPcL('design.pc.btn_back_status', '👤 返回主角動態頁');
-    navBtn.onclick = () => switchSection('characters', 'pc');
-  }
-
   if (embeddedInCharTab && toolbarSlot) {
-    toolbarSlot.append(bpBtn, navBtn);
+    toolbarSlot.append(bpBtn);
   } else {
     const topBar = document.createElement('div');
     topBar.className = 'tab1-rel-toolbar';
     topBar.style.marginBottom = '10px';
     const btnGroup = document.createElement('div');
     btnGroup.style.cssText = 'display:inline-flex; gap:6px; flex-wrap:wrap; align-items:center;';
-    btnGroup.append(bpBtn, navBtn);
-    const hintSpan = document.createElement('span');
-    hintSpan.style.cssText = 'font-size:0.82em; color:#89dceb; padding-left:10px; border-left:1px solid #313244;';
-    hintSpan.textContent = _designPcL(
-      'design.pc.hint',
-      '集中調整主角外觀、能力、資源與天賦素質（天賦實測即時生效，遊戲內狀態欄不顯示）。'
-    );
-    topBar.append(btnGroup, hintSpan);
+    btnGroup.append(bpBtn);
+    topBar.append(btnGroup);
     container.appendChild(topBar);
   }
 
   const grid = document.createElement('div');
   grid.className = inModal ? 'grid modal-grid-2' : 'grid tab1-design-grid';
-
-  const sizeInfo = (typeof getEffectiveSizeInfo === 'function')
-    ? getEffectiveSizeInfo(pc, saveData)
-    : {
-        baseSize: pc.size || 'small',
-        effectiveSize: pc.size || 'small',
-        boosted: Number(pc.stamina_day) === (Number(saveData?.day) || 1),
-        upgraded: false,
-        capped: false,
-        curDay: Number(saveData?.day) || 1
-      };
-
-  const getSzLbl = (sz) => {
-    const loc = L(`man.field.size.${sz}`);
-    return (loc && loc !== `man.field.size.${sz}`) ? loc : sz;
-  };
-  const baseSzTxt = getSzLbl(sizeInfo.baseSize);
-  const effSzTxt = getSzLbl(sizeInfo.effectiveSize);
 
   const pcSizeCtrl = (() => {
     const pills = createPillGroup(pc, 'size', 'size', () => rerenderSelf(), ['pc', 'size']);
@@ -1573,102 +1534,27 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
     return card;
   };
 
-  if (embeddedInCharTab) {
-    // Tab 2 三欄均衡：欄 1 外觀與生理 ｜ 欄 2 基礎能力 (2×2) ｜ 欄 3 ✨ 主角天賦素質
-    const physRows = [
-      [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
-      [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
-      [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed']
-    ];
-    grid.appendChild(buildCard(_designPcL('design.pc.card_phys', '👤 外觀與生理'), physRows));
+  // Tab 2 三欄均衡：欄 1 外觀與生理 ｜ 欄 2 基礎能力 (2×2) ｜ 欄 3 ✨ 主角天賦素質
+  const physRows = [
+    [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
+    [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
+    [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed']
+  ];
+  grid.appendChild(buildCard(_designPcL('design.pc.card_phys', '👤 外觀與生理'), physRows));
 
-    const pcStatsCard = buildCard(_designPcL('design.pc.card_stats', '📊 基礎能力'), []);
-    pcStatsCard.appendChild(_buildCompactStatsGrid([
-      { label: L('stat.charm'),       ctrl: createInput(pc, 'charm', 'number', null, null, false, ['pc', 'charm']),             tip: L('char.pc.charm_tip'),       paramKey: 'pc.charm' },
-      { label: L('stat.skill'),       ctrl: createInput(pc, 'skill', 'number', null, null, false, ['pc', 'skill']),             tip: L('char.pc.skill_tip'),       paramKey: 'pc.skill' },
-      { label: L('stat.stealth'),     ctrl: createInput(pc, 'stealth', 'number', null, null, false, ['pc', 'stealth']),         tip: L('char.pc.stealth_tip'),     paramKey: 'pc.stealth' },
-      { label: L('stat.stamina_max'), ctrl: createInput(pc, 'stamina_max', 'number', null, null, false, ['pc', 'stamina_max']), tip: L('char.pc.stamina_max_tip'), paramKey: 'pc.stamina_max' },
-      { label: L('stat.trust'),       ctrl: pc.reputation ? createInput(pc.reputation, 'trust', 'number', null, null, false, ['pc', 'reputation', 'trust']) : document.createTextNode('-'), tip: L('char.pc.trust_tip'), paramKey: 'pc.reputation.trust' }
-    ]));
-    grid.appendChild(pcStatsCard);
+  const pcStatsCard = buildCard(_designPcL('design.pc.card_stats', '📊 基礎能力'), []);
+  pcStatsCard.appendChild(_buildCompactStatsGrid([
+    { label: L('stat.charm'),       ctrl: createInput(pc, 'charm', 'number', null, null, false, ['pc', 'charm']),             tip: L('char.pc.charm_tip'),       paramKey: 'pc.charm' },
+    { label: L('stat.skill'),       ctrl: createInput(pc, 'skill', 'number', null, null, false, ['pc', 'skill']),             tip: L('char.pc.skill_tip'),       paramKey: 'pc.skill' },
+    { label: L('stat.stealth'),     ctrl: createInput(pc, 'stealth', 'number', null, null, false, ['pc', 'stealth']),         tip: L('char.pc.stealth_tip'),     paramKey: 'pc.stealth' },
+    { label: L('stat.stamina_max'), ctrl: createInput(pc, 'stamina_max', 'number', null, null, false, ['pc', 'stamina_max']), tip: L('char.pc.stamina_max_tip'), paramKey: 'pc.stamina_max' },
+    { label: L('stat.trust'),       ctrl: pc.reputation ? createInput(pc.reputation, 'trust', 'number', null, null, false, ['pc', 'reputation', 'trust']) : document.createTextNode('-'), tip: L('char.pc.trust_tip'), paramKey: 'pc.reputation.trust' }
+  ]));
+  grid.appendChild(pcStatsCard);
 
-    grid.appendChild(buildStandalonePcTalentCard());
-  } else {
-    // Tab 6 完整頁：同樣採 3 欄寬版（基本與資源 ｜ 生理與能力 ｜ 天賦素質），零大塊留白
-    const stamCtrl = document.createElement('div');
-    stamCtrl.className = 'tab1-size-boost-wrap';
-    const stamBtn = document.createElement('button');
-    stamBtn.type = 'button';
-    stamBtn.className = sizeInfo.boosted ? 'small-btn' : 'small-btn secondary';
-    stamBtn.style.cssText = sizeInfo.boosted
-      ? 'background:#fab38729; border:1px solid #fab387; color:#fab387; font-weight:bold;'
-      : 'border:1px solid #45475a; color:#a6adc8;';
-    stamBtn.textContent = sizeInfo.boosted
-      ? _designPcL('char.stamina_phys.btn_on', '💊 當日生效中 (Day {day}) ✓', { day: sizeInfo.curDay })
-      : _designPcL('char.stamina_phys.btn_off', '💊 啟用當日強精劑');
-    stamBtn.onclick = () => {
-      if (typeof toggleActorStaminaDay === 'function') {
-        toggleActorStaminaDay(pc, !sizeInfo.boosted, (typeof initialSaveData !== 'undefined' ? initialSaveData?.pc : null), saveData);
-      } else if (!sizeInfo.boosted) {
-        pc.stamina_day = sizeInfo.curDay;
-      } else {
-        delete pc.stamina_day;
-      }
-      notifyDataChanged();
-      rerenderSelf();
-    };
-    stamCtrl.appendChild(stamBtn);
-    if (sizeInfo.boosted) {
-      const bNote = document.createElement('div');
-      bNote.className = 'tab1-size-boost-note';
-      bNote.textContent = sizeInfo.upgraded
-        ? _designPcL('char.stamina_phys.note_upgraded', '實戰尺寸：{base} ➔ {eff}（強精劑 +1 級・射精量 +5）', { base: baseSzTxt, eff: effSzTxt })
-        : _designPcL('char.stamina_phys.note_capped', '實戰尺寸：{eff}（已達上限・射精量 +5）', { eff: effSzTxt });
-      stamCtrl.appendChild(bNote);
-    }
-
-    const condomsCtrl = (typeof createTab1LazyNumInput === 'function')
-      ? createTab1LazyNumInput(() => pc, () => pc, 'condoms', 2, ['pc', 'condoms'])
-      : createInput(pc, 'condoms', 'number', null, null, false, ['pc', 'condoms']);
-
-    const baseRows = [
-      [L('stat.name'), createInput(pc, 'name', 'text', null, () => { if (typeof renderSubNav === 'function') renderSubNav(); }, false, ['pc', 'name']), null, false, 'pc.name'],
-      [L('stat.ap'), createInput(saveData, 'ap', 'number', null, null, false, ['ap']), L('char.pc.ap_tip'), false, 'ap'],
-      [L('stat.stamina'), createInput(pc, 'stamina', 'number', null, null, false, ['pc', 'stamina']), `${L('stat.stamina_max')}: ${pc.stamina_max ?? 0}`, false, 'pc.stamina'],
-      [L('stat.money'), createInput(pc, 'money', 'number', null, null, false, ['pc', 'money']), null, false, 'pc.money'],
-      [L('stat.condoms'), condomsCtrl, L('char.pc.condoms_tip'), false, 'pc.condoms'],
-      [_designPcL('char.stamina_phys.lbl_stamina', '💊 強精劑'), stamCtrl, _designPcL('char.stamina_phys.stamina_tip', '當日啟用強精劑時：陰莖尺寸臨時 +1 級（封頂特大）、射精量 +5（不改寫存檔原尺寸）'), false, 'pc.stamina_day']
-    ];
-    grid.appendChild(buildCard(_designPcL('design.pc.card_base', '👤 基本與資源'), baseRows));
-
-    const physStatsRows = [
-      [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
-      [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
-      [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed'],
-      [
-        _designPcL('design.pc.card_stats', '📊 基礎能力'),
-        _buildCompactStatsGrid([
-          { label: L('stat.charm'),       ctrl: createInput(pc, 'charm', 'number', null, null, false, ['pc', 'charm']),             tip: L('char.pc.charm_tip'),       paramKey: 'pc.charm' },
-          { label: L('stat.skill'),       ctrl: createInput(pc, 'skill', 'number', null, null, false, ['pc', 'skill']),             tip: L('char.pc.skill_tip'),       paramKey: 'pc.skill' },
-          { label: L('stat.stealth'),     ctrl: createInput(pc, 'stealth', 'number', null, null, false, ['pc', 'stealth']),         tip: L('char.pc.stealth_tip'),     paramKey: 'pc.stealth' },
-          { label: L('stat.stamina_max'), ctrl: createInput(pc, 'stamina_max', 'number', null, null, false, ['pc', 'stamina_max']), tip: L('char.pc.stamina_max_tip'), paramKey: 'pc.stamina_max' },
-          { label: L('stat.trust'),       ctrl: pc.reputation ? createInput(pc.reputation, 'trust', 'number', null, null, false, ['pc', 'reputation', 'trust']) : document.createTextNode('-'), tip: L('char.pc.trust_tip'), paramKey: 'pc.reputation.trust' }
-        ]),
-        null,
-        true,
-        'pc.charm / pc.skill / pc.stealth / pc.stamina_max / pc.reputation.trust'
-      ]
-    ];
-    grid.appendChild(buildCard(_designPcL('design.pc.card_phys_stats', '👤 外觀、生理與能力'), physStatsRows));
-
-    grid.appendChild(buildStandalonePcTalentCard());
-  }
+  grid.appendChild(buildStandalonePcTalentCard());
 
   container.appendChild(grid);
-}
-
-function renderPcDesignPage(area) {
-  _buildPcDesignContent(area, { inModal: false, embeddedInCharTab: false });
 }
 
 function renderSinglePcDesignModal(body, opts = {}) {
