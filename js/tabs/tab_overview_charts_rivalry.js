@@ -98,15 +98,12 @@ function buildChartMomTipBody(p, isAllMode = true) {
   return '';
 }
 
-function renderChartsRivalryView(host, ctx) {
-  const { data, pairCache, showTip, moveTip, hideTip, rerender } = ctx;
-  const { hKeys, activeMen, goneMen, allActorIds, activeManIndexMap } = data;
-  const isAllMode = chartRecordMode === 'all';
-  const mode = isAllMode ? 'all' : 'voluntary';
+// ------------------------------------------
+// 1. ⚔️ 女角爭奪擂台（初吻／初體驗對照 ＋ 互動活躍度 ＋ 非意願分離）
+// ------------------------------------------
+function _renderRivalryHeroArenaCard(host, state) {
+  const { hKeys, activeMen, pairCache, showTip, moveTip, hideTip, isAllMode, mode } = state;
 
-  // ------------------------------------------
-  // 1. ⚔️ 女角爭奪擂台 2.0（初吻／初體驗對照 ＋ 互動活躍度 ＋ 非意願分離）
-  // ------------------------------------------
   const rivalCard = document.createElement('div');
   rivalCard.className = 'card';
   rivalCard.style.marginBottom = '14px';
@@ -124,8 +121,6 @@ function renderChartsRivalryView(host, ctx) {
 
   const relRankScore = { lover: 5, wavering: 4, quarrel: 4, crush: 3, friend: 2, submit: 2, coerced: 1, ex: 1, stranger: 0, hate: -1 };
   const activeActorSet = new Set(['pc', ...activeMen]);
-
-  // 快取各女角分析結果，供下方效率對照表直接複用
   const rivalryByHero = {};
 
   hKeys.forEach(hKey => {
@@ -209,7 +204,7 @@ function renderChartsRivalryView(host, ctx) {
     firstStrip.appendChild(makeFirstChip('❤️', L('ov.chart.swim_ev_sex'), rv.firstSex));
     box.appendChild(firstStrip);
 
-    // 篩選前 3 位活躍追求者（僅計在場對象；主觀意願模式下排除僅靠無意識才產生紀錄的無交集對象）
+    // 篩選前 3 位活躍追求者
     const contenders = rv.pairs
       .filter(p => {
         if (!activeActorSet.has(p.actorId)) return false;
@@ -333,20 +328,17 @@ function renderChartsRivalryView(host, ctx) {
         if (rel === 'wavering' && p.relation.waverTo) {
           extraTags += `<span class="mini-tag warn">${escapeHtml(L('ov.rel.tip_waver', { who: getShortActorLabel(p.relation.waverTo) }))}</span>`;
         }
-        // 初吻 / 初體驗微標記
         const firstIcons = [];
         if (isAllMode ? p.isFirstKiss : (rv.firstKiss.aware.actor === aId)) firstIcons.push('💋');
         if (isAllMode ? p.isFirstSex : p.isAwareFirstSex) firstIcons.push('❤️');
         if (firstIcons.length > 0) {
           extraTags += `<span class="mini-tag" style="padding:0 4px;">${firstIcons.join('')}</span>`;
         }
-        // 互動活躍度徽章（依目前視角獨立計算）
         const mom = (isAllMode ? p.momentum.all : p.momentum.voluntary) || p.momentum;
         const mTag = mom.tag;
         if (mTag === 'surging' || mTag === 'warming' || mTag === 'cooling') {
           extraTags += `<span class="chart-mom-tag is-${mTag}">${L(`ov.chart.mom_${mTag}`)}</span>`;
         }
-        // 非主觀/非意願獨立標記（僅於全部實績模式揭露）
         if (isAllMode && p.noncon.hasNoncon) {
           const ncTxt = buildChartNonconText(p.noncon);
           if (ncTxt) extraTags += `<span class="chart-noncon-tag">${escapeHtml(ncTxt)}</span>`;
@@ -385,7 +377,6 @@ function renderChartsRivalryView(host, ctx) {
           ${subLine}
         `;
 
-        // 懸停顯示明細（主觀意願：中性純淨、不破梗；全部實績：完整對照與暗面揭露）
         if (hasHoverInfo) {
           row.style.cursor = 'help';
           row.addEventListener('mouseenter', (ev) => {
@@ -456,10 +447,322 @@ function renderChartsRivalryView(host, ctx) {
 
   rivalCard.appendChild(rivalGrid);
   host.appendChild(rivalCard);
+  return rivalryByHero;
+}
 
-  // ------------------------------------------
-  // 2. ⚡ 女角×對象效率對比表 ／ 📊 總量堆疊條
-  // ------------------------------------------
+// ------------------------------------------
+// 2. ⚡ 女角×對象效率對比表 ／ 💓 節奏與極限 ／ 📊 總量堆疊條
+// ------------------------------------------
+function _renderRivalryEffRhythmTable(effCard, sortedPairs, m) {
+  const topTog = Math.max(0, ...sortedPairs.map(m.togAvg));
+  const topFn  = Math.max(0, ...sortedPairs.map(p => m.fnAvg(p) ?? 0));
+  const topCr  = Math.max(0, ...sortedPairs.map(m.crAvg));
+
+  const tbl = document.createElement('table');
+  tbl.className = 'rel-table';
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr>
+    <th>${L('ov.status.th_char')}</th>
+    <th>${L('intimacy.sex.th_actor')}</th>
+    <th>${L('ov.chart.eff_th_sex')}</th>
+    <th>${L('ov.chart.rhy_th_together')}</th>
+    <th>${L('ov.chart.rhy_th_faints')}</th>
+    <th>${L('ov.chart.rhy_th_creampie')}</th>
+    <th>${L('ov.chart.rhy_th_climax')}</th>
+  </tr>`;
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  sortedPairs.forEach(p => {
+    const tr = document.createElement('tr');
+    const hName = getHeroineName(p.hKey, true);
+    const aDisp = getChartActorDisplay(p.actorId);
+    const isJumpable = isChartActorJumpable(p.actorId);
+    const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
+    const rel = p.relation.relation;
+    const relLbl = rel === 'hate'
+      ? (p.relation.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
+      : (REL_LABELS[rel] || rel);
+
+    const sx = m.sex(p);
+    const tog = m.tog(p);
+    const togAvg = m.togAvg(p);
+    const fn = m.fn(p);
+    const fnAvg = m.fnAvg(p);
+    const cr = m.cr(p);
+    const crAvg = m.crAvg(p);
+    const cw = m.cw(p);
+    const cwAvg = m.cwAvg(p);
+    const cf = m.fast(p);
+    const cs = m.slow(p);
+
+    const actorHtml = isJumpable
+      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(aJump)}')">${escapeHtml(aDisp)}</span>`
+      : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
+
+    const togHtml = tog > 0
+      ? `<strong style="color:${topTog > 0 && togAvg === topTog ? '#f9e2af' : '#a6e3a1'};">${tog}</strong><div class="chart-eff-sub">${L('ov.chart.rhy_avg_fmt', { v: togAvg.toFixed(2) })}</div>`
+      : `<span class="ov-val-muted">0</span>`;
+
+    const fnHtml = fn === null
+      ? `<span class="ov-val-muted">—</span>`
+      : (fn > 0
+        ? `<strong style="color:${topFn > 0 && fnAvg === topFn ? '#f9e2af' : '#cba6f7'};">${fn}</strong><div class="chart-eff-sub">${L('ov.chart.rhy_avg_fmt', { v: (fnAvg ?? 0).toFixed(2) })}</div>`
+        : `<span class="ov-val-muted">0</span>`);
+
+    const crLines = [];
+    if (cr > 0) {
+      crLines.push(`${L('ov.chart.rhy_cr_short')} <strong style="color:${topCr > 0 && crAvg === topCr ? '#f9e2af' : '#fab387'};">${cr}</strong> <span class="ov-val-muted">(${L('ov.chart.rhy_avg_short', { v: crAvg.toFixed(2) })})</span>`);
+    }
+    if (cw > 0) {
+      crLines.push(`<span data-ctip-title="${escapeHtml(L('ov.chart.eff_cw_short'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_cw_note'))}">${L('ov.chart.eff_cw_short')} <strong style="color:#f38ba8;">${cw}</strong> <span class="ov-val-muted">(${L('ov.chart.rhy_avg_short', { v: cwAvg.toFixed(2) })})</span></span>`);
+    }
+    const crHtml = crLines.length > 0 ? crLines.join('<br>') : `<span class="ov-val-muted">—</span>`;
+
+    let climaxHtml = `<span class="ov-val-muted">—</span>`;
+    if (cf > 0 || cs > 0) {
+      const totCl = cf + cs;
+      const fastPct = Math.round((cf / totCl) * 100);
+      const paceTag = (cf >= 3 && fastPct >= 75)
+        ? `<div class="chart-eff-sub" style="color:#fab387;">${L('ov.chart.rhy_pace_fast', { pct: fastPct })}</div>`
+        : ((cs >= 3 && fastPct <= 25)
+          ? `<div class="chart-eff-sub" style="color:#89dceb;">${L('ov.chart.rhy_pace_slow', { pct: 100 - fastPct })}</div>`
+          : '');
+      climaxHtml = `<span data-ctip-title="${escapeHtml(L('ov.chart.rhy_th_climax'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_climax_pace'))}">${L('ov.chart.qual_fast_slow', { f: cf, s: cs })}</span>${paceTag}`;
+    }
+
+    tr.innerHTML = `
+      <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${escapeHtml(hName)}</span></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          ${actorHtml}
+          <span class="rel-badge chart-rel-badge rel-${rel}">${escapeHtml(relLbl)}</span>
+        </div>
+      </td>
+      <td style="font-variant-numeric:tabular-nums;"><strong>${sx}</strong></td>
+      <td style="font-variant-numeric:tabular-nums;">${togHtml}</td>
+      <td style="font-variant-numeric:tabular-nums;">${fnHtml}</td>
+      <td style="font-variant-numeric:tabular-nums;">${crHtml}</td>
+      <td style="font-variant-numeric:tabular-nums;">${climaxHtml}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  bindChartTips(tbl);
+  effCard.appendChild(tbl);
+}
+
+function _renderRivalryEffSummaryTable(effCard, sortedPairs, isAllMode, m) {
+  const topAvgVal = Math.max(0, ...sortedPairs.map(m.avg));
+  const tbl = document.createElement('table');
+  tbl.className = 'rel-table';
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr>
+    <th>${L('ov.status.th_char')}</th>
+    <th>${L('intimacy.sex.th_actor')}</th>
+    <th>${L('ov.chart.eff_th_sex')}</th>
+    <th>${L('ov.chart.eff_th_avg_org')}</th>
+    <th>${L('ov.chart.eff_th_best')}</th>
+    <th>${L('ov.chart.eff_th_wanted_cheat')}</th>
+    <th>${L('ov.chart.eff_th_insight')}</th>
+  </tr>`;
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  sortedPairs.forEach(p => {
+    const tr = document.createElement('tr');
+    const hName = getHeroineName(p.hKey, true);
+    const aDisp = getChartActorDisplay(p.actorId);
+    const isJumpable = isChartActorJumpable(p.actorId);
+    const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
+    const rel = p.relation.relation;
+    const relLbl = rel === 'hate'
+      ? (p.relation.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
+      : (REL_LABELS[rel] || rel);
+
+    const sx = m.sex(p);
+    const og = m.org(p);
+    const av = m.avg(p);
+    const st = m.sat(p);
+    const pc = m.pct(p);
+    const cw = m.cw(p);
+    const cwAvg = m.cwAvg(p);
+    const ch = m.ch(p);
+    const chPct = Math.round(m.chR(p) * 100);
+
+    const ncTxt = isAllMode ? buildChartNonconText(p.noncon) : '';
+    const ncTipBody = isAllMode ? buildChartNonconTipBody(p.noncon) : '';
+    const ncHtml = ncTxt
+      ? ` <span class="chart-noncon-tag" data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.tip_noncon_badge'))}" data-ctip-body="${escapeHtml(ncTipBody)}">${escapeHtml(ncTxt)}</span>`
+      : '';
+
+    const avgStyle = (topAvgVal > 0 && av === topAvgVal && sx > 0) ? 'color:#f9e2af; font-weight:bold;' : 'color:#89dceb; font-weight:bold;';
+    const firstMark = (isAllMode ? p.isFirstSex : p.isAwareFirstSex)
+      ? `<span data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-body="${escapeHtml(L('ov.chart.tip_first_sex_mark', { d: (isAllMode ? p.all.firstSexDay : p.aware.firstSexDay) || '?' }))}"> ❤️</span>`
+      : '';
+
+    let mismatchTag = '';
+    if (isAllMode && p.discrepancy.firstSexMismatch) {
+      const gapBody = p.aware.firstSexDay > 0
+        ? L('ov.chart.tt_first_gap', { ad: p.all.firstSexDay, wd: p.aware.firstSexDay })
+        : L('ov.chart.tt_first_gap_none', { ad: p.all.firstSexDay });
+      mismatchTag = `<span class="chart-mismatch-tag" data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.badge_first_unaware'))}" data-ctip-body="${escapeHtml(gapBody)}">${escapeHtml(L('ov.chart.badge_first_unaware'))}</span>`;
+    }
+
+    const pMom = (isAllMode ? p.momentum.all : p.momentum.voluntary) || p.momentum;
+    const insTags = [];
+    if (p.contrastTag === 'low_vol_high_eff') {
+      insTags.push(`<span class="mini-tag" style="border-color:#a6e3a1; color:#a6e3a1;" data-ctip-title="${escapeHtml(L('ov.chart.tag_low_vol_high_eff'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_low_vol_high_eff'))}">${L('ov.chart.tag_low_vol_high_eff')}</span>`);
+    } else if (p.contrastTag === 'high_vol_low_eff') {
+      insTags.push(`<span class="mini-tag warn" data-ctip-title="${escapeHtml(L('ov.chart.tag_high_vol_low_eff'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_high_vol_low_eff'))}">${L('ov.chart.tag_high_vol_low_eff')}</span>`);
+    }
+    const mt = pMom.tag;
+    if (mt === 'surging' || mt === 'warming' || mt === 'cooling') {
+      const mTip = buildChartMomTipBody(p, isAllMode);
+      insTags.push(`<span class="chart-mom-tag is-${mt}" data-ctip-title="${escapeHtml(L(`ov.chart.mom_${mt}`))}" data-ctip-body="${escapeHtml(mTip)}">${L(`ov.chart.mom_${mt}`)}</span>`);
+    }
+    if (isAllMode && p.relation.isBodyLean) {
+      insTags.push(`<span class="mini-tag warn" data-ctip-title="${escapeHtml(L('hero.field.body_lean'))}" data-ctip-body="${escapeHtml(L('hero.field.body_lean.tip'))}">${L('hero.field.body_lean')}</span>`);
+    }
+
+    const actorHtml = isJumpable
+      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(aJump)}')">${escapeHtml(aDisp)}</span>`
+      : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
+
+    const wcBits = [];
+    if (cw > 0) wcBits.push(`<span data-ctip-title="${escapeHtml(L('ov.chart.eff_cw_short'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_cw_note'))}">${L('ov.chart.eff_cw_short')} <strong style="color:#f38ba8;">${cw}</strong> <span class="ov-val-muted">(${L('ov.chart.rhy_avg_short', { v: cwAvg.toFixed(2) })})</span></span>`);
+    if (ch > 0) wcBits.push(`${L('ov.chart.eff_ch_short')} <strong style="color:#f9e2af;">${chPct}%</strong> <span class="ov-val-muted">(${ch})</span>`);
+
+    tr.innerHTML = `
+      <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${escapeHtml(hName)}</span></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          ${actorHtml}${firstMark}${mismatchTag}
+          <span class="rel-badge chart-rel-badge rel-${rel}">${escapeHtml(relLbl)}</span>
+        </div>
+      </td>
+      <td style="font-variant-numeric:tabular-nums;">
+        <strong>${sx}</strong>${ncHtml}
+      </td>
+      <td style="font-variant-numeric:tabular-nums;">
+        ${sx > 0 ? `<span style="${avgStyle}">${av.toFixed(2)}</span><div class="chart-eff-sub">${L('ov.chart.eff_org_total', { o: og })}</div>` : `<span class="ov-val-muted">—</span>`}
+      </td>
+      <td style="font-variant-numeric:tabular-nums;">
+        ${st > 0 ? `<strong style="color:#f9e2af;">${st}</strong> <span class="ov-val-muted">(${pc}%)</span>` : `<span class="ov-val-muted">—</span>`}
+      </td>
+      <td style="font-variant-numeric:tabular-nums;">
+        ${wcBits.length > 0 ? wcBits.join('<br>') : `<span class="ov-val-muted">—</span>`}
+      </td>
+      <td>
+        <div class="mini-tag-list" style="justify-content:flex-start;">
+          ${insTags.length > 0 ? insTags.join('') : `<span class="ov-val-muted">D${pMom.firstSexDay || '?'}～D${pMom.lastSexDay || '?'}</span>`}
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  bindChartTips(tbl);
+  effCard.appendChild(tbl);
+}
+
+function _renderRivalryEffBarsView(effCard, state) {
+  const { hKeys, allActorIds, activeManIndexMap, pairCache, showTip, moveTip, hideTip, isAllMode, mode } = state;
+  const wlOnly = getChartWhitelistOnly();
+  const isMetricHiddenInVol = !isAllMode && chartHeroMetric === 'faints';
+  const usedActors = new Set();
+  const bWlArr = AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [];
+  const barsExcluded = [];
+  const allHeroRows = hKeys.map(hKey => {
+    const segs = [];
+    let sum = 0;
+    allActorIds.forEach(aId => {
+      const val = getPairMetricValue(hKey, aId, chartHeroMetric, mode, pairCache);
+      if (val !== null && val > 0) {
+        segs.push({ actorId: aId, val, color: getChartActorColor(aId, activeManIndexMap) });
+        sum += val;
+      }
+    });
+    return { hKey, segs, sum };
+  });
+  const heroRows = allHeroRows.filter(row => {
+    if (!wlOnly || bWlArr.includes(row.hKey) || row.sum > 0) {
+      row.segs.forEach(s => usedActors.add(s.actorId));
+      return true;
+    }
+    barsExcluded.push(row.hKey);
+    return false;
+  });
+  const maxHeroSum = Math.max(1, ...heroRows.map(r => r.sum));
+
+  if (wlOnly && barsExcluded.length > 0) {
+    const bExclHint = document.createElement('div');
+    bExclHint.className = 'hint ov-val-muted';
+    bExclHint.style.marginBottom = '8px';
+    const exclNames = barsExcluded.map(k => getHeroineName(k, true)).join('、');
+    bExclHint.textContent = L('ov.chart.danger_wl_excluded', { n: barsExcluded.length, names: exclNames });
+    effCard.appendChild(bExclHint);
+  }
+
+  if (usedActors.size > 0) {
+    const leg = document.createElement('div');
+    leg.className = 'chart-legend';
+    allActorIds.filter(aId => usedActors.has(aId)).forEach(aId => {
+      const item = document.createElement('span');
+      item.className = 'chart-leg-item';
+      const dot = document.createElement('span');
+      dot.className = 'chart-leg-dot';
+      dot.style.background = getChartActorColor(aId, activeManIndexMap);
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(getChartActorDisplay(aId)));
+      leg.appendChild(item);
+    });
+    effCard.appendChild(leg);
+  }
+
+  const hbList = document.createElement('div');
+  hbList.className = 'chart-bar-list';
+  heroRows.forEach(row => {
+    const hName = getHeroineName(row.hKey, true);
+    const line = document.createElement('div');
+    line.className = 'chart-bar-row';
+    line.innerHTML = `<div class="chart-bar-lbl"><span class="char-link ${getHeroColorClass(row.hKey)}" onclick="jumpToCharacter('hero:${row.hKey}')">${escapeHtml(hName)}</span></div>`;
+
+    const track = document.createElement('div');
+    track.className = 'chart-bar-track';
+    if (row.sum > 0) {
+      row.segs.forEach(seg => {
+        const pctW = (seg.val / maxHeroSum) * 100;
+        const barSeg = document.createElement('div');
+        barSeg.className = 'chart-bar-seg';
+        barSeg.style.width = `${pctW}%`;
+        barSeg.style.background = seg.color;
+        if (pctW >= 10) barSeg.textContent = seg.val;
+
+        const aName = getChartActorDisplay(seg.actorId);
+        const share = Math.round((seg.val / row.sum) * 100);
+        barSeg.addEventListener('mouseenter', (ev) => {
+          showTip(ev, `${hName} × ${aName}`, `${L(`ov.chart.m_${chartHeroMetric}`)} ${seg.val}`, L('ov.chart.tip_share', { val: seg.val, total: row.sum, pct: share }));
+        });
+        barSeg.addEventListener('mousemove', moveTip);
+        barSeg.addEventListener('mouseleave', hideTip);
+        track.appendChild(barSeg);
+      });
+    }
+    line.appendChild(track);
+
+    const valEl = document.createElement('div');
+    valEl.className = `chart-bar-val ${(isMetricHiddenInVol || row.sum === 0) ? 'ov-val-muted' : ''}`;
+    valEl.textContent = isMetricHiddenInVol ? '—' : row.sum;
+    line.appendChild(valEl);
+    hbList.appendChild(line);
+  });
+  effCard.appendChild(hbList);
+}
+
+function _renderRivalryEfficiencyCard(host, state, rivalryByHero) {
+  const { hKeys, isAllMode, rerender } = state;
+
   const effCard = document.createElement('div');
   effCard.className = 'card compare-wrap';
   effCard.style.marginBottom = '14px';
@@ -468,7 +771,6 @@ function renderChartsRivalryView(host, ctx) {
   efHead.innerHTML = `<span>${L('ov.chart.eff_title')}</span>`;
   effCard.appendChild(efHead);
 
-  // 固定雙端控制列：左側固定 3 段視角切換（不隨右側排序／指標組寬度變化而位移）；右側放對應排序或指標組
   const efBar = document.createElement('div');
   efBar.className = 'chart-danger-bar';
 
@@ -567,404 +869,115 @@ function renderChartsRivalryView(host, ctx) {
 
   effCard.appendChild(efBar);
 
-  if (chartEffSubMode === 'table' || chartEffSubMode === 'rhythm') {
-    const allSexPairs = [];
-    const heroHasSex = new Set();
-    hKeys.forEach(hKey => {
-      const rv = rivalryByHero[hKey];
-      if (!rv) return;
-      rv.pairs.forEach(p => {
-        const modeSex = isAllMode ? p.all.sex : p.voluntary.sex;
-        if (modeSex > 0) {
-          heroHasSex.add(hKey);
-          allSexPairs.push(p);
-        }
-      });
-    });
+  if (chartEffSubMode === 'bars') {
+    _renderRivalryEffBarsView(effCard, state);
+    host.appendChild(effCard);
+    return;
+  }
 
-    if (chartEffHeroFilter !== 'all' && !heroHasSex.has(chartEffHeroFilter)) {
-      chartEffHeroFilter = 'all';
-    }
-
-    if (heroHasSex.size > 1) {
-      const fBar = document.createElement('div');
-      fBar.className = 'pill-group';
-      fBar.style.marginBottom = '10px';
-      const allPill = document.createElement('span');
-      allPill.className = `pill ${chartEffHeroFilter === 'all' ? 'selected' : ''}`;
-      allPill.textContent = L('ov.chart.eff_filter_all', { n: allSexPairs.length });
-      allPill.onclick = () => { chartEffHeroFilter = 'all'; rerender(); };
-      fBar.appendChild(allPill);
-
-      hKeys.filter(k => heroHasSex.has(k)).forEach(k => {
-        const p = document.createElement('span');
-        p.className = `pill ${chartEffHeroFilter === k ? 'selected' : ''}`;
-        p.textContent = getHeroineName(k, true);
-        p.onclick = () => { chartEffHeroFilter = k; rerender(); };
-        fBar.appendChild(p);
-      });
-      effCard.appendChild(fBar);
-    }
-
-    const filteredPairs = chartEffHeroFilter === 'all'
-      ? allSexPairs
-      : allSexPairs.filter(p => p.hKey === chartEffHeroFilter);
-
-    const mSex = (p) => (isAllMode ? p.all.sex : p.voluntary.sex);
-    const mOrg = (p) => (isAllMode ? p.all.orgasms : p.voluntary.orgasms);
-    const mAvg = (p) => (isAllMode ? p.all.avgOrgasms : p.voluntary.avgOrgasms);
-    const mSat = (p) => (isAllMode ? p.all.bestSat : p.voluntary.bestSat);
-    const mPct = (p) => (isAllMode ? p.all.bestPct : p.voluntary.bestPct);
-    const mCr  = (p) => (isAllMode ? p.all.creampie : p.voluntary.creampie);
-    const mCw  = (p) => (isAllMode ? p.all.creampieWanted : p.voluntary.creampieWanted);
-    const mCwAvg = (p) => (isAllMode ? p.all.avgCreampieWanted : p.voluntary.avgCreampieWanted);
-    const mCrAvg = (p) => (isAllMode ? p.all.avgCreampie : p.voluntary.avgCreampie);
-    const mTog = (p) => (isAllMode ? p.all.together : p.voluntary.together);
-    const mTogAvg = (p) => (isAllMode ? p.all.avgTogether : p.voluntary.avgTogether);
-    // B6B-BUG-06（決策 4）：表視角讀取引擎 voluntary.faints / avgFaints（回傳 null ➔ UI 顯示 —）
-    const mFn  = (p) => (isAllMode ? p.all.faints : p.voluntary.faints);
-    const mFnAvg = (p) => (isAllMode ? p.all.avgFaints : p.voluntary.avgFaints);
-    const mFast = (p) => (isAllMode ? p.all.climaxFast : p.voluntary.climaxFast);
-    const mSlow = (p) => (isAllMode ? p.all.climaxSlow : p.voluntary.climaxSlow);
-    const mCh  = (p) => (isAllMode ? p.all.cheat : p.voluntary.cheat);
-    const mChR = (p) => (isAllMode ? p.all.cheatRate : p.voluntary.cheatRate);
-
-    const heroOrderMap = new Map(hKeys.map((k, i) => [k, i]));
-    const isRhythm = chartEffSubMode === 'rhythm';
-    const sortedPairs = [...filteredPairs].sort((a, b) => {
-      if (isRhythm) {
-        if (chartRhythmSort === 'together') return mTogAvg(b) - mTogAvg(a) || mTog(b) - mTog(a);
-        if (chartRhythmSort === 'faints') return (mFnAvg(b) ?? -1) - (mFnAvg(a) ?? -1) || (mFn(b) ?? -1) - (mFn(a) ?? -1);
-        if (chartRhythmSort === 'creampie') return mCrAvg(b) - mCrAvg(a) || mCr(b) - mCr(a);
-        if (chartRhythmSort === 'wanted') return mCwAvg(b) - mCwAvg(a) || mCw(b) - mCw(a);
-        if (chartRhythmSort === 'fast') return mFast(b) - mFast(a) || mSlow(b) - mSlow(a);
-        const ho = (heroOrderMap.get(a.hKey) ?? 99) - (heroOrderMap.get(b.hKey) ?? 99);
-        return ho !== 0 ? ho : (mTogAvg(b) - mTogAvg(a) || (mFnAvg(b) ?? -1) - (mFnAvg(a) ?? -1) || mSex(b) - mSex(a));
+  const allSexPairs = [];
+  const heroHasSex = new Set();
+  hKeys.forEach(hKey => {
+    const rv = rivalryByHero[hKey];
+    if (!rv) return;
+    rv.pairs.forEach(p => {
+      const modeSex = isAllMode ? p.all.sex : p.voluntary.sex;
+      if (modeSex > 0) {
+        heroHasSex.add(hKey);
+        allSexPairs.push(p);
       }
-      if (chartEffSort === 'avg_org') return mAvg(b) - mAvg(a) || mSat(b) - mSat(a);
-      if (chartEffSort === 'sex') return mSex(b) - mSex(a) || mAvg(b) - mAvg(a);
-      if (chartEffSort === 'sat') return mSat(b) - mSat(a) || mAvg(b) - mAvg(a);
-      if (chartEffSort === 'wanted') return mCwAvg(b) - mCwAvg(a) || mCw(b) - mCw(a);
-      if (chartEffSort === 'cheat') return mChR(b) - mChR(a) || mCh(b) - mCh(a);
+    });
+  });
+
+  if (chartEffHeroFilter !== 'all' && !heroHasSex.has(chartEffHeroFilter)) {
+    chartEffHeroFilter = 'all';
+  }
+
+  if (heroHasSex.size > 1) {
+    const fBar = document.createElement('div');
+    fBar.className = 'pill-group';
+    fBar.style.marginBottom = '10px';
+    const allPill = document.createElement('span');
+    allPill.className = `pill ${chartEffHeroFilter === 'all' ? 'selected' : ''}`;
+    allPill.textContent = L('ov.chart.eff_filter_all', { n: allSexPairs.length });
+    allPill.onclick = () => { chartEffHeroFilter = 'all'; rerender(); };
+    fBar.appendChild(allPill);
+
+    hKeys.filter(k => heroHasSex.has(k)).forEach(k => {
+      const p = document.createElement('span');
+      p.className = `pill ${chartEffHeroFilter === k ? 'selected' : ''}`;
+      p.textContent = getHeroineName(k, true);
+      p.onclick = () => { chartEffHeroFilter = k; rerender(); };
+      fBar.appendChild(p);
+    });
+    effCard.appendChild(fBar);
+  }
+
+  const filteredPairs = chartEffHeroFilter === 'all'
+    ? allSexPairs
+    : allSexPairs.filter(p => p.hKey === chartEffHeroFilter);
+
+  const metrics = {
+    sex:    (p) => (isAllMode ? p.all.sex : p.voluntary.sex),
+    org:    (p) => (isAllMode ? p.all.orgasms : p.voluntary.orgasms),
+    avg:    (p) => (isAllMode ? p.all.avgOrgasms : p.voluntary.avgOrgasms),
+    sat:    (p) => (isAllMode ? p.all.bestSat : p.voluntary.bestSat),
+    pct:    (p) => (isAllMode ? p.all.bestPct : p.voluntary.bestPct),
+    cr:     (p) => (isAllMode ? p.all.creampie : p.voluntary.creampie),
+    cw:     (p) => (isAllMode ? p.all.creampieWanted : p.voluntary.creampieWanted),
+    cwAvg:  (p) => (isAllMode ? p.all.avgCreampieWanted : p.voluntary.avgCreampieWanted),
+    crAvg:  (p) => (isAllMode ? p.all.avgCreampie : p.voluntary.avgCreampie),
+    tog:    (p) => (isAllMode ? p.all.together : p.voluntary.together),
+    togAvg: (p) => (isAllMode ? p.all.avgTogether : p.voluntary.avgTogether),
+    fn:     (p) => (isAllMode ? p.all.faints : p.voluntary.faints),
+    fnAvg:  (p) => (isAllMode ? p.all.avgFaints : p.voluntary.avgFaints),
+    fast:   (p) => (isAllMode ? p.all.climaxFast : p.voluntary.climaxFast),
+    slow:   (p) => (isAllMode ? p.all.climaxSlow : p.voluntary.climaxSlow),
+    ch:     (p) => (isAllMode ? p.all.cheat : p.voluntary.cheat),
+    chR:    (p) => (isAllMode ? p.all.cheatRate : p.voluntary.cheatRate)
+  };
+
+  const heroOrderMap = new Map(hKeys.map((k, i) => [k, i]));
+  const isRhythm = chartEffSubMode === 'rhythm';
+  const sortedPairs = [...filteredPairs].sort((a, b) => {
+    if (isRhythm) {
+      if (chartRhythmSort === 'together') return metrics.togAvg(b) - metrics.togAvg(a) || metrics.tog(b) - metrics.tog(a);
+      if (chartRhythmSort === 'faints') return (metrics.fnAvg(b) ?? -1) - (metrics.fnAvg(a) ?? -1) || (metrics.fn(b) ?? -1) - (metrics.fn(a) ?? -1);
+      if (chartRhythmSort === 'creampie') return metrics.crAvg(b) - metrics.crAvg(a) || metrics.cr(b) - metrics.cr(a);
+      if (chartRhythmSort === 'wanted') return metrics.cwAvg(b) - metrics.cwAvg(a) || metrics.cw(b) - metrics.cw(a);
+      if (chartRhythmSort === 'fast') return metrics.fast(b) - metrics.fast(a) || metrics.slow(b) - metrics.slow(a);
       const ho = (heroOrderMap.get(a.hKey) ?? 99) - (heroOrderMap.get(b.hKey) ?? 99);
-      return ho !== 0 ? ho : (mAvg(b) - mAvg(a) || mSex(b) - mSex(a));
-    });
-
-    if (sortedPairs.length === 0) {
-      const emptyEl = document.createElement('div');
-      emptyEl.className = 'ov-val-muted';
-      emptyEl.style.cssText = 'font-size:0.84em; padding:10px 4px;';
-      emptyEl.textContent = L('ov.chart.no_record');
-      effCard.appendChild(emptyEl);
-    } else if (isRhythm) {
-      // 💓 節奏與極限對照表（同時高潮・暈厥・內射／求內射・快慢高潮，皆依對象展開並採場均口徑）
-      const topTog = Math.max(0, ...sortedPairs.map(mTogAvg));
-      const topFn  = Math.max(0, ...sortedPairs.map(p => mFnAvg(p) ?? 0));
-      const topCr  = Math.max(0, ...sortedPairs.map(mCrAvg));
-
-      const tbl = document.createElement('table');
-      tbl.className = 'rel-table';
-      const thead = document.createElement('thead');
-      thead.innerHTML = `<tr>
-        <th>${L('ov.status.th_char')}</th>
-        <th>${L('intimacy.sex.th_actor')}</th>
-        <th>${L('ov.chart.eff_th_sex')}</th>
-        <th>${L('ov.chart.rhy_th_together')}</th>
-        <th>${L('ov.chart.rhy_th_faints')}</th>
-        <th>${L('ov.chart.rhy_th_creampie')}</th>
-        <th>${L('ov.chart.rhy_th_climax')}</th>
-      </tr>`;
-      tbl.appendChild(thead);
-
-      const tbody = document.createElement('tbody');
-      sortedPairs.forEach(p => {
-        const tr = document.createElement('tr');
-        const hName = getHeroineName(p.hKey, true);
-        const aDisp = getChartActorDisplay(p.actorId);
-        const isJumpable = isChartActorJumpable(p.actorId);
-        const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
-        const rel = p.relation.relation;
-        const relLbl = rel === 'hate'
-          ? (p.relation.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
-          : (REL_LABELS[rel] || rel);
-
-        const sx = mSex(p);
-        const tog = mTog(p);
-        const togAvg = mTogAvg(p);
-        const fn = mFn(p);
-        const fnAvg = mFnAvg(p);
-        const cr = mCr(p);
-        const crAvg = mCrAvg(p);
-        const cw = mCw(p);
-        const cwAvg = mCwAvg(p);
-        const cf = mFast(p);
-        const cs = mSlow(p);
-
-        const actorHtml = isJumpable
-          ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(aJump)}')">${escapeHtml(aDisp)}</span>`
-          : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
-
-        const togHtml = tog > 0
-          ? `<strong style="color:${topTog > 0 && togAvg === topTog ? '#f9e2af' : '#a6e3a1'};">${tog}</strong><div class="chart-eff-sub">${L('ov.chart.rhy_avg_fmt', { v: togAvg.toFixed(2) })}</div>`
-          : `<span class="ov-val-muted">0</span>`;
-
-        const fnHtml = fn === null
-          ? `<span class="ov-val-muted">—</span>`
-          : (fn > 0
-            ? `<strong style="color:${topFn > 0 && fnAvg === topFn ? '#f9e2af' : '#cba6f7'};">${fn}</strong><div class="chart-eff-sub">${L('ov.chart.rhy_avg_fmt', { v: (fnAvg ?? 0).toFixed(2) })}</div>`
-            : `<span class="ov-val-muted">0</span>`);
-
-        const crLines = [];
-        if (cr > 0) {
-          crLines.push(`${L('ov.chart.rhy_cr_short')} <strong style="color:${topCr > 0 && crAvg === topCr ? '#f9e2af' : '#fab387'};">${cr}</strong> <span class="ov-val-muted">(${L('ov.chart.rhy_avg_short', { v: crAvg.toFixed(2) })})</span>`);
-        }
-        if (cw > 0) {
-          crLines.push(`<span data-ctip-title="${escapeHtml(L('ov.chart.eff_cw_short'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_cw_note'))}">${L('ov.chart.eff_cw_short')} <strong style="color:#f38ba8;">${cw}</strong> <span class="ov-val-muted">(${L('ov.chart.rhy_avg_short', { v: cwAvg.toFixed(2) })})</span></span>`);
-        }
-        const crHtml = crLines.length > 0 ? crLines.join('<br>') : `<span class="ov-val-muted">—</span>`;
-
-        let climaxHtml = `<span class="ov-val-muted">—</span>`;
-        if (cf > 0 || cs > 0) {
-          const totCl = cf + cs;
-          const fastPct = Math.round((cf / totCl) * 100);
-          const paceTag = (cf >= 3 && fastPct >= 75)
-            ? `<div class="chart-eff-sub" style="color:#fab387;">${L('ov.chart.rhy_pace_fast', { pct: fastPct })}</div>`
-            : ((cs >= 3 && fastPct <= 25)
-              ? `<div class="chart-eff-sub" style="color:#89dceb;">${L('ov.chart.rhy_pace_slow', { pct: 100 - fastPct })}</div>`
-              : '');
-          climaxHtml = `<span data-ctip-title="${escapeHtml(L('ov.chart.rhy_th_climax'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_climax_pace'))}">${L('ov.chart.qual_fast_slow', { f: cf, s: cs })}</span>${paceTag}`;
-        }
-
-        tr.innerHTML = `
-          <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${escapeHtml(hName)}</span></td>
-          <td>
-            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-              ${actorHtml}
-              <span class="rel-badge chart-rel-badge rel-${rel}">${escapeHtml(relLbl)}</span>
-            </div>
-          </td>
-          <td style="font-variant-numeric:tabular-nums;"><strong>${sx}</strong></td>
-          <td style="font-variant-numeric:tabular-nums;">${togHtml}</td>
-          <td style="font-variant-numeric:tabular-nums;">${fnHtml}</td>
-          <td style="font-variant-numeric:tabular-nums;">${crHtml}</td>
-          <td style="font-variant-numeric:tabular-nums;">${climaxHtml}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-      tbl.appendChild(tbody);
-      bindChartTips(tbl);
-      effCard.appendChild(tbl);
-    } else {
-      const topAvgVal = Math.max(0, ...sortedPairs.map(mAvg));
-      const tbl = document.createElement('table');
-      tbl.className = 'rel-table';
-      const thead = document.createElement('thead');
-      thead.innerHTML = `<tr>
-        <th>${L('ov.status.th_char')}</th>
-        <th>${L('intimacy.sex.th_actor')}</th>
-        <th>${L('ov.chart.eff_th_sex')}</th>
-        <th>${L('ov.chart.eff_th_avg_org')}</th>
-        <th>${L('ov.chart.eff_th_best')}</th>
-        <th>${L('ov.chart.eff_th_wanted_cheat')}</th>
-        <th>${L('ov.chart.eff_th_insight')}</th>
-      </tr>`;
-      tbl.appendChild(thead);
-
-      const tbody = document.createElement('tbody');
-      sortedPairs.forEach(p => {
-        const tr = document.createElement('tr');
-        const hName = getHeroineName(p.hKey, true);
-        const aDisp = getChartActorDisplay(p.actorId);
-        const isJumpable = isChartActorJumpable(p.actorId);
-        const aJump = p.actorId === 'pc' ? 'pc' : `man:${p.actorId}`;
-        const rel = p.relation.relation;
-        const relLbl = rel === 'hate'
-          ? (p.relation.affection < -40 ? L('char.rel.hate_deep') : L('char.rel.hate_mild'))
-          : (REL_LABELS[rel] || rel);
-
-        const sx = mSex(p);
-        const og = mOrg(p);
-        const av = mAvg(p);
-        const st = mSat(p);
-        const pc = mPct(p);
-        const cw = mCw(p);
-        const cwAvg = mCwAvg(p);
-        const ch = mCh(p);
-        const chPct = Math.round(mChR(p) * 100);
-
-        const ncTxt = isAllMode ? buildChartNonconText(p.noncon) : '';
-        const ncTipBody = isAllMode ? buildChartNonconTipBody(p.noncon) : '';
-        const ncHtml = ncTxt
-          ? ` <span class="chart-noncon-tag" data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.tip_noncon_badge'))}" data-ctip-body="${escapeHtml(ncTipBody)}">${escapeHtml(ncTxt)}</span>`
-          : '';
-
-        const avgStyle = (topAvgVal > 0 && av === topAvgVal && sx > 0) ? 'color:#f9e2af; font-weight:bold;' : 'color:#89dceb; font-weight:bold;';
-        const firstMark = (isAllMode ? p.isFirstSex : p.isAwareFirstSex)
-          ? `<span data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-body="${escapeHtml(L('ov.chart.tip_first_sex_mark', { d: (isAllMode ? p.all.firstSexDay : p.aware.firstSexDay) || '?' }))}"> ❤️</span>`
-          : '';
-
-        let mismatchTag = '';
-        if (isAllMode && p.discrepancy.firstSexMismatch) {
-          const gapBody = p.aware.firstSexDay > 0
-            ? L('ov.chart.tt_first_gap', { ad: p.all.firstSexDay, wd: p.aware.firstSexDay })
-            : L('ov.chart.tt_first_gap_none', { ad: p.all.firstSexDay });
-          mismatchTag = `<span class="chart-mismatch-tag" data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.badge_first_unaware'))}" data-ctip-body="${escapeHtml(gapBody)}">${escapeHtml(L('ov.chart.badge_first_unaware'))}</span>`;
-        }
-
-        const pMom = (isAllMode ? p.momentum.all : p.momentum.voluntary) || p.momentum;
-        const insTags = [];
-        if (p.contrastTag === 'low_vol_high_eff') {
-          insTags.push(`<span class="mini-tag" style="border-color:#a6e3a1; color:#a6e3a1;" data-ctip-title="${escapeHtml(L('ov.chart.tag_low_vol_high_eff'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_low_vol_high_eff'))}">${L('ov.chart.tag_low_vol_high_eff')}</span>`);
-        } else if (p.contrastTag === 'high_vol_low_eff') {
-          insTags.push(`<span class="mini-tag warn" data-ctip-title="${escapeHtml(L('ov.chart.tag_high_vol_low_eff'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_high_vol_low_eff'))}">${L('ov.chart.tag_high_vol_low_eff')}</span>`);
-        }
-        const mt = pMom.tag;
-        if (mt === 'surging' || mt === 'warming' || mt === 'cooling') {
-          const mTip = buildChartMomTipBody(p, isAllMode);
-          insTags.push(`<span class="chart-mom-tag is-${mt}" data-ctip-title="${escapeHtml(L(`ov.chart.mom_${mt}`))}" data-ctip-body="${escapeHtml(mTip)}">${L(`ov.chart.mom_${mt}`)}</span>`);
-        }
-        if (isAllMode && p.relation.isBodyLean) {
-          insTags.push(`<span class="mini-tag warn" data-ctip-title="${escapeHtml(L('hero.field.body_lean'))}" data-ctip-body="${escapeHtml(L('hero.field.body_lean.tip'))}">${L('hero.field.body_lean')}</span>`);
-        }
-
-        const actorHtml = isJumpable
-          ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(aJump)}')">${escapeHtml(aDisp)}</span>`
-          : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
-
-        const wcBits = [];
-        if (cw > 0) wcBits.push(`<span data-ctip-title="${escapeHtml(L('ov.chart.eff_cw_short'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_cw_note'))}">${L('ov.chart.eff_cw_short')} <strong style="color:#f38ba8;">${cw}</strong> <span class="ov-val-muted">(${L('ov.chart.rhy_avg_short', { v: cwAvg.toFixed(2) })})</span></span>`);
-        if (ch > 0) wcBits.push(`${L('ov.chart.eff_ch_short')} <strong style="color:#f9e2af;">${chPct}%</strong> <span class="ov-val-muted">(${ch})</span>`);
-
-        tr.innerHTML = `
-          <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${escapeHtml(hName)}</span></td>
-          <td>
-            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-              ${actorHtml}${firstMark}${mismatchTag}
-              <span class="rel-badge chart-rel-badge rel-${rel}">${escapeHtml(relLbl)}</span>
-            </div>
-          </td>
-          <td style="font-variant-numeric:tabular-nums;">
-            <strong>${sx}</strong>${ncHtml}
-          </td>
-          <td style="font-variant-numeric:tabular-nums;">
-            ${sx > 0 ? `<span style="${avgStyle}">${av.toFixed(2)}</span><div class="chart-eff-sub">${L('ov.chart.eff_org_total', { o: og })}</div>` : `<span class="ov-val-muted">—</span>`}
-          </td>
-          <td style="font-variant-numeric:tabular-nums;">
-            ${st > 0 ? `<strong style="color:#f9e2af;">${st}</strong> <span class="ov-val-muted">(${pc}%)</span>` : `<span class="ov-val-muted">—</span>`}
-          </td>
-          <td style="font-variant-numeric:tabular-nums;">
-            ${wcBits.length > 0 ? wcBits.join('<br>') : `<span class="ov-val-muted">—</span>`}
-          </td>
-          <td>
-            <div class="mini-tag-list" style="justify-content:flex-start;">
-              ${insTags.length > 0 ? insTags.join('') : `<span class="ov-val-muted">D${pMom.firstSexDay || '?'}～D${pMom.lastSexDay || '?'}</span>`}
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-      tbl.appendChild(tbody);
-      bindChartTips(tbl);
-      effCard.appendChild(tbl);
+      return ho !== 0 ? ho : (metrics.togAvg(b) - metrics.togAvg(a) || (metrics.fnAvg(b) ?? -1) - (metrics.fnAvg(a) ?? -1) || metrics.sex(b) - metrics.sex(a));
     }
+    if (chartEffSort === 'avg_org') return metrics.avg(b) - metrics.avg(a) || metrics.sat(b) - metrics.sat(a);
+    if (chartEffSort === 'sex') return metrics.sex(b) - metrics.sex(a) || metrics.avg(b) - metrics.avg(a);
+    if (chartEffSort === 'sat') return metrics.sat(b) - metrics.sat(a) || metrics.avg(b) - metrics.avg(a);
+    if (chartEffSort === 'wanted') return metrics.cwAvg(b) - metrics.cwAvg(a) || metrics.cw(b) - metrics.cw(a);
+    if (chartEffSort === 'cheat') return metrics.chR(b) - metrics.chR(a) || metrics.ch(b) - metrics.ch(a);
+    const ho = (heroOrderMap.get(a.hKey) ?? 99) - (heroOrderMap.get(b.hKey) ?? 99);
+    return ho !== 0 ? ho : (metrics.avg(b) - metrics.avg(a) || metrics.sex(b) - metrics.sex(a));
+  });
+
+  if (sortedPairs.length === 0) {
+    const emptyEl = document.createElement('div');
+    emptyEl.className = 'ov-val-muted';
+    emptyEl.style.cssText = 'font-size:0.84em; padding:10px 4px;';
+    emptyEl.textContent = L('ov.chart.no_record');
+    effCard.appendChild(emptyEl);
+  } else if (isRhythm) {
+    _renderRivalryEffRhythmTable(effCard, sortedPairs, metrics);
   } else {
-    // 保留原堆疊長條圖（總量分佈視角，對接共用白名單開關與引擎單一來源；表視角昏厥顯示 —）
-    const wlOnly = getChartWhitelistOnly();
-    const isMetricHiddenInVol = !isAllMode && chartHeroMetric === 'faints';
-    const usedActors = new Set();
-    const bWlArr = AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [];
-    const barsExcluded = [];
-    const allHeroRows = hKeys.map(hKey => {
-      const segs = [];
-      let sum = 0;
-      allActorIds.forEach(aId => {
-        const val = getPairMetricValue(hKey, aId, chartHeroMetric, mode, pairCache);
-        if (val !== null && val > 0) {
-          segs.push({ actorId: aId, val, color: getChartActorColor(aId, activeManIndexMap) });
-          sum += val;
-        }
-      });
-      return { hKey, segs, sum };
-    });
-    const heroRows = allHeroRows.filter(row => {
-      if (!wlOnly || bWlArr.includes(row.hKey) || row.sum > 0) {
-        row.segs.forEach(s => usedActors.add(s.actorId));
-        return true;
-      }
-      barsExcluded.push(row.hKey);
-      return false;
-    });
-    const maxHeroSum = Math.max(1, ...heroRows.map(r => r.sum));
-
-    if (wlOnly && barsExcluded.length > 0) {
-      const bExclHint = document.createElement('div');
-      bExclHint.className = 'hint ov-val-muted';
-      bExclHint.style.marginBottom = '8px';
-      const exclNames = barsExcluded.map(k => getHeroineName(k, true)).join('、');
-      bExclHint.textContent = L('ov.chart.danger_wl_excluded', { n: barsExcluded.length, names: exclNames });
-      effCard.appendChild(bExclHint);
-    }
-
-    if (usedActors.size > 0) {
-      const leg = document.createElement('div');
-      leg.className = 'chart-legend';
-      allActorIds.filter(aId => usedActors.has(aId)).forEach(aId => {
-        const item = document.createElement('span');
-        item.className = 'chart-leg-item';
-        const dot = document.createElement('span');
-        dot.className = 'chart-leg-dot';
-        dot.style.background = getChartActorColor(aId, activeManIndexMap);
-        item.appendChild(dot);
-        item.appendChild(document.createTextNode(getChartActorDisplay(aId)));
-        leg.appendChild(item);
-      });
-      effCard.appendChild(leg);
-    }
-
-    const hbList = document.createElement('div');
-    hbList.className = 'chart-bar-list';
-    heroRows.forEach(row => {
-      const hName = getHeroineName(row.hKey, true);
-      const line = document.createElement('div');
-      line.className = 'chart-bar-row';
-      line.innerHTML = `<div class="chart-bar-lbl"><span class="char-link ${getHeroColorClass(row.hKey)}" onclick="jumpToCharacter('hero:${row.hKey}')">${escapeHtml(hName)}</span></div>`;
-
-      const track = document.createElement('div');
-      track.className = 'chart-bar-track';
-      if (row.sum > 0) {
-        row.segs.forEach(seg => {
-          const pctW = (seg.val / maxHeroSum) * 100;
-          const barSeg = document.createElement('div');
-          barSeg.className = 'chart-bar-seg';
-          barSeg.style.width = `${pctW}%`;
-          barSeg.style.background = seg.color;
-          if (pctW >= 10) barSeg.textContent = seg.val;
-
-          const aName = getChartActorDisplay(seg.actorId);
-          const share = Math.round((seg.val / row.sum) * 100);
-          barSeg.addEventListener('mouseenter', (ev) => {
-            showTip(ev, `${hName} × ${aName}`, `${L(`ov.chart.m_${chartHeroMetric}`)} ${seg.val}`, L('ov.chart.tip_share', { val: seg.val, total: row.sum, pct: share }));
-          });
-          barSeg.addEventListener('mousemove', moveTip);
-          barSeg.addEventListener('mouseleave', hideTip);
-          track.appendChild(barSeg);
-        });
-      }
-      line.appendChild(track);
-
-      const valEl = document.createElement('div');
-      valEl.className = `chart-bar-val ${(isMetricHiddenInVol || row.sum === 0) ? 'ov-val-muted' : ''}`;
-      valEl.textContent = isMetricHiddenInVol ? '—' : row.sum;
-      line.appendChild(valEl);
-      hbList.appendChild(line);
-    });
-    effCard.appendChild(hbList);
+    _renderRivalryEffSummaryTable(effCard, sortedPairs, isAllMode, metrics);
   }
   host.appendChild(effCard);
+}
 
-  // ------------------------------------------
-  // 3. 💪 男方競技場 2.0（總量 vs 單次實力・最佳對象・流派定位・非意願獨立標註）
-  // ------------------------------------------
+// ------------------------------------------
+// 3. 💪 男方競技場（總量 vs 單次實力・最佳對象・流派定位・非意願獨立標註）
+// ------------------------------------------
+function _renderRivalryMenArenaCard(host, state) {
+  const { hKeys, goneMen, pairCache, rerender, isAllMode, mode } = state;
+
   const arenaCard = document.createElement('div');
   arenaCard.className = 'card compare-wrap';
 
@@ -1065,7 +1078,6 @@ function renderChartsRivalryView(host, ctx) {
       ? `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(getChartActorDisplay(r.actorId))}</span>`
       : `<span style="color:#7f849c;"${nameTipAttr}>${escapeHtml(getChartActorDisplay(r.actorId))}</span>`;
 
-    // 戀人 / 已攻略對象清單
     const conqChips = [];
     hKeys.forEach(hKey => {
       const ps = r.perHeroine[hKey];
@@ -1082,8 +1094,6 @@ function renderChartsRivalryView(host, ctx) {
     const orgVal = aOrg(r);
     const countsCls = (topSex > 0 && sexVal === topSex) ? 'style="color:#f9e2af; font-weight:bold; font-variant-numeric:tabular-nums;"' : 'style="font-variant-numeric:tabular-nums;"';
 
-
-    // 單次實力（場均高潮 ＋ 最高滿足 ＋ 最佳狀態對象）
     let effHtml = `<span class="ov-val-muted">—</span>`;
     if (sexVal > 0 || r.effMaxSat > 0) {
       const avgColor = (topAvg > 0 && r.effAvg === topAvg) ? '#f9e2af' : '#a6e3a1';
@@ -1094,7 +1104,6 @@ function renderChartsRivalryView(host, ctx) {
       effHtml = `<strong style="color:${avgColor};">${r.effAvg.toFixed(2)}</strong> <span class="ov-val-muted">${L('ov.chart.arena_org_unit')}</span> · <strong style="color:${satColor};">${r.effMaxSat}</strong>${bpHtml}`;
     }
 
-    // 出軌 / 昏厥 ＋ 非意願獨立列示（含即時懸停說明）
     const nonconLine = (isAllMode && r.totalNoncon > 0)
       ? `<div class="chart-noncon-row"><span class="chart-noncon-tag" data-ctip-title="${escapeHtml(getChartActorDisplay(r.actorId))}" data-ctip-badge="${escapeHtml(L('ov.chart.tip_noncon_badge'))}" data-ctip-body="${escapeHtml(L('ov.chart.tip_noncon_note'))}">${L('ov.chart.arena_noncon_fmt', { u: r.totalUnaware, f: r.totalForced })}</span></div>`
       : '';
@@ -1131,4 +1140,28 @@ function renderChartsRivalryView(host, ctx) {
   bindChartTips(aTbl);
   arenaCard.appendChild(aTbl);
   host.appendChild(arenaCard);
+}
+
+function renderChartsRivalryView(host, ctx) {
+  const { data, pairCache, showTip, moveTip, hideTip, rerender } = ctx;
+  const { hKeys, activeMen, goneMen, allActorIds, activeManIndexMap } = data;
+  const isAllMode = chartRecordMode === 'all';
+  const state = {
+    hKeys,
+    activeMen,
+    goneMen,
+    allActorIds,
+    activeManIndexMap,
+    pairCache,
+    showTip,
+    moveTip,
+    hideTip,
+    rerender,
+    isAllMode,
+    mode: isAllMode ? 'all' : 'voluntary'
+  };
+
+  const rivalryByHero = _renderRivalryHeroArenaCard(host, state);
+  _renderRivalryEfficiencyCard(host, state, rivalryByHero);
+  _renderRivalryMenArenaCard(host, state);
 }

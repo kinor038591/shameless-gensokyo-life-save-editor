@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.12.1';
+const EDITOR_VERSION = 'v4.13';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -837,30 +837,30 @@ function getSubNavItems(sec) {
       });
     }
   } else if (sec === 'intimacy') {
+    items.push({ id: 'sex_detail', label: L("sub.sex_detail"), extraClass: 'pc-sub' });
     const pregCnt = (typeof listPregnancyAndChildRecords === 'function')
       ? listPregnancyAndChildRecords(saveData, initialSaveData).pregnantList.length
       : 0;
     const pregSuffix = pregCnt > 0 ? ` (${pregCnt})` : '';
-    items.push({ id: 'pregnancy_mgr', label: `${_subLbl('sub.pregnancy_mgr', '🤰 懷孕與危險日管理')}${pregSuffix}`, extraClass: 'pc-sub' });
+    items.push({ id: 'pregnancy_mgr', label: `${_subLbl('sub.pregnancy_mgr', '🤰 懷孕與危險日管理')}${pregSuffix}`, extraClass: pregCnt > 0 ? 'pc-sub' : '' });
     const ogCnt = (typeof getOngoingSexCount === 'function') ? getOngoingSexCount(saveData) : Object.keys(saveData?.ongoing_sex || {}).length;
     const ogSuffix = ogCnt > 0 ? ` (${ogCnt})` : '';
     items.push({ id: 'ongoing_sex', label: `${_subLbl('sub.ongoing_sex', '🔥 進行中實況')}${ogSuffix}`, extraClass: ogCnt > 0 ? 'pc-sub' : '' });
-    items.push({ id: 'sex_detail', label: L("sub.sex_detail") });
   } else if (sec === 'influence') {
     const dateCount = (typeof collectAllDatePlans === 'function') ? collectAllDatePlans(saveData).length : 0;
-    const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
-    items.push({ id: 'dates_mgr', label: _subLbl('sub.dates_mgr', '📅 約會排程 ({n})', { n: dateCount }), extraClass: 'pc-sub' });
     const drugTotal = (saveData.pc?.drug_log?.length || 0) + Object.keys(saveData.flags?.incense || {}).length;
-    items.push({ id: 'drug_log', label: L("sub.drug_log", { n: drugTotal }) });
-    items.push({ id: 'intel_lib', label: L("sub.intel_lib") });
+    const photoTotal = (saveData.pc?.photos?.length || 0) + (saveData.pc?.spy_shots?.length || 0);
     const manOkCnt = (typeof countTotalManOkPermissions === 'function') ? countTotalManOkPermissions(saveData) : 0;
     const manOkSuffix = manOkCnt > 0 ? ` (${manOkCnt})` : '';
-    items.push({ id: 'man_ok_mgr', label: `${_subLbl('sub.man_ok_mgr', '🤝 出借許可')}${manOkSuffix}` });
-    items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }) });
     const hypSummary = (typeof getHypnoDeviceSummary === 'function') ? getHypnoDeviceSummary(saveData, initialSaveData) : null;
     const hypActive = hypSummary ? hypSummary.activeHeroCount : 0;
     const hypStage = hypSummary ? hypSummary.stage : 0;
     const hypSuffix = hypActive > 0 ? ` (${hypActive})` : (hypStage > 0 ? ` (S${hypStage})` : '');
+    items.push({ id: 'intel_lib', label: L("sub.intel_lib"), extraClass: 'pc-sub' });
+    items.push({ id: 'dates_mgr', label: _subLbl('sub.dates_mgr', '📅 約會排程 ({n})', { n: dateCount }), extraClass: dateCount > 0 ? 'pc-sub' : '' });
+    items.push({ id: 'drug_log', label: L("sub.drug_log", { n: drugTotal }) });
+    items.push({ id: 'photos_mgr', label: L("sub.photos_mgr", { n: photoTotal }) });
+    items.push({ id: 'man_ok_mgr', label: `${_subLbl('sub.man_ok_mgr', '🤝 出借許可')}${manOkSuffix}` });
     items.push({ id: 'hypno_mgr', label: `${_subLbl('sub.hypno_mgr', '🌀 催眠系統')}${hypSuffix}`, extraClass: hypActive > 0 ? 'pc-sub' : '' });
   } else if (sec === 'map') {
     items.push({ id: 'visual_map', label: L("sub.visual_map"), extraClass: 'pc-sub' });
@@ -1004,8 +1004,8 @@ function switchSection(sec, sub = null) {
   const defaultSubs = {
     overview: 'status_board',
     characters: getValidLastDynamicSubTab(),
-    intimacy: 'pregnancy_mgr',
-    influence: 'dates_mgr',
+    intimacy: 'sex_detail',
+    influence: 'intel_lib',
     map: 'visual_map',
     design: 'men_matrix',
     system: 'sys_rules',

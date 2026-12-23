@@ -34,7 +34,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_12_1', 'v4_12', 'v4_11_10', 'v4_11_9', 'v4_11_8', 'v4_11_7', 'v4_11_6', 'v4_11_5', 'v4_11_4', 'v4_11_3', 'v4_11_2', 'v4_11', 'v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_13', 'v4_12_1', 'v4_12', 'v4_11_10', 'v4_11_9', 'v4_11_8', 'v4_11_7', 'v4_11_6', 'v4_11_5', 'v4_11_4', 'v4_11_3', 'v4_11_2', 'v4_11', 'v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -288,7 +288,7 @@ function renderChangelogBox(container) {
 // ==========================================
 function renderHelpAboutBox(container) {
   const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s ?? ''));
-  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.12.1';
+  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.13';
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 
@@ -521,10 +521,10 @@ function renderHelpGuideBox(container) {
   [
     { id: 'sec7',  titleKey: 'help.guide.sec7_title',  htmlKey: 'help.guide.sec7_html' },
     { id: 'sec8',  titleKey: 'help.guide.sec8_title',  htmlKey: 'help.guide.sec8_html' },
-    { id: 'sec2',  titleKey: 'help.guide.sec2_title',  htmlKey: 'help.guide.sec2_html' },
     { id: 'sec3',  titleKey: 'help.guide.sec3_title',  htmlKey: 'help.guide.sec3_html' },
-    { id: 'sec4',  titleKey: 'help.guide.sec4_title',  htmlKey: 'help.guide.sec4_html' },
+    { id: 'sec2',  titleKey: 'help.guide.sec2_title',  htmlKey: 'help.guide.sec2_html' },
     { id: 'sec9',  titleKey: 'help.guide.sec9_title',  htmlKey: 'help.guide.sec9_html' },
+    { id: 'sec4',  titleKey: 'help.guide.sec4_title',  htmlKey: 'help.guide.sec4_html' },
     { id: 'sec10', titleKey: 'help.guide.sec10_title', htmlKey: 'help.guide.sec10_html' },
     { id: 'sec1',  titleKey: 'help.guide.sec1_title',  htmlKey: 'help.guide.sec1_html' },
     { id: 'sec5',  titleKey: 'help.guide.sec5_title',  htmlKey: 'help.guide.sec5_html' },
