@@ -47,16 +47,15 @@ const MAP_ZONES_DEF = [
     pos: { left: '58%', top: '18%' },
     compactRows: [
       [
-        { id: 'mountain_trail', span: 2 }, // 山路
-        { id: 'mountain_river', span: 1 }  // 河邊
+        { id: 'mountain_trail', span: 2 },              // 山路
+        { id: 'mountain_river', span: 1 }               // 河邊
       ],
       [
-        { id: 'mountain_moriya', span: 2 }, // 守矢神社的院子
-        { id: 'mountain_sanae', span: 1 }   // 早苗的房間
+        { id: 'mountain_moriya', span: 2, rowSpan: 2 }, // 守矢神社的院子（跨 2 列對齊早苗與荷取）
+        { id: 'mountain_sanae', span: 1 }               // 早苗的房間
       ],
       [
-        { isSpacer: true, span: 2 },
-        { id: 'mountain_nitori', span: 1 }  // 荷取的家
+        { id: 'mountain_nitori', span: 1 }              // 荷取的家
       ]
     ],
     rooms: [

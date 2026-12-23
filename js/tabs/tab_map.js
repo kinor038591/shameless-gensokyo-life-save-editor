@@ -103,6 +103,62 @@ function buildCompactZoneCard(z, allChars) {
   zBox.appendChild(zTitle);
 
   const metaById = new Map(z.rooms.map(r => [r.id, r]));
+  const hasRowSpan = z.compactRows.some(rowItems => rowItems.some(it => (it.rowSpan || 1) > 1));
+
+  if (hasRowSpan) {
+    const totalCols = Math.max(
+      ...z.compactRows.map(rowItems => rowItems.reduce((acc, it) => acc + (it.span || 1), 0)),
+      3
+    );
+    const grid = document.createElement('div');
+    grid.style.cssText = `display:grid; grid-template-columns:repeat(${totalCols}, minmax(0, 1fr)); gap:7px; align-items:stretch;`;
+
+    const occupied = [];
+    const isCellUsed = (r, c) => Boolean(occupied[r] && occupied[r][c]);
+    const markCellUsed = (r, c) => {
+      if (!occupied[r]) occupied[r] = [];
+      occupied[r][c] = true;
+    };
+
+    z.compactRows.forEach((rowItems, rowIdx) => {
+      let colCursor = 0;
+      rowItems.forEach(it => {
+        const colSpan = it.span || 1;
+        const rowSpan = it.rowSpan || 1;
+        while (isCellUsed(rowIdx, colCursor)) colCursor++;
+        const startCol = colCursor;
+        for (let dr = 0; dr < rowSpan; dr++) {
+          for (let dc = 0; dc < colSpan; dc++) {
+            markCellUsed(rowIdx + dr, startCol + dc);
+          }
+        }
+        colCursor = startCol + colSpan;
+
+        if (it.isSpacer) {
+          const sp = document.createElement('div');
+          sp.style.visibility = 'hidden';
+          sp.style.gridColumn = `${startCol + 1} / span ${colSpan}`;
+          if (rowSpan > 1) sp.style.gridRow = `${rowIdx + 1} / span ${rowSpan}`;
+          grid.appendChild(sp);
+          return;
+        }
+        const origRm = metaById.get(it.id) || {};
+        const tile = buildRoomTileElement({
+          ...origRm,
+          id: it.id,
+          isSleepRoom: it.isSleepRoom ?? origRm.isSleepRoom,
+          noteKey: it.noteKey ?? origRm.noteKey
+        }, allChars);
+        tile.style.gridColumn = `${startCol + 1} / span ${colSpan}`;
+        if (rowSpan > 1) tile.style.gridRow = `${rowIdx + 1} / span ${rowSpan}`;
+        grid.appendChild(tile);
+      });
+    });
+
+    zBox.appendChild(grid);
+    return zBox;
+  }
+
   const rowsWrap = document.createElement('div');
   rowsWrap.style.cssText = 'display:flex; flex-direction:column; gap:7px;';
 

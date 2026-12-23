@@ -34,7 +34,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v4_12', 'v4_11_10', 'v4_11_9', 'v4_11_8', 'v4_11_7', 'v4_11_6', 'v4_11_5', 'v4_11_4', 'v4_11_3', 'v4_11_2', 'v4_11', 'v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
+const CHANGELOG_VERSIONS = ['v4_12_1', 'v4_12', 'v4_11_10', 'v4_11_9', 'v4_11_8', 'v4_11_7', 'v4_11_6', 'v4_11_5', 'v4_11_4', 'v4_11_3', 'v4_11_2', 'v4_11', 'v4_10', 'v4_9_4', 'v4_9_3', 'v4_9_2', 'v4_9_1', 'v4_9', 'v4_8_1', 'v4_8', 'v4_7', 'v4_6', 'v4_5_1', 'v4_5', 'v4_4', 'v4_3', 'v4_2', 'v4_1', 'v4_0'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -288,7 +288,7 @@ function renderChangelogBox(container) {
 // ==========================================
 function renderHelpAboutBox(container) {
   const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s ?? ''));
-  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.11.8';
+  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.12.1';
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 
@@ -442,11 +442,15 @@ function _resolveCurrentHelpGuideSectionId() {
   const sec = (typeof currentSection === 'string') ? currentSection : '';
   const sub = (typeof currentSubTab === 'string') ? currentSubTab : '';
 
+  if (sec === 'overview') return 'sec7';
+  if (sec === 'characters') return 'sec8';
   if (sec === 'design') return 'sec1';
   if ((sec === 'intimacy' && (sub === 'pregnancy_mgr' || sub === 'ongoing_sex')) || (sec === 'influence' && sub === 'dates_mgr')) return 'sec2';
-  if ((sec === 'intimacy' && sub === 'sex_detail') || (sec === 'lab' && sub === 'scenarios')) return 'sec3';
+  if ((sec === 'intimacy' && sub === 'sex_detail') || (sec === 'lab' && sub === 'lab_scenarios')) return 'sec3';
   if (sec === 'influence' && (sub === 'hypno_mgr' || sub === 'drug_log')) return 'sec4';
-  if ((sec === 'system' && sub === 'sys_diff') || (sec === 'lab' && sub === 'lab_sandbox')) return 'sec5';
+  if (sec === 'influence' && (sub === 'man_ok_mgr' || sub === 'intel_lib' || sub === 'photos_mgr')) return 'sec9';
+  if (sec === 'map' || (sec === 'system' && (sub === 'sys_rules' || sub === 'sys_events'))) return 'sec10';
+  if ((sec === 'system' && sub === 'save_diff') || (sec === 'lab' && sub === 'lab_sandbox')) return 'sec5';
   if (sec === 'external' || (sec === 'system' && sub === 'sys_titles')) return 'sec6';
   return '';
 }
@@ -513,14 +517,18 @@ function renderHelpGuideBox(container) {
   toolbar.append(leftTools, toggleAllBtn);
   wrap.appendChild(toolbar);
 
-  // 3) 六大情境實戰指南（單層摺疊，內部採概念＋範例清晰排版；有對應目前分頁則自動展開）
+  // 3) 十大情境實戰指南（依九大主分頁動線排列，單層摺疊；有對應目前分頁則自動展開）
   [
-    { id: 'sec1', titleKey: 'help.guide.sec1_title', htmlKey: 'help.guide.sec1_html' },
-    { id: 'sec2', titleKey: 'help.guide.sec2_title', htmlKey: 'help.guide.sec2_html' },
-    { id: 'sec3', titleKey: 'help.guide.sec3_title', htmlKey: 'help.guide.sec3_html' },
-    { id: 'sec4', titleKey: 'help.guide.sec4_title', htmlKey: 'help.guide.sec4_html' },
-    { id: 'sec5', titleKey: 'help.guide.sec5_title', htmlKey: 'help.guide.sec5_html' },
-    { id: 'sec6', titleKey: 'help.guide.sec6_title', htmlKey: 'help.guide.sec6_html' }
+    { id: 'sec7',  titleKey: 'help.guide.sec7_title',  htmlKey: 'help.guide.sec7_html' },
+    { id: 'sec8',  titleKey: 'help.guide.sec8_title',  htmlKey: 'help.guide.sec8_html' },
+    { id: 'sec2',  titleKey: 'help.guide.sec2_title',  htmlKey: 'help.guide.sec2_html' },
+    { id: 'sec3',  titleKey: 'help.guide.sec3_title',  htmlKey: 'help.guide.sec3_html' },
+    { id: 'sec4',  titleKey: 'help.guide.sec4_title',  htmlKey: 'help.guide.sec4_html' },
+    { id: 'sec9',  titleKey: 'help.guide.sec9_title',  htmlKey: 'help.guide.sec9_html' },
+    { id: 'sec10', titleKey: 'help.guide.sec10_title', htmlKey: 'help.guide.sec10_html' },
+    { id: 'sec1',  titleKey: 'help.guide.sec1_title',  htmlKey: 'help.guide.sec1_html' },
+    { id: 'sec5',  titleKey: 'help.guide.sec5_title',  htmlKey: 'help.guide.sec5_html' },
+    { id: 'sec6',  titleKey: 'help.guide.sec6_title',  htmlKey: 'help.guide.sec6_html' }
   ].forEach(sec => {
     const isMatched = Boolean(matchedId && matchedId === sec.id);
     const det = document.createElement('details');

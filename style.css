@@ -146,8 +146,22 @@ input[type="file"] { display: none; }
 .export-group { display: inline-flex; align-items: center; gap: 6px; background: #11111b; padding: 4px 6px; border-radius: 6px; border: 1px solid #45475a; flex-wrap: wrap; }
 .filename-input { width: clamp(132px, 8.8em, 172px) !important; background: #1e1e2e !important; border: 1px solid #585b70 !important; color: var(--accent-green) !important; font-family: monospace; font-weight: bold; }
 
-.meta-bar { margin-left: auto; text-align: right; font-size: 0.78em; color: var(--text-sub); line-height: 1.4; }
+.meta-bar { margin-left: auto; flex: 1 1 200px; min-width: 0; text-align: right; font-size: 0.78em; color: var(--text-sub); line-height: 1.4; }
 .meta-bar strong { color: var(--accent-green); }
+
+/* 英文大／特大字級（Aa LG / XL）頂部工具列緊湊調校：保留主內容大字級，避免右側存檔資訊區被擠至第二列孤立分段 */
+:root[lang="en"][data-ui-scale="lg"] { --chrome-fs: 16.4px; }
+:root[lang="en"][data-ui-scale="xl"] { --chrome-fs: 16.8px; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar { gap: 6px; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar .app-brand { margin-right: 2px; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar button,
+:root[lang="en"][data-ui-scale="xl"] .toolbar label.btn { padding: 5px 9px; font-size: 0.8em; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar button.small-btn { padding: 4px 8px; font-size: 0.78em; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar .toolbar-lang-select { padding: 4px 8px !important; margin-left: 0; font-size: 0.8em; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar .ui-prefs-btn { padding: 4px 8px; font-size: 0.8em; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar .export-group { gap: 4px; padding: 3px 5px; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar .filename-input { width: clamp(108px, 6.8em, 140px) !important; }
+:root[lang="en"][data-ui-scale="xl"] .toolbar .meta-bar { flex: 1 1 170px; font-size: 0.74em; }
 
 /* 寬敞版置中彈出視窗 (Modal) */
 .modal-overlay {
