@@ -71,7 +71,7 @@ function attachCompareScrollControls(area, wrap, targetSlot = null) {
 // 動態軸膠囊：若存檔含有尚未收錄的新軸值，自動補掛虛線膠囊避免遺失或誤覆蓋
 function createAxisPillGroup(axesObj, prop, optionKey, initPath, onSelectCallback = null) {
   const wrap = createPillGroup(axesObj, prop, optionKey, onSelectCallback, initPath);
-  const curVal = axesObj?.[prop];
+  const curVal = axesObj?.__lazySubObj ? axesObj.get()?.[prop] : axesObj?.[prop];
   const opts = PILL_OPTIONS[optionKey] || [];
   if (curVal && !opts.some(o => o.val === curVal)) {
     const groupEl = wrap.classList?.contains('pill-group') ? wrap : (wrap.querySelector('.pill-group') || wrap);
@@ -100,12 +100,13 @@ function getMenTalentsWithDetected(menObjects) {
 }
 
 function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
-  if (!Array.isArray(holderObj.talents)) holderObj.talents = [];
-  const isOn = holderObj.talents.some(x => x?.id === talentSpec.id);
+  const curTalents = Array.isArray(holderObj?.talents) ? holderObj.talents : [];
+  const isOn = curTalents.some(x => x?.id === talentSpec.id);
   const initTalents = initPath ? getInitialByPath(initPath) : undefined;
+  const hadInit = initTalents !== undefined;
   const initObj = Array.isArray(initTalents) ? initTalents.find(x => x?.id === talentSpec.id) : null;
   const wasOn = Boolean(initObj);
-  const isChanged = Boolean(initPath && initTalents !== undefined && isOn !== wasOn);
+  const isChanged = Boolean(initPath && (hadInit ? isOn !== wasOn : isOn));
 
   const btn = document.createElement('span');
   btn.className = `talent-toggle ${isOn ? 'active' : ''}${isChanged ? ' is-changed' : ''}`;
@@ -115,10 +116,13 @@ function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
   btn.title = `${descPart}${chgPart}`;
   if (initPath) btn.dataset.path = `${initPath.join(".")}.${talentSpec.id}`;
   btn.onclick = () => {
+    const list = Array.isArray(holderObj?.talents) ? holderObj.talents : [];
     if (isOn) {
-      holderObj.talents = holderObj.talents.filter(x => x?.id !== talentSpec.id);
+      const next = list.filter(x => x?.id !== talentSpec.id);
+      if (!hadInit && next.length === 0) delete holderObj.talents;
+      else holderObj.talents = next;
     } else {
-      holderObj.talents.push({ arg: initObj?.arg ? String(initObj.arg) : "", day: 0, id: talentSpec.id });
+      holderObj.talents = [...list, { arg: initObj?.arg ? String(initObj.arg) : "", day: 0, id: talentSpec.id }];
     }
     notifyDataChanged();
   };
@@ -135,8 +139,11 @@ function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
   revBtn.title = L('common.revert_to', { val: wasOn ? L('design.talent.on') : L('design.talent.off') });
   revBtn.onclick = (e) => {
     e.stopPropagation();
-    holderObj.talents = holderObj.talents.filter(x => x?.id !== talentSpec.id);
-    if (wasOn && initObj) holderObj.talents.push(structuredClone(initObj));
+    const list = Array.isArray(holderObj?.talents) ? holderObj.talents : [];
+    const next = list.filter(x => x?.id !== talentSpec.id);
+    if (wasOn && initObj) next.push(structuredClone(initObj));
+    if (!hadInit && next.length === 0) delete holderObj.talents;
+    else holderObj.talents = next;
     notifyDataChanged();
   };
   wrap.append(revBtn, btn);
@@ -186,8 +193,8 @@ function renderSingleHeroineDesignModal(body, hKey, opts = {}) {
   const toolbarSlot = opts?.toolbarSlot || null;
   const hObj = saveData.heroines?.[hKey];
   if (!hObj) return;
-  if (!hObj.traits) hObj.traits = {};
-  if (!hObj.self) hObj.self = {};
+  const lazyHeroSelf = makeLazySubObj(hObj, 'self', ['heroines', hKey, 'self']);
+  const lazyHeroTraits = makeLazySubObj(hObj, 'traits', ['heroines', hKey, 'traits']);
 
   const bpBtn = document.createElement('button');
   bpBtn.type = 'button';
@@ -230,16 +237,16 @@ function renderSingleHeroineDesignModal(body, hKey, opts = {}) {
   grid.className = embeddedInCharTab ? 'grid tab1-design-grid' : 'grid modal-grid-2';
 
   const traitRows = [
-    [L('hero.field.fertility'), createPillGroup(hObj.self, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), false, "self.fertility"],
-    [L('hero.traits.sociability'), createPillGroup(hObj.traits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, false, "traits.sociability"],
-    [L('hero.traits.chastity'), createPillGroup(hObj.traits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, false, "traits.chastity"],
-    [L('hero.traits.fickleness'), createPillGroup(hObj.traits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, false, "traits.fickleness"],
-    [L('hero.traits.jealousy'), createPillGroup(hObj.traits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, false, "traits.jealousy"],
-    [L('hero.traits.initiative'), createPillGroup(hObj.traits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, false, "traits.initiative"],
-    [L('hero.traits.sensitivity'), createPillGroup(hObj.traits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, false, "traits.sensitivity"],
-    [L('hero.traits.loneliness'), createPillGroup(hObj.traits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, false, "traits.loneliness"],
-    [L('hero.traits.libido'), createPillGroup(hObj.traits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, false, "traits.libido"],
-    [L('hero.traits.shyness'), createPillGroup(hObj.traits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, false, "traits.shyness"]
+    [L('hero.field.fertility'), createPillGroup(lazyHeroSelf, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), false, "self.fertility"],
+    [L('hero.traits.sociability'), createPillGroup(lazyHeroTraits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, false, "traits.sociability"],
+    [L('hero.traits.chastity'), createPillGroup(lazyHeroTraits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, false, "traits.chastity"],
+    [L('hero.traits.fickleness'), createPillGroup(lazyHeroTraits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, false, "traits.fickleness"],
+    [L('hero.traits.jealousy'), createPillGroup(lazyHeroTraits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, false, "traits.jealousy"],
+    [L('hero.traits.initiative'), createPillGroup(lazyHeroTraits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, false, "traits.initiative"],
+    [L('hero.traits.sensitivity'), createPillGroup(lazyHeroTraits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, false, "traits.sensitivity"],
+    [L('hero.traits.loneliness'), createPillGroup(lazyHeroTraits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, false, "traits.loneliness"],
+    [L('hero.traits.libido'), createPillGroup(lazyHeroTraits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, false, "traits.libido"],
+    [L('hero.traits.shyness'), createPillGroup(lazyHeroTraits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, false, "traits.shyness"]
   ];
   grid.appendChild(buildCard(L('design.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
@@ -348,7 +355,7 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
   const toolbarSlot = opts?.toolbarSlot || null;
   const m = saveData.men?.[mKey];
   if (!m) return;
-  if (!m.axes) m.axes = {};
+  const lazyManAxes = makeLazySubObj(m, 'axes', ['men', mKey, 'axes']);
 
   const bpBtn = document.createElement('button');
   bpBtn.type = 'button';
@@ -422,13 +429,13 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
 
     // 欄 2：偏好、偏好命中預覽與行為六軸
     const axesOnlyRows = [
-      [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), false, "axes.taste_trait"],
-      [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), false, "axes.taste_scene"],
-      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
-      [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), false, "axes.approach"],
-      [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), false, "axes.keep"],
-      [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
-      [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
+      [L('man.axes.taste_trait'), createAxisPillGroup(lazyManAxes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), false, "axes.taste_trait"],
+      [L('man.axes.taste_scene'), createAxisPillGroup(lazyManAxes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), false, "axes.taste_scene"],
+      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes || {}), L('design.man_modal.tip_taste_preview'), true]] : []),
+      [L('man.axes.approach'), createAxisPillGroup(lazyManAxes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), false, "axes.approach"],
+      [L('man.axes.keep'), createAxisPillGroup(lazyManAxes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), false, "axes.keep"],
+      [L('man.axes.stance'), createAxisPillGroup(lazyManAxes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
+      [L('man.axes.roughness'), createAxisPillGroup(lazyManAxes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
       [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"]
     ];
     grid.appendChild(buildCard(_designPcL('design.man_modal.card_axes_only', '🎭 偏好與行為六軸'), axesOnlyRows));
@@ -481,13 +488,13 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
     grid.appendChild(buildCard(L('design.man_modal.card_base', { name: m.name || mKey }), baseRows));
 
     const axesRows = [
-      [L('man.axes.taste_trait'), createAxisPillGroup(m.axes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), false, "axes.taste_trait"],
-      [L('man.axes.taste_scene'), createAxisPillGroup(m.axes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), false, "axes.taste_scene"],
-      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes), L('design.man_modal.tip_taste_preview'), true]] : []),
-      [L('man.axes.approach'), createAxisPillGroup(m.axes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), false, "axes.approach"],
-      [L('man.axes.keep'), createAxisPillGroup(m.axes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), false, "axes.keep"],
-      [L('man.axes.stance'), createAxisPillGroup(m.axes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
-      [L('man.axes.roughness'), createAxisPillGroup(m.axes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
+      [L('man.axes.taste_trait'), createAxisPillGroup(lazyManAxes, "taste_trait", "m_taste_trait", ["men", mKey, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), false, "axes.taste_trait"],
+      [L('man.axes.taste_scene'), createAxisPillGroup(lazyManAxes, "taste_scene", "m_taste_scene", ["men", mKey, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), false, "axes.taste_scene"],
+      ...(typeof buildManTastePreviewEl === 'function' ? [[L('design.man_modal.lbl_taste_preview'), buildManTastePreviewEl(m.axes || {}), L('design.man_modal.tip_taste_preview'), true]] : []),
+      [L('man.axes.approach'), createAxisPillGroup(lazyManAxes, "approach", "m_approach", ["men", mKey, "axes", "approach"]), L('man.axes.approach.tip'), false, "axes.approach"],
+      [L('man.axes.keep'), createAxisPillGroup(lazyManAxes, "keep", "m_keep", ["men", mKey, "axes", "keep"]), L('man.axes.keep.tip'), false, "axes.keep"],
+      [L('man.axes.stance'), createAxisPillGroup(lazyManAxes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
+      [L('man.axes.roughness'), createAxisPillGroup(lazyManAxes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
       [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"],
       [L('design.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
     ];
@@ -660,15 +667,15 @@ function renderMenCompareMatrix(area) {
   addCompareRow(L('man.field.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), L('man.field.cum_speed.tip'), "cum_speed");
 
   addSectionRow(L('design.men_matrix.sec_axes_v14'));
-  addCompareRow(L('man.axes.taste_trait'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), "axes.taste_trait");
-  addCompareRow(L('man.axes.taste_scene'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), "axes.taste_scene");
+  addCompareRow(L('man.axes.taste_trait'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), "axes.taste_trait");
+  addCompareRow(L('man.axes.taste_scene'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "taste_scene", "m_taste_scene", ["men", k, "axes", "taste_scene"]), L('man.axes.taste_scene.tip'), "axes.taste_scene");
   if (typeof buildManTastePreviewEl === 'function') {
     addCompareRow(L('design.man_modal.lbl_taste_preview'), (m) => buildManTastePreviewEl(m.axes || {}, { compact: true }), L('design.man_modal.tip_taste_preview'));
   }
-  addCompareRow(L('man.axes.approach'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "approach", "m_approach", ["men", k, "axes", "approach"]), L('man.axes.approach.tip'), "axes.approach");
-  addCompareRow(L('man.axes.keep'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "keep", "m_keep", ["men", k, "axes", "keep"]), L('man.axes.keep.tip'), "axes.keep");
-  addCompareRow(L('man.axes.stance'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "stance", "m_stance", ["men", k, "axes", "stance"]), L('man.axes.stance.tip'), "axes.stance");
-  addCompareRow(L('man.axes.roughness'), (m, k) => createAxisPillGroup(m.axes || (m.axes = {}), "roughness", "roughness", ["men", k, "axes", "roughness"]), L('man.axes.roughness.tip'), "axes.roughness");
+  addCompareRow(L('man.axes.approach'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "approach", "m_approach", ["men", k, "axes", "approach"]), L('man.axes.approach.tip'), "axes.approach");
+  addCompareRow(L('man.axes.keep'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "keep", "m_keep", ["men", k, "axes", "keep"]), L('man.axes.keep.tip'), "axes.keep");
+  addCompareRow(L('man.axes.stance'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "stance", "m_stance", ["men", k, "axes", "stance"]), L('man.axes.stance.tip'), "axes.stance");
+  addCompareRow(L('man.axes.roughness'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "roughness", "roughness", ["men", k, "axes", "roughness"]), L('man.axes.roughness.tip'), "axes.roughness");
   addCompareRow(L('man.flag.natural_ntr'), (m, k) => {
     const wrapBox = document.createElement('div');
     wrapBox.style.cssText = 'display:inline-flex; justify-content:center; align-items:center;';
@@ -778,12 +785,12 @@ function getHeroTraitToneIdx(idx, total) {
 }
 
 function createHeroTraitScaleCell(hObj, hKey, spec) {
-  if (!hObj.traits) hObj.traits = {};
-  if (!hObj.self) hObj.self = {};
-  const holder = spec.section === 'self' ? hObj.self : hObj.traits;
+  const secKey = spec.section === 'self' ? 'self' : 'traits';
+  const lazySec = makeLazySubObj(hObj, secKey, ['heroines', hKey, secKey]);
+  const holderRead = lazySec.get() || {};
   const initPath = ['heroines', hKey, spec.section, spec.prop];
   const opts = PILL_OPTIONS[spec.optionKey] || [];
-  const curVal = holder[spec.prop];
+  const curVal = holderRead[spec.prop];
   const initVal = getInitialByPath(initPath);
   const curIdx = opts.findIndex(o => o.val === curVal);
   const curOpt = curIdx >= 0 ? opts[curIdx] : null;
@@ -808,8 +815,9 @@ function createHeroTraitScaleCell(hObj, hKey, spec) {
     seg.title = `[${idx + 1}/${total}] ${opt.label}${descPart}`;
     seg.setAttribute('aria-label', `${opt.label} (${idx + 1}/${total})`);
     seg.onclick = () => {
-      if (holder[spec.prop] === opt.val) return;
-      holder[spec.prop] = opt.val;
+      if (curVal === opt.val) return;
+      const target = lazySec.ensure();
+      if (target) target[spec.prop] = opt.val;
       notifyDataChanged();
     };
     bar.appendChild(seg);
@@ -820,16 +828,24 @@ function createHeroTraitScaleCell(hObj, hKey, spec) {
   const foot = document.createElement('div');
   foot.className = 'trait-scale-foot';
 
-  if (initVal !== undefined && curVal !== initVal) {
+  const hasScaleDiff = initVal !== undefined ? curVal !== initVal : curVal !== undefined;
+  if (hasScaleDiff) {
     const initOpt = opts.find(o => o.val === initVal);
     const revBtn = document.createElement('button');
     revBtn.type = 'button';
     revBtn.className = 'revert-btn trait-scale-rev';
     revBtn.textContent = '↺';
-    revBtn.title = L('common.revert_to', { val: initOpt ? initOpt.label : initVal });
+    revBtn.title = L('common.revert_to', { val: initOpt ? initOpt.label : (initVal !== undefined ? initVal : L('common.none')) });
     revBtn.onclick = (e) => {
       e.stopPropagation();
-      holder[spec.prop] = structuredClone(initVal);
+      if (initVal !== undefined) {
+        const target = lazySec.ensure();
+        if (target) target[spec.prop] = structuredClone(initVal);
+      } else {
+        const target = lazySec.get();
+        if (target) delete target[spec.prop];
+        lazySec.pruneIfEmpty();
+      }
       notifyDataChanged();
     };
     foot.appendChild(revBtn);
@@ -852,12 +868,14 @@ function createHeroTraitScaleCell(hObj, hKey, spec) {
 }
 
 function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = {}) {
-  if (!Array.isArray(hObj.talents)) hObj.talents = [];
-  const curObj = hObj.talents.find(x => x?.id === 'serves');
+  const curTalents = Array.isArray(hObj?.talents) ? hObj.talents : [];
+  const curObj = curTalents.find(x => x?.id === 'serves');
   const hasServes = Boolean(curObj);
   const curArg = hasServes ? String(curObj.arg || '') : '';
 
-  const initTalents = getInitialByPath(['heroines', hKey, 'talents']) || [];
+  const rawInitTalents = getInitialByPath(['heroines', hKey, 'talents']);
+  const hadInitTalents = rawInitTalents !== undefined;
+  const initTalents = Array.isArray(rawInitTalents) ? rawInitTalents : [];
   const initObj = Array.isArray(initTalents) ? initTalents.find(x => x?.id === 'serves') : null;
   const initHas = Boolean(initObj);
   const initArg = initHas ? String(initObj.arg || '') : '';
@@ -908,15 +926,20 @@ function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = 
   sel.onchange = (e) => {
     const nextVal = e.target.value;
     if (nextVal === RAW_EMPTY_SENTINEL) return;
+    const list = Array.isArray(hObj?.talents) ? hObj.talents : [];
     if (!nextVal) {
-      hObj.talents = hObj.talents.filter(x => x?.id !== 'serves');
+      const next = list.filter(x => x?.id !== 'serves');
+      if (!hadInitTalents && next.length === 0) delete hObj.talents;
+      else hObj.talents = next;
     } else {
-      const existing = hObj.talents.find(x => x?.id === 'serves');
+      const next = [...list];
+      const existing = next.find(x => x?.id === 'serves');
       if (existing) {
         existing.arg = nextVal;
       } else {
-        hObj.talents.push({ arg: nextVal, day: 0, id: 'serves' });
+        next.push({ arg: nextVal, day: 0, id: 'serves' });
       }
+      hObj.talents = next;
     }
     notifyDataChanged();
   };
@@ -933,8 +956,11 @@ function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = 
     revBtn.title = L('common.revert_to', { val: initDisp });
     revBtn.textContent = '↺';
     revBtn.onclick = () => {
-      hObj.talents = hObj.talents.filter(x => x?.id !== 'serves');
-      if (initHas) hObj.talents.push(structuredClone(initObj));
+      const list = Array.isArray(hObj?.talents) ? hObj.talents : [];
+      const next = list.filter(x => x?.id !== 'serves');
+      if (initHas) next.push(structuredClone(initObj));
+      if (!hadInitTalents && next.length === 0) delete hObj.talents;
+      else hObj.talents = next;
       notifyDataChanged();
     };
     wrap.appendChild(revBtn);
@@ -944,10 +970,12 @@ function createServesTargetSelect(hObj, hKey, talentSpec, { compact = false } = 
 }
 
 function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
-  if (!Array.isArray(hObj.talents)) hObj.talents = [];
-  const curObj = hObj.talents.find(x => x?.id === talentSpec.id);
+  const curTalents = Array.isArray(hObj?.talents) ? hObj.talents : [];
+  const curObj = curTalents.find(x => x?.id === talentSpec.id);
   const isOn = Boolean(curObj);
-  const initTalents = getInitialByPath(['heroines', hKey, 'talents']) || [];
+  const rawInitTalents = getInitialByPath(['heroines', hKey, 'talents']);
+  const hadInitTalents = rawInitTalents !== undefined;
+  const initTalents = Array.isArray(rawInitTalents) ? rawInitTalents : [];
   const initObj = Array.isArray(initTalents) ? initTalents.find(x => x?.id === talentSpec.id) : null;
   const wasOn = Boolean(initObj);
   const isChanged = isOn !== wasOn;
@@ -966,13 +994,16 @@ function createCompactHeroTalentCell(hObj, hKey, talentSpec, isSens = false) {
   btn.title = `${getHeroineName(hKey, true)}｜${dispLabel}${descPart}${chgPart}`;
 
   btn.onclick = () => {
+    const list = Array.isArray(hObj?.talents) ? hObj.talents : [];
     if (isOn) {
-      hObj.talents = hObj.talents.filter(x => x?.id !== talentSpec.id);
+      const next = list.filter(x => x?.id !== talentSpec.id);
+      if (!hadInitTalents && next.length === 0) delete hObj.talents;
+      else hObj.talents = next;
     } else {
       const nextArg = (initObj && initObj.arg)
         ? initObj.arg
         : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(talentSpec.id, hKey) : '');
-      hObj.talents.push({ arg: nextArg, day: 0, id: talentSpec.id });
+      hObj.talents = [...list, { arg: nextArg, day: 0, id: talentSpec.id }];
     }
     notifyDataChanged();
   };
@@ -1248,8 +1279,8 @@ function renderHeroCompareMatrix(area) {
   hKeys.forEach(k => {
     const hObj = saveData.heroines[k];
     if (!hObj) return;
-    if (!Array.isArray(hObj.talents)) hObj.talents = [];
-    const ownedCount = hObj.talents.filter(x => x?.id && designTalentIdSet.has(x.id)).length;
+    const hTalentsList = Array.isArray(hObj.talents) ? hObj.talents : [];
+    const ownedCount = hTalentsList.filter(x => x?.id && designTalentIdSet.has(x.id)).length;
 
     const tr = document.createElement('tr');
     const tdHero = document.createElement('td');

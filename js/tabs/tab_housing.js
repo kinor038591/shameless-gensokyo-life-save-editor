@@ -24,7 +24,7 @@ function _housingL(key, fallback, vars = null) {
 
 function renderResidentsManagerModal(body, opts = null) {
   const isEmbedded = Boolean(opts && opts.embedded);
-  if (!saveData.own_rooms) saveData.own_rooms = {};
+  const ownRooms = (saveData.own_rooms && typeof saveData.own_rooms === 'object') ? saveData.own_rooms : {};
   const hKeys = getAllHeroineKeys().filter(k => Boolean(saveData.heroines?.[k]));
   const manKeys = getActiveManKeys();
   const occMap = buildPermanentRoomOccupantsMap();
@@ -36,13 +36,13 @@ function renderResidentsManagerModal(body, opts = null) {
   // B2-BUG-07：以 Set 去重計算同居女角人數（涵蓋主角房、女角同房、lodge_with 與與房客自然同房）
   const heroRoomCounts = new Map();
   hKeys.forEach(k => {
-    const r = saveData.own_rooms[k];
+    const r = ownRooms[k];
     if (r && r !== 'room_pc') heroRoomCounts.set(r, (heroRoomCounts.get(r) || 0) + 1);
   });
   const manOwnRooms = new Set(manKeys.map(mk => saveData.men?.[mk]?.own_room).filter(Boolean));
   const cohabHeroSet = new Set();
   hKeys.forEach(k => {
-    const r = saveData.own_rooms[k];
+    const r = ownRooms[k];
     if (r === 'room_pc') cohabHeroSet.add(k);
     if (saveData.heroines[k]?.lodge_with) cohabHeroSet.add(k);
     if (r && r !== 'room_pc' && (heroRoomCounts.get(r) || 0) >= 2) cohabHeroSet.add(k);
@@ -88,7 +88,7 @@ function renderResidentsManagerModal(body, opts = null) {
   const hTbody = document.createElement('tbody');
   hKeys.forEach(hKey => {
     const h = saveData.heroines[hKey];
-    const curRoom = saveData.own_rooms[hKey] || '';
+    const curRoom = ownRooms[hKey] || '';
     const initRoom = initialSaveData?.own_rooms?.[hKey] ?? '';
     const colorCls = typeof getHeroColorClass === 'function' ? getHeroColorClass(hKey) : '';
 
@@ -112,7 +112,7 @@ function renderResidentsManagerModal(body, opts = null) {
     if (curRoom === 'room_pc') {
       badges.push(`<span class="mini-tag housing-badge-pc">${L('map_ui.status_pc_cohab')}</span>`);
     } else if (curRoom) {
-      const roommates = hKeys.filter(ok => ok !== hKey && saveData.own_rooms[ok] === curRoom).map(ok => getHeroineName(ok, true));
+      const roommates = hKeys.filter(ok => ok !== hKey && ownRooms[ok] === curRoom).map(ok => getHeroineName(ok, true));
       const sameRoomMen = manKeys.filter(mk => saveData.men?.[mk]?.own_room === curRoom).map(mk => saveData.men[mk].name || mk);
       if (roommates.length > 0) {
         badges.push(`<span class="mini-tag housing-badge-hero">${L('map_ui.status_hero_cohab', { names: escapeHtml(roommates.join(sep)) })}</span>`);
@@ -168,6 +168,7 @@ function renderResidentsManagerModal(body, opts = null) {
           if (typeof assignHeroineRoom === 'function') {
             assignHeroineRoom(hKey, val, { reason: 'invited' });
           } else {
+            if (!saveData.own_rooms || typeof saveData.own_rooms !== 'object') saveData.own_rooms = {};
             saveData.own_rooms[hKey] = val;
             if (h.resident_since === undefined || h.resident_since < 0) {
               h.resident_since = Number(saveData.day) || 1;
@@ -179,7 +180,13 @@ function renderResidentsManagerModal(body, opts = null) {
           if (typeof checkoutHeroineRoom === 'function') {
             checkoutHeroineRoom(hKey);
           } else {
+            if (saveData.own_rooms) {
+              if (saveData.own_rooms) {
             delete saveData.own_rooms[hKey];
+            if (initialSaveData?.own_rooms === undefined && Object.keys(saveData.own_rooms).length === 0) delete saveData.own_rooms;
+          }
+              if (initialSaveData?.own_rooms === undefined && Object.keys(saveData.own_rooms).length === 0) delete saveData.own_rooms;
+            }
             h.resident_since = -1;
             h.resident_reason = "";
             if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
@@ -189,9 +196,11 @@ function renderResidentsManagerModal(body, opts = null) {
       },
       onRevert: () => {
         if (initRoom) {
+          if (!saveData.own_rooms || typeof saveData.own_rooms !== 'object') saveData.own_rooms = {};
           saveData.own_rooms[hKey] = initRoom;
-        } else {
+        } else if (saveData.own_rooms) {
           delete saveData.own_rooms[hKey];
+          if (initialSaveData?.own_rooms === undefined && Object.keys(saveData.own_rooms).length === 0) delete saveData.own_rooms;
         }
         if (initialSaveData?.heroines?.[hKey]) {
           h.resident_since = initialSaveData.heroines[hKey].resident_since ?? -1;
@@ -290,7 +299,7 @@ function renderResidentsManagerModal(body, opts = null) {
       const initRoom = initialSaveData?.men?.[mKey]?.own_room ?? '';
       const lodgers = hKeys.filter(hk => saveData.heroines[hk]?.lodge_with === mKey);
       const sameRoomHeroines = curRoom
-        ? hKeys.filter(hk => saveData.own_rooms[hk] === curRoom && saveData.heroines[hk]?.lodge_with !== mKey)
+        ? hKeys.filter(hk => ownRooms[hk] === curRoom && saveData.heroines[hk]?.lodge_with !== mKey)
         : [];
 
       const tr = document.createElement('tr');

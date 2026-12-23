@@ -177,7 +177,6 @@ function buildModalScaledZoneCard(z, allChars, onSwitchToWorld) {
 }
 
 function renderFullWorldMapPage(area) {
-  if (!saveData.own_rooms) saveData.own_rooms = {};
   const allChars = collectAllMapCharacters();
 
   const topBar = document.createElement('div');
@@ -280,7 +279,6 @@ function openCharacterMapModal(roomId) {
 }
 
 function renderCharacterMapModalContent(container) {
-  if (!saveData.own_rooms) saveData.own_rooms = {};
   const allChars = collectAllMapCharacters();
 
   const topCtrl = document.createElement('div');
@@ -602,7 +600,7 @@ function _confirmClearManLodgers(mKey, manName) {
 }
 
 function renderSingleRoomResidentsModal(body, rm) {
-  if (!saveData.own_rooms) saveData.own_rooms = {};
+  const ownRooms = (saveData.own_rooms && typeof saveData.own_rooms === 'object') ? saveData.own_rooms : {};
 
   const modalWrap = document.createElement('div');
   modalWrap.className = 'room-res-modal-body';
@@ -617,7 +615,7 @@ function renderSingleRoomResidentsModal(body, rm) {
 
   let count = 0;
   getAllHeroineKeys().forEach(hKey => {
-    if (saveData.own_rooms[hKey] === rm.id) {
+    if (ownRooms[hKey] === rm.id) {
       count++;
       const row = document.createElement('div');
       row.className = 'item-row';
@@ -630,7 +628,10 @@ function renderSingleRoomResidentsModal(body, rm) {
         if (typeof checkoutHeroineRoom === 'function') {
           checkoutHeroineRoom(hKey);
         } else {
-          delete saveData.own_rooms[hKey];
+          if (saveData.own_rooms) {
+            delete saveData.own_rooms[hKey];
+            if (initialSaveData?.own_rooms === undefined && Object.keys(saveData.own_rooms).length === 0) delete saveData.own_rooms;
+          }
           if (saveData.heroines[hKey]) {
             saveData.heroines[hKey].resident_since = -1;
             saveData.heroines[hKey].resident_reason = "";
@@ -712,7 +713,7 @@ function renderSingleRoomResidentsModal(body, rm) {
   addBar.style.cssText = 'display:flex; gap:8px; align-items:center; flex-wrap:wrap;';
   const sel = document.createElement('select');
   sel.classList.add('w-sel-lg');
-  const heroOpts = getAllHeroineKeys().filter(hKey => saveData.heroines?.[hKey] && saveData.own_rooms[hKey] !== rm.id);
+  const heroOpts = getAllHeroineKeys().filter(hKey => saveData.heroines?.[hKey] && ownRooms[hKey] !== rm.id);
   if (heroOpts.length > 0) {
     const ogH = document.createElement('optgroup');
     ogH.label = L('map_ui.grp_hero');
@@ -753,6 +754,7 @@ function renderSingleRoomResidentsModal(body, rm) {
       if (typeof assignHeroineRoom === 'function') {
         assignHeroineRoom(id, rm.id, { reason: 'invited' });
       } else {
+        if (!saveData.own_rooms || typeof saveData.own_rooms !== 'object') saveData.own_rooms = {};
         saveData.own_rooms[id] = rm.id;
         if (saveData.heroines[id].resident_since === undefined || saveData.heroines[id].resident_since < 0) {
           saveData.heroines[id].resident_since = Number(saveData.day) || 1;

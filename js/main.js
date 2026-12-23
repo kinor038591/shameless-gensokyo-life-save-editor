@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.11.10';
+const EDITOR_VERSION = 'v4.12';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },
@@ -782,19 +782,7 @@ function compareManKeys(a, b) {
   return String(a).localeCompare(String(b));
 }
 
-function getActiveManKeys(root = saveData) {
-  const r = root || saveData;
-  return Object.keys(r?.men || {})
-    .filter(k => r.men[k] && !r.men[k].gone)
-    .sort(compareManKeys);
-}
-
-function getGoneManKeys(root = saveData) {
-  const r = root || saveData;
-  return Object.keys(r?.men || {})
-    .filter(k => Boolean(r.men[k]?.gone))
-    .sort(compareManKeys);
-}
+// v4.12：getActiveManKeys / getGoneManKeys 統一由 js/logic/game_logic.js 單一事實來源提供（避免全域函式重複覆寫）
 
 function getValidLastDynamicSubTab() {
   if (!saveData) return 'pc';

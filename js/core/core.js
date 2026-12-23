@@ -434,12 +434,35 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
   return wrap;
 }
 
+// v4.12：懶建立子物件代理（純渲染零寫入，點選時才建父鍵、復原回空且原檔缺鍵時自動剪枝）
+function makeLazySubObj(parentObj, childKey, parentInitPath = null) {
+  return {
+    __lazySubObj: true,
+    get: () => (parentObj && parentObj[childKey] && typeof parentObj[childKey] === 'object') ? parentObj[childKey] : null,
+    ensure: () => {
+      if (!parentObj || typeof parentObj !== 'object') return null;
+      if (!parentObj[childKey] || typeof parentObj[childKey] !== 'object') parentObj[childKey] = {};
+      return parentObj[childKey];
+    },
+    pruneIfEmpty: () => {
+      if (!parentObj || typeof parentObj !== 'object') return;
+      const hadInitParent = parentInitPath ? (getInitialByPath(parentInitPath) !== undefined) : true;
+      const sub = parentObj[childKey];
+      if (!hadInitParent && sub && typeof sub === 'object' && Object.keys(sub).length === 0) {
+        delete parentObj[childKey];
+      }
+    }
+  };
+}
+
 function createPillGroup(obj, prop, optionKey, onSelectCallback = null, initPath = null) {
   const wrap = document.createElement('div');
   wrap.className = 'pill-group';
 
+  const isLazy = Boolean(obj && obj.__lazySubObj);
+  const readObj = isLazy ? (obj.get() || {}) : (obj || {});
   const list = PILL_OPTIONS[optionKey] || [];
-  const currentVal = obj[prop];
+  const currentVal = readObj[prop];
   const initVal = initPath ? getInitialByPath(initPath) : undefined;
 
   list.forEach(opt => {
@@ -448,22 +471,37 @@ function createPillGroup(obj, prop, optionKey, onSelectCallback = null, initPath
     pill.textContent = opt.label;
     if (opt.desc) pill.title = opt.desc;
     pill.onclick = () => {
-      obj[prop] = opt.val;
+      const target = isLazy ? obj.ensure() : obj;
+      if (!target) return;
+      target[prop] = opt.val;
       if (onSelectCallback) onSelectCallback(opt.val);
       notifyDataChanged();
     };
     wrap.appendChild(pill);
   });
 
-  if (initPath && initVal !== undefined && currentVal !== initVal) {
+  const hasDiff = Boolean(initPath && (initVal !== undefined ? currentVal !== initVal : currentVal !== undefined));
+  if (hasDiff) {
     const revBtn = document.createElement('button');
     revBtn.type = 'button';
     revBtn.className = 'revert-btn';
-    revBtn.title = L("common.revert_to", { val: initVal });
+    revBtn.title = L("common.revert_to", { val: initVal !== undefined ? initVal : L('common.none') });
     revBtn.textContent = '↺';
     revBtn.onclick = () => {
-      obj[prop] = structuredClone(initVal);
-      if (onSelectCallback) onSelectCallback(obj[prop]);
+      if (initVal !== undefined) {
+        const target = isLazy ? obj.ensure() : obj;
+        if (target) {
+          target[prop] = structuredClone(initVal);
+          if (onSelectCallback) onSelectCallback(target[prop]);
+        }
+      } else {
+        const target = isLazy ? obj.get() : obj;
+        if (target && Object.prototype.hasOwnProperty.call(target, prop)) {
+          delete target[prop];
+        }
+        if (isLazy) obj.pruneIfEmpty();
+        if (onSelectCallback) onSelectCallback(undefined);
+      }
       notifyDataChanged();
     };
     wrap.appendChild(revBtn);
@@ -521,9 +559,10 @@ function createMultiTogglePills(targetObj, flagSpecs, basePath, onToggleCallback
 }
 
 function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalentObj = false, onChangeCallback = null) {
-  if (!Array.isArray(arrOwner[arrProp])) arrOwner[arrProp] = [];
-  const arr = arrOwner[arrProp];
-  const initArr = initPath ? (getInitialByPath(initPath) || []) : [];
+  const arr = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
+  const rawInit = initPath ? getInitialByPath(initPath) : undefined;
+  const hadInitArr = rawInit !== undefined;
+  const initArr = Array.isArray(rawInit) ? rawInit : [];
 
   const wrap = document.createElement('div');
   wrap.className = 'pill-group';
@@ -552,17 +591,25 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
     pill.textContent = dispLabel;
     pill.title = desc ? `${id}${argNote}：${desc}` : `${id}${argNote}`;
     pill.onclick = () => {
+      const curList = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
       if (isOn) {
-        arrOwner[arrProp] = isTalentObj ? arr.filter(x => x?.id !== id) : arr.filter(x => x !== id);
+        const nextArr = isTalentObj ? curList.filter(x => x?.id !== id) : curList.filter(x => x !== id);
+        if (!hadInitArr && nextArr.length === 0) {
+          delete arrOwner[arrProp];
+        } else {
+          arrOwner[arrProp] = nextArr;
+        }
       } else {
+        const nextArr = [...curList];
         if (isTalentObj) {
           const nextArg = (initObj && initObj.arg)
             ? initObj.arg
             : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(id, heroKey) : "");
-          arr.push({ arg: nextArg, day: saveData.day || 0, id: id });
+          nextArr.push({ arg: nextArg, day: saveData.day || 0, id: id });
         } else {
-          arr.push(id);
+          nextArr.push(id);
         }
+        arrOwner[arrProp] = nextArr;
       }
       if (onChangeCallback) onChangeCallback(id, !isOn);
       notifyDataChanged();
@@ -577,10 +624,14 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
     revBtn.title = L("common.revert_group");
     revBtn.textContent = '↺';
     revBtn.onclick = () => {
-      const prevArr = arrOwner[arrProp];
-      arrOwner[arrProp] = structuredClone(initArr);
+      const prevArr = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
+      if (!hadInitArr) {
+        delete arrOwner[arrProp];
+      } else {
+        arrOwner[arrProp] = structuredClone(initArr);
+      }
       if (onChangeCallback) {
-        const nextArr = arrOwner[arrProp];
+        const nextArr = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
         let notified = false;
         itemSpecs.forEach(({ id }) => {
           const prevOn = hasItem(prevArr, id);

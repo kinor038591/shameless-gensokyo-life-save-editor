@@ -219,9 +219,10 @@ function createFoldableSummaryBtn({
 
 // 子集合素質切換膠囊（復原鈕僅還原 itemSpecs 範圍內的素質；opts.defaultDay 可鎖定開局 day: 0）
 function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath, opts = null) {
-  if (!Array.isArray(arrOwner[arrProp])) arrOwner[arrProp] = [];
-  const arr = arrOwner[arrProp];
-  const initArr = initPath ? (getInitialByPath(initPath) || []) : [];
+  const arr = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
+  const rawInit = initPath ? getInitialByPath(initPath) : undefined;
+  const hadInitArr = rawInit !== undefined;
+  const initArr = Array.isArray(rawInit) ? rawInit : [];
   const scopedIds = new Set(itemSpecs.map(s => s.id));
   const defaultDay = (typeof opts === 'number')
     ? opts
@@ -255,14 +256,17 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath, opts = 
     pill.textContent = dispLabel;
     pill.title = desc ? `${id}${argNote}：${desc}` : `${id}${argNote}`;
     pill.onclick = () => {
+      const curList = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
       if (isOn) {
-        arrOwner[arrProp] = arr.filter(x => x?.id !== id);
+        const nextArr = curList.filter(x => x?.id !== id);
+        if (!hadInitArr && nextArr.length === 0) delete arrOwner[arrProp];
+        else arrOwner[arrProp] = nextArr;
       } else {
         const nextArg = (initObj && initObj.arg)
           ? initObj.arg
           : (typeof getDefaultTalentArg === 'function' ? getDefaultTalentArg(id, heroKey) : "");
         const nextDay = (defaultDay !== null) ? defaultDay : (saveData?.day || 0);
-        arr.push({ arg: nextArg, day: nextDay, id });
+        arrOwner[arrProp] = [...curList, { arg: nextArg, day: nextDay, id }];
       }
       notifyDataChanged();
     };
@@ -276,9 +280,12 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath, opts = 
     revBtn.title = L("common.revert_group");
     revBtn.textContent = '↺';
     revBtn.onclick = () => {
-      const keptOthers = arr.filter(x => !scopedIds.has(x?.id));
+      const curList = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
+      const keptOthers = curList.filter(x => !scopedIds.has(x?.id));
       const restoredScoped = initArr.filter(x => scopedIds.has(x?.id)).map(x => structuredClone(x));
-      arrOwner[arrProp] = [...keptOthers, ...restoredScoped];
+      const nextArr = [...keptOthers, ...restoredScoped];
+      if (!hadInitArr && nextArr.length === 0) delete arrOwner[arrProp];
+      else arrOwner[arrProp] = nextArr;
       notifyDataChanged();
     };
     wrap.appendChild(revBtn);
@@ -299,8 +306,7 @@ function createFoldableTalentPills({
   maxVisualWidth = 18,
   defaultDay = null
 }) {
-  if (!Array.isArray(targetObj[prop])) targetObj[prop] = [];
-  const arr = targetObj[prop];
+  const arr = Array.isArray(targetObj?.[prop]) ? targetObj[prop] : [];
   const activeLabels = itemSpecs
     .map(s => {
       const found = arr.find(x => x?.id === s.id);
