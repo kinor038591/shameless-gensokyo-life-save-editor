@@ -680,16 +680,62 @@ function renderHeroineAdvancedModal(body, hKey) {
     return lvWrap;
   })();
 
+  const undressedWrap = (() => {
+    const uWrap = document.createElement('div');
+    uWrap.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;';
+    const origCloth = String(h.self?.undressed_from || '');
+    const uRoom = String(h.self?.undressed_room || '');
+    if (!origCloth && !uRoom) {
+      const noneTag = document.createElement('span');
+      noneTag.className = 'mini-tag';
+      noneTag.textContent = L('common.none');
+      uWrap.appendChild(noneTag);
+    } else {
+      const roomLbl = uRoom
+        ? ((typeof formatDynamicRoomLabel === 'function') ? formatDynamicRoomLabel(uRoom, { withBuildingPrefix: true }) : uRoom)
+        : '';
+      const clothLoc = origCloth ? L(`hero.field.clothing.${origCloth}`) : '';
+      const clothLbl = (clothLoc && clothLoc !== `hero.field.clothing.${origCloth}`) ? clothLoc : origCloth;
+      const parts = [roomLbl, clothLbl ? `(${clothLbl})` : ''].filter(Boolean);
+      const tag = document.createElement('span');
+      tag.className = 'mini-tag warn';
+      tag.textContent = parts.join(' ');
+      uWrap.appendChild(tag);
+
+      const clrBtn = document.createElement('button');
+      clrBtn.type = 'button';
+      clrBtn.className = 'small-btn danger-btn';
+      clrBtn.textContent = _advL('modal.adv.btn_clear_undressed', '恢復衣著並清除');
+      clrBtn.onclick = () => {
+        const s = ensureSelf();
+        if (origCloth && s.clothing === 'nude') s.clothing = origCloth;
+        if (initialSaveData?.heroines?.[hKey]?.self?.undressed_from !== undefined) s.undressed_from = '';
+        else delete s.undressed_from;
+        if (initialSaveData?.heroines?.[hKey]?.self?.undressed_room !== undefined) s.undressed_room = '';
+        else delete s.undressed_room;
+        if (initialSaveData?.heroines?.[hKey]?.self?.undressed_seen_by !== undefined) s.undressed_seen_by = [];
+        else delete s.undressed_seen_by;
+        notifyDataChanged();
+      };
+      uWrap.appendChild(clrBtn);
+    }
+    return uWrap;
+  })();
+
   grid.appendChild(_buildAdvCard(L('modal.adv.hero_card_self', { name: getHeroineName(hKey, true) }), [
     [L('hero.field.fav_known'), favPillsEl, L('hero.field.fav_known.tip'), true, 'favorites_known'],
     [L('hero.field.clothing'), clothingSelWrap, null, false, 'self.clothing'],
+    [_advL('hero.field.undressed_state', '強迫脫衣殘留'), undressedWrap, _advL('hero.field.undressed_state.tip', '強迫「脫衣」寫入原服裝與所在房間，離開該房時會自動穿回；點擊可立即恢復原衣著並清除殘留'), false, 'self.undressed_from'],
     [L('hero.field.drunk_asleep'), createLazyAdvInput(getSelf, ensureSelf, 'drunk_asleep', false, 'boolean', null, ['heroines', hKey, 'self', 'drunk_asleep']), null, false, 'self.drunk_asleep'],
     [L('hero.field.met_today'), createLazyAdvInput(getSelf, ensureSelf, 'met_today', false, 'boolean', null, ['heroines', hKey, 'self', 'met_today']), null, false, 'self.met_today'],
     [L('hero.field.company_today'), createLazyAdvInput(getSelf, ensureSelf, 'company_today', false, 'boolean', null, ['heroines', hKey, 'self', 'company_today']), null, false, 'self.company_today'],
     [L('hero.field.solo_checked'), createLazyAdvInput(getSelf, ensureSelf, 'solo_checked', false, 'boolean', null, ['heroines', hKey, 'self', 'solo_checked']), L('hero.field.solo_checked.tip'), false, 'self.solo_checked'],
+    [_advL('hero.field.report_visit', '主動回報情事'), createLazyAdvInput(getSelf, ensureSelf, 'report_visit', false, 'boolean', null, ['heroines', hKey, 'self', 'report_visit']), _advL('hero.field.report_visit.tip', '詢問與房客情事且主角不生氣後開啟，日後會主動回報與房客的互動'), false, 'self.report_visit'],
     [L('hero.field.resident_since'), createLazyAdvInput(() => h, () => h, 'resident_since', 0, 'number', null, ['heroines', hKey, 'resident_since']), L('hero.field.resident_since.tip'), false, 'resident_since'],
     [L('hero.field.home_room'), homeRoomWrap, L('hero.field.home_room.tip'), false, 'home_room'],
     [L('hero.field.lodge_with'), createAdvActorSelect(() => h, 'lodge_with', { includePc: false, initPath: ['heroines', hKey, 'lodge_with'], ensureTarget: () => h }), L('hero.field.lodge_with.tip'), false, 'lodge_with'],
+    [_advL('hero.field.night_invite', '夜間叫來／邀來對象'), createAdvActorSelect(() => h, 'night_invite', { includePc: true, initPath: ['heroines', hKey, 'night_invite'], ensureTarget: () => h }), _advL('hero.field.night_invite.tip', '強迫「叫來」或「待會來房」成功時寫入對象代碼（如 pc，須已入住宅邸）'), false, 'night_invite'],
+    [_advL('hero.field.stay_home_day', '約定留在家中日期'), createLazyAdvInput(() => h, () => h, 'stay_home_day', -1, 'number', null, ['heroines', hKey, 'stay_home_day']), _advL('hero.field.stay_home_day.tip', '請同居女角「留在家裡」時寫入當日天數（-1 代表無）'), false, 'stay_home_day'],
     [L('hero.field.body_lean'), createAdvActorSelect(getSelf, 'body_lean', { includePc: true, initPath: ['heroines', hKey, 'self', 'body_lean'], ensureTarget: ensureSelf }), L('hero.field.body_lean.tip'), false, 'self.body_lean'],
     [L('char.hero.lbl_spite'), createLazyAdvInput(getSelf, ensureSelf, 'spite_days', 0, 'number', null, ['heroines', hKey, 'self', 'spite_days']), null, false, 'self.spite_days'],
     [L('char.hero.lbl_heartbroken'), createLazyAdvInput(getSelf, ensureSelf, 'heartbroken_days', 0, 'number', null, ['heroines', hKey, 'self', 'heartbroken_days']), L('char.hero.tip_heartbroken'), false, 'self.heartbroken_days'],
@@ -801,12 +847,12 @@ function renderHeroineAdvancedModal(body, hKey) {
   grid.appendChild(_buildAdvCard(L('modal.adv.hero_card_counts'), [
     [L('hero.tc.orgasms'), createLazyAdvInput(getTc, ensureTc, 'orgasms', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'orgasms'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.orgasms'],
     [L('hero.tc.creampies'), createLazyAdvInput(getTc, ensureTc, 'creampies', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'creampies'], cleanTc), L('hero.tc.creampies.tip'), false, 'talent_counts.creampies'],
-    [L('hero.tc.cheats'), createLazyAdvInput(getTc, ensureTc, 'cheats', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'cheats'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.cheats'],
+    [L('hero.tc.cheats'), createLazyAdvInput(getTc, ensureTc, 'cheats', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'cheats'], cleanTc), _advL('hero.tc.cheats.tip', '實測滿 3 次即觸發解鎖「出軌癖」後天素質'), false, 'talent_counts.cheats'],
     [L('hero.tc.paid_sex'), createLazyAdvInput(getTc, ensureTc, 'paid_sex', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'paid_sex'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.paid_sex'],
-    [L('hero.tc.reports_man'), createLazyAdvInput(getTc, ensureTc, 'reports_man', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'reports_man'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.reports_man'],
+    [L('hero.tc.reports_man'), createLazyAdvInput(getTc, ensureTc, 'reports_man', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'reports_man'], cleanTc), _advL('hero.tc.reports_man.tip', '實測滿 3 次即觸發解鎖「話匣子」後天素質'), false, 'talent_counts.reports_man'],
     [L('hero.tc.body_paid'), createLazyAdvInput(getTc, ensureTc, 'body_paid', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'body_paid'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.body_paid'],
-    [L('hero.tc.public_orgasms'), createLazyAdvInput(getTc, ensureTc, 'public_orgasms', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'public_orgasms'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.public_orgasms'],
-    [L('hero.tc.forced'), createLazyAdvInput(getTc, ensureTc, 'forced', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'forced'], cleanTc), L('hero.tc.tip'), false, 'talent_counts.forced'],
+    [L('hero.tc.public_orgasms'), createLazyAdvInput(getTc, ensureTc, 'public_orgasms', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'public_orgasms'], cleanTc), _advL('hero.tc.public_orgasms.tip', '實測滿 4 次即觸發解鎖「露出癖」後天素質'), false, 'talent_counts.public_orgasms'],
+    [L('hero.tc.forced'), createLazyAdvInput(getTc, ensureTc, 'forced', 0, 'number', null, ['heroines', hKey, 'talent_counts', 'forced'], cleanTc), _advL('hero.tc.forced.tip', '實測滿 3 次即觸發解鎖「不信任男性」後天素質'), false, 'talent_counts.forced'],
     [L('hero.field.talent_ask'), askEl, L('hero.field.talent_ask.tip'), false, 'talent_ask'],
     [L('hero.field.ask_off'), askOffEl, L('hero.field.ask_off.tip'), false, 'ask_off'],
     [L('hero.field.report_due'), reportEl, L('hero.field.report_due.tip'), false, 'self.report_due']
@@ -891,7 +937,8 @@ function renderHeroineAdvancedModal(body, hKey) {
       [L('side.field.broken_promise'), createLazyAdvInput(getSide, ensureSide, 'broken_promise', 0, 'number', null, [...baseP, 'broken_promise']), L('side.field.broken_promise.tip'), false, 'broken_promise'],
       [L('rel.avoid_until'), createLazyAdvInput(getSide, ensureSide, 'avoid_until', 0, 'number', null, [...baseP, 'avoid_until']), L('char.hero.tip_avoid'), false, 'avoid_until'],
       [_advL('side.field.promise_broken_day', '出借破戒日'), createLazyAdvInput(getSide, ensureSide, 'promise_broken_day', -99, 'number', null, [...baseP, 'promise_broken_day']), _advL('side.field.promise_broken_day.tip', '「去讓他抱」過程中女角違反約定上限（如戴套改無套）時寫入當日天數（預設 -99）'), false, 'promise_broken_day'],
-      [L('rel.lend_level'), createLazyAdvInput(getSide, ensureSide, 'lend_level', 'all', 'text', 'lend_level', [...baseP, 'lend_level']), _advL('side.field.lend_level.tip', '舊側邊欄位；遊戲內「“和他可以”」實際寫入 sides.pc.man_ok，請前往「🎭 關係手段 ➔ 🤝 出借許可」設定'), false, 'lend_level']
+      [L('rel.lend_level'), createLazyAdvInput(getSide, ensureSide, 'lend_level', 'all', 'text', 'lend_level', [...baseP, 'lend_level']), _advL('side.field.lend_level.tip', '房客同意主角「讓我抱你女友」時寫入於該房客側 lend_level（condom／all）；主角端「和他可以」則寫入 sides.pc.man_ok（請至「🎭 關係手段 ➔ 🤝 出借許可」）'), false, 'lend_level'],
+      [_advL('side.field.lend_day', '房客出借同意日'), createLazyAdvInput(getSide, ensureSide, 'lend_day', -99, 'number', null, [...baseP, 'lend_day']), _advL('side.field.lend_day.tip', '搭配 lend_level 記錄房客答應出借女友的當日天數（預設 -99 代表未啟用）'), false, 'lend_day']
     ];
     sideRows.forEach(([lblText, ctrlEl, tip, isBlock, paramKey]) => {
       const row = document.createElement('div');

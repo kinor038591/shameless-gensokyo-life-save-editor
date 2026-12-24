@@ -51,6 +51,8 @@ const LANG_ZH_TW = {
   "pc.companion_mode.invite": "邀請同行／洗澡 (invite)", // [UI]
   "pc.companion_mode.drag": "強迫帶著到處走 (drag)", // [UI]
   "pc.field.companion_mode.tip": "已實測值：invite（邀請同行／邀請洗澡）、drag（強迫帶著到處走）", // [UI]
+  "pc.field.searched_rooms": "已搜查房間", // [UI]
+  "pc.field.steal_trail": "搜查／行竊蹤跡", // [UI]
 
   // game_titles
   "titles.hard_worker": "不辭辛勞", // [UI]
@@ -310,6 +312,21 @@ const LANG_ZH_TW = {
   "hero.field.sent_to_man": "派去讓房客抱紀錄 (sent_to_man)", // [UI]
   "hero.field.loan_broken": "出借破戒紀錄 (loan_broken)", // [UI]
   "hero.field.loan_accepted": "累計接受出借次數 (loan_accepted)", // [UI]
+  "hero.tc.cheats.tip": "實測滿 3 次即觸發解鎖「出軌癖」後天素質", // [UI]
+  "hero.tc.reports_man.tip": "實測滿 3 次即觸發解鎖「話匣子」後天素質", // [UI]
+  "hero.tc.public_orgasms.tip": "實測滿 4 次即觸發解鎖「露出癖」後天素質", // [UI]
+  "hero.tc.forced.tip": "實測滿 3 次即觸發解鎖「不信任男性」後天素質", // [UI]
+  "hero.field.night_invite": "夜間叫來／邀來對象", // [UI]
+  "hero.field.night_invite.tip": "強迫「叫來」或「待會來房」成功時寫入對象代碼（如 pc，須已入住宅邸）", // [UI]
+  "hero.field.stay_home_day": "約定留在家中日期", // [UI]
+  "hero.field.stay_home_day.tip": "請同居女角「留在家裡」時寫入當日天數（-1 代表無）", // [UI]
+  "hero.field.report_visit": "主動回報情事", // [UI]
+  "hero.field.report_visit.tip": "詢問與房客情事且主角不生氣後開啟，日後會主動回報與房客的互動", // [UI]
+  "hero.field.undressed_state": "強迫脫衣殘留", // [UI]
+  "hero.field.undressed_state.tip": "強迫「脫衣」寫入原服裝與所在房間，離開該房時會自動穿回；點擊可立即恢復原衣著並清除殘留", // [UI]
+  "hero.field.ask_invite": "代邀入住委託", // [UI]
+  "hero.field.invite_eased": "入住邀請加成", // [UI]
+  "hero.field.first_breakfast_day": "入住首次早餐預定日", // [UI]
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "抵擋不住金錢", // [UI]
@@ -496,6 +513,9 @@ const LANG_ZH_TW = {
   "man.field.stamina_day.tip": "對房客施用強精劑當日的天數紀錄（無鍵代表未生效）", // [UI]
   "man.field.initiative.tip": "舊版遺留數值欄位（現行行為偏好已改由 6 軸設定控制）", // [UI]
   "man.field.hypno_trial_tip": "體驗版房客催眠位於裝置階段 3（尚未開放），此項僅供實驗測試", // [UI]
+  "man.field.letter": "收信約會／偽造信件", // [UI]
+  "man.field.searched": "房間遭搜查紀錄", // [UI]
+  "man.field.stolen": "房間遭竊紀錄", // [UI]
 
   // game_man_talents
   "man.talent.night_raid": "夜襲", // [UI]
@@ -595,7 +615,10 @@ const LANG_ZH_TW = {
   "side.field.man_ok": "「和他可以」出借許可 (man_ok)", // [UI]
   "side.field.promise_broken_day": "出借破戒日", // [UI]
   "side.field.promise_broken_day.tip": "「去讓他抱」過程中女角違反約定上限（如戴套改無套）時寫入當日天數（預設 -99）", // [UI]
-  "side.field.lend_level.tip": "舊側邊欄位；遊戲內「“和他可以”」實際寫入 sides.pc.man_ok，請前往「🎭 關係手段 ➔ 🤝 出借許可」設定", // [UI]
+  "side.field.lend_level.tip": "房客同意主角「讓我抱你女友」時寫入於該房客側 lend_level（condom／all）；主角端「和他可以」則寫入 sides.pc.man_ok（請至「🎭 關係手段 ➔ 🤝 出借許可」）", // [UI]
+  "side.field.lend_level.oral": "僅限口交", // [UI]
+  "side.field.lend_day": "房客出借同意日", // [UI]
+  "side.field.lend_day.tip": "搭配 lend_level 記錄房客答應「讓我抱你女友」的當日天數（預設 -99 代表未啟用）", // [UI]
 
   // game_flags
   "side.flag.is_public": "公開", // [UI]
@@ -3525,6 +3548,7 @@ const LANG_ZH_TW = {
   "modal.adv.disclaimer_estimate": "⚠️ 本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試。", // [UI]
   "modal.adv.jump_hypno": "🌀 前往催眠系統 ↗", // [UI]
   "modal.adv.jump_man_ok": "🤝 出借許可 ↗", // [UI]
+  "modal.adv.btn_clear_undressed": "恢復衣著並清除", // [UI]
 
   // ui_help
   "help.btn_copy_path": "📋 複製快捷路徑 (%APPDATA%)", // [UI]
@@ -3669,5 +3693,7 @@ const LANG_ZH_TW = {
   "help.changelog.v4_13.title": "🔧 v4.13 — 情境設定與戰況分析核心模組化重構、全 11 組情境自動化驗證（正式版前架構整備）", // [UI]
   "help.changelog.v4_13_html": "<li><strong>🧩 情境設定邏輯與操作面板模組化拆分</strong>：將「情境設定」與內嵌至各分頁的 11 組快速情境（戀愛、懷孕、同居、純潔還原、請離房客、特殊日期事件等）逐一獨立為專責處理單元，並將表單元件與右側變更預覽分離，維持相同操作介面與單步復原體驗，同時為正式版新增更多劇情與欄位預留乾淨擴充空間。</li><li><strong>📊 「戰況排行與趨勢」三大分析視角結構清整</strong>：將「競爭與節奏」、「血統、風險與暗面」與「泳道與趨勢」三套大型圖表模組依卡片區塊細分為獨立子單元（擂台榜單、效率節奏、懷孕與危險日、部位矩陣、泳道圖、多存檔折線圖與跨檔因果歸因報告），提升後續維護穩定度。</li><li><strong>✅ 零行為變動保證與全 11 組情境自動化回歸驗證</strong>：本次為純底層結構重構，不改變任何畫面操作與存檔寫入行為；同步補齊全部 11 組情境的規劃邏輯與邊界防呆（如既孕鎖定、認知覆寫與當日事件保護）自動化回歸測試，搭配全九大分頁瀏覽驗證，作為迎接正式版前的穩固架構基礎。</li>", // [UI]
   "help.changelog.v4_13_1.title": "✨ v4.13.1 — 精簡人設與親密／手段分頁動線、全核心模組自動化回歸驗證補強", // [UI]
-  "help.changelog.v4_13_1_html": "<li><strong>🗂️ 精簡「人設與招募」並優化「親密與懷孕」「關係手段」子頁動線</strong>：主角的外觀、能力、天賦素質與範本重骰統一歸位至「👤 角色狀態 ➔ 主角 ➔ 個性與素質」，移除「🎛️ 人設與招募」中重複的獨立主角分頁與跳轉鈕（該區專注房客對比、女角對比與職業介紹所），從「📋 本次異動」跳轉主角體型或天賦時亦會自動展開主角的「個性與素質」頁。同步將「💕 親密與懷孕」預設首開調整為「🧹 經歷清理與還原」（次為「🤰 懷孕與危險日管理」與「🔥 進行中實況」），將「🎭 關係手段」首開調整為「🕵️ 把柄與流言庫」並將「🤝 出借許可」移至「🌀 催眠系統」前，說明彈窗「📘 功能詳解」動線同步對齊。</li><li><strong>🧪 全面擴充核心邏輯自動化驗證與外部檔案載入檢核</strong>：補齊全站所有核心邏輯模組的自動化回歸測試（涵蓋數值快照套用與撤銷、記憶寶珠影格還原與滿足度算式、催眠超點與認知覆寫、懷孕與殘留清理、進行中親密實況、跨周目進度檔、系統設定檔與戰況雙視角分析），並於瀏覽器冒煙檢查補上高頻彈窗開關與三類外部檔案獨立載入測試，為正式版提供更穩固的品質防線。</li>" // [UI]
+  "help.changelog.v4_13_1_html": "<li><strong>🗂️ 精簡「人設與招募」並優化「親密與懷孕」「關係手段」子頁動線</strong>：主角的外觀、能力、天賦素質與範本重骰統一歸位至「👤 角色狀態 ➔ 主角 ➔ 個性與素質」，移除「🎛️ 人設與招募」中重複的獨立主角分頁與跳轉鈕（該區專注房客對比、女角對比與職業介紹所），從「📋 本次異動」跳轉主角體型或天賦時亦會自動展開主角的「個性與素質」頁。同步將「💕 親密與懷孕」預設首開調整為「🧹 經歷清理與還原」（次為「🤰 懷孕與危險日管理」與「🔥 進行中實況」），將「🎭 關係手段」首開調整為「🕵️ 把柄與流言庫」並將「🤝 出借許可」移至「🌀 催眠系統」前，說明彈窗「📘 功能詳解」動線同步對齊。</li><li><strong>🧪 全面擴充核心邏輯自動化驗證與外部檔案載入檢核</strong>：補齊全站所有核心邏輯模組的自動化回歸測試（涵蓋數值快照套用與撤銷、記憶寶珠影格還原與滿足度算式、催眠超點與認知覆寫、懷孕與殘留清理、進行中親密實況、跨周目進度檔、系統設定檔與戰況雙視角分析），並於瀏覽器冒煙檢查補上高頻彈窗開關與三類外部檔案獨立載入測試，為正式版提供更穩固的品質防線。</li>", // [UI]
+  "help.changelog.v4_13_2.title": "✨ v4.13.2 — 女角進階項目與素質解鎖門檻提示補齊、記憶寶珠出借標記修復與實機新欄位全面收錄", // [UI]
+  "help.changelog.v4_13_2_html": "<li><strong>🎀 女角進階項目補強與素質解鎖門檻提示</strong>：於女角「🧪 進階項目」新增強迫脫衣殘留檢視與一鍵恢復原衣著清除、夜間叫來／邀來對象、約定留在家中日期、主動回報情事開關，以及房客答應「讓我抱你女友」對應之出借同意日並更正出借程度說明；同步為 4 項後天素質累計計數補齊實測解鎖門檻提示（出軌癖 3 次、話匣子 3 次、露出癖 4 次、不信任男性 3 次）。</li><li><strong>🔮 記憶寶珠出借標記修復與異動標籤補齊</strong>：修正記憶寶珠列表與檢視頁於「僅限口交」出借條件下漏顯示等級標註的問題，並對齊「金錢交易」顯示用語；「📋 本次異動」同步為搜查房間、行竊蹤跡、偽造信件、強迫脫衣殘留、夜間邀約、代邀入住與房客出借同意日補上友善名稱。</li><li><strong>🛠️ 實機新欄位收錄與房客調整連動防呆</strong>：「🔬 未知新鍵偵察器」補齊搜查、行竊、偽造信件、留家、入住早餐與代邀入住等體驗版最新實測欄位以消除誤報；批次調整房客編號或移除新增房客時，同步清理行竊蹤跡、嫁禍對象、夜間邀約與跨周目行竊紀錄殘留。</li>" // [UI]
 };

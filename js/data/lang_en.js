@@ -51,6 +51,8 @@ const LANG_EN = {
   "pc.companion_mode.invite": "Invite Along / Bath (invite)",
   "pc.companion_mode.drag": "Coerced Drag Around (drag)",
   "pc.field.companion_mode.tip": "Verified values: invite (Invite along / bath), drag (Coerced drag around)",
+  "pc.field.searched_rooms": "Searched Rooms",
+  "pc.field.steal_trail": "Search / Theft Trail",
 
   // game_titles
   "titles.hard_worker": "Tireless",
@@ -310,6 +312,21 @@ const LANG_EN = {
   "hero.field.sent_to_man": "Sent to Resident Record (sent_to_man)",
   "hero.field.loan_broken": "Broken Lending Limit (loan_broken)",
   "hero.field.loan_accepted": "Accepted Lending Count (loan_accepted)",
+  "hero.tc.cheats.tip": "Verified: reaching 3 unlocks the 'Serial cheater' acquired talent",
+  "hero.tc.reports_man.tip": "Verified: reaching 3 unlocks the 'Tells all' acquired talent",
+  "hero.tc.public_orgasms.tip": "Verified: reaching 4 unlocks the 'Exhibitionist' acquired talent",
+  "hero.tc.forced.tip": "Verified: reaching 3 unlocks the 'Distrusts men' acquired talent",
+  "hero.field.night_invite": "Night Summon / Invite Target",
+  "hero.field.night_invite.tip": "Written with the target actor ID (e.g., pc) when Coerce \"Summon\" or \"Come by later\" succeeds (mansion residents only)",
+  "hero.field.stay_home_day": "Stay-Home Agreement Day",
+  "hero.field.stay_home_day.tip": "Records the day when a resident heroine was asked to stay home (-1 means none)",
+  "hero.field.report_visit": "Voluntary Affair Reporting",
+  "hero.field.report_visit.tip": "Enabled after asking about her encounters with residents without getting angry; she will voluntarily report future visits",
+  "hero.field.undressed_state": "Forced Strip State",
+  "hero.field.undressed_state.tip": "Coerce \"Strip\" stores her original outfit and room until she leaves; click to restore her clothes and clear the residue now",
+  "hero.field.ask_invite": "Move-In Referral Request",
+  "hero.field.invite_eased": "Move-In Invite Bonus",
+  "hero.field.first_breakfast_day": "First Mansion Breakfast Day",
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "Weak to money",
@@ -496,6 +513,9 @@ Affection rises slowly`,
   "man.field.stamina_day.tip": "Day virility tonic was given to this resident (absent if inactive)",
   "man.field.initiative.tip": "Legacy numeric field (behavior tendencies are now driven by the 6-axis profile)",
   "man.field.hypno_trial_tip": "Resident hypnosis is locked to Device Stage 3 in the Trial; experimental only",
+  "man.field.letter": "Letter / Forged Invite",
+  "man.field.searched": "Room Searched Record",
+  "man.field.stolen": "Theft Victim Record",
 
   // game_man_talents
   "man.talent.night_raid": "Night raid",
@@ -595,7 +615,10 @@ Affection rises slowly`,
   "side.field.man_ok": "\"He's Okay\" Permission (man_ok)",
   "side.field.promise_broken_day": "Lending Limit Broken Day",
   "side.field.promise_broken_day.tip": "Day recorded when she breaks a lending limit during \"Go sleep with him\" (default -99)",
-  "side.field.lend_level.tip": "Per-side field; in-game \"He's okay\" actually writes to sides.pc.man_ok (edit under 🎭 Influence ➔ 🤝 Lending OK)",
+  "side.field.lend_level.tip": "Written to the resident's side lend_level (condom / all) when he agrees to let the PC sleep with his girlfriend; the PC's \"He's okay\" setting uses sides.pc.man_ok (under 🎭 Influence ➔ 🤝 Lending OK)",
+  "side.field.lend_level.oral": "Oral Only",
+  "side.field.lend_day": "Resident Lending Day",
+  "side.field.lend_day.tip": "Paired with lend_level to record the day a resident agreed to lend his girlfriend (default -99 means inactive)",
 
   // game_flags
   "side.flag.is_public": "Public",
@@ -3526,6 +3549,7 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
   "modal.adv.disclaimer_estimate": "⚠️ Some field labels and descriptions here are inferred from save structure and may differ from actual in-game effects. Keep original values or back up your save before testing unverified entries.",
   "modal.adv.jump_hypno": "🌀 Hypnosis System ↗",
   "modal.adv.jump_man_ok": "🤝 Lending OK ↗",
+  "modal.adv.btn_clear_undressed": "Restore Clothes & Clear",
 
   // ui_help
   "help.btn_copy_path": "📋 Copy Shortcut Path (%APPDATA%)",
@@ -3670,5 +3694,7 @@ All heroine relations, hostility, housing, intel, and advanced records will be s
   "help.changelog.v4_13.title": "🔧 v4.13 — Modular Refactoring of Scenario Presets & Rivalry Charts + 11-Scenario Regression Coverage (Pre-Full-Release Prep)",
   "help.changelog.v4_13_html": "<li><strong>🧩 Modularized Scenario Presets Engine &amp; Workbench</strong>: Split all 11 quick scenario presets—both standalone and embedded across tabs (romance, pregnancy, cohabitation, pure reset, resident departure, special daily events, etc.)—into dedicated per-scenario modules, separating form controls from the live diff preview pane while keeping the exact same UI flow and single-step undo ready for upcoming full-release expansions.</li><li><strong>📊 Decomposed Rivalry &amp; Trends Analytics Views</strong>: Reorganized the three large chart views (Rivalry &amp; Pace, Lineage / Risks / Dark Sides, and Swimlane &amp; Trends) into focused per-card modules covering arenas, efficiency tables, pregnancy &amp; danger days, body-part matrices, milestone swimlanes, multi-save trend lines, and causal reports for cleaner long-term maintenance.</li><li><strong>✅ Zero Behavior Changes &amp; Full 11-Scenario Regression Coverage</strong>: Pure internal refactoring with identical UI and save behavior; expanded automated regression tests to cover all 11 scenario planners and safety guards (existing pregnancy lock, perception rewrite, daily event lock) alongside full 9-tab zero-pollution verification ahead of the full game release.</li>",
   "help.changelog.v4_13_1.title": "✨ v4.13.1 — Streamlined Sub-Tab Flow (Unified PC Design Sheet) & Full Core Logic Regression Coverage",
-  "help.changelog.v4_13_1_html": "<li><strong>🗂️ Streamlined Sub-Tab Order &amp; Unified PC Design Sheet</strong>: Consolidated PC build, stats, talents, and blueprint rerolling inside <strong>👤 Characters ➔ PC ➔ Traits &amp; Talents</strong>, removing the duplicate standalone PC sub-tab and jump button from <strong>🎛️ Design &amp; Recruit</strong> (jumping to PC build/talent changes from Session Changes now opens Traits &amp; Talents directly). Reordered <strong>💕 Intimacy</strong> to open on <strong>🧹 Cleanup &amp; Reset</strong> first (followed by Pregnancy &amp; Cycle and Ongoing Scenes) and <strong>🎭 Schemes</strong> to open on <strong>🕵️ Intel &amp; Rumors</strong> first with <strong>🤝 Lending OK</strong> placed right before <strong>🌀 Hypnosis System</strong>, aligning the collapsible guide order to match.</li><li><strong>🧪 Full Core Logic Regression &amp; External-File Smoke Coverage</strong>: Expanded automated regression tests to cover every core logic module (Snapshots apply/undo, Memory Orb frame replay &amp; satisfaction math, Hypnosis over-spend &amp; perception overrides, Pregnancy &amp; residual cleanup, Ongoing Scenes, Progress &amp; Options files, and dual-view Rivalry analytics), plus browser smoke checks for key modals and standalone loading of all three external file types ahead of the full release.</li>"
+  "help.changelog.v4_13_1_html": "<li><strong>🗂️ Streamlined Sub-Tab Order &amp; Unified PC Design Sheet</strong>: Consolidated PC build, stats, talents, and blueprint rerolling inside <strong>👤 Characters ➔ PC ➔ Traits &amp; Talents</strong>, removing the duplicate standalone PC sub-tab and jump button from <strong>🎛️ Design &amp; Recruit</strong> (jumping to PC build/talent changes from Session Changes now opens Traits &amp; Talents directly). Reordered <strong>💕 Intimacy</strong> to open on <strong>🧹 Cleanup &amp; Reset</strong> first (followed by Pregnancy &amp; Cycle and Ongoing Scenes) and <strong>🎭 Schemes</strong> to open on <strong>🕵️ Intel &amp; Rumors</strong> first with <strong>🤝 Lending OK</strong> placed right before <strong>🌀 Hypnosis System</strong>, aligning the collapsible guide order to match.</li><li><strong>🧪 Full Core Logic Regression &amp; External-File Smoke Coverage</strong>: Expanded automated regression tests to cover every core logic module (Snapshots apply/undo, Memory Orb frame replay &amp; satisfaction math, Hypnosis over-spend &amp; perception overrides, Pregnancy &amp; residual cleanup, Ongoing Scenes, Progress &amp; Options files, and dual-view Rivalry analytics), plus browser smoke checks for key modals and standalone loading of all three external file types ahead of the full release.</li>",
+  "help.changelog.v4_13_2.title": "✨ v4.13.2 — Expanded Heroine Advanced Fields & Talent Unlock Hints, Memory Orb Lending Label Fix & Newly Verified Save Fields",
+  "help.changelog.v4_13_2_html": "<li><strong>🎀 Expanded Heroine Advanced Fields &amp; Verified Talent Threshold Hints</strong>: Added Forced Strip residue inspection with one-click outfit restore, Night Summon/Invite Target, Stay-Home Day, Voluntary Affair Reporting, and the Resident Lending Agreement Day (alongside updated Lending Level guidance for residents agreeing to lend their girlfriend) inside Heroine <strong>🧪 Advanced</strong>. Added verified unlock-threshold tooltips for 4 acquired-talent counters (Serial cheater at 3, Tells all at 3, Exhibitionist at 4, and Distrusts men at 3).</li><li><strong>🔮 Memory Orb Lending Badge Fix &amp; Clearer Session Change Labels</strong>: Fixed missing <em>Oral Only</em> level tags on lent Memory Orbs in both the list and Focus Viewer, aligned fallback Paid Sex labels, and added readable labels in <strong>📋 Session Changes</strong> for searched rooms, search/theft trails, forged letters, forced-strip residue, night summons, move-in referrals, and resident lending days.</li><li><strong>🛠️ Newly Verified Field Coverage &amp; Resident Cleanup Sync</strong>: Updated the Unknown Key Scout with the latest verified Trial fields (room search, theft, forged letters, stay-home, first breakfast, and move-in referrals) to prevent false alarms, and synced resident ID remapping/removal to cleanly update or clear theft trails, framed targets, night invites, and cross-run theft records.</li>"
 };

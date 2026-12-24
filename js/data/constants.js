@@ -131,7 +131,7 @@ const VERIFIED_OPTIONS = {
   slot: _buildOpts("slot", ["early", "morning", "noon", "evening", "night", "late"]),
   difficulty: _buildOpts("rule.difficulty", ["easy", "normal", "hard"]),
   fertility: PILL_OPTIONS.fertility.map(o => ({ val: o.val, label: o.label })),
-  lend_level: _buildOpts("side.field.lend_level", ["all", "condom", "mouth", "none"]),
+  lend_level: _buildOpts("side.field.lend_level", ["all", "condom", "oral", "none"]),
   relation: Object.entries(REL_LABELS).map(([val, label]) => ({ val, label })),
   get target_heroine() {
     const ids = (typeof getAllHeroineKeys === 'function' && typeof saveData !== 'undefined' && saveData?.heroines)

@@ -1059,6 +1059,13 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
       if (mObj.pack.noncon.held.by) mObj.pack.noncon.held.by = remapStr(mObj.pack.noncon.held.by);
       if (mObj.pack.noncon.held.actor) mObj.pack.noncon.held.actor = remapStr(mObj.pack.noncon.held.actor);
     }
+    if (mObj.stolen && typeof mObj.stolen === 'object') {
+      if (mObj.stolen.frame) mObj.stolen.frame = remapStr(mObj.stolen.frame);
+      remapStrArr(mObj.stolen.trail);
+    }
+    if (mObj.searched && typeof mObj.searched === 'object') {
+      remapStrArr(mObj.searched.trail);
+    }
   });
   _remapObjectKeysTwoPhase(root.men, idMap, true);
 
@@ -1089,6 +1096,7 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
     }
 
     if (hObj.lodge_with) hObj.lodge_with = remapStr(hObj.lodge_with);
+    if (typeof hObj.night_invite === 'string' && hObj.night_invite) hObj.night_invite = remapStr(hObj.night_invite);
 
     if (hObj.self && typeof hObj.self === 'object') {
       const s = hObj.self;
@@ -1098,6 +1106,7 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
       if (s.report_due?.man) s.report_due.man = remapStr(s.report_due.man);
       if (s.report_due?.actor) s.report_due.actor = remapStr(s.report_due.actor);
       if (s.last_sex?.actor) s.last_sex.actor = remapStr(s.last_sex.actor);
+      remapStrArr(s.undressed_seen_by);
       if (s.pregnancy && typeof s.pregnancy === 'object') {
         if (s.pregnancy.by) s.pregnancy.by = remapStr(s.pregnancy.by);
         if (s.pregnancy.believes) s.pregnancy.believes = remapStr(s.pregnancy.believes);
@@ -1202,6 +1211,18 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
         });
       }
     });
+    if (root.pc.steal_trail && typeof root.pc.steal_trail === 'object') {
+      if (root.pc.steal_trail.owner) root.pc.steal_trail.owner = remapStr(root.pc.steal_trail.owner);
+      remapStrArr(root.pc.steal_trail.rolled);
+    }
+  }
+
+  if (root.run_records && typeof root.run_records === 'object') {
+    const stealKeyMap = {};
+    Object.entries(idMap).forEach(([oldK, newK]) => {
+      stealKeyMap[`steal.${oldK}`] = `steal.${newK}`;
+    });
+    _remapObjectKeysTwoPhase(root.run_records, stealKeyMap, false);
   }
 
   if (root.ongoing_sex && typeof root.ongoing_sex === 'object') {
@@ -1500,6 +1521,7 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
       delete root.flags.start_relations[hKey][mKey];
     }
     if (hObj.lodge_with === mKey) hObj.lodge_with = '';
+    if (hObj.night_invite === mKey) hObj.night_invite = '';
     if (hObj.man_follow && typeof hObj.man_follow === 'object' && hObj.man_follow.man === mKey) {
       delete hObj.man_follow;
     } else if (hObj.man_follow === mKey) {
@@ -1526,6 +1548,7 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
       }
       if (s.report_due?.man === mKey || s.report_due?.actor === mKey) delete s.report_due;
       if (s.last_sex?.actor === mKey) s.last_sex = {};
+      if (Array.isArray(s.undressed_seen_by)) s.undressed_seen_by = s.undressed_seen_by.filter(x => x !== mKey);
       if (s.cum_left && mKey in s.cum_left) delete s.cum_left[mKey];
       if (Array.isArray(s.danger_log)) {
         s.danger_log = s.danger_log.filter(d => d?.actor !== mKey);
@@ -1582,16 +1605,23 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
     }
   });
 
-  // 清除其他男角的敵對表與情報
+  // 清除其他男角的敵對表、情報與行竊／搜查線索
   Object.values(root.men || {}).forEach(other => {
     if (!other) return;
     if (other.hostility && mKey in other.hostility) delete other.hostility[mKey];
     if (Array.isArray(other.knowledge)) {
       other.knowledge = other.knowledge.filter(item => item?.actor !== mKey && item?.about !== mKey);
     }
+    if (other.stolen && typeof other.stolen === 'object') {
+      if (other.stolen.frame === mKey) other.stolen.frame = '';
+      if (Array.isArray(other.stolen.trail)) other.stolen.trail = other.stolen.trail.filter(x => x !== mKey);
+    }
+    if (other.searched && typeof other.searched === 'object' && Array.isArray(other.searched.trail)) {
+      other.searched.trail = other.searched.trail.filter(x => x !== mKey);
+    }
   });
 
-  // 清除主角情報、同行、用藥歷史與約會
+  // 清除主角情報、同行、用藥歷史、約會與行竊蹤跡
   if (root.pc && typeof root.pc === 'object') {
     if (Array.isArray(root.pc.knowledge)) {
       root.pc.knowledge = root.pc.knowledge.filter(item => item?.actor !== mKey && item?.about !== mKey);
@@ -1605,6 +1635,17 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
         dl?.id !== mKey && dl?.target !== mKey && dl?.actor !== mKey && dl?.who !== mKey
       );
     }
+    if (root.pc.steal_trail && typeof root.pc.steal_trail === 'object') {
+      if (root.pc.steal_trail.owner === mKey) {
+        delete root.pc.steal_trail;
+      } else if (Array.isArray(root.pc.steal_trail.rolled)) {
+        root.pc.steal_trail.rolled = root.pc.steal_trail.rolled.filter(x => x !== mKey);
+      }
+    }
+  }
+
+  if (root.run_records && typeof root.run_records === 'object' && (`steal.${mKey}` in root.run_records)) {
+    delete root.run_records[`steal.${mKey}`];
   }
 
   // 清除即時親密互動、目擊、使用保險套、薰香與人里流言

@@ -1133,6 +1133,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     }
     if (p === 'accepted') return '默許對象 (accepted)';
     if (p === 'lend_level') return L('side.field.lend_level');
+    if (p === 'lend_day') return _fbDiff(L('side.field.lend_day'), 'side.field.lend_day', '房客出借同意日 (lend_day)');
     if (p === 'man_ok') return _fbDiff(L('side.field.man_ok'), 'side.field.man_ok', '「和他可以」出借許可 (man_ok)');
     if (p === 'promise_broken_day') return _fbDiff(L('side.field.promise_broken_day'), 'side.field.promise_broken_day', '出借破戒日 (promise_broken_day)');
     if (p === 'best_sex') return '最佳親密紀錄 (best_sex)';
@@ -1218,6 +1219,13 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     return `${hypTitle} · ${tokens.slice(2).join('.')}`;
   }
 
+  if (t0 === 'run_records' && t1) {
+    const mSteal = /^steal\.(.+)$/.exec(String(t1));
+    if (mSteal) {
+      return `${_fbDiff(L('man.field.stolen'), 'man.field.stolen', '房間遭竊紀錄')} · ${getDiffActorName(mSteal[1], initRoot, curRoot)}`;
+    }
+    return tokens.join('.');
+  }
   if (t0 === 'pc' && t1) {
     if (t1 === 'items' && t2) return `${pcName} · ${L('diff.sum.item')} · ${getDiffItemLabel(t2)}`;
     if (t1 === 'reputation' && t2 === 'trust') return `${pcName} · ${L('stat.trust')}`;
@@ -1227,6 +1235,8 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'photos') return `${pcName} · ${_fbDiff(L('photos.item.store_photos'), 'photos.item.store_photos', '一般相簿 (pc.photos)')}`;
     if (t1 === 'spy_shots') return `${pcName} · ${_fbDiff(L('diff.sum.spy_shots_chg'), 'diff.sum.spy_shots_chg', '偷拍暫存紀錄 (spy_shots)')}`;
     if (t1 === 'spy_cameras') return `${pcName} · ${L('photos.cam.title', { n: '' }).replace(/\s*\([^)]*\)\s*$/, '')}`;
+    if (t1 === 'searched_rooms') return `${pcName} · ${_fbDiff(L('pc.field.searched_rooms'), 'pc.field.searched_rooms', '已搜查房間')}${t2 ? ` · ${getDiffRoomLabel(t2)}` : ''}`;
+    if (t1 === 'steal_trail') return `${pcName} · ${_fbDiff(L('pc.field.steal_trail'), 'pc.field.steal_trail', '搜查／行竊蹤跡')}${t2 ? ` (${tokens.slice(2).join('.')})` : ''}`;
     if (t1 === 'title') return `${pcName} · ${L('modal.titles.equipped_lbl')}`;
     if (t1 === 'room') return `${pcName} · ${L('ov.status.th_room')}`;
     if (t1 === 'build') return `${pcName} · ${L('pc.field.build')}`;
@@ -1254,6 +1264,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'money') return `${hName} · ${L('stat.money')}`;
     if (t2 === 'owed') return `${hName} · ${L('char.hero.owed_lbl')}`;
     if (t2 === 'lodge_with') return `${hName} · ${L('hero.field.lodge_with')}`;
+    if (t2 === 'night_invite') return `${hName} · ${_fbDiff(L('hero.field.night_invite'), 'hero.field.night_invite', '夜間叫來／邀來對象')}`;
+    if (t2 === 'stay_home_day') return `${hName} · ${_fbDiff(L('hero.field.stay_home_day'), 'hero.field.stay_home_day', '約定留在家中日期')}`;
+    if (t2 === 'ask_invite') return `${hName} · ${_fbDiff(L('hero.field.ask_invite'), 'hero.field.ask_invite', '代邀入住委託')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    if (t2 === 'invite_eased') return `${hName} · ${_fbDiff(L('hero.field.invite_eased'), 'hero.field.invite_eased', '入住邀請加成')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    if (t2 === 'first_breakfast_day') return `${hName} · ${_fbDiff(L('hero.field.first_breakfast_day'), 'hero.field.first_breakfast_day', '入住首次早餐預定日')}`;
     if (t2 === 'sent_to_man') return `${hName} · ${_fbDiff(L('hero.field.sent_to_man'), 'hero.field.sent_to_man', '派去讓房客抱紀錄 (sent_to_man)')}`;
     if (t2 === 'loan_broken') return `${hName} · ${_fbDiff(L('hero.field.loan_broken'), 'hero.field.loan_broken', '出借破戒紀錄 (loan_broken)')}`;
     if (t2 === 'loan_accepted') return `${hName} · ${_fbDiff(L('hero.field.loan_accepted'), 'hero.field.loan_accepted', '累計接受出借次數 (loan_accepted)')}`;
@@ -1275,6 +1290,10 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       if (t3 === 'children') return `${hName} · 子嗣紀錄 (self.children)`;
       if (t3 === 'birth_days') return `${hName} · 產後天數 (self.birth_days)`;
       if (t3 === 'child_talk_day') return `${hName} · 談論孩子日 (self.child_talk_day)`;
+      if (t3 === 'report_visit') return `${hName} · ${_fbDiff(L('hero.field.report_visit'), 'hero.field.report_visit', '主動回報情事')}`;
+      if (t3 === 'undressed_from' || t3 === 'undressed_room' || t3 === 'undressed_seen_by') {
+        return `${hName} · ${_fbDiff(L('hero.field.undressed_state'), 'hero.field.undressed_state', '強迫脫衣殘留')} (${t3})`;
+      }
       if (t3 === 'parts' && t4) {
         const pMap = { mouth: L('ov.chart.part_m'), breast: L('ov.chart.part_b'), pussy: L('ov.chart.part_p') };
         return `${hName} · ${L('char.hero.parts_lbl')} · ${pMap[t4] || t4}`;
@@ -1332,6 +1351,9 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'natural_ntr') return `${mName} · ${L('man.flag.natural_ntr')}`;
     if (t2 === 'numbed_day') return `${mName} · ${L('man.field.numbed_day')}`;
     if (t2 === 'stamina_day') return `${mName} · ${L('man.field.stamina_day')}`;
+    if (t2 === 'letter') return `${mName} · ${_fbDiff(L('man.field.letter'), 'man.field.letter', '收信約會／偽造信件')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    if (t2 === 'searched') return `${mName} · ${_fbDiff(L('man.field.searched'), 'man.field.searched', '房間遭搜查紀錄')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    if (t2 === 'stolen') return `${mName} · ${_fbDiff(L('man.field.stolen'), 'man.field.stolen', '房間遭竊紀錄')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
     if (t2 === 'pack' && t3 === 'noncon' && t4 === 'sleep_drug') return `${mName} · ${L('stat.sleep_drug')}`;
     const stLoc = t2 ? L(`stat.${t2}`) : '';
     if (stLoc && stLoc !== `stat.${t2}`) return `${mName} · ${stLoc}`;

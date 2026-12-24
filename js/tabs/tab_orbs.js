@@ -1167,7 +1167,7 @@ function buildOrbSummaryHeader(orb, summary, fileNameLabel, onOpenView, onExport
   if (s.paid) {
     const pTag = document.createElement('span');
     pTag.className = 'mini-tag warn';
-    pTag.textContent = _orbL('orbs.badge.paid', '💰 賣春');
+    pTag.textContent = _orbL('orbs.badge.paid', '💰 金錢交易');
     topLine.appendChild(pTag);
   }
 
@@ -1402,7 +1402,7 @@ function renderOrbFocusViewer(area) {
     addStatPill(`${_orbL('orbs.badge.lent', '🤝 出借')}${lvTxt}`, 'orb-lent-tag');
   }
   if (sum.paid) {
-    addStatPill(_orbL('orbs.badge.paid', '💰 賣春'), 'warn');
+    addStatPill(_orbL('orbs.badge.paid', '💰 金錢交易'), 'warn');
   }
   if (sum.payBody) {
     addStatPill(_orbL('orbs.badge.pay_body', '💳 以身抵債'), 'warn');
