@@ -1,4 +1,4 @@
-// === 主分頁「📊 總覽與戰況」（tab_overview_charts.js）：🏆 戰況排行與趨勢（3 段專精視角切換 ＋ 表／裏模式 ＋ 共用白名單與懸停引擎） ===
+// === 主分頁「📊 總覽與戰況」（tab_overview_charts.js）：🏆 戰況排行與趨勢（3 段專精視角切換 ＋ 表／裏模式 ＋ 共用篩選與懸停引擎） ===
 // 子視角模組：
 //   1. tab_overview_charts_rivalry.js  — ⚔️ 競爭與節奏（女角爭奪擂台 2.0・效率／節奏對比・男方競技場 2.0）
 //   2. tab_overview_charts_body.js     — 🤰 血統、風險與暗面（懷孕預測與子嗣・危險日避孕風險・部位開發矩陣・暗面追兇歸因）
@@ -9,21 +9,38 @@ const CHART_SLOT_ORDER = { early: 0, morning: 1, noon: 2, evening: 3, night: 4, 
 
 let chartActiveView = 'rivalry';      // 'rivalry' | 'body' | 'timeline'
 let chartRecordMode = 'voluntary';    // 'voluntary' (表：主觀意願) | 'all' (裏：全部實績)
-let chartWhitelistOnly = (typeof loadEditorGlobalPrefs === 'function') ? Boolean(loadEditorGlobalPrefs().chartWhitelistOnly) : true; // 決策 6b ＋ v4.9.3 跨重整持久化
+let chartRivalryFilter = (typeof loadEditorGlobalPrefs === 'function')
+  ? (loadEditorGlobalPrefs().chartRivalryFilter || 'all')
+  : 'all'; // 'all' | 'active' | 'sex'（跨重整記憶）
+let chartActiveHeroinesOnly = (typeof loadEditorGlobalPrefs === 'function')
+  ? Boolean(loadEditorGlobalPrefs().chartActiveHeroinesOnly)
+  : false; // 通用篩選：僅顯示有紀錄女角（總量條／部位矩陣同步且跨重整記憶）
 
 let chartHeroMetric = 'sex';          // 'sex' | 'creampie' | 'orgasms' | 'faints' | 'dates'
 let chartArenaSort = 'sex';           // 'sex' | 'avg_org' | 'orgasms' | 'sat' | 'cheat'
 let chartIncludeGoneMen = false;
 let _activeChartTipHandlers = null;
 
-function getChartWhitelistOnly() {
-  return chartWhitelistOnly;
+function getChartRivalryFilter() {
+  return chartRivalryFilter;
 }
 
-function setChartWhitelistOnly(val) {
-  chartWhitelistOnly = Boolean(val);
+function setChartRivalryFilter(val) {
+  const next = (val === 'active' || val === 'sex') ? val : 'all';
+  chartRivalryFilter = next;
   if (typeof saveEditorGlobalPrefs === 'function') {
-    saveEditorGlobalPrefs({ chartWhitelistOnly: chartWhitelistOnly });
+    saveEditorGlobalPrefs({ chartRivalryFilter: next });
+  }
+}
+
+function getChartActiveHeroinesOnly() {
+  return chartActiveHeroinesOnly;
+}
+
+function setChartActiveHeroinesOnly(val) {
+  chartActiveHeroinesOnly = Boolean(val);
+  if (typeof saveEditorGlobalPrefs === 'function') {
+    saveEditorGlobalPrefs({ chartActiveHeroinesOnly: chartActiveHeroinesOnly });
   }
 }
 

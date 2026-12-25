@@ -16,13 +16,15 @@ const ALL_EDITOR_PREF_KEYS = [
 ];
 
 const EDITOR_GLOBAL_PREFS_DEFAULT = {
-  chartWhitelistOnly: true,
+  chartRivalryFilter: 'all', // 'all' | 'active' | 'sex'
+  chartActiveHeroinesOnly: false,
   confirmChangesBeforeExport: false,
   snapshotAutoApply: true,
   snapshotAutoReminderMode: 'banner', // 'banner' | 'confirm' | 'silent'
   showLabSandbox: true // v4.10：實驗室「🔬 實機測試沙盒」子頁開關（開發期預設開啟，正式公開可於設定切換）
 };
 
+const CHART_RIVALRY_FILTERS = new Set(['all', 'active', 'sex']);
 const SNAPSHOT_REMINDER_MODES = new Set(['banner', 'confirm', 'silent']);
 const SNAPSHOT_FORBIDDEN_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -144,7 +146,12 @@ function loadEditorGlobalPrefs() {
     const parsed = JSON.parse(raw);
     if (!_snapIsPlainObj(parsed)) return { ...EDITOR_GLOBAL_PREFS_DEFAULT };
     return {
-      chartWhitelistOnly: parsed.chartWhitelistOnly !== undefined ? Boolean(parsed.chartWhitelistOnly) : EDITOR_GLOBAL_PREFS_DEFAULT.chartWhitelistOnly,
+      chartRivalryFilter: CHART_RIVALRY_FILTERS.has(parsed.chartRivalryFilter)
+        ? parsed.chartRivalryFilter
+        : EDITOR_GLOBAL_PREFS_DEFAULT.chartRivalryFilter,
+      chartActiveHeroinesOnly: parsed.chartActiveHeroinesOnly !== undefined
+        ? Boolean(parsed.chartActiveHeroinesOnly)
+        : EDITOR_GLOBAL_PREFS_DEFAULT.chartActiveHeroinesOnly,
       confirmChangesBeforeExport: parsed.confirmChangesBeforeExport !== undefined ? Boolean(parsed.confirmChangesBeforeExport) : EDITOR_GLOBAL_PREFS_DEFAULT.confirmChangesBeforeExport,
       snapshotAutoApply: parsed.snapshotAutoApply !== undefined ? Boolean(parsed.snapshotAutoApply) : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoApply,
       snapshotAutoReminderMode: SNAPSHOT_REMINDER_MODES.has(parsed.snapshotAutoReminderMode)
@@ -161,7 +168,10 @@ function saveEditorGlobalPrefs(patch = {}) {
   const cur = loadEditorGlobalPrefs();
   const merged = { ...cur, ...(patch && typeof patch === 'object' ? patch : {}) };
   const clean = {
-    chartWhitelistOnly: Boolean(merged.chartWhitelistOnly),
+    chartRivalryFilter: CHART_RIVALRY_FILTERS.has(merged.chartRivalryFilter)
+      ? merged.chartRivalryFilter
+      : EDITOR_GLOBAL_PREFS_DEFAULT.chartRivalryFilter,
+    chartActiveHeroinesOnly: Boolean(merged.chartActiveHeroinesOnly),
     confirmChangesBeforeExport: Boolean(merged.confirmChangesBeforeExport),
     snapshotAutoApply: Boolean(merged.snapshotAutoApply),
     snapshotAutoReminderMode: SNAPSHOT_REMINDER_MODES.has(merged.snapshotAutoReminderMode)

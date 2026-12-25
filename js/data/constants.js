@@ -48,7 +48,7 @@ const PILL_OPTIONS = {
   m_taste_scene: _buildPills("man.axes.taste_scene", ["single", "lonely", "taken"]),
   m_approach: _buildPills("man.axes.approach", ["court", "body"]),
   m_keep: _buildPills("man.axes.keep", ["devoted", "harem"]),
-  m_stance: _buildPills("man.axes.stance", ["normal"]),
+  m_stance: _buildPills("man.axes.stance", ["hide", "normal", "flaunt"]),
   roughness: _buildPills("man.axes.roughness", ["gentle", "normal", "rough"]),
   // 女主角個性 9 維（ver 0.5 / Save v52 補齊 12 女角全枚舉值）
   h_sociability: _buildPills("hero.traits.sociability", ["aloof", "reserved", "sociable", "outgoing"]),

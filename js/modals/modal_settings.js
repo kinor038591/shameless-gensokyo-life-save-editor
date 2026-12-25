@@ -20,7 +20,7 @@ function renderSettingsModalContent(body) {
 
   const prefs = (typeof loadEditorGlobalPrefs === 'function')
     ? loadEditorGlobalPrefs()
-    : { chartWhitelistOnly: true, confirmChangesBeforeExport: false, snapshotAutoApply: true, snapshotAutoReminderMode: 'banner', showLabSandbox: true };
+    : { confirmChangesBeforeExport: false, snapshotAutoApply: true, snapshotAutoReminderMode: 'banner', showLabSandbox: true };
 
   const wrap = document.createElement('div');
   wrap.className = 'settings-modal-body';
@@ -56,20 +56,6 @@ function renderSettingsModalContent(body) {
     row.append(chk, sp);
     return row;
   };
-
-  const optWlLoc = L('modal.settings.opt_whitelist');
-  sec1.appendChild(mkCheckRow(
-    (optWlLoc && optWlLoc !== 'modal.settings.opt_whitelist') ? optWlLoc : '戰況排行預設僅顯示體驗版可親密白名單（跨重整記憶）',
-    prefs.chartWhitelistOnly,
-    (v) => {
-      if (typeof setChartWhitelistOnly === 'function') setChartWhitelistOnly(v);
-      if (typeof saveEditorGlobalPrefs === 'function') saveEditorGlobalPrefs({ chartWhitelistOnly: v });
-      if (saveData && currentSection === 'overview' && currentSubTab === 'stats_charts' && typeof renderEditor === 'function') {
-        renderEditor();
-      }
-      rerenderSelf();
-    }
-  ));
 
   const optExpLoc = L('modal.settings.opt_export_confirm');
   sec1.appendChild(mkCheckRow(
@@ -281,8 +267,10 @@ function renderSettingsModalContent(body) {
             if (typeof loadUiDisplayPrefs === 'function' && typeof applyUiDisplayPrefs === 'function') {
               applyUiDisplayPrefs(loadUiDisplayPrefs());
             }
-            if (typeof setChartWhitelistOnly === 'function' && typeof loadEditorGlobalPrefs === 'function') {
-              setChartWhitelistOnly(loadEditorGlobalPrefs().chartWhitelistOnly);
+            if (typeof loadEditorGlobalPrefs === 'function') {
+              const restoredPrefs = loadEditorGlobalPrefs();
+              if (typeof setChartRivalryFilter === 'function') setChartRivalryFilter(restoredPrefs.chartRivalryFilter);
+              if (typeof setChartActiveHeroinesOnly === 'function') setChartActiveHeroinesOnly(restoredPrefs.chartActiveHeroinesOnly);
             }
             if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
             const fbFullLoc = L('modal.settings.msg_import_full', { bps: bpCount, rosters: rCount, snaps: snCount, prefs: prCount });
@@ -337,7 +325,8 @@ function renderSettingsModalContent(body) {
     if (typeof applyUiDisplayPrefs === 'function' && typeof UI_PREFS_DEFAULT !== 'undefined') {
       applyUiDisplayPrefs({ ...UI_PREFS_DEFAULT });
     }
-    if (typeof setChartWhitelistOnly === 'function') setChartWhitelistOnly(true);
+    if (typeof setChartRivalryFilter === 'function') setChartRivalryFilter('all');
+    if (typeof setChartActiveHeroinesOnly === 'function') setChartActiveHeroinesOnly(false);
     if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
     const msgLoc = L('modal.settings.msg_reset_prefs');
     _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_prefs') ? msgLoc : '✓ 已清除介面與篩選偏好。建議重新整理頁面以使所有頁籤記憶體篩選完全重置。';

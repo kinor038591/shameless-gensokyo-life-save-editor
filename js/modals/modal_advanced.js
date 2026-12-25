@@ -1045,7 +1045,7 @@ function renderManAdvancedModal(body, manKey) {
     [L('man.field.today'), createLazyAdvInput(() => man, () => man, 'today', '', 'text', 'target_heroine', ['men', manKey, 'today']), null, false, 'today'],
     [L('man.field.idle_slots'), createLazyAdvInput(() => man, () => man, 'idle_slots', 0, 'number', null, ['men', manKey, 'idle_slots']), null, false, 'idle_slots'],
     [L('man.field.since_day'), createLazyAdvInput(() => man, () => man, 'since_day', 0, 'number', null, ['men', manKey, 'since_day']), null, false, 'since_day'],
-    [L('man.field.initiative'), createLazyAdvInput(() => man, () => man, 'initiative', 0, 'number', null, ['men', manKey, 'initiative']), _advL('man.field.initiative.tip', '舊版遺留數值欄位（現行行為偏好已改由 6 軸設定控制）'), false, 'initiative']
+    [L('man.field.initiative'), createLazyAdvInput(() => man, () => man, 'initiative', 0, 'number', null, ['men', manKey, 'initiative']), _advL('man.field.initiative.tip', '實測 ≤ -1 會完全停止主動追求女角，改為全天專心打工賺錢與自我鍛鍊（魅力／體力／隱秘）；≥ 0 則照常追求女角（0～1000 無顯著差異）'), false, 'initiative']
   ]));
 
   const manStatusRows = [

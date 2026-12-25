@@ -1,6 +1,6 @@
 // === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
 
-const EDITOR_VERSION = 'v4.13.2';
+const EDITOR_VERSION = 'v4.14';
 
 const CONTENT_MEN_PATTERN_LABELS = {
   zh_cn: { chara: '轻浮男', femboy: '伪娘', naive: '朴实男', pushy: '强势男' },

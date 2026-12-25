@@ -49,7 +49,7 @@ const RECRUIT_ARCHETYPES = {
       taste_scene: { single: 60, lonely: 32, taken: 8 },
       approach:    { court: 88, body: 12 },
       keep:        { devoted: 85, harem: 15 },
-      stance:      { normal: 100 },
+      stance:      { hide: 60, normal: 35, flaunt: 5 },
       roughness:   { gentle: 70, normal: 25, rough: 5 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
@@ -71,7 +71,7 @@ const RECRUIT_ARCHETYPES = {
       taste_scene: { single: 18, lonely: 42, taken: 40 },
       approach:    { court: 45, body: 55 },
       keep:        { devoted: 12, harem: 88 },
-      stance:      { normal: 100 },
+      stance:      { hide: 33, normal: 33, flaunt: 33 },
       roughness:   { gentle: 35, normal: 50, rough: 15 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
@@ -93,7 +93,7 @@ const RECRUIT_ARCHETYPES = {
       taste_scene: { single: 10, lonely: 30, taken: 60 },
       approach:    { court: 20, body: 80 },
       keep:        { devoted: 22, harem: 78 },
-      stance:      { normal: 100 },
+      stance:      { hide: 5, normal: 35, flaunt: 60 },
       roughness:   { gentle: 10, normal: 32, rough: 58 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
@@ -115,7 +115,7 @@ const RECRUIT_ARCHETYPES = {
       taste_scene: { single: 35, lonely: 45, taken: 20 },
       approach:    { court: 55, body: 45 },
       keep:        { devoted: 40, harem: 60 },
-      stance:      { normal: 100 },
+      stance:      { hide: 35, normal: 60, flaunt: 5 },
       roughness:   { gentle: 72, normal: 23, rough: 5 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
@@ -137,7 +137,7 @@ const RECRUIT_ARCHETYPES = {
       taste_scene: { single: 45, lonely: 40, taken: 15 },
       approach:    { court: 68, body: 32 },
       keep:        { devoted: 58, harem: 42 },
-      stance:      { normal: 100 },
+      stance:      { hide: 15, normal: 70, flaunt: 15 },
       roughness:   { gentle: 50, normal: 40, rough: 10 }
     },
     traitCountWeights: { 0: 35, 1: 55, 2: 8, 3: 2 },
@@ -241,7 +241,7 @@ function generateRecruitProfile(mode = 'random_archetype', options = {}) {
         taste_scene: uniform(["single", "lonely", "taken"]),
         approach:    uniform(["court", "body"]),
         keep:        uniform(["devoted", "harem"]),
-        stance:      { normal: 100 },
+        stance:      uniform(["hide", "normal", "flaunt"]),
         roughness:   uniform(["gentle", "normal", "rough"])
       },
       traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,

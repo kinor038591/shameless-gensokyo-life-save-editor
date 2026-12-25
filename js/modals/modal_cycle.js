@@ -16,26 +16,7 @@ function randomizeHeroineCyclePhases(mode = 'random') {
   const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]?.self);
   if (hKeys.length === 0) return;
 
-  if (mode === 'whitelist') {
-    // 白名單錯開：體驗版 4 位白名單女角（靈夢／魔理沙／早苗／咲夜）保證 0~3 不重複，其餘女角亦均勻打散
-    const wlDef = (typeof AnalyticsEngine !== 'undefined' && Array.isArray(AnalyticsEngine.DEMO_INTIMACY_WHITELIST))
-      ? AnalyticsEngine.DEMO_INTIMACY_WHITELIST
-      : ['reimu', 'marisa', 'sanae', 'sakuya'];
-    const wlKeys = hKeys.filter(k => wlDef.includes(k));
-    const restKeys = hKeys.filter(k => !wlDef.includes(k));
-
-    const wlPool = shuffleCycleArray([0, 1, 2, 3]);
-    wlKeys.forEach((k, idx) => {
-      saveData.heroines[k].self.cycle_phase = wlPool[idx % 4];
-    });
-
-    const restPool = [];
-    for (let i = 0; i < restKeys.length; i++) restPool.push(i % 4);
-    shuffleCycleArray(restPool);
-    restKeys.forEach((k, idx) => {
-      saveData.heroines[k].self.cycle_phase = restPool[idx];
-    });
-  } else if (mode === 'balanced') {
+  if (mode === 'balanced') {
     // 均勻打散：全員平均分配至 0~3 四個相位後洗牌
     const pool = [];
     for (let i = 0; i < hKeys.length; i++) pool.push(i % 4);
@@ -112,7 +93,7 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
   seg.append(autoBtn, manualBtn);
   modeBar.appendChild(seg);
 
-  // 右側全員隨機相位工具列（完全隨機 / 均勻打散 / 白名單錯開）
+  // 右側全員隨機相位工具列（完全隨機 / 均勻打散）
   const rngGroup = document.createElement('div');
   rngGroup.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
 
@@ -131,17 +112,6 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
   balBtn.title = L('modal.cycle.btn_balanced_tip');
   balBtn.onclick = () => randomizeHeroineCyclePhases('balanced');
   rngGroup.appendChild(balBtn);
-
-  const wlDefNames = ((typeof AnalyticsEngine !== 'undefined' && Array.isArray(AnalyticsEngine.DEMO_INTIMACY_WHITELIST))
-    ? AnalyticsEngine.DEMO_INTIMACY_WHITELIST
-    : ['reimu', 'marisa', 'sanae', 'sakuya']).map(k => getHeroineName(k, true)).join('、');
-  const wlBtn = document.createElement('button');
-  wlBtn.type = 'button';
-  wlBtn.className = 'small-btn purple-btn';
-  wlBtn.textContent = L('modal.cycle.btn_wl_stagger');
-  wlBtn.title = L('modal.cycle.btn_wl_stagger_tip', { names: wlDefNames });
-  wlBtn.onclick = () => randomizeHeroineCyclePhases('whitelist');
-  rngGroup.appendChild(wlBtn);
 
   modeBar.appendChild(rngGroup);
   cycleCard.appendChild(modeBar);

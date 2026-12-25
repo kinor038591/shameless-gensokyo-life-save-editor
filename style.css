@@ -3086,7 +3086,7 @@ table.chart-parts-matrix th.is-sort-active {
   padding-top: 0;
 }
 
-/* Phase C-4：多存檔跨檔顯著變動與可能成因報告 */
+/* Phase C-4：多存檔跨檔關鍵戰局轉折紀事（緊湊雙欄卡片流 ＋ 區間折疊） */
 .chart-causal-intervals {
   display: flex;
   flex-direction: column;
@@ -3096,7 +3096,7 @@ table.chart-parts-matrix th.is-sort-active {
   background: #11111b;
   border: 1px solid #313244;
   border-radius: 7px;
-  padding: 10px 12px;
+  padding: 9px 12px;
 }
 .chart-causal-head {
   display: flex;
@@ -3109,18 +3109,33 @@ table.chart-parts-matrix th.is-sort-active {
   border-bottom: 1px dashed #313244;
   font-size: max(13px, 0.84rem);
   color: var(--accent-peach);
+  cursor: pointer;
+  user-select: none;
+}
+.chart-causal-interval.is-collapsed .chart-causal-head {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+.chart-causal-caret {
+  display: inline-block;
+  width: 14px;
+  color: var(--text-sub);
+  font-size: 0.85em;
 }
 .chart-causal-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 7px;
+}
+@media (max-width: 820px) {
+  .chart-causal-list { grid-template-columns: 1fr; }
 }
 .chart-causal-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   background: #181825;
   border: 1px solid #2b2d42;
   border-left: 3px solid var(--accent-blue);
@@ -3133,7 +3148,7 @@ table.chart-parts-matrix th.is-sort-active {
 .chart-causal-item.tone-warn { border-left-color: var(--accent-pink); }
 .chart-causal-item.tone-info { border-left-color: var(--accent-blue); }
 .chart-causal-main {
-  flex: 1 1 320px;
+  width: 100%;
   min-width: 0;
   color: var(--text-main);
 }
@@ -3142,7 +3157,123 @@ table.chart-parts-matrix th.is-sort-active {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  font-size: max(12px, 0.76rem);
+  font-size: max(12px, 0.75rem);
+}
+
+/* Batch 2：男方競技場性格喜好命中標記 */
+.mini-tag.chart-taste-hit {
+  background: rgba(245, 194, 231, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(245, 194, 231, 0.25);
+}
+
+/* Batch 2：泳道圖固定左側女角名 ＋ 右側橫向可捲動畫布 */
+.chart-swim-split {
+  display: flex;
+  align-items: stretch;
+  background: #11111b;
+  border: 1px solid #2b2d42;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.chart-swim-labels {
+  flex: 0 0 88px;
+  background: #151522;
+  border-right: 1px solid #2b2d42;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+.chart-swim-lbl-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  font-size: 11px;
+  color: #6c7086;
+}
+.chart-swim-lbl-row {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart-swim-lbl-row.is-alt {
+  background: rgba(255, 255, 255, 0.02);
+}
+.chart-swim-lbl-row:hover {
+  background: rgba(137, 180, 250, 0.08);
+}
+.chart-swim-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Batch 2：SteamDB 風格日期範圍縮放導覽條（Range Brush） */
+.chart-brush-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: max(12px, 0.77rem);
+}
+.chart-brush-range-lbl {
+  color: var(--accent-sky, #89dceb);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.chart-brush-wrap {
+  margin-top: 8px;
+  background: #11111b;
+  border: 1px solid #2b2d42;
+  border-radius: 6px;
+  padding: 4px 6px;
+  user-select: none;
+  touch-action: none;
+}
+.chart-brush-svg {
+  display: block;
+  width: 100%;
+  height: 44px;
+  overflow: visible;
+}
+.chart-brush-window {
+  fill: rgba(137, 180, 250, 0.18);
+  stroke: #89b4fa;
+  stroke-width: 1.2;
+  cursor: grab;
+}
+.chart-brush-window:active {
+  cursor: grabbing;
+}
+.chart-brush-handle {
+  fill: #1e1e2e;
+  stroke: #89b4fa;
+  stroke-width: 1.4;
+  cursor: ew-resize;
+}
+.chart-brush-handle:hover {
+  fill: #313244;
+  stroke: #b4befe;
+}
+
+/* 焦點轉折分類快篩條 */
+.chart-turn-summary-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 /* === v4.9.3：主角摘要條特殊日期事件按鈕 & 相片編輯彈窗雙欄排版 === */

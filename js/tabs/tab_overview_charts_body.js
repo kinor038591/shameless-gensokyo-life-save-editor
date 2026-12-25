@@ -3,6 +3,7 @@
 
 let chartDangerScope = '7d';        // '7d' (近 7 日 / 受孕窗口) | 'all' (全生涯累計)
 let chartDangerView = 'actors';     // 'actors' (男方避孕習慣) | 'pairs_logged' (既有危險日紀錄) | 'pairs_potential' (全場潛在高危預警)
+let chartBloodlineGroupBy = 'father'; // 'father' (依生父) | 'mother' (依生母)
 let chartPartsSortKey = 'default';  // 'default' | 'mouth' | 'breast' | 'pussy' | 'total' | 'sens'
 let chartPartsSortDir = 'desc';     // 'desc' | 'asc'
 
@@ -34,7 +35,7 @@ function formatChartDangerLogSummary(logs) {
 // ------------------------------------------
 // 1. 🤰 懷孕預測與子嗣血統戰報
 // ------------------------------------------
-function _renderBodyPregnancyCard(host, { hKeys, blood }) {
+function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
   const pregCard = document.createElement('div');
   pregCard.className = 'card';
   pregCard.style.marginBottom = '14px';
@@ -176,6 +177,14 @@ function _renderBodyPregnancyCard(host, { hKeys, blood }) {
       if (info.alone) flagBits.push(`<span class="mini-tag warn" data-ctip-title="${escapeHtml(L('hero.preg.alone'))}" data-ctip-body="${escapeHtml(L('hero.preg.alone.tip'))}">${L('hero.preg.alone')}</span>`);
       if (info.puzzled) flagBits.push(`<span class="mini-tag">${L('hero.preg.puzzled')}</span>`);
       if (info.forced) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.forced')}</span>`);
+      if (info.conceivedHow === 'drunk') flagBits.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.preg_how_drunk'))}</span>`);
+      else if (info.conceivedHow === 'forced' && !info.forced) flagBits.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.preg_how_forced'))}</span>`);
+      if (info.manLover?.hide && info.manLover.man) {
+        flagBits.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.preg_man_hide', { who: getShortActorLabel(info.manLover.man) }))}</span>`);
+      }
+      if (info.manAcceptsChild) {
+        flagBits.push(`<span class="mini-tag info">${escapeHtml(L('ov.chart.preg_man_accept'))}</span>`);
+      }
       if (info.childrenCount > 0) flagBits.push(`<span class="mini-tag">${L('ov.chart.preg_children_n', { n: info.childrenCount })}</span>`);
       if (info.pregEnded > 0) flagBits.push(`<span class="mini-tag">${L('ov.chart.swim_preg_ended_n', { n: info.pregEnded })}</span>`);
 
@@ -235,22 +244,105 @@ function _renderBodyPregnancyCard(host, { hKeys, blood }) {
     pregCard.appendChild(calmRow);
   }
 
-  // 歷史子嗣血統版圖條
-  const fatherEntries = Object.entries(blood.childrenByFather || {}).sort((a, b) => b[1].length - a[1].length);
+  // 歷史子嗣血統版圖條（支援 👨 依生父 ⇄ 👩 依生母 切換）
+  const isMotherView = chartBloodlineGroupBy === 'mother';
   const bloodBar = document.createElement('div');
   bloodBar.className = 'chart-blood-pane';
   const bBarHead = document.createElement('div');
   bBarHead.className = 'chart-blood-pane-head';
-  bBarHead.innerHTML = `<strong>${L('ov.chart.preg_bloodline')}</strong><span class="ov-val-muted" style="font-size:max(12px,0.76rem);">${L('ov.chart.kpi_children_sub', { n: blood.totalChildren })}</span>`;
+
+  const bTitle = document.createElement('strong');
+  bTitle.textContent = isMotherView ? L('ov.chart.preg_bloodline_mother') : L('ov.chart.preg_bloodline');
+  bBarHead.appendChild(bTitle);
+
+  const bHeadRight = document.createElement('div');
+  bHeadRight.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+
+  const bSeg = document.createElement('div');
+  bSeg.className = 'ov-seg-group';
+  [
+    { id: 'father', label: L('ov.chart.blood_by_father') },
+    { id: 'mother', label: L('ov.chart.blood_by_mother') }
+  ].forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `ov-seg-btn ${chartBloodlineGroupBy === opt.id ? 'active' : ''}`;
+    btn.textContent = opt.label;
+    btn.onclick = () => {
+      if (chartBloodlineGroupBy === opt.id) return;
+      chartBloodlineGroupBy = opt.id;
+      rerender();
+    };
+    bSeg.appendChild(btn);
+  });
+  bHeadRight.appendChild(bSeg);
+
+  const bTotalSpan = document.createElement('span');
+  bTotalSpan.className = 'ov-val-muted';
+  bTotalSpan.style.fontSize = 'max(12px,0.76rem)';
+  bTotalSpan.textContent = L('ov.chart.kpi_children_sub', { n: blood.totalChildren });
+  bHeadRight.appendChild(bTotalSpan);
+
+  bBarHead.appendChild(bHeadRight);
   bloodBar.appendChild(bBarHead);
 
-  if (fatherEntries.length === 0) {
+  if (blood.totalChildren === 0) {
     const emptyBlood = document.createElement('div');
     emptyBlood.className = 'ov-val-muted';
     emptyBlood.style.fontSize = 'max(12.5px,0.79rem)';
     emptyBlood.textContent = L('ov.chart.blood_no_children');
     bloodBar.appendChild(emptyBlood);
+  } else if (isMotherView) {
+    const heroOrder = new Map(hKeys.map((k, i) => [k, i]));
+    const motherEntries = Object.entries(blood.childrenByMother || {})
+      .sort((a, b) => b[1].length - a[1].length || ((heroOrder.get(a[0]) ?? 99) - (heroOrder.get(b[0]) ?? 99)));
+    const cList = document.createElement('div');
+    cList.className = 'chart-blood-list';
+    motherEntries.forEach(([mKey, kids]) => {
+      const mName = getHeroineName(mKey, true);
+      const mHtml = saveData?.heroines?.[mKey]
+        ? `<span class="char-link ${getHeroColorClass(mKey)}" onclick="jumpToCharacter('hero:${escapeHtml(mKey)}')">${escapeHtml(mName)}</span>`
+        : `<strong>${escapeHtml(mName)}</strong>`;
+      const distinctFathers = new Set(kids.map(k => k.father || 'unknown')).size;
+      const fatherCntBadge = distinctFathers >= 2
+        ? ` <span class="ov-val-muted" style="font-size:0.86em;">(${escapeHtml(L('ov.chart.blood_fathers_n', { n: distinctFathers }))})</span>`
+        : '';
+
+      const kidChips = [...kids]
+        .sort((a, b) => a.day - b.day)
+        .map(k => {
+          const fId = k.father || 'unknown';
+          const fDisp = fId === 'unknown' ? L('common.unknown') : getChartActorDisplay(fId);
+          const fShort = fId === 'unknown' ? L('common.unknown') : getShortActorLabel(fId);
+          const raisedNote = (k.raisedBy && k.raisedBy !== fId)
+            ? ` · ${L('ov.chart.blood_raised_by', { who: getShortActorLabel(k.raisedBy) })}`
+            : '';
+          if (k.mismatch) {
+            const belShort = k.believes === 'unknown' ? L('common.unknown') : getShortActorLabel(k.believes);
+            const tipBody = L('ov.chart.blood_believes_tip', {
+              father: fDisp,
+              bel: k.believes === 'unknown' ? L('common.unknown') : getChartActorDisplay(k.believes)
+            });
+            return `<span class="mini-tag warn" data-ctip-title="${escapeHtml(`${mName} · D${k.day || '?'}`)}" data-ctip-body="${escapeHtml(tipBody)}">${escapeHtml(fShort)} D${k.day || '?'} · ⚠️ ${escapeHtml(L('ov.chart.blood_believes_mis', { who: belShort }))}${escapeHtml(raisedNote)}</span>`;
+          }
+          return `<span class="mini-tag">${escapeHtml(fShort)} D${k.day || '?'}${escapeHtml(raisedNote)}</span>`;
+        })
+        .join('');
+
+      const row = document.createElement('div');
+      row.className = 'chart-blood-row';
+      row.innerHTML = `
+        <div class="chart-blood-row-top">
+          <span>${mHtml}${fatherCntBadge}</span>
+          <strong style="color:#89dceb;">×${kids.length}</strong>
+        </div>
+        <div class="mini-tag-list" style="justify-content:flex-start; margin-top:4px;">${kidChips}</div>
+      `;
+      cList.appendChild(row);
+    });
+    bloodBar.appendChild(cList);
   } else {
+    const fatherEntries = Object.entries(blood.childrenByFather || {}).sort((a, b) => b[1].length - a[1].length);
     const cList = document.createElement('div');
     cList.className = 'chart-blood-list';
     fatherEntries.forEach(([fId, kids]) => {
@@ -260,13 +352,21 @@ function _renderBodyPregnancyCard(host, { hKeys, blood }) {
         ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(fDisp)}</span>`
         : `<strong>${escapeHtml(fDisp)}</strong>`;
 
-      const kidChips = kids
+      const kidChips = [...kids]
         .sort((a, b) => a.day - b.day)
         .map(k => {
           const mName = getHeroineName(k.hKey, true);
           const raisedNote = (k.raisedBy && k.raisedBy !== fId)
             ? ` · ${L('ov.chart.blood_raised_by', { who: getShortActorLabel(k.raisedBy) })}`
             : '';
+          if (k.mismatch) {
+            const belShort = k.believes === 'unknown' ? L('common.unknown') : getShortActorLabel(k.believes);
+            const tipBody = L('ov.chart.blood_believes_tip', {
+              father: fDisp,
+              bel: k.believes === 'unknown' ? L('common.unknown') : getChartActorDisplay(k.believes)
+            });
+            return `<span class="mini-tag warn ${getHeroColorClass(k.hKey)}" data-ctip-title="${escapeHtml(mName)}" data-ctip-body="${escapeHtml(tipBody)}">${escapeHtml(mName)} D${k.day || '?'} · ⚠️ ${escapeHtml(L('ov.chart.blood_believes_mis', { who: belShort }))}${escapeHtml(raisedNote)}</span>`;
+          }
           return `<span class="mini-tag ${getHeroColorClass(k.hKey)}">${escapeHtml(mName)} D${k.day || '?'}${escapeHtml(raisedNote)}</span>`;
         })
         .join('');
@@ -325,6 +425,9 @@ function _renderBodyDangerActorsTable(dangerCard, danger) {
     const potentTag = ap.potent
       ? ` <span class="mini-tag warn" data-ctip-title="${escapeHtml(L('man.talent.potent'))}" data-ctip-body="${escapeHtml(L('man.talent.potent.desc'))}">${escapeHtml(L('man.talent.potent'))}</span>`
       : '';
+    const staminaTag = ap.staminaBoost
+      ? ` <span class="chart-drug-tag" data-ctip-title="${escapeHtml(L('item.stamina'))}" data-ctip-body="${escapeHtml(L('ov.chart.arena_stamina_tip'))}">${escapeHtml(L('ov.chart.danger_stamina_badge'))}</span>`
+      : '';
 
     const inEntries = Object.values(ap.insideByHeroine || {}).sort((a, b) => b.count - a.count);
     let insideHtml = `<span class="ov-val-muted">0</span>`;
@@ -368,7 +471,7 @@ function _renderBodyDangerActorsTable(dangerCard, danger) {
     }
 
     tr.innerHTML = `
-      <td style="text-align:left; padding-left:10px;">${nameHtml}${potentTag}</td>
+      <td style="text-align:left; padding-left:10px;">${nameHtml}${potentTag}${staminaTag}</td>
       <td style="font-variant-numeric:tabular-nums;"><strong>${ap.total}</strong></td>
       <td style="text-align:left; font-variant-numeric:tabular-nums;">${insideHtml}</td>
       <td style="font-variant-numeric:tabular-nums;">${fmtSimpleMap(ap.outside, ap.outsideByHeroine, '#89dceb')}</td>
@@ -381,19 +484,13 @@ function _renderBodyDangerActorsTable(dangerCard, danger) {
   dangerCard.appendChild(tbl);
 }
 
-function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
+function _renderBodyDangerPairsTable(dangerCard, danger, isPotMode) {
   const pairList = isPotMode ? (danger.potentialRiskPairs || []) : (danger.riskPairs || []);
 
   if (isPotMode) {
     const potHint = document.createElement('div');
     potHint.className = 'chart-pair-subhint';
-    const excl = danger.excludedLockedHeroines || [];
-    let hintHtml = `<div>${escapeHtml(L('ov.chart.danger_potential_hint'))}</div>`;
-    if (wlOnly && excl.length > 0) {
-      const exclNames = excl.map(k => getHeroineName(k, true)).join('、');
-      hintHtml += `<div class="ov-val-muted" style="margin-top:3px;">${escapeHtml(L('ov.chart.danger_wl_excluded', { n: excl.length, names: exclNames }))}</div>`;
-    }
-    potHint.innerHTML = hintHtml;
+    potHint.innerHTML = `<div>${escapeHtml(L('ov.chart.danger_potential_hint'))}</div>`;
     dangerCard.appendChild(potHint);
   }
 
@@ -411,9 +508,9 @@ function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
   tbl.innerHTML = `<thead><tr>
     <th>${L('ov.status.th_char')}</th>
     <th>${L('intimacy.sex.th_actor')}</th>
-    <th>${L('ov.chart.danger_pair_th_cond')}</th>
-    <th>${isPotMode ? L('ov.chart.danger_pair_th_state') : L('ov.chart.danger_pair_th_ways')}</th>
     <th>${L('ov.chart.danger_pair_th_tier')}</th>
+    <th>${isPotMode ? L('ov.chart.danger_pair_th_state') : L('ov.chart.danger_pair_th_ways')}</th>
+    <th>${L('ov.chart.danger_pair_th_cond')}</th>
   </tr></thead>`;
   const tbody = document.createElement('tbody');
 
@@ -438,10 +535,12 @@ function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
   const renderFactorChip = (f) => {
     const txt = escapeHtml(fmtFactorText(f));
     if (f.code === 'aphro') return `<span class="chart-drug-tag is-aphro">${txt}</span>`;
-    if (f.code === 'ovul' || f.code === 'sleep_drug') return `<span class="chart-drug-tag">${txt}</span>`;
-    if (f.code === 'night_raid' || f.code === 'unaware_in') return `<span class="chart-noncon-tag">${txt}</span>`;
+    if (f.code === 'ovul' || f.code === 'sleep_drug' || f.code === 'stamina_boost' || f.code === 'hypno_active' || f.code === 'perc_cycle_safe' || f.code === 'perc_innocent' || f.code === 'perc_lover') {
+      return `<span class="chart-drug-tag">${txt}</span>`;
+    }
+    if (f.code === 'night_raid' || f.code === 'unaware_in' || f.code === 'danger_today') return `<span class="chart-noncon-tag">${txt}</span>`;
     if (f.polarity === 'neg') return `<span class="chart-buf-tag">${txt}</span>`;
-    if (f.code === 'dev_mid' || f.code === 'aff_high' || f.code === 'body_approach') {
+    if (f.code === 'dev_mid' || f.code === 'aff_high' || f.code === 'body_approach' || f.code === 'danger_soon') {
       return `<span class="mini-tag info">${txt}</span>`;
     }
     return `<span class="mini-tag warn">${txt}</span>`;
@@ -479,7 +578,12 @@ function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
 
     let fourthColHtml = wayBits.join(' · ');
     if (isPotMode) {
-      const statLine = `<div class="chart-eff-sub">${L('rel.dev')} <strong>${pr.dev}</strong> · ${L('scenario.lbl.aff')} <strong>${pr.affection}</strong>${pr.lust >= 60 ? ` · ${L('stat.lust')} <strong>${pr.lust}</strong>` : ''}</div>`;
+      const cyclePart = pr.dangerRemDays !== null
+        ? (pr.isDangerToday
+          ? ` · <strong style="color:#f38ba8;">${escapeHtml(L('ov.chart.danger_rem_today'))}</strong>`
+          : ` · ${escapeHtml(L('ov.chart.danger_rem_days', { d: pr.dangerRemDays }))}`)
+        : '';
+      const statLine = `<div class="chart-eff-sub">${L('rel.dev')} <strong>${pr.dev}</strong> · ${L('scenario.lbl.aff')} <strong>${pr.affection}</strong>${pr.lust >= 60 ? ` · ${L('stat.lust')} <strong>${pr.lust}</strong>` : ''}${cyclePart}</div>`;
       fourthColHtml = wayBits.length > 0
         ? `${wayBits.join(' · ')}${statLine}`
         : `<span class="mini-tag info">${escapeHtml(L('ov.chart.danger_no_log_prewarn'))}</span>${statLine}`;
@@ -500,7 +604,6 @@ function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
     tr.innerHTML = `
       <td>
         <span class="char-link ${getHeroColorClass(pr.hKey)}" onclick="jumpToCharacter('hero:${pr.hKey}')">${escapeHtml(hName)}</span>
-        ${pr.isNonWhitelist ? `<div style="margin-top:3px;"><span class="mini-tag" style="opacity:0.78;" data-ctip-title="${escapeHtml(L('ov.chart.danger_wl_non_badge'))}" data-ctip-body="${escapeHtml(L('ov.chart.danger_wl_non_tip'))}">${escapeHtml(L('ov.chart.danger_wl_non_badge'))}</span></div>` : ''}
       </td>
       <td>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;">
@@ -508,9 +611,9 @@ function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
           <span class="rel-badge chart-rel-badge rel-${pr.relation}">${escapeHtml(relLbl)}</span>
         </div>
       </td>
-      <td><div class="mini-tag-list" style="justify-content:flex-start;">${condChips.join('')}</div></td>
+      <td style="white-space:nowrap;"><span class="chart-preg-status ${tm.cls}"${tipAttr}>${escapeHtml(tm.lbl)}</span></td>
       <td style="font-variant-numeric:tabular-nums;">${fourthColHtml}</td>
-      <td><span class="chart-preg-status ${tm.cls}"${tipAttr}>${escapeHtml(tm.lbl)}</span></td>
+      <td><div class="mini-tag-list" style="justify-content:flex-start;">${condChips.join('')}</div></td>
     `;
     tbody.appendChild(tr);
   });
@@ -518,7 +621,7 @@ function _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, isPotMode) {
   dangerCard.appendChild(tbl);
 }
 
-function _renderBodyDangerCard(host, { danger, wlOnly, rerender }) {
+function _renderBodyDangerCard(host, { danger, rerender }) {
   const dangerCard = document.createElement('div');
   dangerCard.className = 'card compare-wrap';
   dangerCard.style.marginBottom = '14px';
@@ -552,22 +655,6 @@ function _renderBodyDangerCard(host, { danger, wlOnly, rerender }) {
   if (chartDangerView === 'pairs_potential') {
     const potRight = document.createElement('div');
     potRight.className = 'ov-toolbar-right';
-
-    const wlNames = (AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [])
-      .map(k => getHeroineName(k, true))
-      .join('、');
-    const wlWrap = document.createElement('label');
-    wlWrap.className = 'graph-inline-check';
-    wlWrap.setAttribute('data-ctip-title', L('ov.chart.danger_wl_toggle'));
-    wlWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.danger_wl_tip', { names: wlNames })));
-    const wlChk = document.createElement('input');
-    wlChk.type = 'checkbox';
-    wlChk.checked = wlOnly;
-    wlChk.onchange = (e) => { setChartWhitelistOnly(e.target.checked); rerender(); };
-    wlWrap.appendChild(wlChk);
-    wlWrap.appendChild(document.createTextNode(L('ov.chart.danger_wl_toggle')));
-    potRight.appendChild(wlWrap);
-
     const liveBadge = document.createElement('span');
     liveBadge.className = 'mini-tag info';
     liveBadge.textContent = L('ov.chart.danger_scope_live');
@@ -594,7 +681,7 @@ function _renderBodyDangerCard(host, { danger, wlOnly, rerender }) {
   if (chartDangerView === 'actors') {
     _renderBodyDangerActorsTable(dangerCard, danger);
   } else {
-    _renderBodyDangerPairsTable(dangerCard, danger, wlOnly, chartDangerView === 'pairs_potential');
+    _renderBodyDangerPairsTable(dangerCard, danger, chartDangerView === 'pairs_potential');
   }
   bindChartTips(dangerCard);
   host.appendChild(dangerCard);
@@ -603,7 +690,7 @@ function _renderBodyDangerCard(host, { danger, wlOnly, rerender }) {
 // ------------------------------------------
 // 3. 💗 部位開發橫向比較矩陣（可點擊表頭排序・敏感標註・生涯行為偏好）
 // ------------------------------------------
-function _renderBodyPartsMatrixCard(host, { hKeys, partsData, wlOnly, rerender }) {
+function _renderBodyPartsMatrixCard(host, { hKeys, partsData, activeOnly, rerender }) {
   const partsCard = document.createElement('div');
   partsCard.className = 'card compare-wrap';
   partsCard.style.marginBottom = '14px';
@@ -614,19 +701,17 @@ function _renderBodyPartsMatrixCard(host, { hKeys, partsData, wlOnly, rerender }
   const ptSortWrap = document.createElement('div');
   ptSortWrap.className = 'ov-toolbar-right';
 
-  const ptWlArr = AnalyticsEngine.DEMO_INTIMACY_WHITELIST || [];
-  const ptWlNames = ptWlArr.map(k => getHeroineName(k, true)).join(' / ');
-  const ptWlWrap = document.createElement('label');
-  ptWlWrap.className = 'graph-inline-check';
-  ptWlWrap.setAttribute('data-ctip-title', L('ov.chart.danger_wl_toggle'));
-  ptWlWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.danger_wl_tip', { names: ptWlNames })));
-  const ptWlChk = document.createElement('input');
-  ptWlChk.type = 'checkbox';
-  ptWlChk.checked = wlOnly;
-  ptWlChk.onchange = (e) => { setChartWhitelistOnly(e.target.checked); rerender(); };
-  ptWlWrap.appendChild(ptWlChk);
-  ptWlWrap.appendChild(document.createTextNode(L('ov.chart.danger_wl_toggle')));
-  ptSortWrap.appendChild(ptWlWrap);
+  const ptActWrap = document.createElement('label');
+  ptActWrap.className = 'graph-inline-check';
+  ptActWrap.setAttribute('data-ctip-title', L('ov.chart.active_only_toggle'));
+  ptActWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.active_only_tip')));
+  const ptActChk = document.createElement('input');
+  ptActChk.type = 'checkbox';
+  ptActChk.checked = activeOnly;
+  ptActChk.onchange = (e) => { setChartActiveHeroinesOnly(e.target.checked); rerender(); };
+  ptActWrap.appendChild(ptActChk);
+  ptActWrap.appendChild(document.createTextNode(L('ov.chart.active_only_toggle')));
+  ptSortWrap.appendChild(ptActWrap);
 
   const ptHint = document.createElement('span');
   ptHint.className = 'ov-val-muted';
@@ -656,21 +741,21 @@ function _renderBodyPartsMatrixCard(host, { hKeys, partsData, wlOnly, rerender }
     rerender();
   };
 
-  const partsExcluded = [];
+  const partsHidden = [];
   const visiblePartsRows = (partsData.rows || []).filter(r => {
-    if (!wlOnly) return true;
+    if (!activeOnly) return true;
     const hasAct = Object.values(r.acts || {}).some(v => (Number(v) || 0) > 0);
-    if (ptWlArr.includes(r.hKey) || r.total > 0 || hasAct) return true;
-    partsExcluded.push(r.hKey);
+    if (r.total > 0 || hasAct) return true;
+    partsHidden.push(r.hKey);
     return false;
   });
 
-  if (wlOnly && partsExcluded.length > 0) {
+  if (activeOnly && partsHidden.length > 0) {
     const ptExclHint = document.createElement('div');
     ptExclHint.className = 'hint ov-val-muted';
     ptExclHint.style.marginBottom = '8px';
-    const exclNames = partsExcluded.map(k => getHeroineName(k, true)).join('、');
-    ptExclHint.textContent = L('ov.chart.danger_wl_excluded', { n: partsExcluded.length, names: exclNames });
+    const exclNames = partsHidden.map(k => getHeroineName(k, true)).join('、');
+    ptExclHint.textContent = L('ov.chart.active_only_hidden', { n: partsHidden.length, names: exclNames });
     partsCard.appendChild(ptExclHint);
   }
 
@@ -803,8 +888,10 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
   const dkMetaBits = [];
   if (darkData.summary.unaware > 0) dkMetaBits.push(`<span class="chart-noncon-tag">${L('ov.chart.dark_sum_unaware', { n: darkData.summary.unaware })}</span>`);
   if (darkData.summary.forced > 0) dkMetaBits.push(`<span class="mini-tag warn">${L('ov.chart.dark_sum_forced', { n: darkData.summary.forced })}</span>`);
+  if (darkData.summary.hypnoHeroCount > 0) dkMetaBits.push(`<span class="chart-drug-tag">${L('ov.chart.dark_sum_hypno', { n: darkData.summary.hypnoHeroCount })}</span>`);
   if (darkData.summary.cheat > 0) dkMetaBits.push(`<span class="mini-tag">${L('ov.chart.dark_sum_cheat', { n: darkData.summary.cheat })}</span>`);
   if (darkData.summary.paid > 0) dkMetaBits.push(`<span class="mini-tag">${L('ov.chart.dark_sum_paid', { n: darkData.summary.paid })}</span>`);
+  if (darkData.summary.brokenPromise > 0) dkMetaBits.push(`<span class="mini-tag warn">${L('ov.chart.dark_sum_broken_prom', { n: darkData.summary.brokenPromise })}</span>`);
   dkMeta.innerHTML = dkMetaBits.join('');
   dkHead.appendChild(dkMeta);
   darkCard.appendChild(dkHead);
@@ -870,7 +957,9 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
       const items = r.forcedAndCoerced.actors.map(a => {
         const bits = [];
         if (a.forced > 0) bits.push(`<span class="mini-tag warn">${L('ov.chart.nc_forced', { n: a.forced })}</span>`);
+        if (a.hypnoRecent > 0) bits.push(`<span class="chart-drug-tag">${L('ov.chart.nc_hypno', { n: a.hypnoRecent })}</span>`);
         if (a.isCoerced || a.isSubmit) bits.push(`<span class="rel-badge chart-rel-badge rel-${a.relation}">${escapeHtml(REL_LABELS[a.relation] || a.relation)}</span>`);
+        if (a.foul) bits.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.nc_foul'))}</span>`);
         return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} ${bits.join(' ')}</div>`;
       }).join('');
       forcedHtml = `<div class="chart-dark-cell-head">${scopeBadge}</div>${items}`;
@@ -887,19 +976,32 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
       cheatHtml = `<div class="chart-dark-cell-head">${scopeBadge}</div>${items}`;
     }
 
-    let paidHtml = `<span class="ov-val-muted">—</span>`;
+    const paidEntries = [];
     if (r.paidAndDeception.actors.length > 0) {
-      paidHtml = r.paidAndDeception.actors.map(a => {
+      r.paidAndDeception.actors.forEach(a => {
         const tags = [];
         if (a.paid > 0) tags.push(`<span class="mini-tag">${L('ov.chart.dark_paid_fmt', { n: a.paid })}</span>`);
+        if (a.brokenPromise > 0) tags.push(`<span class="mini-tag warn">${L('ov.chart.dark_broken_prom_fmt', { n: a.brokenPromise })}</span>`);
         if (a.outsidePromised > 0) tags.push(`<span class="mini-tag" data-ctip-title="${escapeHtml(L('ov.chart.dark_outside_prom'))}" data-ctip-body="${escapeHtml(L('ov.chart.dark_outside_prom_tip'))}">${L('ov.chart.dark_outside_prom_n', { n: a.outsidePromised })}</span>`);
         if (a.holedRecent > 0) tags.push(`<span class="mini-tag warn">${L('ov.chart.dark_holed_fmt', { n: a.holedRecent })}</span>`);
-        return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} ${tags.join(' ')}</div>`;
-      }).join('');
+        paidEntries.push(`<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} ${tags.join(' ')}</div>`);
+      });
     }
+    if (r.loanBroken) {
+      paidEntries.push(`<div class="chart-dark-entry"><span class="mini-tag warn">${escapeHtml(L('ov.chart.dark_loan_broken_fmt', { who: getChartActorDisplay(r.loanBroken.man), d: r.loanBroken.day || '?' }))}</span></div>`);
+    }
+    const paidHtml = paidEntries.length > 0 ? paidEntries.join('') : `<span class="ov-val-muted">—</span>`;
+
+    const heroMetaTags = [];
+    if (r.isHypno) heroMetaTags.push(`<span class="chart-drug-tag">${escapeHtml(L('ov.chart.rf_hypno_active'))}</span>`);
+    if (r.hypnoDepth > 0) heroMetaTags.push(`<span class="chart-drug-tag">${escapeHtml(L('ov.chart.dark_hypno_depth', { d: r.hypnoDepth }))}</span>`);
+    if (r.threatened > 0) heroMetaTags.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.dark_threatened'))}</span>`);
+    const heroMetaHtml = heroMetaTags.length > 0
+      ? `<div class="mini-tag-list" style="justify-content:center; margin-top:4px;">${heroMetaTags.join('')}</div>`
+      : '';
 
     tr.innerHTML = `
-      <td><span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${escapeHtml(hName)}</span></td>
+      <td><span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${escapeHtml(hName)}</span>${heroMetaHtml}</td>
       <td style="text-align:left; vertical-align:top;">${unawHtml}</td>
       <td style="text-align:left; vertical-align:top;">${forcedHtml}</td>
       <td style="text-align:left; vertical-align:top;">${cheatHtml}</td>
@@ -916,13 +1018,13 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
 function renderChartsBodyView(host, ctx) {
   const { data, pairCache, rerender } = ctx;
   const { hKeys } = data;
-  const wlOnly = typeof getChartWhitelistOnly === 'function' ? getChartWhitelistOnly() : true;
+  const activeOnly = typeof getChartActiveHeroinesOnly === 'function' ? getChartActiveHeroinesOnly() : false;
   const state = {
     hKeys,
-    wlOnly,
+    activeOnly,
     rerender,
     blood: data.bloodline || AnalyticsEngine.analyzePregnancyAndBloodline(saveData),
-    danger: AnalyticsEngine.analyzeDangerBehavior(saveData, { scope: chartDangerScope, whitelistOnly: wlOnly }),
+    danger: AnalyticsEngine.analyzeDangerBehavior(saveData, { scope: chartDangerScope }),
     partsData: AnalyticsEngine.analyzeBodyParts(saveData),
     darkData: AnalyticsEngine.analyzeDarkSides(saveData, { pairCache })
   };

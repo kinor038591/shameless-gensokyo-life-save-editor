@@ -1,4 +1,4 @@
-// === 女主角單一事實來源註冊表（v4.10 Batch 1A+1B：集中管理排序、色碼、自宅、日薪、喜愛禮物、開局範本、體驗版白名單與預設同性親密度） ===
+// === 女主角單一事實來源註冊表（v4.10 Batch 1A+1B：集中管理排序、色碼、自宅、日薪、喜愛禮物、開局範本與預設同性親密度） ===
 
 const HEROINE_REGISTRY = [
   {
@@ -7,7 +7,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'shrine_reimu',
     dailyWage: 10,
     favoriteGifts: ['yokan', 'tea'],
-    demoIntimacy: true,
     defaultNewManSide: { affection: 5, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -21,7 +20,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'forest_marisa',
     dailyWage: 12,
     favoriteGifts: ['mushroom', 'book'],
-    demoIntimacy: true,
     defaultNewManSide: { affection: 15, mood: 60 },
     defaultPreset: {
       fertility: 'normal',
@@ -35,7 +33,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'mountain_sanae',
     dailyWage: 25,
     favoriteGifts: ['manju', 'ribbon'],
-    demoIntimacy: true,
     defaultNewManSide: { affection: 20, mood: 60 },
     defaultPreset: {
       fertility: 'normal',
@@ -49,7 +46,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'scarlet_sakuya',
     dailyWage: 50,
     favoriteGifts: ['black_tea', 'ribbon'],
-    demoIntimacy: true,
     defaultNewManSide: { affection: 5, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -63,7 +59,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'mayohiga_yukari',
     dailyWage: 60,
     favoriteGifts: ['black_tea', 'fine_sake'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 0, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -77,7 +72,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'mayohiga_ran',
     dailyWage: 35,
     favoriteGifts: ['tea', 'aburaage'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 5, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -92,7 +86,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'forest_alice',
     dailyWage: 22,
     favoriteGifts: ['cloth', 'black_tea'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 5, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -106,7 +99,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'shrine_kasen',
     dailyWage: 20,
     favoriteGifts: ['manju', 'peach'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 10, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -120,7 +112,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'village_keine',
     dailyWage: 30,
     favoriteGifts: ['book', 'tea'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 15, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -134,7 +125,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'village_mokou',
     dailyWage: 12,
     favoriteGifts: ['fine_sake', 'bamboo_shoot'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 5, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -148,7 +138,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'mountain_nitori',
     dailyWage: 40,
     favoriteGifts: ['cucumber', 'gear'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 0, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -162,7 +151,6 @@ const HEROINE_REGISTRY = [
     defaultHomeRoom: 'scarlet_meiling',
     dailyWage: 22,
     favoriteGifts: ['manju', 'flowers'],
-    demoIntimacy: false,
     defaultNewManSide: { affection: 15, mood: 50 },
     defaultPreset: {
       fertility: 'normal',
@@ -252,7 +240,6 @@ function getHeroineMeta(id) {
       defaultHomeRoom: '',
       dailyWage: 0,
       favoriteGifts: [],
-      demoIntimacy: false,
       defaultNewManSide: { affection: 5, mood: 50 },
       defaultPreset: null,
       isUnknown: true
@@ -268,7 +255,6 @@ function getHeroineMeta(id) {
       defaultHomeRoom: '',
       dailyWage: 0,
       favoriteGifts: [],
-      demoIntimacy: false,
       defaultNewManSide: { affection: 5, mood: 50 },
       defaultPreset: null,
       isUnknown: true
@@ -318,10 +304,6 @@ function getHeroineColorMap(saveRoot = null) {
     map[id] = getHeroineColor(id);
   });
   return map;
-}
-
-function getDemoIntimacyWhitelist() {
-  return HEROINE_REGISTRY.filter(entry => entry.demoIntimacy).map(entry => entry.id);
 }
 
 function getHeroineDefaultHomeRoomMap() {
