@@ -890,7 +890,7 @@ const LANG_ZH_CN = {
   // ui_shell
   "app.page_title": "放荡幻想乡生活 — 存档编辑器",
   "app.brand_title": "放荡幻想乡生活 体验版 — 存档编辑器",
-  "app.brand_sub": "非官方第三方工具 · 体验版 ver 0.5 / 0.51 专用",
+  "app.brand_sub": "非官方第三方工具 · 体验版 {gameVer} 专用",
   "app.brand_sub_tip": "界面以简体中文为主，鼠标悬停字段名称可查看存档英文键名",
   "app.load_save": "📂 加载存档",
   "app.export_save": "💾 导出存档",
@@ -920,7 +920,7 @@ const LANG_ZH_CN = {
   "msg.confirm_lang_reload": "切换语言需要重新加载页面，未导出的修改将会遗失，确定要切换吗？",
   "nav.help": "📖 说明",
   "sub.save_diff": "🔍 存档差异对比",
-  "ver.high_warn_html": "⚠️ <strong>高版本存档提醒</strong>：目前加载的存档版本为 <code>Save v{ver}</code>，高于本工具已验证上限（体验版 ver 0.5 / 0.51 / Save v{maxVer}）。可继续编辑，但修改前请务必备份原档。",
+  "ver.high_warn_html": "⚠️ <strong>高版本存档提醒</strong>：目前加载的存档版本为 <code>Save v{ver}</code>，高于本工具已验证上限（体验版 {gameVer} / Save v{maxVer}）。可继续编辑，但修改前请务必备份原档。",
   "ui.prefs.btn_tip": "调整字体大小、界面密度与次要文字对比度（自动记忆）",
   "ui.prefs.title": "⚙️ 显示与阅读设置",
   "ui.prefs.reset": "↺ 重置默认",
@@ -935,7 +935,7 @@ const LANG_ZH_CN = {
   "ui.prefs.density.cozy": "宽松",
   "ui.prefs.contrast_lbl": "次要文字提亮（远距离阅读）",
   "ui.prefs.hint": "仅调整字号与间距，不会压缩页面栏数；远看推荐「大／特大 ＋ 紧凑」。",
-  "ver.legacy_warn_html": "⚠️ <strong>旧版存档提醒</strong>：检测到 <code>Save v{ver}</code>（低于本工具支持下限 <code>Save v{minVer}</code> / 体验版 ver 0.5 / 0.51）。主线已停止兼容旧版测试存档；Alpha ver 0.14 请改用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>，ver 0.13 请改用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 离线封存版。",
+  "ver.legacy_warn_html": "⚠️ <strong>旧版存档提醒</strong>：检测到 <code>Save v{ver}</code>（低于本工具支持下限 <code>Save v{minVer}</code> / 体验版 {gameVer}）。主线已停止兼容旧版测试存档；Alpha ver 0.14 请改用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>，ver 0.13 请改用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 离线封存版。",
   "msg.invalid_save_json": "「{name}」不是有效的游戏主存档（缺少 pc 或 heroines 结构），已保留目前编辑进度。",
   "nav.settings_tip": "设置与浏览器记忆管理中心",
   "app.btn_changes": "📋 本次异动 ({n})",
@@ -2216,7 +2216,7 @@ const LANG_ZH_CN = {
   "hypno.device.skills_title": "🧩 装置能力配点（体验版 0–2 阶 · 允许超点）",
   "hypno.device.skills_tip": "点击等级胶囊切换；超点时不锁操作，便于同时测试全部功能。",
   "hypno.device.future_summary": "🔒 阶段 3～6 正式版预留插槽（对房客有效、暗示、关系／素质改写、洗脑等）",
-  "hypno.device.future_body": "体验版 ver 0.5 / 0.51 仅开放至阶段 2（上述 5 项技能键名已由实档 100% 验证）。“对房客也有效”（阶段 3）与其余阶段 3～6 能力待正式版实档确认精确键名后直接扩充至本技能表，不预先猜测写入未验证代码。",
+  "hypno.device.future_body": "体验版 {gameVer} 仅开放至阶段 2（上述 5 项技能键名已由实档 100% 验证）。“对房客也有效”（阶段 3）与其余阶段 3～6 能力待正式版实档确认精确键名后直接扩充至本技能表，不预先猜测写入未验证代码。",
   "hypno.branch.mind": "操弄内心",
   "hypno.branch.brain": "操弄头脑",
   "hypno.branch.direct": "束缚",
@@ -2505,7 +2505,7 @@ const LANG_ZH_CN = {
   "recruit.roster_dup_confirm": `侦测到 {n} 位角色撞名（{names}）。
 要自动帮撞名角色随机换名吗？
 （按「取消」将保留原名并标示警告）`,
-  "recruit.v14_disabled_banner": "⚠️ <strong>体验版 ver 0.5 / 0.51 说明</strong>：人里职业介绍所暂时关闭游玩中途招募（新开局固定 0～1 名房客）。此标签页保留供维护组合记录与日后正式版衔接使用。",
+  "recruit.v14_disabled_banner": "⚠️ <strong>体验版 {gameVer} 说明</strong>：人里职业介绍所暂时关闭游玩中途招募（新开局固定 0～1 名房客）。此标签页保留供维护组合记录与日后正式版衔接使用。",
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ 纯情专一型（高防御／难攻略）",
@@ -2600,10 +2600,10 @@ const LANG_ZH_CN = {
 
   // ui_system
   "system.rules.card_save_info": "🕒 存档信息、版本号与随机种子码",
-  "system.rules.save_info_hint": "⚠️ 警告：version 必须与游戏主程序版本相符（ver 0.5 / 0.51 为 52），请勿随意修改。",
+  "system.rules.save_info_hint": "⚠️ 警告：version 必须与游戏主程序版本相符（{gameVer} 为 {saveVerNum}），请勿随意修改。",
   "system.rules.saved_at": "存档时间",
   "system.rules.version": "⚠️ 存档版本号",
-  "system.rules.version_tip": "警告：ver 0.5 / 0.51 为 52",
+  "system.rules.version_tip": "警告：{gameVer} 为 {saveVerNum}",
   "system.rules.day": "当前天数",
   "system.rules.slot": "当前时段",
   "system.rules.tick": "时段动作步数",
@@ -3089,7 +3089,7 @@ const LANG_ZH_CN = {
   "scenario.event.clear_dates_tip": "勾选时自动移除目标日冲突之约会计划（宴会限傍晚以后或受邀女角），并保留于单步恢复快照",
   "scenario.eff.event_blocked_today": "⛔ 今日已有进行中事件【{name}】，为免影响运行中状态不可覆盖；请改选「预约未来日」。",
   "scenario.eff.event_blocked_dup": "ℹ️ 目标日 Day {day} 已排程相同事件【{name}】，无须重复建立。",
-  "scenario.eff.event_overwrite_next": "⚠️ 单槽覆盖提醒：Save v52 仅有单一未来事件槽位（无法同日并存多个事件），将覆盖原排程【Day {day} {name}】。",
+  "scenario.eff.event_overwrite_next": "⚠️ 单槽覆盖提醒：{saveVer} 仅有单一未来事件槽位（无法同日并存多个事件），将覆盖原排程【Day {day} {name}】。",
   "scenario.eff.event_multi_day_note": "💡 实档常见皆为前一日预告 (+1 天)，设为多日后 (+{offset} 天) 请以实机表现为准。",
   "scenario.eff.event_guests_note": "💡 提前自定义之宴会宾客在未来日触发时，仍可能由游戏引擎依当日状态重抽。",
   "scenario.eff.event_heat_lust": "🔥 同步补套用燥热之日清晨效果：全体 {heroes} 位女角与 {men} 位在场房客性欲 +20（上限 100）。",
@@ -3135,10 +3135,10 @@ const LANG_ZH_CN = {
   "lab.probe.write_summary": "✏️ 实验性写入／删除此路径（会计入 📋 本次异动确认并可 ↺ 还原）",
   "lab.probe.btn_write": "✏️ 应用实验写入",
   "lab.probe.btn_delete": "🗑️ 删除此键",
-  "lab.unknown.title": "🛰️ 工具 B：未知新键侦察器（对照 Save v52 基准 · 发现 {n} 项）",
+  "lab.unknown.title": "🛰️ 工具 B：未知新键侦察器（对照 {saveVer} 基准 · 发现 {n} 项）",
   "lab.unknown.btn_copy_md": "📋 复制侦察报告 (MD)",
-  "lab.unknown.hint": "自动比对目前存档与 Save v52 已知键白名单（涵盖顶层、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角与非空 mod_vars），方便拿到正式版存档第一时间锁定新结构。",
-  "lab.unknown.all_known": "✅ 目前存档所有键名与角色皆已收录于 Save v52 已知基准，未发现未知新键（mod_vars 亦为空）。",
+  "lab.unknown.hint": "自动比对目前存档与 {saveVer} 已知键白名单（涵盖顶层、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角与非空 mod_vars），方便拿到正式版存档第一时间锁定新结构。",
+  "lab.unknown.all_known": "✅ 目前存档所有键名与角色皆已收录于 {saveVer} 已知基准，未发现未知新键（mod_vars 亦为空）。",
   "lab.unknown.search_ph": "筛选未知键名路径或数值...",
 
   // ui_modals
@@ -3677,7 +3677,7 @@ const LANG_ZH_CN = {
   "help.about.creator_line": "游戏原作者：{creator}（支持游戏原作者请至下方官方页面下载试玩版或购买前作）",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的续篇作品《放荡幻想乡生活》（体验版）。</p>
 <p style="margin:0;">以宅邸为据点在幻想乡四处走动，与相遇的女孩一起工作、约会；感情变好后能邀请进宅邸展开同居生活，体验充满日常互动与各种展开的幻想乡生活模拟游戏。</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方个人制作</strong>：本存档编辑器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）制作维护，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。若遇到本工具的操作异常，或因修改存档导致的游戏问题，请至本项目 GitHub 反馈，请勿向游戏原作者反馈编辑器相关问题。</li><li><strong>纯观察无拆包</strong>：仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li><strong>对应版本与维护状态</strong>：现行版（<code>v4.11.8</code>）对应体验版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）。因尚有许多未体验的游戏机制，部分功能可能尚不完整、译名亦可能与实机略有差异；本项目为个人兴趣维护，<strong>将视情况不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 关于本工具与旧版下载 ↗</button></li></ul>",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具声明（请务必阅读）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方个人制作</strong>：本存档编辑器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）制作维护，与游戏原作者「<strong>大アザラシ帝国</strong>」无任何关联。若遇到本工具的操作异常，或因修改存档导致的游戏问题，请至本项目 GitHub 反馈，请勿向游戏原作者反馈编辑器相关问题。</li><li><strong>纯观察无拆包</strong>：仅基于正常游玩产生的存档（JSON）结构观察制作，未对游戏本体反编译／拆包，亦未收录或再分发任何游戏图片、音频、剧情脚本等素材。</li><li><strong>对应版本与维护状态</strong>：现行版（<code>{editorVer}</code>）对应体验版 <strong>{gameVer}</strong>（<code>{saveVer}</code>）。因尚有许多未体验的游戏机制，部分功能可能尚不完整、译名亦可能与实机略有差异；本项目为个人兴趣维护，<strong>将视情况不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 关于本工具与旧版下载 ↗</button></li></ul>",
   "help.link.demo": "⬇️ 下载本作体验版 (Ci-en)",
   "help.link.prev_work": "🛒 购买前作《ルームシェア》 (DLsite)",
   "help.link.cien": "📰 游戏原作者 Ci-en 专页（更新信息）",
@@ -3740,7 +3740,7 @@ const LANG_ZH_CN = {
   "help.about.maintainer_line_html": "当前版本：<code>{ver}</code> ｜ 工具作者与维护：<strong>{author}</strong>（第三方个人项目，非游戏原作者）",
   "help.about.sec_tool": "🛠️ 关于本存档编辑器",
   "help.about.sec_versions": "📦 版本对应与旧版封存",
-  "help.about.ver_current_html": "现行版本（<code>{ver}</code>）专注对应体验版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）；加载更旧或更新版本的存档时，工具将自动于顶部显示兼容性提醒。",
+  "help.about.ver_current_html": "现行版本（<code>{ver}</code>）专注对应体验版 <strong>{gameVer}</strong>（<code>{saveVer}</code>）；加载更旧或更新版本的存档时，工具将自动于顶部显示兼容性提醒。",
   "help.link.github_issues": "🐛 反馈错误 / 建议 (Issues)",
   "help.link.github_releases": "📦 查看全部 GitHub Releases",
   "help.link.github_repo": "💻 GitHub 项目页",

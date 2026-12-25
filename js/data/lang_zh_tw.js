@@ -890,7 +890,7 @@ const LANG_ZH_TW = {
   // ui_shell
   "app.page_title": "放蕩幻想鄉生活 — 存檔編輯器", // [UI]
   "app.brand_title": "放蕩幻想鄉生活 體驗版 — 存檔編輯器", // [UI]
-  "app.brand_sub": "非官方第三方工具 · 體驗版 ver 0.5 / 0.51 專用", // [UI]
+  "app.brand_sub": "非官方第三方工具 · 體驗版 {gameVer} 專用", // [UI]
   "app.brand_sub_tip": "介面以繁體中文為主，滑鼠懸停欄位名稱可檢視存檔英文鍵名", // [UI]
   "app.load_save": "📂 載入存檔", // [UI]
   "app.export_save": "💾 匯出存檔", // [UI]
@@ -920,7 +920,7 @@ const LANG_ZH_TW = {
   "msg.confirm_lang_reload": "切換語言需要重新載入頁面，未匯出的修改將會遺失，確定要切換嗎？", // [UI]
   "nav.help": "📖 說明", // [UI]
   "sub.save_diff": "🔍 存檔差異比對", // [UI]
-  "ver.high_warn_html": "⚠️ <strong>高版本存檔提醒</strong>：目前載入的存檔版本為 <code>Save v{ver}</code>，高於本工具已驗證上限（體驗版 ver 0.5 / 0.51 / Save v{maxVer}）。可繼續編輯，但修改前請務必備份原檔。", // [UI]
+  "ver.high_warn_html": "⚠️ <strong>高版本存檔提醒</strong>：目前載入的存檔版本為 <code>Save v{ver}</code>，高於本工具已驗證上限（體驗版 {gameVer} / Save v{maxVer}）。可繼續編輯，但修改前請務必備份原檔。", // [UI]
   "ui.prefs.btn_tip": "調整字體大小、介面密度與次要文字對比（自動記憶）", // [UI]
   "ui.prefs.title": "⚙️ 顯示與閱讀設定", // [UI]
   "ui.prefs.reset": "↺ 重設預設", // [UI]
@@ -935,7 +935,7 @@ const LANG_ZH_TW = {
   "ui.prefs.density.cozy": "寬鬆", // [UI]
   "ui.prefs.contrast_lbl": "次要文字提亮（遠距離閱讀）", // [UI]
   "ui.prefs.hint": "僅調整字級與間距，不會壓縮版面欄數；遠看推薦「大／特大 ＋ 緊湊」。", // [UI]
-  "ver.legacy_warn_html": "⚠️ <strong>舊版存檔提醒</strong>：偵測到 <code>Save v{ver}</code>（低於本工具支援下限 <code>Save v{minVer}</code> / 體驗版 ver 0.5 / 0.51）。主線已停止相容舊版測試存檔；Alpha ver 0.14 請改用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>，ver 0.13 請改用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 離線封存版。", // [UI]
+  "ver.legacy_warn_html": "⚠️ <strong>舊版存檔提醒</strong>：偵測到 <code>Save v{ver}</code>（低於本工具支援下限 <code>Save v{minVer}</code> / 體驗版 {gameVer}）。主線已停止相容舊版測試存檔；Alpha ver 0.14 請改用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>，ver 0.13 請改用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 離線封存版。", // [UI]
   "msg.invalid_save_json": "「{name}」不是有效的遊戲主存檔（缺少 pc 或 heroines 結構），已保留目前編輯進度。", // [UI]
   "nav.settings_tip": "設定與瀏覽器記憶管理中心", // [UI]
   "app.btn_changes": "📋 本次異動 ({n})", // [UI]
@@ -2216,7 +2216,7 @@ const LANG_ZH_TW = {
   "hypno.device.skills_title": "🧩 裝置能力配點（體驗版 0–2 階 · 允許超點）", // [UI]
   "hypno.device.skills_tip": "點擊等級膠囊切換；超點時不鎖操作，便於同時測試全部功能。", // [UI]
   "hypno.device.future_summary": "🔒 階段 3～6 正式版預留插槽（對房客有效、暗示、關係／素質改寫、洗腦等）", // [UI]
-  "hypno.device.future_body": "體驗版 ver 0.5 / 0.51 僅開放至階段 2（上述 5 項技能鍵名已由實檔 100% 驗證）。「對房客也有效」（階段 3）與其餘階段 3～6 能力待正式版實檔確認精確鍵名後直接擴充至本技能表，不預先猜測寫入未驗證代碼。", // [UI]
+  "hypno.device.future_body": "體驗版 {gameVer} 僅開放至階段 2（上述 5 項技能鍵名已由實檔 100% 驗證）。「對房客也有效」（階段 3）與其餘階段 3～6 能力待正式版實檔確認精確鍵名後直接擴充至本技能表，不預先猜測寫入未驗證代碼。", // [UI]
   "hypno.branch.mind": "操弄內心", // [UI]
   "hypno.branch.brain": "操弄頭腦", // [UI]
   "hypno.branch.direct": "束縛", // [UI]
@@ -2505,7 +2505,7 @@ const LANG_ZH_TW = {
   "recruit.roster_dup_confirm": `偵測到 {n} 位角色撞名（{names}）。
 要自動幫撞名角色隨機換名嗎？
 （按「取消」將保留原名並標示警告）`, // [UI]
-  "recruit.v14_disabled_banner": "⚠️ <strong>體驗版 ver 0.5 / 0.51 說明</strong>：人里職業介紹所暫時關閉遊玩中途招募（新開局固定 0～1 位房客）。此分頁保留供維護組合紀錄與日後正式版銜接使用。", // [UI]
+  "recruit.v14_disabled_banner": "⚠️ <strong>體驗版 {gameVer} 說明</strong>：人里職業介紹所暫時關閉遊玩中途招募（新開局固定 0～1 位房客）。此分頁保留供維護組合紀錄與日後正式版銜接使用。", // [UI]
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ 純情專一型（高防禦／難攻略）", // [UI]
@@ -2600,10 +2600,10 @@ const LANG_ZH_TW = {
 
   // ui_system
   "system.rules.card_save_info": "🕒 存檔資訊、版本號與隨機種子碼", // [UI]
-  "system.rules.save_info_hint": "⚠️ 警告：version 必須與遊戲主程式版本相符（ver 0.5 / 0.51 為 52），請勿隨意修改。", // [UI]
+  "system.rules.save_info_hint": "⚠️ 警告：version 必須與遊戲主程式版本相符（{gameVer} 為 {saveVerNum}），請勿隨意修改。", // [UI]
   "system.rules.saved_at": "存檔時間", // [UI]
   "system.rules.version": "⚠️ 存檔版本號", // [UI]
-  "system.rules.version_tip": "警告：ver 0.5 / 0.51 為 52", // [UI]
+  "system.rules.version_tip": "警告：{gameVer} 為 {saveVerNum}", // [UI]
   "system.rules.day": "當前天數", // [UI]
   "system.rules.slot": "當前時段", // [UI]
   "system.rules.tick": "時段動作步數", // [UI]
@@ -3089,7 +3089,7 @@ const LANG_ZH_TW = {
   "scenario.event.clear_dates_tip": "勾選時自動移除目標日衝突之約會計畫（宴會限傍晚以後或受邀女角），並保留於單步復原快照", // [UI]
   "scenario.eff.event_blocked_today": "⛔ 今日已有進行中事件【{name}】，為免影響運行中狀態不可覆蓋；請改選「預約未來日」。", // [UI]
   "scenario.eff.event_blocked_dup": "ℹ️ 目標日 Day {day} 已排程相同事件【{name}】，無須重複建立。", // [UI]
-  "scenario.eff.event_overwrite_next": "⚠️ 單槽覆蓋提醒：Save v52 僅有單一未來事件槽位（無法同日並存多個事件），將覆蓋原排程【Day {day} {name}】。", // [UI]
+  "scenario.eff.event_overwrite_next": "⚠️ 單槽覆蓋提醒：{saveVer} 僅有單一未來事件槽位（無法同日並存多個事件），將覆蓋原排程【Day {day} {name}】。", // [UI]
   "scenario.eff.event_multi_day_note": "💡 實檔常見皆為前一日預告 (+1 天)，設為多日後 (+{offset} 天) 請以實機表現為準。", // [UI]
   "scenario.eff.event_guests_note": "💡 提前自訂之宴會賓客在未來日觸發時，仍可能由遊戲引擎依當日狀態重抽。", // [UI]
   "scenario.eff.event_heat_lust": "🔥 同步補套用燥熱之日清晨效果：全體 {heroes} 位女角與 {men} 位在場房客性慾 +20（上限 100）。", // [UI]
@@ -3135,10 +3135,10 @@ const LANG_ZH_TW = {
   "lab.probe.write_summary": "✏️ 實驗性寫入／刪除此路徑（會計入 📋 本次異動確認並可 ↺ 還原）", // [UI]
   "lab.probe.btn_write": "✏️ 套用實驗寫入", // [UI]
   "lab.probe.btn_delete": "🗑️ 刪除此鍵", // [UI]
-  "lab.unknown.title": "🛰️ 工具 B：未知新鍵偵察器（對照 Save v52 基準 · 發現 {n} 項）", // [UI]
+  "lab.unknown.title": "🛰️ 工具 B：未知新鍵偵察器（對照 {saveVer} 基準 · 發現 {n} 項）", // [UI]
   "lab.unknown.btn_copy_md": "📋 複製偵察報告 (MD)", // [UI]
-  "lab.unknown.hint": "自動比對目前存檔與 Save v52 已知鍵白名單（涵蓋頂層、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角與非空 mod_vars），方便拿到正式版存檔第一時間鎖定新結構。", // [UI]
-  "lab.unknown.all_known": "✅ 目前存檔所有鍵名與角色皆已收錄於 Save v52 已知基準，未發現未知新鍵（mod_vars 亦為空）。", // [UI]
+  "lab.unknown.hint": "自動比對目前存檔與 {saveVer} 已知鍵白名單（涵蓋頂層、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角與非空 mod_vars），方便拿到正式版存檔第一時間鎖定新結構。", // [UI]
+  "lab.unknown.all_known": "✅ 目前存檔所有鍵名與角色皆已收錄於 {saveVer} 已知基準，未發現未知新鍵（mod_vars 亦為空）。", // [UI]
   "lab.unknown.search_ph": "篩選未知鍵名路徑或數值...", // [UI]
 
   // ui_modals
@@ -3677,7 +3677,7 @@ const LANG_ZH_TW = {
   "help.about.creator_line": "遊戲原作者：{creator}（支持遊戲原作者請至下方官方頁面下載試玩版或購買前作）", // [UI]
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">前作《ふしだら幻想郷ルームシェア》的續篇作品《放蕩幻想鄉生活》（體驗版）。</p>
 <p style="margin:0;">以宅邸為據點在幻想鄉四處走動，與相遇的女孩一起工作、約會；感情變好後能邀請進宅邸展開同居生活，體驗充滿日常互動與各種展開的幻想鄉生活模擬遊戲。</p>`, // [UI]
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具聲明（請務必閱讀）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方個人製作</strong>：本存檔編輯器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）製作維護，與遊戲原作者「<strong>大アザラシ帝国</strong>」無任何關聯。若遇到本工具的操作異常，或因修改存檔導致的遊戲問題，請至本專案 GitHub 回報，請勿向遊戲原作者反映編輯器相關問題。</li><li><strong>純觀察無拆包</strong>：僅基於正常遊玩產生之存檔（JSON）結構觀察製作，未對遊戲本體反編譯／拆包，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。</li><li><strong>對應版本與維護狀態</strong>：現行版（<code>v4.11.8</code>）對應體驗版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）。因尚有許多未體驗的遊戲機制，部分功能可能尚不完整、譯名亦可能與實機略有差異；本專案為個人興趣維護，<strong>將視情況不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 關於本工具與舊版下載 ↗</button></li></ul>", // [UI]
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非官方工具聲明（請務必閱讀）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>第三方個人製作</strong>：本存檔編輯器由玩家（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）製作維護，與遊戲原作者「<strong>大アザラシ帝国</strong>」無任何關聯。若遇到本工具的操作異常，或因修改存檔導致的遊戲問題，請至本專案 GitHub 回報，請勿向遊戲原作者反映編輯器相關問題。</li><li><strong>純觀察無拆包</strong>：僅基於正常遊玩產生之存檔（JSON）結構觀察製作，未對遊戲本體反編譯／拆包，亦未收錄或再散布任何遊戲圖片、音訊、劇情腳本等素材。</li><li><strong>對應版本與維護狀態</strong>：現行版（<code>{editorVer}</code>）對應體驗版 <strong>{gameVer}</strong>（<code>{saveVer}</code>）。因尚有許多未體驗的遊戲機制，部分功能可能尚不完整、譯名亦可能與實機略有差異；本專案為個人興趣維護，<strong>將視情況不定期更新</strong>。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 關於本工具與舊版下載 ↗</button></li></ul>", // [UI]
   "help.link.demo": "⬇️ 下載本作體驗版 (Ci-en)", // [UI]
   "help.link.prev_work": "🛒 購買前作《ルームシェア》 (DLsite)", // [UI]
   "help.link.cien": "📰 遊戲原作者 Ci-en 專頁（更新資訊）", // [UI]
@@ -3740,7 +3740,7 @@ const LANG_ZH_TW = {
   "help.about.maintainer_line_html": "目前版本：<code>{ver}</code> ｜ 工具作者與維護：<strong>{author}</strong>（第三方個人專案，非遊戲原作者）", // [UI]
   "help.about.sec_tool": "🛠️ 關於本存檔編輯器", // [UI]
   "help.about.sec_versions": "📦 版本對應與舊版封存", // [UI]
-  "help.about.ver_current_html": "現行版本（<code>{ver}</code>）專注對應體驗版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）；載入更舊或更新版本的存檔時，工具將自動於頂部顯示相容性提醒。", // [UI]
+  "help.about.ver_current_html": "現行版本（<code>{ver}</code>）專注對應體驗版 <strong>{gameVer}</strong>（<code>{saveVer}</code>）；載入更舊或更新版本的存檔時，工具將自動於頂部顯示相容性提醒。", // [UI]
   "help.link.github_issues": "🐛 回報錯誤 / 建議 (Issues)", // [UI]
   "help.link.github_releases": "📦 檢視全部 GitHub Releases", // [UI]
   "help.link.github_repo": "💻 GitHub 專案頁", // [UI]

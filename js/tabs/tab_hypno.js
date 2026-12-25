@@ -389,9 +389,10 @@ function _buildHypnoDeviceCard(summary) {
   const futBody = document.createElement('div');
   futBody.className = 'ongoing-field-tip';
   futBody.style.marginTop = '5px';
+  const gVer = typeof formatGameVerRange === 'function' ? formatGameVerRange() : '';
   futBody.textContent = _hypL(
     'hypno.device.future_body',
-    '體驗版 ver 0.5 / 0.51 僅開放至階段 2（上述 5 項技能鍵名已由實檔 100% 驗證）。「對房客也有效」（階段 3）與其餘階段 3～6 能力待正式版實檔確認精確鍵名後直接擴充至本技能表，不預先猜測寫入未驗證代碼。'
+    `體驗版 ${gVer} 僅開放至階段 2（上述 5 項技能鍵名已由實檔 100% 驗證）。「對房客也有效」（階段 3）與其餘階段 3～6 能力待正式版實檔確認精確鍵名後直接擴充至本技能表，不預先猜測寫入未驗證代碼。`
   );
   futDet.append(futSum, futBody);
   rightBox.appendChild(futDet);

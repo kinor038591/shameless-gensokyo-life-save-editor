@@ -890,7 +890,7 @@ const LANG_KO = {
   // ui_shell
   "app.page_title": "문란한 환상향 생활 — 세이브 에디터",
   "app.brand_title": "문란한 환상향 생활 체험판 — 세이브 에디터",
-  "app.brand_sub": "비공식 도구 · 체험판 ver 0.5 / 0.51 전용",
+  "app.brand_sub": "비공식 도구 · 체험판 {gameVer} 전용",
   "app.brand_sub_tip": "항목 이름에 마우스를 올리면 세이브 파일의 영문 키 이름을 확인할 수 있습니다",
   "app.load_save": "📂 세이브 불러오기",
   "app.export_save": "💾 세이브 내보내기",
@@ -920,7 +920,7 @@ const LANG_KO = {
   "msg.confirm_lang_reload": "언어를 변경하려면 페이지를 새로고침해야 하며, 내보내지 않은 수정 사항은 사라집니다. 전환하시겠습니까?",
   "nav.help": "📖 안내",
   "sub.save_diff": "🔍 세이브 차이 비교",
-  "ver.high_warn_html": "⚠️ <strong>상위 버전 세이브 알림</strong>: 현재 불러온 세이브 버전은 <code>Save v{ver}</code>로, 이 도구의 검증 상한(체험판 ver 0.5 / 0.51 / Save v{maxVer})보다 높습니다. 계속 편집할 수 있으나 수정 전 반드시 원본 파일을 백업하세요.",
+  "ver.high_warn_html": "⚠️ <strong>상위 버전 세이브 알림</strong>: 현재 불러온 세이브 버전은 <code>Save v{ver}</code>로, 이 도구의 검증 상한(체험판 {gameVer} / Save v{maxVer})보다 높습니다. 계속 편집할 수 있으나 수정 전 반드시 원본 파일을 백업하세요.",
   "ui.prefs.btn_tip": "글자 크기, 화면 밀도 및 보조 텍스트 대비 조정 (자동 저장)",
   "ui.prefs.title": "⚙️ 화면 및 가독성 설정",
   "ui.prefs.reset": "↺ 기본값",
@@ -935,7 +935,7 @@ const LANG_KO = {
   "ui.prefs.density.cozy": "넓게",
   "ui.prefs.contrast_lbl": "흐린 글자 밝게 표시 (원거리 읽기)",
   "ui.prefs.hint": "레이아웃 열 수를 유지한 채 글자 크기와 여백만 조정합니다. 멀리서 볼 때는 「대/특대 + 좁게」 조합을 추천합니다.",
-  "ver.legacy_warn_html": "⚠️ <strong>구버전 세이브 안내</strong>: <code>Save v{ver}</code>가 감지되었습니다(지원 하한 <code>Save v{minVer}</code> / 체험판 ver 0.5 / 0.51 미만). 구버전 세이브 편집은 Alpha ver 0.14용 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a> 또는 ver 0.13용 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 오프라인 버전을 이용해 주세요.",
+  "ver.legacy_warn_html": "⚠️ <strong>구버전 세이브 안내</strong>: <code>Save v{ver}</code>가 감지되었습니다(지원 하한 <code>Save v{minVer}</code> / 체험판 {gameVer} 미만). 구버전 세이브 편집은 Alpha ver 0.14용 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a> 또는 ver 0.13용 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a> 오프라인 버전을 이용해 주세요.",
   "msg.invalid_save_json": "\"{name}\"은(는) 유효한 게임 본편 세이브가 아닙니다(pc 또는 heroines 구조 누락). 현재 편집 내용이 유지되었습니다.",
   "nav.settings_tip": "설정 및 브라우저 저장 데이터 관리 센터",
   "app.btn_changes": "📋 이번 변경 ({n})",
@@ -2216,7 +2216,7 @@ const LANG_KO = {
   "hypno.device.skills_title": "🧩 장치 스킬 배분 (체험판 0~2단계 · 초과 허용)",
   "hypno.device.skills_tip": "레벨 칩을 눌러 전환하세요. 포인트 초과 시에도 잠기지 않아 모든 기능을 동시에 테스트할 수 있습니다.",
   "hypno.device.future_summary": "🔒 단계 3~6 정식판 예약 슬롯 (하숙인 적용·암시·관계/소질 개변·세뇌 등)",
-  "hypno.device.future_body": "체험판 ver 0.5 / 0.51은 단계 2까지 개방됩니다(위 5종은 실제 세이브 검증 완료). 3~6단계는 정식판 세이브로 정확한 키를 확인한 뒤 추측 없이 확장합니다.",
+  "hypno.device.future_body": "체험판 {gameVer}은 단계 2까지 개방됩니다(위 5종은 실제 세이브 검증 완료). 3~6단계는 정식판 세이브로 정확한 키를 확인한 뒤 추측 없이 확장합니다.",
   "hypno.branch.mind": "마음 조종",
   "hypno.branch.brain": "머리 조종",
   "hypno.branch.direct": "속박",
@@ -2505,7 +2505,7 @@ const LANG_KO = {
   "recruit.roster_dup_confirm": `{n}명의 캐릭터 이름 중복({names})이 감지되었습니다.
 중복된 캐릭터의 이름을 자동으로 무작위 변경하시겠습니까?
 (「취소」를 누르면 기존 이름을 유지하고 경고를 표시합니다)`,
-  "recruit.v14_disabled_banner": "⚠️ <strong>체험판 ver 0.5 / 0.51 안내</strong>: 마을 직업소개소의 도중 모집 기능이 현재 비활성화되어 있습니다(새 게임 시작 시 0~1명). 이 탭은 조합 저장 및 정식판 대비용으로 유지됩니다.",
+  "recruit.v14_disabled_banner": "⚠️ <strong>체험판 {gameVer} 안내</strong>: 마을 직업소개소의 도중 모집 기능이 현재 비활성화되어 있습니다(새 게임 시작 시 0~1명). 이 탭은 조합 저장 및 정식판 대비용으로 유지됩니다.",
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ 순정 일편단심형 (고방어/공략 난이도 높음)",
@@ -2600,10 +2600,10 @@ const LANG_KO = {
 
   // ui_system
   "system.rules.card_save_info": "🕒 세이브 정보, 버전 및 랜덤 시드",
-  "system.rules.save_info_hint": "⚠️ 경고: version은 게임 본체 버전과 일치해야 합니다 (ver 0.5 / 0.51는 52). 임의로 수정하지 마세요.",
+  "system.rules.save_info_hint": "⚠️ 경고: version은 게임 본체 버전과 일치해야 합니다 ({gameVer}는 {saveVerNum}). 임의로 수정하지 마세요.",
   "system.rules.saved_at": "저장 시각",
   "system.rules.version": "⚠️ 세이브 버전",
-  "system.rules.version_tip": "경고: ver 0.5 / 0.51는 52",
+  "system.rules.version_tip": "경고: {gameVer}는 {saveVerNum}",
   "system.rules.day": "현재 일수",
   "system.rules.slot": "현재 시간대",
   "system.rules.tick": "시간대 행동 스텝",
@@ -3089,7 +3089,7 @@ const LANG_KO = {
   "scenario.event.clear_dates_tip": "체크 시 대상일에 충돌하는 데이트 일정(연회는 저녁 이후 또는 초대된 히로인 한정)을 자동 제거하며 1단계 되돌리기에 포함됩니다",
   "scenario.eff.event_blocked_today": "⛔ 오늘 이미 진행 중인 이벤트【{name}】이(가) 있어 덮어쓸 수 없습니다. 「미래 날짜 예약」을 선택해 주세요.",
   "scenario.eff.event_blocked_dup": "ℹ️ 대상일 Day {day}에 동일한 이벤트【{name}】이(가) 이미 예약되어 있습니다.",
-  "scenario.eff.event_overwrite_next": "⚠️ 단일 슬롯 덮어쓰기 알림: Save v52는 예약 이벤트 슬롯이 1개뿐이므로 기존 【Day {day} {name}】 일정을 덮어씁니다.",
+  "scenario.eff.event_overwrite_next": "⚠️ 단일 슬롯 덮어쓰기 알림: {saveVer}는 예약 이벤트 슬롯이 1개뿐이므로 기존 【Day {day} {name}】 일정을 덮어씁니다.",
   "scenario.eff.event_multi_day_note": "💡 실제 게임에서는 보통 하루 전 예고(+1일)로 동작합니다. +{offset}일 후 설정은 실기 동작을 확인해 주세요.",
   "scenario.eff.event_guests_note": "💡 미래 날짜 연회에 미리 지정한 손님은 당일 발동 시 게임 엔진에 의해 다시 추첨될 수 있습니다.",
   "scenario.eff.event_heat_lust": "🔥 후끈한 날 이른 아침 효과 적용: 전체 히로인 {heroes}명 및 현재 하숙인 {men}명의 성욕 +20(최대 100).",
@@ -3135,10 +3135,10 @@ const LANG_KO = {
   "lab.probe.write_summary": "✏️ 이 경로에 실험적 쓰기/삭제 (📋 이번 변경에 기록되며 ↺ 복원 가능)",
   "lab.probe.btn_write": "✏️ 실험 쓰기 적용",
   "lab.probe.btn_delete": "🗑️ 이 키 삭제",
-  "lab.unknown.title": "🛰️ 도구 B: 미지 신규 키 스캐너 (Save v52 기준 대조 · {n}건 발견)",
+  "lab.unknown.title": "🛰️ 도구 B: 미지 신규 키 스캐너 ({saveVer} 기준 대조 · {n}건 발견)",
   "lab.unknown.btn_copy_md": "📋 스캔 보고서 복사 (MD)",
-  "lab.unknown.hint": "현재 세이브를 Save v52 기지 키 화이트리스트(최상위, pc, flags, rules, heroines.*, self, sides.*, men.*, 미지 히로인 및 비어 있지 않은 mod_vars)와 자동 대조해 신규 구조를 빠르게 파악합니다.",
-  "lab.unknown.all_known": "✅ 현재 세이브의 모든 키와 캐릭터가 Save v52 기지 기준에 수록되어 있으며 미지 키가 없습니다(mod_vars도 비어 있음).",
+  "lab.unknown.hint": "현재 세이브를 {saveVer} 기지 키 화이트리스트(최상위, pc, flags, rules, heroines.*, self, sides.*, men.*, 미지 히로인 및 비어 있지 않은 mod_vars)와 자동 대조해 신규 구조를 빠르게 파악합니다.",
+  "lab.unknown.all_known": "✅ 현재 세이브의 모든 키와 캐릭터가 {saveVer} 기지 기준에 수록되어 있으며 미지 키가 없습니다(mod_vars도 비어 있음).",
   "lab.unknown.search_ph": "미지 키 경로 또는 값 필터링...",
 
   // ui_modals
@@ -3677,7 +3677,7 @@ const LANG_KO = {
   "help.about.creator_line": "게임 원작자: {creator} (체험판 다운로드 및 전작 구매는 아래 공식 페이지를 이용해 주세요)",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">전작 『ふしだら幻想郷ルームシェア』의 후속작으로 개발 중인 『문란한 환상향 생활』(체험판)입니다.</p>
 <p style="margin:0;">저택을 거점으로 환상향 곳곳을 돌아다니며 만난 캐릭터들과 함께 일하고 데이트하며 친밀도를 쌓고, 가까워지면 저택에 초대해 한 지붕 아래에서 동거 생활을 즐길 수 있는 생활 시뮬레이션 게임입니다.</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>비공식 개인 제작 도구</strong>: 본 세이브 에디터는 개인(<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub: kinor038591</a>)이 제작·관리하며 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 에디터의 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 본 프로젝트의 GitHub로 제보해 주세요.</li><li><strong>역컴파일·소재 수록 없음</strong>: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 게임 본체의 역컴파일이나 이미지·음성·시나리오 등 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li><strong>지원 버전 및 유지보수</strong>: 현 버전(<code>v4.11.8</code>)은 체험판 <strong>ver 0.5 / 0.51</strong>(<code>Save v52</code>) 전용입니다. 아직 체험해 보지 못한 게임 메커니즘이 많아 일부 기능이 미완성이거나 표기가 실기와 다소 다를 수 있으며, 개인 취미로 <strong>비정기적으로 업데이트</strong>됩니다. <button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 도구 정보 및 구버전 ↗</button></li></ul>",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 비공식 도구 안내 (필독)</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>비공식 개인 제작 도구</strong>: 본 세이브 에디터는 개인(<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub: kinor038591</a>)이 제작·관리하며 게임 원작자 「<strong>大アザラシ帝国</strong>」와 일절 관련이 없습니다. 에디터의 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 본 프로젝트의 GitHub로 제보해 주세요.</li><li><strong>역컴파일·소재 수록 없음</strong>: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었으며 게임 본체의 역컴파일이나 이미지·음성·시나리오 등 게임 소재 수록·재배포는 일절 하지 않았습니다.</li><li><strong>지원 버전 및 유지보수</strong>: 현 버전(<code>{editorVer}</code>)은 체험판 <strong>{gameVer}</strong>(<code>{saveVer}</code>) 전용입니다. 아직 체험해 보지 못한 게임 메커니즘이 많아 일부 기능이 미완성이거나 표기가 실기와 다소 다를 수 있으며, 개인 취미로 <strong>비정기적으로 업데이트</strong>됩니다. <button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 도구 정보 및 구버전 ↗</button></li></ul>",
   "help.link.demo": "⬇️ 본작 체험판 다운로드 (Ci-en)",
   "help.link.prev_work": "🛒 전작 《ルームシェア》 구매 (DLsite)",
   "help.link.cien": "📰 게임 원작자 Ci-en 페이지 (업데이트 소식)",
@@ -3740,7 +3740,7 @@ const LANG_KO = {
   "help.about.maintainer_line_html": "현재 버전: <code>{ver}</code> ｜ 도구 제작·관리: <strong>{author}</strong> (제3자 개인 프로젝트, 게임 원작자 아님)",
   "help.about.sec_tool": "🛠️ 본 세이브 에디터 정보",
   "help.about.sec_versions": "📦 지원 버전 및 구버전 보관함",
-  "help.about.ver_current_html": "현행 버전(<code>{ver}</code>)은 체험판 <strong>ver 0.5 / 0.51</strong>(<code>Save v52</code>) 전용입니다. 구버전 또는 상위 버전 세이브를 불러오면 상단에 호환성 안내 배너가 자동으로 표시됩니다.",
+  "help.about.ver_current_html": "현행 버전(<code>{ver}</code>)은 체험판 <strong>{gameVer}</strong>(<code>{saveVer}</code>) 전용입니다. 구버전 또는 상위 버전 세이브를 불러오면 상단에 호환성 안내 배너가 자동으로 표시됩니다.",
   "help.link.github_issues": "🐛 오류 제보 / 건의 (Issues)",
   "help.link.github_releases": "📦 전체 GitHub Releases 보기",
   "help.link.github_repo": "💻 GitHub 저장소",

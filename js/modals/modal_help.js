@@ -288,7 +288,7 @@ function renderChangelogBox(container) {
 // ==========================================
 function renderHelpAboutBox(container) {
   const esc = (typeof escapeHtml === 'function') ? escapeHtml : (s => String(s ?? ''));
-  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : 'v4.13.2';
+  const verStr = (typeof EDITOR_VERSION === 'string' && EDITOR_VERSION) ? EDITOR_VERSION : '';
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 

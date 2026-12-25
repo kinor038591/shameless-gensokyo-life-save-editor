@@ -1,4 +1,56 @@
-// === 核心層：全域狀態、語系查詢、彈窗堆疊、通用元件 ===
+// === 核心層：唯一版本來源、全域狀態、語系查詢、彈窗堆疊、通用元件 ===
+
+// 唯一版本事實來源（Single Source of Truth）：
+// 改版或支援新遊戲／存檔版本時，只需更新此物件；最低與最高相同時自動折疊顯示單一版本，
+// 全站介面與多語提示皆透過 L() 自動代換 {editorVer} / {gameVer} / {saveVer} / {saveVerNum}。
+const APP_VERSION_CONFIG = Object.freeze({
+  editor: 'v4.14',
+  gameMin: '0.5',
+  gameMax: '0.51',
+  saveMin: 52,
+  saveMax: 52
+});
+const EDITOR_VERSION = APP_VERSION_CONFIG.editor;
+
+function formatGameVerRange(cfg = APP_VERSION_CONFIG) {
+  const min = String(cfg?.gameMin ?? '').trim();
+  const max = String(cfg?.gameMax ?? '').trim();
+  if (!min && !max) return '';
+  if (!max || min === max) return `ver ${min || max}`;
+  if (!min) return `ver ${max}`;
+  return `ver ${min} / ${max}`;
+}
+
+function formatSaveVerNumRange(cfg = APP_VERSION_CONFIG) {
+  const min = Number(cfg?.saveMin);
+  const max = Number(cfg?.saveMax);
+  if (!Number.isFinite(min) && !Number.isFinite(max)) return '';
+  if (!Number.isFinite(max) || min === max) return String(Number.isFinite(min) ? min : max);
+  if (!Number.isFinite(min)) return String(max);
+  return `${min}–${max}`;
+}
+
+function formatSaveVerRange(cfg = APP_VERSION_CONFIG) {
+  const min = Number(cfg?.saveMin);
+  const max = Number(cfg?.saveMax);
+  if (!Number.isFinite(min) && !Number.isFinite(max)) return '';
+  if (!Number.isFinite(max) || min === max) return `Save v${Number.isFinite(min) ? min : max}`;
+  if (!Number.isFinite(min)) return `Save v${max}`;
+  return `Save v${min}–v${max}`;
+}
+
+function getAppVersionTokens(cfg = APP_VERSION_CONFIG) {
+  return {
+    editorVer: String(cfg?.editor || ''),
+    gameVer: formatGameVerRange(cfg),
+    saveVer: formatSaveVerRange(cfg),
+    saveVerNum: formatSaveVerNumRange(cfg),
+    saveMin: String(cfg?.saveMin ?? ''),
+    saveMax: String(cfg?.saveMax ?? '')
+  };
+}
+
+const APP_VERSION_TOKENS = Object.freeze(getAppVersionTokens());
 
 let saveData = null;
 let initialSaveData = null;
@@ -86,23 +138,34 @@ const SAVE_VERSION_MAP = {
   44: "Alpha ver 0.12",
   45: "Alpha ver 0.13",
   49: "Alpha ver 0.14",
-  52: "Trial ver 0.5 / 0.51",
 };
+for (let _sv = APP_VERSION_CONFIG.saveMin; _sv <= APP_VERSION_CONFIG.saveMax; _sv++) {
+  SAVE_VERSION_MAP[_sv] = `Trial ${formatGameVerRange()}`;
+}
 
-// 極簡多語查詢函式（未來擴充多語時只需切換 window.ACTIVE_LANG）
+// 極簡多語查詢函式（支援明確參數與全域版本標記 {editorVer}/{gameVer}/{saveVer}/{saveVerNum} 自動代換）
 function L(key, vars = null) {
   let str = (window.ACTIVE_LANG && window.ACTIVE_LANG[key] !== undefined)
     ? window.ACTIVE_LANG[key]
     : ((typeof LANG_ZH_TW !== 'undefined' && LANG_ZH_TW[key] !== undefined) ? LANG_ZH_TW[key] : key);
-  if (vars && typeof str === 'string') {
-    Object.entries(vars).forEach(([k, v]) => {
-      str = str.replaceAll(`{${k}}`, String(v));
-    });
+  if (typeof str === 'string' && str.includes('{')) {
+    if (vars) {
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replaceAll(`{${k}}`, String(v));
+      });
+    }
+    if (str.includes('{')) {
+      Object.entries(APP_VERSION_TOKENS).forEach(([k, v]) => {
+        if (str.includes(`{${k}}`)) str = str.replaceAll(`{${k}}`, v);
+      });
+    }
   }
   return str;
 }
 
 function applyStaticI18n() {
+  const metaVer = document.querySelector('meta[name="app-version"]');
+  if (metaVer && EDITOR_VERSION) metaVer.setAttribute('content', EDITOR_VERSION);
   const pageTitle = L("app.page_title");
   if (pageTitle && pageTitle !== "app.page_title") document.title = pageTitle;
   document.querySelectorAll('[data-i18n]').forEach(el => {

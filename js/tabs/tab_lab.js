@@ -601,9 +601,10 @@ function _buildLabUnknownKeysCard() {
 
   const h3 = document.createElement('h3');
   const hLeft = document.createElement('span');
+  const baseSaveVer = typeof formatSaveVerRange === 'function' ? formatSaveVerRange() : 'Save v52';
   hLeft.textContent = _labL(
     'lab.unknown.title',
-    '🛰️ 工具 B：未知新鍵偵察器（對照 Save v52 基準 · 發現 {n} 項）',
+    `🛰️ 工具 B：未知新鍵偵察器（對照 ${baseSaveVer} 基準 · 發現 {n} 項）`,
     { n: findings.length }
   );
 
@@ -639,14 +640,14 @@ function _buildLabUnknownKeysCard() {
   hint.className = 'hint';
   hint.textContent = _labL(
     'lab.unknown.hint',
-    '自動比對目前存檔與 Save v52 已知鍵白名單（涵蓋頂層、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角與非空 mod_vars），方便拿到正式版存檔第一時間鎖定新結構。'
+    `自動比對目前存檔與 ${baseSaveVer} 已知鍵白名單（涵蓋頂層、pc、flags、rules、heroines.*、self、sides.*、men.*、未知新女角與非空 mod_vars），方便拿到正式版存檔第一時間鎖定新結構。`
   );
   card.appendChild(hint);
 
   if (findings.length === 0) {
     const okBox = document.createElement('div');
     okBox.style.cssText = 'padding:12px 14px; background:#11111b; border:1px solid #313244; border-left:3px solid var(--accent-green); border-radius:6px; font-size:0.86em; color:#a6e3a1;';
-    okBox.textContent = _labL('lab.unknown.all_known', '✅ 目前存檔所有鍵名與角色皆已收錄於 Save v52 已知基準，未發現未知新鍵（mod_vars 亦為空）。');
+    okBox.textContent = _labL('lab.unknown.all_known', `✅ 目前存檔所有鍵名與角色皆已收錄於 ${baseSaveVer} 已知基準，未發現未知新鍵（mod_vars 亦為空）。`);
     card.appendChild(okBox);
     return card;
   }

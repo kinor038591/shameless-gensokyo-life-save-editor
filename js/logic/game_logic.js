@@ -1,8 +1,12 @@
 // === 共用遊戲邏輯層（純資料運算與跨角色連動，不依賴特定分頁 UI） ===
 
-// 0. 存檔版本檢查（v4.9 起專注 Trial ver 0.5 / 0.51 / Save v52+，方案 A）與動態女主角清單
-const MIN_SUPPORTED_SAVE_VERSION = 52; // 52 = 體驗版 ver 0.5 / 0.51（舊版 ver 0.14 請用 v4.8.1 Release；ver 0.13 請用 v4.5.1 Release）
-const MAX_VERIFIED_SAVE_VERSION = 52;
+// 0. 存檔版本檢查（統一繼承 js/core/core.js APP_VERSION_CONFIG）與動態女主角清單
+const MIN_SUPPORTED_SAVE_VERSION = (typeof APP_VERSION_CONFIG !== 'undefined' && Number.isFinite(Number(APP_VERSION_CONFIG.saveMin)))
+  ? Number(APP_VERSION_CONFIG.saveMin)
+  : 52;
+const MAX_VERIFIED_SAVE_VERSION = (typeof APP_VERSION_CONFIG !== 'undefined' && Number.isFinite(Number(APP_VERSION_CONFIG.saveMax)))
+  ? Number(APP_VERSION_CONFIG.saveMax)
+  : 52;
 const LEGACY_V014_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.8.1';
 const LEGACY_V013_RELEASE_URL = 'https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases/tag/v4.5.1';
 

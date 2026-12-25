@@ -889,7 +889,7 @@ const LANG_JA = {
   // ui_shell
   "app.page_title": "ふしだら幻想郷生活 — セーブエディタ",
   "app.brand_title": "ふしだら幻想郷生活 体験版 — セーブエディタ",
-  "app.brand_sub": "非公式ツール・体験版 ver 0.5 / 0.51 専用",
+  "app.brand_sub": "非公式ツール・体験版 {gameVer} 専用",
   "app.brand_sub_tip": "項目名にカーソルを合わせるとセーブデータの英語キー名を確認できます",
   "app.load_save": "📂 セーブ読込",
   "app.export_save": "💾 セーブ出力",
@@ -920,7 +920,7 @@ const LANG_JA = {
 未出力の編集内容は失われますがよろしいですか？`,
   "nav.help": "📖 説明",
   "sub.save_diff": "🔍 セーブ差分比較",
-  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（体験版 ver 0.5 / 0.51 / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。",
+  "ver.high_warn_html": "⚠️ <strong>高バージョンセーブ通知</strong>：読み込んだセーブは <code>Save v{ver}</code> で、本ツールの検証済み上限（体験版 {gameVer} / Save v{maxVer}）より新しい形式です。編集前に必ずバックアップをお取りください。",
   "ui.prefs.btn_tip": "文字サイズ・表示密度・補助文字の明るさを調整（自動保存）",
   "ui.prefs.title": "⚙️ 表示・読みやすさ設定",
   "ui.prefs.reset": "↺ 既定に戻す",
@@ -935,7 +935,7 @@ const LANG_JA = {
   "ui.prefs.density.cozy": "ゆったり",
   "ui.prefs.contrast_lbl": "薄い文字を明るくする（遠目向け）",
   "ui.prefs.hint": "列数を崩さず文字サイズと余白だけを独立調整します。少し離れて見る時は「大・特大 ＋ 狭い」がおすすめです。",
-  "ver.legacy_warn_html": "⚠️ <strong>旧バージョンセーブ通知</strong>：<code>Save v{ver}</code> を検出しました（対応下限 <code>Save v{minVer}</code> / 体験版 ver 0.5 / 0.51 未満）。旧版セーブの編集には Alpha ver 0.14 用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>、ver 0.13 用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>（オフライン版）をご利用ください。",
+  "ver.legacy_warn_html": "⚠️ <strong>旧バージョンセーブ通知</strong>：<code>Save v{ver}</code> を検出しました（対応下限 <code>Save v{minVer}</code> / 体験版 {gameVer} 未満）。旧版セーブの編集には Alpha ver 0.14 用 <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.8.1 Release</a>、ver 0.13 用 <a href=\"{v013Url}\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline; font-weight:bold;\">v4.5.1 Release</a>（オフライン版）をご利用ください。",
   "msg.invalid_save_json": "「{name}」は有効なゲーム本体セーブではありません（pc または heroines 構造が欠落）。現在の編集内容は維持されました。",
   "nav.settings_tip": "設定・ブラウザ保存データ管理センター",
   "app.btn_changes": "📋 今回の変更 ({n})",
@@ -2216,7 +2216,7 @@ const LANG_JA = {
   "hypno.device.skills_title": "🧩 装置スキル配分（体験版 0〜2 段階・超過可）",
   "hypno.device.skills_tip": "レベルボタンで切替。ポイント超過時もロックせず全機能を同時に試せます。",
   "hypno.device.future_summary": "🔒 段階 3〜6 製品版予定スロット（下宿人対応・暗示・関係／素質改変・洗脳など）",
-  "hypno.device.future_body": "体験版 ver 0.5 / 0.51 は段階 2 まで解放済み（上記 5 種は実セーブ検証済み）。段階 3〜6 は製品版セーブで正確なキー名を確認次第追加します。",
+  "hypno.device.future_body": "体験版 {gameVer} は段階 2 まで解放済み（上記 5 種は実セーブ検証済み）。段階 3〜6 は製品版セーブで正確なキー名を確認次第追加します。",
   "hypno.branch.mind": "心を操る",
   "hypno.branch.brain": "頭を操る",
   "hypno.branch.direct": "束縛",
@@ -2505,7 +2505,7 @@ const LANG_JA = {
   "recruit.roster_dup_confirm": `{n} 名の名前が重複しています（{names}）。
 重複した候補の名前を自動でランダム変更しますか？
 （「キャンセル」で元の名前を維持し警告を表示します）`,
-  "recruit.v14_disabled_banner": "⚠️ <strong>体験版 ver 0.5 / 0.51 注意</strong>：人里の口入れ屋では途中からの下宿人募集が停止中です（新規開始時の 0～1 人のみ）。このタブはセット保存や製品版向けに残しています。",
+  "recruit.v14_disabled_banner": "⚠️ <strong>体験版 {gameVer} 注意</strong>：人里の口入れ屋では途中からの下宿人募集が停止中です（新規開始時の 0～1 人のみ）。このタブはセット保存や製品版向けに残しています。",
 
   // ui_blueprint
   "bp.starter.hero_pure": "🕊️ 純情一途型（高ガード／難攻略）",
@@ -2600,10 +2600,10 @@ const LANG_JA = {
 
   // ui_system
   "system.rules.card_save_info": "🕒 セーブ情報・バージョン・乱数シード",
-  "system.rules.save_info_hint": "⚠️ 警告：version はゲーム本体と一致させる必要があります（ver 0.5 / 0.51 は 52）。不用意に変更しないでください。",
+  "system.rules.save_info_hint": "⚠️ 警告：version はゲーム本体と一致させる必要があります（{gameVer} は {saveVerNum}）。不用意に変更しないでください。",
   "system.rules.saved_at": "保存日時",
   "system.rules.version": "⚠️ セーブバージョン",
-  "system.rules.version_tip": "警告：ver 0.5 / 0.51 は 52",
+  "system.rules.version_tip": "警告：{gameVer} は {saveVerNum}",
   "system.rules.day": "現在の日数",
   "system.rules.slot": "現在の時間帯",
   "system.rules.tick": "時間帯内の行動数",
@@ -3089,7 +3089,7 @@ const LANG_JA = {
   "scenario.event.clear_dates_tip": "チェック時、対象日に競合するデート予定（宴会は夕方以降または招待ヒロインのみ）を自動削除し、1ステップ復元対象に含めます",
   "scenario.eff.event_blocked_today": "⛔ 今日は既に進行中イベント【{name}】があるため上書きできません。「未来日を予約」を選択してください。",
   "scenario.eff.event_blocked_dup": "ℹ️ 対象日 Day {day} には既に同じイベント【{name}】が予約済みです。",
-  "scenario.eff.event_overwrite_next": "⚠️ 単一スロット上書き警告：Save v52 の予約イベント枠は1件のみのため、既存の【Day {day} {name}】を上書きします。",
+  "scenario.eff.event_overwrite_next": "⚠️ 単一スロット上書き警告：{saveVer} の予約イベント枠は1件のみのため、既存の【Day {day} {name}】を上書きします。",
   "scenario.eff.event_multi_day_note": "💡 実機では通常前日予告 (+1日) のみ観測されています。+{offset} 日後の挙動は実機にてご確認ください。",
   "scenario.eff.event_guests_note": "💡 未来日向けに指定した宴会ゲストは、当日発動時にゲーム側で再抽選される場合があります。",
   "scenario.eff.event_heat_lust": "🔥 火照る日の早朝効果を適用：全ヒロイン {heroes} 名と在下宿人 {men} 名の性欲を +20（上限100）。",
@@ -3135,10 +3135,10 @@ const LANG_JA = {
   "lab.probe.write_summary": "✏️ このパスへ実験的に書き込み／削除（📋 今回の変更に記録され ↺ 復元可）",
   "lab.probe.btn_write": "✏️ 実験書き込みを適用",
   "lab.probe.btn_delete": "🗑️ このキーを削除",
-  "lab.unknown.title": "🛰️ ツール B：未知キー検出器（Save v52 基準比照 · {n} 件検出）",
+  "lab.unknown.title": "🛰️ ツール B：未知キー検出器（{saveVer} 基準比照 · {n} 件検出）",
   "lab.unknown.btn_copy_md": "📋 検出レポートをコピー (MD)",
-  "lab.unknown.hint": "現在のセーブを Save v52 既知キー基準（ルート・pc・flags・rules・heroines.*・self・sides.*・men.*・未知ヒロイン・非空 mod_vars）と自動照合し、製品版の新規構造を素早く特定します。",
-  "lab.unknown.all_known": "✅ 現在のセーブの全キーとキャラは Save v52 既知基準に収録済みで、未知キーはありません（mod_vars も空です）。",
+  "lab.unknown.hint": "現在のセーブを {saveVer} 既知キー基準（ルート・pc・flags・rules・heroines.*・self・sides.*・men.*・未知ヒロイン・非空 mod_vars）と自動照合し、製品版の新規構造を素早く特定します。",
+  "lab.unknown.all_known": "✅ 現在のセーブの全キーとキャラは {saveVer} 既知基準に収録済みで、未知キーはありません（mod_vars も空です）。",
   "lab.unknown.search_ph": "未知キーのパスや値で絞り込み...",
 
   // ui_modals
@@ -3677,7 +3677,7 @@ const LANG_JA = {
   "help.about.creator_line": "ゲーム原作者：{creator} 様（体験版のダウンロードや前作のご購入は下記公式ページよりお願いいたします）",
   "help.about.game_intro_html": `<p style="margin:0 0 8px 0;">『ふしだら幻想郷ルームシェア』の続編として開発中の作品『ふしだら幻想郷生活』（体験版）です。</p>
 <p style="margin:0;">屋敷を拠点に幻想郷を巡り、出会ったキャラクターと働いたりデートしたりして交流を深め、仲良くなれば屋敷に招いて一緒に暮らせる生活シミュレーションゲームです。</p>`,
-  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>非公式の個人制作ツール</strong>：本セーブエディタは個人（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）が制作・管理しており、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの GitHub へご報告ください。</li><li><strong>解析・素材収録なし</strong>：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや画像・音声・シナリオ等の素材収録は一切行っていません。</li><li><strong>対応版と開発状況</strong>：現行版（<code>v4.11.8</code>）は体験版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）対応です。未体験の仕様も多いため一部機能が不完全であったり、表記が実機と異なる場合があります。個人制作のため<strong>更新は不定期</strong>です。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 詳細・旧版ダウンロード ↗</button></li></ul>",
+  "help.welcome.notice_banner_html": "<div style=\"font-weight:bold; color:#fab387; margin-bottom:4px;\">⚠️ 非公式ツールについて（必ずお読みください）</div><ul style=\"margin:0; padding-left:18px;\"><li><strong>非公式の個人制作ツール</strong>：本セーブエディタは個人（<a href=\"https://github.com/kinor038591/shameless-gensokyo-life-save-editor\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:#89b4fa; text-decoration:underline;\">GitHub：kinor038591</a>）が制作・管理しており、ゲーム原作者「<strong>大アザラシ帝国</strong>」様とは一切関係ありません。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの GitHub へご報告ください。</li><li><strong>解析・素材収録なし</strong>：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しており、ゲーム本体の解析・逆コンパイルや画像・音声・シナリオ等の素材収録は一切行っていません。</li><li><strong>対応版と開発状況</strong>：現行版（<code>{editorVer}</code>）は体験版 <strong>{gameVer}</strong>（<code>{saveVer}</code>）対応です。未体験の仕様も多いため一部機能が不完全であったり、表記が実機と異なる場合があります。個人制作のため<strong>更新は不定期</strong>です。<button type=\"button\" class=\"notice-inline-link\" data-open-help=\"about\">ℹ️ 詳細・旧版ダウンロード ↗</button></li></ul>",
   "help.link.demo": "⬇️ 体験版ダウンロード (Ci-en)",
   "help.link.prev_work": "🛒 前作『ルームシェア』購入 (DLsite)",
   "help.link.cien": "📰 ゲーム原作者 Ci-en ページ（更新情報）",
@@ -3740,7 +3740,7 @@ const LANG_JA = {
   "help.about.maintainer_line_html": "現在のバージョン：<code>{ver}</code> ｜ ツール制作・管理：<strong>{author}</strong>（個人制作・ゲーム原作者とは別）",
   "help.about.sec_tool": "🛠️ 本セーブエディタについて",
   "help.about.sec_versions": "📦 対応バージョン・旧版アーカイブ",
-  "help.about.ver_current_html": "現行版（<code>{ver}</code>）は体験版 <strong>ver 0.5 / 0.51</strong>（<code>Save v52</code>）専用です。これより古い、または新しいバージョンのセーブを読み込むと上部に自動で互換性通知を表示します。",
+  "help.about.ver_current_html": "現行版（<code>{ver}</code>）は体験版 <strong>{gameVer}</strong>（<code>{saveVer}</code>）専用です。これより古い、または新しいバージョンのセーブを読み込むと上部に自動で互換性通知を表示します。",
   "help.link.github_issues": "🐛 不具合報告・要望 (Issues)",
   "help.link.github_releases": "📦 すべての GitHub Releases を見る",
   "help.link.github_repo": "💻 GitHub リポジトリ",
