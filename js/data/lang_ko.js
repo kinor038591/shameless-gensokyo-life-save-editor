@@ -27,7 +27,7 @@ const LANG_KO = {
 
   // game_pc_fields
   "pc.field.build": "체격",
-  "pc.field.build.tip": "검증된 유효 값: small, medium, large (다른 문자열 자유 입력 테스트 가능)",
+  "pc.field.build.tip": "공식 4단계 체격: small(아담함), medium(보통), large(건장함), femboy(여장남자)",
   "pc.field.title": "현재 칭호",
   "pc.field.title.tip": "기본값은 집주인",
   "pc.field.skip_days": "날짜 건너뛰기 설정",
@@ -53,6 +53,10 @@ const LANG_KO = {
   "pc.field.companion_mode.tip": "실측 값: invite (동행/목욕 권유), drag (강요 데리고 다니기)",
   "pc.field.searched_rooms": "수색한 방 기록",
   "pc.field.steal_trail": "수색/절도 흔적",
+  "pc.build.femboy": "여장남자 (femboy)",
+  "pc.field.art": "외형",
+  "pc.field.art.tip": "24종 기본 실루엣 선택 또는 사용자 이미지 코드(own:<id>) 유지. 비워두면 체격 기본값 사용",
+  "pc.field.exp_past": "과거 경험",
 
   // game_titles
   "titles.hard_worker": "몸 사리지 않는 일꾼",
@@ -248,6 +252,12 @@ const LANG_KO = {
   "hero.traits.shyness.normal.desc": "평범한 수치심을 지님",
   "hero.traits.shyness.bold": "대담",
   "hero.traits.shyness.bold.desc": "대담하며, 심지어 다른 사람에게 엿보이거나 몸을 드러내는 것을 좋아함",
+  "hero.traits.chastity.anyone": "누구든 환영",
+  "hero.traits.chastity.anyone.desc": "신체적 문턱이 거의 없어 누구든 받아들인다",
+  "hero.traits.initiative.aggressive": "육식계",
+  "hero.traits.initiative.aggressive.desc": "매우 적극적으로 먼저 다가가 유혹하고 친밀한 접촉을 추구한다",
+  "hero.traits.shyness.exhibitionist": "보여주고 싶음",
+  "hero.traits.shyness.exhibitionist.desc": "남들이 보는 곳에서도 거부하지 않고 오히려 흥분한다",
 
   // game_hero_fields
   "hero.field.clothing.normal": "일반 복장",
@@ -327,6 +337,8 @@ const LANG_KO = {
   "hero.field.ask_invite": "입주 권유 부탁",
   "hero.field.invite_eased": "입주 초대 완화 효과",
   "hero.field.first_breakfast_day": "입주 첫 아침식사 예정일",
+  "hero.field.birth_days": "출산까지 일수",
+  "hero.field.birth_days.tip": "임신부터 출산까지 걸리는 일수(3~60일, 기본 14일). 임신 자각과 배 변화는 절반 시점에 발생합니다",
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "돈에 약함",
@@ -408,6 +420,8 @@ const LANG_KO = {
   "hero.talent.acq.distrust": "남성 불신",
   "hero.talent.acq.distrust.desc": `억지로 당하는 일을 몇 번이고 겪어, 남자를 믿지 못하게 되었다.
 호감도가 잘 오르지 않는다`,
+  "hero.talent.innate.weak_drinker": "술에 약함",
+  "hero.talent.innate.weak_drinker.desc": "한 잔만 마셔도 취한다",
 
   // game_man_axes
   "man.axes.roughness": "다루는 법",
@@ -454,6 +468,32 @@ const LANG_KO = {
   "man.axes.stance.hide.desc": "당신이나 남의 눈이 있는 곳에서는 손을 대지 않는다",
   "man.axes.stance.flaunt": "과시하기",
   "man.axes.stance.flaunt.desc": "일부러 당신 앞에서 애정 행각을 벌이고, 사람들 앞에서 시작하고, 소리를 들려준다",
+  "man.axes.taste_trait.devoted": "일편단심인 히로인",
+  "man.axes.taste_trait.devoted.desc": "쉽게 마음이 흔들리지 않는 히로인을 좋아한다",
+  "man.axes.taste_trait.fickle": "마음이 쉽게 흔들리는 히로인",
+  "man.axes.taste_trait.fickle.desc": "마음이 쉽게 흔들리는 히로인을 좋아한다",
+  "man.axes.taste_trait.sensitive": "민감한 히로인",
+  "man.axes.taste_trait.sensitive.desc": "몸이 쉽게 느끼는 히로인을 좋아한다",
+  "man.axes.taste_trait.lusty": "성욕이 강한 히로인",
+  "man.axes.taste_trait.lusty.desc": "성욕이 강한 히로인을 좋아한다",
+  "man.axes.taste_scene.estranged": "당신과 사이가 나쁜 히로인",
+  "man.axes.taste_scene.estranged.desc": "당신과 다투는 중이거나 헤어진 히로인, 혹은 기분이 나쁜 히로인을 좋아한다",
+  "man.axes.taste_scene.green": "풋풋한 히로인",
+  "man.axes.taste_scene.green.desc": "아직 경험이 많지 않은 히로인을 좋아한다",
+  "man.axes.taste_scene.developed": "개발도가 높은 히로인",
+  "man.axes.taste_scene.developed.desc": "신체 개발도가 높은 히로인을 좋아한다",
+  "man.axes.approach.prey": "빈틈 파고들기",
+  "man.axes.approach.prey.desc": "외롭거나 기분이 나쁘고 당신과 갈등 중인 히로인의 이야기를 들어주고 위로해 연인으로 만든다",
+  "man.axes.approach.force": "강압적 침범",
+  "man.axes.approach.force.desc": "거절당해도 덮친다. 야습, 술에 취하게 해 데려가기, 배웅길에 손을 댄다",
+  "man.axes.approach.threat": "지속 협박",
+  "man.axes.approach.threat.desc": "훔쳐보며 찍은 사진으로 협박해 순종하게 만든다",
+  "man.axes.keep.body_only": "몸만 원함",
+  "man.axes.keep.body_only.desc": "고백하지 않고 계속 섹스 파트너로 불러 자신의 취향대로 몸을 길들인다",
+  "man.axes.keep.toss": "질리면 버림",
+  "man.axes.keep.toss.desc": "공략 후 일정 시간이 지나면 먼저 헤어지고 다음 상대로 넘어간다. 버린 히로인에게는 다시 고백하지 않는다",
+  "man.axes.stance.possessive": "독점욕",
+  "man.axes.stance.possessive.desc": "그의 여자에게 다가가면 끼어들고, 빼앗기면 되찾으려 든다",
 
   // game_man_fields
   "man.field.hands_off_id": "손 떼기 대상",
@@ -520,6 +560,8 @@ const LANG_KO = {
   "man.field.letter": "편지(위조 포함)",
   "man.field.searched": "방 수색 피해 기록",
   "man.field.stolen": "도난 피해 기록",
+  "man.field.art": "외형",
+  "man.field.art.tip": "24종 기본 실루엣 선택 또는 사용자 이미지 코드(own:<id>) 유지. 비워두면 유형 기본값 사용",
 
   // game_man_talents
   "man.talent.night_raid": "야습",
@@ -544,6 +586,7 @@ const LANG_KO = {
   "man.talent.grow_skill.desc": "성기 성장량 +50% (주인공에도 적용 추정·상태창 미표시)",
   "man.talent.potent": "정력이 강함",
   "man.talent.potent.desc": "사정량 +5 (기본 5→10, 당일 강정제와 중첩 시 15·주인공에도 적용·상태창 미표시)",
+  "man.talent.legacy_tag": "구버전 잔류",
 
   // game_relations
   "rel.relation": "관계 상태",
@@ -856,6 +899,9 @@ const LANG_KO = {
   "event.daily.banquet.desc": "저녁에 여러 사람이 모이는 연회가 열린다.",
   "event.daily.heat": "달아오르는 날",
   "event.daily.heat.desc": "아침부터 묘하게 몸이 달아오른다. 모두 어딘가 안절부절못하는 모습이다.",
+  "rule.difficulty.very_easy": "매우 쉬움",
+  "rule.difficulty.very_hard": "매우 어려움",
+  "rule.orb_days.never": "사라지지 않음 (0)",
 
   // ui_common
   "common.unknown": "알 수 없음",
@@ -888,6 +934,7 @@ const LANG_KO = {
   "btn.titles_tip": "사용 {spent} / 총 {total}포인트 (잔여 {rem}포인트)",
   "btn.titles_ach": "🏅 마음가짐 ({spent}pt)",
   "btn.titles_ach_tip": "마음가짐 에디터 열기 (배분 {spent}pt · 업적 {ach}개)",
+  "common.day_unit": "일",
 
   // ui_shell
   "app.page_title": "문란한 환상향 생활 — 세이브 에디터",
@@ -1592,6 +1639,8 @@ const LANG_KO = {
   "ov.chart.causal_cat_rel": "💞 관계/퇴장 ({n})",
   "ov.chart.causal_cat_body": "💗 함락/소질 ({n})",
   "ov.chart.causal_cat_dark": "🌀 최면/이면 ({n})",
+  "ov.chart.rf_force_approach": "강압적 침범 수단",
+  "ov.chart.rf_threat_approach": "지속 협박 수단",
 
   // ui_characters
   "char.rel.public_suffix": " (공개)",
@@ -1882,9 +1931,9 @@ const LANG_KO = {
   "preg.active.empty_desc": "임신 중이거나 출산 기록이 있는 히로인이 있으면 다른 항목을 덮어쓰지 않고 일수, 생부 인지, 후보 목록을 바로 미세 조정할 수 있습니다.",
   "preg.active.btn_goto_setup": "➕ 「새 임신 설정」으로 이동",
   "preg.active.btn_goto_cycle": "🩸 위험일 주기 조정",
-  "preg.active.day_badge": "임신 {d}일차 (수태 D{c})",
+  "preg.active.day_badge": "임신 {d} / {total}일차 (수태 D{c})",
   "preg.active.state_known": "✅ 자각함",
-  "preg.active.state_early": "⏳ 미자각 (7일차 정산)",
+  "preg.active.state_early": "⏳ 미자각 ({aware}일차 정산)",
   "preg.active.father_summary": "실부: {by} | 인지: {bel}",
   "preg.active.has_milk": "🍼 모유 중",
   "preg.active.badge_changed": "{n}개 수정됨",
@@ -1908,9 +1957,9 @@ const LANG_KO = {
   "preg.field.alone": "홀로 양육",
   "preg.field.alone.tip": "부인당한 뒤 혼자 낳기로 결정한 상태",
   "preg.field.man_accepts": "남성이 아이 인정",
-  "preg.early_cog.summary": "🧪 7일 미만 생부 인지 미세 조정 (임시 테스트 · D{min}~D{max}, {n}건)",
-  "preg.early_cog.note": "임시 실기 검증 도구(추후 정리 예정): 수태일 ±3일 내 danger_log로 7일차 후보를 예측하며, condom 전환 시 sexlog는 건드리지 않습니다.",
-  "preg.early_cog.expected_lbl": "🔮 7일차 예상 생부 후보:",
+  "preg.early_cog.summary": "🧪 {aware}일 미만 생부 인지 미세 조정 (임시 테스트 · D{min}~D{max}, {n}건)",
+  "preg.early_cog.note": "임시 실기 검증 도구(추후 정리 예정): 수태일 ±3일 내 danger_log로 {aware}일차 후보를 예측하며, condom 전환 시 sexlog는 건드리지 않습니다.",
+  "preg.early_cog.expected_lbl": "🔮 {aware}일차 예상 생부 후보:",
   "preg.early_cog.expected_none": "(해당 없음 ➔ unknown으로 정산)",
   "preg.early_cog.target_lbl": "대상",
   "preg.early_cog.btn_excl_others": "🛡️ 타인 콘돔 처리",
@@ -1989,8 +2038,8 @@ const LANG_KO = {
   "preg.adv.nc_ended.tip": "누적 임신 종료 카운트(검증 중)",
   "preg.adv.nc_ended_day": "최근 종료일",
   "preg.adv.nc_ended_day.tip": "가장 최근 임신 종료일 (미설정 -1·검증 중)",
-  "preg.adv.birth_days": "산후 일수",
-  "preg.adv.birth_days.tip": "출산 후 경과 일수(검증 중)",
+  "preg.adv.birth_days": "출산까지 일수",
+  "preg.adv.birth_days.tip": "임신부터 출산까지 일수(3~60일, 기본 14일). 임신 자각과 배 변화는 절반 시점에 발생합니다",
   "preg.adv.child_talk_day": "자녀 대화일",
   "preg.adv.child_talk_day.tip": "가장 최근 자녀 관련 대화가 발생한 일차",
   "intimacy.view.traces": "🧼 잔류・특수 상태 정리",
@@ -2457,7 +2506,7 @@ const LANG_KO = {
   "design.man_modal.tip_taste_preview": "현재 취향에 맞는 히로인을 실시간 추정 (★ 금테＝모두 일치 ｜ 실선＝성격 취향 ｜ 파란 점선＝상황 취향 ｜ 연한 점선＝외로움 체질 잠재 일치)",
   "design.man_modal.taste_potential_lonely": "잠재 일치: 외로움 체질 (현재 외로움 < 50)",
   "design.pc.lbl_talents": "✨ 주인공 소질",
-  "design.pc.talents_eff_hint": "주인공에 즉시 적용 검증됨 (성장 +50%, 주도/피주도 자신 게이지 +30%, 정력 강함 사정량 +5 및 강정제 중첩); 인게임 상태창 미표시.",
+  "design.pc.talents_eff_hint": "게임 공식 주인공 소질 8종에 대응합니다(성장 가속, 주도/수동, 정력 강함, NTR 취향).",
   "design.pc.talents_npc_summary": "🧪 NPC 자율 행동 소질 (4종 · 플레이어 직접 조작 시 효과 없음, 테스트용)",
   "design.pc.card_phys": "👤 외형 및 신체",
   "design.pc.card_stats": "📊 기본 능력치",
@@ -2466,6 +2515,32 @@ const LANG_KO = {
   "design.man_modal.card_talents": "✨ [{name}] 보유 소질",
   "design.man_modal.talents_core_lbl": "📈 성장 · 정력 · 상호작용",
   "design.man_modal.talents_ai_lbl": "🕵️ 자율 행동 (AI)",
+  "art.default": "기본값 (체격/유형 연동)",
+  "art.group.chara": "날라리",
+  "art.group.naive": "순박",
+  "art.group.pushy": "강압",
+  "art.group.femboy": "여장남자",
+  "art.group.extra": "추가",
+  "art.own_badge": "사용자 이미지 ({id})",
+  "art.own_hint": "🖼️ 사용자 이미지 (save/own_art/{id}.png)",
+  "art.own_hint.tip": "게임 내에서 불러온 사용자 이미지를 참조합니다. 이미지와 크롭 설정은 게임 폴더 save/own_art/에 저장됩니다",
+  "art.raw_input.tip": "실루엣 ID(man:chara:1, free:extra:1 등)나 사용자 이미지 ID(own:<id>)를 직접 입력할 수 있습니다. 비우면 기본값으로 복원됩니다",
+  "hero.field.birth_days.aware_badge": "자각 D{d}",
+  "hero.exp_past.tip": "시작 전 과거 성경험 횟수 및 인원. 모두 0이고 원본 세이브에 없던 경우 자동 제거됩니다",
+  "hero.exp_past.count_short": "횟수",
+  "hero.exp_past.partners_short": "인원",
+  "hero.preset.label": "성격 유형",
+  "hero.preset.tip": "게임 공식 시작 설정의 3종 성격 유형. 클릭 시 공식 지정 항목만 일괄 덮어씁니다",
+  "hero.preset.devoted": "일편단심",
+  "hero.preset.devoted.desc": "공식 「일편단심」 적용: 정조=연인만, 변심=일편단심, 질투심=질투 많음",
+  "hero.preset.swayed": "휩쓸리기 쉬움",
+  "hero.preset.swayed.desc": "공식 「휩쓸리기 쉬움」 적용: 정조=기분따라, 변심=변덕, 적극성=적극, 감도=민감, 외로움=관심 요구",
+  "hero.preset.slutty": "빗치",
+  "hero.preset.slutty.desc": "공식 「빗치」 적용: 정조=누구든 가능, 변심=쉽게 흔들림, 질투심=무관심, 적극성=육식계, 성욕=절륜",
+  "design.pc.talents_legacy_summary": "🏷️ 구버전 잔류 소질 (세이브 값 유지, 자동 삭제 안 함)",
+  "design.man_modal.talents_official_lbl": "✨ 보유 소질 (공식 8종)",
+  "design.man_modal.talents_legacy_lbl": "🏷️ 구버전 잔류 소질",
+  "design.man_modal.talents_legacy_tip": "구버전 소질이 세이브에 남아 있습니다(현행 버전은 공략 수단 강압/협박으로 통합됨). 자동 삭제하지 않으며 수동으로 끌 수 있습니다",
 
   // ui_recruits
   "recruit.title": "🏢 직업소개소 모집 후보 (현재 총 {n}명)",
@@ -2637,6 +2712,7 @@ const LANG_KO = {
   "system.rules.log_tip": "메인 화면 스크롤 메시지 기록 초기화",
   "system.rules.men_log": "NPC 행동 로그",
   "system.rules.men_log_tip": "하숙인 행동 로그 초기화",
+  "system.rules.orb_days_tip": "기억의 보주 유지 일수 (1 / 2 / 3 / 7일, 0 설정 시 사라지지 않음)",
 
   // ui_save_diff
   "diff.title": "🔍 두 세이브 차이 비교기 (Save Diff)",
@@ -3760,5 +3836,7 @@ const LANG_KO = {
   "help.link.patch": "🛠️ 공식 수정 패치 · 버그 제보 (Ci-en)",
   "help.link.patch_short": "🛠️ 수정 패치 · 버그 제보 (Ci-en)",
   "help.changelog.v0_1.title": "✨ v0.1 — 최초 공개 버전 (ver 1.00 / 1.01 · Save v54 대응)",
-  "help.changelog.v0_1_html": "<li><strong>🚀 ver 1.00 / 1.01 4종 파일 기본 지원</strong>: 메인 세이브, 회차 진행 파일, 시스템 설정(5개 음량 슬라이더 및 수치 표시 보조 포함), 기억의 보주를 외부 업로드 없이 브라우저 로컬에서 바로 편집할 수 있습니다. 게임 폴더 내 <code>save</code> 경로 안내와 시작 설정 파일 오인 로드 방지 기능을 포함합니다.</li><li><strong>📊 9대 기능 탭 및 안전 편의 기능</strong>: 개요 및 전황(실시간 현황, SVG 관계도, 히트맵, 전황 순위·추이 그래프), 캐릭터 상태, 친밀 및 임신(진행 중 임신 미세 조정·순결 복원·진행 중 실황 개입), 관계 공작(약물/향·약점/소문·사진첩·데이트 일정·최면 0–2단계 기본 제어), 지도/주거 관리, 캐릭터 프리셋/직업소개소, 이번 변경 개별 되돌리기 및 스냅샷 자동 적용을 제공합니다.</li><li><strong>🛠️ 향후 계획 (v1.0 목표)</strong>: 본 버전은 최초 공개 기준판입니다. 최면 장치 후속 단계, 업적 및 엔딩 기록, 추가 체위 및 다인 실황 세부 항목 등은 확인되는 대로 순차 업데이트할 예정입니다.</li>"
+  "help.changelog.v0_1_html": "<li><strong>🚀 ver 1.00 / 1.01 4종 파일 기본 지원</strong>: 메인 세이브, 회차 진행 파일, 시스템 설정(5개 음량 슬라이더 및 수치 표시 보조 포함), 기억의 보주를 외부 업로드 없이 브라우저 로컬에서 바로 편집할 수 있습니다. 게임 폴더 내 <code>save</code> 경로 안내와 시작 설정 파일 오인 로드 방지 기능을 포함합니다.</li><li><strong>📊 9대 기능 탭 및 안전 편의 기능</strong>: 개요 및 전황(실시간 현황, SVG 관계도, 히트맵, 전황 순위·추이 그래프), 캐릭터 상태, 친밀 및 임신(진행 중 임신 미세 조정·순결 복원·진행 중 실황 개입), 관계 공작(약물/향·약점/소문·사진첩·데이트 일정·최면 0–2단계 기본 제어), 지도/주거 관리, 캐릭터 프리셋/직업소개소, 이번 변경 개별 되돌리기 및 스냅샷 자동 적용을 제공합니다.</li><li><strong>🛠️ 향후 계획 (v1.0 목표)</strong>: 본 버전은 최초 공개 기준판입니다. 최면 장치 후속 단계, 업적 및 엔딩 기록, 추가 체위 및 다인 실황 세부 항목 등은 확인되는 대로 순차 업데이트할 예정입니다.</li>",
+  "help.changelog.v0_2.title": "🎛️ v0.2 — 캐릭터 설계·전체 6축·외형·출산 일수 전면 대응",
+  "help.changelog.v0_2_html": "<li><strong>🎭 하숙인 전체 6축 및 소질 전면 정비</strong>: 29종 전체 행동·취향 옵션(빈틈 파고들기·강압적 침범·지속 협박·몸만 원함·질리면 버림·독점욕, 7종 성격/6종 상황 취향)을 추가하고 직업소개소·원형 리롤 가중치 및 취향 일치 미리보기를 개편했습니다. 주인공과 하숙인 소질을 공식 8종(NTR 취향 포함)으로 통일했으며, 구버전 잔류 소질은 자동 삭제하지 않고 배지로 표시해 보존합니다.</li><li><strong>🎀 히로인 성향·소질 및 출산 일수 정렬</strong>: 정조 관념 순서를 게임과 일치시키고 「누구든 환영」「육식계」「보여주고 싶음」 및 선천 소질 「술에 약함」을 추가했습니다. 공식 3종 성격 유형 원클릭 적용과 과거 경험 편집을 지원하며, 「출산까지 일수」(3~60일, 기본 14일)와 절반 시점 자각 계산을 정확히 반영했습니다.</li><li><strong>👤 외형 실루엣·체격 및 규칙 확장</strong>: 주인공 체격에 「여장남자」를 추가하고, 주인공·하숙인에 24종 공식 실루엣 선택기 및 사용자 이미지 유지 기능을 도입했습니다. 시스템 규칙도 5단계 난이도(매우 쉬움~매우 어려움)와 보주 「사라지지 않음」 빠른 전환을 지원합니다.</li>"
 };

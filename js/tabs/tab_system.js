@@ -30,8 +30,38 @@ function renderSysRulesEditor(area) {
   ], L('system.rules.save_info_hint')));
 
   if (saveData.rules) {
+    const orbDaysWrap = (() => {
+      const box = document.createElement('div');
+      box.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;';
+      const numInp = createInput(saveData.rules, "orb_days", "number", null, null, false, ["rules", "orb_days"]);
+      const raw = numInp.querySelector('input');
+      if (raw) raw.classList.add('w-num-sm');
+      box.appendChild(numInp);
+
+      const quickGrp = document.createElement('div');
+      quickGrp.className = 'pill-group';
+      const curDays = Number(saveData.rules.orb_days);
+      const neverLoc = L('rule.orb_days.never');
+      const neverLbl = (neverLoc && neverLoc !== 'rule.orb_days.never') ? neverLoc : '不消失 (0)';
+      const dayUnitLoc = L('common.day_unit');
+      const dayUnit = (dayUnitLoc && dayUnitLoc !== 'common.day_unit') ? dayUnitLoc : '天';
+      [1, 2, 3, 7, 0].forEach(d => {
+        const pill = document.createElement('span');
+        pill.className = `pill${curDays === d ? ' selected' : ''}`;
+        pill.textContent = d === 0 ? neverLbl : `${d}${dayUnit}`;
+        pill.onclick = () => {
+          saveData.rules.orb_days = d;
+          notifyDataChanged();
+        };
+        quickGrp.appendChild(pill);
+      });
+      box.appendChild(quickGrp);
+      return box;
+    })();
+    const orbTipLoc = L('system.rules.orb_days_tip');
+    const orbTip = (orbTipLoc && orbTipLoc !== 'system.rules.orb_days_tip') ? orbTipLoc : '寶珠保留天數（1 / 2 / 3 / 7 天，設為 0 表示永不消失）';
     grid.appendChild(buildCard(L('system.rules.card_rules'), [
-      [L('system.rules.orb_days'), createInput(saveData.rules, "orb_days", "number", null, null, false, ["rules", "orb_days"]), null, false, "rules.orb_days"],
+      [L('system.rules.orb_days'), orbDaysWrap, orbTip, false, "rules.orb_days"],
       [L('system.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"]
     ]));
   }

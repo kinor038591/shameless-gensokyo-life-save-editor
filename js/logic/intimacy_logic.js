@@ -6,7 +6,7 @@ const PREG_CONCEIVED_HOW_VALUES = ['drunk', 'forced']; // 實檔已觀測值（�
 const PREG_ADV_FIELD_SPECS = [
   // self.pregnancy 細部旗標
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'days_frac'],   type: 'number',  min: 0,   max: 1,    step: 0.1, labelKey: 'preg.adv.days_frac',      fallback: '天數小數進度',       tip: '當日跨時段累加之小數進度' },
-  { group: 'pregnancy', tokens: ['self', 'pregnancy', 'known_day'],   type: 'number',  min: 0,   max: 9999, step: 1,   labelKey: 'preg.adv.known_day',      fallback: '察覺當日',           tip: '滿 7 天察覺懷孕之天數' },
+  { group: 'pregnancy', tokens: ['self', 'pregnancy', 'known_day'],   type: 'number',  min: 0,   max: 9999, step: 1,   labelKey: 'preg.adv.known_day',      fallback: '察覺當日',           tip: '滿一半懷孕天數（預設第 7 天）察覺懷孕之天數' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'known_slot'],  type: 'number',  min: 0,   max: 5,    step: 1,   labelKey: 'preg.adv.known_slot',     fallback: '察覺時段',           tip: '察覺懷孕時之時段編號 (0–5)' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'forced'],      type: 'boolean',                                  labelKey: 'preg.adv.forced',         fallback: '無意識／強迫受孕',   tip: '醉倒或強迫受孕時為 true（影響第 7 天狀態機）' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'aware_forced'],type: 'boolean',                                  labelKey: 'preg.adv.aware_forced',   fallback: '有意識強迫受孕',     tip: '女方知情且為強迫導致受孕' },
@@ -29,10 +29,21 @@ const PREG_ADV_FIELD_SPECS = [
   { group: 'noncon_preg', tokens: ['pack', 'noncon', 'preg_ended'],      type: 'number',  min: 0, max: 999,  step: 1, labelKey: 'preg.adv.nc_ended',      fallback: '懷孕結束次數',     tip: '累計懷孕結束計數（待驗證）' },
   { group: 'noncon_preg', tokens: ['pack', 'noncon', 'preg_ended_day'],  type: 'number',  min: -1, max: 9999, step: 1, labelKey: 'preg.adv.nc_ended_day',  fallback: '最近結束日',       tip: '最近一次懷孕結束日（待驗證）' },
 
-  // self 產後與育兒紀錄
-  { group: 'postpartum', tokens: ['self', 'birth_days'],     type: 'number', min: 0, max: 9999, step: 1, labelKey: 'preg.adv.birth_days',     fallback: '產後天數',     tip: '生產後經過天數（待驗證）' },
+  // self 懷孕週期與育兒紀錄（ver 1.00 / 1.01 實測確認 birth_days = 距生產天數 3–60，預設 14，察覺門檻為一半天數）
+  { group: 'postpartum', tokens: ['self', 'birth_days'],     type: 'number', min: 3, max: 60,   step: 1, labelKey: 'preg.adv.birth_days',     fallback: '距生產天數',   tip: '懷孕到生產所需天數（3–60 天，預設 14；察覺懷孕與肚子變大為一半天數）' },
   { group: 'postpartum', tokens: ['self', 'child_talk_day'], type: 'number', min: 0, max: 9999, step: 1, labelKey: 'preg.adv.child_talk_day', fallback: '談論孩子日',   tip: '最近一次觸發育兒／孩子對話之天數' }
 ];
+
+const DEFAULT_HEROINE_BIRTH_DAYS = 14;
+
+function getHeroineBirthDaysInfo(heroObj) {
+  const raw = heroObj?.self?.birth_days;
+  const hasCustom = raw !== undefined && raw !== null && raw !== '';
+  const parsed = Number(raw);
+  const birthDays = (hasCustom && Number.isFinite(parsed) && parsed > 0) ? Math.round(parsed) : DEFAULT_HEROINE_BIRTH_DAYS;
+  const awareDay = Math.max(1, Math.floor(birthDays / 2));
+  return { birthDays, awareDay, hasCustom };
+}
 
 const RESIDUAL_CATEGORIES = ['body_trace', 'trauma_lock', 'cheat_trace', 'lean_danger'];
 
@@ -164,7 +175,8 @@ function listPregnancyAndChildRecords(root = null, initRoot = null) {
     const by = String(p?.by || '');
     const isPregnant = Boolean(p && (days > 0 || by));
     const known = Boolean(p?.known);
-    const isEarlyUnaware = Boolean(isPregnant && days > 0 && days < 7 && !known);
+    const { birthDays, awareDay } = getHeroineBirthDaysInfo(h);
+    const isEarlyUnaware = Boolean(isPregnant && days > 0 && days < awareDay && !known);
     const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t && t.id === 'milk');
     const children = Array.isArray(h.self?.children) ? h.self.children : [];
     const births = Number(h.talent_counts?.births) || 0;
@@ -181,6 +193,9 @@ function listPregnancyAndChildRecords(root = null, initRoot = null) {
       isPregnant,
       isEarlyUnaware,
       days,
+      birthDays,
+      awareDay,
+      daysRemaining: isPregnant ? Math.max(0, birthDays - days) : 0,
       conceivedDay: cDay,
       by,
       believes: String(p?.believes || ''),
@@ -401,7 +416,8 @@ function collectAllHeroineResidualStates(root = null) {
     const self = (h.self && typeof h.self === 'object') ? h.self : {};
     const sides = (h.sides && typeof h.sides === 'object') ? h.sides : {};
     const preg = (self.pregnancy && typeof self.pregnancy === 'object') ? self.pregnancy : null;
-    const isEarlyPreg = Boolean(preg && preg.by && (Number(preg.days) || 0) > 0 && (Number(preg.days) || 0) < 7 && !preg.known);
+    const { awareDay } = getHeroineBirthDaysInfo(h);
+    const isEarlyPreg = Boolean(preg && preg.by && (Number(preg.days) || 0) > 0 && (Number(preg.days) || 0) < awareDay && !preg.known);
 
     // 1) body_trace: cum_left, mark, sleep_trace
     if (self.cum_left && typeof self.cum_left === 'object' && !Array.isArray(self.cum_left)) {

@@ -27,7 +27,7 @@ const LANG_ZH_TW = {
 
   // game_pc_fields
   "pc.field.build": "體型", // [UI]
-  "pc.field.build.tip": "已實測有效值：small（身材矮小）、medium（身材中等）、large（身材高大）；支援自由輸入測試其他字串", // [UI]
+  "pc.field.build.tip": "官方 4 階體格：small（身材矮小）、medium（身材中等）、large（身材高大）、femboy（偽娘）", // [UI]
   "pc.field.title": "目前稱號", // [UI]
   "pc.field.title.tip": "預設為 房東", // [UI]
   "pc.field.skip_days": "跳過天數設定", // [UI]
@@ -53,6 +53,10 @@ const LANG_ZH_TW = {
   "pc.field.companion_mode.tip": "已實測值：invite（邀請同行／邀請洗澡）、drag（強迫帶著到處走）", // [UI]
   "pc.field.searched_rooms": "已搜查房間", // [UI]
   "pc.field.steal_trail": "搜查／行竊蹤跡", // [UI]
+  "pc.build.femboy": "偽娘 (femboy)", // [UI]
+  "pc.field.art": "外觀", // [UI]
+  "pc.field.art.tip": "選擇 24 款內建剪影或保留自訂圖片代號（own:<id>）；留空則隨體格自動決定", // [UI]
+  "pc.field.exp_past": "過去經驗", // [UI]
 
   // game_titles
   "titles.hard_worker": "不辭辛勞", // [UI]
@@ -248,6 +252,12 @@ const LANG_ZH_TW = {
   "hero.traits.shyness.normal.desc": "一般羞恥心", // [UI]
   "hero.traits.shyness.bold": "大膽", // [UI]
   "hero.traits.shyness.bold.desc": "大膽甚至喜歡被人窺視或露出", // [UI]
+  "hero.traits.chastity.anyone": "來者不拒", // [UI]
+  "hero.traits.chastity.anyone.desc": "幾乎沒有身體門檻，來者不拒", // [UI]
+  "hero.traits.initiative.aggressive": "肉食", // [UI]
+  "hero.traits.initiative.aggressive.desc": "極度主動出擊，會積極邀約並追求親密接觸", // [UI]
+  "hero.traits.shyness.exhibitionist": "想被看", // [UI]
+  "hero.traits.shyness.exhibitionist.desc": "在有人看著的地方不但不抗拒，反而會感到興奮", // [UI]
 
   // game_hero_fields
   "hero.field.clothing.normal": "正常穿著", // [UI]
@@ -327,6 +337,8 @@ const LANG_ZH_TW = {
   "hero.field.ask_invite": "代邀入住委託", // [UI]
   "hero.field.invite_eased": "入住邀請加成", // [UI]
   "hero.field.first_breakfast_day": "入住首次早餐預定日", // [UI]
+  "hero.field.birth_days": "距生產天數", // [UI]
+  "hero.field.birth_days.tip": "懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大是在一半的天數時", // [UI]
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "抵擋不住金錢", // [UI]
@@ -408,6 +420,8 @@ const LANG_ZH_TW = {
   "hero.talent.acq.distrust": "不信任男性", // [UI]
   "hero.talent.acq.distrust.desc": `多次遭受強迫,變得無法相信男人。
 好感度不易提升`, // [UI]
+  "hero.talent.innate.weak_drinker": "酒量差", // [UI]
+  "hero.talent.innate.weak_drinker.desc": "一杯就醉", // [UI]
 
   // game_man_axes
   "man.axes.roughness": "玩法", // [UI]
@@ -454,6 +468,32 @@ const LANG_ZH_TW = {
   "man.axes.stance.hide.desc": "在你或別人看得到的地方不會出手", // [UI]
   "man.axes.stance.flaunt": "炫耀", // [UI]
   "man.axes.stance.flaunt.desc": "故意在你面前卿卿我我，在人前開始做，讓你聽到她的聲音", // [UI]
+  "man.axes.taste_trait.devoted": "專一的女孩", // [UI]
+  "man.axes.taste_trait.devoted.desc": "喜歡不容易動心的女孩", // [UI]
+  "man.axes.taste_trait.fickle": "容易動心的女孩", // [UI]
+  "man.axes.taste_trait.fickle.desc": "喜歡容易動心的女孩", // [UI]
+  "man.axes.taste_trait.sensitive": "敏感的女孩", // [UI]
+  "man.axes.taste_trait.sensitive.desc": "喜歡身體容易有感覺的女孩", // [UI]
+  "man.axes.taste_trait.lusty": "性欲強的女孩", // [UI]
+  "man.axes.taste_trait.lusty.desc": "喜歡性欲強的女孩", // [UI]
+  "man.axes.taste_scene.estranged": "和你關係不好的女孩", // [UI]
+  "man.axes.taste_scene.estranged.desc": "喜歡正和你吵架、和你分了手或心情不好的女孩", // [UI]
+  "man.axes.taste_scene.green": "青澀的女孩", // [UI]
+  "man.axes.taste_scene.green.desc": "喜歡還沒怎麼和人上過床的女孩", // [UI]
+  "man.axes.taste_scene.developed": "開發程度高的女孩", // [UI]
+  "man.axes.taste_scene.developed.desc": "喜歡身體開發程度高的女孩", // [UI]
+  "man.axes.approach.prey": "趁虛而入", // [UI]
+  "man.axes.approach.prey.desc": "傾聽寂寞、心情不好、和你鬧矛盾的女孩的心事並安慰她，讓她成為戀人", // [UI]
+  "man.axes.approach.force": "霸王硬上弓", // [UI]
+  "man.axes.approach.force.desc": "被拒絕也會推倒。夜襲、灌醉後帶走、送她回家時下手", // [UI]
+  "man.axes.approach.threat": "持續威脅", // [UI]
+  "man.axes.approach.threat.desc": "用偷窺時拍下的照片威脅，讓她言聽計從", // [UI]
+  "man.axes.keep.body_only": "只要身體", // [UI]
+  "man.axes.keep.body_only.desc": "不告白，一直把她當炮友叫來，把她的身體調教成自己喜歡的樣子", // [UI]
+  "man.axes.keep.toss": "玩膩就甩", // [UI]
+  "man.axes.keep.toss.desc": "攻略後過一陣子就主動分手，轉向下一個。不會再向甩掉的女孩告白", // [UI]
+  "man.axes.stance.possessive": "想獨佔", // [UI]
+  "man.axes.stance.possessive.desc": "你一接近他的女人他就會插進來，被搶走了就會來搶回去", // [UI]
 
   // game_man_fields
   "man.field.hands_off_id": "收手目標", // [UI]
@@ -520,6 +560,8 @@ const LANG_ZH_TW = {
   "man.field.letter": "收信約會／偽造信件", // [UI]
   "man.field.searched": "房間遭搜查紀錄", // [UI]
   "man.field.stolen": "房間遭竊紀錄", // [UI]
+  "man.field.art": "外觀", // [UI]
+  "man.field.art.tip": "選擇 24 款內建剪影或保留自訂圖片代號（own:<id>）；留空則隨類型自動決定", // [UI]
 
   // game_man_talents
   "man.talent.night_raid": "夜襲", // [UI]
@@ -544,6 +586,7 @@ const LANG_ZH_TW = {
   "man.talent.grow_skill.desc": "性技成長幅度 +50%（推定同成長類對主角生效；遊戲狀態欄不顯示）", // [UI]
   "man.talent.potent": "精力強", // [UI]
   "man.talent.potent.desc": "射精量 +5（基礎 5 ➔ 10，可與當日強精劑疊加至 15；實測對主角亦生效，狀態欄不顯示）", // [UI]
+  "man.talent.legacy_tag": "舊版殘留", // [UI]
 
   // game_relations
   "rel.relation": "關係狀態", // [UI]
@@ -856,6 +899,9 @@ const LANG_ZH_TW = {
   "event.daily.banquet.desc": "晚上舉辦多人參加的宴會。", // [UI]
   "event.daily.heat": "燥熱之日", // [UI]
   "event.daily.heat.desc": "從早上開始身體就莫名地發燙。大家都顯得有些心神不寧。", // [UI]
+  "rule.difficulty.very_easy": "超簡單", // [UI]
+  "rule.difficulty.very_hard": "超難", // [UI]
+  "rule.orb_days.never": "不消失 (0)", // [UI]
 
   // ui_common
   "common.unknown": "未知", // [UI]
@@ -888,6 +934,7 @@ const LANG_ZH_TW = {
   "btn.titles_tip": "已用 {spent} / 總計 {total} 點（剩餘 {rem} 點）", // [UI]
   "btn.titles_ach": "🏅 心得 ({spent}點)", // [UI]
   "btn.titles_ach_tip": "開啟心得管理（已配置 {spent} 點｜實績 {ach} 項）", // [UI]
+  "common.day_unit": "天", // [UI]
 
   // ui_shell
   "app.page_title": "放蕩幻想鄉生活 — 存檔編輯器", // [UI]
@@ -1592,6 +1639,8 @@ const LANG_ZH_TW = {
   "ov.chart.causal_cat_rel": "💞 關係與離場 ({n})", // [UI]
   "ov.chart.causal_cat_body": "💗 淪陷與素質 ({n})", // [UI]
   "ov.chart.causal_cat_dark": "🌀 催眠與暗面 ({n})", // [UI]
+  "ov.chart.rf_force_approach": "霸王硬上弓", // [UI]
+  "ov.chart.rf_threat_approach": "持續威脅手段", // [UI]
 
   // ui_characters
   "char.rel.public_suffix": " (公開)", // [UI]
@@ -1882,9 +1931,9 @@ const LANG_ZH_TW = {
   "preg.active.empty_desc": "當有女角處於懷孕期或已有子嗣紀錄時，可在此直接微調天數、生父認知、候選清單與進階狀態機而不重寫其他欄位。", // [UI]
   "preg.active.btn_goto_setup": "➕ 前往「新增懷孕設定」", // [UI]
   "preg.active.btn_goto_cycle": "🩸 調整危險日週期", // [UI]
-  "preg.active.day_badge": "懷孕第 {d} 天 (受孕 D{c})", // [UI]
+  "preg.active.day_badge": "懷孕第 {d} / {total} 天 (受孕 D{c})", // [UI]
   "preg.active.state_known": "✅ 已察覺", // [UI]
-  "preg.active.state_early": "⏳ 未察覺（第 7 天結算）", // [UI]
+  "preg.active.state_early": "⏳ 未察覺（第 {aware} 天結算）", // [UI]
   "preg.active.father_summary": "實父：{by} ｜ 認知：{bel}", // [UI]
   "preg.active.has_milk": "🍼 產乳中", // [UI]
   "preg.active.badge_changed": "已調整 {n} 項", // [UI]
@@ -1908,9 +1957,9 @@ const LANG_ZH_TW = {
   "preg.field.alone": "獨自扶養", // [UI]
   "preg.field.alone.tip": "對象否認後決定獨自生下", // [UI]
   "preg.field.man_accepts": "男方承認孩子", // [UI]
-  "preg.early_cog.summary": "🧪 未滿 7 天生父認知微調（暫時性實驗 · D{min}～D{max} 共 {n} 筆 danger_log）", // [UI]
-  "preg.early_cog.note": "暫時性實機驗證工具（未來邊界確認後將精簡或移除）：檢視 [受孕日 ± 3 日] 內 danger_log 並預覽第 7 天清晨結算候選；切換為 way: \"condom\" 不動 sexlog。", // [UI]
-  "preg.early_cog.expected_lbl": "🔮 第 7 天預期生父候選：", // [UI]
+  "preg.early_cog.summary": "🧪 未滿 {aware} 天生父認知微調（暫時性實驗 · D{min}～D{max} 共 {n} 筆 danger_log）", // [UI]
+  "preg.early_cog.note": "暫時性實機驗證工具（未來邊界確認後將精簡或移除）：檢視 [受孕日 ± 3 日] 內 danger_log 並預覽第 {aware} 天清晨結算候選；切換為 way: \"condom\" 不動 sexlog。", // [UI]
+  "preg.early_cog.expected_lbl": "🔮 第 {aware} 天預期生父候選：", // [UI]
   "preg.early_cog.expected_none": "（無符合候選 ➔ 結算為 unknown）", // [UI]
   "preg.early_cog.target_lbl": "目標對象", // [UI]
   "preg.early_cog.btn_excl_others": "🛡️ 他方改戴套", // [UI]
@@ -1989,8 +2038,8 @@ const LANG_ZH_TW = {
   "preg.adv.nc_ended.tip": "累計懷孕結束計數（待驗證）", // [UI]
   "preg.adv.nc_ended_day": "最近結束日", // [UI]
   "preg.adv.nc_ended_day.tip": "最近一次懷孕結束日（待驗證）", // [UI]
-  "preg.adv.birth_days": "產後天數", // [UI]
-  "preg.adv.birth_days.tip": "生產後經過天數（待驗證）", // [UI]
+  "preg.adv.birth_days": "距生產天數", // [UI]
+  "preg.adv.birth_days.tip": "懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數", // [UI]
   "preg.adv.child_talk_day": "談論孩子日", // [UI]
   "preg.adv.child_talk_day.tip": "最近一次觸發育兒／孩子對話之天數", // [UI]
   "intimacy.view.traces": "🧼 殘留與特殊狀態清理", // [UI]
@@ -2457,7 +2506,7 @@ const LANG_ZH_TW = {
   "design.man_modal.tip_taste_preview": "依目前偏好即時推估對應女角（★ 金框＝雙命中 ｜ 實線＝性格喜好 ｜ 藍虛線＝狀況喜好 ｜ 淡化虛線＝易寂寞體質潛在命中）", // [UI]
   "design.man_modal.taste_potential_lonely": "潛在命中：易寂寞體質（目前寂寞 < 50）", // [UI]
   "design.pc.lbl_talents": "✨ 主角天賦素質", // [UI]
-  "design.pc.talents_eff_hint": "實測對主角即時生效（成長類 +50%、主導/被主導自身量表 +30%、精力強射精量 +5 且與強精劑疊加）；遊戲狀態欄不顯示。", // [UI]
+  "design.pc.talents_eff_hint": "對應遊戲官方 8 項主角素質（含成長加速、主導／被主導、精力強與綠帽癖）。", // [UI]
   "design.pc.talents_npc_summary": "🧪 NPC 自主行為素質（4 項・對玩家主控無顯著效果，僅供研究留存）", // [UI]
   "design.pc.card_phys": "👤 外觀與生理", // [UI]
   "design.pc.card_stats": "📊 基礎能力", // [UI]
@@ -2466,6 +2515,32 @@ const LANG_ZH_TW = {
   "design.man_modal.card_talents": "✨ 【{name}】具備素質", // [UI]
   "design.man_modal.talents_core_lbl": "📈 成長、精力與互動", // [UI]
   "design.man_modal.talents_ai_lbl": "🕵️ 自主行為 (AI)", // [UI]
+  "art.default": "預設（隨體格／類型）", // [UI]
+  "art.group.chara": "輕浮", // [UI]
+  "art.group.naive": "純樸", // [UI]
+  "art.group.pushy": "強勢", // [UI]
+  "art.group.femboy": "男娘", // [UI]
+  "art.group.extra": "額外", // [UI]
+  "art.own_badge": "自訂圖片 ({id})", // [UI]
+  "art.own_hint": "🖼️ 自訂圖片 (save/own_art/{id}.png)", // [UI]
+  "art.own_hint.tip": "此角色使用遊戲內匯入的自訂圖片，原圖與裁切設定位於遊戲資料夾 save/own_art/ 內", // [UI]
+  "art.raw_input.tip": "可直接輸入剪影代號（如 man:chara:1、free:extra:1）或保留自訂圖片代號（own:<id>）；留空還原預設", // [UI]
+  "hero.field.birth_days.aware_badge": "察覺 D{d}", // [UI]
+  "hero.exp_past.tip": "開局前的過去性經驗次數與人數；皆歸零且原檔無此欄時自動移除", // [UI]
+  "hero.exp_past.count_short": "次數", // [UI]
+  "hero.exp_past.partners_short": "人數", // [UI]
+  "hero.preset.label": "性格類型", // [UI]
+  "hero.preset.tip": "對齊遊戲官方開局設定的 3 種性格類型，點擊後只會覆寫官方指定的對應個性項目", // [UI]
+  "hero.preset.devoted": "專一", // [UI]
+  "hero.preset.devoted.desc": "套用官方「專一」：貞操＝只和戀人、易動心＝專一、嫉妒心＝愛嫉妒", // [UI]
+  "hero.preset.swayed": "容易隨波逐流", // [UI]
+  "hero.preset.swayed.desc": "套用官方「容易隨波逐流」：貞操＝看心情、易動心＝見異思遷、積極性＝積極、敏感度＝敏感、怕寂寞＝求關注", // [UI]
+  "hero.preset.slutty": "碧池", // [UI]
+  "hero.preset.slutty.desc": "套用官方「碧池」：貞操＝和誰都能上床、易動心＝容易動心、嫉妒心＝不在意、積極性＝肉食、性欲強度＝絕倫", // [UI]
+  "design.pc.talents_legacy_summary": "🏷️ 舊版殘留素質（存檔保留，不自動移除）", // [UI]
+  "design.man_modal.talents_official_lbl": "✨ 具備素質（官方 8 項）", // [UI]
+  "design.man_modal.talents_legacy_lbl": "🏷️ 舊版殘留素質", // [UI]
+  "design.man_modal.talents_legacy_tip": "此存檔保留了早期版本素質（現行版本已整合至行為手段「霸王硬上弓／持續威脅」），編輯器不會自動移除，可自行開關", // [UI]
 
   // ui_recruits
   "recruit.title": "🏢 職業介紹所待招募候選人 (目前共 {n} 人)", // [UI]
@@ -2637,6 +2712,7 @@ const LANG_ZH_TW = {
   "system.rules.log_tip": "清空主畫面捲動訊息紀錄", // [UI]
   "system.rules.men_log": "NPC 行動流水帳", // [UI]
   "system.rules.men_log_tip": "清空房客行動流水帳", // [UI]
+  "system.rules.orb_days_tip": "記憶寶珠保留天數（1 / 2 / 3 / 7 天，設為 0 表示不消失）", // [UI]
 
   // ui_save_diff
   "diff.title": "🔍 雙存檔差異比對器（Save Diff）", // [UI]
@@ -3760,5 +3836,7 @@ const LANG_ZH_TW = {
   "help.link.patch": "🛠️ 官方修正補丁・問題回報 (Ci-en)", // [UI]
   "help.link.patch_short": "🛠️ 修正補丁・問題回報 (Ci-en)", // [UI]
   "help.changelog.v0_1.title": "✨ v0.1 — 初始公開版本（對應 ver 1.00 / 1.01 · Save v54）", // [UI]
-  "help.changelog.v0_1_html": "<li><strong>🚀 基礎支援 ver 1.00 / 1.01 全四類存檔</strong>：支援於本機瀏覽器直接載入與編輯主存檔、跨周目進度檔、系統設定檔（含 5 軌音量與實測顯示開關）與記憶寶珠，零檔案上傳；預設存檔路徑已對齊遊戲資料夾內的 <code>save</code> 目錄，並防呆排除開局設定檔誤載入。</li><li><strong>📊 9 大語意分頁與視覺化工具</strong>：涵蓋總覽戰況（即時看板、SVG 關係網、熱力矩陣、戰況排行與多存檔趨勢圖）、角色狀態、親密與懷孕（含現行懷孕微調、純潔還原與進行中實況介入）、關係手段（用藥與薰香、把柄與流言、相簿、約會排程與催眠階段 0–2 基礎控制）、地圖與住房安排、人設範本與職業介紹所招募，以及本次異動單項還原與數值快照自動套用。</li><li><strong>🛠️ 後續規劃（邁向 v1.0）</strong>：本版本為首發基準版，部分進階機制（如催眠裝置後續階段、實績與結局紀錄、新增體位與多人實況細節等）將於後續版本驗證後陸續補齊。</li>" // [UI]
+  "help.changelog.v0_1_html": "<li><strong>🚀 基礎支援 ver 1.00 / 1.01 全四類存檔</strong>：支援於本機瀏覽器直接載入與編輯主存檔、跨周目進度檔、系統設定檔（含 5 軌音量與實測顯示開關）與記憶寶珠，零檔案上傳；預設存檔路徑已對齊遊戲資料夾內的 <code>save</code> 目錄，並防呆排除開局設定檔誤載入。</li><li><strong>📊 9 大語意分頁與視覺化工具</strong>：涵蓋總覽戰況（即時看板、SVG 關係網、熱力矩陣、戰況排行與多存檔趨勢圖）、角色狀態、親密與懷孕（含現行懷孕微調、純潔還原與進行中實況介入）、關係手段（用藥與薰香、把柄與流言、相簿、約會排程與催眠階段 0–2 基礎控制）、地圖與住房安排、人設範本與職業介紹所招募，以及本次異動單項還原與數值快照自動套用。</li><li><strong>🛠️ 後續規劃（邁向 v1.0）</strong>：本版本為首發基準版，部分進階機制（如催眠裝置後續階段、實績與結局紀錄、新增體位與多人實況細節等）將於後續版本驗證後陸續補齊。</li>", // [UI]
+  "help.changelog.v0_2.title": "🎛️ v0.2 — 角色設計、完整六軸、外觀與懷孕天數全面對齊", // [UI]
+  "help.changelog.v0_2_html": "<li><strong>🎭 男房客完整六軸與素質重整</strong>：補齊全 29 項行為與偏好選項（新增趁虛而入、霸王硬上弓、持續威脅、只要身體、玩膩就甩、想獨佔與 7 種性格／6 種情境偏好），同步調整職業介紹所與原型重骰權重及偏好命中預覽；主角與房客素質統一對齊官方 8 項（含綠帽癖），舊存檔殘留素質將自動保留並清楚標註、不強制刪除。</li><li><strong>🎀 女主角個性、素質與懷孕週期對齊</strong>：依遊戲順序重排貞操觀念並補齊「來者不拒」「肉食」「想被看」及先天素質「酒量差」，新增官方 3 套性格類型一鍵套用與過去經驗編輯；修正懷孕設定中的「距生產天數」（3–60 天，預設 14 天）並依各自一半天數動態計算察覺門檻。</li><li><strong>👤 外觀剪影、體格與遊戲規則擴充</strong>：主角體格新增「偽娘」；主角與房客皆新增外觀選擇器，涵蓋 24 款官方剪影並完整保留遊戲自訂圖片設定；系統規則擴充 5 階難度（超簡單～超難）與記憶寶珠「不消失」快捷切換。</li>" // [UI]
 };

@@ -517,14 +517,17 @@ function renderPcAdvancedModal(body) {
   const buildSuggestions = [
     { val: 'small',  label: _advL('pc.build.small', '身材矮小 (small)') },
     { val: 'medium', label: _advL('pc.build.medium', '身材中等 (medium)') },
-    { val: 'large',  label: _advL('pc.build.large', '身材高大 (large)') }
+    { val: 'large',  label: _advL('pc.build.large', '身材高大 (large)') },
+    { val: 'femboy', label: _advL('pc.build.femboy', '偽娘 (femboy)') }
   ];
+  const artSuggestions = (typeof getArtPresetOptions === 'function') ? getArtPresetOptions() : [];
 
   const grid = document.createElement('div');
   grid.className = 'grid';
 
   grid.appendChild(_buildAdvCard(L('modal.adv.pc_card_extra'), [
     [L('pc.field.build'), createAdvDatalistInput(() => pc, () => pc, 'build', buildSuggestions, { defaultVal: '', initPath: ['pc', 'build'] }), L('pc.field.build.tip'), false, 'pc.build'],
+    [_advL('pc.field.art', '外觀'), createAdvDatalistInput(() => pc, () => pc, 'art', artSuggestions, { defaultVal: '', initPath: ['pc', 'art'] }), _advL('pc.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨體格決定'), false, 'pc.art'],
     [L('pc.field.skip_days'), createLazyAdvInput(() => pc, () => pc, 'skip_days', 0, 'number', null, ['pc', 'skip_days']), null, false, 'pc.skip_days'],
     [L('pc.field.stamina_day'), createLazyAdvInput(() => pc, () => pc, 'stamina_day', 0, 'number', null, ['pc', 'stamina_day']), L('pc.field.stamina_day.tip'), false, 'pc.stamina_day'],
     [L('pc.field.companion'), createAdvHeroineSelect(() => pc, () => pc, 'companion', ['pc', 'companion']), L('pc.field.companion.tip'), false, 'pc.companion'],
@@ -722,8 +725,22 @@ function renderHeroineAdvancedModal(body, hKey) {
     return uWrap;
   })();
 
+  const getHeroExpPast = () => (h.exp_past && typeof h.exp_past === 'object') ? h.exp_past : null;
+  const ensureHeroExpPast = () => {
+    if (!h.exp_past || typeof h.exp_past !== 'object') h.exp_past = {};
+    return h.exp_past;
+  };
+  const cleanHeroExpPast = () => {
+    if (initialSaveData?.heroines?.[hKey]?.exp_past === undefined && h.exp_past && Object.keys(h.exp_past).length === 0) {
+      delete h.exp_past;
+    }
+  };
+
   grid.appendChild(_buildAdvCard(L('modal.adv.hero_card_self', { name: getHeroineName(hKey, true) }), [
     [L('hero.field.fav_known'), favPillsEl, L('hero.field.fav_known.tip'), true, 'favorites_known'],
+    [_advL('hero.field.birth_days', '距生產天數'), createLazyAdvInput(getSelf, ensureSelf, 'birth_days', 14, 'number', null, ['heroines', hKey, 'self', 'birth_days']), _advL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數'), false, 'self.birth_days'],
+    [L('pc.field.exp_count'), createLazyAdvInput(getHeroExpPast, ensureHeroExpPast, 'count', 0, 'number', null, ['heroines', hKey, 'exp_past', 'count'], cleanHeroExpPast), null, false, 'exp_past.count'],
+    [L('pc.field.exp_partners'), createLazyAdvInput(getHeroExpPast, ensureHeroExpPast, 'partners', 0, 'number', null, ['heroines', hKey, 'exp_past', 'partners'], cleanHeroExpPast), null, false, 'exp_past.partners'],
     [L('hero.field.clothing'), clothingSelWrap, null, false, 'self.clothing'],
     [_advL('hero.field.undressed_state', '強迫脫衣殘留'), undressedWrap, _advL('hero.field.undressed_state.tip', '強迫「脫衣」寫入原服裝與所在房間，離開該房時會自動穿回；點擊可立即恢復原衣著並清除殘留'), false, 'self.undressed_from'],
     [L('hero.field.drunk_asleep'), createLazyAdvInput(getSelf, ensureSelf, 'drunk_asleep', false, 'boolean', null, ['heroines', hKey, 'self', 'drunk_asleep']), null, false, 'self.drunk_asleep'],
@@ -1048,7 +1065,9 @@ function renderManAdvancedModal(body, manKey) {
     [L('man.field.initiative'), createLazyAdvInput(() => man, () => man, 'initiative', 0, 'number', null, ['men', manKey, 'initiative']), _advL('man.field.initiative.tip', '實測 ≤ -1 會完全停止主動追求女角，改為全天專心打工賺錢與自我鍛鍊（魅力／體力／隱秘）；≥ 0 則照常追求女角（0～1000 無顯著差異）'), false, 'initiative']
   ]));
 
+  const manArtSuggestions = (typeof getArtPresetOptions === 'function') ? getArtPresetOptions() : [];
   const manStatusRows = [
+    [_advL('man.field.art', '外觀'), createAdvDatalistInput(() => man, () => man, 'art', manArtSuggestions, { defaultVal: '', initPath: ['men', manKey, 'art'] }), _advL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), false, 'art'],
     [L('man.field.numbed_day'), createLazyAdvInput(() => man, () => man, 'numbed_day', -1, 'number', null, ['men', manKey, 'numbed_day']), L('man.field.numbed_day.tip'), false, 'numbed_day'],
     [L('man.field.stamina_day'), createLazyAdvInput(() => man, () => man, 'stamina_day', 0, 'number', null, ['men', manKey, 'stamina_day']), L('man.field.stamina_day.tip'), false, 'stamina_day'],
     [L('man.field.left_manor'), leftManorRo, null, false, 'left_manor'],

@@ -1,12 +1,12 @@
-// === 角色純淨範本管理器：純資料層（v4.9.2：Trial ver 0.5 / 12 女角開局範本 ＋ 跨池先天素質去重 ＋ arg 保護 ＋ 零 DOM） ===
+// === 角色純淨範本管理器：純資料層（ver 1.00 / 1.01 · 12 女角開局範本 ＋ 官方 3 套性格預設 ＋ 主角／房客 8 素質對齊 ＋ 零 DOM） ===
 
 const BP_MAN_STORAGE_KEY = 'sgl_editor_blueprints_man';
 const BP_HERO_STORAGE_KEY = 'sgl_editor_blueprints_hero';
 const BP_PC_STORAGE_KEY = 'sgl_editor_blueprints_pc';
 const BP_ROSTER_STORAGE_KEY = 'sgl_editor_recruit_rosters';
-const PC_EFFECTIVE_TALENT_IDS = ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill', 'potent', 'leads', 'wants_led'];
-const PC_NPC_ONLY_TALENT_IDS = ['night_raid', 'ply_drink', 'blackmail', 'ntr_hobby'];
-const PC_VALID_BUILDS = ['small', 'medium', 'large'];
+const PC_EFFECTIVE_TALENT_IDS = ['leads', 'wants_led', 'ntr_hobby', 'grow_charm', 'grow_stealth', 'grow_vitality', 'grow_skill', 'potent'];
+const PC_NPC_ONLY_TALENT_IDS = ['night_raid', 'ply_drink', 'blackmail'];
+const PC_VALID_BUILDS = ['small', 'medium', 'large', 'femboy'];
 const LEGACY_STARTER_IDS = new Set(['starter_tech_master', 'starter_stamina_tank', 'starter_stealth_pro']);
 const _bpSessionOrigByObj = new WeakMap(); // 本次新增房客／候選人的初始快照（防無存檔原值導致預覽空白或無法還原）
 
@@ -625,6 +625,29 @@ function applyHeroBlueprint(hObj, bp, options = {}) {
   hObj.talents = [...nextInnate, ...keptAcquired];
 }
 
+// 套用遊戲官方 3 套女主角「性格類型」局部預設（僅覆寫官方對應個性欄位，保留其餘個性）
+function applyHeroineOfficialPreset(hObj, presetId) {
+  if (!hObj || typeof hObj !== 'object' || typeof HEROINE_OFFICIAL_PERSONALITY_PRESETS === 'undefined') return false;
+  const preset = HEROINE_OFFICIAL_PERSONALITY_PRESETS.find(p => p.id === presetId);
+  if (!preset || !preset.traits) return false;
+  if (!hObj.traits || typeof hObj.traits !== 'object') hObj.traits = {};
+  Object.entries(preset.traits).forEach(([k, v]) => {
+    hObj.traits[k] = v;
+  });
+  return true;
+}
+
+// 偵測女主角目前個性是否完全符合任一套官方性格類型預設
+function detectHeroineOfficialPresetId(hObj) {
+  if (!hObj?.traits || typeof HEROINE_OFFICIAL_PERSONALITY_PRESETS === 'undefined') return '';
+  for (let i = 0; i < HEROINE_OFFICIAL_PERSONALITY_PRESETS.length; i++) {
+    const p = HEROINE_OFFICIAL_PERSONALITY_PRESETS[i];
+    const ok = Object.entries(p.traits || {}).every(([k, v]) => hObj.traits[k] === v);
+    if (ok) return p.id;
+  }
+  return '';
+}
+
 // ==========================================
 // 2.5. 主角純淨範本與重骰引擎（v4.11.9：支援分區套用、單項保留／留牌鎖定與零靜默汙染）
 // ==========================================
@@ -863,7 +886,7 @@ function buildRerollPcBlueprint(mode = 'balanced', pcObj = null, rootObj = null,
     speedWeights = [['early', 33], ['normal', 34], ['late', 33]];
   }
 
-  const build = pickWeightedLocal([['small', 22], ['medium', 50], ['large', 28]]);
+  const build = pickWeightedLocal([['small', 20], ['medium', 46], ['large', 24], ['femboy', 10]]);
   const size = pickWeightedLocal(sizeWeights);
   const cum_speed = pickWeightedLocal(speedWeights);
   const charm = randInt(statRange[0], statRange[1]);
@@ -871,7 +894,7 @@ function buildRerollPcBlueprint(mode = 'balanced', pcObj = null, rootObj = null,
   const stealth = randInt(statRange[0], statRange[1]);
   const stamina_max = Math.round(randInt(stamRange[0], stamRange[1]) / 10) * 10;
 
-  // 從實測對主角有效的 7 項素質抽樣（不隨機塞入 NPC AI 專用 4 項）
+  // 從官方 8 項主角素質抽樣（不隨機塞入舊版 3 項）
   const growPool = ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill'];
   for (let i = growPool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -882,6 +905,9 @@ function buildRerollPcBlueprint(mode = 'balanced', pcObj = null, rootObj = null,
   if (Math.random() < potentProb) rolledTalents.push('potent');
   if (Math.random() < leadProb) {
     rolledTalents.push(Math.random() < 0.6 ? 'leads' : 'wants_led');
+  }
+  if (Math.random() < (mode === 'all' ? 0.25 : 0.12)) {
+    rolledTalents.push('ntr_hobby');
   }
 
   const avoidNames = collectBlueprintAvoidNames(p, false);

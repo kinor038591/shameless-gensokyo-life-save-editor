@@ -1368,13 +1368,15 @@ const AnalyticsEngine = (() => {
         const heatDelta = (!isPotentialMode || out.isDangerToday || out.isDangerTomorrow) ? 12 : 4;
         pushFactor('danger_heat', heatDelta, 'defense');
       }
-      if (out.chastity === 'loose' || out.chastity === 'easy') pushFactor('chastity_easy', 8, 'defense');
+      if (out.chastity === 'anyone' || out.chastity === 'loose' || out.chastity === 'easy') {
+        pushFactor('chastity_easy', out.chastity === 'anyone' ? 12 : 8, 'defense');
+      }
       if (out.percLover && out.isNonLover) pushFactor('perc_lover', 14, 'defense');
       if (out.loanPermLevel === 'all') pushFactor('loan_all', 16, 'defense');
       else if (out.loanPermLevel === 'condom') pushFactor('loan_condom', -6, 'defense');
       else if (out.loanPermLevel === 'oral') pushFactor('loan_oral', -12, 'defense');
-      if (out.chastity === 'lover_only' && out.isNonLover && out.dev < 50 && !out.sleepDrug && !out.isHypno && !out.percLover && out.loanPermLevel !== 'all') {
-        pushFactor('chastity_guard', -14, 'defense');
+      if ((out.chastity === 'lover_only' || out.chastity === 'cautious') && out.isNonLover && out.dev < 50 && !out.sleepDrug && !out.isHypno && !out.percLover && out.loanPermLevel !== 'all') {
+        pushFactor('chastity_guard', out.chastity === 'cautious' ? -18 : -14, 'defense');
       }
 
       // 4. 男方越界傾向、主動性停機與緩衝（僅 NPC 房客套用性格軸；主角留白）
@@ -1385,6 +1387,8 @@ const AnalyticsEngine = (() => {
           if (out.roughness === 'rough') pushFactor('rough', 14, 'actor');
           else if (out.roughness === 'gentle') pushFactor('gentle', -12, 'actor');
           if (out.approach === 'body') pushFactor('body_approach', 6, 'actor');
+          else if (out.approach === 'force') pushFactor('force_approach', 16, 'actor');
+          else if (out.approach === 'threat') pushFactor('threat_approach', 12, 'actor');
           if (out.hasNightRaid) pushFactor('night_raid', 12, 'actor');
           if (out.hasPlyDrink) pushFactor('ply_drink', 8, 'actor');
         }
@@ -1402,7 +1406,7 @@ const AnalyticsEngine = (() => {
       } else if (out.total > 0) {
         if (out.outside > 0) pushFactor('outside_only', -6, 'act');
         else if (out.condom > 0) pushFactor('condom_only', -14, 'act');
-      } else if (isPotentialMode && out.isNonLover && !out.isInitiativeOff && (out.dev >= 50 || out.hasNightRaid || out.hasOvul || out.isHypno)) {
+      } else if (isPotentialMode && out.isNonLover && !out.isInitiativeOff && (out.dev >= 50 || out.approach === 'force' || out.approach === 'threat' || out.hasNightRaid || out.hasOvul || out.isHypno)) {
         pushFactor('nonlover', 6, 'act');
       }
 

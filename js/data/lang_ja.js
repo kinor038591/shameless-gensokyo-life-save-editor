@@ -27,7 +27,7 @@ const LANG_JA = {
 
   // game_pc_fields
   "pc.field.build": "体格",
-  "pc.field.build.tip": "検証済み有効値：small（小柄）・medium（普通）・large（大柄）。任意の文字列も入力可",
+  "pc.field.build.tip": "公式 4 段階の体格：small（小柄）・medium（普通）・large（大柄）・femboy（男の娘）",
   "pc.field.title": "現在の称号",
   "pc.field.title.tip": "デフォルト：大家",
   "pc.field.skip_days": "日数を飛ばす設定",
@@ -53,6 +53,10 @@ const LANG_JA = {
   "pc.field.companion_mode.tip": "検証済み値：invite（同行・お風呂に誘う）、drag（強要で連れ回す）",
   "pc.field.searched_rooms": "探索済みの部屋",
   "pc.field.steal_trail": "探索・窃盗の痕跡",
+  "pc.build.femboy": "男の娘 (femboy)",
+  "pc.field.art": "見た目",
+  "pc.field.art.tip": "24 種の内蔵シルエットから選択、または自前画像コード（own:<id>）を保持。空欄で体格連動の既定表示",
+  "pc.field.exp_past": "過去の経験",
 
   // game_titles
   "titles.hard_worker": "骨惜しみしない",
@@ -248,6 +252,12 @@ const LANG_JA = {
   "hero.traits.shyness.normal.desc": "標準的な羞恥心",
   "hero.traits.shyness.bold": "大胆",
   "hero.traits.shyness.bold.desc": "大胆で見られたり露出したりするのに抵抗が少ない",
+  "hero.traits.chastity.anyone": "誰でもOK",
+  "hero.traits.chastity.anyone.desc": "体の敷居が極めて低く、誰でも受け入れる",
+  "hero.traits.initiative.aggressive": "肉食",
+  "hero.traits.initiative.aggressive.desc": "極めて積極的で、自ら誘って迫ってくる",
+  "hero.traits.shyness.exhibitionist": "見られたい",
+  "hero.traits.shyness.exhibitionist.desc": "人目のある場所を嫌がらず、むしろ見られることに昂る",
 
   // game_hero_fields
   "hero.field.clothing.normal": "通常服",
@@ -327,6 +337,8 @@ const LANG_JA = {
   "hero.field.ask_invite": "入居の仲介依頼",
   "hero.field.invite_eased": "入居誘いの緩和期間",
   "hero.field.first_breakfast_day": "入居後初の朝食予定日",
+  "hero.field.birth_days": "出産までの日数",
+  "hero.field.birth_days.tip": "妊娠から出産までの日数（3〜60日、既定14日）。妊娠への気づき・お腹の変化はその半分の時点で起こります",
 
   // game_hero_talents
   "hero.talent.innate.money_weak": "お金に弱い",
@@ -407,6 +419,8 @@ const LANG_JA = {
   "hero.talent.acq.distrust": "男性不信",
   "hero.talent.acq.distrust.desc": `無理強いを何度も受けて、男を信じられなくなった。
 好感度が上がりにくい`,
+  "hero.talent.innate.weak_drinker": "酒に弱い",
+  "hero.talent.innate.weak_drinker.desc": "一杯で酔う",
 
   // game_man_axes
   "man.axes.roughness": "責め方",
@@ -453,6 +467,32 @@ const LANG_JA = {
   "man.axes.stance.hide.desc": "あなたや人の目のある所では手を出さない",
   "man.axes.stance.flaunt": "見せつける",
   "man.axes.stance.flaunt.desc": "わざとあなたの前でいちゃつき、人前で始め、声を聞かせる",
+  "man.axes.taste_trait.devoted": "一途な子",
+  "man.axes.taste_trait.devoted.desc": "なびきにくい子を好む",
+  "man.axes.taste_trait.fickle": "なびきやすい子",
+  "man.axes.taste_trait.fickle.desc": "心変わりしやすい子を好む",
+  "man.axes.taste_trait.sensitive": "感じやすい子",
+  "man.axes.taste_trait.sensitive.desc": "体が感じやすい子を好む",
+  "man.axes.taste_trait.lusty": "性欲の強い子",
+  "man.axes.taste_trait.lusty.desc": "性欲の強い子を好む",
+  "man.axes.taste_scene.estranged": "あなたと不仲な子",
+  "man.axes.taste_scene.estranged.desc": "あなたと喧嘩中・破局後、または機嫌が悪い子を好む",
+  "man.axes.taste_scene.green": "うぶな子",
+  "man.axes.taste_scene.green.desc": "まだあまり経験のない子を好む",
+  "man.axes.taste_scene.developed": "開発された子",
+  "man.axes.taste_scene.developed.desc": "体の開発が進んだ子を好む",
+  "man.axes.approach.prey": "付け入る",
+  "man.axes.approach.prey.desc": "寂しい・機嫌が悪い・あなたと揉めている子の話を聞いて慰め、恋人にする",
+  "man.axes.approach.force": "無理やり押し倒す",
+  "man.axes.approach.force.desc": "断られても押し倒す。夜這い、酔わせて連れ去る、送り道で手を出す",
+  "man.axes.approach.threat": "脅し続ける",
+  "man.axes.approach.threat.desc": "覗きで撮った写真で脅し、言いなりにさせる",
+  "man.axes.keep.body_only": "体だけ",
+  "man.axes.keep.body_only.desc": "告白せずセフレとして呼び続け、自分の好みの体に仕込む",
+  "man.axes.keep.toss": "飽きたら捨てる",
+  "man.axes.keep.toss.desc": "落としてしばらくすると自ら別れ、次の子へ移る。振った子には二度と告白しない",
+  "man.axes.stance.possessive": "独り占めしたい",
+  "man.axes.stance.possessive.desc": "彼の女に近づくと割って入り、奪われると奪い返しに来る",
 
   // game_man_fields
   "man.field.hands_off_id": "手を引かせる対象",
@@ -519,6 +559,8 @@ const LANG_JA = {
   "man.field.letter": "手紙（偽造含む）",
   "man.field.searched": "部屋を探索された記録",
   "man.field.stolen": "盗難被害の記録",
+  "man.field.art": "見た目",
+  "man.field.art.tip": "24 種の内蔵シルエットから選択、または自前画像コード（own:<id>）を保持。空欄でタイプ連動の既定表示",
 
   // game_man_talents
   "man.talent.night_raid": "夜這い",
@@ -543,6 +585,7 @@ const LANG_JA = {
   "man.talent.grow_skill.desc": "性技の成長量 +50%（他の成長系と同様・状態画面は非表示）",
   "man.talent.potent": "精が強い",
   "man.talent.potent.desc": "射精量 +5（基本5→10、強精剤と重複で15・主人公にも有効・状態画面非表示）",
+  "man.talent.legacy_tag": "旧版残存",
 
   // game_relations
   "rel.relation": "関係",
@@ -855,6 +898,9 @@ const LANG_JA = {
   "event.daily.banquet.desc": "夜に大人数が集まる宴会が開かれる。",
   "event.daily.heat": "火照りの日",
   "event.daily.heat.desc": "朝から妙に体が火照る。みんなどこか落ち着かない様子だ。",
+  "rule.difficulty.very_easy": "とても簡単",
+  "rule.difficulty.very_hard": "とても難しい",
+  "rule.orb_days.never": "消えない (0)",
 
   // ui_common
   "common.unknown": "不明",
@@ -887,6 +933,7 @@ const LANG_JA = {
   "btn.titles_tip": "使用 {spent} / 合計 {total} 点（残り {rem} 点）",
   "btn.titles_ach": "🏅 心得 ({spent}pt)",
   "btn.titles_ach_tip": "心得エディタを開く（配分済み {spent}pt｜実績 {ach} 件）",
+  "common.day_unit": "日",
 
   // ui_shell
   "app.page_title": "ふしだら幻想郷生活 — セーブエディタ",
@@ -1592,6 +1639,8 @@ const LANG_JA = {
   "ov.chart.causal_cat_rel": "💞 関係・退場 ({n})",
   "ov.chart.causal_cat_body": "💗 陥落・素質 ({n})",
   "ov.chart.causal_cat_dark": "🌀 催眠・裏 ({n})",
+  "ov.chart.rf_force_approach": "無理やり押し倒す方針",
+  "ov.chart.rf_threat_approach": "脅し続ける方針",
 
   // ui_characters
   "char.rel.public_suffix": " (公認)",
@@ -1882,9 +1931,9 @@ const LANG_JA = {
   "preg.active.empty_desc": "妊娠中または出産履歴のあるヒロインがいる場合、他の項目を上書きせず日数・父親認知・候補一覧などを直接調整できます。",
   "preg.active.btn_goto_setup": "➕ 「新規妊娠設定」へ",
   "preg.active.btn_goto_cycle": "🩸 危険日サイクルを調整",
-  "preg.active.day_badge": "妊娠 {d} 日目 (受精 D{c})",
+  "preg.active.day_badge": "妊娠 {d} / {total} 日目 (受精 D{c})",
   "preg.active.state_known": "✅ 発覚済",
-  "preg.active.state_early": "⏳ 未発覚（7日目精算）",
+  "preg.active.state_early": "⏳ 未発覚（{aware}日目精算）",
   "preg.active.father_summary": "実父：{by} ｜ 認知：{bel}",
   "preg.active.has_milk": "🍼 母乳中",
   "preg.active.badge_changed": "{n} 件変更",
@@ -1908,9 +1957,9 @@ const LANG_JA = {
   "preg.field.alone": "一人で育てる",
   "preg.field.alone.tip": "否認され一人で産む決意をした状態",
   "preg.field.man_accepts": "男側が認知・承諾",
-  "preg.early_cog.summary": "🧪 7日未満の父親認知調整（一時検証用 · D{min}～D{max} 計 {n} 件）",
-  "preg.early_cog.note": "一時的な実機検証ツール（仕様確認後に整理予定）：受精日 ±3 日の danger_log から7日目の候補を予測します。condom 切替は sexlog を変更しません。",
-  "preg.early_cog.expected_lbl": "🔮 7日目の予測父親候補：",
+  "preg.early_cog.summary": "🧪 {aware}日未満の父親認知調整（一時検証用 · D{min}～D{max} 計 {n} 件）",
+  "preg.early_cog.note": "一時的な実機検証ツール（仕様確認後に整理予定）：受精日 ±3 日の danger_log から {aware}日目の候補を予測します。condom 切替は sexlog を変更しません。",
+  "preg.early_cog.expected_lbl": "🔮 {aware}日目の予測父親候補：",
   "preg.early_cog.expected_none": "（該当なし ➔ unknown として精算）",
   "preg.early_cog.target_lbl": "対象",
   "preg.early_cog.btn_excl_others": "🛡️ 他者をゴム扱い",
@@ -1989,8 +2038,8 @@ const LANG_JA = {
   "preg.adv.nc_ended.tip": "累計妊娠終了カウント（検証中）",
   "preg.adv.nc_ended_day": "直近終了日",
   "preg.adv.nc_ended_day.tip": "直近の妊娠終了日（未設定 -1・検証中）",
-  "preg.adv.birth_days": "産後日数",
-  "preg.adv.birth_days.tip": "出産後からの経過日数（検証中）",
+  "preg.adv.birth_days": "出産までの日数",
+  "preg.adv.birth_days.tip": "妊娠から出産までの日数（3〜60日、既定14日）。発覚とお腹の変化はその半分の日数で発生",
   "preg.adv.child_talk_day": "子ども会話日",
   "preg.adv.child_talk_day.tip": "直近で子どもに関する会話が発生した日",
   "intimacy.view.traces": "🧼 痕跡・特殊状態の整理",
@@ -2457,7 +2506,7 @@ const LANG_JA = {
   "design.man_modal.tip_taste_preview": "現在の好みから対象ヒロインを即時推定（★金枠＝両方合致 ｜ 実線＝性格の好み ｜ 青破線＝状況の好み ｜ 薄破線＝寂しがり体質の潜在対象）",
   "design.man_modal.taste_potential_lonely": "潜在対象：寂しがり体質（現在 寂しさ < 50）",
   "design.pc.lbl_talents": "✨ 主人公の素質",
-  "design.pc.talents_eff_hint": "実機検証済みの有効素質（成長系 +50%、主導/被主導ゲージ +30%、精力絶倫は射精量 +5 で強精剤と重複）；ゲーム内状態画面には非表示。",
+  "design.pc.talents_eff_hint": "ゲーム公式の主人公素質 8 種に対応（成長加速・主導／受け・絶倫・寝取られ癖）。",
   "design.pc.talents_npc_summary": "🧪 NPC 自律行動素質（4 種・プレイヤー操作時は効果なし／検証用）",
   "design.pc.card_phys": "👤 外見・体格",
   "design.pc.card_stats": "📊 基礎能力",
@@ -2466,6 +2515,32 @@ const LANG_JA = {
   "design.man_modal.card_talents": "✨ 【{name}】所持素質",
   "design.man_modal.talents_core_lbl": "📈 成長・精力・行為",
   "design.man_modal.talents_ai_lbl": "🕵️ 自律行動 (AI)",
+  "art.default": "既定（体格・タイプ連動）",
+  "art.group.chara": "チャラ男",
+  "art.group.naive": "純朴",
+  "art.group.pushy": "強引",
+  "art.group.femboy": "男の娘",
+  "art.group.extra": "追加",
+  "art.own_badge": "自前画像 ({id})",
+  "art.own_hint": "🖼️ 自前画像 (save/own_art/{id}.png)",
+  "art.own_hint.tip": "ゲーム内で設定した自前画像を参照しています。画像と切り抜き設定はゲームフォルダ内の save/own_art/ に保存されます",
+  "art.raw_input.tip": "シルエットID（man:chara:1・free:extra:1 等）や自前画像ID（own:<id>）を直接入力可能。空欄で既定に戻ります",
+  "hero.field.birth_days.aware_badge": "発覚 D{d}",
+  "hero.exp_past.tip": "開始前の過去経験回数・人数。どちらも 0 で元セーブに無ければ自動削除します",
+  "hero.exp_past.count_short": "回数",
+  "hero.exp_past.partners_short": "人数",
+  "hero.preset.label": "性格タイプ",
+  "hero.preset.tip": "ゲーム公式の性格タイプ 3 種。クリックすると公式仕様の該当項目のみ一括変更します",
+  "hero.preset.devoted": "一途",
+  "hero.preset.devoted.desc": "公式「一途」を適用：貞操＝恋人のみ・移り気＝一途・嫉妬心＝嫉妬深い",
+  "hero.preset.swayed": "流されやすい",
+  "hero.preset.swayed.desc": "公式「流されやすい」を適用：貞操＝気分次第・移り気＝移り気・積極性＝積極的・感度＝敏感・寂しがり＝構ってほしい",
+  "hero.preset.slutty": "ビッチ",
+  "hero.preset.slutty.desc": "公式「ビッチ」を適用：貞操＝誰とでも寝る・移り気＝なびきやすい・嫉妬心＝気にしない・積極性＝肉食・性欲＝絶倫",
+  "design.pc.talents_legacy_summary": "🏷️ 旧版残存素質（セーブ値を保持、自動削除しません）",
+  "design.man_modal.talents_official_lbl": "✨ 所持素質（公式 8 種）",
+  "design.man_modal.talents_legacy_lbl": "🏷️ 旧版残存素質",
+  "design.man_modal.talents_legacy_tip": "旧バージョンの素質がセーブに残っています（現行版はアプローチ「無理やり／脅し」へ統合済み）。自動削除せず手動で切替可能です",
 
   // ui_recruits
   "recruit.title": "🏢 口入れ屋の募集候補 (現在 {n} 名)",
@@ -2637,6 +2712,7 @@ const LANG_JA = {
   "system.rules.log_tip": "メイン画面のスクロールログを消去",
   "system.rules.men_log": "NPC行動ログ",
   "system.rules.men_log_tip": "下宿人の行動ログを消去",
+  "system.rules.orb_days_tip": "記憶の宝珠が残る日数（1 / 2 / 3 / 7 日、0 で消えない）",
 
   // ui_save_diff
   "diff.title": "🔍 2つのセーブ差分比較 (Save Diff)",
@@ -3760,5 +3836,7 @@ const LANG_JA = {
   "help.link.patch": "🛠️ 公式修正パッチ・不具合報告 (Ci-en)",
   "help.link.patch_short": "🛠️ 修正パッチ・不具合報告 (Ci-en)",
   "help.changelog.v0_1.title": "✨ v0.1 — 初回公開バージョン（ver 1.00 / 1.01 · Save v54 対応）",
-  "help.changelog.v0_1_html": "<li><strong>🚀 ver 1.00 / 1.01 の 4 種ファイルに対応</strong>：メインセーブ・進捗ファイル・システム設定（5 系統音量および数値表示補助を含む）・記憶の宝珠をブラウザ上のローカル環境のみで編集できます。ゲームフォルダ内の <code>save</code> フォルダ案内に合わせ、初期設定ファイルの誤読込防止も実装しています。</li><li><strong>📊 9 つの機能タブと各種ツール</strong>：全体戦況（リアルタイム一覧・SVG 関係図・マトリクス・戦況ランク＆推移グラフ）、ステータス編集、親密・妊娠（妊娠中微調整・純潔復元・進行中シーン介入）、関係工作（薬・お香・情報・噂・写真・デート・催眠ステージ 0〜2 基本操作）、マップ＆居住管理、キャラ設定テンプレート＆口入れ屋、変更一覧の個別復元やスナップショット自動適用を備えています。</li><li><strong>🛠️ 今後の予定（v1.0 へ）</strong>：本バージョンは初回リリースです。催眠装置の後続ステージ、実績・エンディング記録、追加体位や複数人シーンの詳細などは、確認でき次第アップデートで順次対応していきます。</li>"
+  "help.changelog.v0_1_html": "<li><strong>🚀 ver 1.00 / 1.01 の 4 種ファイルに対応</strong>：メインセーブ・進捗ファイル・システム設定（5 系統音量および数値表示補助を含む）・記憶の宝珠をブラウザ上のローカル環境のみで編集できます。ゲームフォルダ内の <code>save</code> フォルダ案内に合わせ、初期設定ファイルの誤読込防止も実装しています。</li><li><strong>📊 9 つの機能タブと各種ツール</strong>：全体戦況（リアルタイム一覧・SVG 関係図・マトリクス・戦況ランク＆推移グラフ）、ステータス編集、親密・妊娠（妊娠中微調整・純潔復元・進行中シーン介入）、関係工作（薬・お香・情報・噂・写真・デート・催眠ステージ 0〜2 基本操作）、マップ＆居住管理、キャラ設定テンプレート＆口入れ屋、変更一覧の個別復元やスナップショット自動適用を備えています。</li><li><strong>🛠️ 今後の予定（v1.0 へ）</strong>：本バージョンは初回リリースです。催眠装置の後続ステージ、実績・エンディング記録、追加体位や複数人シーンの詳細などは、確認でき次第アップデートで順次対応していきます。</li>",
+  "help.changelog.v0_2.title": "🎛️ v0.2 — キャラ設定・全 6 軸・見た目・出産日数への完全対応",
+  "help.changelog.v0_2_html": "<li><strong>🎭 下宿人の全 6 軸＆素質を完全対応</strong>：全 29 種の行動・好み項目（付け入る・無理やり・脅し続ける・体だけ・飽きたら捨てる・独り占め、7 性格＆6 状況の好み）を追加し、口入れ屋・原型リロールの重みと好み一致プレビューを更新。主人公・下宿人の素質は公式 8 種（寝取られ癖を含む）に統一し、旧セーブに残る旧素質は自動削除せずラベル付きで保持します。</li><li><strong>🎀 ヒロイン個性・素質・出産日数の刷新</strong>：貞操観念の表示順を実機に合わせ、「誰でもOK」「肉食」「見られたい」と先天素質「酒に弱い」を追加。公式 3 種の性格タイプ一括適用と過去経験編集に対応し、「出産までの日数」（3〜60日、既定14日）および半分時点の発覚計算を正しく反映しました。</li><li><strong>👤 見た目・体格・ルール設定の拡充</strong>：主人公の体格に「男の娘」を追加。主人公・下宿人に 24 種の公式シルエット選択と自前画像設定の保持を追加し、システム設定も 5 段階難易度（とても簡単〜とても難しい）と宝珠「消えない」切替に対応しました。</li>"
 };

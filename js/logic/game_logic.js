@@ -308,8 +308,11 @@ function collectLiveWorldStatus(root = null) {
   };
 }
 
-// 1.2 房客偏好 ⇄ 女角命中推估（依 ver 0.5 實測：性格喜好 OR 狀況喜好；taken 判定實際戀人、lonely 判定動態寂寞值）
+// 1.2 房客偏好 ⇄ 女角命中推估（ver 1.00 / 1.01 完整 7 性格偏好 OR 6 情境偏好）
 const TASTE_LONELY_THRESHOLD = 50;
+const TASTE_ESTRANGED_MOOD_MAX = 30;
+const TASTE_GREEN_SEX_MAX = 2;
+const TASTE_DEVELOPED_MIN = 50;
 
 function evalManTasteMatchForHeroine(manObj, heroineObj) {
   if (!manObj || !heroineObj) return { matched: false, both: false, traitHit: false, sceneHit: false, traitKey: '', sceneKey: '' };
@@ -324,7 +327,15 @@ function evalManTasteMatchForHeroine(manObj, heroineObj) {
   } else if (traitKey === 'shy') {
     traitHit = traits.shyness === 'shy';
   } else if (traitKey === 'bold') {
-    traitHit = traits.initiative === 'active';
+    traitHit = traits.initiative === 'active' || traits.initiative === 'aggressive';
+  } else if (traitKey === 'devoted') {
+    traitHit = traits.fickleness === 'devoted';
+  } else if (traitKey === 'fickle') {
+    traitHit = traits.fickleness === 'easy' || traits.fickleness === 'fickle';
+  } else if (traitKey === 'sensitive') {
+    traitHit = traits.sensitivity === 'sensitive' || traits.sensitivity === 'very_sensitive';
+  } else if (traitKey === 'lusty') {
+    traitHit = traits.libido === 'high' || traits.libido === 'insatiable';
   }
 
   let sceneHit = false;
@@ -334,6 +345,25 @@ function evalManTasteMatchForHeroine(manObj, heroineObj) {
   } else if (sceneKey === 'lonely') {
     const loneVal = Number(heroineObj.self?.loneliness) || 0;
     sceneHit = loneVal >= TASTE_LONELY_THRESHOLD;
+  } else if (sceneKey === 'estranged') {
+    const pcSide = heroineObj.sides?.pc || {};
+    const rel = String(pcSide.relation || 'stranger');
+    const moodVal = Number(pcSide.mood ?? 50);
+    sceneHit = rel === 'quarrel' || rel === 'ex' || rel === 'hate' || moodVal <= TASTE_ESTRANGED_MOOD_MAX;
+  } else if (sceneKey === 'green') {
+    const pastSex = Number(heroineObj.exp_past?.count) || 0;
+    const logSex = Number(heroineObj.self?.sexlog?.all?.n?.sex) || 0;
+    let sideSex = 0;
+    Object.values(heroineObj.sides || {}).forEach(s => { sideSex += Number(s?.sex_count) || 0; });
+    sceneHit = (pastSex + Math.max(logSex, sideSex)) <= TASTE_GREEN_SEX_MAX;
+  } else if (sceneKey === 'developed') {
+    const parts = heroineObj.self?.parts || {};
+    let maxDev = Math.max(Number(parts.mouth) || 0, Number(parts.breast) || 0, Number(parts.pussy) || 0);
+    Object.values(heroineObj.sides || {}).forEach(s => {
+      const d = Number(s?.dev) || 0;
+      if (d > maxDev) maxDev = d;
+    });
+    sceneHit = maxDev >= TASTE_DEVELOPED_MIN;
   }
 
   return {
@@ -1952,7 +1982,10 @@ function wipeHeroineHistoryScoped(hKey, targetActor, scope = "both") {
     let remTotalSex = 0;
     Object.values(h.sides || {}).forEach(s => { remTotalSex += Number(s?.sex_count) || 0; });
     if (targetActor === "ALL" || remTotalSex === 0) {
-      if (h.self) h.self.first_partner = "";
+      if (h.self) {
+        const keepPastFirst = targetActor !== "ALL" && h.self.first_partner === "past" && (Number(h.exp_past?.count) > 0);
+        if (!keepPastFirst) h.self.first_partner = "";
+      }
       if (h.self?.parts) { h.self.parts.mouth = 0; h.self.parts.breast = 0; h.self.parts.pussy = 0; }
     } else if (h.self?.first_partner === targetActor) {
       // B2-BUG-02：仍有其他對象經驗時保留部位開發度，僅重算 first_partner

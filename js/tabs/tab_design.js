@@ -1,13 +1,13 @@
-// === 主分頁「🎛️ 人設與招募」（tab_design.js）：角色人設設計總表（12+ 女角 19 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
+// === 主分頁「🎛️ 人設與招募」（tab_design.js）：角色人設設計總表（12+ 女角 20 項先天素質 ＋ 跨池開局素質去重 ＋ arg 保護） ===
 
-// 對齊遊戲實機視覺分類與排序：先天・個性・素質 (14) ＋ 跨池開局 (motherly) ＋ 先天・性愛素質 (5)
+// 對齊遊戲實機視覺分類與排序：先天・個性・素質 (14) ＋ 跨池開局 (motherly) ＋ 先天・飲酒與性愛素質 (6)
 const HERO_INNATE_GENERAL_ORDER = [
   'drinker', 'money_weak', 'flirty', 'night_owl', 'guiltless',
   'temperamental', 'dependent', 'crybaby', 'shy_stranger', 'cool', 'serious',
   'pushover', 'drifter', 'serves'
 ];
 const HERO_DESIGN_CROSS_GENERAL_ORDER = ['motherly'];
-const HERO_INNATE_ECCHI_ORDER = ['strong_drinker', 'danger_heat', 'leads', 'wants_led', 'solo_prone'];
+const HERO_INNATE_ECCHI_ORDER = ['weak_drinker', 'strong_drinker', 'danger_heat', 'leads', 'wants_led', 'solo_prone'];
 const HERO_DESIGN_SENS_ORDER = ['sensitive_mouth', 'sensitive_breast', 'sensitive_pussy'];
 
 function getHeroDesignSensTalents() {
@@ -85,18 +85,278 @@ function createAxisPillGroup(axesObj, prop, optionKey, initPath, onSelectCallbac
   return wrap;
 }
 
-function getMenTalentsWithDetected(menObjects) {
-  const baseList = [...VERIFIED_MEN_TALENTS];
+function getMenTalentsWithDetected(menObjects, includeInitialObjects = null) {
+  const baseList = (typeof OFFICIAL_MEN_TALENTS !== 'undefined' && Array.isArray(OFFICIAL_MEN_TALENTS))
+    ? [...OFFICIAL_MEN_TALENTS]
+    : [...VERIFIED_MEN_TALENTS];
   const seen = new Set(baseList.map(t => t.id));
-  (menObjects || []).forEach(m => {
+  const legacyMap = new Map(
+    ((typeof LEGACY_MEN_TALENTS !== 'undefined' && Array.isArray(LEGACY_MEN_TALENTS)) ? LEGACY_MEN_TALENTS : [])
+      .map(t => [t.id, t])
+  );
+  const scanList = [...(menObjects || []), ...(includeInitialObjects || [])];
+  scanList.forEach(m => {
     (Array.isArray(m?.talents) ? m.talents : []).forEach(t => {
       if (t?.id && !seen.has(t.id)) {
         seen.add(t.id);
-        baseList.push({ id: t.id, label: L('char.hero.detected_talent', { id: t.id }), desc: '' });
+        const legSpec = legacyMap.get(t.id);
+        if (legSpec) {
+          const legSuffix = _designPcL('man.talent.legacy_tag', '舊版殘留');
+          baseList.push({
+            id: legSpec.id,
+            label: `${legSpec.label} [${legSuffix}]`,
+            desc: legSpec.desc || '',
+            isLegacy: true
+          });
+        } else {
+          baseList.push({ id: t.id, label: L('char.hero.detected_talent', { id: t.id }), desc: '' });
+        }
       }
     });
   });
   return baseList;
+}
+
+function _buildArtSelectorControl(targetObj, initPath, { compact = false, onUpdated = null } = {}) {
+  const curVal = String(targetObj?.art ?? '');
+  const initVal = initPath ? getInitialByPath(initPath) : undefined;
+  const hadInit = initVal !== undefined;
+  const normInit = hadInit ? String(initVal ?? '') : '';
+  const isChanged = Boolean(initPath && (curVal !== normInit));
+  const presetIds = (typeof ART_PRESET_IDS !== 'undefined') ? ART_PRESET_IDS : [];
+  const isPreset = !curVal || presetIds.includes(curVal);
+  const isOwn = curVal.startsWith('own:');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  wrap.style.cssText = compact
+    ? 'display:flex; flex-direction:column; gap:4px; align-items:center;'
+    : 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+  const topRow = document.createElement('div');
+  topRow.style.cssText = 'display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;';
+
+  if (isChanged) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    revBtn.textContent = '↺';
+    revBtn.title = L('common.revert_to', { val: (typeof formatArtDisplayLabel === 'function') ? formatArtDisplayLabel(normInit) : (normInit || L('common.none')) });
+    revBtn.onclick = () => {
+      if (!hadInit) delete targetObj.art;
+      else targetObj.art = initVal;
+      notifyDataChanged();
+      if (typeof onUpdated === 'function') onUpdated();
+    };
+    topRow.appendChild(revBtn);
+  }
+
+  const applyArtValue = (nextRaw) => {
+    const nv = String(nextRaw ?? '').trim();
+    if (!nv && !hadInit) delete targetObj.art;
+    else targetObj.art = nv;
+    notifyDataChanged();
+    if (typeof onUpdated === 'function') onUpdated();
+  };
+
+  const sel = document.createElement('select');
+  sel.className = compact ? 'w-sel-auto' : 'w-sel-auto';
+  if (isChanged) sel.classList.add('is-changed');
+  if (compact) sel.style.maxWidth = '150px';
+
+  const optDef = document.createElement('option');
+  optDef.value = '';
+  optDef.textContent = (typeof formatArtDisplayLabel === 'function') ? formatArtDisplayLabel('') : '預設';
+  if (!curVal) optDef.selected = true;
+  sel.appendChild(optDef);
+
+  if (typeof ART_PRESET_GROUPS !== 'undefined') {
+    ART_PRESET_GROUPS.forEach(g => {
+      const og = document.createElement('optgroup');
+      og.label = _designPcL(`art.group.${g.group}`, g.group);
+      for (let i = 1; i <= g.count; i++) {
+        const val = `${g.prefix}${i}`;
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = (typeof formatArtDisplayLabel === 'function') ? formatArtDisplayLabel(val) : val;
+        if (curVal === val) opt.selected = true;
+        og.appendChild(opt);
+      }
+      sel.appendChild(og);
+    });
+  }
+
+  if (!isPreset) {
+    const optCustom = document.createElement('option');
+    optCustom.value = curVal;
+    optCustom.textContent = (typeof formatArtDisplayLabel === 'function') ? formatArtDisplayLabel(curVal) : curVal;
+    optCustom.selected = true;
+    sel.appendChild(optCustom);
+  }
+
+  sel.onchange = (e) => applyArtValue(e.target.value);
+  topRow.appendChild(sel);
+
+  if (!compact) {
+    const rawInp = document.createElement('input');
+    rawInp.type = 'text';
+    rawInp.value = curVal;
+    rawInp.placeholder = 'man:chara:1 / own:...';
+    rawInp.style.cssText = 'width:150px; font-size:0.84em;';
+    if (isChanged) rawInp.classList.add('is-changed');
+    rawInp.title = _designPcL('art.raw_input.tip', '可直接輸入剪影代號（如 man:chara:1、free:extra:1）或保留自訂圖片代號（own:<id>）；留空還原預設');
+    rawInp.onchange = (e) => applyArtValue(e.target.value);
+    topRow.appendChild(rawInp);
+  }
+
+  wrap.appendChild(topRow);
+
+  if (isOwn) {
+    const ownTag = document.createElement('span');
+    ownTag.className = 'mini-tag info';
+    ownTag.textContent = _designPcL('art.own_hint', '🖼️ 自訂圖片 (save/own_art/{id}.png)', { id: curVal.slice(4) });
+    ownTag.title = _designPcL('art.own_hint.tip', '此角色使用遊戲自訂圖片，圖片與裁切設定存放於遊戲資料夾 save/own_art/ 內');
+    wrap.appendChild(ownTag);
+  }
+
+  return wrap;
+}
+
+function _buildHeroineBirthDaysControl(hObj, hKey) {
+  const curRaw = hObj?.self?.birth_days;
+  const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
+  const hadInit = initRaw !== undefined;
+  const effDays = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
+    ? Number(curRaw)
+    : 14;
+  const awareDay = Math.max(1, Math.floor(effDays / 2));
+  const isChanged = (curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw));
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  wrap.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+  if (isChanged) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    revBtn.textContent = '↺';
+    revBtn.title = L('common.revert_to', { val: hadInit ? initRaw : '14' });
+    revBtn.onclick = () => {
+      if (!hadInit) {
+        if (hObj.self) delete hObj.self.birth_days;
+      } else {
+        if (!hObj.self) hObj.self = {};
+        hObj.self.birth_days = initRaw;
+      }
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.min = '3';
+  inp.max = '60';
+  inp.step = '1';
+  inp.className = 'w-num-sm';
+  inp.value = curRaw !== undefined && curRaw !== null ? String(curRaw) : '';
+  inp.placeholder = '14';
+  if (isChanged) inp.classList.add('is-changed');
+  inp.onchange = (e) => {
+    const raw = e.target.value.trim();
+    if (!raw) {
+      if (!hadInit) {
+        if (hObj.self) delete hObj.self.birth_days;
+      } else {
+        if (!hObj.self) hObj.self = {};
+        hObj.self.birth_days = 14;
+      }
+    } else {
+      const n = Math.max(3, Math.min(60, Math.round(Number(raw) || 14)));
+      if (!hObj.self) hObj.self = {};
+      hObj.self.birth_days = n;
+    }
+    notifyDataChanged();
+  };
+  wrap.appendChild(inp);
+
+  const note = document.createElement('span');
+  note.className = 'mini-tag';
+  note.textContent = _designPcL('hero.field.birth_days.aware_badge', '察覺 D{d}', { d: awareDay });
+  note.title = _designPcL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數');
+  wrap.appendChild(note);
+
+  return wrap;
+}
+
+function _buildHeroineExpPastControl(hObj, hKey) {
+  const curObj = (hObj?.exp_past && typeof hObj.exp_past === 'object') ? hObj.exp_past : null;
+  const initObj = getInitialByPath(['heroines', hKey, 'exp_past']);
+  const hadInit = initObj !== undefined && initObj !== null && typeof initObj === 'object';
+  const curCount = Number(curObj?.count) || 0;
+  const curPartners = Number(curObj?.partners) || 0;
+  const initCount = Number(initObj?.count) || 0;
+  const initPartners = Number(initObj?.partners) || 0;
+  const isChanged = (Boolean(curObj) !== hadInit) || (curCount !== initCount) || (curPartners !== initPartners);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  wrap.style.cssText = 'display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;';
+
+  if (isChanged) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    revBtn.textContent = '↺';
+    revBtn.title = L('common.revert_to', { val: hadInit ? `${initCount}/${initPartners}` : L('common.none') });
+    revBtn.onclick = () => {
+      if (!hadInit) delete hObj.exp_past;
+      else hObj.exp_past = structuredClone(initObj);
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  const updateExpPast = (nextC, nextP) => {
+    const c = Math.max(0, Math.round(Number(nextC) || 0));
+    const p = Math.max(0, Math.round(Number(nextP) || 0));
+    if (c === 0 && p === 0 && !hadInit) {
+      delete hObj.exp_past;
+    } else {
+      if (!hObj.exp_past || typeof hObj.exp_past !== 'object') hObj.exp_past = {};
+      hObj.exp_past.count = c;
+      hObj.exp_past.partners = p;
+    }
+    notifyDataChanged();
+  };
+
+  const lblC = document.createElement('span');
+  lblC.style.cssText = 'font-size:0.8em; color:var(--text-sub);';
+  lblC.textContent = _designPcL('hero.exp_past.count_short', '次數');
+  const inpC = document.createElement('input');
+  inpC.type = 'number';
+  inpC.min = '0';
+  inpC.className = 'w-num-sm';
+  inpC.value = curObj ? String(curCount) : '';
+  inpC.placeholder = '0';
+  if (isChanged) inpC.classList.add('is-changed');
+  inpC.onchange = (e) => updateExpPast(e.target.value, curPartners);
+
+  const lblP = document.createElement('span');
+  lblP.style.cssText = 'font-size:0.8em; color:var(--text-sub);';
+  lblP.textContent = _designPcL('hero.exp_past.partners_short', '人數');
+  const inpP = document.createElement('input');
+  inpP.type = 'number';
+  inpP.min = '0';
+  inpP.className = 'w-num-sm';
+  inpP.value = curObj ? String(curPartners) : '';
+  inpP.placeholder = '0';
+  if (isChanged) inpP.classList.add('is-changed');
+  inpP.onchange = (e) => updateExpPast(curCount, e.target.value);
+
+  wrap.append(lblC, inpC, lblP, inpP);
+  return wrap;
 }
 
 function createMatrixTalentToggle(holderObj, talentSpec, initPath) {
@@ -236,8 +496,32 @@ function renderSingleHeroineDesignModal(body, hKey, opts = {}) {
   const grid = document.createElement('div');
   grid.className = embeddedInCharTab ? 'grid tab1-design-grid' : 'grid modal-grid-2';
 
+  const presetPillWrap = (() => {
+    const grp = document.createElement('div');
+    grp.className = 'pill-group';
+    const curPreset = (typeof detectHeroineOfficialPresetId === 'function') ? detectHeroineOfficialPresetId(hObj) : '';
+    const presets = (typeof HEROINE_OFFICIAL_PERSONALITY_PRESETS !== 'undefined') ? HEROINE_OFFICIAL_PERSONALITY_PRESETS : [];
+    presets.forEach(pr => {
+      const p = document.createElement('span');
+      p.className = `pill${curPreset === pr.id ? ' selected' : ''}`;
+      p.textContent = _designPcL(pr.labelKey, pr.id);
+      p.title = _designPcL(`${pr.labelKey}.desc`, '依遊戲官方性格類型批次套用對應個性欄位');
+      p.onclick = () => {
+        if (typeof applyHeroineOfficialPreset === 'function') {
+          applyHeroineOfficialPreset(hObj, pr.id);
+          notifyDataChanged();
+        }
+      };
+      grp.appendChild(p);
+    });
+    return grp;
+  })();
+
   const traitRows = [
     [L('hero.field.fertility'), createPillGroup(lazyHeroSelf, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), false, "self.fertility"],
+    [_designPcL('hero.field.birth_days', '距生產天數'), _buildHeroineBirthDaysControl(hObj, hKey), _designPcL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數'), false, "self.birth_days"],
+    [_designPcL('pc.field.exp_past', '過去經驗'), _buildHeroineExpPastControl(hObj, hKey), _designPcL('hero.exp_past.tip', '開局前過去性經驗次數與人數；皆歸零且原檔無此鍵時自動移除'), false, "exp_past"],
+    [_designPcL('hero.preset.label', '性格類型'), presetPillWrap, _designPcL('hero.preset.tip', '遊戲官方預設性格類型，點擊後依官方規則套用對應個性項目'), false],
     [L('hero.traits.sociability'), createPillGroup(lazyHeroTraits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, false, "traits.sociability"],
     [L('hero.traits.chastity'), createPillGroup(lazyHeroTraits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, false, "traits.chastity"],
     [L('hero.traits.fickleness'), createPillGroup(lazyHeroTraits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, false, "traits.fickleness"],
@@ -408,7 +692,10 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
     return box;
   })();
 
-  const talentPool = getMenTalentsWithDetected([m]);
+  const initManObj = getInitialByPath(['men', mKey]);
+  const talentPool = getMenTalentsWithDetected([m], initManObj ? [initManObj] : null);
+  const officialManSpecs = talentPool.filter(t => !t.isLegacy);
+  const legacyManSpecs = talentPool.filter(t => t.isLegacy);
 
   if (embeddedInCharTab) {
     // 欄 1：基礎設定 ＋ 2×2 緊湊四維格
@@ -420,6 +707,7 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
     ]);
     const baseRows = [
       [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), false, "pattern"],
+      [_designPcL('man.field.art', '外觀'), _buildArtSelectorControl(m, ["men", mKey, "art"]), _designPcL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), false, "art"],
       [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), false, "power"],
       [L('man.field.size'), manSizeCtrl, L('man.field.size.tip'), false, "size"],
       [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), false, "cum_speed"],
@@ -440,43 +728,34 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
     ];
     grid.appendChild(buildCard(_designPcL('design.man_modal.card_axes_only', '🎭 偏好與行為六軸'), axesOnlyRows));
 
-    // 欄 3：具備素質（成長・精力・互動 7 項 ＋ 自主行為 AI 4 項）
-    const coreIds = (typeof PC_EFFECTIVE_TALENT_IDS !== 'undefined')
-      ? PC_EFFECTIVE_TALENT_IDS
-      : ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill', 'potent', 'leads', 'wants_led'];
-    const aiIds = (typeof PC_NPC_ONLY_TALENT_IDS !== 'undefined')
-      ? PC_NPC_ONLY_TALENT_IDS
-      : ['night_raid', 'ply_drink', 'blackmail', 'ntr_hobby'];
-    const poolMap = new Map(talentPool.map(t => [t.id, t]));
-    const coreSpecs = coreIds.map(id => poolMap.get(id)).filter(Boolean);
-    const aiSpecs = aiIds.map(id => poolMap.get(id)).filter(Boolean);
-    const knownSet = new Set([...coreIds, ...aiIds]);
-    const extraSpecs = talentPool.filter(t => !knownSet.has(t.id));
-
+    // 欄 3：具備素質（官方 8 項；若存檔原帶舊版 3 項則額外顯示舊版殘留區供管理）
     const manTalentRows = [
       [
-        _designPcL('design.man_modal.talents_core_lbl', '📈 成長、精力與互動'),
+        _designPcL('design.man_modal.talents_official_lbl', '✨ 具備素質（官方 8 項）'),
         (typeof createScopedTalentPills === 'function')
-          ? createScopedTalentPills(m, "talents", [...coreSpecs, ...extraSpecs], ["men", mKey, "talents"], { defaultDay: 0 })
-          : createArrayTogglePills(m, "talents", [...coreSpecs, ...extraSpecs], ["men", mKey, "talents"], true),
-        null,
-        true,
-        "talents"
-      ],
-      [
-        _designPcL('design.man_modal.talents_ai_lbl', '🕵️ 自主行為 (AI)'),
-        (typeof createScopedTalentPills === 'function')
-          ? createScopedTalentPills(m, "talents", aiSpecs, ["men", mKey, "talents"], { defaultDay: 0 })
-          : createArrayTogglePills(m, "talents", aiSpecs, ["men", mKey, "talents"], true),
+          ? createScopedTalentPills(m, "talents", officialManSpecs, ["men", mKey, "talents"], { defaultDay: 0 })
+          : createArrayTogglePills(m, "talents", officialManSpecs, ["men", mKey, "talents"], true),
         null,
         true,
         "talents"
       ]
     ];
+    if (legacyManSpecs.length > 0) {
+      manTalentRows.push([
+        _designPcL('design.man_modal.talents_legacy_lbl', '🏷️ 舊版殘留素質'),
+        (typeof createScopedTalentPills === 'function')
+          ? createScopedTalentPills(m, "talents", legacyManSpecs, ["men", mKey, "talents"], { defaultDay: 0 })
+          : createArrayTogglePills(m, "talents", legacyManSpecs, ["men", mKey, "talents"], true),
+        _designPcL('design.man_modal.talents_legacy_tip', '此存檔保留了早期版本素質（現行版本已整合至行為手段「霸王硬上弓／持續威脅」），編輯器不自動移除，可自行開關'),
+        true,
+        "talents"
+      ]);
+    }
     grid.appendChild(buildCard(_designPcL('design.man_modal.card_talents', '✨ 【{name}】具備素質', { name: m.name || mKey }), manTalentRows));
   } else {
     const baseRows = [
       [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), false, "pattern"],
+      [_designPcL('man.field.art', '外觀'), _buildArtSelectorControl(m, ["men", mKey, "art"]), _designPcL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), false, "art"],
       [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), false, "power"],
       [L('man.field.size'), manSizeCtrl, L('man.field.size.tip'), false, "size"],
       [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), false, "cum_speed"],
@@ -496,8 +775,17 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
       [L('man.axes.stance'), createAxisPillGroup(lazyManAxes, "stance", "m_stance", ["men", mKey, "axes", "stance"]), L('man.axes.stance.tip'), false, "axes.stance"],
       [L('man.axes.roughness'), createAxisPillGroup(lazyManAxes, "roughness", "roughness", ["men", mKey, "axes", "roughness"]), L('man.axes.roughness.tip'), false, "axes.roughness"],
       [L('man.flag.natural_ntr'), createInput(m, "natural_ntr", "boolean", null, null, false, ["men", mKey, "natural_ntr"]), L('man.flag.natural_ntr.tip'), false, "natural_ntr"],
-      [L('design.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", talentPool, ["men", mKey, "talents"], true), null, true, "talents"]
+      [L('design.man_modal.lbl_talents'), createArrayTogglePills(m, "talents", officialManSpecs, ["men", mKey, "talents"], true), null, true, "talents"]
     ];
+    if (legacyManSpecs.length > 0) {
+      axesRows.push([
+        _designPcL('design.man_modal.talents_legacy_lbl', '🏷️ 舊版殘留素質'),
+        createArrayTogglePills(m, "talents", legacyManSpecs, ["men", mKey, "talents"], true),
+        _designPcL('design.man_modal.talents_legacy_tip', '此存檔保留了早期版本素質（現行版本已整合至行為手段「霸王硬上弓／持續威脅」），編輯器不自動移除，可自行開關'),
+        true,
+        "talents"
+      ]);
+    }
     grid.appendChild(buildCard(L('design.man_modal.card_axes_v14'), axesRows));
   }
 
@@ -626,6 +914,7 @@ function renderMenCompareMatrix(area) {
 
   addSectionRow(L('design.men_matrix.sec_base'));
   addCompareRow(L('man.field.pattern'), (m, k) => createAxisPillGroup(m, "pattern", "pattern", ["men", k, "pattern"]), L('man.field.pattern.tip'), "pattern");
+  addCompareRow(_designPcL('man.field.art', '外觀'), (m, k) => _buildArtSelectorControl(m, ["men", k, "art"], { compact: true }), _designPcL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), "art");
   addCompareRow(L('man.field.power'), (m, k) => createPillGroup(m, "power", "power", null, ["men", k, "power"]), L('man.field.power.tip'), "power");
 
   addCompareRow(L('design.men_matrix.row_stats'), (m, k) => {
@@ -702,7 +991,8 @@ function renderMenCompareMatrix(area) {
   }, L('man.flag.natural_ntr.tip'), "natural_ntr");
 
   addSectionRow(L('design.men_matrix.sec_talents'));
-  const matrixTalents = getMenTalentsWithDetected(manKeys.map(k => saveData.men[k]));
+  const initMenObjs = manKeys.map(k => getInitialByPath(['men', k])).filter(Boolean);
+  const matrixTalents = getMenTalentsWithDetected(manKeys.map(k => saveData.men[k]), initMenObjs);
   matrixTalents.forEach(t => {
     addCompareRow(t.label, (m, k) => createMatrixTalentToggle(m, t, ["men", k, "talents"]), t.desc, t.id);
   });
@@ -1371,7 +1661,8 @@ function _buildPcBuildControl(pc, onUpdated = null) {
   const knownSpecs = [
     { val: 'small',  rawLbl: _designPcL('pc.build.small',  '身材矮小 (small)') },
     { val: 'medium', rawLbl: _designPcL('pc.build.medium', '身材中等 (medium)') },
-    { val: 'large',  rawLbl: _designPcL('pc.build.large',  '身材高大 (large)') }
+    { val: 'large',  rawLbl: _designPcL('pc.build.large',  '身材高大 (large)') },
+    { val: 'femboy', rawLbl: _designPcL('pc.build.femboy', '偽娘 (femboy)') }
   ];
   const knownVals = new Set(knownSpecs.map(s => s.val));
   const curVal = String(pc?.build ?? '');
@@ -1493,20 +1784,11 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
     return box;
   })();
 
-  // 天賦素質區塊（Tab 2 右卡獨立顯示 / Tab 6 併於右卡下方）
-  const effIds = (typeof PC_EFFECTIVE_TALENT_IDS !== 'undefined')
-    ? PC_EFFECTIVE_TALENT_IDS
-    : ['grow_vitality', 'grow_charm', 'grow_stealth', 'grow_skill', 'potent', 'leads', 'wants_led'];
-  const npcIds = (typeof PC_NPC_ONLY_TALENT_IDS !== 'undefined')
-    ? PC_NPC_ONLY_TALENT_IDS
-    : ['night_raid', 'ply_drink', 'blackmail', 'ntr_hobby'];
-
-  const allManSpecs = getMenTalentsWithDetected([pc]);
-  const specById = new Map(allManSpecs.map(s => [s.id, s]));
-  const effSpecs = effIds.map(id => specById.get(id)).filter(Boolean);
-  const npcSpecs = npcIds.map(id => specById.get(id)).filter(Boolean);
-  const knownSet = new Set([...effIds, ...npcIds]);
-  const extraSpecs = allManSpecs.filter(s => !knownSet.has(s.id));
+  // 天賦素質區塊（官方 8 項；若舊檔原帶舊版 3 項才動態顯示「舊版殘留」區）
+  const initPcObj = getInitialByPath(['pc']);
+  const allPcSpecs = getMenTalentsWithDetected([pc], initPcObj ? [initPcObj] : null);
+  const officialPcSpecs = allPcSpecs.filter(s => !s.isLegacy);
+  const legacyPcSpecs = allPcSpecs.filter(s => s.isLegacy);
 
   const talentArea = document.createElement('div');
   talentArea.style.cssText = 'display:flex; flex-direction:column; gap:8px; width:100%;';
@@ -1515,36 +1797,37 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
   effHint.style.cssText = 'font-size:0.78em; color:var(--text-sub); line-height:1.45;';
   effHint.textContent = _designPcL(
     'design.pc.talents_eff_hint',
-    '實測對主角即時生效（成長類 +50%、主導/被主導自身量表 +30%、精力強射精量 +5 且與強精劑疊加）；遊戲狀態欄不顯示。'
+    '對應遊戲官方 8 項主角素質（含成長加速、主導／被主導、精力強與綠帽癖）。'
   );
   talentArea.appendChild(effHint);
 
   const effPills = (typeof createScopedTalentPills === 'function')
-    ? createScopedTalentPills(pc, 'talents', [...effSpecs, ...extraSpecs], ['pc', 'talents'], { defaultDay: 0 })
-    : createArrayTogglePills(pc, 'talents', [...effSpecs, ...extraSpecs], ['pc', 'talents'], true);
+    ? createScopedTalentPills(pc, 'talents', officialPcSpecs, ['pc', 'talents'], { defaultDay: 0 })
+    : createArrayTogglePills(pc, 'talents', officialPcSpecs, ['pc', 'talents'], true);
   talentArea.appendChild(effPills);
 
-  const hasAnyNpcTalent = Array.isArray(pc.talents) && pc.talents.some(t => npcIds.includes(t?.id));
-  const npcDetails = document.createElement('details');
-  npcDetails.style.cssText = 'margin-top:4px; padding:6px 8px; background:#11111b; border:1px dashed #313244; border-radius:6px;';
-  if (hasAnyNpcTalent) npcDetails.open = true;
+  if (legacyPcSpecs.length > 0) {
+    const legDetails = document.createElement('details');
+    legDetails.style.cssText = 'margin-top:4px; padding:6px 8px; background:#11111b; border:1px dashed #313244; border-radius:6px;';
+    legDetails.open = true;
 
-  const npcSum = document.createElement('summary');
-  npcSum.style.cssText = 'cursor:pointer; font-size:0.78em; color:var(--text-muted); user-select:none;';
-  npcSum.textContent = _designPcL(
-    'design.pc.talents_npc_summary',
-    '🧪 NPC 自主行為素質（4 項・對玩家主控無顯著效果，僅供研究留存）'
-  );
-  npcDetails.appendChild(npcSum);
+    const legSum = document.createElement('summary');
+    legSum.style.cssText = 'cursor:pointer; font-size:0.78em; color:var(--text-muted); user-select:none;';
+    legSum.textContent = _designPcL(
+      'design.pc.talents_legacy_summary',
+      '🏷️ 舊版殘留素質（存檔保留，不自動移除）'
+    );
+    legDetails.appendChild(legSum);
 
-  const npcBody = document.createElement('div');
-  npcBody.style.marginTop = '8px';
-  const npcPills = (typeof createScopedTalentPills === 'function')
-    ? createScopedTalentPills(pc, 'talents', npcSpecs, ['pc', 'talents'], { defaultDay: 0 })
-    : createArrayTogglePills(pc, 'talents', npcSpecs, ['pc', 'talents'], true);
-  npcBody.appendChild(npcPills);
-  npcDetails.appendChild(npcBody);
-  talentArea.appendChild(npcDetails);
+    const legBody = document.createElement('div');
+    legBody.style.marginTop = '8px';
+    const legPills = (typeof createScopedTalentPills === 'function')
+      ? createScopedTalentPills(pc, 'talents', legacyPcSpecs, ['pc', 'talents'], { defaultDay: 0 })
+      : createArrayTogglePills(pc, 'talents', legacyPcSpecs, ['pc', 'talents'], true);
+    legBody.appendChild(legPills);
+    legDetails.appendChild(legBody);
+    talentArea.appendChild(legDetails);
+  }
 
   const buildStandalonePcTalentCard = () => {
     const card = buildCard(_designPcL('design.pc.lbl_talents', '✨ 主角天賦素質'), []);
@@ -1555,6 +1838,7 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
   // Tab 2 三欄均衡：欄 1 外觀與生理 ｜ 欄 2 基礎能力 (2×2) ｜ 欄 3 ✨ 主角天賦素質
   const physRows = [
     [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
+    [_designPcL('pc.field.art', '外觀'), _buildArtSelectorControl(pc, ['pc', 'art'], { onUpdated: rerenderSelf }), _designPcL('pc.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨體格決定'), false, 'pc.art'],
     [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
     [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed']
   ];

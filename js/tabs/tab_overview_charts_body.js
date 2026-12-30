@@ -538,7 +538,7 @@ function _renderBodyDangerPairsTable(dangerCard, danger, isPotMode) {
     if (f.code === 'ovul' || f.code === 'sleep_drug' || f.code === 'stamina_boost' || f.code === 'hypno_active' || f.code === 'perc_cycle_safe' || f.code === 'perc_innocent' || f.code === 'perc_lover') {
       return `<span class="chart-drug-tag">${txt}</span>`;
     }
-    if (f.code === 'night_raid' || f.code === 'unaware_in' || f.code === 'danger_today') return `<span class="chart-noncon-tag">${txt}</span>`;
+    if (f.code === 'night_raid' || f.code === 'force_approach' || f.code === 'threat_approach' || f.code === 'unaware_in' || f.code === 'danger_today') return `<span class="chart-noncon-tag">${txt}</span>`;
     if (f.polarity === 'neg') return `<span class="chart-buf-tag">${txt}</span>`;
     if (f.code === 'dev_mid' || f.code === 'aff_high' || f.code === 'body_approach' || f.code === 'danger_soon') {
       return `<span class="mini-tag info">${txt}</span>`;

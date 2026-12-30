@@ -1,4 +1,4 @@
-// === 靜態資料與選項定義（v4.9：Trial ver 0.5 / Save v52 結構，雙域正交遊戲資料鍵名由 lang_*.js 提供） ===
+// === 靜態資料與選項定義（ver 1.00 / 1.01 · Save v54 結構，雙域正交遊戲資料鍵名由 lang_*.js 提供） ===
 
 const _T = (k) => (window.ACTIVE_LANG && window.ACTIVE_LANG[k]) || (typeof LANG_ZH_TW !== 'undefined' && LANG_ZH_TW[k]) || k;
 
@@ -43,23 +43,23 @@ const PILL_OPTIONS = {
   size: _buildPills("man.field.size", ["tiny", "small", "large", "huge"]),
   cum_speed: _buildPills("man.field.cum_speed", ["early", "normal", "late"]),
   fertility: _buildPills("hero.field.fertility", ["off", "low", "normal", "high", "certain"]),
-  // 房客（男角）6 軸（ver 0.5 / Save v52 現行規格）
-  m_taste_trait: _buildPills("man.axes.taste_trait", ["quiet", "shy", "bold"]),
-  m_taste_scene: _buildPills("man.axes.taste_scene", ["single", "lonely", "taken"]),
-  m_approach: _buildPills("man.axes.approach", ["court", "body"]),
-  m_keep: _buildPills("man.axes.keep", ["devoted", "harem"]),
-  m_stance: _buildPills("man.axes.stance", ["hide", "normal", "flaunt"]),
+  // 房客（男角）6 軸（ver 1.00 / 1.01 · Save v54 完整 29 項官方順序）
+  m_taste_trait: _buildPills("man.axes.taste_trait", ["quiet", "bold", "shy", "devoted", "fickle", "sensitive", "lusty"]),
+  m_taste_scene: _buildPills("man.axes.taste_scene", ["taken", "single", "lonely", "estranged", "green", "developed"]),
+  m_approach: _buildPills("man.axes.approach", ["court", "body", "prey", "force", "threat"]),
+  m_keep: _buildPills("man.axes.keep", ["devoted", "harem", "body_only", "toss"]),
+  m_stance: _buildPills("man.axes.stance", ["normal", "hide", "flaunt", "possessive"]),
   roughness: _buildPills("man.axes.roughness", ["gentle", "normal", "rough"]),
-  // 女主角個性 9 維（ver 0.5 / Save v52 補齊 12 女角全枚舉值）
+  // 女主角個性 9 維（ver 1.00 / 1.01 · Save v54 官方由左至右順序）
   h_sociability: _buildPills("hero.traits.sociability", ["aloof", "reserved", "sociable", "outgoing"]),
-  h_chastity: _buildPills("hero.traits.chastity", ["lover_only", "cautious", "moody", "loose"]),
+  h_chastity: _buildPills("hero.traits.chastity", ["anyone", "loose", "moody", "lover_only", "cautious"]),
   h_fickleness: _buildPills("hero.traits.fickleness", ["devoted", "careful", "easy", "fickle"]),
   h_jealousy: _buildPills("hero.traits.jealousy", ["indifferent", "easygoing", "jealous", "possessive"]),
-  h_initiative: _buildPills("hero.traits.initiative", ["passive", "modest", "active"]),
+  h_initiative: _buildPills("hero.traits.initiative", ["passive", "modest", "active", "aggressive"]),
   h_sensitivity: _buildPills("hero.traits.sensitivity", ["dull", "slightly_dull", "sensitive", "very_sensitive"]),
   h_loneliness: _buildPills("hero.traits.loneliness", ["fine", "sometimes", "lonely", "needy"]),
   h_libido: _buildPills("hero.traits.libido", ["low", "modest", "high", "insatiable"]),
-  h_shyness: _buildPills("hero.traits.shyness", ["shy", "normal", "bold"])
+  h_shyness: _buildPills("hero.traits.shyness", ["shy", "normal", "bold", "exhibitionist"])
 };
 
 // 幻想鄉 8 大區域標籤（裝飾圖示由 map_data.js 的 MAP_ZONE_ICONS 單一來源提供）
@@ -129,7 +129,7 @@ const REL_LABELS = _buildDict("side.rel", [
 
 const VERIFIED_OPTIONS = {
   slot: _buildOpts("slot", ["early", "morning", "noon", "evening", "night", "late"]),
-  difficulty: _buildOpts("rule.difficulty", ["easy", "normal", "hard"]),
+  difficulty: _buildOpts("rule.difficulty", ["very_easy", "easy", "normal", "hard", "very_hard"]),
   fertility: PILL_OPTIONS.fertility.map(o => ({ val: o.val, label: o.label })),
   lend_level: _buildOpts("side.field.lend_level", ["all", "condom", "oral", "none"]),
   relation: Object.entries(REL_LABELS).map(([val, label]) => ({ val, label })),
@@ -184,24 +184,99 @@ const VERIFIED_OPTIONS = {
   roughness: PILL_OPTIONS.roughness.map(o => ({ val: o.val, label: o.label }))
 };
 
-// 保留供舊版 v0.13 Blueprint JSON 單向匯入濾除已廢除之 5 項舊素質
+// 保留供舊版 Blueprint JSON 單向匯入濾除已廢除之 5 項舊素質
 const LEGACY_REMOVED_MEN_TALENT_IDS = new Set([
   "womanizer", "buys_sex", "backs_off", "elope", "lend_demand"
 ]);
 
-// 現行 11 項房客（男角）素質
-const VERIFIED_MEN_TALENTS = _buildTalents("man.talent", [
-  "night_raid", "ply_drink", "blackmail", "ntr_hobby",
-  "leads", "wants_led",
+// ver 1.00 / 1.01 官方男角與主角共用 8 項素質（與遊戲開局設定完全對齊）
+const OFFICIAL_MEN_TALENT_IDS = [
+  "leads", "wants_led", "ntr_hobby",
   "grow_charm", "grow_stealth", "grow_vitality", "grow_skill", "potent"
-]);
+];
 
-// 19 項女角先天素質（ver 0.5 新增 pushover / wants_led / drifter / leads / serves / solo_prone）
+// 舊版殘留之 3 項男角素質（遊戲已整合至行為六軸 approach: force / threat；若存檔原帶則保留顯示並標註，不參與新建與重骰）
+const LEGACY_MEN_TALENT_IDS = ["night_raid", "ply_drink", "blackmail"];
+const LEGACY_MEN_TALENT_SET = new Set(LEGACY_MEN_TALENT_IDS);
+
+const OFFICIAL_MEN_TALENTS = _buildTalents("man.talent", OFFICIAL_MEN_TALENT_IDS);
+const LEGACY_MEN_TALENTS = _buildTalents("man.talent", LEGACY_MEN_TALENT_IDS);
+
+// 全男角素質查表清單（官方 8 項 ＋ 舊版殘留 3 項，供名稱顯示與舊檔兼容共用）
+const VERIFIED_MEN_TALENTS = [...OFFICIAL_MEN_TALENTS, ...LEGACY_MEN_TALENTS];
+
+// 20 項女角先天素質（補齊 ver 1.00 / 1.01 實檔確認之 weak_drinker）
 const INNATE_HEROINE_TALENTS = _buildTalents("hero.talent.innate", [
-  "money_weak", "drinker", "strong_drinker", "flirty", "night_owl", "danger_heat",
+  "money_weak", "drinker", "weak_drinker", "strong_drinker", "flirty", "night_owl", "danger_heat",
   "guiltless", "temperamental", "dependent", "crybaby", "shy_stranger", "cool", "serious",
   "pushover", "wants_led", "drifter", "leads", "serves", "solo_prone"
 ]);
+
+// 女主角官方 3 套性格類型預設（對應遊戲內「性格類型」，僅局部覆寫官方欄位）
+const HEROINE_OFFICIAL_PERSONALITY_PRESETS = [
+  {
+    id: "devoted",
+    labelKey: "hero.preset.devoted",
+    traits: { chastity: "lover_only", fickleness: "devoted", jealousy: "jealous" }
+  },
+  {
+    id: "swayed",
+    labelKey: "hero.preset.swayed",
+    traits: { chastity: "moody", fickleness: "fickle", initiative: "active", sensitivity: "sensitive", loneliness: "needy" }
+  },
+  {
+    id: "slutty",
+    labelKey: "hero.preset.slutty",
+    traits: { chastity: "loose", fickleness: "easy", jealousy: "indifferent", initiative: "aggressive", libido: "insatiable" }
+  }
+];
+
+// 主角與男房客外觀剪影群組（24 款官方剪影 ＋ 預設 "" ＋ 自訂圖片 own:<16hex>）
+const ART_PRESET_GROUPS = [
+  { group: "chara",  prefix: "man:chara:",  count: 4 },
+  { group: "naive",  prefix: "man:naive:",  count: 4 },
+  { group: "pushy",  prefix: "man:pushy:",  count: 4 },
+  { group: "femboy", prefix: "man:femboy:", count: 4 },
+  { group: "extra",  prefix: "free:extra:", count: 8 }
+];
+
+const ART_PRESET_IDS = ART_PRESET_GROUPS.flatMap(g =>
+  Array.from({ length: g.count }, (_, idx) => `${g.prefix}${idx + 1}`)
+);
+
+function formatArtDisplayLabel(artVal) {
+  const raw = String(artVal ?? "").trim();
+  const tr = (k, fb, vars = null) => {
+    let s = (typeof L === "function") ? L(k, vars) : _T(k);
+    if (!s || s === k) {
+      s = fb;
+      if (vars) Object.entries(vars).forEach(([vk, vv]) => { s = s.replaceAll(`{${vk}}`, String(vv)); });
+    }
+    return s;
+  };
+  if (!raw) return tr("art.default", "預設（隨體格／類型）");
+  if (raw.startsWith("own:")) {
+    return tr("art.own_badge", "自訂圖片 ({id})", { id: raw.slice(4) });
+  }
+  const mMan = /^man:(chara|naive|pushy|femboy):(\d+)$/.exec(raw);
+  if (mMan) {
+    const grpLbl = tr(`art.group.${mMan[1]}`, mMan[1]);
+    return `${grpLbl} ${mMan[2]}`;
+  }
+  const mExtra = /^free:extra:(\d+)$/.exec(raw);
+  if (mExtra) {
+    const grpLbl = tr("art.group.extra", "額外");
+    return `${grpLbl} ${mExtra[1]}`;
+  }
+  return raw;
+}
+
+function getArtPresetOptions() {
+  return [
+    { val: "", label: formatArtDisplayLabel("") },
+    ...ART_PRESET_IDS.map(id => ({ val: id, label: `${formatArtDisplayLabel(id)} (${id})` }))
+  ];
+}
 
 // 13 項女角後天／敏感素質（v4.9.3 補入實檔確認之 distrust；其中 motherly / sensitive_* 部分新女角開局即跨池持有）
 const ACQUIRED_HEROINE_TALENTS = _buildTalents("hero.talent.acq", [

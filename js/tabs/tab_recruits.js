@@ -449,19 +449,28 @@ function renderRecruitsEditor(area) {
     return;
   }
 
-  // 共用 11 項房客素質清單：8 項常規招募素質在前，3 項高風險手動素質在後並採稀疏鍵（關閉／還原即 delete）
+  // 官方 8 項招募素質；若存檔候選人原帶舊版 3 項（night_raid / ply_drink / blackmail）才動態顯示並標註舊版殘留（採稀疏鍵，關閉即 delete）
   const activeRecKeys = (typeof RECRUIT_TALENT_KEYS !== 'undefined') ? RECRUIT_TALENT_KEYS : [];
   const activeRecKeySet = new Set(activeRecKeys);
   const talentById = new Map(VERIFIED_MEN_TALENTS.map(t => [t.id, t]));
+  const presentLegacyIds = new Set();
+  [...recList, ...(Array.isArray(initRecList) ? initRecList : [])].forEach(c => {
+    if (!c || typeof c !== 'object') return;
+    VERIFIED_MEN_TALENTS.forEach(t => {
+      if (!activeRecKeySet.has(t.id) && c[t.id]) presentLegacyIds.add(t.id);
+    });
+  });
   const orderedTalents = [
     ...activeRecKeys.map(id => talentById.get(id)).filter(Boolean),
-    ...VERIFIED_MEN_TALENTS.filter(t => !activeRecKeySet.has(t.id))
+    ...VERIFIED_MEN_TALENTS.filter(t => presentLegacyIds.has(t.id))
   ];
+  const legTagLoc = L('man.talent.legacy_tag');
+  const legTag = (legTagLoc && legTagLoc !== 'man.talent.legacy_tag') ? legTagLoc : '舊版殘留';
   const recruitTalentSpecs = orderedTalents.map(t => {
     const isManualOnly = !activeRecKeySet.has(t.id);
     return {
       prop: t.id,
-      label: t.label,
+      label: isManualOnly ? `${t.label} [${legTag}]` : t.label,
       tooltip: `${t.label}：${t.desc}`,
       sparse: isManualOnly,
       pillClass: isManualOnly ? 'is-manual-only' : ''

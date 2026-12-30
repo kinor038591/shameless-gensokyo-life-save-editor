@@ -1248,6 +1248,8 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'title') return `${pcName} · ${L('modal.titles.equipped_lbl')}`;
     if (t1 === 'room') return `${pcName} · ${L('ov.status.th_room')}`;
     if (t1 === 'build') return `${pcName} · ${L('pc.field.build')}`;
+    if (t1 === 'art') return `${pcName} · ${_fbDiff(L('pc.field.art'), 'pc.field.art', '外觀')}`;
+    if (t1 === 'exp_past') return `${pcName} · ${_fbDiff(L('pc.field.exp_past'), 'pc.field.exp_past', '過去經驗')}${t2 ? ` (${t2})` : ''}`;
     if (t1 === 'size') return `${pcName} · ${L('man.field.size')}`;
     if (t1 === 'cum_speed') return `${pcName} · ${L('man.field.cum_speed')}`;
     if (t1 === 'stamina_day') return `${pcName} · ${L('pc.field.stamina_day')}`;
@@ -1271,6 +1273,8 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'room') return `${hName} · ${L('ov.status.th_room')}`;
     if (t2 === 'money') return `${hName} · ${L('stat.money')}`;
     if (t2 === 'owed') return `${hName} · ${L('char.hero.owed_lbl')}`;
+    if (t2 === 'exp_past') return `${hName} · ${_fbDiff(L('pc.field.exp_past'), 'pc.field.exp_past', '過去經驗')}${t3 ? ` (${t3})` : ''}`;
+    if (t2 === 'resident_reason') return `${hName} · 入住原因 (resident_reason)`;
     if (t2 === 'lodge_with') return `${hName} · ${L('hero.field.lodge_with')}`;
     if (t2 === 'night_invite') return `${hName} · ${_fbDiff(L('hero.field.night_invite'), 'hero.field.night_invite', '夜間叫來／邀來對象')}`;
     if (t2 === 'stay_home_day') return `${hName} · ${_fbDiff(L('hero.field.stay_home_day'), 'hero.field.stay_home_day', '約定留在家中日期')}`;
@@ -1296,7 +1300,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       if (t3 === 'danger_log') return `${hName} · 危險期紀錄 (danger_log)`;
       if (t3 === 'pregnancy') return `${hName} · ${L('char.hero.lbl_preg')}${t4 ? ` (${tokens.slice(4).join('.')})` : ''}`;
       if (t3 === 'children') return `${hName} · 子嗣紀錄 (self.children)`;
-      if (t3 === 'birth_days') return `${hName} · 產後天數 (self.birth_days)`;
+      if (t3 === 'birth_days') return `${hName} · ${_fbDiff(L('preg.adv.birth_days'), 'preg.adv.birth_days', '距生產天數')} (self.birth_days)`;
       if (t3 === 'child_talk_day') return `${hName} · 談論孩子日 (self.child_talk_day)`;
       if (t3 === 'report_visit') return `${hName} · ${_fbDiff(L('hero.field.report_visit'), 'hero.field.report_visit', '主動回報情事')}`;
       if (t3 === 'undressed_from' || t3 === 'undressed_room' || t3 === 'undressed_seen_by') {
@@ -1356,6 +1360,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       const mf = L(`man.field.${t2}`);
       return `${mName} · ${(mf && mf !== `man.field.${t2}`) ? mf : t2}`;
     }
+    if (t2 === 'art') return `${mName} · ${_fbDiff(L('man.field.art'), 'man.field.art', '外觀')}`;
     if (t2 === 'natural_ntr') return `${mName} · ${L('man.flag.natural_ntr')}`;
     if (t2 === 'gift_today_day' || t2 === 'gift_day') return `${mName} · 最近贈禮日 (${t2})`;
     if (t2 === 'numbed_day') return `${mName} · ${L('man.field.numbed_day')}`;
@@ -1363,7 +1368,13 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'letter') return `${mName} · ${_fbDiff(L('man.field.letter'), 'man.field.letter', '收信約會／偽造信件')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
     if (t2 === 'searched') return `${mName} · ${_fbDiff(L('man.field.searched'), 'man.field.searched', '房間遭搜查紀錄')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
     if (t2 === 'stolen') return `${mName} · ${_fbDiff(L('man.field.stolen'), 'man.field.stolen', '房間遭竊紀錄')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
-    if (t2 === 'pack' && t3 === 'noncon' && t4 === 'sleep_drug') return `${mName} · ${L('stat.sleep_drug')}`;
+    if (t2 === 'pack' && t3 === 'noncon') {
+      if (t4 === 'sleep_drug') return `${mName} · ${L('stat.sleep_drug')}`;
+      if (t4 === 'held' || t4 === 'held_hands_off' || t4 === 'held_steer' || t4 === 'suggestions' || t4 === 'gave_up') {
+        return `${mName} · 脅迫／催眠紀錄 (${t4})`;
+      }
+      return `${mName} · 特殊互動狀態 (${tokens.slice(3).join('.')})`;
+    }
     const stLoc = t2 ? L(`stat.${t2}`) : '';
     if (stLoc && stLoc !== `stat.${t2}`) return `${mName} · ${stLoc}`;
     return `${mName} · ${tokens.slice(2).join('.')}`;

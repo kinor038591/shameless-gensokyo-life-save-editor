@@ -6,7 +6,7 @@ const RECRUIT_ARCHETYPE_META = new WeakMap();
 const RECRUIT_ROLLED_STATS_META = new WeakMap();
 const RECRUIT_SEEN_NAMES = new WeakMap();
 
-// 分層素質池（有效招募／隨機素質，共 8 項；另 3 項高破壞性素質僅供手動稀疏鍵開關）
+// 分層素質池（官方 8 項招募／隨機素質；另 3 項舊版殘留素質僅在舊檔原帶時保留顯示，絕不骰出）
 const RECRUIT_TRAIT_TALENT_KEYS = ["ntr_hobby", "leads", "wants_led"];
 const RECRUIT_GROW_TALENT_KEYS = ["grow_charm", "grow_skill", "grow_vitality", "grow_stealth"];
 const RECRUIT_SPECIAL_TALENT_KEY = "potent";
@@ -39,18 +39,18 @@ const POWER_STAT_CENTERS = {
 
 // 5 組內建原型（4 基本套餐 ＋ 1 特殊項目「潛力成長股」）
 const RECRUIT_ARCHETYPES = {
-  // 🌱 純愛專一型：偏認真追求、專一、溫柔、偏向單身或文靜／害羞女角
+  // 🌱 純愛專一型：偏認真追求、專一、溫柔、偏向單身／青澀或文靜／專一女角
   naive: {
     pattern: { naive: 100 },
     power: { weak: 35, mid: 50, strong: 12, strongest: 3 },
     size: { tiny: 10, small: 45, large: 35, huge: 10 },
     cum_speed: { early: 25, normal: 55, late: 20 },
     axes: {
-      taste_trait: { quiet: 50, shy: 35, bold: 15 },
-      taste_scene: { single: 60, lonely: 32, taken: 8 },
-      approach:    { court: 88, body: 12 },
-      keep:        { devoted: 85, harem: 15 },
-      stance:      { hide: 60, normal: 35, flaunt: 5 },
+      taste_trait: { quiet: 28, shy: 24, devoted: 26, bold: 8, fickle: 4, sensitive: 6, lusty: 4 },
+      taste_scene: { single: 42, lonely: 22, green: 20, estranged: 8, taken: 4, developed: 4 },
+      approach:    { court: 76, prey: 16, body: 8, force: 0, threat: 0 },
+      keep:        { devoted: 82, harem: 14, body_only: 2, toss: 2 },
+      stance:      { hide: 50, normal: 36, possessive: 10, flaunt: 4 },
       roughness:   { gentle: 70, normal: 25, rough: 5 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
@@ -61,19 +61,19 @@ const RECRUIT_ARCHETYPES = {
     statOffsets: { charm: 0, skill: 0, vitality: 6, stealth: -4 }
   },
 
-  // 🥂 輕浮後宮型：偏後宮、魅力與性技突出，偏好怕寂寞或已有戀人的對象
+  // 🥂 輕浮後宮型：偏後宮／只要身體／趁虛而入，魅力與性技突出，偏好易動心、性欲強或怕寂寞對象
   chara: {
     pattern: { chara: 100 },
     power: { weak: 10, mid: 45, strong: 35, strongest: 10 },
     size: { tiny: 5, small: 28, large: 50, huge: 17 },
     cum_speed: { early: 20, normal: 50, late: 30 },
     axes: {
-      taste_trait: { quiet: 20, shy: 35, bold: 45 },
-      taste_scene: { single: 18, lonely: 42, taken: 40 },
-      approach:    { court: 45, body: 55 },
-      keep:        { devoted: 12, harem: 88 },
-      stance:      { hide: 33, normal: 33, flaunt: 33 },
-      roughness:   { gentle: 35, normal: 50, rough: 15 }
+      taste_trait: { bold: 22, fickle: 22, lusty: 18, shy: 14, sensitive: 12, quiet: 6, devoted: 6 },
+      taste_scene: { lonely: 26, taken: 22, estranged: 18, developed: 16, single: 12, green: 6 },
+      approach:    { court: 26, body: 36, prey: 28, force: 5, threat: 5 },
+      keep:        { harem: 56, body_only: 22, toss: 14, devoted: 8 },
+      stance:      { normal: 30, flaunt: 34, hide: 24, possessive: 12 },
+      roughness:   { gentle: 30, normal: 50, rough: 20 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
     traitTalents: { leads: 44, ntr_hobby: 38, wants_led: 18 },
@@ -83,19 +83,19 @@ const RECRUIT_ARCHETYPES = {
     statOffsets: { charm: 14, skill: 8, vitality: -4, stealth: 4 }
   },
 
-  // 🔥 肉體強勢型：高強度、大尺寸、從身體開始與激烈玩法，體力明顯偏高
+  // 🔥 肉體強勢型：高強度、大尺寸、從身體開始／霸王硬上弓／獨佔炫耀與激烈玩法，體力明顯偏高
   pushy: {
     pattern: { pushy: 100 },
     power: { weak: 3, mid: 17, strong: 50, strongest: 30 },
     size: { tiny: 2, small: 13, large: 48, huge: 37 },
     cum_speed: { early: 10, normal: 42, late: 48 },
     axes: {
-      taste_trait: { quiet: 22, shy: 25, bold: 53 },
-      taste_scene: { single: 10, lonely: 30, taken: 60 },
-      approach:    { court: 20, body: 80 },
-      keep:        { devoted: 22, harem: 78 },
-      stance:      { hide: 5, normal: 35, flaunt: 60 },
-      roughness:   { gentle: 10, normal: 32, rough: 58 }
+      taste_trait: { bold: 22, devoted: 18, sensitive: 18, lusty: 18, shy: 10, quiet: 8, fickle: 6 },
+      taste_scene: { taken: 34, developed: 20, estranged: 16, lonely: 14, green: 10, single: 6 },
+      approach:    { body: 38, force: 26, threat: 14, prey: 12, court: 10 },
+      keep:        { harem: 44, body_only: 26, devoted: 16, toss: 14 },
+      stance:      { flaunt: 38, possessive: 34, normal: 22, hide: 6 },
+      roughness:   { gentle: 8, normal: 30, rough: 62 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
     traitTalents: { leads: 58, ntr_hobby: 34, wants_led: 8 },
@@ -105,18 +105,18 @@ const RECRUIT_ARCHETYPES = {
     statOffsets: { charm: -4, skill: 6, vitality: 16, stealth: -4 }
   },
 
-  // 🎀 溫柔男娘型：偏小尺寸、溫柔、想被主導；體力偏低但魅力與隱密突出
+  // 🎀 溫柔男娘型：偏小尺寸、溫柔、想被主導與傾聽趁虛而入；體力偏低但魅力與隱密突出
   femboy: {
     pattern: { femboy: 100 },
     power: { weak: 30, mid: 45, strong: 20, strongest: 5 },
     size: { tiny: 40, small: 42, large: 14, huge: 4 },
     cum_speed: { early: 30, normal: 50, late: 20 },
     axes: {
-      taste_trait: { quiet: 52, shy: 33, bold: 15 },
-      taste_scene: { single: 35, lonely: 45, taken: 20 },
-      approach:    { court: 55, body: 45 },
-      keep:        { devoted: 40, harem: 60 },
-      stance:      { hide: 35, normal: 60, flaunt: 5 },
+      taste_trait: { quiet: 24, shy: 20, devoted: 16, sensitive: 18, bold: 8, fickle: 8, lusty: 6 },
+      taste_scene: { lonely: 28, single: 24, estranged: 18, green: 14, taken: 10, developed: 6 },
+      approach:    { court: 42, prey: 30, body: 24, force: 2, threat: 2 },
+      keep:        { devoted: 34, harem: 44, body_only: 14, toss: 8 },
+      stance:      { normal: 46, hide: 34, possessive: 14, flaunt: 6 },
       roughness:   { gentle: 72, normal: 23, rough: 5 }
     },
     traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,
@@ -134,11 +134,11 @@ const RECRUIT_ARCHETYPES = {
     size: { tiny: 38, small: 44, large: 14, huge: 4 },
     cum_speed: { early: 58, normal: 34, late: 8 },
     axes: {
-      taste_trait: { quiet: 45, shy: 40, bold: 15 },
-      taste_scene: { single: 45, lonely: 40, taken: 15 },
-      approach:    { court: 68, body: 32 },
-      keep:        { devoted: 58, harem: 42 },
-      stance:      { hide: 15, normal: 70, flaunt: 15 },
+      taste_trait: { quiet: 24, shy: 22, devoted: 18, sensitive: 12, bold: 8, fickle: 8, lusty: 8 },
+      taste_scene: { single: 28, lonely: 26, green: 18, estranged: 12, taken: 8, developed: 8 },
+      approach:    { court: 52, prey: 24, body: 20, force: 2, threat: 2 },
+      keep:        { devoted: 50, harem: 36, body_only: 8, toss: 6 },
+      stance:      { normal: 54, hide: 22, possessive: 12, flaunt: 12 },
       roughness:   { gentle: 50, normal: 40, rough: 10 }
     },
     traitCountWeights: { 0: 35, 1: 55, 2: 8, 3: 2 },
@@ -238,11 +238,11 @@ function generateRecruitProfile(mode = 'random_archetype', options = {}) {
       size: uniform(["tiny", "small", "large", "huge"]),
       cum_speed: uniform(["early", "normal", "late"]),
       axes: {
-        taste_trait: uniform(["quiet", "shy", "bold"]),
-        taste_scene: uniform(["single", "lonely", "taken"]),
-        approach:    uniform(["court", "body"]),
-        keep:        uniform(["devoted", "harem"]),
-        stance:      uniform(["hide", "normal", "flaunt"]),
+        taste_trait: uniform(["quiet", "bold", "shy", "devoted", "fickle", "sensitive", "lusty"]),
+        taste_scene: uniform(["taken", "single", "lonely", "estranged", "green", "developed"]),
+        approach:    uniform(["court", "body", "prey", "force", "threat"]),
+        keep:        uniform(["devoted", "harem", "body_only", "toss"]),
+        stance:      uniform(["normal", "hide", "flaunt", "possessive"]),
         roughness:   uniform(["gentle", "normal", "rough"])
       },
       traitCountWeights: RECRUIT_DEFAULT_TRAIT_COUNT_WEIGHTS,

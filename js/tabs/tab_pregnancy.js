@@ -129,12 +129,13 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
     }
   });
 
+  const birthInfo = (typeof getHeroineBirthDaysInfo === 'function') ? getHeroineBirthDaysInfo(heroObj) : { birthDays: 14, awareDay: 7 };
   const sum = document.createElement('summary');
   const sumTxt = document.createElement('span');
   sumTxt.textContent = _pregL(
     'preg.early_cog.summary',
-    '🧪 未滿 7 天生父認知微調（暫時性實驗 · D{min}～D{max} 共 {n} 筆 danger_log）',
-    { min: winMin, max: winMax, n: winEntries.length }
+    '🧪 未滿 {aware} 天生父認知微調（暫時性實驗 · D{min}～D{max} 共 {n} 筆 danger_log）',
+    { aware: birthInfo.awareDay, min: winMin, max: winMax, n: winEntries.length }
   );
   sum.appendChild(sumTxt);
   det.appendChild(sum);
@@ -147,7 +148,8 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
   note.style.marginBottom = '8px';
   note.textContent = _pregL(
     'preg.early_cog.note',
-    '暫時性實機驗證工具（未來邊界確認後將精簡或移除）：檢視 [受孕日 ± 3 日] 內 danger_log 並預覽第 7 天清晨結算候選；切換為 way: "condom" 不動 sexlog。'
+    '暫時性實機驗證工具（未來邊界確認後將精簡或移除）：檢視 [受孕日 ± 3 日] 內 danger_log 並預覽第 {aware} 天清晨結算候選；切換為 way: "condom" 不動 sexlog。',
+    { aware: birthInfo.awareDay }
   );
   body.appendChild(note);
 
@@ -155,7 +157,7 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
   candBar.className = 'preg-early-cand-bar';
   const cLbl = document.createElement('strong');
   cLbl.style.color = '#f9e2af';
-  cLbl.textContent = _pregL('preg.early_cog.expected_lbl', '🔮 第 7 天預期生父候選：');
+  cLbl.textContent = _pregL('preg.early_cog.expected_lbl', '🔮 第 {aware} 天預期生父候選：', { aware: birthInfo.awareDay });
   const cVal = document.createElement('span');
   cVal.textContent = expectedCands.length > 0
     ? expectedCands.map(_pregActorLabel).join('、')
@@ -348,7 +350,7 @@ function _buildLabPregCognitionCard() {
 // 區塊 2：🤱 現行懷孕與產後直編（不破壞既有狀態 ＋ 🧪 進階實驗開關）
 // ==========================================
 function _buildActivePregnancyCard(rec) {
-  const { hKey, hero, pregnancy, isEarlyUnaware, days, conceivedDay, by, believes, known, hasMilk, changedCount, hasChanges } = rec;
+  const { hKey, hero, pregnancy, isEarlyUnaware, days, birthDays = 14, awareDay = 7, conceivedDay, by, believes, known, hasMilk, changedCount, hasChanges } = rec;
   const p = pregnancy || {};
   const curDay = Number(saveData?.day) || 1;
 
@@ -372,13 +374,13 @@ function _buildActivePregnancyCard(rec) {
 
   const dayTag = document.createElement('span');
   dayTag.className = 'badge-day';
-  dayTag.textContent = _pregL('preg.active.day_badge', '懷孕第 {d} 天 (受孕 D{c})', { d: days, c: conceivedDay });
+  dayTag.textContent = _pregL('preg.active.day_badge', '懷孕第 {d} / {total} 天 (受孕 D{c})', { d: days, total: birthDays, c: conceivedDay });
 
   const stateTag = document.createElement('span');
   stateTag.className = `mini-tag ${known ? 'info' : 'warn'}`;
   stateTag.textContent = known
     ? _pregL('preg.active.state_known', '✅ 已察覺')
-    : _pregL('preg.active.state_early', '⏳ 未察覺（第 7 天結算）');
+    : _pregL('preg.active.state_early', '⏳ 未察覺（第 {aware} 天結算）', { aware: awareDay });
 
   const fatherTag = document.createElement('span');
   fatherTag.className = 'mini-tag';
