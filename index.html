@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="app-version" content="v0.1">
+<title>放蕩幻想鄉生活 — Save Editor</title>
+<link rel="stylesheet" href="style.css">
+<script>
+// 首幀前套用字級／密度／對比度偏好，避免工具列與首頁文字跳動
+(function () {
+  try {
+    var raw = localStorage.getItem('sgl_editor_ui_prefs_v1');
+    var p = raw ? JSON.parse(raw) : null;
+    var r = document.documentElement;
+    if (!r) return;
+    r.dataset.uiScale = (p && /^(sm|md|lg|xl)$/.test(p.scale)) ? p.scale : 'md';
+    r.dataset.uiDensity = (p && /^(compact|normal|cozy)$/.test(p.density)) ? p.density : 'normal';
+    r.dataset.uiContrast = (p && p.contrast === 'high') ? 'high' : 'normal';
+  } catch (_) {}
+})();
+</script>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="app-brand">
+    <span class="brand-title" data-i18n="app.brand_title">放蕩幻想鄉生活 — 存檔編輯器</span>
+    <span class="brand-sub" data-i18n="app.brand_sub" data-i18n-title="app.brand_sub_tip">非官方第三方工具 · 對應 ver 1.00 / 1.01</span>
+  </div>
+
+  <label class="btn">
+    <span data-i18n="app.load_save">📂 載入存檔</span>
+    <input type="file" id="fileInput" accept=".json,.save,.txt">
+  </label>
+
+  <div id="exportGroup" class="export-group" style="display:none;">
+    <input type="text" id="exportFileName" class="filename-input" data-i18n-title="app.export_filename_tip">
+    <button type="button" id="exportBtn" data-i18n="app.export_save">💾 匯出存檔</button>
+    <button type="button" id="changesReviewBtn" class="small-btn secondary" disabled data-i18n-title="app.changes_btn_tip" title="檢視本次編輯的所有變更項目，並可逐項還原或跳轉原處">📋 本次異動 (0)</button>
+    <button type="button" id="snapshotsBtn" class="small-btn secondary" data-i18n-title="app.snapshots_btn_tip" title="管理數值快照與讀檔自動套用">📸 快照</button>
+    <button type="button" id="revertAllBtn" class="small-btn secondary" data-i18n="app.revert_all">↺ 全部復原</button>
+  </div>
+
+  <select id="langSelect" class="toolbar-lang-select" title="Language / 語言 / 言語">
+    <option value="zh_tw">🌐 繁體中文</option>
+    <option value="zh_cn">🌐 简体中文</option>
+    <option value="ja">🌐 日本語</option>
+    <option value="en">🌐 English</option>
+    <option value="ko">🌐 한국어</option>
+  </select>
+
+  <div class="ui-prefs-wrap" id="uiPrefsWrap">
+    <button type="button" id="uiPrefsBtn" class="ui-prefs-btn" data-i18n-title="ui.prefs.btn_tip" title="字體大小與介面密度設定">
+      <span>Aa</span><span id="uiPrefsBtnTag">中</span>
+    </button>
+    <div id="uiPrefsPopover" class="ui-prefs-popover" style="display:none;">
+      <div class="ui-prefs-head">
+        <span data-i18n="ui.prefs.title">⚙️ 顯示與閱讀設定</span>
+        <button type="button" id="uiPrefsResetBtn" class="small-btn secondary" data-i18n="ui.prefs.reset">↺ 重設預設</button>
+      </div>
+      <div class="ui-prefs-row">
+        <span class="ui-prefs-lbl" data-i18n="ui.prefs.scale_lbl">字體大小</span>
+        <div class="ui-prefs-seg" id="uiScaleSeg">
+          <button type="button" class="ui-prefs-opt" data-scale="sm" data-i18n="ui.prefs.scale.sm">小</button>
+          <button type="button" class="ui-prefs-opt" data-scale="md" data-i18n="ui.prefs.scale.md">中</button>
+          <button type="button" class="ui-prefs-opt" data-scale="lg" data-i18n="ui.prefs.scale.lg">大</button>
+          <button type="button" class="ui-prefs-opt" data-scale="xl" data-i18n="ui.prefs.scale.xl">特大</button>
+        </div>
+      </div>
+      <div class="ui-prefs-row">
+        <span class="ui-prefs-lbl" data-i18n="ui.prefs.density_lbl">介面密度</span>
+        <div class="ui-prefs-seg" id="uiDensitySeg">
+          <button type="button" class="ui-prefs-opt" data-density="compact" data-i18n="ui.prefs.density.compact">緊湊</button>
+          <button type="button" class="ui-prefs-opt" data-density="normal" data-i18n="ui.prefs.density.normal">標準</button>
+          <button type="button" class="ui-prefs-opt" data-density="cozy" data-i18n="ui.prefs.density.cozy">寬鬆</button>
+        </div>
+      </div>
+      <label class="ui-prefs-check">
+        <input type="checkbox" id="uiContrastCheck">
+        <span data-i18n="ui.prefs.contrast_lbl">次要文字提亮（遠距離閱讀）</span>
+      </label>
+      <div class="ui-prefs-hint" data-i18n="ui.prefs.hint">僅調整字級與間距，不會壓縮版面欄數；遠看推薦「大／特大 ＋ 緊湊」。</div>
+    </div>
+  </div>
+
+  <button type="button" id="toolbarSettingsBtn" class="ui-prefs-btn" onclick="openSettingsModal()" data-i18n-title="nav.settings_tip" title="設定與瀏覽器記憶管理中心">⚙️</button>
+
+  <div class="meta-bar" id="metaInfo" data-i18n="app.meta_empty">尚未載入檔案（支援點擊載入或直接拖曳 JSON 至視窗）</div>
+</div>
+
+<!-- 通用置中彈出視窗 (Modal) -->
+<div id="globalModalOverlay" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeModal()">
+  <div class="modal-window">
+    <div class="modal-header">
+      <strong id="globalModalTitle" data-i18n="common.modal_title_default">視窗標題</strong>
+      <button type="button" class="small-btn secondary" onclick="closeModal()" data-i18n="common.close">✕ 關閉</button>
+    </div>
+    <div id="globalModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- 第一層：九大語意主功能區（依使用頻率排序，對應快捷鍵 1~9） -->
+<div class="main-nav" id="mainNav" style="display:none;">
+  <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 總覽與戰況</div>
+  <div class="nav-btn" data-sec="characters" onclick="switchSection('characters')" data-i18n="nav.characters">👤 角色狀態</div>
+  <div class="nav-btn" data-sec="intimacy" onclick="switchSection('intimacy')" data-i18n="nav.intimacy">💕 親密與懷孕</div>
+  <div class="nav-btn" data-sec="influence" onclick="switchSection('influence')" data-i18n="nav.influence">🎭 關係手段</div>
+  <div class="nav-btn" data-sec="map" onclick="switchSection('map')" data-i18n="nav.map">🗺️ 地圖與住房</div>
+  <div class="nav-btn" data-sec="design" onclick="switchSection('design')" data-i18n="nav.design">🎛️ 人設與招募</div>
+  <div class="nav-btn" data-sec="system" onclick="switchSection('system')" data-i18n="nav.system">⚙️ 系統與紀錄</div>
+  <div class="nav-btn" data-sec="external" onclick="switchSection('external')" data-i18n="nav.external">🔮 寶珠與進度檔</div>
+  <div class="nav-btn" data-sec="lab" onclick="switchSection('lab')" data-i18n="nav.lab">🧪 實驗與情境</div>
+  <div class="nav-btn nav-btn-help" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 說明</div>
+</div>
+
+<div class="sub-nav" id="subNav"></div>
+<div id="editorArea"></div>
+
+<!-- 1. 優先語系與首頁快速啟動層（僅載入繁中基底＋當前語系，4 檔載完立刻繪製首頁零黑底空窗） -->
+<script src="js/data/lang_zh_tw.js"></script>
+<script src="js/data/lang_loader.js"></script>
+<script src="js/core/core.js"></script>
+<script src="js/modals/modal_help.js"></script>
+<script>
+// 首頁秒開引導：於背景載入其餘 45 支功能模組前，立即套用多語並繪製開始畫面 4 區塊
+(function () {
+  if (typeof applyStaticI18n === 'function') applyStaticI18n();
+  var ls = document.getElementById('langSelect');
+  if (ls && window.CURRENT_LANG_CODE) ls.value = window.CURRENT_LANG_CODE;
+  var tagEl = document.getElementById('uiPrefsBtnTag');
+  var sc = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.uiScale) || 'md';
+  if (tagEl && typeof L === 'function') {
+    var scLbl = L('ui.prefs.scale.' + sc);
+    if (scLbl && scLbl !== 'ui.prefs.scale.' + sc) tagEl.textContent = scLbl;
+  }
+  var ea = document.getElementById('editorArea');
+  if (ea && !saveData && typeof renderWelcomeScreen === 'function') {
+    renderWelcomeScreen(ea);
+    window.__welcomePreRendered = true;
+  }
+})();
+</script>
+
+<!-- 2. 其餘資料與核心輔助層（defer 非阻塞依序執行） -->
+<script defer src="js/data/heroine_registry.js"></script>
+<script defer src="js/data/map_data.js"></script>
+<script defer src="js/data/constants.js"></script>
+<script defer src="js/data/recruit_presets.js"></script>
+<script defer src="js/core/ui_helpers.js"></script>
+
+<!-- 3. 共用遊戲邏輯層 -->
+<script defer src="js/logic/game_logic.js"></script>
+<script defer src="js/logic/blueprint_manager.js"></script>
+<script defer src="js/logic/analytics_engine.js"></script>
+<script defer src="js/logic/scenario_engine.js"></script>
+<script defer src="js/logic/save_diff.js"></script>
+<script defer src="js/logic/snapshot_manager.js"></script>
+<script defer src="js/logic/progress_manager.js"></script>
+<script defer src="js/logic/orb_replay.js"></script>
+<script defer src="js/logic/options_manager.js"></script>
+<script defer src="js/logic/ongoing_sex_logic.js"></script>
+<script defer src="js/logic/intimacy_logic.js"></script>
+<script defer src="js/logic/hypno_logic.js"></script>
+
+<!-- 4. 共用彈窗層 -->
+<script defer src="js/modals/modal_assets.js"></script>
+<script defer src="js/modals/modal_titles.js"></script>
+<script defer src="js/modals/modal_cycle.js"></script>
+<script defer src="js/modals/modal_dates.js"></script>
+<script defer src="js/modals/modal_events.js"></script>
+<script defer src="js/modals/modal_advanced.js"></script>
+<script defer src="js/modals/modal_man_manage.js"></script>
+<script defer src="js/modals/modal_blueprint.js"></script>
+<script defer src="js/modals/modal_changes.js"></script>
+<script defer src="js/modals/modal_snapshots.js"></script>
+<script defer src="js/modals/modal_settings.js"></script>
+<script defer src="js/modals/modal_progress.js"></script>
+<script defer src="js/modals/modal_options.js"></script>
+
+<!-- 5. 九大主分頁層（純語意檔名，依 1~9 主分頁順序排列） -->
+<script defer src="js/tabs/tab_overview.js"></script>
+<script defer src="js/tabs/tab_overview_graph.js"></script>
+<script defer src="js/tabs/tab_overview_charts_rivalry.js"></script>
+<script defer src="js/tabs/tab_overview_charts_body.js"></script>
+<script defer src="js/tabs/tab_overview_charts_timeline.js"></script>
+<script defer src="js/tabs/tab_overview_charts.js"></script>
+<script defer src="js/tabs/tab_characters.js"></script>
+<script defer src="js/tabs/tab_intimacy.js"></script>
+<script defer src="js/tabs/tab_pregnancy.js"></script>
+<script defer src="js/tabs/tab_ongoing_sex.js"></script>
+<script defer src="js/tabs/tab_influence.js"></script>
+<script defer src="js/tabs/tab_photos.js"></script>
+<script defer src="js/tabs/tab_hypno.js"></script>
+<script defer src="js/tabs/tab_map.js"></script>
+<script defer src="js/tabs/tab_housing.js"></script>
+<script defer src="js/tabs/tab_design.js"></script>
+<script defer src="js/tabs/tab_recruits.js"></script>
+<script defer src="js/tabs/tab_save_diff.js"></script>
+<script defer src="js/tabs/tab_system.js"></script>
+<script defer src="js/tabs/tab_orbs.js"></script>
+<script defer src="js/tabs/tab_external_files.js"></script>
+<script defer src="js/tabs/tab_scenarios.js"></script>
+<script defer src="js/tabs/tab_lab.js"></script>
+
+<!-- 6. 入口與路由 -->
+<script defer src="js/main.js"></script>
+</body>
+</html>
