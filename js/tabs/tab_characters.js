@@ -656,21 +656,32 @@ function renderPcEditor(area) {
 
   const titlePts = (typeof getPcTitlePointsInfo === 'function')
     ? getPcTitlePointsInfo(saveData)
-    : { spent: 0, total: 1, rem: 1, openCount: 0, isAchievementMode: false, achCount: 0 };
+    : { spent: 0, total: 1, rem: 1, openCount: 0, isAchievementMode: false, achCount: 0, landlordLevel: 1, maxLandlordLevel: 20 };
 
   const titleBtnLabel = titlePts.isAchievementMode
-    ? _charL('btn.titles_ach', '🏅 心得 ({spent}點)', { spent: titlePts.spent, ach: titlePts.achCount })
+    ? _charL('btn.titles_ach', '🏆 成就與心得 (Lv {lv} · {spent}/{total}pt)', {
+        lv: titlePts.landlordLevel || 1,
+        spent: titlePts.spent,
+        total: titlePts.total,
+        ach: titlePts.achCount
+      })
     : L("btn.titles", { spent: titlePts.spent, total: titlePts.total });
   const titleBtnTip = titlePts.isAchievementMode
-    ? _charL('btn.titles_ach_tip', '已配置 {spent} 點心得（實績 {ach} 項）', { spent: titlePts.spent, ach: titlePts.achCount })
+    ? _charL('btn.titles_ach_tip', '房東等級 Lv {lv}/{maxLv} · 已解鎖成就 {ach} 項 · 心得已配置 {spent}/{total} 點', {
+        lv: titlePts.landlordLevel || 1,
+        maxLv: titlePts.maxLandlordLevel || 20,
+        spent: titlePts.spent,
+        total: titlePts.total,
+        ach: titlePts.achCount
+      })
     : L("btn.titles_tip", titlePts);
 
   const actionBar = buildActionBar([
     { label: L("btn.assets"), className: 'small-btn purple-btn', onClick: () => openPcAssetsModal() },
     {
       label: titleBtnLabel,
-      className: (!titlePts.isAchievementMode && titlePts.rem > 0) ? 'small-btn info-btn' : 'small-btn secondary',
-      style: (!titlePts.isAchievementMode && titlePts.rem < 0) ? 'border:1px solid #fab387; color:#fab387;' : '',
+      className: (titlePts.rem > 0) ? 'small-btn info-btn' : 'small-btn secondary',
+      style: (titlePts.rem < 0) ? 'border:1px solid #fab387; color:#fab387;' : '',
       title: titleBtnTip,
       onClick: () => openPcTitlesModal()
     },

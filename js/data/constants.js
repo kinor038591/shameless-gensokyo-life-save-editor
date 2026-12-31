@@ -442,19 +442,21 @@ const GIFT_FAVORITE_HEROINES = (() => {
   return rev;
 })();
 
-// 特殊日期事件常數（v4.9.3：Save v52 實檔確認 sale / banquet / heat；heat 實機簡中「燥热之日」；圖示與純文字字典分離）
-const DAILY_EVENT_IDS = ["sale", "banquet", "heat"];
+// 特殊日期事件常數（ver 1.00–1.02 / Save v54 實檔確認 sale / banquet / heat / sleepless；圖示與純文字字典分離）
+const DAILY_EVENT_IDS = ["sale", "banquet", "heat", "sleepless"];
 
 const DAILY_EVENT_ICONS = {
-  sale:    "🛍️",
-  banquet: "🍶",
-  heat:    "🔥"
+  sale:      "🛍️",
+  banquet:   "🍶",
+  heat:      "🔥",
+  sleepless: "🌙"
 };
 
 const _DAILY_EVENT_FALLBACKS = {
-  sale:    { label: "商店大減價", desc: "荷取商店商品優惠折扣日。" },
-  banquet: { label: "宴會",       desc: "晚上舉辦多人參加的宴會。" },
-  heat:    { label: "燥熱之日",   desc: "從早上開始身體就莫名地發燙。今天大家都顯得有些心神不寧。" }
+  sale:      { label: "商店大減價", desc: "荷取商店商品優惠折扣日。" },
+  banquet:   { label: "宴會",       desc: "晚上舉辦多人參加的宴會。" },
+  heat:      { label: "燥熱之日",   desc: "從早上開始身體就莫名地發燙。今天大家都顯得有些心神不寧。" },
+  sleepless: { label: "難眠之夜",   desc: "深夜有女孩難以入眠，前往探望可觸發特別對話。" }
 };
 
 const DAILY_EVENT_DEFS = _buildPills("event.daily", DAILY_EVENT_IDS).map(item => {
@@ -467,21 +469,284 @@ const DAILY_EVENT_DEFS = _buildPills("event.daily", DAILY_EVENT_IDS).map(item =>
 
 function getDailyEventDef(eventId) {
   const id = String(eventId || "").trim();
-  if (!id) return { id: "", icon: "📅", label: "—", desc: "" };
+  if (!id) return { id: "", icon: "📅", label: "-", desc: "" };
   const found = DAILY_EVENT_DEFS.find(ev => ev.id === id);
   if (found) return found;
   return { id, icon: "📅", label: id, desc: "" };
 }
 
-// 已知約會地點 ID 清單（v4.9.3：由 141 筆實檔 heroines.<hero>.dates 歸納，供約會地點歷史檢視共用）
+// 已知約會地點 ID 清單（ver 1.00–1.02 實檔鎖定全 13 處，供約會地點歷史檢視共用）
 const KNOWN_DATE_SPOT_IDS = [
   "forest_mushroom",
+  "mayohiga_engawa",
+  "mayohiga_garden",
   "mountain_moriya",
   "mountain_trail",
   "scarlet_hall",
   "scarlet_lake",
   "scarlet_library",
+  "shrine_grounds",
+  "shrine_woods",
   "village_bamboo",
   "village_market",
   "village_street"
 ];
+
+// === 新版 6 分類心得技能樹目錄（ver 1.00–1.02 / Save v54 實檔全 42 項鎖定；逐階獨立耗點，全滿 179pt <= Lv 20 上限 180pt） ===
+const KOKOROE_CAT_ORDER = ["life", "social", "stealth", "sex", "hypno", "extra"];
+
+const KOKOROE_CAT_ICONS = {
+  life:    "💼",
+  social:  "💬",
+  stealth: "👁️",
+  sex:     "💕",
+  hypno:   "🌀",
+  extra:   "🎲"
+};
+
+const KOKOROE_SKILL_CATALOG = [
+  // 生活 (10 項，滿點 36pt)
+  { id: "wage",         cat: "life", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }, { lv: 3, val: "×1.3", cost: 3 }] },
+  { id: "trust",        cat: "life", levels: [{ lv: 1, val: "×1.2", cost: 1 }, { lv: 2, val: "×1.4", cost: 2 }] },
+  { id: "nitori_price", cat: "life", levels: [{ lv: 1, val: "×0.95", cost: 1 }, { lv: 2, val: "×0.9", cost: 2 }] },
+  { id: "back_price",   cat: "life", levels: [{ lv: 1, val: "×0.95", cost: 1 }, { lv: 2, val: "×0.9", cost: 2 }] },
+  { id: "train",        cat: "life", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }, { lv: 3, val: "×1.3", cost: 3 }] },
+  { id: "rest",         cat: "life", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "fishing",      cat: "life", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "fish_price",   cat: "life", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "photo_price",  cat: "life", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "brawl",        cat: "life", levels: [{ lv: 1, val: "+10%", cost: 1 }, { lv: 2, val: "+20%", cost: 2 }] },
+  // 社交 (11 項，滿點 42pt)
+  { id: "affection",      cat: "social", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }, { lv: 3, val: "×1.3", cost: 3 }] },
+  { id: "invite",         cat: "social", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "away_talk",      cat: "social", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "date_affection", cat: "social", levels: [{ lv: 1, val: "×1.2", cost: 1 }, { lv: 2, val: "×1.3", cost: 2 }, { lv: 3, val: "×1.4", cost: 3 }] },
+  { id: "date_hint",      cat: "social", levels: [{ lv: 1, val: "○", cost: 1 }, { lv: 2, val: "○×", cost: 2 }] },
+  { id: "mother_talk",    cat: "social", levels: [{ lv: 1, val: "×1.2", cost: 1 }, { lv: 2, val: "×1.4", cost: 2 }] },
+  { id: "gift",           cat: "social", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }, { lv: 3, val: "×1.3", cost: 3 }] },
+  { id: "lonely",         cat: "social", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "mood",           cat: "social", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "touch",          cat: "social", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  { id: "mediate",        cat: "social", levels: [{ lv: 1, val: "×0.9", cost: 1 }, { lv: 2, val: "×0.8", cost: 2 }] },
+  // 暗中 (7 項，滿點 24pt)
+  { id: "stealth",   cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }, { lv: 3, val: "-30%", cost: 3 }] },
+  { id: "photo",     cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  { id: "excuse",    cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  { id: "lurk",      cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  { id: "sneak_sex", cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  { id: "drug_mix",  cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  { id: "inn",       cat: "stealth", levels: [{ lv: 1, val: "-10%", cost: 1 }, { lv: 2, val: "-20%", cost: 2 }] },
+  // 色色的事 (9 項含 2 組二選一互斥，滿點 24pt)
+  { id: "skill_gain",    cat: "sex", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "dev_gain",      cat: "sex", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }, { lv: 3, val: "×1.3", cost: 3 }] },
+  { id: "sex_stamina",   cat: "sex", levels: [{ lv: 1, val: "×0.9", cost: 1 }, { lv: 2, val: "×0.8", cost: 2 }] },
+  { id: "sex_affection", cat: "sex", levels: [{ lv: 1, val: "×1.1", cost: 1 }, { lv: 2, val: "×1.2", cost: 2 }] },
+  { id: "sex_invite",    cat: "sex", levels: [{ lv: 1, val: "×0.9", cost: 1 }, { lv: 2, val: "×0.8", cost: 2 }] },
+  { id: "fertile",       cat: "sex", excludes: ["sterile"],     mutexGroup: "preg",   levels: [{ lv: 1, val: "×2.0", cost: 3 }] },
+  { id: "sterile",       cat: "sex", excludes: ["fertile"],     mutexGroup: "preg",   levels: [{ lv: 1, val: "×0.0", cost: 3 }] },
+  { id: "endure_up",     cat: "sex", excludes: ["endure_down"], mutexGroup: "endure", levels: [{ lv: 1, val: "×1.2", cost: 1 }, { lv: 2, val: "×1.4", cost: 2 }] },
+  { id: "endure_down",   cat: "sex", excludes: ["endure_up"],   mutexGroup: "endure", levels: [{ lv: 1, val: "×0.8", cost: 1 }, { lv: 2, val: "×0.6", cost: 2 }] },
+  // 催眠 (1 項，滿點 3pt)
+  { id: "hypno_odd", cat: "hypno", levels: [{ lv: 1, val: "-20%", cost: 1 }, { lv: 2, val: "-40%", cost: 2 }] },
+  // 番外 (4 項含 1 組二選一互斥，滿點 50pt)
+  { id: "judge_success", cat: "extra", excludes: ["judge_fail"],    mutexGroup: "judge", levels: [{ lv: 1, val: "✓", cost: 15 }] },
+  { id: "judge_fail",    cat: "extra", excludes: ["judge_success"], mutexGroup: "judge", levels: [{ lv: 1, val: "✓", cost: 1 }] },
+  { id: "stamina_free",  cat: "extra", levels: [{ lv: 1, val: "✓", cost: 15 }] },
+  { id: "ap_free",       cat: "extra", levels: [{ lv: 1, val: "✓", cost: 20 }] }
+];
+
+const KOKOROE_SKILL_MAP = new Map(KOKOROE_SKILL_CATALOG.map(s => [s.id, s]));
+const KNOWN_KOKOROE_ID_SET = new Set(KOKOROE_SKILL_CATALOG.map(s => s.id));
+// 舊版 Save < 54 僅涵蓋之 17 項心得（向下相容）
+const LEGACY_KOKOROE_ID_SET = new Set([
+  "wage", "trust", "nitori_price",
+  "affection", "invite", "away_talk", "date_affection", "date_hint", "mother_talk",
+  "stealth", "photo", "excuse",
+  "hypno_odd",
+  "judge_success", "judge_fail", "stamina_free", "ap_free"
+]);
+
+// === 新版成就系統目錄（ver 1.00–1.02 / Save v54：共 157 項／8 分類，目前已實測鎖定 152 項鍵名） ===
+const ACHIEVEMENT_GAME_TOTAL = 157;
+const LANDLORD_MAX_LEVEL = 20;
+const LANDLORD_ACH_PER_LEVEL = 5;
+const LANDLORD_POINTS_PER_LEVEL = 9;
+
+const ACHIEVEMENT_CATEGORIES = [
+  { id: "house",    icon: "🏠", gameTotal: 12 },
+  { id: "gensokyo", icon: "🌏", gameTotal: 27 },
+  { id: "romance",  icon: "💖", gameTotal: 12 },
+  { id: "sex",      icon: "💕", gameTotal: 28 },
+  { id: "men",      icon: "👥", gameTotal: 14 },
+  { id: "ending",   icon: "🖼️", gameTotal: 18 },
+  { id: "noncon",   icon: "🌀", gameTotal: 22 },
+  { id: "heroine",  icon: "🎀", gameTotal: 24 }
+];
+
+// 固定 128 項成就（另由 12 位女主角動態展開 lover_<id> / sex_<id> 共 24 項，合計 152 項已鎖定）
+const ACHIEVEMENT_CATALOG = [
+  // 1. 宅邸與住戶 (11/12 鎖定，缺 1 隱藏)
+  { id: "tenant_first", cat: "house" },
+  { id: "tenants_3",    cat: "house" },
+  { id: "house_full",   cat: "house" },
+  { id: "repair_1",     cat: "house" },
+  { id: "repair_5",     cat: "house" },
+  { id: "repair_all",   cat: "house" },
+  { id: "deco_statue",  cat: "house" },
+  { id: "deco_pond",    cat: "house" },
+  { id: "deco_sign",    cat: "house" },
+  { id: "close_pair",   cat: "house" },
+  { id: "letter",       cat: "house" },
+  // 2. 幻想鄉與賺錢 (27/27 全鎖定)
+  { id: "areas_all",     cat: "gensokyo" },
+  { id: "work_1",        cat: "gensokyo" },
+  { id: "work_10",       cat: "gensokyo" },
+  { id: "work_50",       cat: "gensokyo" },
+  { id: "train_1",       cat: "gensokyo" },
+  { id: "train_10",      cat: "gensokyo" },
+  { id: "train_50",      cat: "gensokyo" },
+  { id: "ability_a",     cat: "gensokyo" },
+  { id: "ability_s",     cat: "gensokyo" },
+  { id: "ability_all_a", cat: "gensokyo" },
+  { id: "money_1",       cat: "gensokyo", edgeMoney: 1000 },
+  { id: "money_2",       cat: "gensokyo", edgeMoney: 5000 },
+  { id: "money_3",       cat: "gensokyo", edgeMoney: 20000 },
+  { id: "trust_c",       cat: "gensokyo" },
+  { id: "trust_b",       cat: "gensokyo" },
+  { id: "trust_a",       cat: "gensokyo" },
+  { id: "shop_1",        cat: "gensokyo" },
+  { id: "shop_10",       cat: "gensokyo" },
+  { id: "shop_50",       cat: "gensokyo" },
+  { id: "gift_1",        cat: "gensokyo" },
+  { id: "gift_10",       cat: "gensokyo" },
+  { id: "gift_30",       cat: "gensokyo" },
+  { id: "steal_1",       cat: "gensokyo" },
+  { id: "steal_10",      cat: "gensokyo" },
+  { id: "photo_1",       cat: "gensokyo" },
+  { id: "photo_10",      cat: "gensokyo" },
+  { id: "photo_30",      cat: "gensokyo" },
+  // 3. 戀愛 (12/12 全鎖定)
+  { id: "friend",        cat: "romance" },
+  { id: "public",        cat: "romance" },
+  { id: "lovers_2",      cat: "romance" },
+  { id: "lovers_3",      cat: "romance" },
+  { id: "lovers_4",      cat: "romance" },
+  { id: "drama",         cat: "romance" },
+  { id: "accepted",      cat: "romance" },
+  { id: "makeup",        cat: "romance" },
+  { id: "date_1",        cat: "romance" },
+  { id: "date_10",       cat: "romance" },
+  { id: "date_30",       cat: "romance" },
+  { id: "date_places_5", cat: "romance" },
+  // 4. 色色的事 (28/28 全鎖定)
+  { id: "kiss",          cat: "sex" },
+  { id: "sex_1",         cat: "sex" },
+  { id: "sex_10",        cat: "sex" },
+  { id: "sex_50",        cat: "sex" },
+  { id: "first_partner", cat: "sex" },
+  { id: "together",      cat: "sex" },
+  { id: "orgasm_peak",   cat: "sex" },
+  { id: "edge_all",      cat: "sex" },
+  { id: "creampie",      cat: "sex" },
+  { id: "pregnant_1",    cat: "sex" },
+  { id: "pregnant_5",    cat: "sex" },
+  { id: "pregnant_10",   cat: "sex" },
+  { id: "mothers_2",     cat: "sex" },
+  { id: "mothers_5",     cat: "sex" },
+  { id: "mothers_all",   cat: "sex" },
+  { id: "preg_at_once",  cat: "sex" },
+  { id: "birth",         cat: "sex" },
+  { id: "children_3",    cat: "sex" },
+  { id: "paizuri",       cat: "sex" },
+  { id: "visit",         cat: "sex" },
+  { id: "invited",       cat: "sex" },
+  { id: "bath",          cat: "sex" },
+  { id: "drunk",         cat: "sex" },
+  { id: "ffm",           cat: "sex" },
+  { id: "outdoors",      cat: "sex" },
+  { id: "dev_max",       cat: "sex" },
+  { id: "sex_all",       cat: "sex" },
+  { id: "caught",        cat: "sex" },
+  // 5. 房客 (14/14 全鎖定，含隱藏項 mmf)
+  { id: "man_in",        cat: "men" },
+  { id: "evict",         cat: "men" },
+  { id: "steal_lover",   cat: "men" },
+  { id: "peep_man",      cat: "men" },
+  { id: "orb",           cat: "men" },
+  { id: "man_date",      cat: "men" },
+  { id: "cheated",       cat: "men" },
+  { id: "man_child",     cat: "men" },
+  { id: "taken_1",       cat: "men" },
+  { id: "taken_2",       cat: "men" },
+  { id: "taken_4",       cat: "men" },
+  { id: "report",        cat: "men" },
+  { id: "report_thrill", cat: "men" },
+  { id: "mmf",           cat: "men", hidden: true },
+  // 6. 結局 (16/18 鎖定，缺異變平息／隱藏 1)
+  { id: "endings_5",     cat: "ending" },
+  { id: "endings_10",    cat: "ending" },
+  { id: "endings_20",    cat: "ending" },
+  { id: "marriage",      cat: "ending" },
+  { id: "combo_end",     cat: "ending" },
+  { id: "harem_end",     cat: "ending" },
+  { id: "magnate_end",   cat: "ending" },
+  { id: "ntr_end",       cat: "ending" },
+  { id: "cheating_end",  cat: "ending" },
+  { id: "man_harem_end", cat: "ending" },
+  { id: "two_faced_end", cat: "ending" },
+  { id: "new_game_plus", cat: "ending" },
+  { id: "complete_25",   cat: "ending" },
+  { id: "complete_50",   cat: "ending" },
+  { id: "complete_75",   cat: "ending" },
+  { id: "complete_100",  cat: "ending" },
+  // 7. 催眠・強迫 (20/22 實檔鎖定，缺立場轉變／隱藏 1；未知項於介面原樣檢視與保留)
+  { id: "hypno_first",    cat: "noncon" },
+  { id: "hypno_sex",      cat: "noncon" },
+  { id: "hypno_lover",    cat: "noncon" },
+  { id: "hypno_order",    cat: "noncon" },
+  { id: "suggest",        cat: "noncon" },
+  { id: "erase",          cat: "noncon" },
+  { id: "device_2",       cat: "noncon" },
+  { id: "device_4",       cat: "noncon" },
+  { id: "device_6",       cat: "noncon" },
+  { id: "fallen_1",       cat: "noncon" },
+  { id: "fallen_3",       cat: "noncon" },
+  { id: "fallen_6",       cat: "noncon" },
+  { id: "sleep_sex",      cat: "noncon" },
+  { id: "forced",         cat: "noncon" },
+  { id: "leverage",       cat: "noncon" },
+  { id: "submit_1",       cat: "noncon" },
+  { id: "submit_3",       cat: "noncon" },
+  { id: "chain",          cat: "noncon" },
+  { id: "lend",           cat: "noncon" },
+  { id: "unaware_father", cat: "noncon" }
+];
+
+const ACHIEVEMENT_FIXED_MAP = new Map(ACHIEVEMENT_CATALOG.map(a => [a.id, a]));
+const KNOWN_ACHIEVEMENT_ID_SET = (() => {
+  const s = new Set(ACHIEVEMENT_CATALOG.map(a => a.id));
+  const baseHeroes = (typeof HEROINE_IDS !== "undefined" && Array.isArray(HEROINE_IDS))
+    ? HEROINE_IDS
+    : ["reimu", "marisa", "sanae", "sakuya", "yukari", "ran", "alice", "kasen", "keine", "mokou", "nitori", "meiling"];
+  baseHeroes.forEach(h => {
+    s.add(`lover_${h}`);
+    s.add(`sex_${h}`);
+  });
+  return s;
+})();
+
+function getHeroineAchievementIds(root = null) {
+  const ids = (typeof getAllHeroineIds === "function")
+    ? getAllHeroineIds(root || (typeof saveData !== "undefined" ? saveData : null))
+    : ((typeof HEROINE_IDS !== "undefined" && Array.isArray(HEROINE_IDS)) ? HEROINE_IDS : []);
+  const out = [];
+  ids.forEach(hId => {
+    out.push({ id: `lover_${hId}`, cat: "heroine", heroId: hId, kind: "lover" });
+    out.push({ id: `sex_${hId}`,   cat: "heroine", heroId: hId, kind: "sex" });
+  });
+  return out;
+}
+
+function getAllKnownAchievementEntries(root = null) {
+  return [...ACHIEVEMENT_CATALOG, ...getHeroineAchievementIds(root)];
+}

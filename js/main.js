@@ -873,7 +873,13 @@ function getSubNavItems(sec) {
   } else if (sec === 'system') {
     items.push({ id: 'sys_rules', label: L("sub.sys_rules"), extraClass: 'pc-sub' });
     items.push({ id: 'sys_events', label: _subLbl('sub.sys_events', '📅 特殊日期事件') });
-    items.push({ id: 'sys_titles', label: _subLbl('sub.sys_titles', '🏅 稱號與心得') });
+    const isModernAch = (typeof hasLegacyTitleSystem === 'function') ? !hasLegacyTitleSystem(saveData) : true;
+    items.push({
+      id: 'sys_titles',
+      label: isModernAch
+        ? _subLbl('sub.sys_achievements', '🏆 成就與心得')
+        : _subLbl('sub.sys_titles', '🏅 稱號與心得')
+    });
     items.push({ id: 'save_diff', label: L("sub.save_diff") });
     let optSuffix = '';
     if (typeof hasOptionsData === 'function' && hasOptionsData() && typeof summarizeOptionsData === 'function') {

@@ -2,7 +2,7 @@
 
 [![Online Editor](https://img.shields.io/badge/Online%20Editor-Live-89b4fa)](https://kinor038591.github.io/shameless-gensokyo-life-save-editor/)
 [![Updated](https://img.shields.io/github/last-commit/kinor038591/shameless-gensokyo-life-save-editor?label=Updated&color=f9e2af)](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/commits/main)
-[![Game](https://img.shields.io/badge/Game-ver%201.00%20%2F%201.01%20(Save%20v54)-a6e3a1)](#繁體中文)
+[![Game](https://img.shields.io/badge/Game-ver%201.00--1.02%20(Save%20v54)-a6e3a1)](#繁體中文)
 [![License](https://img.shields.io/github/license/kinor038591/shameless-gensokyo-life-save-editor?color=cba6f7)](./LICENSE)
 
 [繁體中文](#繁體中文) | [简体中文](#简体中文) | [日本語](#日本語) | [English](#english) | [한국어](#한국어)
@@ -21,7 +21,7 @@
 
 ### ⚠️ 使用前須知與權利聲明
 
-- **對應版本**：支援遊戲 **ver 1.00 / 1.01（`Save v54`）**，讀入較低或較高版本存檔時會自動顯示提醒（較舊存檔可先於最新版遊戲另存升級）。
+- **對應版本**：支援遊戲 **ver 1.00–1.02（`Save v54`）**，讀入較低或較高版本存檔時會自動顯示提醒（較舊存檔可先於最新版遊戲另存升級）。
 - **工具作者與問題回報**：本工具由個人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）製作維護，與遊戲原作者「**大アザラシ帝国**」無任何關聯。若遇到本工具的操作異常或因修改存檔導致的遊戲問題，請至本專案 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 回報，請勿向遊戲原作者反映編輯器相關問題。
 - **非反編譯與權利尊重**：僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊或劇情腳本**（多語字典僅引用遊戲介面名詞與簡短說明文字以對應存檔欄位）；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
 - **授權與第三方聲明**：本專案自撰程式碼採 **[MIT License](./LICENSE)** 授權；遊戲原名、實機原文與東方 Project 角色設定不在 MIT 授權範圍內，詳見 **[NOTICE.md](./NOTICE.md)**。
@@ -31,7 +31,7 @@
 
 | 想調整什麼 | 可以改到什麼程度 |
 | :--- | :--- |
-| **角色數值與人設** | 主角能力／金錢／道具／裝修／稱號與心得（含超點與番外）、12 女角與房客的好感／心情／開發度／個性／素質、範本備份套用、原型重骰、房客增刪調序與職業介紹所 |
+| **角色數值與人設** | 主角能力／金錢／道具／裝修／成就與新版心得（含房東等級、42 項心得樹與超點番外）、12 女角與房客的好感／心情／開發度／個性／素質、範本備份套用、原型重骰、房客增刪調序與職業介紹所 |
 | **戀愛、懷孕與關係** | 直接調整關係狀態與同性親密度、微調現行懷孕（天數／生父認知／候選／子嗣）或一鍵安排懷孕、危險日自動推算與重骰、一鍵純潔還原或定向抹除記憶與殘留 |
 | **即時實況介入** | 中途介入**進行中的親密事件**（戴套／內射／體力／量表）、調整或安全中斷**進行中的約會行程**、管理當日／未來特殊事件與房間門鎖 |
 | **間接手段與催眠** | 施放或解除 5 種藥品與房間薰香、管理角色把柄／流言／相片與偷拍相機、管理**催眠裝置階段與技能（支援超點）**、女角催眠深度、今日認知覆寫與改寫額度重置 |
@@ -71,7 +71,7 @@
 
 ### ⚠️ 使用前须知与权利声明
 
-- **对应版本**：支持游戏 **ver 1.00 / 1.01（`Save v54`）**，读入较低或较高版本存档时会自动显示提醒（较旧存档可先于最新版游戏另存升级）。
+- **对应版本**：支持游戏 **ver 1.00–1.02（`Save v54`）**，读入较低或较高版本存档时会自动显示提醒（较旧存档可先于最新版游戏另存升级）。
 - **工具作者与问题反馈**：本工具由个人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）制作维护，与游戏原作者「**大アザラシ帝国**」无任何关联。若遇到本工具的操作异常或因修改存档导致的游戏问题，请至本项目 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 反馈，请勿向游戏原作者反馈编辑器相关问题。
 - **非反编译与权利尊重**：仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频或剧情脚本**（多语字典仅引用游戏界面名词与简短说明文字以对应存档字段）；若游戏原作者提出停止公开或删除要求，将立即配合处理。
 - **授权与第三方声明**：本项目自撰代码采用 **[MIT License](./LICENSE)** 授权；游戏原名、实机原文与东方 Project 角色设定不在 MIT 授权范围内，详见 **[NOTICE.md](./NOTICE.md)**。
@@ -81,7 +81,7 @@
 
 | 想调整什么 | 可以改到什么程度 |
 | :--- | :--- |
-| **角色数值与人设** | 主角能力／金钱／道具／装修／称号与心得（含超点与番外）、12 女角与房客的好感／心情／开发度／个性／素质、模板备份套用、原型重骰、房客增删调序与职业介绍所 |
+| **角色数值与人设** | 主角能力／金钱／道具／装修／成就与新版心得（含房东等级、42 项心得树与超点番外）、12 女角与房客的好感／心情／开发度／个性／素质、模板备份套用、原型重骰、房客增删调序与职业介绍所 |
 | **恋爱、怀孕与关系** | 直接调整关系状态与同性亲密度、微调现行怀孕（天数／生父认知／候选／子嗣）或一键安排怀孕、危险日自动推算与重骰、一键纯洁还原或定向抹除记忆与残留 |
 | **即时实况介入** | 中途介入**进行中的亲密事件**（戴套／内射／体力／量表）、调整或安全中断**进行中的约会行程**、管理当日／未来特殊事件与房间门锁 |
 | **间接手段与催眠** | 施放或解除 5 种药品与房间熏香、管理角色把柄／流言／相片与偷拍相机、管理**催眠装置阶段与技能（支持超点）**、女角催眠深度、今日认知覆写与改写额度重置 |
@@ -121,7 +121,7 @@
 
 ### ⚠️ ご利用にあたって・権利表記
 
-- **対応バージョン**：ゲーム **ver 1.00 / 1.01（`Save v54`）** に対応しています。より古い・新しいバージョン読込時は自動で通知します（古いセーブは最新版ゲームで一度上書き保存してからご利用ください）。
+- **対応バージョン**：ゲーム **ver 1.00–1.02（`Save v54`）** に対応しています。より古い・新しいバージョン読込時は自動で通知します（古いセーブは最新版ゲームで一度上書き保存してからご利用ください）。
 - **ツール制作者・不具合報告先**：本ツールは個人（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）が制作・管理しており、ゲーム原作者「**大アザラシ帝国**」様とは無関係です。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** へご報告ください。
 - **非公式・非逆コンパイルについて**：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等の収録・再配布は一切行っていません**（多言語辞書にはセーブ項目対応のためゲーム内 UI 用語および簡潔な説明表記のみ引用しています）。ゲーム原作者様より公開停止や削除のご要請があった場合は速やかに対応いたします。
 - **ライセンス・第三者権利表記**：本プロジェクト自作コードのライセンスは **[MIT License](./LICENSE)** です。ゲーム名称・ゲーム内原文および東方 Project の設定等は対象外であり、詳細は **[NOTICE.md](./NOTICE.md)** をご確認ください。
@@ -131,7 +131,7 @@
 
 | 項目 | 編集・操作できる範囲 |
 | :--- | :--- |
-| **ステータス・キャラ設定** | 主人公の能力・所持金・所持品・改装・称号＆心得（ポイント超過＆番外対応）、12 ヒロイン＆下宿人の好感・気分・開発度・個性・素質、テンプレート保存＆原型別再抽選、下宿人の追加・削除・並替・口入れ屋 |
+| **ステータス・キャラ設定** | 主人公の能力・所持金・所持品・改装・実績＆新版心得（大家レベル・42種心得・超過＆番外対応）、12 ヒロイン＆下宿人の好感・気分・開発度・個性・素質、テンプレート保存＆原型別再抽選、下宿人の追加・削除・並替・口入れ屋 |
 | **恋愛・妊娠・関係整理** | 関係状態＆同性親密度の編集、妊娠中の直接微調整（日数・父親認識・候補・出産履歴）や新規妊娠設定、危険日の自動算出＆ランダム位相、一括純潔復元・個別記憶／痕跡消去 |
 | **進行中シーンへの介入** | **進行中の親密シーン**への途中介入（避妊・中出し・体力・ゲージ）、**進行中デート**のコース変更や安全中断、当日／予定イベント管理、23 室の施錠切替 |
 | **間接工作・催眠システム** | 5 種の薬・部屋お香の適用／解除、把握情報・人里の噂・写真庫・盗撮カメラ管理、**催眠装置の段階＆スキル配分（超過可）**、ヒロイン催眠深度・今日の認識上書き・改変枠リセット |
@@ -171,7 +171,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ Notice & Rights
 
-- **Supported Version**: Targets game **ver 1.00 / 1.01 (`Save v54`)**, with automatic alerts when loading older or newer save versions (older saves can be upgraded by re-saving in the latest game).
+- **Supported Version**: Targets game **ver 1.00–1.02 (`Save v54`)**, with automatic alerts when loading older or newer save versions (older saves can be upgraded by re-saving in the latest game).
 - **Tool Maintainer & Bug Reports**: Independently maintained by **[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)** and unaffiliated with the game creator (**大アザラシ帝国**). Please report editor bugs or issues caused by edited saves via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** rather than contacting the game creator.
 - **No Decompiling & Creator Rights**: Built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or game assets (images, audio, or story scripts) are included or redistributed** (localization dictionaries only reference in-game UI terms and brief labels for save-field mapping). Any request from the game creator to cease distribution or remove this tool will be honored promptly.
 - **License & Third-Party Notice**: Original code in this repository is licensed under the **[MIT License](./LICENSE)**. In-game text/translations and Touhou Project IP are excluded and belong to their respective owners; see **[NOTICE.md](./NOTICE.md)** for details.
@@ -181,7 +181,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 | Category | What's Supported |
 | :--- | :--- |
-| **Stats, Traits & Roster** | PC abilities, money, inventory, upgrades, titles & skills (over-spend & bonus skills supported); all 12 heroines & residents' affection, mood, dev, traits & talents; Blueprints, archetype reroll, resident add/remove/reorder & Job Broker |
+| **Stats, Traits & Roster** | PC abilities, money, inventory, upgrades, achievements & 42-skill Kokoroe tree (Landlord Lv 1–20, over-spend & bonus skills); all 12 heroines & residents' affection, mood, dev, traits & talents; Blueprints, archetype reroll, resident add/remove/reorder & Job Broker |
 | **Romance, Pregnancy & Cleanup** | Edit relations & same-sex intimacy, tune active pregnancies (days, believed father, candidates, children) or create new ones, auto-calculated Danger Days & phase reroll, one-click Pure Reset or targeted memory/trace cleanup |
 | **Live Scene Intervention** | Intervene mid-scene in **ongoing intimacy acts** (condoms, creampie intent, AI stamina, gauges), edit/extend or safely abort **ongoing dates**, manage daily/scheduled special events & 23 lockable doors |
 | **Influence & Hypnosis** | Apply or clear 5 medications & room incense, manage character intel, village rumors, hidden cameras & unified album, plus a dedicated **Hypnosis System** (device stages & over-spendable skills, heroine depth, daily perception overrides & rewrite quota resets) |
@@ -221,7 +221,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ 사용 전 안내 및 권리 표기
 
-- **지원 버전**: 게임 **ver 1.00 / 1.01(`Save v54`)** 기준이며, 더 낮거나 높은 버전의 세이브를 불러오면 자동으로 안내를 표시합니다(이전 세이브는 최신 버전 게임에서 다시 저장해 업그레이드할 수 있습니다).
+- **지원 버전**: 게임 **ver 1.00–1.02(`Save v54`)** 기준이며, 더 낮거나 높은 버전의 세이브를 불러오면 자동으로 안내를 표시합니다(이전 세이브는 최신 버전 게임에서 다시 저장해 업그레이드할 수 있습니다).
 - **도구 제작자 및 오류 제보**: 본 도구는 개인(**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**)이 제작·관리하며 게임 원작자(**大アザラシ帝国**)와 무관합니다. 에디터 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**로 제보해 주세요.
 - **비역컴파일 및 권리 존중**: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다** (다국어 사전에는 세이브 항목 대응을 위한 인게임 UI 용어와 짧은 설명 표기만 인용합니다). 원작자의 공개 중단 또는 삭제 요청 시 즉시 조치하겠습니다.
 - **라이선스 및 제3자 권리 고지**: 본 프로젝트에서 직접 작성한 코드는 **[MIT License](./LICENSE)**가 적용됩니다. 게임 원문·번역 및 동방 Project 설정은 적용 대상에서 제외되며, 자세한 내용은 **[NOTICE.md](./NOTICE.md)**를 참고해 주세요.
@@ -231,7 +231,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 | 항목 | 편집 및 제어 가능 범위 |
 | :--- | :--- |
-| **능력치·성향·로스터** | 주인공 능력치·소지금·소지품·개조·칭호와 마음가짐(초과 배분·번외 지원), 12히로인 및 하숙인의 호감·기분·개발도·성향·소질, 프리셋 백업/적용, 원형별 리롤, 하숙인 추가·삭제·정렬 및 직업소개소 |
+| **능력치·성향·로스터** | 주인공 능력치·소지금·소지품·개조·업적 및 신판 마음가짐(집주인 레벨·42종 스킬·초과/번외 지원), 12히로인 및 하숙인의 호감·기분·개발도·성향·소질, 프리셋 백업/적용, 원형별 리롤, 하숙인 추가·삭제·정렬 및 직업소개소 |
 | **연애·임신·기록 정리** | 관계 상태 및 동성 친밀도 편집, 진행 중인 임신 미세 조정(일수·친부 인식·후보·출산 기록) 및 신규 임신 설정, 위험일 자동 계산·랜덤 위상, 원클릭 순결 복원 또는 지정 기억/잔류 삭제 |
 | **진행 중 실황 개입** | **진행 중인 친밀 장면** 중도 개입(피임·질내사정 의향·체력·게이지), **진행 중인 데이트** 코스 변경 및 안전 중단, 당일/예약 특수 이벤트 및 23실 잠금 관리 |
 | **간접 수단 및 최면** | 5종 약물 및 방 향 투여/해제, 캐릭터 약점·소문·몰래카메라·통합 사진첩 관리, **최면 장치 단계 및 스킬 배분(초과 허용)**·히로인 최면 깊이·오늘의 인식 덮어쓰기·개변 한도 초기화 |

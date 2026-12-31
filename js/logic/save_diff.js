@@ -958,7 +958,7 @@ function _isDiffNamespaceContainer(tokens) {
   const n = tokens.length;
   const [t0, t1, t2] = tokens;
   if (n === 1) {
-    return ['pc', 'heroines', 'men', 'flags', 'rules', 'estate', 'own_rooms', 'locks', 'kokoroe_levels', 'sightings'].includes(t0);
+    return ['pc', 'heroines', 'men', 'flags', 'rules', 'estate', 'own_rooms', 'locks', 'kokoroe_levels', 'achievements', 'sightings'].includes(t0);
   }
   if (n === 2) {
     if (t0 === 'pc' && (t1 === 'items' || t1 === 'reputation')) return true;
@@ -1160,8 +1160,21 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
   if (t0 === 'rng_state') return L('system.rules.rng_state');
   if (t0 === 'titles_open') return _fbDiff(L('modal.titles.cat.titles_pool'), 'modal.titles.cat.titles_pool', '已解鎖稱號');
   if (t0 === 'achievements') {
-    const achTitle = _fbDiff(L('modal.progress.kpi_achievements'), 'modal.progress.kpi_achievements', '已解鎖實績');
-    return t1 ? `🏆 ${achTitle} · ${t1}` : `🏆 ${achTitle}`;
+    const achTitle = _fbDiff(L('modal.progress.kpi_achievements'), 'modal.progress.kpi_achievements', '成就');
+    if (!t1) return `🏆 ${achTitle}`;
+    let achDisp = t1;
+    if (t1.startsWith('lover_') || t1.startsWith('sex_')) {
+      const isLover = t1.startsWith('lover_');
+      const hId = t1.slice(isLover ? 6 : 4);
+      const hName = getHeroineName(hId, true);
+      const tplKey = isLover ? 'ach.hero.lover_fmt' : 'ach.hero.sex_fmt';
+      const tpl = L(tplKey, { name: hName });
+      achDisp = (tpl && tpl !== tplKey) ? tpl : `${hName} (${t1})`;
+    } else {
+      const loc = L(`ach.${t1}`);
+      if (loc && loc !== `ach.${t1}`) achDisp = loc;
+    }
+    return `🏆 ${achTitle} · ${achDisp}`;
   }
   if (t0 === 'peaks') {
     const pkTitle = _fbDiff(L('modal.progress.sec_peaks'), 'modal.progress.sec_peaks', '巔峰紀錄 (peaks)');
@@ -1401,7 +1414,7 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   if (t0 === 'flags' && t1 === 'unpaid_today') {
     return { section: 'map', subTab: 'estate_mgr' };
   }
-  if (t0 === 'titles_open' || t0 === 'kokoroe_levels' || (t0 === 'pc' && t1 === 'title')) {
+  if (t0 === 'titles_open' || t0 === 'kokoroe_levels' || t0 === 'achievements' || (t0 === 'pc' && t1 === 'title')) {
     return { section: 'system', subTab: 'sys_titles' };
   }
   if (t0 === 'pc' && t1 === 'date_plans') {

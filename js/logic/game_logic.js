@@ -308,10 +308,10 @@ function collectLiveWorldStatus(root = null) {
   };
 }
 
-// 1.2 房客偏好 ⇄ 女角命中推估（ver 1.00 / 1.01 完整 7 性格偏好 OR 6 情境偏好）
+// 1.2 房客偏好 ⇄ 女角命中推估（ver 1.00–1.02 完整 7 性格偏好 OR 6 情境偏好）
 const TASTE_LONELY_THRESHOLD = 50;
 const TASTE_ESTRANGED_MOOD_MAX = 30;
-const TASTE_GREEN_SEX_MAX = 2;
+const TASTE_GREEN_SEX_MAX = 3;
 const TASTE_DEVELOPED_MIN = 50;
 
 function evalManTasteMatchForHeroine(manObj, heroineObj) {
@@ -357,8 +357,8 @@ function evalManTasteMatchForHeroine(manObj, heroineObj) {
     Object.values(heroineObj.sides || {}).forEach(s => { sideSex += Number(s?.sex_count) || 0; });
     sceneHit = (pastSex + Math.max(logSex, sideSex)) <= TASTE_GREEN_SEX_MAX;
   } else if (sceneKey === 'developed') {
-    const parts = heroineObj.self?.parts || {};
-    let maxDev = Math.max(Number(parts.mouth) || 0, Number(parts.breast) || 0, Number(parts.pussy) || 0);
+    // ver 1.02 實測鎖定：僅判定任一男方（主角或任一房客）對該女角 sides.<actor>.dev >= 50，與 self.parts（口／胸／穴）無關
+    let maxDev = 0;
     Object.values(heroineObj.sides || {}).forEach(s => {
       const d = Number(s?.dev) || 0;
       if (d > maxDev) maxDev = d;
@@ -1816,18 +1816,116 @@ function syncEstateUpgradeTitles(root = saveData, addedUpgradeIds = null) {
   return newlyUnlocked;
 }
 
-function getPcTitlePointsInfo(root = saveData) {
-  let spent = 0;
-  Object.values(getPcSkillLevelsObj(root, false)).forEach(lv => {
-    const n = Number(lv) || 0;
-    if (n > 0) spent += n;
+// 計算單一心得條目之消耗點數（Save v54+ 採逐階獨立耗點：2 階 1+2=3pt、3 階 1+2+3=6pt、多子多福/空包彈 3pt、番外 15/1/15/20pt；舊版 Save < 54 維持每級 1pt）
+function calcKokoroeSkillSpent(skillId, level, legacyMode = false) {
+  const n = Math.max(0, Math.floor(Number(level) || 0));
+  if (n <= 0) return 0;
+  if (legacyMode) return n;
+  const spec = (typeof KOKOROE_SKILL_MAP !== 'undefined' && KOKOROE_SKILL_MAP)
+    ? KOKOROE_SKILL_MAP.get(skillId)
+    : null;
+  if (!spec || !Array.isArray(spec.levels) || spec.levels.length === 0) return n;
+  let sum = 0;
+  let matchedCount = 0;
+  spec.levels.forEach(st => {
+    if (st.lv <= n) {
+      sum += Number(st.cost) || 1;
+      matchedCount += 1;
+    }
   });
+  if (n > matchedCount) {
+    sum += (n - matchedCount);
+  }
+  return sum;
+}
+
+// 計算房東等級與可用心得點數（ver 1.00–1.02 實測鎖定：每 5 項成就升 1 級、每級 +9pt、上限 Lv 20＝180pt）
+function getLandlordLevelInfo(achCount) {
+  const maxLevel = (typeof LANDLORD_MAX_LEVEL === 'number') ? LANDLORD_MAX_LEVEL : 20;
+  const perLevel = (typeof LANDLORD_ACH_PER_LEVEL === 'number') ? LANDLORD_ACH_PER_LEVEL : 5;
+  const ptsPerLevel = (typeof LANDLORD_POINTS_PER_LEVEL === 'number') ? LANDLORD_POINTS_PER_LEVEL : 9;
+  const gameTotal = (typeof ACHIEVEMENT_GAME_TOTAL === 'number') ? ACHIEVEMENT_GAME_TOTAL : 157;
+  const cnt = Math.max(0, Math.floor(Number(achCount) || 0));
+  const level = Math.min(maxLevel, 1 + Math.floor(cnt / perLevel));
+  const totalPoints = level * ptsPerLevel;
+  const isMax = level >= maxLevel;
+  const nextNeed = isMax ? 0 : (level * perLevel - cnt);
+  const segFilled = isMax ? perLevel : (cnt % perLevel);
+  const pct = gameTotal > 0 ? Math.min(100, Math.floor((cnt / gameTotal) * 100)) : 0;
+  return { level, maxLevel, totalPoints, nextNeed, segFilled, perLevel, ptsPerLevel, isMax, pct, gameTotal };
+}
+
+function setAchievementUnlocked(root, achId, unlocked) {
+  if (!root || typeof root !== 'object' || !achId) return false;
+  if (!unlocked) {
+    if (root.achievements && typeof root.achievements === 'object' && Object.prototype.hasOwnProperty.call(root.achievements, achId)) {
+      delete root.achievements[achId];
+      return true;
+    }
+    return false;
+  }
+  if (!root.achievements || typeof root.achievements !== 'object' || Array.isArray(root.achievements)) {
+    root.achievements = {};
+  }
+  if (Object.prototype.hasOwnProperty.call(root.achievements, achId)) return false;
+  let maxSeq = 0;
+  Object.values(root.achievements).forEach(entry => {
+    const sq = Number(entry?.seq) || 0;
+    if (sq > maxSeq) maxSeq = sq;
+  });
+  const loopNum = Math.max(1, Number(root.flags?.loop) || 1);
+  root.achievements[achId] = { loop: loopNum, new: false, seq: maxSeq + 1 };
+  return true;
+}
+
+function setKokoroeSkillLevel(root, skillId, lv) {
+  if (!root || typeof root !== 'object' || !skillId) return false;
+  if (!root.kokoroe_levels || typeof root.kokoroe_levels !== 'object' || Array.isArray(root.kokoroe_levels)) {
+    root.kokoroe_levels = {};
+  }
+  const n = Math.max(0, Math.floor(Number(lv) || 0));
+  if (n === 0) {
+    if (Object.prototype.hasOwnProperty.call(root.kokoroe_levels, skillId)) {
+      delete root.kokoroe_levels[skillId];
+      return true;
+    }
+    return false;
+  }
+  const spec = (typeof KOKOROE_SKILL_MAP !== 'undefined' && KOKOROE_SKILL_MAP)
+    ? KOKOROE_SKILL_MAP.get(skillId)
+    : null;
+  if (Array.isArray(spec?.excludes)) {
+    spec.excludes.forEach(exId => { delete root.kokoroe_levels[exId]; });
+  }
+  root.kokoroe_levels[skillId] = n;
+  return true;
+}
+
+function getPcTitlePointsInfo(root = saveData) {
   const legacyMode = hasLegacyTitleSystem(root);
+  let spent = 0;
+  Object.entries(getPcSkillLevelsObj(root, false)).forEach(([skillId, lv]) => {
+    spent += calcKokoroeSkillSpent(skillId, lv, legacyMode);
+  });
   const achCount = (root?.achievements && typeof root.achievements === 'object' && !Array.isArray(root.achievements))
     ? Object.keys(root.achievements).length
     : 0;
   if (!legacyMode) {
-    return { total: spent, openCount: 0, spent, rem: 0, isAchievementMode: true, achCount };
+    const lvInfo = getLandlordLevelInfo(achCount);
+    const total = lvInfo.totalPoints;
+    return {
+      total,
+      openCount: 0,
+      spent,
+      rem: total - spent,
+      isAchievementMode: true,
+      achCount,
+      landlordLevel: lvInfo.level,
+      maxLandlordLevel: lvInfo.maxLevel,
+      nextLevelNeed: lvInfo.nextNeed,
+      achTotal: lvInfo.gameTotal,
+      achPct: lvInfo.pct
+    };
   }
   const openSet = new Set((Array.isArray(root?.titles_open) ? root.titles_open : []).filter(id => id && id !== 'landlord'));
   const openCount = openSet.size;

@@ -4,9 +4,9 @@
 // 改版或支援新遊戲／存檔版本時，只需更新此物件；最低與最高相同時自動折疊顯示單一版本，
 // 全站介面與多語提示皆透過 L() 自動代換 {editorVer} / {gameVer} / {saveVer} / {saveVerNum}。
 const APP_VERSION_CONFIG = Object.freeze({
-  editor: 'v0.3',
+  editor: 'v0.4',
   gameMin: '1.00',
-  gameMax: '1.01',
+  gameMax: '1.02',
   saveMin: 54,
   saveMax: 54
 });
@@ -18,7 +18,7 @@ function formatGameVerRange(cfg = APP_VERSION_CONFIG) {
   if (!min && !max) return '';
   if (!max || min === max) return `ver ${min || max}`;
   if (!min) return `ver ${max}`;
-  return `ver ${min} / ${max}`;
+  return `ver ${min}–${max}`;
 }
 
 function formatSaveVerNumRange(cfg = APP_VERSION_CONFIG) {
