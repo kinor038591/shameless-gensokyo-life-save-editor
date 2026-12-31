@@ -4,7 +4,7 @@
 // 改版或支援新遊戲／存檔版本時，只需更新此物件；最低與最高相同時自動折疊顯示單一版本，
 // 全站介面與多語提示皆透過 L() 自動代換 {editorVer} / {gameVer} / {saveVer} / {saveVerNum}。
 const APP_VERSION_CONFIG = Object.freeze({
-  editor: 'v0.2',
+  editor: 'v0.3',
   gameMin: '1.00',
   gameMax: '1.01',
   saveMin: 54,
@@ -427,12 +427,20 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
       const o = document.createElement('option');
       o.value = item.val;
       o.textContent = item.label;
+      o.title = L("common.value_prefix", { val: item.val });
       if (String(item.val) === String(val)) o.selected = true;
       select.appendChild(o);
     });
+    const keyPathStr = initPath ? initPath.join('.') : prop;
+    const syncSelTitle = (curV) => {
+      if (!keyPathStr) return;
+      select.title = L("common.param_prefix", { param: `${keyPathStr} = ${curV === undefined || curV === null || curV === '' ? '""' : curV}` });
+    };
+    syncSelTitle(val);
     select.onchange = (e) => {
       const finalVal = type === "number" ? Number(e.target.value) : e.target.value;
       obj[prop] = finalVal;
+      syncSelTitle(finalVal);
       if (onChangeCallback) onChangeCallback(finalVal);
       notifyDataChanged();
     };
@@ -440,6 +448,8 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
   } else {
     const input = document.createElement('input');
     if (readOnly) input.readOnly = true;
+    const inpPathStr = initPath ? initPath.join('.') : prop;
+    if (inpPathStr) input.title = L("common.param_prefix", { param: inpPathStr });
 
     if (type === "boolean") {
       input.type = "checkbox";
@@ -533,7 +543,8 @@ function createPillGroup(obj, prop, optionKey, onSelectCallback = null, initPath
     const pill = document.createElement('span');
     pill.className = `pill ${currentVal === opt.val ? 'selected' : ''}`;
     pill.textContent = opt.label;
-    if (opt.desc) pill.title = opt.desc;
+    const valTip = L("common.value_prefix", { val: opt.val });
+    pill.title = opt.desc ? `${opt.desc}｜${valTip}` : valTip;
     pill.onclick = () => {
       const target = isLazy ? obj.ensure() : obj;
       if (!target) return;
@@ -610,7 +621,8 @@ function createMultiTogglePills(targetObj, flagSpecs, basePath, onToggleCallback
     const pill = document.createElement('span');
     pill.className = `pill${isOn ? ' selected' : ''}${pillClass ? ` ${pillClass}` : ''}`;
     pill.textContent = label;
-    if (tooltip) pill.title = tooltip;
+    const keyTip = L("common.param_prefix", { param: prop });
+    pill.title = tooltip ? `${tooltip}｜${keyTip}` : keyTip;
     pill.onclick = () => {
       const nextVal = !isOn;
       applyMultiToggleFlagValue(targetObj, prop, nextVal, sparse);
@@ -674,7 +686,8 @@ function createArrayTogglePills(arrOwner, arrProp, itemSpecs, initPath, isTalent
     const pill = document.createElement('span');
     pill.className = `pill ${isOn ? 'selected' : ''}`;
     pill.textContent = dispLabel;
-    pill.title = desc ? `${id}${argNote}：${desc}` : `${id}${argNote}`;
+    const valTip = L("common.value_prefix", { val: `${id}${argNote}` });
+    pill.title = desc ? `${desc}｜${valTip}` : valTip;
     pill.onclick = () => {
       const curList = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
       if (isOn) {

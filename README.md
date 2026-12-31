@@ -1,4 +1,4 @@
-# ふしだら幻想郷生活 — Save Editor
+# ふしだら幻想郷生活 - Save Editor
 
 [繁體中文](#繁體中文) | [简体中文](#简体中文) | [日本語](#日本語) | [English](#english) | [한국어](#한국어)
 
@@ -13,7 +13,7 @@
 
 ### ⚠️ 使用前須知與權利聲明
 
-- **對應版本**：現行版本（**v0.2**）對應 **ver 1.00 / 1.01（`Save v54`）**，讀入較低或較高版本存檔時會自動顯示提醒。
+- **對應版本**：現行版本（**v0.3**）對應 **ver 1.00 / 1.01（`Save v54`）**，讀入較低或較高版本存檔時會自動顯示提醒。
 - **工具作者與問題回報**：本工具由個人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）製作維護，與遊戲原作者「**大アザラシ帝国**」無任何關聯。若遇到本工具的操作異常或因修改存檔導致的遊戲問題，請至本專案 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 回報，請勿向遊戲原作者反映編輯器相關問題。
 - **非反編譯與權利尊重**：僅根據正常遊玩產生的存檔（JSON）結構觀察製作，**未對遊戲本體進行解析／反編譯，亦未收錄或再散布任何遊戲圖片、音訊或劇情腳本**（多語字典僅引用遊戲介面名詞與簡短說明文字以對應存檔欄位）；若遊戲原作者提出停止公開或刪除要求，將立即配合處理。
 - **授權與第三方聲明**：本專案自撰程式碼採 **[MIT License](./LICENSE)** 授權；遊戲原名、實機原文與東方 Project 角色設定不在 MIT 授權範圍內，詳見 **[NOTICE.md](./NOTICE.md)**。
@@ -63,7 +63,7 @@
 
 ### ⚠️ 使用前须知与权利声明
 
-- **对应版本**：现行版本（**v0.2**）对应 **ver 1.00 / 1.01（`Save v54`）**，读入较低或较高版本存档时会自动显示提醒。
+- **对应版本**：现行版本（**v0.3**）对应 **ver 1.00 / 1.01（`Save v54`）**，读入较低或较高版本存档时会自动显示提醒。
 - **工具作者与问题反馈**：本工具由个人玩家（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）制作维护，与游戏原作者「**大アザラシ帝国**」无任何关联。若遇到本工具的操作异常或因修改存档导致的游戏问题，请至本项目 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** 反馈，请勿向游戏原作者反馈编辑器相关问题。
 - **非反编译与权利尊重**：仅根据正常游玩产生的存档（JSON）结构观察制作，**未对游戏本体进行解析／反编译，亦未收录或再分发任何游戏图片、音频或剧情脚本**（多语字典仅引用游戏界面名词与简短说明文字以对应存档字段）；若游戏原作者提出停止公开或删除要求，将立即配合处理。
 - **授权与第三方声明**：本项目自撰代码采用 **[MIT License](./LICENSE)** 授权；游戏原名、实机原文与东方 Project 角色设定不在 MIT 授权范围内，详见 **[NOTICE.md](./NOTICE.md)**。
@@ -113,7 +113,7 @@
 
 ### ⚠️ ご利用にあたって・権利表記
 
-- **対応バージョン**：現行版（**v0.2**）は **ver 1.00 / 1.01（`Save v54`）** に対応しています。より古い・新しいバージョン読込時は自動で通知します。
+- **対応バージョン**：現行版（**v0.3**）は **ver 1.00 / 1.01（`Save v54`）** に対応しています。より古い・新しいバージョン読込時は自動で通知します。
 - **ツール制作者・不具合報告先**：本ツールは個人（**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**）が制作・管理しており、ゲーム原作者「**大アザラシ帝国**」様とは無関係です。本ツールの不具合やセーブ編集に起因するトラブルはゲーム原作者様へ問い合わせず、本プロジェクトの **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** へご報告ください。
 - **非公式・非逆コンパイルについて**：通常プレイで生成されるセーブデータ（JSON）の観察のみに基づいて作成しています。**ゲーム本体の解析・逆コンパイルや内部データの抽出、画像・音声・シナリオ等の収録・再配布は一切行っていません**（多言語辞書にはセーブ項目対応のためゲーム内 UI 用語および簡潔な説明表記のみ引用しています）。ゲーム原作者様より公開停止や削除のご要請があった場合は速やかに対応いたします。
 - **ライセンス・第三者権利表記**：本プロジェクト自作コードのライセンスは **[MIT License](./LICENSE)** です。ゲーム名称・ゲーム内原文および東方 Project の設定等は対象外であり、詳細は **[NOTICE.md](./NOTICE.md)** をご確認ください。
@@ -163,11 +163,11 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ Notice & Rights
 
-- **Supported Version**: **v0.2** targets **ver 1.00 / 1.01 (`Save v54`)**, with automatic alerts when loading older or newer save versions.
+- **Supported Version**: **v0.3** targets **ver 1.00 / 1.01 (`Save v54`)**, with automatic alerts when loading older or newer save versions.
 - **Tool Maintainer & Bug Reports**: Independently maintained by **[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)** and unaffiliated with the game creator (**大アザラシ帝国**). Please report editor bugs or issues caused by edited saves via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)** rather than contacting the game creator.
 - **No Decompiling & Creator Rights**: Built strictly by observing save files (JSON) generated during normal gameplay. **No decompiling, reverse-engineering, or game assets (images, audio, or story scripts) are included or redistributed** (localization dictionaries only reference in-game UI terms and brief labels for save-field mapping). Any request from the game creator to cease distribution or remove this tool will be honored promptly.
-- **License & Third-Party Notice**: Original code in this repository is licensed under the **[MIT License](./LICENSE)**. In-game text/translations and Touhou Project IP are excluded and belong to their respective owners—see **[NOTICE.md](./NOTICE.md)** for details.
-- **Privacy & Updates**: Runs 100% locally with zero uploads—always back up original saves first. Maintained as an irregular hobby project; if in-game wording differs (hover any field to see its JSON key), feel free to report via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**.
+- **License & Third-Party Notice**: Original code in this repository is licensed under the **[MIT License](./LICENSE)**. In-game text/translations and Touhou Project IP are excluded and belong to their respective owners; see **[NOTICE.md](./NOTICE.md)** for details.
+- **Privacy & Updates**: Runs 100% locally with zero uploads (always back up original saves first). Maintained as an irregular hobby project; if in-game wording differs (hover any field to see its JSON key), feel free to report via **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**.
 
 ### ✨ What Can You Edit?
 
@@ -213,7 +213,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### ⚠️ 사용 전 안내 및 권리 표기
 
-- **지원 버전**: 현행 버전(**v0.2**)은 **ver 1.00 / 1.01(`Save v54`)** 기준이며, 더 낮거나 높은 버전의 세이브를 불러오면 자동으로 안내를 표시합니다.
+- **지원 버전**: 현행 버전(**v0.3**)은 **ver 1.00 / 1.01(`Save v54`)** 기준이며, 더 낮거나 높은 버전의 세이브를 불러오면 자동으로 안내를 표시합니다.
 - **도구 제작자 및 오류 제보**: 본 도구는 개인(**[kinor038591](https://github.com/kinor038591/shameless-gensokyo-life-save-editor)**)이 제작·관리하며 게임 원작자(**大アザラシ帝国**)와 무관합니다. 에디터 오류나 세이브 수정으로 발생한 문제는 게임 원작자에게 문의하지 마시고 **[GitHub Issues](https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues)**로 제보해 주세요.
 - **비역컴파일 및 권리 존중**: 일반 플레이에서 생성되는 세이브 파일(JSON) 관찰만을 바탕으로 제작되었습니다. **게임 본체의 분석·역컴파일, 리소스 추출 및 게임 소재(이미지·음성·시나리오 등)의 수록·재배포는 일절 하지 않았습니다** (다국어 사전에는 세이브 항목 대응을 위한 인게임 UI 용어와 짧은 설명 표기만 인용합니다). 원작자의 공개 중단 또는 삭제 요청 시 즉시 조치하겠습니다.
 - **라이선스 및 제3자 권리 고지**: 본 프로젝트에서 직접 작성한 코드는 **[MIT License](./LICENSE)**가 적용됩니다. 게임 원문·번역 및 동방 Project 설정은 적용 대상에서 제외되며, 자세한 내용은 **[NOTICE.md](./NOTICE.md)**를 참고해 주세요.

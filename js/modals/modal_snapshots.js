@@ -916,7 +916,7 @@ function openSnapshotEditorModal(snapId = null) {
     const qPhLoc = L('modal.snapshots.quick_pick_ph');
     const pcLbl = L('common.pc_default');
     const qOpts = [
-      ['', (qPhLoc && qPhLoc !== 'modal.snapshots.quick_pick_ph') ? qPhLoc : '— 下拉快速挑選常用安全欄位 —'],
+      ['', (qPhLoc && qPhLoc !== 'modal.snapshots.quick_pick_ph') ? qPhLoc : '-- 下拉快速挑選常用安全欄位 --'],
       ['ap', `${pcLbl} · ${L('stat.ap')} (ap)`],
       ['pc.stamina', `${pcLbl} · ${L('stat.stamina')} (pc.stamina)`],
       ['pc.stamina_max', `${pcLbl} · ${L('stat.stamina_max')} (pc.stamina_max)`],

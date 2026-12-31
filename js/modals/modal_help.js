@@ -40,7 +40,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v0_2', 'v0_1'];
+const CHANGELOG_VERSIONS = ['v0_3', 'v0_2', 'v0_1'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -226,11 +226,12 @@ function renderWelcomeScreen(area) {
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 
-  // 正式版優先雙欄按鈕網格（列1 正式版雙平台 / 列2 修正補丁全寬橫條 / 列3 免費體驗版＋完整商店清單 / 列4 原作者社群）
+  // 統一 3×2 六鈕網格（列1 DLsite＋DLC／免VPN ｜ 列2 BOOTH＋修正補丁 ｜ 列3 原作者社群；體驗版移至說明彈窗）
   const linkGrid = document.createElement('div');
   linkGrid.className = 'welcome-link-grid-2';
-  linkGrid.appendChild(buildLinkButton(L('help.link.full_booth'), HELP_CONFIG.links.booth, 'green', { fullWidth: true }));
   linkGrid.appendChild(buildLinkButton(L('help.link.full_dlsite'), HELP_CONFIG.links.dlsiteMain, 'purple', { fullWidth: true, title: hasDlsiteNote ? dlsiteNoteText : '' }));
+  linkGrid.appendChild(buildActionLinkButton(L('help.link.more_stores'), () => openHelpModal('about', 'help-about-store'), 'purple', { fullWidth: true }));
+  linkGrid.appendChild(buildLinkButton(L('help.link.full_booth'), HELP_CONFIG.links.booth, 'green', { fullWidth: true }));
   const patchShortLoc = L('help.link.patch_short');
   const patchBtn = buildLinkButton(
     (patchShortLoc && patchShortLoc !== 'help.link.patch_short') ? patchShortLoc : '🛠️ 修正補丁・問題回報 (Ci-en)',
@@ -238,15 +239,12 @@ function renderWelcomeScreen(area) {
     'info',
     { fullWidth: true }
   );
-  patchBtn.style.gridColumn = '1 / -1';
   linkGrid.appendChild(patchBtn);
-  linkGrid.appendChild(buildLinkButton(L('help.link.demo_short'), HELP_CONFIG.links.demo, 'secondary', { fullWidth: true }));
-  linkGrid.appendChild(buildActionLinkButton(L('help.link.more_stores'), () => openHelpModal('about', 'help-about-store'), 'purple', { fullWidth: true }));
-  linkGrid.appendChild(buildLinkButton(L('help.link.cien_short'), HELP_CONFIG.links.cien, 'secondary', { fullWidth: true }));
   linkGrid.appendChild(buildLinkButton(L('help.link.twitter_short'), HELP_CONFIG.links.twitter, 'secondary', { fullWidth: true }));
+  linkGrid.appendChild(buildLinkButton(L('help.link.cien_short'), HELP_CONFIG.links.cien, 'secondary', { fullWidth: true }));
   gameCard.appendChild(linkGrid);
 
-  // 底部精簡 1 行附註：免 VPN 搜尋加購直連（本作本編）
+  // 底部附註：免 VPN 搜尋加購直連 ＋ 導向說明彈窗檢視詳細免 VPN 購買方法
   const dlsiteNote = document.createElement('div');
   dlsiteNote.className = 'welcome-dlsite-note';
   dlsiteNote.appendChild(document.createTextNode(L('help.welcome.dlsite_novpn_prefix')));
@@ -260,6 +258,20 @@ function renderWelcomeScreen(area) {
   dlsiteNote.appendChild(noVpnA);
 
   dlsiteNote.appendChild(document.createTextNode(L('help.welcome.dlsite_novpn_suffix')));
+
+  const guideLinkLoc = L('help.welcome.dlsite_novpn_guide_link');
+  const guideBtn = document.createElement('a');
+  guideBtn.href = '#help-about-store';
+  guideBtn.className = 'help-inline-link';
+  guideBtn.style.cssText = 'margin-left:4px; color:#f9e2af; font-weight:bold;';
+  guideBtn.textContent = (guideLinkLoc && guideLinkLoc !== 'help.welcome.dlsite_novpn_guide_link')
+    ? guideLinkLoc
+    : '查看詳細免 VPN 購買步驟與全作品清單 ↗';
+  guideBtn.onclick = (e) => {
+    e.preventDefault();
+    openHelpModal('about', 'help-about-store');
+  };
+  dlsiteNote.appendChild(guideBtn);
   gameCard.appendChild(dlsiteNote);
 
   wrap.appendChild(gameCard);
@@ -493,10 +505,24 @@ function renderHelpAboutBox(container) {
   storeTitle.textContent = L('help.dlsite.store_sec_title');
   storeSec.appendChild(storeTitle);
 
+  const novpnCallout = document.createElement('div');
+  novpnCallout.className = 'help-dlsite-novpn-callout';
+  const novpnTitle = document.createElement('div');
+  novpnTitle.className = 'help-dlsite-novpn-callout-title';
+  const novpnTitleLoc = L('help.dlsite.novpn_title');
+  novpnTitle.textContent = (novpnTitleLoc && novpnTitleLoc !== 'help.dlsite.novpn_title')
+    ? novpnTitleLoc
+    : '💡 非日本地區免 VPN 購買方法（DLsite）';
   const descEl = document.createElement('div');
-  descEl.className = 'help-dlsite-novpn-desc';
-  descEl.textContent = L('help.dlsite.novpn_desc');
-  storeSec.appendChild(descEl);
+  descEl.className = 'help-dlsite-novpn-callout-body';
+  const descHtmlLoc = L('help.dlsite.novpn_desc_html');
+  if (descHtmlLoc && descHtmlLoc !== 'help.dlsite.novpn_desc_html') {
+    descEl.innerHTML = descHtmlLoc;
+  } else {
+    descEl.textContent = L('help.dlsite.novpn_desc');
+  }
+  novpnCallout.append(novpnTitle, descEl);
+  storeSec.appendChild(novpnCallout);
 
   const listEl = document.createElement('div');
   listEl.className = 'help-dlsite-novpn-list';

@@ -125,16 +125,12 @@ function _buildArtSelectorControl(targetObj, initPath, { compact = false, onUpda
   const isChanged = Boolean(initPath && (curVal !== normInit));
   const presetIds = (typeof ART_PRESET_IDS !== 'undefined') ? ART_PRESET_IDS : [];
   const isPreset = !curVal || presetIds.includes(curVal);
-  const isOwn = curVal.startsWith('own:');
 
   const wrap = document.createElement('div');
   wrap.className = 'ctrl-wrap';
   wrap.style.cssText = compact
-    ? 'display:flex; flex-direction:column; gap:4px; align-items:center;'
-    : 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
-
-  const topRow = document.createElement('div');
-  topRow.style.cssText = 'display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;';
+    ? 'display:inline-flex; align-items:center; gap:4px; justify-content:center;'
+    : 'display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;';
 
   if (isChanged) {
     const revBtn = document.createElement('button');
@@ -148,21 +144,15 @@ function _buildArtSelectorControl(targetObj, initPath, { compact = false, onUpda
       notifyDataChanged();
       if (typeof onUpdated === 'function') onUpdated();
     };
-    topRow.appendChild(revBtn);
+    wrap.appendChild(revBtn);
   }
 
-  const applyArtValue = (nextRaw) => {
-    const nv = String(nextRaw ?? '').trim();
-    if (!nv && !hadInit) delete targetObj.art;
-    else targetObj.art = nv;
-    notifyDataChanged();
-    if (typeof onUpdated === 'function') onUpdated();
-  };
-
   const sel = document.createElement('select');
-  sel.className = compact ? 'w-sel-auto' : 'w-sel-auto';
+  sel.className = 'w-sel-auto';
   if (isChanged) sel.classList.add('is-changed');
   if (compact) sel.style.maxWidth = '150px';
+  const artKeyStr = initPath ? initPath.join('.') : 'art';
+  sel.title = L('common.param_prefix', { param: `${artKeyStr} = ${curVal || '""'}` });
 
   const optDef = document.createElement('option');
   optDef.value = '';
@@ -194,168 +184,14 @@ function _buildArtSelectorControl(targetObj, initPath, { compact = false, onUpda
     sel.appendChild(optCustom);
   }
 
-  sel.onchange = (e) => applyArtValue(e.target.value);
-  topRow.appendChild(sel);
-
-  if (!compact) {
-    const rawInp = document.createElement('input');
-    rawInp.type = 'text';
-    rawInp.value = curVal;
-    rawInp.placeholder = 'man:chara:1 / own:...';
-    rawInp.style.cssText = 'width:150px; font-size:0.84em;';
-    if (isChanged) rawInp.classList.add('is-changed');
-    rawInp.title = _designPcL('art.raw_input.tip', '可直接輸入剪影代號（如 man:chara:1、free:extra:1）或保留自訂圖片代號（own:<id>）；留空還原預設');
-    rawInp.onchange = (e) => applyArtValue(e.target.value);
-    topRow.appendChild(rawInp);
-  }
-
-  wrap.appendChild(topRow);
-
-  if (isOwn) {
-    const ownTag = document.createElement('span');
-    ownTag.className = 'mini-tag info';
-    ownTag.textContent = _designPcL('art.own_hint', '🖼️ 自訂圖片 (save/own_art/{id}.png)', { id: curVal.slice(4) });
-    ownTag.title = _designPcL('art.own_hint.tip', '此角色使用遊戲自訂圖片，圖片與裁切設定存放於遊戲資料夾 save/own_art/ 內');
-    wrap.appendChild(ownTag);
-  }
-
-  return wrap;
-}
-
-function _buildHeroineBirthDaysControl(hObj, hKey) {
-  const curRaw = hObj?.self?.birth_days;
-  const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
-  const hadInit = initRaw !== undefined;
-  const effDays = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
-    ? Number(curRaw)
-    : 14;
-  const awareDay = Math.max(1, Math.floor(effDays / 2));
-  const isChanged = (curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw));
-
-  const wrap = document.createElement('div');
-  wrap.className = 'ctrl-wrap';
-  wrap.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
-
-  if (isChanged) {
-    const revBtn = document.createElement('button');
-    revBtn.type = 'button';
-    revBtn.className = 'revert-btn';
-    revBtn.textContent = '↺';
-    revBtn.title = L('common.revert_to', { val: hadInit ? initRaw : '14' });
-    revBtn.onclick = () => {
-      if (!hadInit) {
-        if (hObj.self) delete hObj.self.birth_days;
-      } else {
-        if (!hObj.self) hObj.self = {};
-        hObj.self.birth_days = initRaw;
-      }
-      notifyDataChanged();
-    };
-    wrap.appendChild(revBtn);
-  }
-
-  const inp = document.createElement('input');
-  inp.type = 'number';
-  inp.min = '3';
-  inp.max = '60';
-  inp.step = '1';
-  inp.className = 'w-num-sm';
-  inp.value = curRaw !== undefined && curRaw !== null ? String(curRaw) : '';
-  inp.placeholder = '14';
-  if (isChanged) inp.classList.add('is-changed');
-  inp.onchange = (e) => {
-    const raw = e.target.value.trim();
-    if (!raw) {
-      if (!hadInit) {
-        if (hObj.self) delete hObj.self.birth_days;
-      } else {
-        if (!hObj.self) hObj.self = {};
-        hObj.self.birth_days = 14;
-      }
-    } else {
-      const n = Math.max(3, Math.min(60, Math.round(Number(raw) || 14)));
-      if (!hObj.self) hObj.self = {};
-      hObj.self.birth_days = n;
-    }
+  sel.onchange = (e) => {
+    const nv = String(e.target.value ?? '').trim();
+    if (!nv && !hadInit) delete targetObj.art;
+    else targetObj.art = nv;
     notifyDataChanged();
+    if (typeof onUpdated === 'function') onUpdated();
   };
-  wrap.appendChild(inp);
-
-  const note = document.createElement('span');
-  note.className = 'mini-tag';
-  note.textContent = _designPcL('hero.field.birth_days.aware_badge', '察覺 D{d}', { d: awareDay });
-  note.title = _designPcL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數');
-  wrap.appendChild(note);
-
-  return wrap;
-}
-
-function _buildHeroineExpPastControl(hObj, hKey) {
-  const curObj = (hObj?.exp_past && typeof hObj.exp_past === 'object') ? hObj.exp_past : null;
-  const initObj = getInitialByPath(['heroines', hKey, 'exp_past']);
-  const hadInit = initObj !== undefined && initObj !== null && typeof initObj === 'object';
-  const curCount = Number(curObj?.count) || 0;
-  const curPartners = Number(curObj?.partners) || 0;
-  const initCount = Number(initObj?.count) || 0;
-  const initPartners = Number(initObj?.partners) || 0;
-  const isChanged = (Boolean(curObj) !== hadInit) || (curCount !== initCount) || (curPartners !== initPartners);
-
-  const wrap = document.createElement('div');
-  wrap.className = 'ctrl-wrap';
-  wrap.style.cssText = 'display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;';
-
-  if (isChanged) {
-    const revBtn = document.createElement('button');
-    revBtn.type = 'button';
-    revBtn.className = 'revert-btn';
-    revBtn.textContent = '↺';
-    revBtn.title = L('common.revert_to', { val: hadInit ? `${initCount}/${initPartners}` : L('common.none') });
-    revBtn.onclick = () => {
-      if (!hadInit) delete hObj.exp_past;
-      else hObj.exp_past = structuredClone(initObj);
-      notifyDataChanged();
-    };
-    wrap.appendChild(revBtn);
-  }
-
-  const updateExpPast = (nextC, nextP) => {
-    const c = Math.max(0, Math.round(Number(nextC) || 0));
-    const p = Math.max(0, Math.round(Number(nextP) || 0));
-    if (c === 0 && p === 0 && !hadInit) {
-      delete hObj.exp_past;
-    } else {
-      if (!hObj.exp_past || typeof hObj.exp_past !== 'object') hObj.exp_past = {};
-      hObj.exp_past.count = c;
-      hObj.exp_past.partners = p;
-    }
-    notifyDataChanged();
-  };
-
-  const lblC = document.createElement('span');
-  lblC.style.cssText = 'font-size:0.8em; color:var(--text-sub);';
-  lblC.textContent = _designPcL('hero.exp_past.count_short', '次數');
-  const inpC = document.createElement('input');
-  inpC.type = 'number';
-  inpC.min = '0';
-  inpC.className = 'w-num-sm';
-  inpC.value = curObj ? String(curCount) : '';
-  inpC.placeholder = '0';
-  if (isChanged) inpC.classList.add('is-changed');
-  inpC.onchange = (e) => updateExpPast(e.target.value, curPartners);
-
-  const lblP = document.createElement('span');
-  lblP.style.cssText = 'font-size:0.8em; color:var(--text-sub);';
-  lblP.textContent = _designPcL('hero.exp_past.partners_short', '人數');
-  const inpP = document.createElement('input');
-  inpP.type = 'number';
-  inpP.min = '0';
-  inpP.className = 'w-num-sm';
-  inpP.value = curObj ? String(curPartners) : '';
-  inpP.placeholder = '0';
-  if (isChanged) inpP.classList.add('is-changed');
-  inpP.onchange = (e) => updateExpPast(curCount, e.target.value);
-
-  wrap.append(lblC, inpC, lblP, inpP);
+  wrap.appendChild(sel);
   return wrap;
 }
 
@@ -519,18 +355,16 @@ function renderSingleHeroineDesignModal(body, hKey, opts = {}) {
 
   const traitRows = [
     [L('hero.field.fertility'), createPillGroup(lazyHeroSelf, "fertility", "fertility", null, ["heroines", hKey, "self", "fertility"]), L('hero.field.fertility.tip'), false, "self.fertility"],
-    [_designPcL('hero.field.birth_days', '距生產天數'), _buildHeroineBirthDaysControl(hObj, hKey), _designPcL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數'), false, "self.birth_days"],
-    [_designPcL('pc.field.exp_past', '過去經驗'), _buildHeroineExpPastControl(hObj, hKey), _designPcL('hero.exp_past.tip', '開局前過去性經驗次數與人數；皆歸零且原檔無此鍵時自動移除'), false, "exp_past"],
     [_designPcL('hero.preset.label', '性格類型'), presetPillWrap, _designPcL('hero.preset.tip', '遊戲官方預設性格類型，點擊後依官方規則套用對應個性項目'), false],
-    [L('hero.traits.sociability'), createPillGroup(lazyHeroTraits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), null, false, "traits.sociability"],
-    [L('hero.traits.chastity'), createPillGroup(lazyHeroTraits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), null, false, "traits.chastity"],
-    [L('hero.traits.fickleness'), createPillGroup(lazyHeroTraits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), null, false, "traits.fickleness"],
-    [L('hero.traits.jealousy'), createPillGroup(lazyHeroTraits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), null, false, "traits.jealousy"],
-    [L('hero.traits.initiative'), createPillGroup(lazyHeroTraits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), null, false, "traits.initiative"],
-    [L('hero.traits.sensitivity'), createPillGroup(lazyHeroTraits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), null, false, "traits.sensitivity"],
-    [L('hero.traits.loneliness'), createPillGroup(lazyHeroTraits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), null, false, "traits.loneliness"],
-    [L('hero.traits.libido'), createPillGroup(lazyHeroTraits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), null, false, "traits.libido"],
-    [L('hero.traits.shyness'), createPillGroup(lazyHeroTraits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), null, false, "traits.shyness"]
+    [L('hero.traits.sociability'), createPillGroup(lazyHeroTraits, "sociability", "h_sociability", null, ["heroines", hKey, "traits", "sociability"]), _designPcL('hero.traits.sociability.tip', '好感度提升的難易'), false, "traits.sociability"],
+    [L('hero.traits.chastity'), createPillGroup(lazyHeroTraits, "chastity", "h_chastity", null, ["heroines", hKey, "traits", "chastity"]), _designPcL('hero.traits.chastity.tip', '身體的門檻。和戀人以外的人做到什麼程度'), false, "traits.chastity"],
+    [L('hero.traits.fickleness'), createPillGroup(lazyHeroTraits, "fickleness", "h_fickleness", null, ["heroines", hKey, "traits", "fickleness"]), _designPcL('hero.traits.fickleness.tip', '心的易變程度。暗戀或換戀人的難易'), false, "traits.fickleness"],
+    [L('hero.traits.jealousy'), createPillGroup(lazyHeroTraits, "jealousy", "h_jealousy", null, ["heroines", hKey, "traits", "jealousy"]), _designPcL('hero.traits.jealousy.tip', '目睹出軌、出軌敗露時的發怒方式'), false, "traits.jealousy"],
+    [L('hero.traits.initiative'), createPillGroup(lazyHeroTraits, "initiative", "h_initiative", null, ["heroines", hKey, "traits", "initiative"]), _designPcL('hero.traits.initiative.tip', '是否會主動來見面、邀請'), false, "traits.initiative"],
+    [L('hero.traits.sensitivity'), createPillGroup(lazyHeroTraits, "sensitivity", "h_sensitivity", null, ["heroines", hKey, "traits", "sensitivity"]), _designPcL('hero.traits.sensitivity.tip', '是否容易因做愛而喜歡上對方。快感與開發度的成長'), false, "traits.sensitivity"],
+    [L('hero.traits.loneliness'), createPillGroup(lazyHeroTraits, "loneliness", "h_loneliness", null, ["heroines", hKey, "traits", "loneliness"]), _designPcL('hero.traits.loneliness.tip', '寂寞累積的難易'), false, "traits.loneliness"],
+    [L('hero.traits.libido'), createPillGroup(lazyHeroTraits, "libido", "h_libido", null, ["heroines", hKey, "traits", "libido"]), _designPcL('hero.traits.libido.tip', '性慾累積的難易'), false, "traits.libido"],
+    [L('hero.traits.shyness'), createPillGroup(lazyHeroTraits, "shyness", "h_shyness", null, ["heroines", hKey, "traits", "shyness"]), _designPcL('hero.traits.shyness.tip', '在有人看著的地方能接受到什麼程度'), false, "traits.shyness"]
   ];
   grid.appendChild(buildCard(L('design.hero_modal.card_traits', { name: getHeroineName(hKey, true) }), traitRows));
 
@@ -709,8 +543,8 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
       [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), false, "pattern"],
       [_designPcL('man.field.art', '外觀'), _buildArtSelectorControl(m, ["men", mKey, "art"]), _designPcL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), false, "art"],
       [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), false, "power"],
-      [L('man.field.size'), manSizeCtrl, L('man.field.size.tip'), false, "size"],
-      [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), false, "cum_speed"],
+      [L('man.field.size'), manSizeCtrl, null, false, "size"],
+      [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), null, false, "cum_speed"],
       [L('bp.preview.sec_stats'), manStatsGrid, null, true, "charm / skill / vitality / stealth"]
     ];
     grid.appendChild(buildCard(L('design.man_modal.card_base', { name: m.name || mKey }), baseRows));
@@ -728,10 +562,10 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
     ];
     grid.appendChild(buildCard(_designPcL('design.man_modal.card_axes_only', '🎭 偏好與行為六軸'), axesOnlyRows));
 
-    // 欄 3：具備素質（官方 8 項；若存檔原帶舊版 3 項則額外顯示舊版殘留區供管理）
+    // 欄 3：具備素質（若舊存檔帶有早期殘留素質則額外顯示供管理）
     const manTalentRows = [
       [
-        _designPcL('design.man_modal.talents_official_lbl', '✨ 具備素質（官方 8 項）'),
+        _designPcL('design.man_modal.talents_official_lbl', '✨ 具備素質'),
         (typeof createScopedTalentPills === 'function')
           ? createScopedTalentPills(m, "talents", officialManSpecs, ["men", mKey, "talents"], { defaultDay: 0 })
           : createArrayTogglePills(m, "talents", officialManSpecs, ["men", mKey, "talents"], true),
@@ -757,8 +591,8 @@ function renderSingleManDesignModal(body, mKey, opts = {}) {
       [L('man.field.pattern'), createAxisPillGroup(m, "pattern", "pattern", ["men", mKey, "pattern"]), L('man.field.pattern.tip'), false, "pattern"],
       [_designPcL('man.field.art', '外觀'), _buildArtSelectorControl(m, ["men", mKey, "art"]), _designPcL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), false, "art"],
       [L('man.field.power'), createPillGroup(m, "power", "power", null, ["men", mKey, "power"]), L('man.field.power.tip'), false, "power"],
-      [L('man.field.size'), manSizeCtrl, L('man.field.size.tip'), false, "size"],
-      [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), L('man.field.cum_speed.tip'), false, "cum_speed"],
+      [L('man.field.size'), manSizeCtrl, null, false, "size"],
+      [L('man.field.cum_speed'), createPillGroup(m, "cum_speed", "cum_speed", null, ["men", mKey, "cum_speed"]), null, false, "cum_speed"],
       [L('stat.charm'), createInput(m, "charm", "number", null, null, false, ["men", mKey, "charm"]), null, false, "charm"],
       [L('stat.skill'), createInput(m, "skill", "number", null, null, false, ["men", mKey, "skill"]), null, false, "skill"],
       [L('stat.vitality'), createInput(m, "vitality", "number", null, null, false, ["men", mKey, "vitality"]), null, false, "vitality"],
@@ -970,8 +804,8 @@ function renderMenCompareMatrix(area) {
     return box;
   });
 
-  addCompareRow(L('man.field.size'), (m, k) => createPillGroup(m, "size", "size", null, ["men", k, "size"]), L('man.field.size.tip'), "size");
-  addCompareRow(L('man.field.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), L('man.field.cum_speed.tip'), "cum_speed");
+  addCompareRow(L('man.field.size'), (m, k) => createPillGroup(m, "size", "size", null, ["men", k, "size"]), "", "size");
+  addCompareRow(L('man.field.cum_speed'), (m, k) => createPillGroup(m, "cum_speed", "cum_speed", null, ["men", k, "cum_speed"]), "", "cum_speed");
 
   addSectionRow(L('design.men_matrix.sec_axes_v14'));
   addCompareRow(L('man.axes.taste_trait'), (m, k) => createAxisPillGroup(makeLazySubObj(m, "axes", ["men", k, "axes"]), "taste_trait", "m_taste_trait", ["men", k, "axes", "taste_trait"]), L('man.axes.taste_trait.tip'), "axes.taste_trait");
@@ -1005,16 +839,16 @@ function renderMenCompareMatrix(area) {
 
 // 女角個性設計表：10 項固定維度定義（受孕難易度 ＋ 9 大個性維度）
 const HERO_TRAIT_SPECS = [
-  { id: 'fertility',   section: 'self',   prop: 'fertility',   optionKey: 'fertility',     labelKey: 'hero.field.fertility',    tipKey: 'hero.field.fertility.tip', paramKey: 'self.fertility' },
-  { id: 'sociability', section: 'traits', prop: 'sociability', optionKey: 'h_sociability', labelKey: 'hero.traits.sociability', tipKey: '',                         paramKey: 'traits.sociability' },
-  { id: 'chastity',    section: 'traits', prop: 'chastity',    optionKey: 'h_chastity',    labelKey: 'hero.traits.chastity',    tipKey: '',                         paramKey: 'traits.chastity' },
-  { id: 'fickleness',  section: 'traits', prop: 'fickleness',  optionKey: 'h_fickleness',  labelKey: 'hero.traits.fickleness',  tipKey: '',                         paramKey: 'traits.fickleness' },
-  { id: 'jealousy',    section: 'traits', prop: 'jealousy',    optionKey: 'h_jealousy',    labelKey: 'hero.traits.jealousy',    tipKey: '',                         paramKey: 'traits.jealousy' },
-  { id: 'initiative',  section: 'traits', prop: 'initiative',  optionKey: 'h_initiative',  labelKey: 'hero.traits.initiative',  tipKey: '',                         paramKey: 'traits.initiative' },
-  { id: 'sensitivity', section: 'traits', prop: 'sensitivity', optionKey: 'h_sensitivity', labelKey: 'hero.traits.sensitivity', tipKey: '',                         paramKey: 'traits.sensitivity' },
-  { id: 'loneliness',  section: 'traits', prop: 'loneliness',  optionKey: 'h_loneliness',  labelKey: 'hero.traits.loneliness',  tipKey: '',                         paramKey: 'traits.loneliness' },
-  { id: 'libido',      section: 'traits', prop: 'libido',      optionKey: 'h_libido',      labelKey: 'hero.traits.libido',      tipKey: '',                         paramKey: 'traits.libido' },
-  { id: 'shyness',     section: 'traits', prop: 'shyness',     optionKey: 'h_shyness',     labelKey: 'hero.traits.shyness',     tipKey: '',                         paramKey: 'traits.shyness' }
+  { id: 'fertility',   section: 'self',   prop: 'fertility',   optionKey: 'fertility',     labelKey: 'hero.field.fertility',    tipKey: 'hero.field.fertility.tip',    paramKey: 'self.fertility' },
+  { id: 'sociability', section: 'traits', prop: 'sociability', optionKey: 'h_sociability', labelKey: 'hero.traits.sociability', tipKey: 'hero.traits.sociability.tip', paramKey: 'traits.sociability' },
+  { id: 'chastity',    section: 'traits', prop: 'chastity',    optionKey: 'h_chastity',    labelKey: 'hero.traits.chastity',    tipKey: 'hero.traits.chastity.tip',    paramKey: 'traits.chastity' },
+  { id: 'fickleness',  section: 'traits', prop: 'fickleness',  optionKey: 'h_fickleness',  labelKey: 'hero.traits.fickleness',  tipKey: 'hero.traits.fickleness.tip',  paramKey: 'traits.fickleness' },
+  { id: 'jealousy',    section: 'traits', prop: 'jealousy',    optionKey: 'h_jealousy',    labelKey: 'hero.traits.jealousy',    tipKey: 'hero.traits.jealousy.tip',    paramKey: 'traits.jealousy' },
+  { id: 'initiative',  section: 'traits', prop: 'initiative',  optionKey: 'h_initiative',  labelKey: 'hero.traits.initiative',  tipKey: 'hero.traits.initiative.tip',  paramKey: 'traits.initiative' },
+  { id: 'sensitivity', section: 'traits', prop: 'sensitivity', optionKey: 'h_sensitivity', labelKey: 'hero.traits.sensitivity', tipKey: 'hero.traits.sensitivity.tip', paramKey: 'traits.sensitivity' },
+  { id: 'loneliness',  section: 'traits', prop: 'loneliness',  optionKey: 'h_loneliness',  labelKey: 'hero.traits.loneliness',  tipKey: 'hero.traits.loneliness.tip',  paramKey: 'traits.loneliness' },
+  { id: 'libido',      section: 'traits', prop: 'libido',      optionKey: 'h_libido',      labelKey: 'hero.traits.libido',      tipKey: 'hero.traits.libido.tip',      paramKey: 'traits.libido' },
+  { id: 'shyness',     section: 'traits', prop: 'shyness',     optionKey: 'h_shyness',     labelKey: 'hero.traits.shyness',     tipKey: 'hero.traits.shyness.tip',     paramKey: 'traits.shyness' }
 ];
 
 let heroMatrixSortState = { stack: [], saveRef: null };
@@ -1120,7 +954,8 @@ function createHeroTraitScaleCell(hObj, hKey, spec) {
     const isActive = idx === curIdx;
     seg.className = `trait-scale-seg tone-${toneIdx}${isActive ? ' is-active' : ''}`;
     const descPart = opt.desc ? `：${opt.desc}` : '';
-    seg.title = `[${idx + 1}/${total}] ${opt.label}${descPart}`;
+    const valTip = L('common.value_prefix', { val: opt.val });
+    seg.title = `[${idx + 1}/${total}] ${opt.label}${descPart}｜${valTip}`;
     seg.setAttribute('aria-label', `${opt.label} (${idx + 1}/${total})`);
     seg.onclick = () => {
       if (curVal === opt.val) return;
@@ -1164,7 +999,8 @@ function createHeroTraitScaleCell(hObj, hKey, spec) {
     const curTone = getHeroTraitToneIdx(curIdx, total);
     valSpan.className = `trait-scale-val tone-${curTone}`;
     valSpan.textContent = curOpt.label;
-    valSpan.title = curOpt.desc ? `${curOpt.label}：${curOpt.desc}` : curOpt.label;
+    const curValTip = L('common.value_prefix', { val: curOpt.val });
+    valSpan.title = curOpt.desc ? `${curOpt.desc}｜${curValTip}` : curValTip;
   } else {
     valSpan.className = 'trait-scale-val is-raw';
     valSpan.textContent = curVal !== undefined && curVal !== '' ? L('common.raw_val', { val: curVal }) : L('common.none');
@@ -1699,7 +1535,7 @@ function _buildPcBuildControl(pc, onUpdated = null) {
     const pill = document.createElement('span');
     pill.className = `pill${curVal === sp.val ? ' selected' : ''}`;
     pill.textContent = shortLbl;
-    pill.title = sp.rawLbl;
+    pill.title = L('common.value_prefix', { val: sp.val });
     pill.onclick = () => {
       pc.build = sp.val;
       notifyDataChanged();
@@ -1797,7 +1633,7 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
   effHint.style.cssText = 'font-size:0.78em; color:var(--text-sub); line-height:1.45;';
   effHint.textContent = _designPcL(
     'design.pc.talents_eff_hint',
-    '對應遊戲官方 8 項主角素質（含成長加速、主導／被主導、精力強與綠帽癖）。'
+    '點擊切換主角具備的素質，懸停膠囊可檢視效果與存檔鍵值。'
   );
   talentArea.appendChild(effHint);
 
@@ -1839,8 +1675,8 @@ function _buildPcDesignContent(container, { inModal = false, embeddedInCharTab =
   const physRows = [
     [L('pc.field.build'), _buildPcBuildControl(pc, rerenderSelf), L('pc.field.build.tip'), false, 'pc.build'],
     [_designPcL('pc.field.art', '外觀'), _buildArtSelectorControl(pc, ['pc', 'art'], { onUpdated: rerenderSelf }), _designPcL('pc.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨體格決定'), false, 'pc.art'],
-    [L('man.field.size'), pcSizeCtrl, L('man.field.size.tip'), false, 'pc.size'],
-    [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), L('man.field.cum_speed.tip'), false, 'pc.cum_speed']
+    [L('man.field.size'), pcSizeCtrl, null, false, 'pc.size'],
+    [L('man.field.cum_speed'), createPillGroup(pc, 'cum_speed', 'cum_speed', null, ['pc', 'cum_speed']), null, false, 'pc.cum_speed']
   ];
   grid.appendChild(buildCard(_designPcL('design.pc.card_phys', '👤 外觀與生理'), physRows));
 

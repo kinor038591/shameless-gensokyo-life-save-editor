@@ -368,9 +368,9 @@ function handleFile(file) {
             versionWarnDismissed = false;
             mainNav.style.display = 'flex';
             updateVersionWarnBanner();
-            switchSection('external', 'options_mgr');
+            switchSection('system', 'options_mgr');
           } else {
-            if (currentSection === 'external') {
+            if (currentSection === 'system') {
               renderSubNav();
               renderEditor();
             } else if (typeof openOptionsManagerModal === 'function') {
@@ -497,7 +497,7 @@ function handleDroppedFiles(fileList) {
       mainNav.style.display = 'flex';
       updateVersionWarnBanner();
       updateProgressStatusBadge();
-      switchSection('external', 'options_mgr');
+      switchSection('system', 'options_mgr');
       return;
     }
     // 若皆為主存檔則載入首份
@@ -583,28 +583,31 @@ let _lastAutoApplyUndo = null;
 
 function updateProgressStatusBadge() {
   const extNavBtn = document.querySelector('#mainNav .nav-btn[data-sec="external"]');
+  const sysNavBtn = document.querySelector('#mainNav .nav-btn[data-sec="system"]');
   const progLoaded = (typeof hasProgressData === 'function' && hasProgressData());
   const optLoaded = (typeof hasOptionsData === 'function' && hasOptionsData());
-  const anyLoaded = progLoaded || optLoaded;
+
   if (extNavBtn) {
-    extNavBtn.classList.toggle('has-progress-loaded', anyLoaded);
-    if (!anyLoaded) {
+    extNavBtn.classList.toggle('has-progress-loaded', progLoaded);
+    if (!progLoaded) {
       extNavBtn.removeAttribute('title');
     } else {
-      const parts = [];
-      if (progLoaded) {
-        const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
-        parts.push(sum
-          ? `${sum.fileName} (v${sum.version ?? '?'}) | Orbs: ${sum.orbsCount} | gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? ` | *${sum.changedCount}` : ''}`
-          : 'progress.json');
-      }
-      if (optLoaded) {
-        const osum = typeof summarizeOptionsData === 'function' ? summarizeOptionsData() : null;
-        parts.push(osum
-          ? `${osum.fileName} (v${osum.version ?? '?'})${osum.hasChanges ? ` | *${osum.changedCount}` : ''}`
-          : 'options.json');
-      }
-      extNavBtn.title = parts.join('\n');
+      const sum = typeof summarizeProgressData === 'function' ? summarizeProgressData() : null;
+      extNavBtn.title = sum
+        ? `${sum.fileName} (v${sum.version ?? '?'}) | Orbs: ${sum.orbsCount} | gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? ` | *${sum.changedCount}` : ''}`
+        : 'progress.json';
+    }
+  }
+
+  if (sysNavBtn) {
+    sysNavBtn.classList.toggle('has-progress-loaded', optLoaded);
+    if (!optLoaded) {
+      sysNavBtn.removeAttribute('title');
+    } else {
+      const osum = typeof summarizeOptionsData === 'function' ? summarizeOptionsData() : null;
+      sysNavBtn.title = osum
+        ? `${osum.fileName} (v${osum.version ?? '?'})${osum.hasChanges ? ` | *${osum.changedCount}` : ''}`
+        : 'options.json';
     }
   }
 }
@@ -862,6 +865,7 @@ function getSubNavItems(sec) {
   } else if (sec === 'map') {
     items.push({ id: 'visual_map', label: L("sub.visual_map"), extraClass: 'pc-sub' });
     items.push({ id: 'housing_mgr', label: _subLbl('sub.housing_mgr', '🏠 住房・同居與請離') });
+    items.push({ id: 'estate_mgr', label: _subLbl('sub.estate_mgr', '🏯 宅邸改裝與生活費') });
   } else if (sec === 'design') {
     items.push({ id: 'men_matrix', label: L("sub.men_matrix"), extraClass: 'man-sub' });
     items.push({ id: 'hero_matrix', label: L("sub.hero_matrix") });
@@ -871,6 +875,12 @@ function getSubNavItems(sec) {
     items.push({ id: 'sys_events', label: _subLbl('sub.sys_events', '📅 特殊日期事件') });
     items.push({ id: 'sys_titles', label: _subLbl('sub.sys_titles', '🏅 稱號與心得') });
     items.push({ id: 'save_diff', label: L("sub.save_diff") });
+    let optSuffix = '';
+    if (typeof hasOptionsData === 'function' && hasOptionsData() && typeof summarizeOptionsData === 'function') {
+      const osum = summarizeOptionsData();
+      if (osum) optSuffix = osum.hasChanges ? ' *' : ' ●';
+    }
+    items.push({ id: 'options_mgr', label: `${_subLbl('sub.options_mgr', '⚙️ 系統設定檔')}${optSuffix}`, extraClass: optSuffix ? 'pc-sub' : '' });
   } else if (sec === 'external') {
     const orbBadgeTotal = (saveData.orbs?.length || 0) + (typeof getExternalOrbPoolCount === 'function' ? getExternalOrbPoolCount() : 0);
     items.push({ id: 'orbs_mgr', label: L("sub.orbs_mgr", { n: orbBadgeTotal }) });
@@ -885,14 +895,6 @@ function getSubNavItems(sec) {
       }
     }
     items.push({ id: 'progress_mgr', label: `${_subLbl('sub.progress_mgr', '🗂️ 跨周目進度檔')}${progSuffix}`, extraClass: 'pc-sub' });
-    let optSuffix = '';
-    if (typeof hasOptionsData === 'function' && hasOptionsData() && typeof summarizeOptionsData === 'function') {
-      const osum = summarizeOptionsData();
-      if (osum) {
-        optSuffix = osum.hasChanges ? ' *' : ' ●';
-      }
-    }
-    items.push({ id: 'options_mgr', label: `${_subLbl('sub.options_mgr', '⚙️ 系統設定檔')}${optSuffix}`, extraClass: 'pc-sub' });
   } else if (sec === 'lab') {
     items.push({ id: 'lab_scenarios', label: _subLbl('sub.lab_scenarios', '🎬 情境設定') });
     if (typeof isLabSandboxEnabled !== 'function' || isLabSandboxEnabled()) {
@@ -986,6 +988,8 @@ function normalizeSectionRoute(sec, sub = null) {
       s = 'external';
       if (!t) t = 'orbs_mgr';
     }
+  } else if (s === 'external' && t === 'options_mgr') {
+    s = 'system';
   } else if (s === 'design' && t === 'pc_design') {
     s = 'characters';
     t = 'pc';

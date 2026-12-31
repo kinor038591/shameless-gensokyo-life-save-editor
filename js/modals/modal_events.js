@@ -351,7 +351,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
         : L('common.none');
       const bgLblLoc = L('modal.events.banquet_guests_lbl');
       const bgLbl = (bgLblLoc && bgLblLoc !== 'modal.events.banquet_guests_lbl') ? bgLblLoc : '宴會賓客';
-      gRow.textContent = `• ${bgLbl} — Day ${Number.isFinite(banquetGuestDay) ? banquetGuestDay : '?'}：${gNames}`;
+      gRow.textContent = `• ${bgLbl} - Day ${Number.isFinite(banquetGuestDay) ? banquetGuestDay : '?'}：${gNames}`;
       gRow.title = L('common.param_prefix', { param: 'flags.banquet_guests' });
       histBox.appendChild(gRow);
     }
@@ -359,7 +359,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
       const lRow = document.createElement('div');
       const blLblLoc = L('modal.events.banquet_line_day_lbl');
       const blLbl = (blLblLoc && blLblLoc !== 'modal.events.banquet_line_day_lbl') ? blLblLoc : '上次宴會台詞紀錄日';
-      lRow.textContent = `• ${blLbl} — Day ${flags.banquet_line_day}`;
+      lRow.textContent = `• ${blLbl} - Day ${flags.banquet_line_day}`;
       lRow.title = L('common.param_prefix', { param: 'flags.banquet_line_day' });
       histBox.appendChild(lRow);
     }

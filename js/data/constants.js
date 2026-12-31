@@ -2,10 +2,21 @@
 
 const _T = (k) => (window.ACTIVE_LANG && window.ACTIVE_LANG[k]) || (typeof LANG_ZH_TW !== 'undefined' && LANG_ZH_TW[k]) || k;
 
+// 選填說明安全查詢：字典無對應鍵時回傳空字串（避免把鍵名誤當提示顯示，由元件自動回退顯示存檔鍵值）
+const _T_OPT = (k) => {
+  if (window.ACTIVE_LANG && Object.prototype.hasOwnProperty.call(window.ACTIVE_LANG, k)) {
+    return String(window.ACTIVE_LANG[k] || '').trim();
+  }
+  if (typeof LANG_ZH_TW !== 'undefined' && Object.prototype.hasOwnProperty.call(LANG_ZH_TW, k)) {
+    return String(LANG_ZH_TW[k] || '').trim();
+  }
+  return '';
+};
+
 const _buildPills = (prefix, vals) => vals.map(val => ({
   val,
   label: _T(`${prefix}.${val}`),
-  desc: _T(`${prefix}.${val}.desc`)
+  desc: _T_OPT(`${prefix}.${val}.desc`)
 }));
 
 const _buildOpts = (prefix, vals) => vals.map(val => ({
@@ -16,13 +27,13 @@ const _buildOpts = (prefix, vals) => vals.map(val => ({
 const _buildTalents = (prefix, ids) => ids.map(id => ({
   id,
   label: _T(`${prefix}.${id}`),
-  desc: _T(`${prefix}.${id}.desc`)
+  desc: _T_OPT(`${prefix}.${id}.desc`)
 }));
 
 const _buildFlags = (prefix, props) => props.map(prop => ({
   prop,
   label: _T(`${prefix}.${prop}`),
-  tooltip: _T(`${prefix}.${prop}.tip`)
+  tooltip: _T_OPT(`${prefix}.${prop}.tip`)
 }));
 
 const _buildDict = (prefix, keys) => Object.fromEntries(keys.map(k => [k, _T(`${prefix}.${k}`)]));
@@ -38,6 +49,7 @@ const HEROINE_DAILY_INCOME = (typeof getHeroineDailyIncomeMap === 'function')
     };
 
 const PILL_OPTIONS = {
+  difficulty: _buildPills("rule.difficulty", ["very_easy", "easy", "normal", "hard", "very_hard"]),
   pattern: _buildPills("man.field.pattern", ["naive", "chara", "pushy", "femboy"]),
   power: _buildPills("man.field.power", ["weak", "mid", "strong", "strongest"]),
   size: _buildPills("man.field.size", ["tiny", "small", "large", "huge"]),
@@ -129,7 +141,7 @@ const REL_LABELS = _buildDict("side.rel", [
 
 const VERIFIED_OPTIONS = {
   slot: _buildOpts("slot", ["early", "morning", "noon", "evening", "night", "late"]),
-  difficulty: _buildOpts("rule.difficulty", ["very_easy", "easy", "normal", "hard", "very_hard"]),
+  difficulty: PILL_OPTIONS.difficulty.map(o => ({ val: o.val, label: o.label })),
   fertility: PILL_OPTIONS.fertility.map(o => ({ val: o.val, label: o.label })),
   lend_level: _buildOpts("side.field.lend_level", ["all", "condom", "oral", "none"]),
   relation: Object.entries(REL_LABELS).map(([val, label]) => ({ val, label })),
@@ -346,18 +358,32 @@ function formatTalentDisplayLabel(talentObjOrId, specOrLabel = null) {
   return `${baseLabel} (${argLabel})`;
 }
 
+const ESTATE_COMFORT_UPGRADE_IDS = [
+  "futon", "kotatsu", "tatami", "garden", "roof", "lamp", "pump", "bath"
+];
+const ESTATE_A_RANK_UPGRADE_IDS = ["gold_statue", "koi_pond", "signboard"];
+const ESTATE_UPGRADE_GROUPS = [
+  { id: "stealth",  ids: ["peephole", "secret_passage"] },
+  { id: "facility", ids: ["big_bed", "liquor_shelf", "kitchen", "grand_bath"] },
+  { id: "comfort",  ids: ESTATE_COMFORT_UPGRADE_IDS },
+  { id: "rank_a",   ids: ESTATE_A_RANK_UPGRADE_IDS }
+];
+
 const VERIFIED_UPGRADES = [
   "peephole", "secret_passage", "big_bed", "liquor_shelf", "kitchen", "futon",
   "kotatsu", "tatami", "garden", "roof", "lamp", "pump", "bath", "grand_bath",
   "gold_statue", "koi_pond", "signboard"
-].map(id => ({ id, label: _T(`upgrade.${id}`) }));
+].map(id => ({ id, label: _T(`upgrade.${id}`), desc: _T_OPT(`upgrade.${id}.desc`) }));
+
+// 上限為 1 之永久單持道具（啟用=1 / 關閉=0，大於 1 無實質意義）
+const SINGLE_USE_PERMANENT_ITEM_IDS = new Set(["camera", "master_key", "ring"]);
 
 const VERIFIED_ITEMS = [
   "vigor", "sedative", "aphro", "ovul", "forget", "stamina", "sleep",
   "camera", "spy_camera", "master_key", "letter_paper", "sake", "ring", "holed_condom", "aphro_incense", "sleep_incense",
   "yokan", "tea", "mushroom", "book", "manju", "ribbon", "black_tea", "flowers", "fine_sake", "aburaage", "cloth", "peach", "bamboo_shoot", "cucumber", "gear",
   "fish_small", "fish", "fish_big"
-].map(id => ({ id, label: _T(`item.${id}`) }));
+].map(id => ({ id, label: _T(`item.${id}`), desc: _T_OPT(`item.${id}.desc`) }));
 
 const SIDE_FLAG_SPECS = _buildFlags("side.flag", [
   "is_public", "disdain", "foul", "cheat_open", "self_confessed", "last_dumped"

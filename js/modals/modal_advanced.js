@@ -164,6 +164,80 @@ function createLazyAdvInput(getTarget, ensureTarget, prop, defaultVal, type = 't
   return ctrlEl;
 }
 
+function _withAdvMinZero(ctrlEl) {
+  const inp = ctrlEl?.querySelector?.('input[type="number"]');
+  if (inp) inp.min = '0';
+  return ctrlEl;
+}
+
+function _createAdvBirthDaysControl(hObj, hKey) {
+  const curRaw = hObj?.self?.birth_days;
+  const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
+  const hadInit = initRaw !== undefined;
+  const effDays = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
+    ? Number(curRaw)
+    : 14;
+  const awareDay = Math.max(1, Math.floor(effDays / 2));
+  const isChanged = (curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw));
+
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl-wrap';
+  wrap.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+  if (isChanged) {
+    const revBtn = document.createElement('button');
+    revBtn.type = 'button';
+    revBtn.className = 'revert-btn';
+    revBtn.textContent = '↺';
+    revBtn.title = L('common.revert_to', { val: hadInit ? initRaw : '14' });
+    revBtn.onclick = () => {
+      if (!hadInit) {
+        if (hObj.self) delete hObj.self.birth_days;
+      } else {
+        if (!hObj.self) hObj.self = {};
+        hObj.self.birth_days = initRaw;
+      }
+      notifyDataChanged();
+    };
+    wrap.appendChild(revBtn);
+  }
+
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.min = '3';
+  inp.max = '60';
+  inp.step = '1';
+  inp.className = 'w-num-sm';
+  inp.value = curRaw !== undefined && curRaw !== null ? String(curRaw) : '';
+  inp.placeholder = '14';
+  if (isChanged) inp.classList.add('is-changed');
+  inp.onchange = (e) => {
+    const raw = e.target.value.trim();
+    if (!raw) {
+      if (!hadInit) {
+        if (hObj.self) delete hObj.self.birth_days;
+      } else {
+        if (!hObj.self) hObj.self = {};
+        hObj.self.birth_days = 14;
+      }
+    } else {
+      const n = Math.max(3, Math.min(60, Math.round(Number(raw) || 14)));
+      if (!hObj.self) hObj.self = {};
+      hObj.self.birth_days = n;
+    }
+    notifyDataChanged();
+  };
+  wrap.appendChild(inp);
+
+  const note = document.createElement('span');
+  note.className = 'mini-tag';
+  note.textContent = _advL('hero.field.birth_days.aware_badge', '察覺 D{d}', { d: awareDay });
+  note.title = _advL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數');
+  wrap.appendChild(note);
+
+  return wrap;
+}
+
 // 共用懶寫入枚舉下拉（保留未知原值防遺失 ＋ 自適應寬度 ＋ 左側 ↺ 復原鈕）
 function createAdvEnumSelect(getTarget, ensureTarget, prop, options, { defaultVal = '', initPath = null, onAfterDelete = null } = {}) {
   const wrap = document.createElement('div');
@@ -489,6 +563,25 @@ function openPcAdvancedModal() {
   openModal(L('modal.adv.title', { name: pc.name || L('common.pc_default') }), renderPcAdvancedModal);
 }
 
+function _createAdvArtControl(targetObj, initPath, suggestions) {
+  const box = document.createElement('div');
+  box.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end; gap:4px;';
+  const inpWrap = createAdvDatalistInput(() => targetObj, () => targetObj, 'art', suggestions, { defaultVal: '', initPath });
+  const rawInp = inpWrap.querySelector('input');
+  if (rawInp) rawInp.style.minWidth = '195px';
+  box.appendChild(inpWrap);
+
+  const curArt = String(targetObj?.art ?? '').trim();
+  if (curArt.startsWith('own:')) {
+    const ownTag = document.createElement('span');
+    ownTag.className = 'mini-tag info';
+    ownTag.textContent = _advL('art.own_hint', '🖼️ 自訂圖片 (save/own_art/{id}.png)', { id: curArt.slice(4) });
+    ownTag.title = _advL('art.own_hint.tip', '此角色使用遊戲自訂圖片，圖片與裁切設定存放於遊戲資料夾 save/own_art/ 內');
+    box.appendChild(ownTag);
+  }
+  return box;
+}
+
 function renderPcAdvancedModal(body) {
   const pc = saveData?.pc;
   if (!pc) {
@@ -527,7 +620,7 @@ function renderPcAdvancedModal(body) {
 
   grid.appendChild(_buildAdvCard(L('modal.adv.pc_card_extra'), [
     [L('pc.field.build'), createAdvDatalistInput(() => pc, () => pc, 'build', buildSuggestions, { defaultVal: '', initPath: ['pc', 'build'] }), L('pc.field.build.tip'), false, 'pc.build'],
-    [_advL('pc.field.art', '外觀'), createAdvDatalistInput(() => pc, () => pc, 'art', artSuggestions, { defaultVal: '', initPath: ['pc', 'art'] }), _advL('pc.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨體格決定'), false, 'pc.art'],
+    [_advL('pc.field.art', '外觀'), _createAdvArtControl(pc, ['pc', 'art'], artSuggestions), _advL('art.raw_input.tip', '可直接輸入剪影代號（如 man:chara:1、free:extra:1）或保留自訂圖片代號（own:<id>）；留空還原預設'), false, 'pc.art'],
     [L('pc.field.skip_days'), createLazyAdvInput(() => pc, () => pc, 'skip_days', 0, 'number', null, ['pc', 'skip_days']), null, false, 'pc.skip_days'],
     [L('pc.field.stamina_day'), createLazyAdvInput(() => pc, () => pc, 'stamina_day', 0, 'number', null, ['pc', 'stamina_day']), L('pc.field.stamina_day.tip'), false, 'pc.stamina_day'],
     [L('pc.field.companion'), createAdvHeroineSelect(() => pc, () => pc, 'companion', ['pc', 'companion']), L('pc.field.companion.tip'), false, 'pc.companion'],
@@ -538,8 +631,8 @@ function renderPcAdvancedModal(body) {
       { val: 'invite', label: _advL('pc.companion_mode.invite', '邀請同行／洗澡 (invite)') },
       { val: 'drag',   label: _advL('pc.companion_mode.drag',   '強迫帶著到處走 (drag)') }
     ], { defaultVal: '', initPath: ['pc', 'companion_mode'] }), _advL('pc.field.companion_mode.tip', '已實測值：invite（邀請同行／邀請洗澡）、drag（強迫帶著到處走）'), false, 'pc.companion_mode'],
-    [L('pc.field.exp_count'), createLazyAdvInput(getExpPast, ensureExpPast, 'count', 0, 'number', null, ['pc', 'exp_past', 'count'], cleanExpPast), null, false, 'pc.exp_past.count'],
-    [L('pc.field.exp_partners'), createLazyAdvInput(getExpPast, ensureExpPast, 'partners', 0, 'number', null, ['pc', 'exp_past', 'partners'], cleanExpPast), null, false, 'pc.exp_past.partners']
+    [L('pc.field.exp_count'), _withAdvMinZero(createLazyAdvInput(getExpPast, ensureExpPast, 'count', 0, 'number', null, ['pc', 'exp_past', 'count'], cleanExpPast)), _advL('hero.exp_past.tip', '開局前的過去性經驗次數與人數；皆設為 0 時自動移除（代表無過去經驗）'), false, 'pc.exp_past.count'],
+    [L('pc.field.exp_partners'), _withAdvMinZero(createLazyAdvInput(getExpPast, ensureExpPast, 'partners', 0, 'number', null, ['pc', 'exp_past', 'partners'], cleanExpPast)), _advL('hero.exp_past.tip', '開局前的過去性經驗次數與人數；皆設為 0 時自動移除（代表無過去經驗）'), false, 'pc.exp_past.partners']
   ]));
 
   body.appendChild(grid);
@@ -738,9 +831,9 @@ function renderHeroineAdvancedModal(body, hKey) {
 
   grid.appendChild(_buildAdvCard(L('modal.adv.hero_card_self', { name: getHeroineName(hKey, true) }), [
     [L('hero.field.fav_known'), favPillsEl, L('hero.field.fav_known.tip'), true, 'favorites_known'],
-    [_advL('hero.field.birth_days', '距生產天數'), createLazyAdvInput(getSelf, ensureSelf, 'birth_days', 14, 'number', null, ['heroines', hKey, 'self', 'birth_days']), _advL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數'), false, 'self.birth_days'],
-    [L('pc.field.exp_count'), createLazyAdvInput(getHeroExpPast, ensureHeroExpPast, 'count', 0, 'number', null, ['heroines', hKey, 'exp_past', 'count'], cleanHeroExpPast), null, false, 'exp_past.count'],
-    [L('pc.field.exp_partners'), createLazyAdvInput(getHeroExpPast, ensureHeroExpPast, 'partners', 0, 'number', null, ['heroines', hKey, 'exp_past', 'partners'], cleanHeroExpPast), null, false, 'exp_past.partners'],
+    [_advL('hero.field.birth_days', '距生產天數'), _createAdvBirthDaysControl(h, hKey), _advL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數'), false, 'self.birth_days'],
+    [L('pc.field.exp_count'), _withAdvMinZero(createLazyAdvInput(getHeroExpPast, ensureHeroExpPast, 'count', 0, 'number', null, ['heroines', hKey, 'exp_past', 'count'], cleanHeroExpPast)), _advL('hero.exp_past.tip', '開局前的過去性經驗次數與人數；皆設為 0 時自動移除（代表無過去經驗）'), false, 'exp_past.count'],
+    [L('pc.field.exp_partners'), _withAdvMinZero(createLazyAdvInput(getHeroExpPast, ensureHeroExpPast, 'partners', 0, 'number', null, ['heroines', hKey, 'exp_past', 'partners'], cleanHeroExpPast)), _advL('hero.exp_past.tip', '開局前的過去性經驗次數與人數；皆設為 0 時自動移除（代表無過去經驗）'), false, 'exp_past.partners'],
     [L('hero.field.clothing'), clothingSelWrap, null, false, 'self.clothing'],
     [_advL('hero.field.undressed_state', '強迫脫衣殘留'), undressedWrap, _advL('hero.field.undressed_state.tip', '強迫「脫衣」寫入原服裝與所在房間，離開該房時會自動穿回；點擊可立即恢復原衣著並清除殘留'), false, 'self.undressed_from'],
     [L('hero.field.drunk_asleep'), createLazyAdvInput(getSelf, ensureSelf, 'drunk_asleep', false, 'boolean', null, ['heroines', hKey, 'self', 'drunk_asleep']), null, false, 'self.drunk_asleep'],
@@ -998,6 +1091,17 @@ function renderManAdvancedModal(body, manKey) {
     return;
   }
 
+  const getManExpPast = () => (man.exp_past && typeof man.exp_past === 'object') ? man.exp_past : null;
+  const ensureManExpPast = () => {
+    if (!man.exp_past || typeof man.exp_past !== 'object') man.exp_past = {};
+    return man.exp_past;
+  };
+  const cleanManExpPast = () => {
+    if (initialSaveData?.men?.[manKey]?.exp_past === undefined && man.exp_past && Object.keys(man.exp_past).length === 0) {
+      delete man.exp_past;
+    }
+  };
+
   const getHandsOff = () => man.hands_off || null;
   const ensureHandsOff = () => {
     if (!man.hands_off || typeof man.hands_off !== 'object') man.hands_off = {};
@@ -1067,7 +1171,9 @@ function renderManAdvancedModal(body, manKey) {
 
   const manArtSuggestions = (typeof getArtPresetOptions === 'function') ? getArtPresetOptions() : [];
   const manStatusRows = [
-    [_advL('man.field.art', '外觀'), createAdvDatalistInput(() => man, () => man, 'art', manArtSuggestions, { defaultVal: '', initPath: ['men', manKey, 'art'] }), _advL('man.field.art.tip', '選擇內建剪影或保留自訂圖片代號（own:<id>）；預設隨類型決定'), false, 'art'],
+    [_advL('man.field.art', '外觀'), _createAdvArtControl(man, ['men', manKey, 'art'], manArtSuggestions), _advL('art.raw_input.tip', '可直接輸入剪影代號（如 man:chara:1、free:extra:1）或保留自訂圖片代號（own:<id>）；留空還原預設'), false, 'art'],
+    [L('pc.field.exp_count'), _withAdvMinZero(createLazyAdvInput(getManExpPast, ensureManExpPast, 'count', 0, 'number', null, ['men', manKey, 'exp_past', 'count'], cleanManExpPast)), _advL('hero.exp_past.tip', '開局前的過去性經驗次數與人數；皆設為 0 時自動移除（代表無過去經驗）'), false, 'exp_past.count'],
+    [L('pc.field.exp_partners'), _withAdvMinZero(createLazyAdvInput(getManExpPast, ensureManExpPast, 'partners', 0, 'number', null, ['men', manKey, 'exp_past', 'partners'], cleanManExpPast)), _advL('hero.exp_past.tip', '開局前的過去性經驗次數與人數；皆設為 0 時自動移除（代表無過去經驗）'), false, 'exp_past.partners'],
     [L('man.field.numbed_day'), createLazyAdvInput(() => man, () => man, 'numbed_day', -1, 'number', null, ['men', manKey, 'numbed_day']), L('man.field.numbed_day.tip'), false, 'numbed_day'],
     [L('man.field.stamina_day'), createLazyAdvInput(() => man, () => man, 'stamina_day', 0, 'number', null, ['men', manKey, 'stamina_day']), L('man.field.stamina_day.tip'), false, 'stamina_day'],
     [L('man.field.left_manor'), leftManorRo, null, false, 'left_manor'],

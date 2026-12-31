@@ -22,12 +22,17 @@ function createDrunkSelect(targetObj, propName, initPath) {
     const o = document.createElement('option');
     o.value = val;
     o.textContent = L(`drunk.${val}`);
+    o.title = L("common.value_prefix", { val });
     if (val === curVal) o.selected = true;
     sel.appendChild(o);
   });
 
+  const drunkKeyStr = initPath ? initPath.join('.') : propName;
+  if (drunkKeyStr) sel.title = L("common.param_prefix", { param: `${drunkKeyStr} = ${curVal}` });
+
   sel.onchange = (e) => {
     targetObj[propName] = Number(e.target.value);
+    if (drunkKeyStr) sel.title = L("common.param_prefix", { param: `${drunkKeyStr} = ${targetObj[propName]}` });
     notifyDataChanged();
   };
 
@@ -254,7 +259,8 @@ function createScopedTalentPills(arrOwner, arrProp, itemSpecs, initPath, opts = 
     const pill = document.createElement('span');
     pill.className = `pill ${isOn ? 'selected' : ''}`;
     pill.textContent = dispLabel;
-    pill.title = desc ? `${id}${argNote}：${desc}` : `${id}${argNote}`;
+    const valTip = L("common.value_prefix", { val: `${id}${argNote}` });
+    pill.title = desc ? `${desc}｜${valTip}` : valTip;
     pill.onclick = () => {
       const curList = Array.isArray(arrOwner?.[arrProp]) ? arrOwner[arrProp] : [];
       if (isOn) {

@@ -49,6 +49,7 @@ function renderSysRulesEditor(area) {
         const pill = document.createElement('span');
         pill.className = `pill${curDays === d ? ' selected' : ''}`;
         pill.textContent = d === 0 ? neverLbl : `${d}${dayUnit}`;
+        pill.title = L('common.value_prefix', { val: d });
         pill.onclick = () => {
           saveData.rules.orb_days = d;
           notifyDataChanged();
@@ -59,59 +60,22 @@ function renderSysRulesEditor(area) {
       return box;
     })();
     const orbTipLoc = L('system.rules.orb_days_tip');
-    const orbTip = (orbTipLoc && orbTipLoc !== 'system.rules.orb_days_tip') ? orbTipLoc : '寶珠保留天數（1 / 2 / 3 / 7 天，設為 0 表示永不消失）';
+    const orbTip = (orbTipLoc && orbTipLoc !== 'system.rules.orb_days_tip') ? orbTipLoc : '做愛後留在原地的寶珠，從結束到消失的天數（帶回去的寶珠不會消失）';
+    const diffCtrl = createPillGroup(saveData.rules, "difficulty", "difficulty", null, ["rules", "difficulty"]);
+    const curDiff = saveData.rules.difficulty;
+    if (curDiff && !(PILL_OPTIONS.difficulty || []).some(o => o.val === curDiff)) {
+      const extra = document.createElement('span');
+      extra.className = 'pill selected';
+      extra.style.borderStyle = 'dashed';
+      extra.textContent = L('common.raw_val', { val: curDiff });
+      diffCtrl.appendChild(extra);
+    }
+    const diffTipLoc = L('system.rules.difficulty_tip');
+    const diffTip = (diffTipLoc && diffTipLoc !== 'system.rules.difficulty_tip') ? diffTipLoc : '告白、偷看、拍攝、找藉口、偷竊、夜襲等主角行動判定的成功率（男房客的行動判定不變）';
     grid.appendChild(buildCard(L('system.rules.card_rules'), [
-      [L('system.rules.orb_days'), orbDaysWrap, orbTip, false, "rules.orb_days"],
-      [L('system.rules.difficulty'), createInput(saveData.rules, "difficulty", "text", "difficulty", null, false, ["rules", "difficulty"]), null, false, "rules.difficulty"]
+      [L('system.rules.difficulty'), diffCtrl, diffTip, false, "rules.difficulty"],
+      [L('system.rules.orb_days'), orbDaysWrap, orbTip, false, "rules.orb_days"]
     ]));
-  }
-
-  if (saveData.heroines) {
-    const debtRows = [];
-    getAllHeroineKeys().forEach(hKey => {
-      const h = saveData.heroines[hKey];
-      if (!h) return;
-
-      const dualWrap = document.createElement('div');
-      dualWrap.style.cssText = 'display:flex; align-items:center; gap:5px; flex-shrink:0;';
-      const owedInp = createInput(h, "owed", "number", null, null, false, ["heroines", hKey, "owed"]);
-      owedInp.querySelector('input').classList.add('w-num-sm');
-      owedInp.title = L('system.rules.owed_tip');
-
-      const hadInitUnpaid = Boolean(initialSaveData?.flags?.unpaid_today && Object.prototype.hasOwnProperty.call(initialSaveData.flags.unpaid_today, hKey));
-      const curUnpaid = Number(saveData.flags?.unpaid_today?.[hKey]) || 0;
-      const unpaidProxy = { [hKey]: curUnpaid };
-      const unpaidInp = createInput(unpaidProxy, hKey, "number", null, (val) => {
-        const num = Number(val) || 0;
-        if (num !== 0 || hadInitUnpaid) {
-          if (!saveData.flags) saveData.flags = {};
-          if (!saveData.flags.unpaid_today) saveData.flags.unpaid_today = {};
-          saveData.flags.unpaid_today[hKey] = num;
-        } else if (saveData.flags?.unpaid_today) {
-          delete saveData.flags.unpaid_today[hKey];
-        }
-      }, false, hadInitUnpaid ? ["flags", "unpaid_today", hKey] : null);
-      if (!hadInitUnpaid && curUnpaid !== 0) {
-        const revBtn = document.createElement('button');
-        revBtn.type = 'button';
-        revBtn.className = 'revert-btn';
-        revBtn.title = L("common.revert_to", { val: 0 });
-        revBtn.textContent = '↺';
-        revBtn.onclick = () => {
-          if (saveData.flags?.unpaid_today) delete saveData.flags.unpaid_today[hKey];
-          notifyDataChanged();
-        };
-        unpaidInp.insertBefore(revBtn, unpaidInp.firstChild);
-      }
-      unpaidInp.querySelector('input').classList.add('w-num-sm');
-      unpaidInp.title = L('system.rules.unpaid_tip');
-
-      dualWrap.appendChild(owedInp);
-      dualWrap.appendChild(document.createTextNode('/'));
-      dualWrap.appendChild(unpaidInp);
-      debtRows.push([L('system.rules.debt_row_lbl', { name: getHeroineName(hKey, true) }), dualWrap, L('system.rules.debt_row_tip')]);
-    });
-    grid.appendChild(buildCard(L('system.rules.card_debt'), debtRows));
   }
 
   const makeClearCtrl = (countText, onClear, disabled = false) => {
@@ -188,7 +152,17 @@ function renderSystemTitlesSubTab(area) {
   area.appendChild(host);
 }
 
-// 主分頁「⚙️ 系統與紀錄」總入口（Batch 5 正式接軌）
+// Tab 7-5「⚙️ 系統設定檔 (options.json)」獨立子頁（由 Tab 8 遷入，語意更聚焦於系統設定）
+function renderOptionsSubTab(area) {
+  const host = document.createElement('div');
+  host.className = 'card external-options-subtab';
+  if (typeof renderOptionsManagerModalBody === 'function') {
+    renderOptionsManagerModalBody(host, { embedded: true });
+  }
+  area.appendChild(host);
+}
+
+// 主分頁「⚙️ 系統與紀錄」總入口
 function renderSystemTab(area) {
   if (currentSubTab === 'sys_events') {
     renderSystemEventsSubTab(area);
@@ -196,6 +170,8 @@ function renderSystemTab(area) {
     renderSystemTitlesSubTab(area);
   } else if (currentSubTab === 'save_diff') {
     if (typeof renderSaveDiffTab === 'function') renderSaveDiffTab(area);
+  } else if (currentSubTab === 'options_mgr') {
+    renderOptionsSubTab(area);
   } else {
     renderSysRulesEditor(area);
   }

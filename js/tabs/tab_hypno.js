@@ -840,7 +840,7 @@ function renderHypnoTab(area) {
     advBanner.className = 'ongoing-adv-banner';
     advBanner.textContent = _hypL(
       'hypno.adv.banner',
-      '🧪 進階實驗模式已開啟 — 本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試。'
+      '🧪 進階實驗模式已開啟：本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試。'
     );
     advWarn.appendChild(advBanner);
     wrap.appendChild(advWarn);

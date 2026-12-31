@@ -1179,6 +1179,10 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
   if (t0 === 'men_log') return L('system.rules.men_log');
 
   if (t0 === 'estate' && t1 === 'upgrades') return L('modal.assets.estate_title');
+  if (t0 === 'estate' && t1 === 'rent') {
+    const rentLbl = _fbDiff(L('estate.rent.title_short'), 'estate.rent.title_short', '每日生活費');
+    return t2 ? `${getDiffActorName(t2, initRoot, curRoot)} · ${rentLbl}` : rentLbl;
+  }
   if (t0 === 'kokoroe_levels' && t1) {
     const eff = L(`kokoroe.${t1}.eff`);
     const effName = (eff && eff !== `kokoroe.${t1}.eff`) ? eff : t1;
@@ -1361,6 +1365,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       return `${mName} · ${(mf && mf !== `man.field.${t2}`) ? mf : t2}`;
     }
     if (t2 === 'art') return `${mName} · ${_fbDiff(L('man.field.art'), 'man.field.art', '外觀')}`;
+    if (t2 === 'exp_past') return `${mName} · ${_fbDiff(L('pc.field.exp_past'), 'pc.field.exp_past', '過去經驗')}${t3 ? ` (${t3})` : ''}`;
     if (t2 === 'natural_ntr') return `${mName} · ${L('man.flag.natural_ntr')}`;
     if (t2 === 'gift_today_day' || t2 === 'gift_day') return `${mName} · 最近贈禮日 (${t2})`;
     if (t2 === 'numbed_day') return `${mName} · ${L('man.field.numbed_day')}`;
@@ -1387,8 +1392,14 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   if (!Array.isArray(tokens) || tokens.length === 0) return null;
   const [t0, t1, t2, t3, t4] = tokens;
 
-  if ((t0 === 'pc' && t1 === 'items') || (t0 === 'estate' && t1 === 'upgrades')) {
+  if (t0 === 'pc' && t1 === 'items') {
     return { section: 'characters', subTab: 'pc', modalFn: 'openPcAssetsModal' };
+  }
+  if (t0 === 'estate' && (t1 === 'upgrades' || t1 === 'rent')) {
+    return { section: 'map', subTab: 'estate_mgr' };
+  }
+  if (t0 === 'flags' && t1 === 'unpaid_today') {
+    return { section: 'map', subTab: 'estate_mgr' };
   }
   if (t0 === 'titles_open' || t0 === 'kokoroe_levels' || (t0 === 'pc' && t1 === 'title')) {
     return { section: 'system', subTab: 'sys_titles' };
@@ -1911,4 +1922,199 @@ function revertSaveChange(root, spec, initRoot = null) {
   }
 
   return { ok: false, reason: 'unknown_kind' };
+}
+
+// ==========================================
+// 純邏輯 JSON 多重搜尋引擎（供第 9 分頁實機測試沙盒使用，零 DOM／零存檔寫入）
+// 支援：空格 AND、| 或逗號 OR、-詞 排除、* 萬用字元、頂層範圍與日誌降噪
+// ==========================================
+const SAVE_JSON_SEARCH_MAIN_SCOPES = new Set(['pc', 'heroines', 'men', 'flags', 'rules', 'orbs']);
+const SAVE_JSON_SEARCH_LOG_KEYS = new Set(['log', 'men_log', 'sexlog', 'recent_log', 'danger_log']);
+
+function _compileSearchTermMatcher(rawTerm) {
+  const cleaned = String(rawTerm || '').trim().replace(/^\$\./, '');
+  if (!cleaned) return null;
+  if (cleaned.includes('*')) {
+    const escaped = cleaned.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    const re = new RegExp(escaped, 'i');
+    return (haystack) => re.test(haystack);
+  }
+  const needle = cleaned.toLowerCase();
+  return (haystack) => haystack.toLowerCase().includes(needle);
+}
+
+function parseSaveJsonSearchQuery(rawQuery) {
+  const text = String(rawQuery || '').trim();
+  if (!text) return { includes: [], excludes: [], hasQuery: false };
+
+  const tokens = [];
+  const tokenRe = /(-?)"([^"]+)"|(\S+)/g;
+  let m;
+  while ((m = tokenRe.exec(text)) !== null) {
+    if (m[2] !== undefined) {
+      tokens.push({ raw: m[2], isExclude: m[1] === '-', quoted: true });
+    } else if (m[3]) {
+      const rawTok = m[3];
+      if (rawTok.startsWith('-') && rawTok.length > 1) {
+        tokens.push({ raw: rawTok.slice(1), isExclude: true, quoted: false });
+      } else {
+        tokens.push({ raw: rawTok, isExclude: false, quoted: false });
+      }
+    }
+  }
+
+  const includes = [];
+  const excludes = [];
+  tokens.forEach(tok => {
+    const alts = tok.quoted
+      ? [tok.raw]
+      : tok.raw.split(/[|,]/).map(s => s.trim()).filter(Boolean);
+    const matchers = alts.map(_compileSearchTermMatcher).filter(Boolean);
+    if (matchers.length === 0) return;
+    if (tok.isExclude) excludes.push(matchers);
+    else includes.push(matchers);
+  });
+
+  return {
+    includes,
+    excludes,
+    hasQuery: includes.length > 0 || excludes.length > 0
+  };
+}
+
+function _formatSearchValType(val) {
+  if (val === undefined) return 'undefined';
+  if (val === null) return 'null';
+  if (Array.isArray(val)) return `array(${val.length})`;
+  if (typeof val === 'object') return `object(${Object.keys(val).length})`;
+  return typeof val;
+}
+
+function _formatSearchBriefPreview(val, maxLen = 120) {
+  if (val === undefined) return 'undefined';
+  if (val === null) return 'null';
+  if (typeof val === 'string') {
+    const s = JSON.stringify(val);
+    return s.length > maxLen ? `${s.slice(0, maxLen)}…` : s;
+  }
+  if (typeof val !== 'object') return String(val);
+  try {
+    const s = JSON.stringify(val);
+    return s.length > maxLen ? `${s.slice(0, maxLen)}…` : s;
+  } catch (_) {
+    return '[Object]';
+  }
+}
+
+function searchSaveJsonTree(root, rawQuery, opts = {}) {
+  const scope = String(opts.scope || 'ALL');
+  const target = String(opts.target || 'both'); // 'both' | 'path' | 'value'
+  const valKind = String(opts.valKind || 'all'); // 'all' | 'primitive' | 'container'
+  const excludeLogs = opts.excludeLogs !== false;
+  const limit = Math.max(1, Math.min(500, Number(opts.limit) || 150));
+  const maxScanHits = Math.max(limit, Number(opts.maxScanHits) || 5000);
+
+  const parsed = parseSaveJsonSearchQuery(rawQuery);
+  if (!root || typeof root !== 'object') {
+    return { hasQuery: parsed.hasQuery, totalMatches: 0, capped: false, items: [] };
+  }
+  if (!parsed.hasQuery && scope === 'ALL') {
+    return { hasQuery: false, totalMatches: 0, capped: false, items: [] };
+  }
+
+  const items = [];
+  let totalMatches = 0;
+  let capped = false;
+  const seenObjs = new WeakSet();
+
+  const matchesGroup = (matchers, pathStr, valStr, hasVal) => {
+    for (let i = 0; i < matchers.length; i++) {
+      const fn = matchers[i];
+      if (target === 'path') {
+        if (fn(pathStr)) return true;
+      } else if (target === 'value') {
+        if (hasVal && fn(valStr)) return true;
+      } else {
+        if (fn(pathStr) || (hasVal && fn(valStr))) return true;
+      }
+    }
+    return false;
+  };
+
+  const evalNode = (pathStr, keyName, topScope, val) => {
+    const isContainer = val !== null && typeof val === 'object';
+    if (valKind === 'primitive' && isContainer) return;
+    if (valKind === 'container' && !isContainer) return;
+
+    const hasVal = !isContainer;
+    const valStr = isContainer ? '' : (val === null ? 'null' : String(val));
+
+    if (target === 'value' && !hasVal) return;
+
+    if (parsed.hasQuery) {
+      for (let i = 0; i < parsed.includes.length; i++) {
+        if (!matchesGroup(parsed.includes[i], pathStr, valStr, hasVal)) return;
+      }
+      for (let i = 0; i < parsed.excludes.length; i++) {
+        if (matchesGroup(parsed.excludes[i], pathStr, valStr, hasVal)) return;
+      }
+    }
+
+    totalMatches += 1;
+    if (items.length < limit) {
+      items.push({
+        path: pathStr,
+        key: keyName,
+        scope: topScope,
+        valType: _formatSearchValType(val),
+        isContainer,
+        preview: _formatSearchBriefPreview(val, 120)
+      });
+    }
+    if (totalMatches >= maxScanHits) capped = true;
+  };
+
+  const walk = (node, prefixPath, topScope) => {
+    if (capped || !node || typeof node !== 'object') return;
+    if (seenObjs.has(node)) return;
+    seenObjs.add(node);
+
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) {
+        if (capped) return;
+        const val = node[i];
+        const nextPath = prefixPath ? `${prefixPath}.${i}` : String(i);
+        evalNode(nextPath, String(i), topScope, val);
+        if (val && typeof val === 'object') {
+          walk(val, nextPath, topScope);
+        }
+      }
+      return;
+    }
+
+    const keys = Object.keys(node);
+    for (let i = 0; i < keys.length; i++) {
+      if (capped) return;
+      const k = keys[i];
+      const nextTop = topScope || (SAVE_JSON_SEARCH_MAIN_SCOPES.has(k) ? k : 'other');
+      if (!topScope && scope !== 'ALL' && nextTop !== scope) continue;
+      if (excludeLogs && SAVE_JSON_SEARCH_LOG_KEYS.has(k)) continue;
+
+      const val = node[k];
+      const nextPath = prefixPath ? `${prefixPath}.${k}` : k;
+      evalNode(nextPath, k, nextTop, val);
+      if (val && typeof val === 'object') {
+        walk(val, nextPath, nextTop);
+      }
+    }
+  };
+
+  walk(root, '', '');
+
+  return {
+    hasQuery: parsed.hasQuery,
+    totalMatches,
+    capped,
+    items
+  };
 }

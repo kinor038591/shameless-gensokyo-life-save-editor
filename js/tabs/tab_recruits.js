@@ -622,8 +622,8 @@ function renderRecruitsEditor(area) {
   addSectionRow(L('bp.preview.sec_base'));
   addCompareRow(L('man.field.pattern'), ({ cand, mkAxis, subPath }) => mkAxis(cand, "pattern", "pattern", subPath("pattern")), L('man.field.pattern.tip'), "pattern");
   addCompareRow(L('man.field.power'), ({ cand, subPath }) => createPillGroup(cand, "power", "power", null, subPath("power")), L('man.field.power.tip'), "power");
-  addCompareRow(L('man.field.size'), ({ cand, subPath }) => createPillGroup(cand, "size", "size", null, subPath("size")), L('man.field.size.tip'), "size");
-  addCompareRow(L('man.field.cum_speed'), ({ cand, subPath }) => createPillGroup(cand, "cum_speed", "cum_speed", null, subPath("cum_speed")), L('man.field.cum_speed.tip'), "cum_speed");
+  addCompareRow(L('man.field.size'), ({ cand, subPath }) => createPillGroup(cand, "size", "size", null, subPath("size")), "", "size");
+  addCompareRow(L('man.field.cum_speed'), ({ cand, subPath }) => createPillGroup(cand, "cum_speed", "cum_speed", null, subPath("cum_speed")), "", "cum_speed");
 
   // 分區 2：偏好與行為六軸
   addSectionRow(L('design.men_matrix.sec_axes_v14'));

@@ -292,7 +292,7 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
       const tdQ = document.createElement('td');
       const qTag = document.createElement('span');
       qTag.className = `mini-tag ${qualifies ? 'warn' : ''}`;
-      qTag.textContent = qualifies ? _pregL('preg.early_cog.qual_yes', '✓ 納入候選') : _pregL('preg.early_cog.qual_no', '— 排除');
+      qTag.textContent = qualifies ? _pregL('preg.early_cog.qual_yes', '✓ 納入候選') : _pregL('preg.early_cog.qual_no', '- 排除');
       tdQ.appendChild(qTag);
 
       const tdBtn = document.createElement('td');
@@ -477,11 +477,12 @@ function _buildActivePregnancyCard(rec) {
   c1H.textContent = _pregL('preg.active.sec_core', '📅 進度與生父歸屬');
   col1.appendChild(c1H);
 
-  // days
+  // days（依該女角距生產天數動態放寬上限，至少 13）
   {
+    const maxPregDays = Math.max(13, birthDays - 1);
     const r = document.createElement('div');
     r.className = 'ongoing-field-row';
-    r.appendChild(mkLabel(_pregL('preg.field.days', '懷孕天數 (0–13)'), 'self.pregnancy.days'));
+    r.appendChild(mkLabel(_pregL('preg.field.days', '懷孕天數 (0–{max})', { max: maxPregDays }), 'self.pregnancy.days'));
     const c = document.createElement('div');
     c.className = 'ongoing-field-ctrl';
     const rb = _pregMakeRevertBtn(hKey, ['self', 'pregnancy', 'days']);
@@ -489,15 +490,60 @@ function _buildActivePregnancyCard(rec) {
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.min = '0';
-    inp.max = '13';
+    inp.max = String(maxPregDays);
     inp.step = '1';
     inp.className = 'w-xs';
     inp.value = String(days);
     inp.onchange = (e) => {
-      setHeroinePregnancyPathValue(saveData, hKey, ['self', 'pregnancy', 'days'], e.target.value, { type: 'number', min: 0, max: 13 }, initialSaveData);
+      setHeroinePregnancyPathValue(saveData, hKey, ['self', 'pregnancy', 'days'], e.target.value, { type: 'number', min: 0, max: maxPregDays }, initialSaveData);
       notifyDataChanged();
     };
     c.appendChild(inp);
+    r.appendChild(c);
+    col1.appendChild(r);
+  }
+
+  // self.birth_days（距生產天數，3–60 天，預設 14；察覺懷孕為一半天數）
+  {
+    const curBdRaw = hero?.self?.birth_days;
+    const initBdRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
+    const hadInitBd = initBdRaw !== undefined;
+    const r = document.createElement('div');
+    r.className = 'ongoing-field-row';
+    r.appendChild(mkLabel(
+      _pregL('preg.adv.birth_days', '距生產天數'),
+      'self.birth_days',
+      _pregL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數')
+    ));
+    const c = document.createElement('div');
+    c.className = 'ongoing-field-ctrl';
+    const rb = _pregMakeRevertBtn(hKey, ['self', 'birth_days']);
+    if (rb) c.appendChild(rb);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '3';
+    inp.max = '60';
+    inp.step = '1';
+    inp.className = 'w-xs';
+    inp.placeholder = '14';
+    inp.value = (curBdRaw !== undefined && curBdRaw !== null) ? String(curBdRaw) : '';
+    inp.onchange = (e) => {
+      const raw = e.target.value.trim();
+      if (!raw) {
+        if (!hadInitBd) {
+          setHeroinePregnancyPathValue(saveData, hKey, ['self', 'birth_days'], '', { type: 'number', min: 3, max: 60 }, initialSaveData);
+        } else {
+          setHeroinePregnancyPathValue(saveData, hKey, ['self', 'birth_days'], 14, { type: 'number', min: 3, max: 60 }, initialSaveData);
+        }
+      } else {
+        setHeroinePregnancyPathValue(saveData, hKey, ['self', 'birth_days'], raw, { type: 'number', min: 3, max: 60 }, initialSaveData);
+      }
+      notifyDataChanged();
+    };
+    const awTag = document.createElement('span');
+    awTag.className = `mini-tag${birthDays !== 14 ? ' info' : ''}`;
+    awTag.textContent = _pregL('hero.field.birth_days.aware_badge', '察覺 D{d}', { d: awareDay });
+    c.append(inp, awTag);
     r.appendChild(c);
     col1.appendChild(r);
   }
@@ -692,7 +738,7 @@ function _buildPregnancyAdvancedSection(hKey, hero) {
   banner.className = 'ongoing-adv-banner';
   banner.textContent = _pregL(
     'preg.adv.banner',
-    '🧪 進階實驗模式已開啟 — 本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試（僅於實際修改時懶寫入並支援單項 ↺ 還原）。'
+    '🧪 進階實驗模式已開啟：本區部分欄位的中文名稱與說明係依存檔結構推估，可能與遊戲實際作用略有出入；未驗證之數值建議優先保留存檔原值或先備份再測試（僅於實際修改時懶寫入並支援單項 ↺ 還原）。'
   );
   wrap.appendChild(banner);
 
@@ -700,6 +746,7 @@ function _buildPregnancyAdvancedSection(hKey, hero) {
   grid.className = 'ongoing-adv-grid';
 
   PREG_ADV_FIELD_SPECS.forEach(spec => {
+    if (spec.tokens.join('.') === 'self.birth_days') return;
     const row = document.createElement('div');
     row.className = 'ongoing-field-row';
 
@@ -1062,7 +1109,7 @@ function _renderActivePregnancyView(wrap, records) {
     const goCycleBtn = document.createElement('button');
     goCycleBtn.type = 'button';
     goCycleBtn.className = 'small-btn secondary';
-    goCycleBtn.textContent = _pregL('preg.active.btn_goto_cycle', '🩸 調整危險日週期');
+    goCycleBtn.textContent = _pregL('preg.active.btn_goto_cycle', '🩸 調整危險日與孕期天數');
     goCycleBtn.onclick = () => {
       _pregActiveView = 'cycle';
       renderEditor();
@@ -1080,6 +1127,189 @@ function _renderActivePregnancyView(wrap, records) {
   if (motherList.length > 0 || _pregAdvancedMode) {
     wrap.appendChild(_buildChildrenRecordsCard(motherList, allHeroKeys));
   }
+}
+
+function _buildAllHeroinesBirthDaysCard() {
+  const card = document.createElement('div');
+  card.className = 'card preg-birth-days-card';
+
+  const hKeys = getAllHeroineKeys().filter(k => saveData?.heroines?.[k]);
+  const writeHeroBirthDays = (hKey, nextVal) => {
+    const h = saveData?.heroines?.[hKey];
+    if (!h) return;
+    const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
+    const hadInit = initRaw !== undefined;
+    if (nextVal === '' || nextVal === null || nextVal === undefined) {
+      if (!hadInit) {
+        if (h.self && Object.prototype.hasOwnProperty.call(h.self, 'birth_days')) {
+          delete h.self.birth_days;
+        }
+      } else {
+        if (!h.self) h.self = {};
+        h.self.birth_days = 14;
+      }
+      return;
+    }
+    const n = Math.max(3, Math.min(60, Math.round(Number(nextVal) || 14)));
+    if (!hadInit && n === 14) {
+      if (h.self && Object.prototype.hasOwnProperty.call(h.self, 'birth_days')) {
+        delete h.self.birth_days;
+      }
+      return;
+    }
+    if (!h.self) h.self = {};
+    h.self.birth_days = n;
+  };
+
+  let anyChanged = false;
+  hKeys.forEach(hKey => {
+    const curRaw = saveData.heroines[hKey]?.self?.birth_days;
+    const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
+    if ((curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw))) {
+      anyChanged = true;
+    }
+  });
+
+  const h3 = document.createElement('h3');
+  const titleSp = document.createElement('span');
+  titleSp.textContent = _pregL('preg.birth_days.card_title', '⏱️ 各女角距生產天數');
+  titleSp.title = L('common.param_prefix', { param: 'heroines.*.self.birth_days' });
+
+  const batchWrap = document.createElement('div');
+  batchWrap.className = 'estate-batch-group';
+  const batchLbl = document.createElement('span');
+  batchLbl.className = 'estate-batch-lbl';
+  batchLbl.textContent = _pregL('preg.birth_days.batch_lbl', '全員：');
+  batchWrap.appendChild(batchLbl);
+
+  [
+    { val: 3,  label: _pregL('preg.birth_days.opt_days', '{d} 天', { d: 3 }) },
+    { val: 7,  label: _pregL('preg.birth_days.opt_days', '{d} 天', { d: 7 }) },
+    { val: 14, label: _pregL('preg.birth_days.opt_default', '14 天 (預設)') },
+    { val: 28, label: _pregL('preg.birth_days.opt_days', '{d} 天', { d: 28 }) },
+    { val: 30, label: _pregL('preg.birth_days.opt_days', '{d} 天', { d: 30 }) },
+    { val: 60, label: _pregL('preg.birth_days.opt_days', '{d} 天', { d: 60 }) }
+  ].forEach(preset => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'small-btn secondary';
+    btn.textContent = preset.label;
+    btn.onclick = () => {
+      hKeys.forEach(k => writeHeroBirthDays(k, preset.val));
+      notifyDataChanged();
+    };
+    batchWrap.appendChild(btn);
+  });
+
+  if (anyChanged) {
+    const revAllBtn = document.createElement('button');
+    revAllBtn.type = 'button';
+    revAllBtn.className = 'revert-btn';
+    revAllBtn.textContent = '↺';
+    revAllBtn.title = L('common.revert_group');
+    revAllBtn.onclick = () => {
+      hKeys.forEach(k => {
+        const h = saveData.heroines[k];
+        const initRaw = getInitialByPath(['heroines', k, 'self', 'birth_days']);
+        if (initRaw === undefined) {
+          if (h?.self) delete h.self.birth_days;
+        } else {
+          if (!h.self) h.self = {};
+          h.self.birth_days = initRaw;
+        }
+      });
+      notifyDataChanged();
+    };
+    batchWrap.appendChild(revAllBtn);
+  }
+
+  h3.append(titleSp, batchWrap);
+  card.appendChild(h3);
+
+  const hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.textContent = _pregL(
+    'preg.birth_days.card_hint',
+    '懷孕到生產所需天數（3–60 天，預設 14 天）；察覺懷孕與肚子變大是在一半的天數時。'
+  );
+  card.appendChild(hint);
+
+  const rowsGrid = document.createElement('div');
+  rowsGrid.className = 'preg-birth-days-grid';
+
+  hKeys.forEach(hKey => {
+    const h = saveData.heroines[hKey];
+    const curRaw = h?.self?.birth_days;
+    const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
+    const hadInit = initRaw !== undefined;
+    const effDays = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
+      ? Number(curRaw)
+      : 14;
+    const awareDay = Math.max(1, Math.floor(effDays / 2));
+    const isChanged = (curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw));
+
+    const row = document.createElement('div');
+    row.className = 'field';
+
+    const nameLk = document.createElement('span');
+    nameLk.className = `char-link hc-${hKey}`;
+    nameLk.textContent = getHeroineName(hKey, true);
+    nameLk.title = L('common.param_prefix', { param: `heroines.${hKey}.self.birth_days` });
+    nameLk.onclick = () => {
+      if (typeof jumpToCharacter === 'function') jumpToCharacter(`hero:${hKey}`);
+      else if (typeof switchSection === 'function') switchSection('characters', `hero:${hKey}`);
+    };
+    row.appendChild(nameLk);
+
+    const ctrl = document.createElement('div');
+    ctrl.className = 'ctrl-wrap';
+    ctrl.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:nowrap;';
+
+    if (isChanged) {
+      const revBtn = document.createElement('button');
+      revBtn.type = 'button';
+      revBtn.className = 'revert-btn';
+      revBtn.textContent = '↺';
+      revBtn.title = L('common.revert_to', { val: hadInit ? initRaw : '14' });
+      revBtn.onclick = () => {
+        if (!hadInit) {
+          if (h.self) delete h.self.birth_days;
+        } else {
+          if (!h.self) h.self = {};
+          h.self.birth_days = initRaw;
+        }
+        notifyDataChanged();
+      };
+      ctrl.appendChild(revBtn);
+    }
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '3';
+    inp.max = '60';
+    inp.step = '1';
+    inp.className = 'w-num-sm preg-bd-inp';
+    inp.placeholder = '14';
+    inp.value = (curRaw !== undefined && curRaw !== null) ? String(curRaw) : '';
+    inp.title = `${_pregL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數')}｜${L('common.param_prefix', { param: `heroines.${hKey}.self.birth_days` })}`;
+    if (isChanged) inp.classList.add('is-changed');
+    inp.onchange = (e) => {
+      writeHeroBirthDays(hKey, e.target.value.trim());
+      notifyDataChanged();
+    };
+
+    const awBadge = document.createElement('span');
+    awBadge.className = `mini-tag preg-bd-badge${effDays !== 14 ? ' info' : ''}`;
+    awBadge.textContent = _pregL('hero.field.birth_days.aware_badge', '察覺 D{d}', { d: awareDay });
+    awBadge.title = _pregL('hero.field.birth_days.tip', '懷孕到生產所需天數（3–60 天，預設 14）；察覺懷孕與肚子變大為一半天數');
+
+    ctrl.append(inp, awBadge);
+    row.appendChild(ctrl);
+    rowsGrid.appendChild(row);
+  });
+
+  card.appendChild(rowsGrid);
+  return card;
 }
 
 // ==========================================
@@ -1133,7 +1363,7 @@ function renderPregnancyTab(area) {
   const viewDefs = [
     { id: 'active_preg', label: `${_pregL('preg.view_active', '🤱 現行懷孕與產後')}${activeBadge}` },
     { id: 'pregnancy',   label: _pregL('preg.view_setup', '➕ 新增懷孕設定') },
-    { id: 'cycle',       label: _pregL('preg.view_cycle', '🩸 危險日管理') }
+    { id: 'cycle',       label: _pregL('preg.view_cycle', '🩸 危險日與孕期天數') }
   ];
   viewDefs.forEach(vd => {
     const b = document.createElement('button');
@@ -1169,9 +1399,13 @@ function renderPregnancyTab(area) {
   wrap.appendChild(viewBar);
 
   if (_pregActiveView === 'cycle') {
+    const splitGrid = document.createElement('div');
+    splitGrid.className = 'preg-cycle-split-grid';
     if (typeof buildCycleCalibratorCard === 'function') {
-      wrap.appendChild(buildCycleCalibratorCard(false, { embedded: true }));
+      splitGrid.appendChild(buildCycleCalibratorCard(false, { embedded: true }));
     }
+    splitGrid.appendChild(_buildAllHeroinesBirthDaysCard());
+    wrap.appendChild(splitGrid);
   } else if (_pregActiveView === 'active_preg') {
     _renderActivePregnancyView(wrap, records);
     _pregAutoOpenEarlyHero = '';

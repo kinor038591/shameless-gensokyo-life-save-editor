@@ -150,7 +150,7 @@ function createRoomJumpBtn(roomId) {
   if (meta.isLocked) {
     btn.style.borderColor = '#f38ba899';
   }
-  btn.title = `${meta.fullTip} — ${L('ov.status.open_map_tip')}`;
+  btn.title = `${meta.fullTip} - ${L('ov.status.open_map_tip')}`;
   const lockHtml = meta.isLocked ? ' <span style="color:#f38ba8;">🔒</span>' : '';
   btn.innerHTML = meta.zoneShort
     ? `<span class="ov-zone-sub">${escapeHtml(meta.zoneShort)}</span> ${escapeHtml(meta.roomTitle)}${lockHtml}`

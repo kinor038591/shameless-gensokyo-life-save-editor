@@ -3,6 +3,20 @@
 let anchorHeroineChoice = "reimu";
 let anchorRemDaysChoice = 0;
 
+function _cycleL(key, fallback, vars = null) {
+  if (typeof L === 'function') {
+    const val = L(key, vars);
+    if (val && val !== key) return val;
+  }
+  let out = String(fallback || '');
+  if (vars) {
+    Object.entries(vars).forEach(([k, v]) => {
+      out = out.replaceAll(`{${k}}`, String(v));
+    });
+  }
+  return out;
+}
+
 function shuffleCycleArray(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -56,65 +70,87 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
     if (isEmbedded) cycleCard.style.marginBottom = '0';
   }
 
-  // 標題列（內嵌卡顯示標題；彈窗由外框顯示標題）
-  if (!isModal) {
-    const h3 = document.createElement('h3');
-    h3.textContent = L('modal.cycle.card_title');
-    cycleCard.appendChild(h3);
-  }
-
-  // 雙態模式切換列：🌙 自動推算（預設） ⇄ 🧭 手動校準（當次有效）
-  const modeBar = document.createElement('div');
-  modeBar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;';
-
-  const seg = document.createElement('div');
-  seg.className = 'ov-seg-group';
-
-  const autoBtn = document.createElement('button');
-  autoBtn.type = 'button';
-  autoBtn.className = `ov-seg-btn ${!isManual ? 'active' : ''}`;
-  autoBtn.textContent = L('modal.cycle.mode_auto');
-  autoBtn.onclick = () => {
-    if (!isManual) return;
-    setCycleManualMode(false);
-    notifyDataChanged();
-  };
-
-  const manualBtn = document.createElement('button');
-  manualBtn.type = 'button';
-  manualBtn.className = `ov-seg-btn ${isManual ? 'active' : ''}`;
-  manualBtn.textContent = L('modal.cycle.mode_manual');
-  manualBtn.onclick = () => {
-    if (isManual) return;
-    setCycleManualMode(true);
-    notifyDataChanged();
-  };
-
-  seg.append(autoBtn, manualBtn);
-  modeBar.appendChild(seg);
-
-  // 右側全員隨機相位工具列（完全隨機 / 均勻打散）
-  const rngGroup = document.createElement('div');
-  rngGroup.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
-
+  // 標題列與操作工具列（內嵌模式將快捷按鈕與手動校準開關整合進標題列，與右側孕期卡水平對齊；彈窗版維持原有雙態切換列）
   const rndBtn = document.createElement('button');
   rndBtn.type = 'button';
   rndBtn.className = 'small-btn secondary';
   rndBtn.textContent = L('modal.cycle.btn_random');
   rndBtn.title = L('modal.cycle.btn_random_tip');
   rndBtn.onclick = () => randomizeHeroineCyclePhases('random');
-  rngGroup.appendChild(rndBtn);
 
   const balBtn = document.createElement('button');
   balBtn.type = 'button';
-  balBtn.className = 'small-btn info-btn';
+  balBtn.className = 'small-btn secondary';
   balBtn.textContent = L('modal.cycle.btn_balanced');
   balBtn.title = L('modal.cycle.btn_balanced_tip');
   balBtn.onclick = () => randomizeHeroineCyclePhases('balanced');
-  rngGroup.appendChild(balBtn);
 
-  modeBar.appendChild(rngGroup);
-  cycleCard.appendChild(modeBar);
+  if (isEmbedded && !isModal) {
+    const h3 = document.createElement('h3');
+    const titleSp = document.createElement('span');
+    titleSp.textContent = L('modal.cycle.card_title');
+    titleSp.title = L('common.param_prefix', { param: 'heroines.*.self.cycle_phase' });
+
+    const headTools = document.createElement('div');
+    headTools.className = 'estate-batch-group';
+
+    const manualTog = document.createElement('button');
+    manualTog.type = 'button';
+    manualTog.className = `small-btn ${isManual ? 'purple-btn' : 'secondary'}`;
+    manualTog.textContent = _cycleL('modal.cycle.btn_manual_toggle', '🧭 手動校準');
+    manualTog.title = L('modal.cycle.mode_manual');
+    manualTog.onclick = () => {
+      setCycleManualMode(!isManual);
+      notifyDataChanged();
+    };
+
+    headTools.append(rndBtn, balBtn, manualTog);
+    h3.append(titleSp, headTools);
+    cycleCard.appendChild(h3);
+  } else {
+    if (!isModal) {
+      const h3 = document.createElement('h3');
+      h3.textContent = L('modal.cycle.card_title');
+      h3.title = L('common.param_prefix', { param: 'heroines.*.self.cycle_phase' });
+      cycleCard.appendChild(h3);
+    }
+
+    // 雙態模式切換列：🌙 自動推算（預設） ⇄ 🧭 手動校準（當次有效）
+    const modeBar = document.createElement('div');
+    modeBar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;';
+
+    const seg = document.createElement('div');
+    seg.className = 'ov-seg-group';
+
+    const autoBtn = document.createElement('button');
+    autoBtn.type = 'button';
+    autoBtn.className = `ov-seg-btn ${!isManual ? 'active' : ''}`;
+    autoBtn.textContent = L('modal.cycle.mode_auto');
+    autoBtn.onclick = () => {
+      if (!isManual) return;
+      setCycleManualMode(false);
+      notifyDataChanged();
+    };
+
+    const manualBtn = document.createElement('button');
+    manualBtn.type = 'button';
+    manualBtn.className = `ov-seg-btn ${isManual ? 'active' : ''}`;
+    manualBtn.textContent = L('modal.cycle.mode_manual');
+    manualBtn.onclick = () => {
+      if (isManual) return;
+      setCycleManualMode(true);
+      notifyDataChanged();
+    };
+
+    seg.append(autoBtn, manualBtn);
+    modeBar.appendChild(seg);
+
+    const rngGroup = document.createElement('div');
+    rngGroup.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+    rngGroup.append(rndBtn, balBtn);
+    modeBar.appendChild(rngGroup);
+    cycleCard.appendChild(modeBar);
+  }
 
   // 狀態與操作說明
   const statusText = isManual
@@ -125,7 +161,14 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
 
   const hintDiv = document.createElement('div');
   hintDiv.className = 'hint';
-  hintDiv.innerHTML = isManual ? L('modal.cycle.hint_manual_html', { status: statusText }) : L('modal.cycle.hint_auto_html', { status: statusText });
+  if (isEmbedded && !isModal && !isManual) {
+    hintDiv.textContent = _cycleL(
+      'modal.cycle.hint_auto_short',
+      '已啟用自動推算公式，直接修改下方下拉選單即可改寫危險日；右側 💊 可切換當日排卵藥效。'
+    );
+  } else {
+    hintDiv.innerHTML = isManual ? L('modal.cycle.hint_manual_html', { status: statusText }) : L('modal.cycle.hint_auto_html', { status: statusText });
+  }
   cycleCard.appendChild(hintDiv);
 
   const hKeys = getAllHeroineKeys().filter(k => saveData.heroines?.[k]);
@@ -203,10 +246,17 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
     row.className = 'field';
     if (isModal) row.style.cssText = 'justify-content: flex-start; gap: 16px;';
 
-    const lbl = document.createElement('label');
-    lbl.textContent = getHeroineName(hKey, true);
-    if (isModal) lbl.style.minWidth = '7em';
-    row.appendChild(lbl);
+    const nameLk = document.createElement('span');
+    nameLk.className = `char-link hc-${hKey}`;
+    nameLk.textContent = getHeroineName(hKey, true);
+    nameLk.title = L('common.param_prefix', { param: `heroines.${hKey}.self.cycle_phase` });
+    if (isModal) nameLk.style.minWidth = '7em';
+    nameLk.onclick = () => {
+      if (isModal && typeof closeAllModals === 'function') closeAllModals(true);
+      if (typeof jumpToCharacter === 'function') jumpToCharacter(`hero:${hKey}`);
+      else if (typeof switchSection === 'function') switchSection('characters', `hero:${hKey}`);
+    };
+    row.appendChild(nameLk);
 
     const rightGrp = document.createElement('div');
     rightGrp.className = 'cycle-row-group';
@@ -252,8 +302,7 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
     if (isPreg && hasOvul) {
       const clearOvulBtn = document.createElement('button');
       clearOvulBtn.type = 'button';
-      clearOvulBtn.className = 'small-btn secondary';
-      clearOvulBtn.style.cssText = 'padding:2px 7px; font-size:0.82em; border-color:#fab387cc; color:#f5c2e7; background:#cba6f728;';
+      clearOvulBtn.className = 'small-btn secondary cycle-ovul-btn is-clear';
       clearOvulBtn.textContent = '💊×';
       const clearTipLoc = L('modal.cycle.ovul_preg_clear_tip');
       clearOvulBtn.title = (clearTipLoc && clearTipLoc !== 'modal.cycle.ovul_preg_clear_tip')
@@ -272,19 +321,15 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
       lockWrap.title = L('modal.cycle.ovul_preg_locked_tip');
       const ovulBtn = document.createElement('button');
       ovulBtn.type = 'button';
-      ovulBtn.className = 'small-btn secondary';
+      ovulBtn.className = 'small-btn secondary cycle-ovul-btn is-locked';
       ovulBtn.disabled = true;
-      ovulBtn.style.cssText = 'padding:2px 7px; font-size:0.82em; opacity:0.25; filter:grayscale(0.9); pointer-events:none;';
       ovulBtn.textContent = '💊';
       lockWrap.appendChild(ovulBtn);
       rightGrp.appendChild(lockWrap);
     } else {
       const ovulBtn = document.createElement('button');
       ovulBtn.type = 'button';
-      ovulBtn.className = 'small-btn secondary';
-      ovulBtn.style.cssText = hasOvul
-        ? 'padding:2px 7px; font-size:0.82em; border-color:#cba6f7aa; color:#f5c2e7; background:#cba6f722;'
-        : 'padding:2px 7px; font-size:0.82em; opacity:0.42;';
+      ovulBtn.className = `small-btn secondary cycle-ovul-btn${hasOvul ? ' is-on' : ''}`;
       ovulBtn.textContent = '💊';
       ovulBtn.title = hasOvul ? L('modal.cycle.ovul_on_tip') : L('modal.cycle.ovul_off_tip');
       ovulBtn.onclick = () => {

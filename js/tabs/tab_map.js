@@ -275,13 +275,6 @@ function renderFullWorldMapPage(area) {
     rightCtrls.appendChild(unlockAllBtn);
   }
 
-  const resMgrBtn = document.createElement('button');
-  resMgrBtn.type = 'button';
-  resMgrBtn.className = 'small-btn purple-btn';
-  resMgrBtn.textContent = L('map_ui.btn_residents');
-  resMgrBtn.onclick = () => openModal(L('map_ui.modal_residents_title'), renderResidentsManagerModal);
-  rightCtrls.appendChild(resMgrBtn);
-
   if (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('map')) {
     const goHousingBtn = document.createElement('button');
     goHousingBtn.type = 'button';
@@ -292,6 +285,16 @@ function renderFullWorldMapPage(area) {
       if (typeof switchSection === 'function') switchSection('map', 'housing_mgr');
     };
     rightCtrls.appendChild(goHousingBtn);
+
+    const goEstateBtn = document.createElement('button');
+    goEstateBtn.type = 'button';
+    goEstateBtn.className = 'small-btn secondary';
+    const goELoc = L('sub.estate_mgr');
+    goEstateBtn.textContent = `${(goELoc && goELoc !== 'sub.estate_mgr') ? goELoc : '🏯 宅邸改裝與生活費'} ↗`;
+    goEstateBtn.onclick = () => {
+      if (typeof switchSection === 'function') switchSection('map', 'estate_mgr');
+    };
+    rightCtrls.appendChild(goEstateBtn);
   }
 
   h3.appendChild(rightCtrls);
@@ -835,8 +838,14 @@ function renderSingleRoomResidentsModal(body, rm) {
   body.appendChild(modalWrap);
 }
 
-// 主分頁「🗺️ 地圖與住房」總入口（Batch 5 正式接軌）
+// 主分頁「🗺️ 地圖與住房」總入口
 function renderMapSectionTab(area) {
+  if (currentSubTab === 'estate_mgr') {
+    if (typeof renderEstateManagerTab === 'function') {
+      renderEstateManagerTab(area);
+      return;
+    }
+  }
   if (currentSubTab === 'housing_mgr') {
     if (typeof renderHousingTab === 'function') {
       renderHousingTab(area);

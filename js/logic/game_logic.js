@@ -329,7 +329,7 @@ function evalManTasteMatchForHeroine(manObj, heroineObj) {
   } else if (traitKey === 'bold') {
     traitHit = traits.initiative === 'active' || traits.initiative === 'aggressive';
   } else if (traitKey === 'devoted') {
-    traitHit = traits.fickleness === 'devoted';
+    traitHit = traits.fickleness === 'devoted' || traits.fickleness === 'careful';
   } else if (traitKey === 'fickle') {
     traitHit = traits.fickleness === 'easy' || traits.fickleness === 'fickle';
   } else if (traitKey === 'sensitive') {
@@ -448,6 +448,7 @@ const MANSION_ROOMS_REV = [...MANSION_SINGLE_ROOMS].reverse();
 const NAGAYA_SINGLE_ROOMS = (typeof NAGAYA_ROOM_IDS !== 'undefined' && Array.isArray(NAGAYA_ROOM_IDS))
   ? [...NAGAYA_ROOM_IDS]
   : ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
+const NAGAYA_ROOMS_REV = [...NAGAYA_SINGLE_ROOMS].reverse();
 const MAX_ACTIVE_MEN_CAP = 5;
 
 // 各女角對新房客開局預設好感／心情（由 heroine_registry.js 單一事實來源衍生）
@@ -476,6 +477,7 @@ function getResidentHousingStatus(root = saveData) {
     maxMen: MAX_ACTIVE_MEN_CAP,
     freeHouseRooms: MANSION_ROOMS_REV.filter(r => !used.has(r)),
     freeNagayaRooms: NAGAYA_SINGLE_ROOMS.filter(r => !used.has(r)),
+    freeNagayaRoomsRev: NAGAYA_ROOMS_REV.filter(r => !used.has(r)),
     usedRooms: used
   };
 }
@@ -1350,7 +1352,7 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
   return { ok: true, count: oldKeys.length, idMap, menSeq: root.men_seq, routeSync };
 }
 
-// [實驗] 直接於存檔新增同居房客（補入最小可用空缺號、自動配房 room_5→room_1 滿轉長屋 1→5、標準開局面板）
+// [實驗] 直接於存檔新增同居房客（補入最小可用空缺號、自動配房對齊實機：宅邸 room_5→room_1、長屋 nagaya_room_5→nagaya_room_1，留出長屋 1 號房給宅邸遷出者）
 function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = '', customName = '', profileMode = 'default', root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null) } = {}) {
   if (!root) return { ok: false, reason: 'no_save' };
   const housing = getResidentHousingStatus(root);
@@ -1369,10 +1371,10 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
     roomId = housing.freeHouseRooms[0] || '';
     if (!roomId) return { ok: false, reason: 'no_house_room' };
   } else if (zone === 'nagaya') {
-    roomId = housing.freeNagayaRooms[0] || '';
+    roomId = housing.freeNagayaRoomsRev[0] || '';
     if (!roomId) return { ok: false, reason: 'no_nagaya_room' };
   } else {
-    roomId = housing.freeHouseRooms[0] || housing.freeNagayaRooms[0] || '';
+    roomId = housing.freeHouseRooms[0] || housing.freeNagayaRoomsRev[0] || '';
     if (!roomId) return { ok: false, reason: 'no_room' };
   }
 

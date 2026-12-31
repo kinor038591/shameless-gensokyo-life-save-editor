@@ -361,17 +361,24 @@ function buildTab1RelListTable({ rowsSpec, includeM2F = true, isPcView = false }
     : L('char.rel_tbl.th_f2m_mood');
   const affM2FHead = L('char.rel_tbl.th_m2f_aff');
 
+  const relThTip = [L('char.hero.tip_hate'), L('common.param_prefix', { param: 'sides.*.relation' })].filter(Boolean).join('｜');
+  const affF2mTip = L('common.param_prefix', { param: 'sides.*.affection' });
+  const moodF2mTip = [getMoodDropTooltip(), L('common.param_prefix', { param: 'sides.*.mood' })].filter(Boolean).join('｜');
+  const affM2fTip = L('common.param_prefix', { param: 'men.*.affection.*' });
+  const devThTip = L('common.param_prefix', { param: 'sides.*.dev' });
+  const flagsThTip = [L('rel.flags_tip'), L('common.param_prefix', { param: 'sides.* (flags)' })].filter(Boolean).join('｜');
+
   let theadHtml = `<thead><tr>
     <th>${L('char.rel_tbl.th_target')}</th>
-    <th title="${L('char.hero.tip_hate')}">${L('rel.relation')}</th>
-    <th class="lbl-f2m">${affF2MHead}</th>
-    <th class="lbl-f2m" title="${getMoodDropTooltip()}">${moodF2MHead}</th>`;
+    <th title="${escapeHtml(relThTip)}">${L('rel.relation')}</th>
+    <th class="lbl-f2m" title="${escapeHtml(affF2mTip)}">${affF2MHead}</th>
+    <th class="lbl-f2m" title="${escapeHtml(moodF2mTip)}">${moodF2MHead}</th>`;
   if (includeM2F) {
-    theadHtml += `<th class="lbl-m2f">${affM2FHead}</th>`;
+    theadHtml += `<th class="lbl-m2f" title="${escapeHtml(affM2fTip)}">${affM2FHead}</th>`;
   }
   theadHtml += `
-    <th>${L('rel.dev')}</th>
-    <th title="${L('rel.flags_tip')}">${L('rel.flags')}</th>
+    <th title="${escapeHtml(devThTip)}">${L('rel.dev')}</th>
+    <th title="${escapeHtml(flagsThTip)}">${L('rel.flags')}</th>
   </tr></thead>`;
   tbl.innerHTML = theadHtml;
 
