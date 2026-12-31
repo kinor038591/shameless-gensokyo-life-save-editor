@@ -13,10 +13,8 @@ const HELP_CONFIG = {
   editorLinks: {
     repo: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor",
     issues: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues",
-    releases: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/releases"
+    offlineZip: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/archive/refs/heads/main.zip"
   },
-  // 舊版封存清單（保留擴充結構；正式版主線已清空早期 Alpha 封存列表）
-  legacyReleases: [],
   // 遊戲本體與原作者官方連結（正式版優先；前作與 DLsite 各別 DLC 集中收錄於說明彈窗）
   links: {
     booth: "https://azarashiempire.booth.pm/items/9575559",
@@ -406,7 +404,7 @@ function renderHelpAboutBox(container) {
   toolCard.appendChild(discEl);
   box.appendChild(toolCard);
 
-  // --- 卡片 2：版本對應與舊版封存（可長期擴充區） ---
+  // --- 卡片 2：版本對應與離線下載 ---
   const verCard = document.createElement('div');
   verCard.className = 'card';
   verCard.style.background = '#11111b';
@@ -420,28 +418,6 @@ function renderHelpAboutBox(container) {
   verCur.style.marginBottom = '10px';
   verCur.innerHTML = L('help.about.ver_current_html', { ver: esc(verStr) });
   verCard.appendChild(verCur);
-
-  if (Array.isArray(HELP_CONFIG.legacyReleases) && HELP_CONFIG.legacyReleases.length > 0) {
-    const legLabel = document.createElement('div');
-    legLabel.style.cssText = 'font-size:0.84em; color:var(--text-sub); margin-bottom:6px; font-weight:bold;';
-    legLabel.textContent = L('help.about.legacy_label');
-    verCard.appendChild(legLabel);
-
-    const legList = document.createElement('div');
-    legList.className = 'help-about-legacy-list';
-    HELP_CONFIG.legacyReleases.forEach(rel => {
-      const row = document.createElement('div');
-      row.className = 'help-about-legacy-row';
-
-      const left = document.createElement('span');
-      left.innerHTML = `<strong>${esc(rel.gameVer)}</strong> <span class="mini-tag" style="margin-left:4px;">${esc(rel.saveVer)}</span>`;
-      row.appendChild(left);
-
-      row.appendChild(buildLinkButton(`📦 ${rel.tag}`, rel.url, 'secondary'));
-      legList.appendChild(row);
-    });
-    verCard.appendChild(legList);
-  }
 
   const verFooter = document.createElement('div');
   verFooter.className = 'help-about-savepath';
@@ -457,7 +433,7 @@ function renderHelpAboutBox(container) {
   pathWrap.append(pathLbl, pathCode);
   verFooter.appendChild(pathWrap);
 
-  verFooter.appendChild(buildLinkButton(L('help.link.github_releases'), HELP_CONFIG.editorLinks.releases, 'secondary'));
+  verFooter.appendChild(buildLinkButton(L('help.link.offline_zip'), HELP_CONFIG.editorLinks.offlineZip, 'secondary'));
   verCard.appendChild(verFooter);
   box.appendChild(verCard);
 
