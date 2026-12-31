@@ -33,6 +33,9 @@ let _titlesActivePane = 'kokoroe'; // 'kokoroe' | 'achievements'
 let _achActiveCat = 'all';
 let _achStatusFilter = 'all'; // 'all' | 'unlocked' | 'locked'
 let _achSearchQuery = '';
+let _kokoActiveCat = 'all';
+let _kokoStatusFilter = 'all'; // 'all' | 'learned' | 'unlearned' | 'not_max'
+let _kokoSearchQuery = '';
 
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
@@ -40,6 +43,9 @@ if (typeof registerSessionResetHook === 'function') {
     _achActiveCat = 'all';
     _achStatusFilter = 'all';
     _achSearchQuery = '';
+    _kokoActiveCat = 'all';
+    _kokoStatusFilter = 'all';
+    _kokoSearchQuery = '';
   });
 }
 
@@ -302,8 +308,64 @@ function renderPcTitlesModal(body, opts = null) {
     return row;
   };
 
-  const buildCatCard = (catId, titleLabel, subHint = '') => {
-    const skills = activeCatalog.filter(s => s.cat === catId);
+  const calcCatStats = (catId) => {
+    const catSkills = activeCatalog.filter(s => s.cat === catId);
+    let catSpent = 0;
+    let catMax = 0;
+    let learnedCnt = 0;
+    const seenMutex = new Map();
+    catSkills.forEach(sk => {
+      const lv = Number(levelsObj[sk.id]) || 0;
+      if (lv > 0) learnedCnt += 1;
+      catSpent += getSkillCost(sk.id, lv);
+      const skMax = getSkillCost(sk.id, sk.levels.length);
+      if (sk.mutexGroup) {
+        seenMutex.set(sk.mutexGroup, Math.max(seenMutex.get(sk.mutexGroup) || 0, skMax));
+      } else {
+        catMax += skMax;
+      }
+    });
+    seenMutex.forEach(v => { catMax += v; });
+    return { skills: catSkills, spent: catSpent, max: catMax, learned: learnedCnt, total: catSkills.length };
+  };
+
+  const applyCategoryBatchMax = (skills) => {
+    if (!Array.isArray(skills) || skills.length === 0) return;
+    if (!saveData.kokoroe_levels || typeof saveData.kokoroe_levels !== 'object') saveData.kokoroe_levels = {};
+    const curLevels = saveData.kokoroe_levels;
+    const handledMutex = new Set();
+
+    skills.forEach(sk => {
+      if (!sk.mutexGroup) {
+        applySkillLevel(sk.id, sk.levels.length);
+        return;
+      }
+      if (handledMutex.has(sk.mutexGroup)) return;
+      handledMutex.add(sk.mutexGroup);
+
+      const groupSkills = activeCatalog.filter(x => x.mutexGroup === sk.mutexGroup);
+      const visibleIds = new Set(skills.map(x => x.id));
+      const picked = groupSkills.find(x => (Number(curLevels[x.id]) || 0) > 0);
+      if (picked) {
+        if (visibleIds.has(picked.id)) applySkillLevel(picked.id, picked.levels.length);
+        return;
+      }
+      // 兩側皆未學時：常規互斥預設取正向側（fertile / endure_up）；番外必定成功／失敗不強行代選
+      if (sk.mutexGroup === 'preg_rate' && visibleIds.has('fertile')) {
+        const fSk = groupSkills.find(x => x.id === 'fertile');
+        if (fSk) applySkillLevel(fSk.id, fSk.levels.length);
+      } else if (sk.mutexGroup === 'sex_stamina' && visibleIds.has('endure_up')) {
+        const eSk = groupSkills.find(x => x.id === 'endure_up');
+        if (eSk) applySkillLevel(eSk.id, eSk.levels.length);
+      }
+    });
+    notifyDataChanged();
+  };
+
+  const buildCatCard = (catId, titleLabel, subHint = '', cardOpts = null) => {
+    const stats = calcCatStats(catId);
+    const skills = (cardOpts && Array.isArray(cardOpts.skillsOverride)) ? cardOpts.skillsOverride : stats.skills;
+    const singleCatMode = Boolean(cardOpts && cardOpts.singleCatMode);
     const card = document.createElement('div');
     card.className = 'card';
 
@@ -314,25 +376,38 @@ function renderPcTitlesModal(body, opts = null) {
     titleSpan.textContent = (icon && !cleanLabel.startsWith(icon)) ? `${icon} ${cleanLabel}` : cleanLabel;
     h3.appendChild(titleSpan);
 
+    const hRight = document.createElement('div');
+    hRight.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
     if (isAchMode) {
-      let catSpent = 0;
-      let catMax = 0;
-      const seenMutex = new Map();
-      skills.forEach(sk => {
-        catSpent += getSkillCost(sk.id, Number(levelsObj[sk.id]) || 0);
-        const skMax = getSkillCost(sk.id, sk.levels.length);
-        if (sk.mutexGroup) {
-          seenMutex.set(sk.mutexGroup, Math.max(seenMutex.get(sk.mutexGroup) || 0, skMax));
-        } else {
-          catMax += skMax;
-        }
-      });
-      seenMutex.forEach(v => { catMax += v; });
       const ptPill = document.createElement('span');
-      ptPill.className = `mini-tag ${catSpent > 0 ? 'info' : ''}`;
-      ptPill.textContent = `${catSpent} / ${catMax}pt`;
-      h3.appendChild(ptPill);
+      ptPill.className = `mini-tag ${stats.spent > 0 ? 'info' : ''}`;
+      ptPill.textContent = `${stats.spent} / ${stats.max}pt`;
+      hRight.appendChild(ptPill);
     }
+
+    if (skills.length > 0) {
+      const btnMax = document.createElement('button');
+      btnMax.type = 'button';
+      btnMax.className = 'small-btn secondary';
+      btnMax.textContent = _tLoc('modal.titles.koko_cat_max', '✓ 本類點滿');
+      if (catId === 'sex' || catId === 'extra') {
+        btnMax.title = _tLoc('modal.titles.koko_cat_max_mutex_tip', '一鍵點滿本分類項目（互斥組保留已選側，必定成功／必定失敗需手動選擇）');
+      }
+      btnMax.onclick = () => applyCategoryBatchMax(skills);
+
+      const btnClear = document.createElement('button');
+      btnClear.type = 'button';
+      btnClear.className = 'small-btn secondary';
+      btnClear.textContent = _tLoc('modal.titles.koko_cat_clear', '🧹 本類歸零');
+      btnClear.onclick = () => {
+        skills.forEach(sk => applySkillLevel(sk.id, 0));
+        notifyDataChanged();
+      };
+      hRight.append(btnMax, btnClear);
+    }
+
+    h3.appendChild(hRight);
     card.appendChild(h3);
 
     if (subHint) {
@@ -344,7 +419,7 @@ function renderPcTitlesModal(body, opts = null) {
     }
 
     const list = document.createElement('div');
-    list.className = 'title-skill-list';
+    list.className = singleCatMode ? 'title-skill-list is-single-cat-grid' : 'title-skill-list';
     skills.forEach(s => list.appendChild(buildSkillRow(s)));
     card.appendChild(list);
     return card;
@@ -760,7 +835,32 @@ function renderPcTitlesModal(body, opts = null) {
       const filteredKnown = getFilteredKnownEntries();
       const filteredUnknown = getFilteredUnknownIds();
 
-      if (filteredKnown.length === 0 && filteredUnknown.length === 0) {
+      const catsToRender = (_achActiveCat === 'all')
+        ? cats
+        : cats.filter(c => c.id === _achActiveCat);
+
+      const qLow = String(_achSearchQuery || '').trim().toLowerCase();
+      const unmappedTitleBase = _tLoc('modal.titles.ach_unmapped_title', '隱藏成就（尚未收錄鍵名）');
+      const unmappedBadgeTxt = _tLoc('modal.titles.ach_unmapped_badge', '未知鍵名');
+      const unmappedDescTxt = _tLoc(
+        'modal.titles.ach_unmapped_desc',
+        '編輯器目前尚未收錄此項目的存檔鍵名資料，暫無法直接勾選；若存檔中已解鎖，會原樣顯示於下方「未收錄／MOD 成就」區並安全保留。'
+      );
+      const unmappedSearchHaystack = `${unmappedTitleBase} ${unmappedBadgeTxt} ${unmappedDescTxt} ??? hidden unknown 隱藏 隐藏 未知 隠し 숨김`.toLowerCase();
+      const unmappedMatchesFilter = (_achStatusFilter !== 'unlocked') && (!qLow || unmappedSearchHaystack.includes(qLow));
+
+      const catMissingMap = new Map();
+      let totalPlaceholders = 0;
+      catsToRender.forEach(catSpec => {
+        const allCatCount = allKnownEntries.filter(e => e.cat === catSpec.id).length;
+        const missN = (catSpec.id !== 'heroine' && unmappedMatchesFilter)
+          ? Math.max(0, (Number(catSpec.gameTotal) || 0) - allCatCount)
+          : 0;
+        catMissingMap.set(catSpec.id, missN);
+        totalPlaceholders += missN;
+      });
+
+      if (filteredKnown.length === 0 && filteredUnknown.length === 0 && totalPlaceholders === 0) {
         const emptyCard = document.createElement('div');
         emptyCard.className = 'card';
         const emptyDiv = document.createElement('div');
@@ -771,13 +871,10 @@ function renderPcTitlesModal(body, opts = null) {
         return;
       }
 
-      const catsToRender = (_achActiveCat === 'all')
-        ? cats
-        : cats.filter(c => c.id === _achActiveCat);
-
       catsToRender.forEach(catSpec => {
         const catItems = filteredKnown.filter(e => e.cat === catSpec.id);
-        if (catItems.length === 0) return;
+        const placeholderCount = catMissingMap.get(catSpec.id) || 0;
+        if (catItems.length === 0 && placeholderCount === 0) return;
 
         const allCatEntries = allKnownEntries.filter(e => e.cat === catSpec.id);
         const catUnlocked = allCatEntries.filter(e => Object.prototype.hasOwnProperty.call(achObj, e.id)).length;
@@ -801,6 +898,7 @@ function renderPcTitlesModal(body, opts = null) {
         btnCatUnlock.type = 'button';
         btnCatUnlock.className = 'small-btn secondary';
         btnCatUnlock.textContent = _tLoc('modal.titles.ach_cat_unlock', '✓ 本類全解鎖');
+        btnCatUnlock.disabled = catItems.length === 0;
         btnCatUnlock.onclick = () => {
           catItems.forEach(e => applyAchUnlocked(e.id, true));
           notifyDataChanged();
@@ -810,6 +908,7 @@ function renderPcTitlesModal(body, opts = null) {
         btnCatLock.type = 'button';
         btnCatLock.className = 'small-btn secondary';
         btnCatLock.textContent = _tLoc('modal.titles.ach_cat_lock', '🔒 本類全取消');
+        btnCatLock.disabled = catItems.length === 0;
         btnCatLock.onclick = () => {
           catItems.forEach(e => applyAchUnlocked(e.id, false));
           notifyDataChanged();
@@ -818,20 +917,6 @@ function renderPcTitlesModal(body, opts = null) {
         hRight.append(cntTag, btnCatUnlock, btnCatLock);
         h3.append(hLeft, hRight);
         card.appendChild(h3);
-
-        // 部分分類尚有未收錄鍵名時顯示溫和說明
-        if (allCatEntries.length < catSpec.gameTotal) {
-          const missN = catSpec.gameTotal - allCatEntries.length;
-          const partialHint = document.createElement('div');
-          partialHint.className = 'hint';
-          partialHint.style.marginBottom = '10px';
-          partialHint.textContent = _tLoc(
-            'modal.titles.ach_partial_hint',
-            '已收錄 {known} / {total} 項精確鍵名；剩餘 {miss} 項（含隱藏或待實檔驗證項）若存檔中已解鎖，會原樣顯示於下方「未收錄／MOD 成就」區並安全保留。',
-            { known: allCatEntries.length, total: catSpec.gameTotal, miss: missN }
-          );
-          card.appendChild(partialHint);
-        }
 
         if (catSpec.id === 'heroine') {
           // 女主角專屬雙開關格卡片（對齊實機 UI：每女角 戀人 ＋ 結合）
@@ -945,6 +1030,41 @@ function renderPcTitlesModal(body, opts = null) {
             };
             grid.appendChild(itemBtn);
           });
+
+          // 尚未收錄精確鍵名的隱藏成就佔位卡片（唯讀，明確提示尚未有相關存檔鍵名資料）
+          for (let pIdx = 0; pIdx < placeholderCount; pIdx++) {
+            const phCard = document.createElement('div');
+            phCard.className = 'ach-card is-unmapped';
+            phCard.setAttribute('aria-disabled', 'true');
+            phCard.title = unmappedDescTxt;
+
+            const ico = document.createElement('span');
+            ico.className = 'ach-card-ico is-unmapped';
+            ico.textContent = '❓';
+
+            const mid = document.createElement('div');
+            mid.className = 'ach-card-body';
+
+            const topLine = document.createElement('div');
+            topLine.className = 'ach-card-title';
+            const titleTxt = document.createElement('span');
+            titleTxt.textContent = placeholderCount > 1
+              ? `${unmappedTitleBase} #${pIdx + 1}`
+              : unmappedTitleBase;
+            const badge = document.createElement('span');
+            badge.className = 'mini-tag warn';
+            badge.textContent = unmappedBadgeTxt;
+            topLine.append(titleTxt, badge);
+
+            const subLine = document.createElement('div');
+            subLine.className = 'ach-card-cond';
+            subLine.textContent = unmappedDescTxt;
+
+            mid.append(topLine, subLine);
+            phCard.append(ico, mid);
+            grid.appendChild(phCard);
+          }
+
           card.appendChild(grid);
         }
 
@@ -1069,60 +1189,69 @@ function renderPcTitlesModal(body, opts = null) {
     return;
   }
 
-  // === 2B. 心得技能樹主網格（Save v54+ 6 大分類 42 項 ／ Save < 54 5 分類 17 項 ＋ 舊稱號卡） ===
-  const mainGrid = document.createElement('div');
-  mainGrid.className = isEmbedded ? 'titles-grid titles-grid-embedded' : 'titles-grid';
+  // === 2B. 心得技能樹主區（支援關鍵字搜尋、狀態篩選與分類切換；搜尋框與清單容器分離以保 IME 安全） ===
+  const kokoCatOrder = isAchMode
+    ? ((typeof KOKOROE_CAT_ORDER !== 'undefined' && Array.isArray(KOKOROE_CAT_ORDER))
+        ? KOKOROE_CAT_ORDER
+        : ['life', 'social', 'stealth', 'sex', 'hypno', 'extra'])
+    : ['life', 'social', 'stealth', 'hypno', 'extra'];
 
-  const lifeCard = buildCatCard('life', L('kokoroe.cat.life'));
-  const socialCard = buildCatCard('social', L('kokoroe.cat.social'));
-  const stealthCard = buildCatCard('stealth', L('kokoroe.cat.stealth'));
-  const hypnoCard = buildCatCard('hypno', L('kokoroe.cat.hypno'));
-  const extraCard = buildCatCard(
-    'extra',
-    _tLoc('kokoroe.cat.extra', '番外'),
-    _tLoc('modal.titles.extra_note', '「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。')
-  );
+  if (_kokoActiveCat !== 'all' && !kokoCatOrder.includes(_kokoActiveCat)) {
+    _kokoActiveCat = 'all';
+  }
 
-  if (isAchMode) {
-    const sexCard = buildCatCard(
-      'sex',
-      _tLoc('kokoroe.cat.sex', '色色的事'),
-      _tLoc('modal.titles.sex_mutex_note', '「多子多福 ⇄ 空包彈」與「憐惜 ⇄ 步步緊逼」為二選一互斥組，切換時自動取消另一側。')
-    );
+  const kokoCatMeta = {
+    life:    { label: L('kokoroe.cat.life'), subHint: '' },
+    social:  { label: L('kokoroe.cat.social'), subHint: '' },
+    stealth: { label: L('kokoroe.cat.stealth'), subHint: '' },
+    sex:     { label: _tLoc('kokoroe.cat.sex', '色色的事'), subHint: _tLoc('modal.titles.sex_mutex_note', '「多子多福 ⇄ 空包彈」與「憐惜 ⇄ 步步緊逼」為二選一互斥組，切換時自動取消另一側。') },
+    hypno:   { label: L('kokoroe.cat.hypno'), subHint: '' },
+    extra:   { label: _tLoc('kokoroe.cat.extra', '番外'), subHint: _tLoc('modal.titles.extra_note', '「必定成功」與「必定失敗」互斥，切換時會自動取消另一項。') }
+  };
 
-    if (isEmbedded) {
-      const col1 = document.createElement('div');
-      col1.className = 'titles-col';
-      col1.append(lifeCard, stealthCard);
+  // 篩選與分類切換工具卡
+  const kokoFilterCard = document.createElement('div');
+  kokoFilterCard.className = 'card ach-filter-card';
 
-      const col2 = document.createElement('div');
-      col2.className = 'titles-col';
-      col2.append(socialCard, hypnoCard);
+  const kokoToolRow = document.createElement('div');
+  kokoToolRow.className = 'ach-toolbar';
 
-      const col3 = document.createElement('div');
-      col3.className = 'titles-col';
-      col3.append(sexCard, extraCard);
+  const kokoSearchWrap = document.createElement('div');
+  kokoSearchWrap.className = 'ach-search-wrap';
+  const kokoSearchInput = document.createElement('input');
+  kokoSearchInput.type = 'text';
+  kokoSearchInput.className = 'ach-search-input';
+  kokoSearchInput.value = _kokoSearchQuery;
+  kokoSearchInput.placeholder = _tLoc('modal.titles.koko_search_ph', '🔍 搜尋心得名稱、效果說明、倍率或鍵名...');
 
-      mainGrid.append(col1, col2, col3);
-    } else {
-      const leftCol = document.createElement('div');
-      leftCol.className = 'titles-col';
-      leftCol.append(lifeCard, socialCard);
+  const clrKokoBtn = document.createElement('button');
+  clrKokoBtn.type = 'button';
+  clrKokoBtn.className = 'small-btn secondary';
+  clrKokoBtn.textContent = '✕';
+  clrKokoBtn.title = L('common.clear');
+  clrKokoBtn.style.display = _kokoSearchQuery ? '' : 'none';
+  kokoSearchWrap.append(kokoSearchInput, clrKokoBtn);
 
-      const rightCol = document.createElement('div');
-      rightCol.className = 'titles-col';
-      rightCol.append(stealthCard, sexCard, hypnoCard, extraCard);
+  const kokoStatusGrp = document.createElement('div');
+  kokoStatusGrp.className = 'pill-group';
+  const kokoStatusSpecs = [
+    { id: 'all',       lbl: _tLoc('modal.titles.koko_filter_all', '全部') },
+    { id: 'learned',   lbl: _tLoc('modal.titles.koko_filter_learned', '✅ 已學習') },
+    { id: 'unlearned', lbl: _tLoc('modal.titles.koko_filter_unlearned', '🔒 未學習') },
+    { id: 'not_max',   lbl: _tLoc('modal.titles.koko_filter_not_max', '⬆️ 未滿級') }
+  ];
 
-      mainGrid.append(leftCol, rightCol);
-    }
-  } else {
-    // Save < 54 舊稱號解鎖卡
+  const kokoListHost = document.createElement('div');
+  kokoListHost.className = 'koko-list-host';
+
+  // Save < 54 舊稱號解鎖卡建構器
+  const buildLegacyTitlesCard = () => {
     const titlesCard = document.createElement('div');
     titlesCard.className = 'card';
     titlesCard.innerHTML = `<h3>${L('modal.titles.cat.titles_pool')}</h3>`;
 
     const genSub = document.createElement('div');
-    genSub.style.cssText = 'font-size:0.78em; color:var(--text-sub); margin-bottom:7px;';
+    genSub.style.cssText = 'font-size:max(12.5px, 0.82rem); color:var(--text-sub); margin-bottom:7px;';
     genSub.textContent = L('modal.titles.sub_general_titles');
     titlesCard.appendChild(genSub);
 
@@ -1150,7 +1279,7 @@ function renderPcTitlesModal(body, opts = null) {
     titlesCard.appendChild(genWrap);
 
     const estSub = document.createElement('div');
-    estSub.style.cssText = 'font-size:0.78em; color:var(--text-sub); margin-bottom:7px; padding-top:10px; border-top:1px dashed #313244;';
+    estSub.style.cssText = 'font-size:max(12.5px, 0.82rem); color:var(--text-sub); margin-bottom:7px; padding-top:10px; border-top:1px dashed #313244;';
     estSub.textContent = L('modal.titles.sub_estate_titles');
     titlesCard.appendChild(estSub);
 
@@ -1188,34 +1317,191 @@ function renderPcTitlesModal(body, opts = null) {
       estList.appendChild(row);
     });
     titlesCard.appendChild(estList);
+    return titlesCard;
+  };
 
-    if (isEmbedded) {
-      const col1 = document.createElement('div');
-      col1.className = 'titles-col';
-      col1.append(lifeCard, stealthCard);
-
-      const col2 = document.createElement('div');
-      col2.className = 'titles-col';
-      col2.append(socialCard, hypnoCard);
-
-      const col3 = document.createElement('div');
-      col3.className = 'titles-col';
-      col3.append(titlesCard, extraCard);
-
-      mainGrid.append(col1, col2, col3);
-    } else {
-      const leftCol = document.createElement('div');
-      leftCol.className = 'titles-col';
-      leftCol.append(lifeCard, socialCard, hypnoCard);
-
-      const rightCol = document.createElement('div');
-      rightCol.className = 'titles-col';
-      rightCol.append(stealthCard, titlesCard, extraCard);
-
-      mainGrid.append(leftCol, rightCol);
+  const matchesKokoFilter = (sk) => {
+    const curLv = Number(levelsObj[sk.id]) || 0;
+    if (_kokoStatusFilter === 'learned' && curLv <= 0) return false;
+    if (_kokoStatusFilter === 'unlearned' && curLv > 0) return false;
+    if (_kokoStatusFilter === 'not_max' && curLv >= sk.levels.length) return false;
+    const q = String(_kokoSearchQuery || '').trim().toLowerCase();
+    if (q) {
+      const eff = getSkillEffText(sk).toLowerCase();
+      if (eff.includes(q) || sk.id.toLowerCase().includes(q)) return true;
+      const hitLv = sk.levels.some(st => {
+        const lvName = getSkillLevelDisplayName(sk, st).toLowerCase();
+        const lvVal = String(st.val || '').toLowerCase();
+        return lvName.includes(q) || lvVal.includes(q);
+      });
+      if (!hitLv) return false;
     }
-  }
-  body.appendChild(mainGrid);
+    return true;
+  };
+
+  const renderKokoListOnly = () => {
+    kokoListHost.innerHTML = '';
+
+    // 單一分類聚焦模式：滿寬兩欄網格呈現
+    if (_kokoActiveCat !== 'all') {
+      const meta = kokoCatMeta[_kokoActiveCat] || { label: _kokoActiveCat, subHint: '' };
+      const matched = activeCatalog.filter(s => s.cat === _kokoActiveCat && matchesKokoFilter(s));
+      if (matched.length === 0) {
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'card';
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'hint';
+        emptyDiv.textContent = _tLoc('modal.titles.koko_empty', '找不到符合篩選條件的心得項目。');
+        emptyCard.appendChild(emptyDiv);
+        kokoListHost.appendChild(emptyCard);
+        return;
+      }
+      kokoListHost.appendChild(buildCatCard(_kokoActiveCat, meta.label, meta.subHint, {
+        skillsOverride: matched,
+        singleCatMode: true
+      }));
+      return;
+    }
+
+    // 全分類總覽模式：有命中項目的分類才顯示
+    const matchedByCat = {};
+    let totalMatched = 0;
+    const nonEmptyCats = [];
+    kokoCatOrder.forEach(cid => {
+      const arr = activeCatalog.filter(s => s.cat === cid && matchesKokoFilter(s));
+      matchedByCat[cid] = arr;
+      totalMatched += arr.length;
+      if (arr.length > 0) nonEmptyCats.push(cid);
+    });
+
+    const isFiltered = Boolean(String(_kokoSearchQuery || '').trim()) || _kokoStatusFilter !== 'all';
+    if (totalMatched === 0 && (isAchMode || isFiltered)) {
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'card';
+      const emptyDiv = document.createElement('div');
+      emptyDiv.className = 'hint';
+      emptyDiv.textContent = _tLoc('modal.titles.koko_empty', '找不到符合篩選條件的心得項目。');
+      emptyCard.appendChild(emptyDiv);
+      kokoListHost.appendChild(emptyCard);
+      return;
+    }
+
+    // 若篩選後只剩 1 個分類有結果（且在成就模式或正在篩選），直接以滿寬兩欄顯示更易瀏覽
+    if (nonEmptyCats.length === 1 && (isAchMode || isFiltered)) {
+      const onlyCid = nonEmptyCats[0];
+      const meta = kokoCatMeta[onlyCid] || { label: onlyCid, subHint: '' };
+      kokoListHost.appendChild(buildCatCard(onlyCid, meta.label, meta.subHint, {
+        skillsOverride: matchedByCat[onlyCid],
+        singleCatMode: true
+      }));
+      return;
+    }
+
+    const mkCardIfAny = (cid) => {
+      const arr = matchedByCat[cid] || [];
+      if (arr.length === 0) return null;
+      const meta = kokoCatMeta[cid] || { label: cid, subHint: '' };
+      return buildCatCard(cid, meta.label, meta.subHint, { skillsOverride: arr });
+    };
+
+    const mainGrid = document.createElement('div');
+    mainGrid.className = isEmbedded ? 'titles-grid titles-grid-embedded' : 'titles-grid';
+
+    const appendColIfAny = (cards) => {
+      const valid = cards.filter(Boolean);
+      if (valid.length === 0) return;
+      const col = document.createElement('div');
+      col.className = 'titles-col';
+      valid.forEach(c => col.appendChild(c));
+      mainGrid.appendChild(col);
+    };
+
+    if (isAchMode) {
+      if (isEmbedded) {
+        appendColIfAny([mkCardIfAny('life'), mkCardIfAny('stealth')]);
+        appendColIfAny([mkCardIfAny('social'), mkCardIfAny('hypno')]);
+        appendColIfAny([mkCardIfAny('sex'), mkCardIfAny('extra')]);
+      } else {
+        appendColIfAny([mkCardIfAny('life'), mkCardIfAny('social')]);
+        appendColIfAny([mkCardIfAny('stealth'), mkCardIfAny('sex'), mkCardIfAny('hypno'), mkCardIfAny('extra')]);
+      }
+    } else {
+      const legacyCard = !isFiltered ? buildLegacyTitlesCard() : null;
+      if (isEmbedded) {
+        appendColIfAny([mkCardIfAny('life'), mkCardIfAny('stealth')]);
+        appendColIfAny([mkCardIfAny('social'), mkCardIfAny('hypno')]);
+        appendColIfAny([legacyCard, mkCardIfAny('extra')]);
+      } else {
+        appendColIfAny([mkCardIfAny('life'), mkCardIfAny('social'), mkCardIfAny('hypno')]);
+        appendColIfAny([mkCardIfAny('stealth'), legacyCard, mkCardIfAny('extra')]);
+      }
+    }
+
+    kokoListHost.appendChild(mainGrid);
+  };
+
+  const kokoStatusBtns = [];
+  kokoStatusSpecs.forEach(st => {
+    const sp = document.createElement('span');
+    sp.className = `pill ${_kokoStatusFilter === st.id ? 'selected' : ''}`;
+    sp.textContent = st.lbl;
+    sp.onclick = () => {
+      _kokoStatusFilter = st.id;
+      kokoStatusBtns.forEach(({ el, id }) => el.classList.toggle('selected', id === _kokoStatusFilter));
+      renderKokoListOnly();
+    };
+    kokoStatusBtns.push({ el: sp, id: st.id });
+    kokoStatusGrp.appendChild(sp);
+  });
+
+  kokoSearchInput.addEventListener('input', (e) => {
+    _kokoSearchQuery = e.target.value;
+    clrKokoBtn.style.display = _kokoSearchQuery ? '' : 'none';
+    renderKokoListOnly();
+  });
+  clrKokoBtn.onclick = () => {
+    _kokoSearchQuery = '';
+    kokoSearchInput.value = '';
+    clrKokoBtn.style.display = 'none';
+    renderKokoListOnly();
+    kokoSearchInput.focus();
+  };
+
+  kokoToolRow.append(kokoSearchWrap, kokoStatusGrp);
+  kokoFilterCard.appendChild(kokoToolRow);
+
+  const kokoCatBar = document.createElement('div');
+  kokoCatBar.className = 'ach-cat-bar';
+  const kokoCatBtnRefs = [];
+
+  const addKokoCatPill = (id, label) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `ach-cat-pill ${_kokoActiveCat === id ? 'active' : ''}`;
+    btn.textContent = label;
+    btn.onclick = () => {
+      _kokoActiveCat = id;
+      kokoCatBtnRefs.forEach(r => r.el.classList.toggle('active', r.id === _kokoActiveCat));
+      renderKokoListOnly();
+    };
+    kokoCatBtnRefs.push({ el: btn, id });
+    kokoCatBar.appendChild(btn);
+  };
+
+  addKokoCatPill('all', `${_tLoc('modal.titles.koko_filter_all', '全部')} (${activeCatalog.length})`);
+  kokoCatOrder.forEach(cid => {
+    const st = calcCatStats(cid);
+    const icon = catIcons[cid] || '';
+    const meta = kokoCatMeta[cid] || { label: cid };
+    const cleanName = String(meta.label || cid).replace(icon, '').trim();
+    const metric = isAchMode ? `${st.spent}/${st.max}pt` : `${st.learned}/${st.total}`;
+    addKokoCatPill(cid, `${icon} ${cleanName} (${metric})`);
+  });
+  kokoFilterCard.appendChild(kokoCatBar);
+
+  body.appendChild(kokoFilterCard);
+  body.appendChild(kokoListHost);
+  renderKokoListOnly();
 
   // === 3. 存檔偵測到的未知舊稱號與未知心得（動態相容未來版本與 MOD） ===
   const activeKnownSet = isAchMode ? knownSkillSet : legacySkillSet;

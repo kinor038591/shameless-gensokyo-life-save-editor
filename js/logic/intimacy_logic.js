@@ -42,7 +42,22 @@ function getHeroineBirthDaysInfo(heroObj) {
   const parsed = Number(raw);
   const birthDays = (hasCustom && Number.isFinite(parsed) && parsed > 0) ? Math.round(parsed) : DEFAULT_HEROINE_BIRTH_DAYS;
   const awareDay = Math.max(1, Math.floor(birthDays / 2));
-  return { birthDays, awareDay, hasCustom };
+  const maxPregDays = Math.max(0, birthDays - 1);
+  return { birthDays, awareDay, maxPregDays, hasCustom };
+}
+
+// 統一判定懷孕階段：實機「察覺懷孕與肚子變大是在一半的天數時 (awareDay)」
+// hasBelly = known || days >= awareDay（已顯懷／有孕肚）；否則為初期尚無孕肚 (isEarlyNoBelly)
+function getHeroinePregnancyStageInfo(heroObj) {
+  const preg = (heroObj?.self?.pregnancy && typeof heroObj.self.pregnancy === 'object') ? heroObj.self.pregnancy : null;
+  const days = Number(preg?.days) || 0;
+  const by = String(preg?.by || '');
+  const isPregnant = Boolean(preg && (days > 0 || by));
+  const { birthDays, awareDay, maxPregDays, hasCustom } = getHeroineBirthDaysInfo(heroObj);
+  const known = Boolean(preg?.known);
+  const hasBelly = Boolean(isPregnant && (known || days >= awareDay));
+  const isEarlyNoBelly = Boolean(isPregnant && !hasBelly);
+  return { isPregnant, days, birthDays, awareDay, maxPregDays, hasCustom, known, hasBelly, isEarlyNoBelly };
 }
 
 const RESIDUAL_CATEGORIES = ['body_trace', 'trauma_lock', 'cheat_trace', 'lean_danger'];
@@ -175,8 +190,10 @@ function listPregnancyAndChildRecords(root = null, initRoot = null) {
     const by = String(p?.by || '');
     const isPregnant = Boolean(p && (days > 0 || by));
     const known = Boolean(p?.known);
-    const { birthDays, awareDay } = getHeroineBirthDaysInfo(h);
-    const isEarlyUnaware = Boolean(isPregnant && days > 0 && days < awareDay && !known);
+    const { birthDays, awareDay, maxPregDays } = getHeroineBirthDaysInfo(h);
+    const hasBelly = Boolean(isPregnant && (known || days >= awareDay));
+    const isEarlyUnaware = Boolean(isPregnant && !hasBelly);
+    const isDaysOverflow = Boolean(isPregnant && days >= birthDays);
     const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t && t.id === 'milk');
     const children = Array.isArray(h.self?.children) ? h.self.children : [];
     const births = Number(h.talent_counts?.births) || 0;
@@ -191,10 +208,13 @@ function listPregnancyAndChildRecords(root = null, initRoot = null) {
       hero: h,
       pregnancy: p,
       isPregnant,
+      hasBelly,
       isEarlyUnaware,
+      isDaysOverflow,
       days,
       birthDays,
       awareDay,
+      maxPregDays,
       daysRemaining: isPregnant ? Math.max(0, birthDays - days) : 0,
       conceivedDay: cDay,
       by,
@@ -228,6 +248,11 @@ function setHeroinePregnancyPathValue(root, hKey, subTokens, val, spec = null, i
   const tp = spec?.type || (typeof initVal !== 'undefined' ? typeof initVal : 'string');
 
   if (tp === 'number') {
+    const pathKey = subTokens.join('.');
+    if (pathKey === 'self.birth_days') {
+      const res = setHeroineBirthDaysSynced(r, hKey, val, ir);
+      return Boolean(res && res.ok);
+    }
     if (val === '' || val === null || val === undefined) {
       if (initVal === undefined) {
         const p = _intLogicGetNested(h, subTokens.slice(0, -1));
@@ -245,6 +270,11 @@ function setHeroinePregnancyPathValue(root, hKey, subTokens, val, spec = null, i
     let n = isFloat ? Math.round(rawNum * 100) / 100 : Math.round(rawNum);
     if (spec && typeof spec.min === 'number') n = Math.max(spec.min, n);
     if (spec && typeof spec.max === 'number') n = Math.min(spec.max, n);
+    // 雙向護欄：self.pregnancy.days 嚴格不得超過該女角 birth_days - 1
+    if (pathKey === 'self.pregnancy.days') {
+      const { maxPregDays } = getHeroineBirthDaysInfo(h);
+      n = Math.max(0, Math.min(maxPregDays, n));
+    }
     const parent = _intLogicEnsureParent(h, subTokens);
     parent[leaf] = n;
     return true;
@@ -277,6 +307,69 @@ function setHeroinePregnancyPathValue(root, hKey, subTokens, val, spec = null, i
   const parent = _intLogicEnsureParent(h, subTokens);
   parent[leaf] = s;
   return true;
+}
+
+// 寫入女角距生產天數 (self.birth_days，3–60 天，預設 14) 並雙向檢查懷孕天數：
+// 若女角目前懷孕中且 self.pregnancy.days >= 新的 birth_days，自動下修為 birth_days - 1。
+function setHeroineBirthDaysSynced(root, hKey, nextVal, initRoot = null) {
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const ir = initRoot || (typeof initialSaveData !== 'undefined' ? initialSaveData : null);
+  const h = r?.heroines?.[hKey];
+  if (!h || typeof h !== 'object') {
+    return { ok: false, birthDays: DEFAULT_HEROINE_BIRTH_DAYS, maxPregDays: DEFAULT_HEROINE_BIRTH_DAYS - 1, clampedPregDays: false, prevPregDays: 0, newPregDays: 0 };
+  }
+
+  const ih = ir?.heroines?.[hKey];
+  const initRaw = _intLogicGetNested(ih, ['self', 'birth_days']);
+  const hadInit = initRaw !== undefined;
+  const subTokens = ['self', 'birth_days'];
+
+  let effBirthDays = DEFAULT_HEROINE_BIRTH_DAYS;
+  if (nextVal === '' || nextVal === null || nextVal === undefined) {
+    if (!hadInit) {
+      if (h.self && Object.prototype.hasOwnProperty.call(h.self, 'birth_days')) {
+        delete h.self.birth_days;
+        _intLogicPruneEmptyParents(h, ih, subTokens);
+      }
+    } else {
+      const parent = _intLogicEnsureParent(h, subTokens);
+      parent.birth_days = DEFAULT_HEROINE_BIRTH_DAYS;
+    }
+    effBirthDays = DEFAULT_HEROINE_BIRTH_DAYS;
+  } else {
+    const rawNum = Number(nextVal);
+    if (!Number.isFinite(rawNum)) {
+      const curInfo = getHeroineBirthDaysInfo(h);
+      const curP = Number(h.self?.pregnancy?.days) || 0;
+      return { ok: false, birthDays: curInfo.birthDays, maxPregDays: curInfo.maxPregDays, clampedPregDays: false, prevPregDays: curP, newPregDays: curP };
+    }
+    const n = Math.max(3, Math.min(60, Math.round(rawNum)));
+    effBirthDays = n;
+    if (!hadInit && n === DEFAULT_HEROINE_BIRTH_DAYS) {
+      if (h.self && Object.prototype.hasOwnProperty.call(h.self, 'birth_days')) {
+        delete h.self.birth_days;
+        _intLogicPruneEmptyParents(h, ih, subTokens);
+      }
+    } else {
+      const parent = _intLogicEnsureParent(h, subTokens);
+      parent.birth_days = n;
+    }
+  }
+
+  const maxPregDays = Math.max(0, effBirthDays - 1);
+  const p = (h.self?.pregnancy && typeof h.self.pregnancy === 'object') ? h.self.pregnancy : null;
+  const isPregnant = Boolean(p && ((Number(p.days) || 0) > 0 || p.by));
+  const prevPregDays = Number(p?.days) || 0;
+  let clampedPregDays = false;
+  let newPregDays = prevPregDays;
+
+  if (isPregnant && prevPregDays > maxPregDays) {
+    p.days = maxPregDays;
+    clampedPregDays = true;
+    newPregDays = maxPregDays;
+  }
+
+  return { ok: true, birthDays: effBirthDays, maxPregDays, clampedPregDays, prevPregDays, newPregDays };
 }
 
 function toggleHeroinePregnancyCandidate(root, hKey, actorKey, included, initRoot = null) {

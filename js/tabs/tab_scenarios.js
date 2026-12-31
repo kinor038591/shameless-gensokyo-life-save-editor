@@ -291,10 +291,15 @@ function getMacroParams(macroId) {
     }
   }
   if (macroId === 'pregnancy') {
-    const minCDay = curDay - 13;
+    const hObj = saveData?.heroines?.[p.hKey];
+    const bounds = (typeof getMacroHeroinePregBounds === 'function')
+      ? getMacroHeroinePregBounds(hObj)
+      : { birthDays: 14, awareDay: 7, maxDays: 13 };
+    const maxDays = bounds.maxDays;
+    const minCDay = curDay - maxDays;
     p.days = (typeof clampMacroPregDays === 'function')
-      ? clampMacroPregDays(p.days)
-      : (Number.isFinite(Number(p.days)) ? Math.max(0, Math.min(13, Math.floor(Number(p.days)))) : 0);
+      ? clampMacroPregDays(p.days, maxDays)
+      : (Number.isFinite(Number(p.days)) ? Math.max(0, Math.min(maxDays, Math.floor(Number(p.days)))) : 0);
     if (p.conceiveMode !== 'ovul') p.conceiveMode = 'danger';
     if (p.unawareMethod !== 'drunk') p.unawareMethod = 'sleep';
     if (p.notifyState !== 'told') p.notifyState = 'reveal';
@@ -304,8 +309,8 @@ function getMacroParams(macroId) {
     } else {
       p.conceivedDay = Math.max(minCDay, Math.min(curDay, Math.floor(cDayNum)));
       p.days = (typeof clampMacroPregDays === 'function')
-        ? clampMacroPregDays(curDay - p.conceivedDay)
-        : Math.max(0, Math.min(13, curDay - p.conceivedDay));
+        ? clampMacroPregDays(curDay - p.conceivedDay, maxDays)
+        : Math.max(0, Math.min(maxDays, curDay - p.conceivedDay));
     }
     p._lastCurDay = curDay;
   }
@@ -743,13 +748,20 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
   const { addField, makeHeroSelect, makeActorSelect, makeNumInput, makeCheck } = kit;
   const curDay = Number(saveData.day) || 1;
   const stripKey = (s) => (typeof stripMacroKeySuffix === 'function') ? stripMacroKeySuffix(s) : String(s || '');
-  const clampDays = (v) => (typeof clampMacroPregDays === 'function')
-    ? clampMacroPregDays(v)
-    : (Number.isFinite(Number(v)) ? Math.max(0, Math.min(13, Math.floor(Number(v)))) : 0);
+  const getHeroBounds = (hKey) => (typeof getMacroHeroinePregBounds === 'function')
+    ? getMacroHeroinePregBounds(saveData.heroines?.[hKey])
+    : { birthDays: 14, awareDay: 7, maxDays: 13 };
+  const { birthDays, awareDay, maxDays } = getHeroBounds(params.hKey);
+  const clampDays = (v, hi = maxDays) => (typeof clampMacroPregDays === 'function')
+    ? clampMacroPregDays(v, hi)
+    : (Number.isFinite(Number(v)) ? Math.max(0, Math.min(hi, Math.floor(Number(v)))) : 0);
 
   addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => {
     params.hKey = v;
     params.allowOverwrite = false;
+    const nextBounds = getHeroBounds(v);
+    params.days = clampDays(params.days, nextBounds.maxDays);
+    params.conceivedDay = curDay - params.days;
   }, { showPregTag: true }));
 
   const curTargetPreg = saveData.heroines?.[params.hKey]?.self?.pregnancy;
@@ -801,14 +813,14 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
   addField(L('char.hero.preg_by'), makeActorSelect(params.byActor, v => { params.byActor = v; }), L('common.param_prefix', { param: 'pregnancy.by' }));
   addField(L('char.hero.preg_believes'), makeActorSelect(params.believesActor, v => { params.believesActor = v; }, { includeUnknown: true }), L('common.param_prefix', { param: 'pregnancy.believes' }));
 
-  // 懷孕天數（0–13 天：0＝受孕當日、7＝察覺與母乳、13＝次日生產）＋ 快捷階段膠囊
+  // 懷孕天數（動態對齊該女角 0..(birthDays - 1) 天）＋ 快捷階段膠囊
   const daysWrap = document.createElement('div');
   daysWrap.className = 'macro-dev-wrap';
   daysWrap.appendChild(makeNumInput(clampDays(params.days), v => {
     const clamped = clampDays(v);
     params.days = clamped;
     params.conceivedDay = curDay - clamped;
-  }, 0, 13));
+  }, 0, maxDays));
 
   const daysPills = document.createElement('div');
   daysPills.className = 'macro-quick-pills';
@@ -816,12 +828,29 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
   const qDay6Loc = L('scenario.preg.qday_6');
   const qDay7Loc = L('scenario.preg.qday_7');
   const qDay13Loc = L('scenario.preg.qday_13');
-  [
-    { d: 0,  label: (qDay0Loc && qDay0Loc !== 'scenario.preg.qday_0') ? qDay0Loc : '0天 剛受孕' },
-    { d: 6,  label: (qDay6Loc && qDay6Loc !== 'scenario.preg.qday_6') ? qDay6Loc : '6天 明日察覺' },
-    { d: 7,  label: (qDay7Loc && qDay7Loc !== 'scenario.preg.qday_7') ? qDay7Loc : '7天 察覺' },
-    { d: 13, label: (qDay13Loc && qDay13Loc !== 'scenario.preg.qday_13') ? qDay13Loc : '13天 明日生產' }
-  ].forEach(qp => {
+  const quickDayOpts = [];
+  const pushQOpt = (d, label) => {
+    if (d < 0 || d > maxDays) return;
+    if (quickDayOpts.some(x => x.d === d)) return;
+    quickDayOpts.push({ d, label });
+  };
+  if (birthDays === 14) {
+    pushQOpt(0,  (qDay0Loc && qDay0Loc !== 'scenario.preg.qday_0') ? qDay0Loc : '0天 剛受孕');
+    pushQOpt(6,  (qDay6Loc && qDay6Loc !== 'scenario.preg.qday_6') ? qDay6Loc : '6天 明日察覺');
+    pushQOpt(7,  (qDay7Loc && qDay7Loc !== 'scenario.preg.qday_7') ? qDay7Loc : '7天 察覺');
+    pushQOpt(13, (qDay13Loc && qDay13Loc !== 'scenario.preg.qday_13') ? qDay13Loc : '13天 明日生產');
+  } else {
+    pushQOpt(0, (qDay0Loc && qDay0Loc !== 'scenario.preg.qday_0') ? qDay0Loc : '0天 剛受孕');
+    if (awareDay > 1) {
+      const preAwLoc = L('scenario.preg.qday_pre_aware_dyn', { d: awareDay - 1 });
+      pushQOpt(awareDay - 1, (preAwLoc && preAwLoc !== 'scenario.preg.qday_pre_aware_dyn') ? preAwLoc : `${awareDay - 1}天 明日察覺`);
+    }
+    const awLoc = L('scenario.preg.qday_aware_dyn', { d: awareDay });
+    pushQOpt(awareDay, (awLoc && awLoc !== 'scenario.preg.qday_aware_dyn') ? awLoc : `${awareDay}天 察覺`);
+    const dueLoc = L('scenario.preg.qday_due_dyn', { d: maxDays });
+    pushQOpt(maxDays, (dueLoc && dueLoc !== 'scenario.preg.qday_due_dyn') ? dueLoc : `${maxDays}天 明日生產`);
+  }
+  quickDayOpts.forEach(qp => {
     const pill = document.createElement('span');
     pill.className = `pill ${clampDays(params.days) === qp.d ? 'selected' : ''}`;
     pill.textContent = qp.label;
@@ -833,18 +862,26 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
     daysPills.appendChild(pill);
   });
   daysWrap.appendChild(daysPills);
-  const daysStageTipLoc = L('scenario.preg.days_tip_v2');
-  const daysStageTip = (daysStageTipLoc && daysStageTipLoc !== 'scenario.preg.days_tip_v2')
-    ? daysStageTipLoc
-    : '有效範圍 0–13 天（0＝受孕當日、7＝察覺與母乳、13＝次日第 14 天生產）';
+  let daysStageTip;
+  if (birthDays === 14) {
+    const daysStageTipLoc = L('scenario.preg.days_tip_v2');
+    daysStageTip = (daysStageTipLoc && daysStageTipLoc !== 'scenario.preg.days_tip_v2')
+      ? daysStageTipLoc
+      : '有效範圍 0–13 天（0＝受孕當日、7＝察覺與母乳、13＝次日第 14 天生產）';
+  } else {
+    const dynTipLoc = L('scenario.preg.days_tip_dyn', { max: maxDays, aware: awareDay, bd: birthDays });
+    daysStageTip = (dynTipLoc && dynTipLoc !== 'scenario.preg.days_tip_dyn')
+      ? dynTipLoc
+      : `有效範圍 0–${maxDays} 天（此女角距生產 ${birthDays} 天：0＝受孕當日、${awareDay}＝察覺與母乳、${maxDays}＝次日生產）`;
+  }
   addField(L('char.hero.preg_days'), daysWrap, `${daysStageTip}｜${L('common.param_prefix', { param: 'pregnancy.days' })}`, true);
 
-  // 受孕日（與懷孕天數嚴格雙向對齊：範圍 [curDay - 13, curDay]）
-  const minCDay = curDay - 13;
+  // 受孕日（與懷孕天數嚴格雙向對齊：範圍 [curDay - maxDays, curDay]）
+  const minCDay = curDay - maxDays;
   const cDayTipLoc = L('scenario.preg.conceived_tip_v2', { min: minCDay, max: curDay });
   const cDayTip = (cDayTipLoc && cDayTipLoc !== 'scenario.preg.conceived_tip_v2')
     ? cDayTipLoc
-    : `與懷孕天數雙向連動（允許範圍 Day ${minCDay} ～ Day ${curDay}，對應懷孕 0–13 天；可為 0 或負數模擬開局前受孕）。`;
+    : `與懷孕天數雙向連動（允許範圍 Day ${minCDay} ～ Day ${curDay}，對應懷孕 0–${maxDays} 天；可為 0 或負數模擬開局前受孕）。`;
   addField(
     stripKey(L('scenario.preg.conceived_day')),
     makeNumInput(params.conceivedDay, v => {
@@ -907,7 +944,7 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
   // 受孕日非危險日週期提醒
   const selHero = saveData.heroines?.[params.hKey];
   const dangerCheck = (params.conceiveMode === 'danger' && selHero && typeof evalMacroHeroineDangerOnDay === 'function')
-    ? evalMacroHeroineDangerOnDay(selHero, params.conceivedDay, curDay)
+    ? evalMacroHeroineDangerOnDay(selHero, params.conceivedDay, curDay, maxDays)
     : null;
   if (dangerCheck && !dangerCheck.isDanger) {
     const hName = getHeroineName(params.hKey, true);
@@ -988,7 +1025,7 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
     addField(L('scenario.preg.unaware_method'), unawWrap, `${L('scenario.preg.unaware_method_tip')}｜${L('common.param_prefix', { param: 'pregnancy.conceived_how' })}`, true);
   }
 
-  if (clampDays(params.days) >= 7 && params.believesActor && params.believesActor !== 'unknown') {
+  if (clampDays(params.days) >= awareDay && params.believesActor && params.believesActor !== 'unknown') {
     const notifyWrap = document.createElement('div');
     notifyWrap.className = 'pill-group';
     [

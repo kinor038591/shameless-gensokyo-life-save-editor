@@ -1230,7 +1230,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     const hypTitle = _fbDiff(L('sub.hypno_mgr'), 'sub.hypno_mgr', '🌀 催眠系統');
     if (t2 === 'hypno_cast') return `${hypTitle} · ${L('pc.field.hypno_cast')}`;
     if (t2 === 'device') {
-      if (t3 === 'stage') return `${hypTitle} · ${_fbDiff(L('hypno.device.stage_lbl'), 'hypno.device.stage_lbl', '裝置階段 (0–2)')}`;
+      if (t3 === 'stage') return `${hypTitle} · ${_fbDiff(L('hypno.device.stage_lbl'), 'hypno.device.stage_lbl', '裝置階段 (0–6)')}`;
       if (t3 === 'depth_base') return `${hypTitle} · ${_fbDiff(L('hypno.adv.depth_base'), 'hypno.adv.depth_base', '基礎深度基準')}`;
       if (t3 === 'owned') return `${hypTitle} · ${L('pc.field.dev_owned')}`;
       if (t3 === 'full') return `${hypTitle} · ${L('pc.field.dev_full')}`;
@@ -1343,6 +1343,10 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
       if (t4 === 'depth') return `${hName} · ${L('hero.field.hypno_depth')}`;
       if (t4 === 'hypno_used') return `${hName} · ${_fbDiff(L('hypno.adv.hypno_used'), 'hypno.adv.hypno_used', '已開啟催眠選單')}`;
       if (t4 === 'hypno_rel') return `${hName} · ${_fbDiff(L('hypno.adv.hypno_rel'), 'hypno.adv.hypno_rel', '催眠前關係快照')}`;
+      if (t4 === 'suggestions') return `${hName} · ${_fbDiff(L('hypno.sug.section_title'), 'hypno.sug.section_title', '永久暗示')} (suggestions)`;
+      if (t4 === 'sug_days') return `${hName} · ${_fbDiff(L('hypno.sug.days_lbl'), 'hypno.sug.days_lbl', '暗示累計天數')} (sug_days)`;
+      if (t4 === 'suggest_since') return `${hName} · ${_fbDiff(L('hypno.sug.since_lbl'), 'hypno.sug.since_lbl', '暗示起始日')} (suggest_since)`;
+      if (t4 === 'hypno_accepts') return `${hName} · ${_fbDiff(L('hypno.accepts.title'), 'hypno.accepts.title', '催眠接納對象')} (hypno_accepts)`;
       if (t4 === 'perception') return `${hName} · ${hypLbl} (${tokens.slice(4).join('.')})`;
       if (t4 === 'rewrite_day' || t4 === 'rewrite_used') return `${hName} · ${hypLbl} (${tokens.slice(4).join('.')})`;
       return `${hName} · ${hypLbl}${t4 ? ` (${tokens.slice(4).join('.')})` : ''}`;
@@ -1386,9 +1390,14 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'letter') return `${mName} · ${_fbDiff(L('man.field.letter'), 'man.field.letter', '收信約會／偽造信件')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
     if (t2 === 'searched') return `${mName} · ${_fbDiff(L('man.field.searched'), 'man.field.searched', '房間遭搜查紀錄')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
     if (t2 === 'stolen') return `${mName} · ${_fbDiff(L('man.field.stolen'), 'man.field.stolen', '房間遭竊紀錄')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    if (t2 === 'taste_pin') return `${mName} · ${_fbDiff(L('hypno.man.taste_pin'), 'hypno.man.taste_pin', '改變喜好 (taste_pin)')}`;
+    if (t2 === 'steer') return `${mName} · ${_fbDiff(L('hypno.man.steer'), 'hypno.man.steer', '催眠盯上目標 (steer)')}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
     if (t2 === 'pack' && t3 === 'noncon') {
+      if (t4 === 'hypno') return `${mName} · ${L('stat.hypno')}`;
       if (t4 === 'sleep_drug') return `${mName} · ${L('stat.sleep_drug')}`;
-      if (t4 === 'held' || t4 === 'held_hands_off' || t4 === 'held_steer' || t4 === 'suggestions' || t4 === 'gave_up') {
+      if (t4 === 'suggestions') return `${mName} · ${_fbDiff(L('hypno.man.suggestions_lbl'), 'hypno.man.suggestions_lbl', '房客催眠暗示')} (suggestions)`;
+      if (t4 === 'held') return `${mName} · ${_fbDiff(L('hypno.man.held_title'), 'hypno.man.held_title', '威脅把柄')} (held${tokens.length > 5 ? `.${tokens.slice(5).join('.')}` : ''})`;
+      if (t4 === 'held_hands_off' || t4 === 'held_steer' || t4 === 'gave_up') {
         return `${mName} · 脅迫／催眠紀錄 (${t4})`;
       }
       return `${mName} · 特殊互動狀態 (${tokens.slice(3).join('.')})`;
@@ -1507,6 +1516,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   if (t0 === 'men' && t1) {
     if (curRoot?.men?.[t1]?.gone) {
       return { modalFn: 'openGoneMenModal', preSelect: { goneManKey: t1 } };
+    }
+    if ((t2 === 'pack' && t3 === 'noncon') || t2 === 'taste_pin' || t2 === 'steer') {
+      return { section: 'influence', subTab: 'hypno_mgr', preSelect: { hypnoSubView: 'men', hypnoManKey: t1 } };
     }
     if (t2 && ['axes', 'pattern', 'power', 'size', 'cum_speed', 'natural_ntr', 'talents'].includes(t2)) {
       return { section: 'design', subTab: 'men_matrix' };

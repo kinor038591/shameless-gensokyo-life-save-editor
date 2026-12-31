@@ -808,6 +808,12 @@ const AnalyticsEngine = (() => {
       const raisedBy = preg.raised_by || '';
       const known = Boolean(preg.known);
       const isPreg = days > 0 || Boolean(by);
+      const rawBd = Number(self.birth_days);
+      const birthDays = (self.birth_days !== undefined && self.birth_days !== null && self.birth_days !== '' && Number.isFinite(rawBd) && rawBd > 0)
+        ? Math.round(rawBd)
+        : 14;
+      const awareDay = Math.max(1, Math.floor(birthDays / 2));
+      const hasBelly = Boolean(isPreg && (known || days >= awareDay));
 
       // 全生涯危險日內射統計
       dlog.forEach(dl => {
@@ -943,6 +949,9 @@ const AnalyticsEngine = (() => {
         hKey,
         isPreg,
         days,
+        birthDays,
+        awareDay,
+        hasBelly,
         conceivedDay,
         conceivedHow: preg.conceived_how || '',
         known,

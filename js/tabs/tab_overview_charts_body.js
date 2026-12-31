@@ -67,7 +67,10 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       const fert = h.self?.fertility || 'normal';
       const fertLbl = L(`hero.field.fertility.${fert}`);
       const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t?.id === 'milk');
-      const pct = Math.min(100, Math.round((info.days / 14) * 100));
+      const bd = Number(info.birthDays) || 14;
+      const awareDay = Number(info.awareDay) || Math.max(1, Math.floor(bd / 2));
+      const hasBelly = info.hasBelly !== undefined ? Boolean(info.hasBelly) : Boolean(info.known || info.days >= awareDay);
+      const pct = Math.min(100, Math.round((info.days / bd) * 100));
 
       const isAlert = info.predictionStatus === 'known_mismatch' ||
         info.predictionStatus === 'likely_mismatch' ||
@@ -114,8 +117,13 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       const progRow = document.createElement('div');
       progRow.className = 'chart-preg-prog-row';
       const cDayTxt = info.conceivedDay > 0 ? L('ov.chart.preg_cday_fmt', { d: info.conceivedDay }) : '';
+      const progDynLoc = L('ov.chart.preg_days_prog_dyn', { d: info.days, total: bd });
+      const progTxt = (progDynLoc && progDynLoc !== 'ov.chart.preg_days_prog_dyn')
+        ? progDynLoc
+        : (bd === 14 ? L('ov.chart.preg_days_prog', { d: info.days }) : `懷孕 ${info.days} / ${bd} 天`);
+      const stageIcon = hasBelly ? '🤰' : '🌱';
       progRow.innerHTML = `
-        <strong>${L('ov.chart.preg_days_prog', { d: info.days })}</strong>
+        <strong>${stageIcon} ${escapeHtml(progTxt)}</strong>
         <span class="ov-val-muted">${cDayTxt}${cDayTxt ? ' · ' : ''}${pct}%</span>
       `;
       box.appendChild(progRow);
@@ -123,7 +131,8 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       const bar = document.createElement('div');
       bar.className = 'chart-best-bar-wrap';
       bar.style.marginBottom = '7px';
-      bar.innerHTML = `<div class="chart-best-bar-fill" style="width:${pct}%; background:${isAlert ? '#f38ba8' : '#cba6f7'};"></div>`;
+      const barColor = isAlert ? '#f38ba8' : (hasBelly ? '#cba6f7' : '#94e2d5');
+      bar.innerHTML = `<div class="chart-best-bar-fill" style="width:${pct}%; background:${barColor};"></div>`;
       box.appendChild(bar);
 
       const byDisp = info.by ? getChartActorDisplay(info.by) : L('common.unknown');
@@ -168,6 +177,17 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       box.appendChild(fathers);
 
       const flagBits = [];
+      const bellyBadgeKey = hasBelly ? 'preg.stage.belly_badge' : 'preg.stage.early_badge';
+      const bellyTipKey = hasBelly ? 'preg.stage.belly_tip' : 'preg.stage.early_tip';
+      const bellyBadgeLoc = L(bellyBadgeKey);
+      const bellyBadgeTxt = (bellyBadgeLoc && bellyBadgeLoc !== bellyBadgeKey)
+        ? bellyBadgeLoc
+        : (hasBelly ? '🤰 已顯懷（孕肚）' : '🌱 初期（尚無孕肚）');
+      const bellyTipLoc = L(bellyTipKey, { aware: awareDay, total: bd });
+      const bellyTipTxt = (bellyTipLoc && bellyTipLoc !== bellyTipKey)
+        ? bellyTipLoc
+        : (hasBelly ? `已顯懷（孕肚 · 週期 ${bd} 天）` : `初期未顯懷（尚無孕肚 · 第 ${awareDay} 天起顯懷並察覺）`);
+      flagBits.push(`<span class="mini-tag preg-belly-tag ${hasBelly ? 'is-belly' : 'is-early'}" title="${escapeHtml(bellyTipTxt)}">${escapeHtml(bellyBadgeTxt)}</span>`);
       if (!info.known) flagBits.push(`<span class="mini-tag">${L('ov.chart.preg_unaware')}</span>`);
       if (info.known) flagBits.push(`<span class="mini-tag info">${L('hero.preg.known')}</span>`);
       if (info.reveal) flagBits.push(`<span class="mini-tag warn">${L('hero.preg.reveal')}</span>`);

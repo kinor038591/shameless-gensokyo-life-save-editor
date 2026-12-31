@@ -55,8 +55,14 @@ function executeChangeJumpTarget(jt) {
     if (jt.preSelect.intimacySubView) {
       window._pendingIntimacySubView = jt.preSelect.intimacySubView;
     }
+    if (jt.preSelect.hypnoSubView) {
+      window._pendingHypnoSubView = jt.preSelect.hypnoSubView;
+    }
     if (jt.preSelect.hypnoHeroKey) {
       window._pendingHypnoHeroKey = jt.preSelect.hypnoHeroKey;
+    }
+    if (jt.preSelect.hypnoManKey) {
+      window._pendingHypnoManKey = jt.preSelect.hypnoManKey;
     }
     if (jt.preSelect.tab1RightTab && typeof tab1Prefs !== 'undefined' && tab1Prefs) {
       tab1Prefs.rightTab = jt.preSelect.tab1RightTab;

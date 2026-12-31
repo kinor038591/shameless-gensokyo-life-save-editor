@@ -191,7 +191,9 @@ function _createAdvBirthDaysControl(hObj, hKey) {
     revBtn.textContent = '↺';
     revBtn.title = L('common.revert_to', { val: hadInit ? initRaw : '14' });
     revBtn.onclick = () => {
-      if (!hadInit) {
+      if (typeof setHeroineBirthDaysSynced === 'function') {
+        setHeroineBirthDaysSynced(saveData, hKey, hadInit ? initRaw : '', initialSaveData);
+      } else if (!hadInit) {
         if (hObj.self) delete hObj.self.birth_days;
       } else {
         if (!hObj.self) hObj.self = {};
@@ -213,7 +215,9 @@ function _createAdvBirthDaysControl(hObj, hKey) {
   if (isChanged) inp.classList.add('is-changed');
   inp.onchange = (e) => {
     const raw = e.target.value.trim();
-    if (!raw) {
+    if (typeof setHeroineBirthDaysSynced === 'function') {
+      setHeroineBirthDaysSynced(saveData, hKey, (!raw && hadInit) ? 14 : raw, initialSaveData);
+    } else if (!raw) {
       if (!hadInit) {
         if (hObj.self) delete hObj.self.birth_days;
       } else {

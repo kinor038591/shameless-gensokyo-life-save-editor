@@ -336,33 +336,59 @@ function fmtMacroActor(id) {
   return getShortActorLabel(id);
 }
 
-function clampMacroPregDays(v) {
+function getMacroHeroinePregBounds(hObj) {
+  if (typeof getHeroineBirthDaysInfo === 'function') {
+    const info = getHeroineBirthDaysInfo(hObj);
+    return {
+      birthDays: info.birthDays,
+      awareDay: info.awareDay,
+      maxDays: Math.max(0, info.birthDays - 1)
+    };
+  }
+  const raw = hObj?.self?.birth_days;
+  const parsed = Number(raw);
+  const birthDays = (raw !== undefined && raw !== null && raw !== '' && Number.isFinite(parsed) && parsed > 0)
+    ? Math.round(parsed)
+    : 14;
+  return {
+    birthDays,
+    awareDay: Math.max(1, Math.floor(birthDays / 2)),
+    maxDays: Math.max(0, birthDays - 1)
+  };
+}
+
+function clampMacroPregDays(v, maxDays = 13) {
   const n = Number(v);
   if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(13, Math.floor(n)));
+  const hi = (Number.isFinite(Number(maxDays)) && Number(maxDays) >= 0) ? Math.floor(Number(maxDays)) : 13;
+  return Math.max(0, Math.min(hi, Math.floor(n)));
 }
 
 function stripMacroKeySuffix(str) {
   return String(str || '').replace(/\s*\([a-z0-9_.]+\)\s*$/i, '').trim();
 }
 
-function resolveMacroPregDayPair(p, curDay = 1) {
+function resolveMacroPregDayPair(p, curDay = 1, maxDays = 13) {
   const cd = Number(curDay) || 1;
-  const minCDay = cd - 13;
+  const hi = (Number.isFinite(Number(maxDays)) && Number(maxDays) >= 0) ? Math.floor(Number(maxDays)) : 13;
+  const minCDay = cd - hi;
   const maxCDay = cd;
-  const fallbackDays = clampMacroPregDays(p?.days);
+  const fallbackDays = clampMacroPregDays(p?.days, hi);
   const rawC = Number(p?.conceivedDay);
   const cDay = Number.isFinite(rawC)
     ? Math.max(minCDay, Math.min(maxCDay, Math.floor(rawC)))
     : (cd - fallbackDays);
-  const days = clampMacroPregDays(cd - cDay);
+  const days = clampMacroPregDays(cd - cDay, hi);
   return { days, cDay, minCDay, maxCDay };
 }
 
-function evalMacroHeroineDangerOnDay(hObj, targetDay, curDay = 1) {
+function evalMacroHeroineDangerOnDay(hObj, targetDay, curDay = 1, maxDays = null) {
   if (!hObj?.self) return null;
   const cd = Number(curDay) || 1;
-  const minDay = cd - 13;
+  const hi = (maxDays !== null && maxDays !== undefined && Number.isFinite(Number(maxDays)) && Number(maxDays) >= 0)
+    ? Math.floor(Number(maxDays))
+    : getMacroHeroinePregBounds(hObj).maxDays;
+  const minDay = cd - hi;
   const maxDay = cd;
   const rawD = Math.floor(Number(targetDay));
   if (!Number.isFinite(rawD)) return null;
@@ -375,12 +401,12 @@ function evalMacroHeroineDangerOnDay(hObj, targetDay, curDay = 1) {
   const rem = remOn(d);
   const isDanger = rem === 0;
 
-  // 嚴格於 [curDay - 13, curDay] 內尋找最近危險日，確保對應懷孕天數恆落於 0–13 天
+  // 嚴格於 [curDay - maxDays, curDay] 內尋找最近危險日，確保對應懷孕天數恆落於 0..(birthDays - 1) 天
   let nearestDay = null;
   let bestDist = Infinity;
   for (let cand = minDay; cand <= maxDay; cand++) {
     const candDays = cd - cand;
-    if (candDays < 0 || candDays > 13) continue;
+    if (candDays < 0 || candDays > hi) continue;
     if (remOn(cand) !== 0) continue;
     const dist = Math.abs(cand - d);
     if (dist < bestDist || (dist === bestDist && (nearestDay === null || cand > nearestDay))) {
@@ -388,7 +414,7 @@ function evalMacroHeroineDangerOnDay(hObj, targetDay, curDay = 1) {
       nearestDay = cand;
     }
   }
-  const nearestDays = nearestDay !== null ? clampMacroPregDays(cd - nearestDay) : null;
+  const nearestDays = nearestDay !== null ? clampMacroPregDays(cd - nearestDay, hi) : null;
   return { day: d, rem, isDanger, nearestDay, nearestDays, minDay, maxDay };
 }
 
@@ -851,8 +877,9 @@ function _planMacroPregnancy(p, pushDiff, diffs, effects) {
     return { diffs: [], effects, valid: false, blockedByExistingPreg: true };
   }
   const curDay = Number(saveData.day) || 1;
-  const { days, cDay } = resolveMacroPregDayPair(p, curDay);
-  const nextKnown = days >= 7;
+  const { awareDay, maxDays } = getMacroHeroinePregBounds(h);
+  const { days, cDay } = resolveMacroPregDayPair(p, curDay, maxDays);
+  const nextKnown = days >= awareDay;
   const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
   const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
   const nextReveal = nextKnown && !isUnknownBelieves && notifyState === 'reveal';
@@ -896,7 +923,7 @@ function _planMacroPregnancy(p, pushDiff, diffs, effects) {
     if (!hasMilk) pushDiff(`${hName}｜${L('hero.talent.acq.milk')}`, L('common.no'), L('common.yes'));
   }
 
-  const dangerInfo = evalMacroHeroineDangerOnDay(h, cDay, curDay);
+  const dangerInfo = evalMacroHeroineDangerOnDay(h, cDay, curDay, maxDays);
   if (!isOvulMode && dangerInfo && !dangerInfo.isDanger) {
     const actorDisp = !isUnknownBelieves ? fmtMacroActor(p.believesActor) : fmtMacroActor(p.byActor);
     const effNonDangerLoc = L('scenario.eff.preg_non_danger_force', {
@@ -1781,13 +1808,14 @@ function applyScenarioMacro(macroId, p, displayLabel) {
     }
     if (!h.self) h.self = {};
     if (!h.self.pregnancy) h.self.pregnancy = {};
-    const { days, cDay } = resolveMacroPregDayPair(p, curDay);
-    const nextKnown = days >= 7;
+    const { awareDay, maxDays } = getMacroHeroinePregBounds(h);
+    const { days, cDay } = resolveMacroPregDayPair(p, curDay, maxDays);
+    const nextKnown = days >= awareDay;
     const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
     const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
     const nextReveal = nextKnown && !isUnknownBelieves && notifyState === 'reveal';
     const nextTold = nextKnown && !isUnknownBelieves && notifyState === 'told';
-    const knownDay = Math.max(1, Math.min(curDay, cDay + 7));
+    const knownDay = Math.max(1, Math.min(curDay, cDay + awareDay));
     const isOvulMode = p.conceiveMode === 'ovul';
     const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
     const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';

@@ -872,20 +872,48 @@ function renderHeroineEditor(area, hKey) {
   calBtn.onclick = () => openCycleAnchorModal(hKey);
   dangerCtrlEl.appendChild(calBtn);
 
-  // 3) 懷孕狀態直連按鈕（點擊直接跳往 Tab 3-1「現行懷孕與產後」）
-  const isPregnant = (Number(hPreg.days) || 0) > 0 || Boolean(hPreg.by);
+  // 3) 懷孕狀態直連按鈕（依顯懷進度區分 🌱 初期尚無孕肚 vs 🤰 已顯懷孕肚；點擊跳往 Tab 3-1）
+  const pregStage = (typeof getHeroinePregnancyStageInfo === 'function')
+    ? getHeroinePregnancyStageInfo(h)
+    : (() => {
+        const d = Number(hPreg.days) || 0;
+        const isP = d > 0 || Boolean(hPreg.by);
+        const k = Boolean(hPreg.known);
+        return { isPregnant: isP, days: d, birthDays: 14, awareDay: 7, hasBelly: isP && (k || d >= 7) };
+      })();
+  const isPregnant = pregStage.isPregnant;
   const fatherShort = hPreg.by ? getHeroineShortActorName(hPreg.by) : L('char.hero.father_unset');
   const pregJumpBtn = document.createElement('button');
   pregJumpBtn.type = 'button';
   pregJumpBtn.className = 'small-btn secondary';
-  pregJumpBtn.style.cssText = isPregnant
-    ? 'border:1px solid #cba6f788; color:#f5c2e7; background:#cba6f718; font-weight:bold;'
-    : 'border:1px solid #45475a; color:#a6adc8; font-weight:normal;';
-  const pregBaseLbl = isPregnant
-    ? String(L('char.hero.preg_btn_on', { days: hPreg.days || 0, father: fatherShort })).replace(/\s*[▸▾]\s*$/, '')
+  if (!isPregnant) {
+    pregJumpBtn.style.cssText = 'border:1px solid #45475a; color:#a6adc8; font-weight:normal;';
+  } else if (pregStage.hasBelly) {
+    pregJumpBtn.style.cssText = 'border:1px solid #cba6f788; color:#f5c2e7; background:#cba6f718; font-weight:bold;';
+  } else {
+    pregJumpBtn.style.cssText = 'border:1px dashed #94e2d599; color:#94e2d5; background:#94e2d514; font-weight:bold;';
+  }
+  const btnKey = pregStage.hasBelly ? 'char.hero.preg_btn_on' : 'char.hero.preg_btn_early';
+  const rawPregLbl = isPregnant
+    ? (() => {
+        const loc = L(btnKey, { days: pregStage.days, father: fatherShort });
+        return (loc && loc !== btnKey) ? loc : L('char.hero.preg_btn_on', { days: pregStage.days, father: fatherShort });
+      })()
     : L('common.none');
+  const pregBaseLbl = String(rawPregLbl).replace(/\s*[▸▾]\s*$/, '');
   pregJumpBtn.textContent = `${pregBaseLbl} ↗`;
-  pregJumpBtn.title = L('char.hero.tip_preg');
+  if (isPregnant) {
+    const stKey = pregStage.hasBelly ? 'preg.stage.belly_tip' : 'preg.stage.early_tip';
+    const stLoc = L(stKey, { aware: pregStage.awareDay, total: pregStage.birthDays });
+    const stNote = (stLoc && stLoc !== stKey)
+      ? stLoc
+      : (pregStage.hasBelly
+          ? `已顯懷（孕肚 · 週期 ${pregStage.birthDays} 天）`
+          : `初期未顯懷（尚無孕肚 · 第 ${pregStage.awareDay} 天起顯懷並察覺）`);
+    pregJumpBtn.title = `${stNote}｜${L('char.hero.tip_preg')}`;
+  } else {
+    pregJumpBtn.title = L('char.hero.tip_preg');
+  }
   pregJumpBtn.onclick = () => {
     if (typeof window !== 'undefined') window._pendingPregnancySection = 'active_preg';
     if (typeof switchSection === 'function') switchSection('intimacy', 'pregnancy_mgr');

@@ -331,9 +331,16 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
     : '';
 
   const preg = hObj?.self?.pregnancy;
-  const pDays = Number(preg?.days) || 0;
-  const isPreg = pDays > 0 || Boolean(preg?.by);
-  if (!isPreg) {
+  const stage = (typeof getHeroinePregnancyStageInfo === 'function')
+    ? getHeroinePregnancyStageInfo(hObj)
+    : (() => {
+        const d = Number(preg?.days) || 0;
+        const isP = d > 0 || Boolean(preg?.by);
+        const k = Boolean(preg?.known);
+        return { isPregnant: isP, days: d, birthDays: 14, awareDay: 7, known: k, hasBelly: isP && (k || d >= 7), isEarlyNoBelly: isP && !k && d < 7 };
+      })();
+  const pDays = stage.days;
+  if (!stage.isPregnant) {
     const base = getHeroineStatusBadgeHtml(hObj);
     return `${base}${ovulHtml}`;
   }
@@ -342,9 +349,22 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
   const belId = preg?.believes || '';
   const fullBy = byId ? (byId === 'unknown' ? L('common.unclear') : getShortActorLabel(byId)) : L('common.unclear');
   const shortBy = formatCompactActorLabel(byId);
+  const badgeKey = stage.hasBelly ? 'badge.preg' : 'badge.preg_early';
+  const fmtBadge = (fStr) => {
+    const loc = L(badgeKey, { days: pDays, father: fStr });
+    return (loc && loc !== badgeKey) ? loc : L('badge.preg', { days: pDays, father: fStr });
+  };
+  const stageTipKey = stage.hasBelly ? 'preg.stage.belly_tip' : 'preg.stage.early_tip';
+  const stageTipLoc = L(stageTipKey, { aware: stage.awareDay, total: stage.birthDays });
+  const stageTip = (stageTipLoc && stageTipLoc !== stageTipKey)
+    ? stageTipLoc
+    : (stage.hasBelly
+        ? `已顯懷（孕肚 · 週期 ${stage.birthDays} 天）`
+        : `初期未顯懷（尚無孕肚 · 第 ${stage.awareDay} 天起顯懷並察覺）`);
 
   const tipParts = [
-    L('badge.preg', { days: pDays, father: fullBy }),
+    fmtBadge(fullBy),
+    stageTip,
     `${L('char.hero.preg_by')}：${fullBy}`
   ];
   if (belId) {
@@ -352,9 +372,9 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
     tipParts.push(`${L('char.hero.preg_believes')}：${fullBel}`);
   }
 
-  // 懷孕 7 天內且尚未察覺前，危險日仍會影響互動（方案 A：懸停補入週期倒數，僅危險日當天亮 🔥）
+  // 尚未顯懷且未察覺前（days < awareDay && !known），危險日仍會影響互動（懸停補入週期倒數，僅危險日當天亮 🔥）
   let earlyDangerHtml = '';
-  const isEarlyUnnoticed = pDays < 7 && !preg?.known;
+  const isEarlyUnnoticed = stage.isEarlyNoBelly;
   if (isEarlyUnnoticed && typeof calcHeroineDangerRemDays === 'function') {
     const rem = calcHeroineDangerRemDays(hObj);
     if (rem === 0) {
@@ -368,9 +388,9 @@ function getOverviewHeroineStatusBadgeHtml(hObj) {
   }
 
   const safeTip = escapeHtml(tipParts.join('｜'));
-  const labelText = escapeHtml(L('badge.preg', { days: pDays, father: shortBy }));
+  const labelText = escapeHtml(fmtBadge(shortBy));
 
-  return `<span class="mini-tag ov-preg-badge" title="${safeTip}">${labelText}</span>${earlyDangerHtml}${ovulHtml}`;
+  return `<span class="mini-tag ov-preg-badge${stage.hasBelly ? '' : ' is-early'}" title="${safeTip}">${labelText}</span>${earlyDangerHtml}${ovulHtml}`;
 }
 
 function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {

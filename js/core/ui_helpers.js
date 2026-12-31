@@ -80,10 +80,20 @@ function getHeroineShortActorName(actorId) {
 
 function getHeroineStatusBadgeHtml(h) {
   if (!h || !h.self) return "";
-  const pregDays = Number(h.self.pregnancy?.days) || 0;
-  if (pregDays > 0 || h.self.pregnancy?.by) {
+  const stage = (typeof getHeroinePregnancyStageInfo === 'function')
+    ? getHeroinePregnancyStageInfo(h)
+    : (() => {
+        const d = Number(h.self.pregnancy?.days) || 0;
+        const isP = d > 0 || Boolean(h.self.pregnancy?.by);
+        const k = Boolean(h.self.pregnancy?.known);
+        return { isPregnant: isP, days: d, awareDay: 7, hasBelly: isP && (k || d >= 7) };
+      })();
+  if (stage.isPregnant) {
     const fatherShort = escapeHtml(getHeroineShortActorName(h.self.pregnancy?.by));
-    return `<span class="mini-tag warn">${L("badge.preg", { days: pregDays, father: fatherShort })}</span>`;
+    const badgeKey = stage.hasBelly ? "badge.preg" : "badge.preg_early";
+    const loc = L(badgeKey, { days: stage.days, father: fatherShort });
+    const txt = (loc && loc !== badgeKey) ? loc : L("badge.preg", { days: stage.days, father: fatherShort });
+    return `<span class="mini-tag ov-preg-badge${stage.hasBelly ? '' : ' is-early'}">${txt}</span>`;
   }
   const rem = calcHeroineDangerRemDays(h);
   if (rem === null) return "";

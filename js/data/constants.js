@@ -566,7 +566,7 @@ const LEGACY_KOKOROE_ID_SET = new Set([
   "judge_success", "judge_fail", "stamina_free", "ap_free"
 ]);
 
-// === 新版成就系統目錄（ver 1.00–1.02 / Save v54：共 157 項／8 分類，目前已實測鎖定 152 項鍵名） ===
+// === 新版成就系統目錄（ver 1.00–1.02 / Save v54：共 157 項／8 分類，全部 153 項非隱藏成就 100% 實檔鎖定，餘 4 項為 ??? 隱藏成就） ===
 const ACHIEVEMENT_GAME_TOTAL = 157;
 const LANDLORD_MAX_LEVEL = 20;
 const LANDLORD_ACH_PER_LEVEL = 5;
@@ -583,7 +583,7 @@ const ACHIEVEMENT_CATEGORIES = [
   { id: "heroine",  icon: "🎀", gameTotal: 24 }
 ];
 
-// 固定 128 項成就（另由 12 位女主角動態展開 lover_<id> / sex_<id> 共 24 項，合計 152 項已鎖定）
+// 固定 129 項成就（另由 12 位女主角動態展開 lover_<id> / sex_<id> 共 24 項，合計 153 項非隱藏成就 100% 鎖定）
 const ACHIEVEMENT_CATALOG = [
   // 1. 宅邸與住戶 (11/12 鎖定，缺 1 隱藏)
   { id: "tenant_first", cat: "house" },
@@ -667,7 +667,7 @@ const ACHIEVEMENT_CATALOG = [
   { id: "dev_max",       cat: "sex" },
   { id: "sex_all",       cat: "sex" },
   { id: "caught",        cat: "sex" },
-  // 5. 房客 (14/14 全鎖定，含隱藏項 mmf)
+  // 5. 房客 (13/14 實檔鎖定，缺 1 隱藏)
   { id: "man_in",        cat: "men" },
   { id: "evict",         cat: "men" },
   { id: "steal_lover",   cat: "men" },
@@ -681,8 +681,7 @@ const ACHIEVEMENT_CATALOG = [
   { id: "taken_4",       cat: "men" },
   { id: "report",        cat: "men" },
   { id: "report_thrill", cat: "men" },
-  { id: "mmf",           cat: "men", hidden: true },
-  // 6. 結局 (16/18 鎖定，缺異變平息／隱藏 1)
+  // 6. 結局 (17/18 實檔鎖定，缺 1 隱藏)
   { id: "endings_5",     cat: "ending" },
   { id: "endings_10",    cat: "ending" },
   { id: "endings_20",    cat: "ending" },
@@ -690,6 +689,7 @@ const ACHIEVEMENT_CATALOG = [
   { id: "combo_end",     cat: "ending" },
   { id: "harem_end",     cat: "ending" },
   { id: "magnate_end",   cat: "ending" },
+  { id: "resolve_end",   cat: "ending" },
   { id: "ntr_end",       cat: "ending" },
   { id: "cheating_end",  cat: "ending" },
   { id: "man_harem_end", cat: "ending" },
@@ -699,7 +699,7 @@ const ACHIEVEMENT_CATALOG = [
   { id: "complete_50",   cat: "ending" },
   { id: "complete_75",   cat: "ending" },
   { id: "complete_100",  cat: "ending" },
-  // 7. 催眠・強迫 (20/22 實檔鎖定，缺立場轉變／隱藏 1；未知項於介面原樣檢視與保留)
+  // 7. 催眠・強迫 (21/22 實檔鎖定，缺 1 隱藏；未知項於介面原樣檢視與保留)
   { id: "hypno_first",    cat: "noncon" },
   { id: "hypno_sex",      cat: "noncon" },
   { id: "hypno_lover",    cat: "noncon" },
@@ -715,6 +715,7 @@ const ACHIEVEMENT_CATALOG = [
   { id: "sleep_sex",      cat: "noncon" },
   { id: "forced",         cat: "noncon" },
   { id: "leverage",       cat: "noncon" },
+  { id: "man_obey",       cat: "noncon" },
   { id: "submit_1",       cat: "noncon" },
   { id: "submit_3",       cat: "noncon" },
   { id: "chain",          cat: "noncon" },

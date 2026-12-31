@@ -294,7 +294,7 @@ function renderProgressManagerModalBody(container, opts = null) {
   uDesc.style.cssText = 'font-size:0.8em; color:var(--text-sub); line-height:1.55;';
   uDesc.textContent = _pgL(
     'modal.progress.gallery_all_desc',
-    '實測確認：僅將 gallery_all 設為 true 即可在遊戲中直接解鎖 4 項「番外」心得（行動力／體力不減、檢定必成／必敗）與原受畫廊鎖定之 Lv 3 心得，無須偽造成就或通關紀錄。'
+    '設為 true 並匯出覆蓋後，重新啟動遊戲即可解鎖全部畫廊內容；另外只要在遊戲內看過任一結局，畫廊畫面右上角也會直接顯示「全部解鎖／取消全部解鎖」開關。番外與 Lv 3 心得請改於主存檔的「成就與心得」以房東點數直接配點。'
   );
   uLeft.append(uTitle, uDesc);
 
