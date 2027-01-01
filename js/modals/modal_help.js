@@ -15,11 +15,12 @@ const HELP_CONFIG = {
     issues: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/issues",
     offlineZip: "https://github.com/kinor038591/shameless-gensokyo-life-save-editor/archive/refs/heads/main.zip"
   },
-  // 遊戲本體與原作者官方連結（正式版優先；前作與 DLsite 各別 DLC 集中收錄於說明彈窗）
+  // 遊戲本體與原作者官方連結（正式版優先；DLsite 以作品名關鍵字免 VPN 一鍵列出本編＋全系列 DLC）
   links: {
     booth: "https://azarashiempire.booth.pm/items/9575559",
     dlsiteMain: "https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html",
     dlsiteMainId: "RJ01806157",
+    dlsiteSeriesKeyword: "ふしだら幻想郷生活",
     patchNotes: "https://ci-en.dlsite.com/creator/35295/article/2084587",
     releasePost: "https://ci-en.dlsite.com/creator/35295/article/2084581",
     demo: "https://ci-en.dlsite.com/creator/35295/article/2058367",
@@ -28,12 +29,22 @@ const HELP_CONFIG = {
     cien: "https://ci-en.dlsite.com/creator/35295",
     twitter: "https://x.com/AzarashiEmpire"
   },
-  // DLsite 作品與 DLC 清單（供說明彈窗摺疊區提供一般商品頁＋免 VPN 搜尋加購直連）
+  // DLsite 作品清單（本作合併為單一全系列免 VPN 搜尋，一頁即含本編與全部 DLC；另保留前作）
   dlsiteItems: [
-    { id: "RJ01806157", labelKey: "help.dlsite.item_main",  url: "https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html" },
-    { id: "RJ01806741", labelKey: "help.dlsite.item_char1", url: "https://www.dlsite.com/aix/work/=/product_id/RJ01806741.html" },
-    { id: "RJ01806774", labelKey: "help.dlsite.item_char2", url: "https://www.dlsite.com/aix/work/=/product_id/RJ01806774.html" },
-    { id: "RJ01730150", labelKey: "help.dlsite.item_prev",  url: "https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html" }
+    {
+      id: "RJ01806157",
+      displayTag: "RJ01806157 + DLC",
+      searchKeyword: "ふしだら幻想郷生活",
+      labelKey: "help.dlsite.item_series",
+      novpnBtnKey: "help.dlsite.btn_novpn_series",
+      url: "https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html"
+    },
+    {
+      id: "RJ01730150",
+      searchKeyword: "RJ01730150",
+      labelKey: "help.dlsite.item_prev",
+      url: "https://www.dlsite.com/aix/work/=/product_id/RJ01730150.html"
+    }
   ]
 };
 
@@ -224,11 +235,17 @@ function renderWelcomeScreen(area) {
   const dlsiteNoteText = L('help.link.dlsite_region_note');
   const hasDlsiteNote = Boolean(dlsiteNoteText && dlsiteNoteText !== 'help.link.dlsite_region_note');
 
-  // 統一 3×2 六鈕網格（列1 DLsite＋DLC／免VPN ｜ 列2 BOOTH＋修正補丁 ｜ 列3 原作者社群；體驗版移至說明彈窗）
+  // 統一 3×2 六鈕網格（列1 DLsite 本編＋全系列免VPN直連 ｜ 列2 BOOTH＋修正補丁 ｜ 列3 原作者社群；體驗版與前作收錄於說明彈窗）
   const linkGrid = document.createElement('div');
   linkGrid.className = 'welcome-link-grid-2';
   linkGrid.appendChild(buildLinkButton(L('help.link.full_dlsite'), HELP_CONFIG.links.dlsiteMain, 'purple', { fullWidth: true, title: hasDlsiteNote ? dlsiteNoteText : '' }));
-  linkGrid.appendChild(buildActionLinkButton(L('help.link.more_stores'), () => openHelpModal('about', 'help-about-store'), 'purple', { fullWidth: true }));
+  const seriesBtnLoc = L('help.link.dlsite_novpn_series');
+  linkGrid.appendChild(buildLinkButton(
+    (seriesBtnLoc && seriesBtnLoc !== 'help.link.dlsite_novpn_series') ? seriesBtnLoc : '🛒 DLsite 全系列 (免 VPN)',
+    buildDlsiteNoVpnUrl(HELP_CONFIG.links.dlsiteSeriesKeyword || HELP_CONFIG.links.dlsiteMainId),
+    'purple',
+    { fullWidth: true }
+  ));
   linkGrid.appendChild(buildLinkButton(L('help.link.full_booth'), HELP_CONFIG.links.booth, 'green', { fullWidth: true }));
   const patchShortLoc = L('help.link.patch_short');
   const patchBtn = buildLinkButton(
@@ -242,20 +259,15 @@ function renderWelcomeScreen(area) {
   linkGrid.appendChild(buildLinkButton(L('help.link.cien_short'), HELP_CONFIG.links.cien, 'secondary', { fullWidth: true }));
   gameCard.appendChild(linkGrid);
 
-  // 底部附註：免 VPN 搜尋加購直連 ＋ 導向說明彈窗檢視詳細免 VPN 購買方法
+  // 底部附註：簡要說明免 VPN 按鈕用途 ＋ 單一入口導向說明彈窗檢視詳細購買步驟、體驗版與前作（零重複連結）
   const dlsiteNote = document.createElement('div');
   dlsiteNote.className = 'welcome-dlsite-note';
-  dlsiteNote.appendChild(document.createTextNode(L('help.welcome.dlsite_novpn_prefix')));
-
-  const noVpnA = document.createElement('a');
-  noVpnA.href = buildDlsiteNoVpnUrl(HELP_CONFIG.links.dlsiteMainId);
-  noVpnA.target = '_blank';
-  noVpnA.rel = 'noopener noreferrer';
-  noVpnA.className = 'help-inline-link';
-  noVpnA.textContent = L('help.welcome.dlsite_novpn_link', { id: HELP_CONFIG.links.dlsiteMainId });
-  dlsiteNote.appendChild(noVpnA);
-
-  dlsiteNote.appendChild(document.createTextNode(L('help.welcome.dlsite_novpn_suffix')));
+  const shortNoteLoc = L('help.welcome.dlsite_novpn_short_note');
+  dlsiteNote.appendChild(document.createTextNode(
+    (shortNoteLoc && shortNoteLoc !== 'help.welcome.dlsite_novpn_short_note')
+      ? shortNoteLoc
+      : '※ 非日本地區若 DLsite 頁面跳轉首頁，請改用上方「免 VPN」按鈕加入購物車。'
+  ));
 
   const guideLinkLoc = L('help.welcome.dlsite_novpn_guide_link');
   const guideBtn = document.createElement('a');
@@ -264,7 +276,7 @@ function renderWelcomeScreen(area) {
   guideBtn.style.cssText = 'margin-left:4px; color:#f9e2af; font-weight:bold;';
   guideBtn.textContent = (guideLinkLoc && guideLinkLoc !== 'help.welcome.dlsite_novpn_guide_link')
     ? guideLinkLoc
-    : '查看詳細免 VPN 購買步驟與全作品清單 ↗';
+    : '詳細免 VPN 購買步驟・體驗版與前作 ↗';
   guideBtn.onclick = (e) => {
     e.preventDefault();
     openHelpModal('about', 'help-about-store');
@@ -520,7 +532,7 @@ function renderHelpAboutBox(container) {
   boothRow.append(boothLeft, boothRight);
   listEl.appendChild(boothRow);
 
-  // 第 2～5 筆：DLsite 商品與免 VPN 搜尋加購雙連結
+  // 第 2～3 筆：DLsite 商品與免 VPN 搜尋加購雙連結（本作改以作品名一次搜尋本編與全部 DLC）
   (HELP_CONFIG.dlsiteItems || []).forEach(item => {
     const row = document.createElement('div');
     row.className = 'help-dlsite-novpn-row';
@@ -531,13 +543,16 @@ function renderHelpAboutBox(container) {
     nameSpan.textContent = L(item.labelKey);
     const idTag = document.createElement('code');
     idTag.className = 'help-dlsite-rj-code';
-    idTag.textContent = item.id;
+    idTag.textContent = item.displayTag || item.id;
     left.append(nameSpan, idTag);
 
     const right = document.createElement('div');
     right.className = 'help-dlsite-novpn-actions';
     right.appendChild(buildLinkButton(L('help.dlsite.btn_store'), item.url, 'secondary', { title: hasDlsiteNote ? dlsiteNoteText : '' }));
-    right.appendChild(buildLinkButton(L('help.dlsite.btn_novpn'), buildDlsiteNoVpnUrl(item.id), 'green'));
+    const novpnKey = item.novpnBtnKey || 'help.dlsite.btn_novpn';
+    const novpnLoc = L(novpnKey);
+    const novpnLabel = (novpnLoc && novpnLoc !== novpnKey) ? novpnLoc : L('help.dlsite.btn_novpn');
+    right.appendChild(buildLinkButton(novpnLabel, buildDlsiteNoVpnUrl(item.searchKeyword || item.id), 'green'));
 
     row.append(left, right);
     listEl.appendChild(row);

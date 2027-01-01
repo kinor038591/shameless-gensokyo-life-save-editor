@@ -55,13 +55,13 @@
 
 ### 🔗 支持遊戲原作者（大アザラシ帝国）
 
-- 🛒 **購買遊戲本編**：[BOOTH（DLC 全部包含）](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 本編](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html)（免 VPN 加購：[搜尋頁 `RJ01806157`](https://www.dlsite.com/maniax/fsr/=/keyword/RJ01806157)）
+- 🛒 **購買遊戲本編與 DLC**：[BOOTH（DLC 全部包含）](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 本編](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html)（免 VPN 加購：[全系列搜尋頁（本編＋全 DLC）](https://www.dlsite.com/maniax/fsr/=/keyword/%E3%81%B5%E3%81%97%E3%81%A0%E3%82%89%E5%B9%BB%E6%83%B3%E9%83%B7%E7%94%9F%E6%B4%BB)）
 - 🛠️ [官方修正補丁・問題回報 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2084587)
 - ⬇️ [下載免費體驗版 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2058367)
 - 📰 [遊戲原作者 Ci-en 專頁（發售公告、DLC 與更新補丁）](https://ci-en.dlsite.com/creator/35295)
 - 𝕏 [遊戲原作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
 
-> ※ 非日本地區若直接開啟 DLsite 商品頁自動跳轉首頁，點擊上方免 VPN 搜尋頁連結即可於搜尋結果直接加入購物車購買（購買後可自購買履歷或 DLsite Play 下載）；DLsite 各別 DLC 與前作連結可於工具內「**📘 說明 ➔ 關於本工具**」查看。
+> ※ 非日本地區若直接開啟 DLsite 商品頁自動跳轉首頁，點擊上方免 VPN 搜尋頁連結即可於搜尋結果直接加入購物車購買（購買後可自購買履歷或 DLsite Play 下載）。
 
 ---
 
@@ -105,13 +105,13 @@
 
 ### 🔗 支持游戏原作者（大アザラシ帝国）
 
-- 🛒 **购买游戏本体**：[BOOTH（DLC 全部包含）](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 本体](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html)（免 VPN 加购：[搜索页 `RJ01806157`](https://www.dlsite.com/maniax/fsr/=/keyword/RJ01806157)）
+- 🛒 **购买游戏本体与 DLC**：[BOOTH（DLC 全部包含）](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 本体](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html)（免 VPN 加购：[全系列搜索页（本体＋全 DLC）](https://www.dlsite.com/maniax/fsr/=/keyword/%E3%81%B5%E3%81%97%E3%81%A0%E3%82%89%E5%B9%BB%E6%83%B3%E9%83%B7%E7%94%9F%E6%B4%BB)）
 - 🛠️ [官方修正补丁・问题反馈 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2084587)
 - ⬇️ [下载免费体验版 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2058367)
 - 📰 [游戏原作者 Ci-en 专页（发售公告、DLC 与更新补丁）](https://ci-en.dlsite.com/creator/35295)
 - 𝕏 [游戏原作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
 
-> ※ 非日本地区若直接打开 DLsite 商品页自动跳转首页，点击上方免 VPN 搜索页链接即可在搜索结果直接加入购物车购买（购买后可自购买记录或 DLsite Play 下载）；DLsite 各别 DLC 与前作链接可在工具内「**📘 说明 ➔ 关于本工具**」查看。
+> ※ 非日本地区若直接打开 DLsite 商品页自动跳转首页，点击上方免 VPN 搜索页链接即可在搜索结果直接加入购物车购买（购买后可自购买记录或 DLsite Play 下载）。
 
 ---
 
@@ -155,13 +155,13 @@
 
 ### 🔗 ゲーム原作者様（大アザラシ帝国）公式リンク
 
-- 🛒 **ゲーム本編を購入**：[BOOTH（DLC 全部入り）](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 本編](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html)（VPN 不要検索：[`RJ01806157`](https://www.dlsite.com/maniax/fsr/=/keyword/RJ01806157)）
+- 🛒 **ゲーム本編・DLC を購入**：[BOOTH（DLC 全部入り）](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 本編](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html)（VPN 不要検索：[シリーズ一覧（本編＋全 DLC）](https://www.dlsite.com/maniax/fsr/=/keyword/%E3%81%B5%E3%81%97%E3%81%A0%E3%82%89%E5%B9%BB%E6%83%B3%E9%83%B7%E7%94%9F%E6%B4%BB)）
 - 🛠️ [公式修正パッチ・不具合報告 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2084587)
 - ⬇️ [無料体験版ダウンロード (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2058367)
 - 📰 [ゲーム原作者 Ci-en ページ（発売情報・DLC・更新パッチ）](https://ci-en.dlsite.com/creator/35295)
 - 𝕏 [ゲーム原作者 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
 
-> ※ 日本外地域から DLsite 作品ページがトップへリダイレクトされる場合、上記の VPN 不要検索リンクから検索結果上で直接カートへ追加して購入できます（購入後は購入履歴または DLsite Play からダウンロード可能）。DLsite 各 DLC や前作リンクはツール内「**📘 ガイド ➔ 本ツールについて**」にまとめています。
+> ※ 日本外地域から DLsite 作品ページがトップへリダイレクトされる場合、上記の VPN 不要検索リンクから検索結果上で直接カートへ追加して購入できます（購入後は購入履歴または DLsite Play からダウンロード可能）。
 
 ---
 
@@ -205,13 +205,13 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### 🔗 Support the Game Creator (大アザラシ帝国)
 
-- 🛒 **Buy Game**: [BOOTH (All DLCs Included)](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite (Base Game)](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html) (VPN-free cart: [Search `RJ01806157`](https://www.dlsite.com/maniax/fsr/=/keyword/RJ01806157))
+- 🛒 **Buy Game & DLCs**: [BOOTH (All DLCs Included)](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite (Base Game)](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html) (VPN-free cart: [Search Base + All DLCs](https://www.dlsite.com/maniax/fsr/=/keyword/%E3%81%B5%E3%81%97%E3%81%A0%E3%82%89%E5%B9%BB%E6%83%B3%E9%83%B7%E7%94%9F%E6%B4%BB))
 - 🛠️ [Official Patches & Bug Reports (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2084587)
 - ⬇️ [Download Free Trial (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2058367)
 - 📰 [Game Creator's Ci-en Page (Release Notes, DLCs & Patches)](https://ci-en.dlsite.com/creator/35295)
 - 𝕏 [Game Creator's X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
 
-> ※ Outside Japan, if DLsite store pages redirect to the homepage, use the VPN-free search link above to add items directly to your cart from the search results (downloadable via purchase history or DLsite Play). Individual DLsite DLCs and previous game links are listed under **📘 Guide ➔ About & Links** inside the editor.
+> ※ Outside Japan, if DLsite store pages redirect to the homepage, use the VPN-free search link above to add items directly to your cart from the search results (downloadable via purchase history or DLsite Play).
 
 ---
 
@@ -255,10 +255,10 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 
 ### 🔗 게임 원작자（大アザラシ帝国） 공식 링크
 
-- 🛒 **게임 본편 구매**: [BOOTH (모든 DLC 포함)](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 본편](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html) (VPN 불필요 검색: [`RJ01806157`](https://www.dlsite.com/maniax/fsr/=/keyword/RJ01806157))
+- 🛒 **게임 본편 및 DLC 구매**: [BOOTH (모든 DLC 포함)](https://azarashiempire.booth.pm/items/9575559) ｜ [DLsite 본편](https://www.dlsite.com/aix/work/=/product_id/RJ01806157.html) (VPN 불필요 검색: [전체 시리즈(본편+모든 DLC)](https://www.dlsite.com/maniax/fsr/=/keyword/%E3%81%B5%E3%81%97%E3%81%A0%E3%82%89%E5%B9%BB%E6%83%B3%E9%83%B7%E7%94%9F%E6%B4%BB))
 - 🛠️ [공식 수정 패치 · 버그 제보 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2084587)
 - ⬇️ [무료 체험판 다운로드 (Ci-en)](https://ci-en.dlsite.com/creator/35295/article/2058367)
 - 📰 [게임 원작자 Ci-en 페이지（발매 안내·DLC·업데이트 패치）](https://ci-en.dlsite.com/creator/35295)
 - 𝕏 [게임 원작자 X (Twitter) (@AzarashiEmpire)](https://x.com/AzarashiEmpire)
 
-> ※ 일본 외 지역에서 DLsite 상품 페이지가 메인으로 리디렉션될 경우, 위 VPN 불필요 검색 링크의 검색 결과 화면에서 바로 장바구니에 담아 구매할 수 있습니다(구매 후 구매 이력 또는 DLsite Play에서 다운로드 가능). 개별 DLsite DLC 및 전작 링크는 에디터 내 **📘 가이드 ➔ 도구 정보 및 링크**에서 확인할 수 있습니다.
+> ※ 일본 외 지역에서 DLsite 상품 페이지가 메인으로 리디렉션될 경우, 위 VPN 불필요 검색 링크의 검색 결과 화면에서 바로 장바구니에 담아 구매할 수 있습니다(구매 후 구매 이력 또는 DLsite Play에서 다운로드 가능).
