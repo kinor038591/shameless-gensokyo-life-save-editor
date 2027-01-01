@@ -55,6 +55,11 @@ function buildChangesSnapshotButtonsEl(summary) {
     const cleanName = entered.trim() || draft.name;
     draft.name = cleanName;
     upsertSnapshot(draft);
+    const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+    if (stErr && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(stErr.message);
+      return;
+    }
     if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
 
     if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
@@ -137,6 +142,8 @@ function renderSnapshotsModalContent(body) {
   autoChk.onchange = (e) => {
     if (typeof saveEditorGlobalPrefs === 'function') {
       saveEditorGlobalPrefs({ snapshotAutoApply: e.target.checked });
+      const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+      if (stErr && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(stErr.message);
     }
     if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
     rerenderSelf();
@@ -205,7 +212,11 @@ function renderSnapshotsModalContent(body) {
           const parsed = JSON.parse(reader.result);
           const res = importSnapshotsPayload(parsed);
           if (!res.ok) {
-            alert(L('bp.import_invalid'));
+            if (res.storageError && typeof notifyStorageWriteFailure === 'function') {
+              notifyStorageWriteFailure(res.reason);
+            } else {
+              alert(L('bp.import_invalid'));
+            }
             return;
           }
           const impOkLoc = L('modal.snapshots.msg_imported', { n: res.count });
@@ -268,8 +279,13 @@ function renderSnapshotsModalContent(body) {
         return;
       }
       upsertSnapshot(snap);
-      const pOkLoc = L('modal.snapshots.msg_created', { name: snap.name, n: snap.items.length });
-      _snapFeedbackMsg = (pOkLoc && pOkLoc !== 'modal.snapshots.msg_created') ? pOkLoc : `✓ 已建立快照「${snap.name}」（共 ${snap.items.length} 項）。`;
+      const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+      if (stErr && typeof notifyStorageWriteFailure === 'function') {
+        notifyStorageWriteFailure(stErr.message);
+      } else {
+        const pOkLoc = L('modal.snapshots.msg_created', { name: snap.name, n: snap.items.length });
+        _snapFeedbackMsg = (pOkLoc && pOkLoc !== 'modal.snapshots.msg_created') ? pOkLoc : `✓ 已建立快照「${snap.name}」（共 ${snap.items.length} 項）。`;
+      }
       if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
       rerenderSelf();
     };
@@ -383,7 +399,11 @@ function renderSnapshotsModalContent(body) {
       upBtn.textContent = '▲';
       upBtn.disabled = idx === 0;
       upBtn.onclick = () => {
-        if (moveSnapshotOrder(snap.id, -1)) rerenderSelf();
+        if (moveSnapshotOrder(snap.id, -1)) {
+          const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+          if (stErr && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(stErr.message);
+          rerenderSelf();
+        }
       };
 
       const dnBtn = document.createElement('button');
@@ -393,7 +413,11 @@ function renderSnapshotsModalContent(body) {
       dnBtn.textContent = '▼';
       dnBtn.disabled = idx === snaps.length - 1;
       dnBtn.onclick = () => {
-        if (moveSnapshotOrder(snap.id, 1)) rerenderSelf();
+        if (moveSnapshotOrder(snap.id, 1)) {
+          const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+          if (stErr && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(stErr.message);
+          rerenderSelf();
+        }
       };
       leftSide.append(upBtn, dnBtn);
 
@@ -453,6 +477,8 @@ function renderSnapshotsModalContent(body) {
       autoToggleBtn.textContent = tagAutoLbl;
       autoToggleBtn.onclick = () => {
         upsertSnapshot({ ...snap, autoApply: !snap.autoApply });
+        const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+        if (stErr && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(stErr.message);
         if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
         rerenderSelf();
       };
@@ -478,6 +504,8 @@ function renderSnapshotsModalContent(body) {
       delBtn.onclick = () => {
         if (!confirm(L('bp.del_confirm', { name: snap.name }))) return;
         deleteSnapshot(snap.id);
+        const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+        if (stErr && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(stErr.message);
         _selectedSnapshotIds.delete(snap.id);
         if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
         rerenderSelf();
@@ -1037,8 +1065,13 @@ function openSnapshotEditorModal(snapId = null) {
       }
       draft.name = cleanName;
       upsertSnapshot(draft);
-      const svMsgLoc = L('modal.snapshots.msg_saved', { name: cleanName });
-      _snapFeedbackMsg = (svMsgLoc && svMsgLoc !== 'modal.snapshots.msg_saved') ? svMsgLoc : `✓ 已儲存快照「${cleanName}」。`;
+      const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+      if (stErr && typeof notifyStorageWriteFailure === 'function') {
+        notifyStorageWriteFailure(stErr.message);
+      } else {
+        const svMsgLoc = L('modal.snapshots.msg_saved', { name: cleanName });
+        _snapFeedbackMsg = (svMsgLoc && svMsgLoc !== 'modal.snapshots.msg_saved') ? svMsgLoc : `✓ 已儲存快照「${cleanName}」。`;
+      }
       if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
       if (typeof closeModal === 'function') closeModal();
     };

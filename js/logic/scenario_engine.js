@@ -1259,9 +1259,7 @@ function _planMacroPureReset(p, pushDiff, diffs, effects) {
       pushDiff(`${hName}｜${followLbl}`, fmtMacroActor(followMan), L('common.none'));
     }
     if (p.clearExpPast !== false && (Number(h.self?.exp_past) || 0) > 0) {
-      const expLblLoc = L('hero.field.exp_past');
-      const expLbl = (expLblLoc && expLblLoc !== 'hero.field.exp_past') ? expLblLoc : '過去經驗人數';
-      pushDiff(`${hName}｜${expLbl}`, Number(h.self.exp_past) || 0, 0);
+      pushDiff(`${hName}｜${L('pc.field.exp_past')}`, Number(h.self.exp_past) || 0, 0);
     }
     if (p.clearHypno !== false) {
       const nc = h.pack?.noncon || {};

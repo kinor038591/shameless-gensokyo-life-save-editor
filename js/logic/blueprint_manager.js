@@ -110,6 +110,33 @@ const DEFAULT_HERO_PRESETS = (typeof getHeroineDefaultPresetsMap === 'function')
   ? getHeroineDefaultPresetsMap()
   : {};
 
+let _lastBlueprintStorageError = null;
+
+function getLastBlueprintStorageError() {
+  return _lastBlueprintStorageError;
+}
+
+function _tryBpStorageSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+    _lastBlueprintStorageError = null;
+    return true;
+  } catch (err) {
+    _lastBlueprintStorageError = { key, message: err?.name || err?.message || 'StorageError' };
+    return false;
+  }
+}
+
+function _tryBpStorageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch (err) {
+    _lastBlueprintStorageError = { key, message: err?.name || err?.message || 'StorageError' };
+    return false;
+  }
+}
+
 function loadBlueprints(type) {
   const key = type === 'hero' ? BP_HERO_STORAGE_KEY : (type === 'pc' ? BP_PC_STORAGE_KEY : BP_MAN_STORAGE_KEY);
   try {
@@ -119,7 +146,7 @@ function loadBlueprints(type) {
     if (type === 'man') {
       const cleaned = parsed.filter(b => b && typeof b === 'object' && !LEGACY_STARTER_IDS.has(b.id));
       if (cleaned.length !== parsed.length) {
-        localStorage.setItem(key, JSON.stringify(cleaned));
+        _tryBpStorageSet(key, JSON.stringify(cleaned));
       }
       return cleaned;
     }
@@ -131,9 +158,10 @@ function loadBlueprints(type) {
 
 function saveBlueprints(type, list) {
   const key = type === 'hero' ? BP_HERO_STORAGE_KEY : (type === 'pc' ? BP_PC_STORAGE_KEY : BP_MAN_STORAGE_KEY);
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-  } catch (_) {}
+  const ok = _tryBpStorageSet(key, JSON.stringify(list));
+  return ok
+    ? { ok: true }
+    : { ok: false, reason: _lastBlueprintStorageError?.message || 'StorageError' };
 }
 
 // 取得分群清單（女角：專屬 / 通用 / 示範 / 當前預設與存檔；房客：自訂 / 當前存檔或本次新增初始值）
@@ -1068,31 +1096,45 @@ function importAllBlueprintsPayload(parsed) {
   let pcCount = 0;
   let rosterCount = 0;
 
+  let storageFailed = false;
+  let lastFailReason = '';
+  const trackRes = (res) => {
+    if (res && res.ok === false) {
+      storageFailed = true;
+      lastFailReason = res.reason || lastFailReason || 'StorageError';
+    }
+  };
+
   if (Array.isArray(parsed.manBlueprints)) {
     const validMen = normalizeEntries('man', parsed.manBlueprints);
-    saveBlueprints('man', mergeByKey('man', loadBlueprints('man'), validMen));
+    trackRes(saveBlueprints('man', mergeByKey('man', loadBlueprints('man'), validMen)));
     manCount = validMen.length;
   }
   if (Array.isArray(parsed.heroBlueprints)) {
     const validHeroes = normalizeEntries('hero', parsed.heroBlueprints);
-    saveBlueprints('hero', mergeByKey('hero', loadBlueprints('hero'), validHeroes));
+    trackRes(saveBlueprints('hero', mergeByKey('hero', loadBlueprints('hero'), validHeroes)));
     heroCount = validHeroes.length;
   }
   if (Array.isArray(parsed.pcBlueprints)) {
     const validPc = normalizeEntries('pc', parsed.pcBlueprints);
-    saveBlueprints('pc', mergeByKey('pc', loadBlueprints('pc'), validPc));
+    trackRes(saveBlueprints('pc', mergeByKey('pc', loadBlueprints('pc'), validPc)));
     pcCount = validPc.length;
   }
   if (Array.isArray(parsed.recruitRosters)) {
     let curR = [];
     try { curR = JSON.parse(localStorage.getItem(BP_ROSTER_STORAGE_KEY) || '[]'); } catch (_) {}
     const validRosters = normalizeEntries('roster', parsed.recruitRosters);
-    try {
-      localStorage.setItem(BP_ROSTER_STORAGE_KEY, JSON.stringify(mergeByKey('roster', Array.isArray(curR) ? curR : [], validRosters)));
-    } catch (_) {}
+    const rosterOk = _tryBpStorageSet(BP_ROSTER_STORAGE_KEY, JSON.stringify(mergeByKey('roster', Array.isArray(curR) ? curR : [], validRosters)));
+    if (!rosterOk) {
+      storageFailed = true;
+      lastFailReason = _lastBlueprintStorageError?.message || lastFailReason || 'StorageError';
+    }
     rosterCount = validRosters.length;
   }
 
+  if (storageFailed) {
+    return { ok: false, storageError: true, reason: lastFailReason || 'StorageError', manCount, heroCount, pcCount, rosterCount };
+  }
   return { ok: true, manCount, heroCount, pcCount, rosterCount };
 }
 
@@ -1105,10 +1147,14 @@ function resetAllBlueprintsAndRosters() {
     BP_ROSTER_STORAGE_KEY,
     'sgl_editor_blueprints_v1'
   ];
+  _lastBlueprintStorageError = null;
+  let allOk = true;
   keys.forEach(k => {
-    try {
-      localStorage.removeItem(k);
-    } catch (_) {}
+    if (!_tryBpStorageRemove(k)) allOk = false;
   });
-  return { cleared: true };
+  return {
+    cleared: allOk,
+    ok: allOk,
+    reason: allOk ? '' : (_lastBlueprintStorageError?.message || 'StorageError')
+  };
 }

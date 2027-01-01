@@ -2,7 +2,7 @@
   --bg-base: #11111b; --bg-panel: #181825; --bg-card: #1e1e2e; --bg-input: #313244;
   --border: #313244; --text-main: #cdd6f4; --text-sub: #a6adc8;
   --text-muted: #7f849c; --text-dim: #6c7086;
-  --accent-blue: #89b4fa; --accent-pink: #f38ba8; --accent-green: #a6e3a1;
+  --accent-blue: #89b4fa; --accent-sky: #89dceb; --accent-pink: #f38ba8; --accent-green: #a6e3a1;
   --accent-yellow: #f9e2af; --accent-purple: #cba6f7; --accent-peach: #fab387;
 
   /* 顯示偏好預設值：中（18px / 112.5%）、標準密度、標準對比 */
@@ -103,6 +103,26 @@
 
 body { font-family: system-ui, -apple-system, sans-serif; font-size: 1rem; background: var(--bg-base); color: var(--text-main); margin: 0; padding: var(--pad-body-y) var(--pad-body-x); }
 
+/* 全域鍵盤焦點視覺與動態減弱無障礙支援 */
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 1px;
+}
+.modal-window:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .toolbar {
   display: flex;
   gap: 8px;
@@ -164,6 +184,47 @@ input[type="file"] { display: none; }
 :root[lang="en"][data-ui-scale="xl"] .toolbar .export-group { gap: 4px; padding: 3px 5px; }
 :root[lang="en"][data-ui-scale="xl"] .toolbar .filename-input { width: clamp(108px, 6.8em, 140px) !important; }
 :root[lang="en"][data-ui-scale="xl"] .toolbar .meta-bar { flex: 1 1 170px; font-size: 0.74em; }
+
+/* 共用非阻塞警示橫幅（層級高於 Modal，供儲存失敗與批次讀檔錯誤彙總使用） */
+.editor-notice-banner {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  max-width: min(560px, calc(100vw - 32px));
+  max-height: 45vh;
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--accent-pink);
+  border-left: 4px solid var(--accent-pink);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.editor-notice-banner.is-warn {
+  border-color: var(--accent-yellow);
+  border-left-color: var(--accent-yellow);
+}
+.editor-notice-banner.is-info {
+  border-color: var(--accent-blue);
+  border-left-color: var(--accent-blue);
+}
+.editor-notice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-line;
+  overflow-y: auto;
+  max-height: calc(45vh - 28px);
+  word-break: break-word;
+}
+.editor-notice-close {
+  flex: 0 0 auto;
+}
 
 /* 寬敞版置中彈出視窗 (Modal) */
 .modal-overlay {
@@ -395,12 +456,12 @@ input[type="file"] { display: none; }
 .revert-btn:hover { background: var(--accent-yellow); color: #11111b; }
 
 .main-nav { display: flex; gap: 7px; margin-bottom: 10px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; align-items: center; font-size: var(--chrome-fs, 16.8px); }
-.nav-btn { background: var(--bg-panel); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-nav-y) var(--pad-nav-x); border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.87em; white-space: nowrap; }
+.nav-btn { background: var(--bg-panel); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-nav-y) var(--pad-nav-x); border-radius: 8px; font-family: inherit; line-height: inherit; font-weight: bold; cursor: pointer; font-size: 0.87em; white-space: nowrap; }
 .nav-btn:hover { border-color: var(--accent-blue); color: var(--text-main); }
 .nav-btn.active { background: var(--accent-blue); color: #11111b; border-color: var(--accent-blue); }
 
 .sub-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--gap-main); font-size: var(--subnav-fs, 17.2px); }
-.sub-btn { background: var(--bg-card); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-sub-y) var(--pad-sub-x); border-radius: 6px; cursor: pointer; font-size: 0.84em; }
+.sub-btn { background: var(--bg-card); color: var(--text-sub); border: 1px solid var(--border); padding: var(--pad-sub-y) var(--pad-sub-x); border-radius: 6px; font-family: inherit; line-height: inherit; cursor: pointer; font-size: 0.84em; }
 .sub-btn.active { background: var(--accent-pink); color: #11111b; font-weight: bold; border-color: var(--accent-pink); }
 .sub-btn.pc-sub.active { background: var(--accent-green); color: #11111b; border-color: var(--accent-green); }
 .sub-btn.man-sub.active { background: var(--accent-blue); color: #11111b; border-color: var(--accent-blue); }

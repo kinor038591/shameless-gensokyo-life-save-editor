@@ -278,11 +278,13 @@ if (!saveData && !window.__welcomePreRendered && typeof renderWelcomeScreen === 
 
 // --- 版本相容提醒條（version < MIN_SUPPORTED_SAVE_VERSION 較低版本提醒 ／ version > MAX_VERIFIED_SAVE_VERSION 高版本提醒） ---
 function buildLegacyVersionWarnHtml(ver, minVer) {
-  const loc = L('ver.legacy_warn_html', { ver, minVer });
+  const safeVer = escapeHtml(ver);
+  const safeMinVer = escapeHtml(minVer);
+  const loc = L('ver.legacy_warn_html', { ver: safeVer, minVer: safeMinVer });
   if (loc && loc !== 'ver.legacy_warn_html') return loc;
 
-  const gVer = typeof formatGameVerRange === 'function' ? formatGameVerRange() : '';
-  return `⚠️ 偵測到較低版本存檔（<code>Save v${ver}</code>，低於目前對應基準 <code>Save v${minVer}</code> / ${gVer}）。部分欄位或功能可能出現異常，建議先於遊戲最新版另存後再編輯，並請務必備份原檔。`;
+  const gVer = escapeHtml(typeof formatGameVerRange === 'function' ? formatGameVerRange() : '');
+  return `⚠️ 偵測到較低版本存檔（<code>Save v${safeVer}</code>，低於目前對應基準 <code>Save v${safeMinVer}</code> / ${gVer}）。部分欄位或功能可能出現異常，建議先於遊戲最新版另存後再編輯，並請務必備份原檔。`;
 }
 
 function updateVersionWarnBanner() {
@@ -317,7 +319,7 @@ function updateVersionWarnBanner() {
   } else {
     bar.style.borderLeftColor = '';
     bar.style.borderColor = '';
-    bar.innerHTML = `<div class="ver-warn-text">${L('ver.high_warn_html', { ver: saveData.version, maxVer: MAX_VERIFIED_SAVE_VERSION })}</div>`;
+    bar.innerHTML = `<div class="ver-warn-text">${L('ver.high_warn_html', { ver: escapeHtml(saveData.version), maxVer: escapeHtml(MAX_VERIFIED_SAVE_VERSION) })}</div>`;
   }
 
   const closeBtn = document.createElement('button');
@@ -472,55 +474,102 @@ fileInput.addEventListener('change', (e) => {
   e.target.value = '';
 });
 document.body.addEventListener('dragover', (e) => e.preventDefault());
-function handleDroppedFiles(fileList) {
-  const arr = Array.from(fileList || []);
-  if (arr.length === 0) return;
-  if (arr.length === 1) {
-    handleFile(arr[0]);
-    return;
+const MAX_IMPORT_FILE_BYTES = 20 * 1024 * 1024;
+const DROP_BATCH_SIZE = 10;
+
+function formatOversizeFileMsg(file) {
+  const sizeMb = ((Number(file?.size) || 0) / (1024 * 1024)).toFixed(1);
+  const loc = L('msg.drop_oversize_skip', { size: sizeMb });
+  return (loc && loc !== 'msg.drop_oversize_skip')
+    ? loc
+    : `檔案超過 20 MB 上限（${sizeMb} MB），已略過以避免瀏覽器卡頓`;
+}
+
+function showBatchDropErrorsNotice(failedItems) {
+  if (!Array.isArray(failedItems) || failedItems.length === 0) return;
+  const headLoc = L('msg.drop_batch_errors', { n: failedItems.length });
+  const header = (headLoc && headLoc !== 'msg.drop_batch_errors')
+    ? headLoc
+    : `⚠️ 以下 ${failedItems.length} 個檔案讀取或解析失敗：`;
+  const lines = failedItems.map(item => `• ${item.fileName}: ${item.error}`);
+  const fullText = `${header}\n${lines.join('\n')}`;
+  if (typeof showEditorNoticeBanner === 'function') {
+    showEditorNoticeBanner(fullText, { tone: 'error' });
+  } else {
+    alert(fullText);
   }
-  // 多檔拖曳：批次讀取所有 JSON（支援一次拖入多個 orbs/*.json 形成外部寶珠列表）
-  Promise.all(arr.map(file => new Promise((resolve) => {
+}
+
+function readDroppedJsonFile(file) {
+  if (!file) return Promise.resolve({ ok: false, error: 'Empty file', fileName: '(unknown)' });
+  if (Number(file.size) > MAX_IMPORT_FILE_BYTES) {
+    return Promise.resolve({ ok: false, error: formatOversizeFileMsg(file), fileName: file.name, file });
+  }
+  return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        resolve({ ok: true, parsed: JSON.parse(ev.target.result), fileName: file.name });
+        resolve({ ok: true, parsed: JSON.parse(ev.target.result), fileName: file.name, file });
       } catch (err) {
-        resolve({ ok: false, error: err.message, fileName: file.name });
+        resolve({ ok: false, error: err.message, fileName: file.name, file });
       }
     };
-    reader.onerror = () => resolve({ ok: false, error: 'File read error', fileName: file.name });
+    reader.onerror = () => resolve({ ok: false, error: reader.error?.message || 'File read error', fileName: file.name, file });
     reader.readAsText(file);
-  }))).then(results => {
-    const valid = results.filter(r => r.ok);
-    if (valid.length === 0) {
-      alert(L("msg.json_parse_err", { err: results[0]?.error || 'Invalid JSON' }));
+  });
+}
+
+async function handleDroppedFiles(fileList) {
+  const arr = Array.from(fileList || []);
+  if (arr.length === 0) return;
+  if (arr.length === 1) {
+    if (Number(arr[0]?.size) > MAX_IMPORT_FILE_BYTES) {
+      showBatchDropErrorsNotice([{ fileName: arr[0].name, error: formatOversizeFileMsg(arr[0]) }]);
       return;
     }
-    const orbOrProgItems = [];
-    valid.forEach(r => {
-      if (r.parsed?.heroines) return;
-      orbOrProgItems.push(r);
-    });
-    if (orbOrProgItems.length > 0 && typeof loadExternalOrbBatch === 'function') {
-      const res = loadExternalOrbBatch(orbOrProgItems, { autoOpenIfSingle: false });
-      if (res.ok) {
-        if (typeof closeAllModals === 'function') closeAllModals(true);
-        if (!saveData) {
-          saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
-          initialSaveData = structuredClone(saveData);
-        }
-        versionWarnDismissed = false;
-        mainNav.style.display = 'flex';
-        updateVersionWarnBanner();
-        updateProgressStatusBadge();
-        switchSection('external', 'orbs_mgr');
-        return;
-      }
-    }
-    // 若皆為主存檔則載入首份
     handleFile(arr[0]);
+    return;
+  }
+
+  // 多檔拖曳：每批 10 檔分批讀取（避免同時讀取大量檔案峰值），單檔 > 20 MB 預先攔截，失敗清單完整彙總
+  const results = [];
+  for (let i = 0; i < arr.length; i += DROP_BATCH_SIZE) {
+    const batch = arr.slice(i, i + DROP_BATCH_SIZE);
+    const batchRes = await Promise.all(batch.map(readDroppedJsonFile));
+    results.push(...batchRes);
+  }
+
+  const failed = results.filter(r => !r.ok);
+  const valid = results.filter(r => r.ok);
+  if (failed.length > 0) {
+    showBatchDropErrorsNotice(failed);
+  }
+  if (valid.length === 0) return;
+
+  const orbOrProgItems = [];
+  valid.forEach(r => {
+    if (r.parsed?.heroines) return;
+    orbOrProgItems.push(r);
   });
+  if (orbOrProgItems.length > 0 && typeof loadExternalOrbBatch === 'function') {
+    const res = loadExternalOrbBatch(orbOrProgItems, { autoOpenIfSingle: false });
+    if (res.ok) {
+      if (typeof closeAllModals === 'function') closeAllModals(true);
+      if (!saveData) {
+        saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
+        initialSaveData = structuredClone(saveData);
+      }
+      versionWarnDismissed = false;
+      mainNav.style.display = 'flex';
+      updateVersionWarnBanner();
+      updateProgressStatusBadge();
+      switchSection('external', 'orbs_mgr');
+      return;
+    }
+  }
+  // 若皆為主存檔則載入首份有效檔
+  const firstMain = valid.find(r => r.file) || results[0];
+  if (firstMain?.file) handleFile(firstMain.file);
 }
 
 document.body.addEventListener('drop', (e) => {
@@ -921,7 +970,12 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     const pop = document.getElementById('uiPrefsPopover');
     if (pop && pop.style.display !== 'none') {
+      const returnToPrefsBtn = pop.contains(document.activeElement);
       closeUiPrefsPopover();
+      if (returnToPrefsBtn) {
+        const prefsBtn = document.getElementById('uiPrefsBtn');
+        if (prefsBtn && typeof prefsBtn.focus === 'function') prefsBtn.focus();
+      }
       return;
     }
     if (modalOpen) {
@@ -1044,7 +1098,12 @@ function switchSection(sec, sub = null) {
     currentSubTab = 'lab_scenarios';
   }
   if (currentSection === 'characters' && currentSubTab) lastDynamicSubTab = currentSubTab;
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === currentSection));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const isActive = Boolean(b.dataset.sec && b.dataset.sec === currentSection);
+    b.classList.toggle('active', isActive);
+    if (isActive) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   renderSubNav();
   renderEditor();
 }
@@ -1052,6 +1111,39 @@ function switchSection(sec, sub = null) {
 function jumpToCharacter(subKey) {
   switchSection('characters', subKey);
 }
+
+// 全站角色連結事件委派（涵蓋 #editorArea 與 #globalModalBody，取代內嵌 onclick 並支援鍵盤 Enter / Space）
+function _triggerJumpCharElement(el) {
+  const target = el?.dataset?.jumpChar;
+  if (!target) return;
+  if (el.dataset.closeModals === '1' && typeof closeAllModals === 'function') {
+    if (closeAllModals() === false) return;
+  }
+  jumpToCharacter(target);
+}
+
+(function initJumpCharDelegation() {
+  const findTarget = (node) => {
+    const baseEl = (node && typeof node.closest === 'function') ? node : node?.parentElement;
+    if (!baseEl) return null;
+    const link = baseEl.closest('[data-jump-char]');
+    if (!link) return null;
+    if (!link.closest('#editorArea, #globalModalBody')) return null;
+    return link;
+  };
+  document.addEventListener('click', (e) => {
+    const link = findTarget(e.target);
+    if (!link) return;
+    _triggerJumpCharElement(link);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const link = findTarget(e.target);
+    if (!link) return;
+    e.preventDefault();
+    _triggerJumpCharElement(link);
+  });
+})();
 
 function renderSubNav() {
   if (currentSection === 'lab' && currentSubTab === 'lab_macros') {
@@ -1063,7 +1155,9 @@ function renderSubNav() {
   items.forEach(item => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `sub-btn ${item.extraClass || ''} ${!item.isAction && currentSubTab === item.id ? 'active' : ''}`;
+    const isActiveSub = !item.isAction && currentSubTab === item.id;
+    btn.className = `sub-btn ${item.extraClass || ''} ${isActiveSub ? 'active' : ''}`;
+    if (isActiveSub) btn.setAttribute('aria-current', 'page');
     if (item.alignRight) btn.style.marginLeft = 'auto';
     btn.textContent = item.label;
     btn.onclick = () => {

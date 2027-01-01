@@ -29,7 +29,7 @@ function buildExperimentalBanner(text) {
   div.className = 'hint';
   div.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af; margin-bottom:8px; line-height:1.55;';
   const baseLine = document.createElement('div');
-  baseLine.innerHTML = L('modal.adv.banner_html', { text: text || L('modal.adv.banner_default') });
+  baseLine.innerHTML = L('modal.adv.banner_html', { text: escapeHtml(text || L('modal.adv.banner_default')) });
   const estLine = document.createElement('div');
   estLine.style.cssText = 'font-size:0.92em; color:#fab387; margin-top:3px;';
   estLine.textContent = _advL(

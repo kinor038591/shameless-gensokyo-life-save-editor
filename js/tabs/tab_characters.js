@@ -702,7 +702,7 @@ function renderPcEditor(area) {
       includeM2F: false,
       isPcView: true,
       rowsSpec: heroKeys.map(hKey => ({
-        targetHtml: `🎀 ${typeof getHeroNameLinkHtml === 'function' ? getHeroNameLinkHtml(hKey, false) : `<span class="char-link" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${escapeHtml(getHeroineName(hKey, true))}</span>`}`,
+        targetHtml: `🎀 ${typeof getHeroNameLinkHtml === 'function' ? getHeroNameLinkHtml(hKey, false) : `<span class="char-link" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hKey)}">${escapeHtml(getHeroineName(hKey, true))}</span>`}`,
         side: saveData.heroines[hKey].sides.pc,
         sideInitPath: ["heroines", hKey, "sides", "pc"],
         flagStateKey: `pc_${hKey}_flags`,
@@ -1004,7 +1004,7 @@ function renderHeroineEditor(area, hKey) {
   if (h.sides?.pc) {
     const pcName = saveData.pc?.name || L('common.pc_default');
     relRowsSpec.push({
-      targetHtml: `<span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(pcName)}</span>`,
+      targetHtml: `<span class="char-link" role="button" tabindex="0" data-jump-char="pc">👤 ${escapeHtml(pcName)}</span>`,
       side: h.sides.pc,
       sideInitPath: ["heroines", hKey, "sides", "pc"],
       flagStateKey: `hero_${hKey}_pc_flags`,
@@ -1018,7 +1018,7 @@ function renderHeroineEditor(area, hKey) {
     const man = saveData.men?.[mKey];
     const manName = man?.name || mKey;
     relRowsSpec.push({
-      targetHtml: `<span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(mKey)}')">🧑 ${escapeHtml(manName)}</span>`,
+      targetHtml: `<span class="char-link" role="button" tabindex="0" data-jump-char="man:${escapeHtml(mKey)}">🧑 ${escapeHtml(manName)}</span>`,
       side: h.sides?.[mKey] || null,
       sideInitPath: ["heroines", hKey, "sides", mKey],
       flagStateKey: `hero_${hKey}_${mKey}_flags`,
@@ -1167,8 +1167,8 @@ function renderManEditor(area, manKey, opts = {}) {
       rowsSpec: heroKeys.map(hKey => {
         const hCls = typeof getHeroColorClass === 'function' ? getHeroColorClass(hKey) : '';
         const targetHtml = inModal
-          ? `🎀 <span class="char-link ${hCls}" onclick="if(typeof closeAllModals==='function')closeAllModals();jumpToCharacter('hero:${escapeHtml(hKey)}')">${escapeHtml(getHeroineName(hKey, true))}</span>`
-          : `🎀 ${typeof getHeroNameLinkHtml === 'function' ? getHeroNameLinkHtml(hKey, false) : `<span class="char-link ${hCls}" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${escapeHtml(getHeroineName(hKey, true))}</span>`}`;
+          ? `🎀 <span class="char-link ${hCls}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hKey)}" data-close-modals="1">${escapeHtml(getHeroineName(hKey, true))}</span>`
+          : `🎀 ${typeof getHeroNameLinkHtml === 'function' ? getHeroNameLinkHtml(hKey, false) : `<span class="char-link ${hCls}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hKey)}">${escapeHtml(getHeroineName(hKey, true))}</span>`}`;
         return {
           targetHtml,
           side: saveData.heroines[hKey]?.sides?.[manKey] || null,

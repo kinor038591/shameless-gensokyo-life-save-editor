@@ -135,7 +135,11 @@ function triggerImportBlueprintsJSON(onImported) {
         const parsed = JSON.parse(reader.result);
         const res = importAllBlueprintsPayload(parsed);
         if (!res.ok) {
-          alert(L('bp.import_invalid'));
+          if (res.storageError && typeof notifyStorageWriteFailure === 'function') {
+            notifyStorageWriteFailure(res.reason);
+          } else {
+            alert(L('bp.import_invalid'));
+          }
           return;
         }
         alert(L('bp.import_ok', { man: res.manCount, hero: res.heroCount, pc: res.pcCount || 0, roster: res.rosterCount }));
@@ -286,7 +290,10 @@ function buildBlueprintToolbar({
       curList.push({ id: newId, name: bpName, ...extracted });
       _bpSelectedId[selKey] = newId;
     }
-    saveBlueprints(type, curList);
+    const saveRes = saveBlueprints(type, curList);
+    if (saveRes && saveRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(saveRes.reason);
+    }
     if (typeof onRefresh === 'function') onRefresh(false);
   };
 
@@ -537,7 +544,10 @@ function buildBlueprintToolbar({
     if (!bp || bp.readOnly) return;
     if (!confirm(L('bp.del_confirm', { name: bp.name }))) return;
     const next = loadBlueprints(type).filter(b => b.id !== bp.id);
-    saveBlueprints(type, next);
+    const saveRes = saveBlueprints(type, next);
+    if (saveRes && saveRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(saveRes.reason);
+    }
     _bpSelectedId[selKey] = getGroupedBlueprints(type, effectiveKey, isRecruit, targetObj).all[0]?.id || '';
     if (typeof onRefresh === 'function') onRefresh(false);
   };

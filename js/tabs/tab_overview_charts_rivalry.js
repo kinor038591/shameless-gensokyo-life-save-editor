@@ -214,7 +214,7 @@ function _renderRivalryHeroArenaCard(host, state) {
       headBadges += `<span class="mini-tag info">${escapeHtml(L('ov.status.alert_lodge', { who: getShortActorLabel(h.lodge_with) }))}</span>`;
     }
     head.innerHTML = `
-      <span class="char-link ${getHeroColorClass(hKey)}" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${escapeHtml(getHeroineName(hKey, true))}</span>
+      <span class="char-link ${getHeroColorClass(hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hKey)}">${escapeHtml(getHeroineName(hKey, true))}</span>
       <div style="display:flex; gap:4px; flex-wrap:wrap;">${headBadges}</div>
     `;
     box.appendChild(head);
@@ -326,7 +326,7 @@ function _renderRivalryHeroArenaCard(host, state) {
       strip.className = `chart-best-strip ${isNotLead ? 'is-mismatch' : ''}`;
       strip.innerHTML = `
         <div class="chart-best-strip-main">
-          <span>🏆 ${L('ov.chart.best_strip_lbl')} <strong style="color:#f9e2af;">${sat}</strong> <span style="color:#89dceb;">(${pct}%)</span> · <strong>${escapeHtml(actorDisp)}</strong> · D${best.day ?? '?'}</span>
+          <span>🏆 ${L('ov.chart.best_strip_lbl')} <strong style="color:#f9e2af;">${sat}</strong> <span style="color:#89dceb;">(${pct}%)</span> · <strong>${escapeHtml(actorDisp)}</strong> · D${escapeHtml(best.day ?? '?')}</span>
           ${bestDarkBadge}
           ${isNotLead ? `<span class="mini-tag warn">${L('ov.chart.best_not_lead')}</span>` : ''}
         </div>
@@ -420,9 +420,9 @@ function _renderRivalryHeroArenaCard(host, state) {
             <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
               <span class="chart-rank-num">#${idx + 1}</span>
               ${isChartActorJumpable(aId)
-                ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(getChartActorDisplay(aId))}</span>`
+                ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(getChartActorDisplay(aId))}</span>`
                 : `<span style="color:#7f849c;">${escapeHtml(getChartActorDisplay(aId))}</span>`}
-              <span class="rel-badge chart-rel-badge rel-${rel}"${hateTipAttr}>${escapeHtml(relLbl + pubTag)}</span>
+              <span class="rel-badge chart-rel-badge rel-${safeChartCssToken(rel)}"${hateTipAttr}>${escapeHtml(relLbl + pubTag)}</span>
               ${extraTags}
             </div>
             <div class="chart-rival-nums">
@@ -575,7 +575,7 @@ function _renderRivalryEffRhythmTable(effCard, sortedPairs, m) {
     const cs = m.slow(p);
 
     const actorHtml = isJumpable
-      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(aJump)}')">${escapeHtml(aDisp)}</span>`
+      ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(aJump)}">${escapeHtml(aDisp)}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
 
     const togHtml = tog > 0
@@ -610,11 +610,11 @@ function _renderRivalryEffRhythmTable(effCard, sortedPairs, m) {
     }
 
     tr.innerHTML = `
-      <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${escapeHtml(hName)}</span></td>
+      <td><span class="char-link ${getHeroColorClass(p.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(p.hKey)}">${escapeHtml(hName)}</span></td>
       <td>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
           ${actorHtml}
-          <span class="rel-badge chart-rel-badge rel-${rel}">${escapeHtml(relLbl)}</span>
+          <span class="rel-badge chart-rel-badge rel-${safeChartCssToken(rel)}">${escapeHtml(relLbl)}</span>
         </div>
       </td>
       <td style="font-variant-numeric:tabular-nums;"><strong>${sx}</strong></td>
@@ -671,7 +671,7 @@ function _renderRivalryEffSummaryTable(effCard, sortedPairs, isAllMode, m) {
     const ncTxt = isAllMode ? buildChartNonconText(p.noncon) : '';
     const ncTipBody = isAllMode ? buildChartNonconTipBody(p.noncon) : '';
     const ncHtml = ncTxt
-      ? ` <span class="chart-noncon-tag" data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.tip_noncon_badge'))}" data-ctip-body="${escapeHtml(ncTipBody)}">${escapeHtml(ncTxt)}</span>`
+      ? ` <span class="chart-noncon-tag" data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.tip_noncon_badge'))}" data-ctip-html="1" data-ctip-body="${escapeHtml(ncTipBody)}">${escapeHtml(ncTxt)}</span>`
       : '';
 
     const avgStyle = (topAvgVal > 0 && av === topAvgVal && sx > 0) ? 'color:#f9e2af; font-weight:bold;' : 'color:#89dceb; font-weight:bold;';
@@ -704,7 +704,7 @@ function _renderRivalryEffSummaryTable(effCard, sortedPairs, isAllMode, m) {
     }
 
     const actorHtml = isJumpable
-      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(aJump)}')">${escapeHtml(aDisp)}</span>`
+      ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(aJump)}">${escapeHtml(aDisp)}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
 
     const wcBits = [];
@@ -712,11 +712,11 @@ function _renderRivalryEffSummaryTable(effCard, sortedPairs, isAllMode, m) {
     if (ch > 0) wcBits.push(`${L('ov.chart.eff_ch_short')} <strong style="color:#f9e2af;">${chPct}%</strong> <span class="ov-val-muted">(${ch})</span>`);
 
     tr.innerHTML = `
-      <td><span class="char-link ${getHeroColorClass(p.hKey)}" onclick="jumpToCharacter('hero:${p.hKey}')">${escapeHtml(hName)}</span></td>
+      <td><span class="char-link ${getHeroColorClass(p.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(p.hKey)}">${escapeHtml(hName)}</span></td>
       <td>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
           ${actorHtml}${firstMark}${mismatchTag}
-          <span class="rel-badge chart-rel-badge rel-${rel}">${escapeHtml(relLbl)}</span>
+          <span class="rel-badge chart-rel-badge rel-${safeChartCssToken(rel)}">${escapeHtml(relLbl)}</span>
         </div>
       </td>
       <td style="font-variant-numeric:tabular-nums;">
@@ -805,7 +805,7 @@ function _renderRivalryEffBarsView(effCard, state) {
     const hName = getHeroineName(row.hKey, true);
     const line = document.createElement('div');
     line.className = 'chart-bar-row';
-    line.innerHTML = `<div class="chart-bar-lbl"><span class="char-link ${getHeroColorClass(row.hKey)}" onclick="jumpToCharacter('hero:${row.hKey}')">${escapeHtml(hName)}</span></div>`;
+    line.innerHTML = `<div class="chart-bar-lbl"><span class="char-link ${getHeroColorClass(row.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(row.hKey)}">${escapeHtml(hName)}</span></div>`;
 
     const track = document.createElement('div');
     track.className = 'chart-bar-track';
@@ -893,7 +893,7 @@ function _renderRivalryEfficiencyCard(host, state, rivalryByHero) {
     const bActWrap = document.createElement('label');
     bActWrap.className = 'graph-inline-check';
     bActWrap.setAttribute('data-ctip-title', L('ov.chart.active_only_toggle'));
-    bActWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.active_only_tip')));
+    bActWrap.setAttribute('data-ctip-body', L('ov.chart.active_only_tip'));
     const bActChk = document.createElement('input');
     bActChk.type = 'checkbox';
     bActChk.checked = getChartActiveHeroinesOnly();
@@ -1162,7 +1162,7 @@ function _renderRivalryMenArenaCard(host, state) {
       ? ` data-ctip-title="${escapeHtml(getChartActorDisplay(r.actorId))}" data-ctip-body="${escapeHtml(tasteTip)}"`
       : '';
     const nameHtml = isChartActorJumpable(r.actorId)
-      ? `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(getChartActorDisplay(r.actorId))}</span>`
+      ? `<span class="char-link"${nameTipAttr} role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(getChartActorDisplay(r.actorId))}</span>`
       : `<span style="color:#7f849c;"${nameTipAttr}>${escapeHtml(getChartActorDisplay(r.actorId))}</span>`;
 
     const tasteTraitKey = !r.isPc ? String(obj?.axes?.taste_trait || '') : '';
@@ -1239,7 +1239,7 @@ function _renderRivalryMenArenaCard(host, state) {
     }
     if (specTipLines.length > 0) {
       const badgeTxt = actEntries.length > 0 ? L('ov.chart.arena_acts_badge') : L('item.stamina');
-      actsTipAttr = ` data-ctip-title="${escapeHtml(getChartActorDisplay(r.actorId))}" data-ctip-badge="${escapeHtml(badgeTxt)}" data-ctip-body="${escapeHtml(specTipLines.join(''))}"`;
+      actsTipAttr = ` data-ctip-title="${escapeHtml(getChartActorDisplay(r.actorId))}" data-ctip-badge="${escapeHtml(badgeTxt)}" data-ctip-html="1" data-ctip-body="${escapeHtml(specTipLines.join(''))}"`;
     }
 
     tr.innerHTML = `

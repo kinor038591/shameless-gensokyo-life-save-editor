@@ -87,12 +87,17 @@ function bindChartTips(rootEl, showTip = null, moveTip = null, hideTip = null) {
     el.addEventListener('mouseenter', (ev) => {
       const title = el.getAttribute('data-ctip-title') || '';
       const badge = el.getAttribute('data-ctip-badge') || '';
-      const body = el.getAttribute('data-ctip-body') || '';
+      const rawBody = el.getAttribute('data-ctip-body') || '';
+      const body = el.getAttribute('data-ctip-html') === '1' ? rawBody : escapeHtml(rawBody);
       sTip(ev, title, badge, body);
     });
     el.addEventListener('mousemove', mTip);
     el.addEventListener('mouseleave', hTip);
   });
+}
+
+function safeChartCssToken(val) {
+  return String(val || '').replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
 function getChartHeroColor(hKey, idx = 0) {

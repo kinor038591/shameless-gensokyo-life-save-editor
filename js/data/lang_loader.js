@@ -10,19 +10,6 @@ const SUPPORTED_LANGS = {
   ko:    { label: '한국어',   htmlLang: 'ko',      file: 'js/data/lang_ko.js',    dict: () => (typeof LANG_KO !== 'undefined' ? LANG_KO : {}) }
 };
 
-// 切換語系確認提示（免載入其他 4 份完整字典即可顯示目標語系確認文）
-const LANG_RELOAD_CONFIRM_MSGS = {
-  "zh_tw": "切換語言需要重新載入頁面，未匯出的修改將會遺失，確定要切換嗎？",
-  "zh_cn": "切换语言需要重新加载页面，未导出的修改将会遗失，确定要切换吗？",
-  "ja": "言語を切り替えるためページを再読み込みします。\n未出力の編集内容は失われますがよろしいですか？",
-  "en": "Switching language requires reloading the page.\nUnsaved edits will be lost. Continue?",
-  "ko": "언어를 변경하려면 페이지를 새로고침해야 하며, 내보내지 않은 수정 사항은 사라집니다. 전환하시겠습니까?"
-};
-
-function getLangReloadConfirmMsg(langCode) {
-  return LANG_RELOAD_CONFIRM_MSGS[langCode] || LANG_RELOAD_CONFIRM_MSGS.zh_tw || '';
-}
-
 function detectBrowserLanguage() {
   const raw = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
   if (raw.startsWith('ja')) return 'ja';

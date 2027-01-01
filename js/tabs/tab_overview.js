@@ -84,7 +84,7 @@ function getHeroNameLinkHtml(hKey, showResDot = true) {
       resBadge += ` <span class="ov-res-dot lodge" title="${escapeHtml(L('ov.rel.badge_lodge_tip', { man: manName }))}">${escapeHtml(L('ov.rel.badge_lodge'))}</span>`;
     }
   }
-  return `<span class="char-link ${colorCls}" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${hShort}</span>${resBadge}`;
+  return `<span class="char-link ${colorCls}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hKey)}">${hShort}</span>${resBadge}`;
 }
 
 function getRoomSightLabel(sightKey) {
@@ -584,7 +584,7 @@ function renderRelMatrixOverview(area) {
 
   const showManHeaderBadges = ovRelPrefs.base === 'm2f' || ovRelPrefs.both;
   let html = `<thead><tr><th>${escapeHtml(L('ov.rel_matrix.th_hero'))}</th>`;
-  html += `<th><span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(saveData.pc?.name || L('common.pc_default'))}</span></th>`;
+  html += `<th><span class="char-link" role="button" tabindex="0" data-jump-char="pc">👤 ${escapeHtml(saveData.pc?.name || L('common.pc_default'))}</span></th>`;
   manKeys.forEach(mKey => {
     const man = saveData.men[mKey];
     let manBadges = '';
@@ -593,7 +593,7 @@ function renderRelMatrixOverview(area) {
       if (man.gave_up) bList.push(`<span class="mini-tag">${escapeHtml(L('ov.samesex.flag_gave_up'))}</span>`);
       if (bList.length > 0) manBadges = `<div class="mini-tag-list">${bList.join('')}</div>`;
     }
-    html += `<th><span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(mKey)}')">🧑 ${escapeHtml(man.name || mKey)}</span>${manBadges}</th>`;
+    html += `<th><span class="char-link" role="button" tabindex="0" data-jump-char="man:${escapeHtml(mKey)}">🧑 ${escapeHtml(man.name || mKey)}</span>${manBadges}</th>`;
   });
   html += `</tr></thead><tbody>`;
 
@@ -646,12 +646,12 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
     const devHtml = (showDev && meta.dev > 0) ? `<div class="ov-dev-mini">💗 ${meta.dev}</div>` : '';
     let tagHtml = '';
     if (showFull && meta.tags.length > 0) {
-      tagHtml = `<div class="mini-tag-list">${meta.tags.map(t => `<span class="mini-tag ${t.cls}">${t.text}</span>`).join('')}</div>`;
+      tagHtml = `<div class="mini-tag-list">${meta.tags.map(t => `<span class="mini-tag ${t.cls}">${escapeHtml(t.text)}</span>`).join('')}</div>`;
     } else if (!showFull && meta.tags.length > 0) {
       const hasWarn = meta.tags.some(t => t.cls === 'warn');
       tagHtml = `<div class="ov-compact-dot ${hasWarn ? 'warn' : ''}">+${meta.tags.length}</div>`;
     }
-    return `<td class="ov-heat-cell ${heatCls}" title="${safeTip}"><div class="ov-rel-lbl">${meta.label}</div><div class="ov-big-num">${meta.aff}</div>${devHtml}${tagHtml}</td>`;
+    return `<td class="ov-heat-cell ${heatCls}" title="${safeTip}"><div class="ov-rel-lbl">${escapeHtml(meta.label)}</div><div class="ov-big-num">${meta.aff}</div>${devHtml}${tagHtml}</td>`;
   }
 
   // 同居男角欄
@@ -674,7 +674,7 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
   if (tasteTipTxt) tipParts.push(tasteTipTxt);
   const safeTip = escapeHtml(tipParts.join('｜'));
 
-  const relLblHtml = (!isM2FBase || showBoth) ? `<div class="ov-rel-lbl">${meta.label}</div>` : '';
+  const relLblHtml = (!isM2FBase || showBoth) ? `<div class="ov-rel-lbl">${escapeHtml(meta.label)}</div>` : '';
   let numHtml = '';
   if (showBoth) {
     numHtml = `<div class="ov-both-nums"><span class="dir-f2m">${L('ov.rel.both_f')} <strong>${meta.aff}</strong></span><span class="ov-sep">/</span><span class="dir-m2f">${L('ov.rel.both_m')} <strong>${mAff}</strong></span></div>`;
@@ -698,7 +698,7 @@ function buildRelHeatCellHtml({ sideObj, manObj, hKey }) {
     extraTags.push(`<span class="mini-tag" style="${tStyle} ${tColor}" title="${safeTasteTip}">${tLabel}</span>`);
   }
   if (showFull && meta.tags.length > 0) {
-    meta.tags.forEach(t => extraTags.push(`<span class="mini-tag ${t.cls}">${t.text}</span>`));
+    meta.tags.forEach(t => extraTags.push(`<span class="mini-tag ${t.cls}">${escapeHtml(t.text)}</span>`));
   }
 
   let badgesHtml = '';
@@ -743,7 +743,7 @@ function renderStatusBoardOverview(area) {
       pcStaminaTagHtml = buildOverviewDrugTagHtml('stamina', `💊 ${stLbl}`, tipTxt);
     }
     leftPart.innerHTML = `
-      <span class="char-link" onclick="jumpToCharacter('pc')">👤 ${escapeHtml(pc.name || L('common.pc_default'))}</span>
+      <span class="char-link" role="button" tabindex="0" data-jump-char="pc">👤 ${escapeHtml(pc.name || L('common.pc_default'))}</span>
       <span class="mini-tag info">${escapeHtml(L('stat.ap'))}: <strong>${escapeHtml(saveData.ap ?? 0)}</strong></span>
       <span class="mini-tag">${escapeHtml(L('stat.stamina'))}: <strong>${escapeHtml(pc.stamina ?? 0)}/${escapeHtml(pc.stamina_max ?? 0)}</strong></span>
       <span class="mini-tag">${escapeHtml(L('stat.money'))}: <strong>${escapeHtml(pc.money ?? 0)}</strong></span>
@@ -1086,7 +1086,7 @@ function renderStatusBoardOverview(area) {
 
     // 1. 角色
     const tdName = document.createElement('td');
-    tdName.innerHTML = `<span class="char-link"${nameTipAttr} onclick="jumpToCharacter('man:${escapeHtml(mKey)}')">🧑 ${escapeHtml(m.name || mKey)}</span>`;
+    tdName.innerHTML = `<span class="char-link"${nameTipAttr} role="button" tabindex="0" data-jump-char="man:${escapeHtml(mKey)}">🧑 ${escapeHtml(m.name || mKey)}</span>`;
     tr.appendChild(tdName);
 
     // 2. 所在位置（含即時親密／約會／兩人獨處提示）
@@ -1282,7 +1282,7 @@ function renderSameSexOverview(area) {
     tbl.className = 'rel-table ov-heat-table';
     let html = `<thead><tr><th>${escapeHtml(L('ov.rel_matrix.th_hero'))}</th>`;
     hKeys.forEach(k => {
-      html += `<th><span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${escapeHtml(k)}')">${escapeHtml(getHeroineName(k, true))}</span></th>`;
+      html += `<th><span class="char-link ${getHeroColorClass(k)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(k)}">${escapeHtml(getHeroineName(k, true))}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
@@ -1343,7 +1343,7 @@ function renderSameSexOverview(area) {
       const pcTier = typeof getManToPcAffTier === 'function' ? getManToPcAffTier(pcAff) : null;
       const pcLblHtml = pcTier ? `<div class="ov-rel-lbl">${escapeHtml(pcTier.label)}</div>` : '';
 
-      html += `<tr><td class="ov-row-head"><span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(rKey)}')">🧑 ${escapeHtml(man.name || rKey)}</span></td>`;
+      html += `<tr><td class="ov-row-head"><span class="char-link" role="button" tabindex="0" data-jump-char="man:${escapeHtml(rKey)}">🧑 ${escapeHtml(man.name || rKey)}</span></td>`;
       html += `<td class="${moodCls}"><strong>${moodVal}</strong></td>`;
       html += `<td class="ov-heat-cell ${pcHeat}">${pcLblHtml}<div class="ov-big-num">${pcAff}</div></td>`;
 

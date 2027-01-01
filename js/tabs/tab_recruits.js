@@ -54,7 +54,10 @@ function loadRecruitRosters() {
 function saveRecruitRosters(list) {
   try {
     localStorage.setItem(RECRUIT_ROSTER_STORAGE_KEY, JSON.stringify(list));
-  } catch (_) {}
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: err?.name || err?.message || 'StorageError' };
+  }
 }
 
 function getRecruitNameCollisions(cand, idx, recList) {
@@ -344,7 +347,10 @@ function renderRecruitsEditor(area) {
       list.push({ id: newId, name, members });
       selectedRosterId = newId;
     }
-    saveRecruitRosters(list);
+    const saveRes = saveRecruitRosters(list);
+    if (saveRes && saveRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(saveRes.reason);
+    }
     rosterNameInp.value = '';
     area.innerHTML = '';
     renderRecruitsEditor(area);
@@ -400,7 +406,10 @@ function renderRecruitsEditor(area) {
     if (!target) return;
     if (!confirm(L('recruit.roster_del_confirm', { name: target.name }))) return;
     const nextList = loadRecruitRosters().filter(r => r.id !== target.id);
-    saveRecruitRosters(nextList);
+    const saveRes = saveRecruitRosters(nextList);
+    if (saveRes && saveRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(saveRes.reason);
+    }
     selectedRosterId = nextList[0]?.id || '';
     area.innerHTML = '';
     renderRecruitsEditor(area);

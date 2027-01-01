@@ -2060,7 +2060,7 @@ function renderManOkManager(area) {
   manKeys.forEach(mk => {
     const th = document.createElement('th');
     const mName = saveData.men?.[mk]?.name || mk;
-    th.innerHTML = `<span class="char-link" onclick="jumpToCharacter('man:${escapeHtml(mk)}')">🧑 ${escapeHtml(mName)}</span>`;
+    th.innerHTML = `<span class="char-link" role="button" tabindex="0" data-jump-char="man:${escapeHtml(mk)}">🧑 ${escapeHtml(mName)}</span>`;
     headTr.appendChild(th);
   });
 
@@ -2082,7 +2082,7 @@ function renderManOkManager(area) {
     const relLbl = (typeof REL_LABELS !== 'undefined' && REL_LABELS[relPc]) ? REL_LABELS[relPc] : relPc;
     const heroLink = (typeof getHeroNameLinkHtml === 'function')
       ? getHeroNameLinkHtml(hk, false)
-      : `<span class="char-link" onclick="jumpToCharacter('hero:${escapeHtml(hk)}')">${escapeHtml(getHeroineName(hk, true))}</span>`;
+      : `<span class="char-link" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hk)}">${escapeHtml(getHeroineName(hk, true))}</span>`;
     tdHero.innerHTML = `<div>🎀 ${heroLink}</div><div style="font-size:0.75em; color:var(--text-muted); margin-top:2px;">${escapeHtml(relLbl)}</div>`;
     tr.appendChild(tdHero);
 

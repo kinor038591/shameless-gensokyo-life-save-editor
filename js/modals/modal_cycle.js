@@ -167,7 +167,8 @@ function buildCycleCalibratorCard(isModal = false, opts = null) {
       '已啟用自動推算公式，直接修改下方下拉選單即可改寫危險日；右側 💊 可切換當日排卵藥效。'
     );
   } else {
-    hintDiv.innerHTML = isManual ? L('modal.cycle.hint_manual_html', { status: statusText }) : L('modal.cycle.hint_auto_html', { status: statusText });
+    const safeStatus = escapeHtml(statusText);
+    hintDiv.innerHTML = isManual ? L('modal.cycle.hint_manual_html', { status: safeStatus }) : L('modal.cycle.hint_auto_html', { status: safeStatus });
   }
   cycleCard.appendChild(hintDiv);
 

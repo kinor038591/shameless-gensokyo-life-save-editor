@@ -57,12 +57,24 @@ function renderSettingsModalContent(body) {
     return row;
   };
 
+  const reportSnapPrefErr = () => {
+    const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
+    if (stErr && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(stErr.message);
+      return true;
+    }
+    return false;
+  };
+
   const optExpLoc = L('modal.settings.opt_export_confirm');
   sec1.appendChild(mkCheckRow(
     (optExpLoc && optExpLoc !== 'modal.settings.opt_export_confirm') ? optExpLoc : '匯出存檔前自動開啟「📋 本次異動確認」彈窗（預設關閉）',
     prefs.confirmChangesBeforeExport,
     (v) => {
-      if (typeof saveEditorGlobalPrefs === 'function') saveEditorGlobalPrefs({ confirmChangesBeforeExport: v });
+      if (typeof saveEditorGlobalPrefs === 'function') {
+        saveEditorGlobalPrefs({ confirmChangesBeforeExport: v });
+        reportSnapPrefErr();
+      }
       rerenderSelf();
     }
   ));
@@ -72,7 +84,10 @@ function renderSettingsModalContent(body) {
     (optAutoLoc && optAutoLoc !== 'modal.settings.opt_snap_auto') ? optAutoLoc : '載入主存檔時自動套用已啟用之數值快照',
     prefs.snapshotAutoApply,
     (v) => {
-      if (typeof saveEditorGlobalPrefs === 'function') saveEditorGlobalPrefs({ snapshotAutoApply: v });
+      if (typeof saveEditorGlobalPrefs === 'function') {
+        saveEditorGlobalPrefs({ snapshotAutoApply: v });
+        reportSnapPrefErr();
+      }
       if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
       rerenderSelf();
     }
@@ -105,6 +120,7 @@ function renderSettingsModalContent(body) {
     b.onclick = () => {
       if (typeof saveEditorGlobalPrefs === 'function') {
         saveEditorGlobalPrefs({ snapshotAutoReminderMode: opt.id });
+        reportSnapPrefErr();
       }
       rerenderSelf();
     };
@@ -120,7 +136,10 @@ function renderSettingsModalContent(body) {
       : '顯示第 9 分頁「🔬 實機測試沙盒」子頁（進階 JSON 多重搜尋、路徑探針與實驗寫入用）',
     prefs.showLabSandbox !== false,
     (v) => {
-      if (typeof saveEditorGlobalPrefs === 'function') saveEditorGlobalPrefs({ showLabSandbox: v });
+      if (typeof saveEditorGlobalPrefs === 'function') {
+        saveEditorGlobalPrefs({ showLabSandbox: v });
+        reportSnapPrefErr();
+      }
       if (typeof saveData !== 'undefined' && saveData && typeof currentSection !== 'undefined' && currentSection === 'lab') {
         if (!v && currentSubTab === 'lab_sandbox') {
           currentSubTab = 'lab_scenarios';
@@ -248,21 +267,26 @@ function renderSettingsModalContent(body) {
           if (parsed.format === 'sgl_editor_full_backup_v1') {
             let bpCount = 0;
             let rCount = 0;
+            let storageErrReason = '';
             if (parsed.blueprintsPayload && typeof importAllBlueprintsPayload === 'function') {
               const br = importAllBlueprintsPayload(parsed.blueprintsPayload);
-              if (br.ok) {
-                bpCount = br.manCount + br.heroCount + (br.pcCount || 0);
-                rCount = br.rosterCount;
+              if (br.storageError) storageErrReason = br.reason || storageErrReason;
+              if (br.ok || br.storageError) {
+                bpCount = (br.manCount || 0) + (br.heroCount || 0) + (br.pcCount || 0);
+                rCount = br.rosterCount || 0;
               }
             }
             let snCount = 0;
             if (parsed.snapshotsPayload && typeof importSnapshotsPayload === 'function') {
               const sr = importSnapshotsPayload(parsed.snapshotsPayload);
-              if (sr.ok) snCount = sr.count;
+              if (sr.storageError) storageErrReason = sr.reason || storageErrReason;
+              if (sr.ok || sr.storageError) snCount = sr.count || 0;
             }
             let prCount = 0;
             if (parsed.prefsMap && typeof restoreAllEditorPrefsBackup === 'function') {
-              prCount = restoreAllEditorPrefsBackup(parsed.prefsMap).count;
+              const pr = restoreAllEditorPrefsBackup(parsed.prefsMap);
+              if (pr.storageError) storageErrReason = pr.reason || storageErrReason;
+              prCount = pr.count || 0;
             }
             if (typeof loadUiDisplayPrefs === 'function' && typeof applyUiDisplayPrefs === 'function') {
               applyUiDisplayPrefs(loadUiDisplayPrefs());
@@ -273,14 +297,22 @@ function renderSettingsModalContent(body) {
               if (typeof setChartActiveHeroinesOnly === 'function') setChartActiveHeroinesOnly(restoredPrefs.chartActiveHeroinesOnly);
             }
             if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
-            const fbFullLoc = L('modal.settings.msg_import_full', { bps: bpCount, rosters: rCount, snaps: snCount, prefs: prCount });
-            _settingsFeedbackMsg = (fbFullLoc && fbFullLoc !== 'modal.settings.msg_import_full')
-              ? fbFullLoc
-              : `✓ 已還原完整備份（藍圖 ${bpCount} · 組合 ${rCount} · 快照 ${snCount} · 偏好 ${prCount} 鍵）。若含語系或篩選變更，建議重新整理頁面。`;
+            if (storageErrReason && typeof notifyStorageWriteFailure === 'function') {
+              notifyStorageWriteFailure(storageErrReason);
+            } else {
+              const fbFullLoc = L('modal.settings.msg_import_full', { bps: bpCount, rosters: rCount, snaps: snCount, prefs: prCount });
+              _settingsFeedbackMsg = (fbFullLoc && fbFullLoc !== 'modal.settings.msg_import_full')
+                ? fbFullLoc
+                : `✓ 已還原完整備份（藍圖 ${bpCount} · 組合 ${rCount} · 快照 ${snCount} · 偏好 ${prCount} 鍵）。若含語系或篩選變更，建議重新整理頁面。`;
+            }
             rerenderSelf();
           } else if (parsed.format === 'sgl_editor_snapshots_v1' || Array.isArray(parsed.snapshots)) {
             const sr = importSnapshotsPayload(parsed);
-            if (!sr.ok) { alert(L('bp.import_invalid')); return; }
+            if (!sr.ok) {
+              if (sr.storageError && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(sr.reason);
+              else alert(L('bp.import_invalid'));
+              return;
+            }
             if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
             const fbSnLoc = L('modal.settings.msg_import_snaps', { n: sr.count });
             _settingsFeedbackMsg = (fbSnLoc && fbSnLoc !== 'modal.settings.msg_import_snaps')
@@ -289,7 +321,11 @@ function renderSettingsModalContent(body) {
             rerenderSelf();
           } else if (parsed.format === 'sgl_editor_blueprints_v1' || Array.isArray(parsed.manBlueprints) || Array.isArray(parsed.heroBlueprints) || Array.isArray(parsed.pcBlueprints) || Array.isArray(parsed.recruitRosters)) {
             const br = (typeof importAllBlueprintsPayload === 'function') ? importAllBlueprintsPayload(parsed) : { ok: false };
-            if (!br.ok) { alert(L('bp.import_invalid')); return; }
+            if (!br.ok) {
+              if (br.storageError && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(br.reason);
+              else alert(L('bp.import_invalid'));
+              return;
+            }
             const fbBpLoc = L('modal.settings.msg_import_bps', { man: br.manCount, hero: br.heroCount, pc: br.pcCount || 0, roster: br.rosterCount });
             _settingsFeedbackMsg = (fbBpLoc && fbBpLoc !== 'modal.settings.msg_import_bps')
               ? fbBpLoc
@@ -321,15 +357,19 @@ function renderSettingsModalContent(body) {
   resetPrefsBtn.onclick = () => {
     const cfLoc = L('modal.settings.confirm_reset_prefs', { n: prefKeyTotal });
     if (!confirm((cfLoc && cfLoc !== 'modal.settings.confirm_reset_prefs') ? cfLoc : `確定要清除全部 ${prefKeyTotal} 項介面與篩選偏好（保留藍圖與數值快照）嗎？`)) return;
-    if (typeof resetAllEditorPrefsStorage === 'function') resetAllEditorPrefsStorage();
+    const rpRes = (typeof resetAllEditorPrefsStorage === 'function') ? resetAllEditorPrefsStorage() : { ok: true };
     if (typeof applyUiDisplayPrefs === 'function' && typeof UI_PREFS_DEFAULT !== 'undefined') {
       applyUiDisplayPrefs({ ...UI_PREFS_DEFAULT });
     }
     if (typeof setChartRivalryFilter === 'function') setChartRivalryFilter('all');
     if (typeof setChartActiveHeroinesOnly === 'function') setChartActiveHeroinesOnly(false);
     if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
-    const msgLoc = L('modal.settings.msg_reset_prefs');
-    _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_prefs') ? msgLoc : '✓ 已清除介面與篩選偏好。建議重新整理頁面以使所有頁籤記憶體篩選完全重置。';
+    if (rpRes && rpRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(rpRes.reason);
+    } else {
+      const msgLoc = L('modal.settings.msg_reset_prefs');
+      _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_prefs') ? msgLoc : '✓ 已清除介面與篩選偏好。建議重新整理頁面以使所有頁籤記憶體篩選完全重置。';
+    }
     rerenderSelf();
   };
 
@@ -342,10 +382,14 @@ function renderSettingsModalContent(body) {
   resetSnapsBtn.onclick = () => {
     const cfLoc = L('modal.settings.confirm_reset_snaps', { n: allSnaps.length });
     if (!confirm((cfLoc && cfLoc !== 'modal.settings.confirm_reset_snaps') ? cfLoc : `確定要清除全部 ${allSnaps.length} 組數值快照嗎？此動作無法復原。`)) return;
-    if (typeof resetAllSnapshots === 'function') resetAllSnapshots();
+    const rsRes = (typeof resetAllSnapshots === 'function') ? resetAllSnapshots() : { ok: true };
     if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
-    const msgLoc = L('modal.settings.msg_reset_snaps');
-    _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_snaps') ? msgLoc : '✓ 已清除全部數值快照。';
+    if (rsRes && rsRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(rsRes.reason);
+    } else {
+      const msgLoc = L('modal.settings.msg_reset_snaps');
+      _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_snaps') ? msgLoc : '✓ 已清除全部數值快照。';
+    }
     rerenderSelf();
   };
 
@@ -358,9 +402,13 @@ function renderSettingsModalContent(body) {
   resetBpsBtn.onclick = () => {
     const cfLoc = L('modal.settings.confirm_reset_bps');
     if (!confirm((cfLoc && cfLoc !== 'modal.settings.confirm_reset_bps') ? cfLoc : '確定要清除全部自訂藍圖與職業介紹所招募組合嗎？此動作無法復原。')) return;
-    if (typeof resetAllBlueprintsAndRosters === 'function') resetAllBlueprintsAndRosters();
-    const msgLoc = L('modal.settings.msg_reset_bps');
-    _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_bps') ? msgLoc : '✓ 已清除全部藍圖與招募組合。';
+    const rbRes = (typeof resetAllBlueprintsAndRosters === 'function') ? resetAllBlueprintsAndRosters() : { ok: true };
+    if (rbRes && rbRes.ok === false && typeof notifyStorageWriteFailure === 'function') {
+      notifyStorageWriteFailure(rbRes.reason);
+    } else {
+      const msgLoc = L('modal.settings.msg_reset_bps');
+      _settingsFeedbackMsg = (msgLoc && msgLoc !== 'modal.settings.msg_reset_bps') ? msgLoc : '✓ 已清除全部藍圖與招募組合。';
+    }
     rerenderSelf();
   };
 

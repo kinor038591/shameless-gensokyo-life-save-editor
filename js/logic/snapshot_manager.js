@@ -164,6 +164,33 @@ function loadEditorGlobalPrefs() {
   }
 }
 
+let _lastSnapshotStorageError = null;
+
+function getLastSnapshotStorageError() {
+  return _lastSnapshotStorageError;
+}
+
+function _trySnapStorageSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+    _lastSnapshotStorageError = null;
+    return true;
+  } catch (err) {
+    _lastSnapshotStorageError = { key, message: err?.name || err?.message || 'StorageError' };
+    return false;
+  }
+}
+
+function _trySnapStorageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch (err) {
+    _lastSnapshotStorageError = { key, message: err?.name || err?.message || 'StorageError' };
+    return false;
+  }
+}
+
 function saveEditorGlobalPrefs(patch = {}) {
   const cur = loadEditorGlobalPrefs();
   const merged = { ...cur, ...(patch && typeof patch === 'object' ? patch : {}) };
@@ -179,9 +206,7 @@ function saveEditorGlobalPrefs(patch = {}) {
       : EDITOR_GLOBAL_PREFS_DEFAULT.snapshotAutoReminderMode,
     showLabSandbox: merged.showLabSandbox !== undefined ? Boolean(merged.showLabSandbox) : EDITOR_GLOBAL_PREFS_DEFAULT.showLabSandbox
   };
-  try {
-    localStorage.setItem(EDITOR_GLOBAL_PREFS_KEY, JSON.stringify(clean));
-  } catch (_) {}
+  _trySnapStorageSet(EDITOR_GLOBAL_PREFS_KEY, JSON.stringify(clean));
   return clean;
 }
 
@@ -335,9 +360,7 @@ function saveSnapshots(list) {
     const norm = _normalizeSnapshotRecord(s, idx);
     if (norm) clean.push(norm);
   });
-  try {
-    localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify({ version: 1, snapshots: clean }));
-  } catch (_) {}
+  _trySnapStorageSet(SNAPSHOTS_STORAGE_KEY, JSON.stringify({ version: 1, snapshots: clean }));
   return clean;
 }
 
@@ -374,10 +397,9 @@ function moveSnapshotOrder(id, delta) {
 }
 
 function resetAllSnapshots() {
-  try {
-    localStorage.removeItem(SNAPSHOTS_STORAGE_KEY);
-  } catch (_) {}
-  return { cleared: true };
+  _lastSnapshotStorageError = null;
+  const ok = _trySnapStorageRemove(SNAPSHOTS_STORAGE_KEY);
+  return { cleared: ok, ok, reason: ok ? '' : (_lastSnapshotStorageError?.message || 'StorageError') };
 }
 
 function getAutoApplySnapshots() {
@@ -811,6 +833,9 @@ function importSnapshotsPayload(parsed) {
   });
 
   saveSnapshots(curList);
+  if (_lastSnapshotStorageError) {
+    return { ok: false, storageError: true, reason: _lastSnapshotStorageError.message || 'StorageError', count: importedCount };
+  }
   return { ok: true, count: importedCount };
 }
 
@@ -838,22 +863,29 @@ function collectAllEditorPrefsBackup() {
 function restoreAllEditorPrefsBackup(prefsMap) {
   if (!_snapIsPlainObj(prefsMap)) return { ok: false, count: 0 };
   const allowed = new Set(ALL_EDITOR_PREF_KEYS);
+  _lastSnapshotStorageError = null;
   let count = 0;
+  let failed = 0;
   Object.entries(prefsMap).forEach(([k, v]) => {
     if (!allowed.has(k) || v === undefined || v === null) return;
-    try {
-      localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    const raw = typeof v === 'string' ? v : JSON.stringify(v);
+    if (_trySnapStorageSet(k, raw)) {
       count++;
-    } catch (_) {}
+    } else {
+      failed++;
+    }
   });
+  if (failed > 0) {
+    return { ok: false, storageError: true, reason: _lastSnapshotStorageError?.message || 'StorageError', count };
+  }
   return { ok: true, count };
 }
 
 function resetAllEditorPrefsStorage() {
+  _lastSnapshotStorageError = null;
+  let allOk = true;
   ALL_EDITOR_PREF_KEYS.forEach(k => {
-    try {
-      localStorage.removeItem(k);
-    } catch (_) {}
+    if (!_trySnapStorageRemove(k)) allOk = false;
   });
-  return { cleared: true };
+  return { cleared: allOk, ok: allOk, reason: allOk ? '' : (_lastSnapshotStorageError?.message || 'StorageError') };
 }

@@ -2,7 +2,10 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="app-version" content="v0.7">
+<meta name="description" content="Unofficial pure-frontend save editor for Shameless Gensokyo Life (放蕩幻想鄉生活 / ふしだら幻想郷生活), supporting Save v54, 5 languages, and offline local editing.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e1e2e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2389b4fa' stroke-width='4'/%3E%3Cpath d='M32 18c-5 0-9 4-9 9 0 9 9 16 9 19 0-3 9-10 9-19 0-5-4-9-9-9z' fill='%23f38ba8'/%3E%3Ccircle cx='32' cy='27' r='3.5' fill='%231e1e2e'/%3E%3C/svg%3E">
 <title>放蕩幻想鄉生活 - Save Editor</title>
 <link rel="stylesheet" href="style.css">
 <script>
@@ -90,7 +93,7 @@
 
 <!-- 通用置中彈出視窗 (Modal) -->
 <div id="globalModalOverlay" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closeModal()">
-  <div class="modal-window">
+  <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="globalModalTitle" tabindex="-1">
     <div class="modal-header">
       <strong id="globalModalTitle" data-i18n="common.modal_title_default">視窗標題</strong>
       <button type="button" class="small-btn secondary" onclick="closeModal()" data-i18n="common.close">✕ 關閉</button>
@@ -100,20 +103,20 @@
 </div>
 
 <!-- 第一層：九大語意主功能區（依使用頻率排序，對應快捷鍵 1~9） -->
-<div class="main-nav" id="mainNav" style="display:none;">
-  <div class="nav-btn active" data-sec="overview" onclick="switchSection('overview')" data-i18n="nav.overview">📊 總覽與戰況</div>
-  <div class="nav-btn" data-sec="characters" onclick="switchSection('characters')" data-i18n="nav.characters">👤 角色狀態</div>
-  <div class="nav-btn" data-sec="intimacy" onclick="switchSection('intimacy')" data-i18n="nav.intimacy">💕 親密與懷孕</div>
-  <div class="nav-btn" data-sec="influence" onclick="switchSection('influence')" data-i18n="nav.influence">🎭 關係手段</div>
-  <div class="nav-btn" data-sec="map" onclick="switchSection('map')" data-i18n="nav.map">🗺️ 地圖與住房</div>
-  <div class="nav-btn" data-sec="design" onclick="switchSection('design')" data-i18n="nav.design">🎛️ 人設與招募</div>
-  <div class="nav-btn" data-sec="system" onclick="switchSection('system')" data-i18n="nav.system">⚙️ 系統與紀錄</div>
-  <div class="nav-btn" data-sec="external" onclick="switchSection('external')" data-i18n="nav.external">🔮 寶珠與進度檔</div>
-  <div class="nav-btn" data-sec="lab" onclick="switchSection('lab')" data-i18n="nav.lab">🧪 實驗與情境</div>
-  <div class="nav-btn nav-btn-help" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 說明</div>
-</div>
+<nav class="main-nav" id="mainNav" style="display:none;" aria-label="主功能導覽列" data-i18n-aria-label="nav.main_aria">
+  <button type="button" class="nav-btn active" data-sec="overview" aria-current="page" onclick="switchSection('overview')" data-i18n="nav.overview">📊 總覽與戰況</button>
+  <button type="button" class="nav-btn" data-sec="characters" onclick="switchSection('characters')" data-i18n="nav.characters">👤 角色狀態</button>
+  <button type="button" class="nav-btn" data-sec="intimacy" onclick="switchSection('intimacy')" data-i18n="nav.intimacy">💕 親密與懷孕</button>
+  <button type="button" class="nav-btn" data-sec="influence" onclick="switchSection('influence')" data-i18n="nav.influence">🎭 關係手段</button>
+  <button type="button" class="nav-btn" data-sec="map" onclick="switchSection('map')" data-i18n="nav.map">🗺️ 地圖與住房</button>
+  <button type="button" class="nav-btn" data-sec="design" onclick="switchSection('design')" data-i18n="nav.design">🎛️ 人設與招募</button>
+  <button type="button" class="nav-btn" data-sec="system" onclick="switchSection('system')" data-i18n="nav.system">⚙️ 系統與紀錄</button>
+  <button type="button" class="nav-btn" data-sec="external" onclick="switchSection('external')" data-i18n="nav.external">🔮 寶珠與進度檔</button>
+  <button type="button" class="nav-btn" data-sec="lab" onclick="switchSection('lab')" data-i18n="nav.lab">🧪 實驗與情境</button>
+  <button type="button" class="nav-btn nav-btn-help" onclick="openHelpModal('guide')" data-i18n="nav.help" style="margin-left:auto;">📖 說明</button>
+</nav>
 
-<div class="sub-nav" id="subNav"></div>
+<nav class="sub-nav" id="subNav" aria-label="子分頁導覽列" data-i18n-aria-label="nav.sub_aria"></nav>
 <div id="editorArea"></div>
 
 <!-- 1. 優先語系與首頁快速啟動層（僅載入繁中基底＋當前語系，4 檔載完立刻繪製首頁零黑底空窗） -->

@@ -60,6 +60,7 @@ let currentSubTab = "rel_matrix";
 let activeModalRenderer = null;
 let activeModalEntry = null;
 let modalStack = [];
+let _modalReturnFocusEl = null;
 const SESSION_RESET_HOOKS = [];
 
 function escapeHtml(str) {
@@ -77,6 +78,71 @@ function registerSessionResetHook(fn) {
   if (!SESSION_RESET_HOOKS.includes(fn)) {
     SESSION_RESET_HOOKS.push(fn);
   }
+}
+
+let _editorNoticeTimer = null;
+
+// 共用非阻塞警示橫幅（取代靜默吞錯且不新增原生 alert；支援多行純文字並確保高於 Modal 層級）
+function showEditorNoticeBanner(message, opts = null) {
+  if (typeof document === 'undefined' || !document.body) return;
+  const text = String(message || '').trim();
+  if (!text) return;
+
+  const tone = (opts && (opts.tone === 'warn' || opts.tone === 'info')) ? opts.tone : 'error';
+  let bar = document.getElementById('editorNoticeBanner');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'editorNoticeBanner';
+    bar.setAttribute('role', 'alert');
+    bar.setAttribute('aria-live', 'assertive');
+    document.body.appendChild(bar);
+  }
+
+  bar.className = `editor-notice-banner is-${tone}`;
+  bar.innerHTML = '';
+
+  const msgEl = document.createElement('div');
+  msgEl.className = 'editor-notice-text';
+  msgEl.textContent = text;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'small-btn secondary editor-notice-close';
+  closeBtn.textContent = '✕';
+  closeBtn.title = L('common.close');
+  closeBtn.setAttribute('aria-label', L('common.close'));
+  closeBtn.onclick = () => {
+    if (_editorNoticeTimer) {
+      clearTimeout(_editorNoticeTimer);
+      _editorNoticeTimer = null;
+    }
+    bar.style.display = 'none';
+  };
+
+  bar.append(msgEl, closeBtn);
+  bar.style.display = 'flex';
+
+  if (_editorNoticeTimer) {
+    clearTimeout(_editorNoticeTimer);
+    _editorNoticeTimer = null;
+  }
+  const autoHideMs = Number(opts?.autoHideMs) || 0;
+  if (autoHideMs > 0) {
+    _editorNoticeTimer = setTimeout(() => {
+      _editorNoticeTimer = null;
+      if (bar) bar.style.display = 'none';
+    }, autoHideMs);
+  }
+}
+
+function notifyStorageWriteFailure(errDetail = '') {
+  const baseLoc = L('msg.storage_write_failed');
+  const base = (baseLoc && baseLoc !== 'msg.storage_write_failed')
+    ? baseLoc
+    : '⚠️ 瀏覽器儲存失敗（空間已滿或無痕／隱私模式受限），本次變更未能持久保存，請改用「匯出 JSON」備份。';
+  const detail = String(errDetail || '').trim();
+  const fullMsg = detail ? `${base}\n(${detail})` : base;
+  showEditorNoticeBanner(fullMsg, { tone: 'error' });
 }
 
 let _lastHeroineColorStyleSig = '';
@@ -179,6 +245,11 @@ function applyStaticI18n() {
     const val = k ? L(k) : '';
     if (val && val !== k) el.title = val;
   });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+    const k = el.getAttribute('data-i18n-aria-label');
+    const val = k ? L(k) : '';
+    if (val && val !== k) el.setAttribute('aria-label', val);
+  });
 }
 
 function getInitialByPath(pathArr) {
@@ -190,6 +261,82 @@ function getInitialByPath(pathArr) {
   return cur;
 }
 
+const MODAL_FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+function getModalFocusableElements(container) {
+  if (!container || typeof container.querySelectorAll !== 'function') return [];
+  return Array.from(container.querySelectorAll(MODAL_FOCUSABLE_SELECTOR)).filter(el => (
+    el.offsetParent !== null || el.getClientRects().length > 0
+  ));
+}
+
+function _safeFocusEl(el) {
+  if (!el || typeof el.focus !== 'function') return;
+  try {
+    el.focus({ preventScroll: true });
+  } catch (_) {
+    try { el.focus(); } catch (__) {}
+  }
+}
+
+function _focusInsideModal(forceFirst = false) {
+  if (typeof document === 'undefined') return;
+  const overlay = document.getElementById('globalModalOverlay');
+  if (!overlay || overlay.style.display === 'none') return;
+  const modalWin = overlay.querySelector('.modal-window');
+  if (!modalWin) return;
+  if (!forceFirst && modalWin.contains(document.activeElement)) return;
+  const focusables = getModalFocusableElements(modalWin);
+  _safeFocusEl(focusables[0] || modalWin);
+}
+
+function _restoreModalReturnFocus() {
+  const target = _modalReturnFocusEl;
+  _modalReturnFocusEl = null;
+  if (target && target.isConnected) {
+    _safeFocusEl(target);
+  }
+}
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !activeModalRenderer) return;
+    const overlay = document.getElementById('globalModalOverlay');
+    if (!overlay || overlay.style.display === 'none') return;
+    const modalWin = overlay.querySelector('.modal-window');
+    if (!modalWin) return;
+
+    const focusables = getModalFocusableElements(modalWin);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      _safeFocusEl(modalWin);
+      return;
+    }
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+
+    if (!modalWin.contains(active)) {
+      e.preventDefault();
+      _safeFocusEl(e.shiftKey ? last : first);
+    } else if (e.shiftKey && (active === first || active === modalWin)) {
+      e.preventDefault();
+      _safeFocusEl(last);
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      _safeFocusEl(first);
+    }
+  });
+}
+
 function applyModalRender(entry) {
   const overlay = document.getElementById('globalModalOverlay');
   const titleEl = document.getElementById('globalModalTitle');
@@ -199,6 +346,7 @@ function applyModalRender(entry) {
   bodyEl.innerHTML = '';
   entry.renderFn(bodyEl);
   overlay.style.display = 'flex';
+  _focusInsideModal(false);
 }
 
 function openModal(title, renderFn, opts = null) {
@@ -206,8 +354,11 @@ function openModal(title, renderFn, opts = null) {
   const bodyEl = document.getElementById('globalModalBody');
   if (!overlay || !bodyEl) return;
 
-  if (activeModalRenderer && overlay.style.display !== 'none') {
+  const wasOpen = Boolean(activeModalRenderer && overlay.style.display !== 'none');
+  if (wasOpen) {
     modalStack.push({ renderer: activeModalRenderer, entry: activeModalEntry });
+  } else if (typeof document !== 'undefined' && document.activeElement && !overlay.contains(document.activeElement)) {
+    _modalReturnFocusEl = document.activeElement;
   }
 
   const entry = {
@@ -219,6 +370,7 @@ function openModal(title, renderFn, opts = null) {
   activeModalRenderer = () => applyModalRender(entry);
   applyModalRender(entry);
   bodyEl.scrollTop = 0;
+  _focusInsideModal(true);
 }
 
 function closeModal(force = false) {
@@ -239,6 +391,7 @@ function closeModal(force = false) {
       activeModalEntry = null;
     }
     if (activeModalRenderer) activeModalRenderer();
+    _focusInsideModal(true);
     return true;
   }
 
@@ -250,6 +403,7 @@ function closeModal(force = false) {
   activeModalRenderer = null;
   activeModalEntry = null;
   modalStack = [];
+  _restoreModalReturnFocus();
   return true;
 }
 
@@ -268,6 +422,7 @@ function closeAllModals(force = false) {
           activeModalRenderer = target?.renderer || null;
           activeModalEntry = target?.entry || null;
           if (activeModalRenderer) activeModalRenderer();
+          _focusInsideModal(true);
           return false;
         }
       }
@@ -284,6 +439,7 @@ function closeAllModals(force = false) {
   activeModalRenderer = null;
   activeModalEntry = null;
   modalStack = [];
+  _restoreModalReturnFocus();
   return true;
 }
 

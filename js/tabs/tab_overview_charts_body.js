@@ -104,13 +104,13 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       head.className = 'chart-preg-head';
       head.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${escapeHtml(hName)}</span>
+          <span class="char-link ${getHeroColorClass(info.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(info.hKey)}">${escapeHtml(hName)}</span>
           <span class="mini-tag">${escapeHtml(fertLbl)}</span>
           ${hasMilk ? `<span class="mini-tag">${escapeHtml(L('hero.talent.acq.milk'))}</span>` : ''}
           ${info.ovulAssisted ? `<span class="chart-drug-tag" data-ctip-title="${escapeHtml(L('ov.chart.preg_ovul_tag'))}" data-ctip-body="${escapeHtml(L('ov.chart.preg_ovul_tip'))}">${escapeHtml(L('ov.chart.preg_ovul_tag'))}</span>` : ''}
           ${info.hasAphro ? `<span class="chart-drug-tag is-aphro">${escapeHtml(L('ov.chart.rf_aphro'))}</span>` : ''}
         </div>
-        <span class="chart-preg-status ${statusMeta.cls}" data-ctip-title="${escapeHtml(`${hName}｜${statusMeta.lbl}`)}" data-ctip-badge="Day ${info.conceivedDay || '?'}" data-ctip-body="${escapeHtml(evLines.join(''))}">${escapeHtml(statusMeta.lbl)}</span>
+        <span class="chart-preg-status ${statusMeta.cls}" data-ctip-title="${escapeHtml(`${hName}｜${statusMeta.lbl}`)}" data-ctip-badge="Day ${escapeHtml(info.conceivedDay || '?')}" data-ctip-html="1" data-ctip-body="${escapeHtml(evLines.join(''))}">${escapeHtml(statusMeta.lbl)}</span>
       `;
       box.appendChild(head);
 
@@ -235,7 +235,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
     const items = blood.atRiskHeroines.map(info => {
       const hName = getHeroineName(info.hKey, true);
       const sumTxt = formatChartDangerLogSummary(info.recent7dInsideLogs);
-      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${escapeHtml(hName)}</span>${fmtHeroDrugChips(info)}：${escapeHtml(sumTxt)}</span>`;
+      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(info.hKey)}">${escapeHtml(hName)}</span>${fmtHeroDrugChips(info)}：${escapeHtml(sumTxt)}</span>`;
     }).join('');
     riskStrip.innerHTML = `<strong>${L('ov.chart.preg_at_risk_lbl')}</strong><div class="chart-risk-list">${items}</div>`;
     pregCard.appendChild(riskStrip);
@@ -246,7 +246,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
     drugStrip.className = 'chart-preg-risk-strip is-drug';
     const items = blood.druggedCalmHeroines.map(info => {
       const hName = getHeroineName(info.hKey, true);
-      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" onclick="jumpToCharacter('hero:${info.hKey}')">${escapeHtml(hName)}</span>${fmtHeroDrugChips(info)}</span>`;
+      return `<span class="chart-risk-chip"><span class="char-link ${getHeroColorClass(info.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(info.hKey)}">${escapeHtml(hName)}</span>${fmtHeroDrugChips(info)}</span>`;
     }).join('');
     drugStrip.innerHTML = `<strong>${L('ov.chart.preg_drugged_lbl')}</strong><div class="chart-risk-list">${items}</div>`;
     pregCard.appendChild(drugStrip);
@@ -259,7 +259,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
   if (calmHeroines.length > 0) {
     const calmRow = document.createElement('div');
     calmRow.className = 'chart-preg-calm-row';
-    const names = calmHeroines.map(k => `<span class="char-link ${getHeroColorClass(k)}" onclick="jumpToCharacter('hero:${k}')">${escapeHtml(getHeroineName(k, true))}</span>`).join('、');
+    const names = calmHeroines.map(k => `<span class="char-link ${getHeroColorClass(k)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(k)}">${escapeHtml(getHeroineName(k, true))}</span>`).join('、');
     calmRow.innerHTML = `${L('ov.chart.preg_calm_summary', { n: calmHeroines.length })}：${names}`;
     pregCard.appendChild(calmRow);
   }
@@ -321,7 +321,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
     motherEntries.forEach(([mKey, kids]) => {
       const mName = getHeroineName(mKey, true);
       const mHtml = saveData?.heroines?.[mKey]
-        ? `<span class="char-link ${getHeroColorClass(mKey)}" onclick="jumpToCharacter('hero:${escapeHtml(mKey)}')">${escapeHtml(mName)}</span>`
+        ? `<span class="char-link ${getHeroColorClass(mKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(mKey)}">${escapeHtml(mName)}</span>`
         : `<strong>${escapeHtml(mName)}</strong>`;
       const distinctFathers = new Set(kids.map(k => k.father || 'unknown')).size;
       const fatherCntBadge = distinctFathers >= 2
@@ -369,7 +369,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       const fDisp = fId === 'unknown' ? L('common.unknown') : getChartActorDisplay(fId);
       const jumpKey = fId === 'pc' ? 'pc' : `man:${fId}`;
       const fHtml = (fId !== 'unknown' && isChartActorJumpable(fId))
-        ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(fDisp)}</span>`
+        ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(fDisp)}</span>`
         : `<strong>${escapeHtml(fDisp)}</strong>`;
 
       const kidChips = [...kids]
@@ -439,7 +439,7 @@ function _renderBodyDangerActorsTable(dangerCard, danger) {
     const aDisp = getChartActorDisplay(ap.actorId);
     const jumpKey = ap.actorId === 'pc' ? 'pc' : `man:${ap.actorId}`;
     const nameHtml = isChartActorJumpable(ap.actorId)
-      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(aDisp)}</span>`
+      ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(aDisp)}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
 
     const potentTag = ap.potent
@@ -576,7 +576,7 @@ function _renderBodyDangerPairsTable(dangerCard, danger, isPotMode) {
     const aDisp = getChartActorDisplay(pr.actorId);
     const jumpKey = pr.actorId === 'pc' ? 'pc' : `man:${pr.actorId}`;
     const actorHtml = isChartActorJumpable(pr.actorId)
-      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(aDisp)}</span>`
+      ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(aDisp)}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(aDisp)}</span>`;
 
     const relLbl = pr.relation === 'hate'
@@ -622,17 +622,17 @@ function _renderBodyDangerPairsTable(dangerCard, danger, isPotMode) {
     };
     const tm = tierMap[pr.riskTier] || tierMap.low;
     const tipAttr = pr.riskTier !== 'off'
-      ? ` data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(tm.lbl)}" data-ctip-body="${escapeHtml(buildRiskTipBody(pr))}"`
+      ? ` data-ctip-title="${escapeHtml(`${hName} × ${aDisp}`)}" data-ctip-badge="${escapeHtml(tm.lbl)}" data-ctip-html="1" data-ctip-body="${escapeHtml(buildRiskTipBody(pr))}"`
       : '';
 
     tr.innerHTML = `
       <td>
-        <span class="char-link ${getHeroColorClass(pr.hKey)}" onclick="jumpToCharacter('hero:${pr.hKey}')">${escapeHtml(hName)}</span>
+        <span class="char-link ${getHeroColorClass(pr.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(pr.hKey)}">${escapeHtml(hName)}</span>
       </td>
       <td>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;">
           ${actorHtml}
-          <span class="rel-badge chart-rel-badge rel-${pr.relation}">${escapeHtml(relLbl)}</span>
+          <span class="rel-badge chart-rel-badge rel-${safeChartCssToken(pr.relation)}">${escapeHtml(relLbl)}</span>
         </div>
       </td>
       <td style="white-space:nowrap;"><span class="chart-preg-status ${tm.cls}"${tipAttr}>${escapeHtml(tm.lbl)}</span></td>
@@ -728,7 +728,7 @@ function _renderBodyPartsMatrixCard(host, { hKeys, partsData, activeOnly, rerend
   const ptActWrap = document.createElement('label');
   ptActWrap.className = 'graph-inline-check';
   ptActWrap.setAttribute('data-ctip-title', L('ov.chart.active_only_toggle'));
-  ptActWrap.setAttribute('data-ctip-body', escapeHtml(L('ov.chart.active_only_tip')));
+  ptActWrap.setAttribute('data-ctip-body', L('ov.chart.active_only_tip'));
   const ptActChk = document.createElement('input');
   ptActChk.type = 'checkbox';
   ptActChk.checked = activeOnly;
@@ -877,7 +877,7 @@ function _renderBodyPartsMatrixCard(host, { hKeys, partsData, activeOnly, rerend
     tr.innerHTML = `
       <td style="text-align:left; padding-left:10px;">
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-          <span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${escapeHtml(hName)}</span>
+          <span class="char-link ${getHeroColorClass(r.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(r.hKey)}">${escapeHtml(hName)}</span>
           ${traitTag}${leanTag}
         </div>
       </td>
@@ -932,7 +932,7 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
     const disp = getChartActorDisplay(aId);
     const jumpKey = aId === 'pc' ? 'pc' : `man:${aId}`;
     return isChartActorJumpable(aId)
-      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(disp)}</span>`
+      ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(disp)}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(disp)}</span>`;
   };
 
@@ -992,7 +992,7 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
         const bits = [];
         if (a.forced > 0) bits.push(`<span class="mini-tag warn">${L('ov.chart.nc_forced', { n: a.forced })}</span>`);
         if (a.hypnoRecent > 0) bits.push(`<span class="chart-drug-tag">${L('ov.chart.nc_hypno', { n: a.hypnoRecent })}</span>`);
-        if (a.isCoerced || a.isSubmit) bits.push(`<span class="rel-badge chart-rel-badge rel-${a.relation}">${escapeHtml(REL_LABELS[a.relation] || a.relation)}</span>`);
+        if (a.isCoerced || a.isSubmit) bits.push(`<span class="rel-badge chart-rel-badge rel-${safeChartCssToken(a.relation)}">${escapeHtml(REL_LABELS[a.relation] || a.relation)}</span>`);
         if (a.foul) bits.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.nc_foul'))}</span>`);
         return `<div class="chart-dark-entry">${actorLinkHtml(a.actorId)} ${bits.join(' ')}</div>`;
       }).join('');
@@ -1049,7 +1049,7 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
       : '';
 
     tr.innerHTML = `
-      <td><span class="char-link ${getHeroColorClass(r.hKey)}" onclick="jumpToCharacter('hero:${r.hKey}')">${escapeHtml(hName)}</span>${heroMetaHtml}</td>
+      <td><span class="char-link ${getHeroColorClass(r.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(r.hKey)}">${escapeHtml(hName)}</span>${heroMetaHtml}</td>
       <td style="text-align:left; vertical-align:top;">${unawHtml}</td>
       <td style="text-align:left; vertical-align:top;">${forcedHtml}</td>
       <td style="text-align:left; vertical-align:top;">${cheatHtml}</td>

@@ -1350,7 +1350,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       chip.className = `mini-tag ${s.isCurrent ? 'info' : ''}`;
       chip.style.padding = '3px 8px';
       const slotTxt = getChartSlotShort(s.slot);
-      chip.innerHTML = `<strong>D${s.day} ${escapeHtml(slotTxt)}</strong> · ${escapeHtml(s.fileName)}${s.isCurrent ? ` <em>${L('ov.chart.trend_cur_tag')}</em>` : ''}`;
+      chip.innerHTML = `<strong>D${escapeHtml(s.day)} ${escapeHtml(slotTxt)}</strong> · ${escapeHtml(s.fileName)}${s.isCurrent ? ` <em>${L('ov.chart.trend_cur_tag')}</em>` : ''}`;
       if (!s.isCurrent) {
         const x = document.createElement('span');
         x.textContent = ' ✕';
@@ -1724,12 +1724,12 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
     const disp = getChartActorDisplay(aId);
     const jumpKey = aId === 'pc' ? 'pc' : `man:${aId}`;
     return isChartActorJumpable(aId)
-      ? `<span class="char-link" onclick="jumpToCharacter('${escapeHtml(jumpKey)}')">${escapeHtml(disp)}</span>`
+      ? `<span class="char-link" role="button" tabindex="0" data-jump-char="${escapeHtml(jumpKey)}">${escapeHtml(disp)}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(disp)}</span>`;
   };
   const heroLinkHtml = (hKey) => (
     saveData?.heroines?.[hKey]
-      ? `<span class="char-link ${getHeroColorClass(hKey)}" onclick="jumpToCharacter('hero:${escapeHtml(hKey)}')">${escapeHtml(getHeroineName(hKey, true))}</span>`
+      ? `<span class="char-link ${getHeroColorClass(hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(hKey)}">${escapeHtml(getHeroineName(hKey, true))}</span>`
       : `<span style="color:#7f849c;">${escapeHtml(getHeroineName(hKey, true))}</span>`
   );
   const fmtDeltaHtml = (d) => {
@@ -1766,7 +1766,7 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
           const tNames = ds.targets.map(id => saveData.heroines?.[id] ? getHeroineName(id, true) : getChartActorDisplay(id)).join('、');
           return `<div>💊 <strong>${escapeHtml(dName)}${escapeHtml(viaSub)} ×${ds.count}</strong>${tNames ? ` → ${escapeHtml(tNames)}` : ''}</div>`;
         }).join('');
-        drugBadgeHtml = `<span class="mini-tag warn" data-ctip-title="${escapeHtml(`${fromLbl} ➔ ${toLbl}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.causal_drug_badge', { n: iv.drugCount }))}" data-ctip-body="${escapeHtml(tipLines)}">${L('ov.chart.causal_drug_badge', { n: iv.drugCount })}</span>`;
+        drugBadgeHtml = `<span class="mini-tag warn" data-ctip-title="${escapeHtml(`${fromLbl} ➔ ${toLbl}`)}" data-ctip-badge="${escapeHtml(L('ov.chart.causal_drug_badge', { n: iv.drugCount }))}" data-ctip-html="1" data-ctip-body="${escapeHtml(tipLines)}">${L('ov.chart.causal_drug_badge', { n: iv.drugCount })}</span>`;
       }
 
       let dayEvBadgeHtml = '';
@@ -1880,7 +1880,7 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
             if (f.affDelta) extraNums.push(`${L('scenario.lbl.aff')} ${fmtDeltaHtml(f.affDelta)}`);
             if (f.devDelta) extraNums.push(`${L('rel.dev')} ${fmtDeltaHtml(f.devDelta)}`);
             const exStr = extraNums.length > 0 ? ` <span class="ov-val-muted">(${extraNums.join(' · ')})</span>` : '';
-            mainHtml = `💞 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：<span class="rel-badge chart-rel-badge rel-${f.relFrom}">${escapeHtml(rFrom)}</span> ➔ <span class="rel-badge chart-rel-badge rel-${f.relTo}">${escapeHtml(rTo)}</span>${exStr}`;
+            mainHtml = `💞 ${heroLinkHtml(f.hKey)} × ${actorLinkHtml(f.actorId)}：<span class="rel-badge chart-rel-badge rel-${safeChartCssToken(f.relFrom)}">${escapeHtml(rFrom)}</span> ➔ <span class="rel-badge chart-rel-badge rel-${safeChartCssToken(f.relTo)}">${escapeHtml(rTo)}</span>${exStr}`;
           }
 
           const causesHtml = formatChartCauseChipsHtml(f.causes);
