@@ -87,16 +87,50 @@ function _extractOrbResultLineFromSteps(steps) {
     // 排除檢定成功率提示行，精準辨識結算評語
     if (/[（(][^（(｜|]+[｜|][^）)]+[）)]/.test(line)) return line;
   }
+  // 備援：昏厥醒來／強行不拔收尾格式「（开发度+++　性欲−−−　满足度最高 265（之后更容易坦率））」
+  for (let i = lastStep.lines.length - 1; i >= 0; i--) {
+    const line = String(lastStep.lines[i] || '');
+    if (/(?:滿足度最高|满足度最高|満足度最大|満足度最高|Max\s*Satisfaction|Peak\s*Satisfaction|최대\s*만족도|만족도\s*최고)[^0-9]{0,6}\d+/i.test(line)) {
+      return line;
+    }
+  }
   return '';
 }
 
-function _parseOrbResultPct(resultLine) {
+function _extractOrbResultLineFromLines(lines) {
+  if (!Array.isArray(lines) || lines.length === 0) return '';
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = String(lines[i] || '');
+    if (/[（(][^（(｜|]+[｜|][^）)]+[）)]/.test(line)) return line;
+  }
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = String(lines[i] || '');
+    if (/(?:滿足度最高|满足度最高|満足度最大|満足度最高|Max\s*Satisfaction|Peak\s*Satisfaction|최대\s*만족도|만족도\s*최고)[^0-9]{0,6}\d+/i.test(line)) {
+      return line;
+    }
+  }
+  return '';
+}
+
+function _parseOrbResultMaxSat(resultLine) {
+  if (!resultLine) return null;
+  const m = String(resultLine).match(/(?:滿足度最高|满足度最高|満足度最大|満足度最高|Max\s*Satisfaction|Peak\s*Satisfaction|최대\s*만족도|만족도\s*최고)[^0-9]{0,6}(\d+)/i);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function _parseOrbResultPct(resultLine, lustNeed = null) {
   if (!resultLine) return null;
   const m = String(resultLine).match(/(?:滿足度|满足度|満足度|Satisfaction|만족도)[^0-9]{0,6}(\d+)\s*[%％]/i);
   if (m) return parseInt(m[1], 10);
-  // 備援：僅於結算括號（...｜...）內找百分比
+  // 備援 1：僅於結算括號（...｜...）內找百分比
   const p = String(resultLine).match(/[（(][^（(｜|]+[｜|][^）)]*?(\d+)\s*[%％][^）)]*[）)]/);
-  return p ? parseInt(p[1], 10) : null;
+  if (p) return parseInt(p[1], 10);
+  // 備援 2：昏厥醒來／強行收尾之「满足度最高 <sat>」配合 lustNeed 換算百分比
+  const maxSat = _parseOrbResultMaxSat(resultLine);
+  if (maxSat !== null && Number(lustNeed) > 0) {
+    return Math.round((maxSat / Math.max(1, Number(lustNeed))) * 100);
+  }
+  return null;
 }
 
 /**
@@ -149,12 +183,14 @@ function getOrbFingerprint(orb) {
   const lastStep = steps[steps.length - 1] || {};
   const firstLine = Array.isArray(firstStep.lines) && firstStep.lines.length > 0 ? String(firstStep.lines[0]).slice(0, 48) : '';
   const lastLine = Array.isArray(lastStep.lines) && lastStep.lines.length > 0 ? String(lastStep.lines[lastStep.lines.length - 1]).slice(-48) : '';
+  const membersSig = Array.isArray(orb.members) && orb.members.length > 0 ? orb.members.join(',') : '';
   return [
     orb.pid || '',
     orb.loop ?? 1,
     orb.day ?? '',
     orb.slot ?? '',
     orb.heroine || '',
+    membersSig,
     orb.man || orb.actor || '',
     steps.length,
     orb.orgasms ?? '',
@@ -243,24 +279,28 @@ function classifyOrbStepEvents(step, prevState, nextState) {
 
   const prev = prevState || {};
   const next = nextState || {};
+  // 後宮多人換人步（prev.id !== next.id）：主位狀態為另一位女角，嚴禁以跨人差值誤報高潮／內外射／昏厥假事件，僅信任該步 cues[]
+  const isSwapStep = Boolean(prev.id && next.id && String(prev.id) !== String(next.id));
 
-  if (!prev.stealth && next.stealth === true) {
-    pushEv('stealth', 'stealth', '', 'stealth');
-  }
-  if (!prev.holed && next.holed === true) {
-    pushEv('stealth', 'holed', 'holed', 'holed');
-  }
-  if (!seenTypes.has('faint') && !prev.fainted && next.fainted === true) {
-    pushEv('faint', 'faint', '', 'fainted');
-  }
-  if (!seenTypes.has('orgasm') && (Number(next.orgasms) || 0) > (Number(prev.orgasms) || 0)) {
-    pushEv('orgasm', 'orgasm', '', 'orgasm');
-  }
-  if (!seenTypes.has('cum_inside') && (Number(next.cum_inside) || 0) > (Number(prev.cum_inside) || 0)) {
-    pushEv('cum_inside', 'cum', 'inside', 'cum(inside)');
-  }
-  if (!seenTypes.has('cum_outside') && (Number(next.cum_outside) || 0) > (Number(prev.cum_outside) || 0)) {
-    pushEv('cum_outside', 'cum', 'outside', 'cum(outside)');
+  if (!isSwapStep) {
+    if (!prev.stealth && next.stealth === true) {
+      pushEv('stealth', 'stealth', '', 'stealth');
+    }
+    if (!prev.holed && next.holed === true) {
+      pushEv('stealth', 'holed', 'holed', 'holed');
+    }
+    if (!seenTypes.has('faint') && !prev.fainted && next.fainted === true) {
+      pushEv('faint', 'faint', '', 'fainted');
+    }
+    if (!seenTypes.has('orgasm') && (Number(next.orgasms) || 0) > (Number(prev.orgasms) || 0)) {
+      pushEv('orgasm', 'orgasm', '', 'orgasm');
+    }
+    if (!seenTypes.has('cum_inside') && (Number(next.cum_inside) || 0) > (Number(prev.cum_inside) || 0)) {
+      pushEv('cum_inside', 'cum', 'inside', 'cum(inside)');
+    }
+    if (!seenTypes.has('cum_outside') && (Number(next.cum_outside) || 0) > (Number(prev.cum_outside) || 0)) {
+      pushEv('cum_outside', 'cum', 'outside', 'cum(outside)');
+    }
   }
 
   events.sort((a, b) => b.priority - a.priority);
@@ -282,6 +322,12 @@ function replayOrbSteps(orb) {
     actor: '',
     heroName: '',
     actorName: '',
+    isHarem: false,
+    isDraft: false,
+    members: [],
+    perMemberSummary: [],
+    segments: [],
+    afterOrder: [],
     relCode: '',
     relLabel: '',
     totalSteps: 0,
@@ -340,6 +386,20 @@ function replayOrbSteps(orb) {
   let baseLustNeed = 25;
   let prevSat = 0;
   let prevPct = 0;
+  let lastNonEmptyPos = '';
+  let sawHarem = false;
+  const observedMembers = [];
+  const observedMemberSet = new Set();
+  const addObservedMember = (id) => {
+    const clean = String(id || '').trim();
+    if (!clean || observedMemberSet.has(clean)) return;
+    observedMemberSet.add(clean);
+    observedMembers.push(clean);
+  };
+  if (Array.isArray(orb.members)) {
+    orb.members.forEach(addObservedMember);
+  }
+  if (heroId) addObservedMember(heroId);
 
   for (let i = 0; i < totalSteps; i++) {
     const step = steps[i] || {};
@@ -377,7 +437,30 @@ function replayOrbSteps(orb) {
     }
 
     const frameState = _cloneOrbVal(runningState);
-    const effectiveHeroId = heroId || String(frameState.id || '');
+    const prevHeroId = String(prevStateSnap.id || (i > 0 ? heroId : '') || '');
+    const activeHeroId = String(frameState.id || heroId || '');
+    if (activeHeroId) addObservedMember(activeHeroId);
+
+    const haremObj = _isOrbPlainObj(frameState.harem) ? frameState.harem : null;
+    if (haremObj) {
+      sawHarem = true;
+      if (_isOrbPlainObj(haremObj.slots)) {
+        ['partner', 'left', 'back', 'back2'].forEach(sk => {
+          if (haremObj.slots[sk]) addObservedMember(haremObj.slots[sk]);
+        });
+      }
+      if (_isOrbPlainObj(haremObj.members)) {
+        Object.keys(haremObj.members).forEach(addObservedMember);
+      }
+    }
+
+    const isSwapStep = Boolean(i > 0 && prevHeroId && activeHeroId && prevHeroId !== activeHeroId);
+    const swapFrom = isSwapStep ? prevHeroId : '';
+    const swapTo = isSwapStep ? activeHeroId : '';
+    const haremSlots = _isOrbPlainObj(haremObj?.slots) ? _cloneOrbVal(haremObj.slots) : null;
+    const haremTarget = typeof haremObj?.target === 'string' ? haremObj.target : '';
+
+    const effectiveHeroId = activeHeroId || heroId;
     const events = classifyOrbStepEvents(step, prevStateSnap, frameState);
     const keyEvents = events.filter(e => e.isKey);
     const topEvent = keyEvents.length > 0 ? keyEvents[0] : null;
@@ -392,17 +475,24 @@ function replayOrbSteps(orb) {
       positionsSeen.add(pos);
       positionsUsed.push(pos);
     }
+    const isPositionSwitch = Boolean(i > 0 && !isSwapStep && pos && lastNonEmptyPos && pos !== lastNonEmptyPos);
+    const prevPosition = isPositionSwitch ? lastNonEmptyPos : '';
+    if (isSwapStep) {
+      lastNonEmptyPos = pos || '';
+    } else if (pos) {
+      lastNonEmptyPos = pos;
+    }
 
     const meterNum = typeof frameState.meter === 'number' ? frameState.meter : 0;
     const pleasureNum = typeof frameState.pleasure_sum === 'number' ? frameState.pleasure_sum : 0;
     if (pleasureNum > maxPleasure) maxPleasure = pleasureNum;
     if (meterNum > maxMeter) maxMeter = meterNum;
 
-    // 單步即時滿足度與百分比
+    // 單步即時滿足度與百分比（換人步不計跨人差值）
     const satInfo = computeOrbStepSatisfaction(frameState, baseLustNeed);
     if (satInfo.pct > maxPct) maxPct = satInfo.pct;
-    const dSatisfaction = i === 0 ? 0 : (satInfo.satisfaction - prevSat);
-    const dPct = i === 0 ? 0 : (satInfo.pct - prevPct);
+    const dSatisfaction = (i === 0 || isSwapStep) ? 0 : (satInfo.satisfaction - prevSat);
+    const dPct = (i === 0 || isSwapStep) ? 0 : (satInfo.pct - prevPct);
     prevSat = satInfo.satisfaction;
     prevPct = satInfo.pct;
 
@@ -416,6 +506,25 @@ function replayOrbSteps(orb) {
       ? step.cues.map(_normalizeOrbCue).filter(Boolean)
       : [];
 
+    // 結尾步若為多人後宮結算包，收集全員事後對白（step.lines 通常僅含 order[0]）
+    let haremAfterLines = null;
+    if (_isOrbPlainObj(haremObj?.after)) {
+      const aft = haremObj.after;
+      const orderArr = Array.isArray(aft.order) && aft.order.length > 0
+        ? aft.order.map(x => String(x || '')).filter(Boolean)
+        : observedMembers;
+      const byHero = {};
+      orderArr.forEach(mId => {
+        const rawArr = Array.isArray(aft.lines?.[mId])
+          ? aft.lines[mId]
+          : (Array.isArray(aft.extra?.[mId]?.msgs) ? aft.extra[mId].msgs : []);
+        if (rawArr.length > 0) byHero[mId] = rawArr.map(s => String(s ?? ''));
+      });
+      if (Object.keys(byHero).length > 0) {
+        haremAfterLines = { order: orderArr.filter(mId => byHero[mId]), byHero };
+      }
+    }
+
     frames.push({
       index: i,
       stepNumber: i + 1,
@@ -428,10 +537,19 @@ function replayOrbSteps(orb) {
       events,
       topEvent,
       isKeyStep: keyEvents.length > 0,
+      activeHeroId,
+      isSwapStep,
+      swapFrom,
+      swapTo,
+      haremSlots,
+      haremTarget,
+      haremAfterLines,
       phase: typeof frameState.phase === 'string' ? frameState.phase : '',
-      phaseChanged: Boolean(i > 0 && frameState.phase && frameState.phase !== prevStateSnap.phase),
+      phaseChanged: Boolean(i > 0 && !isSwapStep && frameState.phase && frameState.phase !== prevStateSnap.phase),
       position: pos,
-      positionChanged: Boolean(i > 0 && pos && pos !== prevPos),
+      prevPosition,
+      isPositionSwitch,
+      positionChanged: Boolean(i > 0 && !isSwapStep && pos && pos !== prevPos),
       face: typeof frameState.face === 'string' ? frameState.face : '',
       clothes: displayClothes,
       satisfaction: satInfo.satisfaction,
@@ -439,7 +557,7 @@ function replayOrbSteps(orb) {
       pct: satInfo.pct,
       dPct,
       lustNeed: satInfo.lustNeed,
-      isTogether: (Number(frameState.together) || 0) > (Number(prevStateSnap.together) || 0)
+      isTogether: !isSwapStep && (Number(frameState.together) || 0) > (Number(prevStateSnap.together) || 0)
     });
   }
 
@@ -447,15 +565,127 @@ function replayOrbSteps(orb) {
   const lastFrame = frames[totalSteps - 1] || null;
   const lastState = lastFrame ? lastFrame.state : {};
   const actorId = String(orb.man || orb.actor || lastState.actor || '');
-  const resolvedHeroId = heroId || String(lastState.id || '');
+  const resolvedHeroId = heroId || String(firstFrame?.activeHeroId || lastState.id || '');
   const namesObj = _isOrbPlainObj(orb.names) ? orb.names : {};
   const relObj = _isOrbPlainObj(orb.rel) ? orb.rel : {};
   const relLabelObj = _isOrbPlainObj(orb.rel_label) ? orb.rel_label : {};
 
+  const isHarem = Boolean(observedMembers.length > 1 || sawHarem);
+  const isDraft = Boolean(orb.last && (orb.end_day === undefined || orb.end_day === null) && !orb.to);
+  const membersList = observedMembers.length > 0 ? observedMembers.slice() : (resolvedHeroId ? [resolvedHeroId] : []);
+
   const resultLine = _extractOrbResultLineFromSteps(steps);
-  const resultPct = _parseOrbResultPct(resultLine);
-  const finalSatisfaction = lastFrame ? lastFrame.satisfaction : 0;
-  const finalPct = (resultPct !== null) ? resultPct : (lastFrame ? lastFrame.pct : 0);
+  const lastLustNeed = lastFrame ? lastFrame.lustNeed : baseLustNeed;
+  const resultMaxSat = _parseOrbResultMaxSat(resultLine);
+  const resultPct = _parseOrbResultPct(resultLine, lastLustNeed);
+
+  let perMemberSummary = [];
+  let segments = [];
+  let afterOrder = [];
+
+  if (isHarem) {
+    const lastHarem = _isOrbPlainObj(lastState.harem) ? lastState.harem : {};
+    const lastActiveId = String(lastState.id || resolvedHeroId || '');
+    const hMembersMap = _isOrbPlainObj(lastHarem.members) ? lastHarem.members : {};
+    const hAfter = _isOrbPlainObj(lastHarem.after) ? lastHarem.after : null;
+    const hAfterExtra = _isOrbPlainObj(hAfter?.extra) ? hAfter.extra : {};
+    const hAfterLines = _isOrbPlainObj(hAfter?.lines) ? hAfter.lines : {};
+    const hAfterAllFaces = _isOrbPlainObj(hAfter?.all_faces) ? hAfter.all_faces : {};
+    const hAfterConceive = Array.isArray(hAfter?.conceive) ? hAfter.conceive.map(String) : [];
+
+    if (Array.isArray(lastHarem.segments)) {
+      segments = _cloneOrbVal(lastHarem.segments);
+    }
+    if (Array.isArray(hAfter?.order)) {
+      afterOrder = hAfter.order.map(x => String(x || '')).filter(Boolean);
+    }
+
+    perMemberSummary = membersList.map(mId => {
+      const mState = (mId === lastActiveId)
+        ? lastState
+        : (_isOrbPlainObj(hMembersMap[mId]) ? hMembersMap[mId] : {});
+      const mExtra = _isOrbPlainObj(hAfterExtra[mId]) ? hAfterExtra[mId] : null;
+      const mRes = _isOrbPlainObj(mExtra?.result) ? mExtra.result : null;
+      const mLinesRaw = Array.isArray(hAfterLines[mId])
+        ? hAfterLines[mId]
+        : (Array.isArray(mExtra?.msgs) ? mExtra.msgs : []);
+      const mAfterLines = mLinesRaw.map(s => String(s ?? ''));
+      const mLustNeed = Math.max(1, Number(mState.lust_need) || 25);
+      const mSatCalc = computeOrbStepSatisfaction(mState, mLustNeed);
+
+      const mOrgasms = mRes && typeof mRes.orgasms === 'number'
+        ? mRes.orgasms
+        : (typeof mState.orgasms === 'number' ? mState.orgasms : 0);
+      const mFaints = mRes && typeof mRes.faints === 'number'
+        ? mRes.faints
+        : (typeof mState.faints === 'number' ? mState.faints : 0);
+      const mCumInside = mRes && typeof mRes.cum_inside === 'number'
+        ? mRes.cum_inside
+        : (typeof mState.cum_inside === 'number' ? mState.cum_inside : 0);
+      const mCumOutside = typeof mState.cum_outside === 'number' ? mState.cum_outside : 0;
+      const mDidInsert = mRes && typeof mRes.did_insert === 'boolean'
+        ? mRes.did_insert
+        : Boolean(mState.did_insert);
+      const mSat = mRes && typeof mRes.satisfaction === 'number'
+        ? mRes.satisfaction
+        : mSatCalc.satisfaction;
+      const mPct = mRes && typeof mRes.pct === 'number'
+        ? mRes.pct
+        : mSatCalc.pct;
+      const mResultLine = _extractOrbResultLineFromLines(mAfterLines);
+
+      return {
+        id: mId,
+        name: String(namesObj[mId] || mId),
+        orgasms: mOrgasms,
+        faints: mFaints,
+        cumInside: mCumInside,
+        cumOutside: mCumOutside,
+        edges: typeof mState.edges === 'number' ? mState.edges : 0,
+        together: mRes && typeof mRes.together === 'number'
+          ? mRes.together
+          : (typeof mState.together === 'number' ? mState.together : 0),
+        didInsert: mDidInsert,
+        satisfaction: mSat,
+        pct: mPct,
+        lustNeed: mLustNeed,
+        face: String(hAfterAllFaces[mId] || mState.face || ''),
+        conceived: hAfterConceive.includes(mId) || Boolean(orb.conceived && orb.heroine === mId && hAfterConceive.length === 0),
+        hasAfterResult: Boolean(mRes),
+        aborted: Boolean(!mRes && !isDraft),
+        resultLine: mResultLine,
+        afterLines: mAfterLines
+      };
+    });
+  }
+
+  let finalSatisfaction = lastFrame ? lastFrame.satisfaction : 0;
+  let finalPct = (resultPct !== null) ? resultPct : (lastFrame ? lastFrame.pct : 0);
+  if (!isHarem && resultMaxSat !== null && resultPct !== null) {
+    finalSatisfaction = resultMaxSat;
+  }
+
+  let totalOrgasms = typeof lastState.orgasms === 'number' ? lastState.orgasms : (Number(orb.orgasms) || 0);
+  let totalFaints = typeof lastState.faints === 'number' ? lastState.faints : (Number(orb.faints) || 0);
+  let totalCumInside = typeof lastState.cum_inside === 'number' ? lastState.cum_inside : (eventCounts.cum_inside || 0);
+  let totalCumOutside = typeof lastState.cum_outside === 'number' ? lastState.cum_outside : (eventCounts.cum_outside || 0);
+
+  if (isHarem && perMemberSummary.length > 0) {
+    totalOrgasms = perMemberSummary.reduce((acc, m) => acc + (Number(m.orgasms) || 0), 0);
+    totalFaints = perMemberSummary.reduce((acc, m) => acc + (Number(m.faints) || 0), 0);
+    totalCumInside = perMemberSummary.reduce((acc, m) => acc + (Number(m.cumInside) || 0), 0);
+    totalCumOutside = perMemberSummary.reduce((acc, m) => acc + (Number(m.cumOutside) || 0), 0);
+
+    const insertedMembers = perMemberSummary.filter(m => m.didInsert || m.hasAfterResult);
+    const poolForRep = insertedMembers.length > 0 ? insertedMembers : perMemberSummary;
+    const bestRep = poolForRep.reduce((best, cur) => (
+      !best || cur.pct > best.pct || (cur.pct === best.pct && cur.satisfaction > best.satisfaction) ? cur : best
+    ), null);
+    if (bestRep) {
+      finalSatisfaction = bestRep.satisfaction;
+      finalPct = bestRep.pct;
+    }
+  }
 
   const summary = {
     loop: orb.loop ?? 1,
@@ -470,14 +700,20 @@ function replayOrbSteps(orb) {
     actor: actorId,
     heroName: String(namesObj[resolvedHeroId] || resolvedHeroId),
     actorName: String(namesObj[actorId] || actorId),
+    isHarem,
+    isDraft,
+    members: membersList,
+    perMemberSummary,
+    segments,
+    afterOrder,
     relCode: String(relObj[actorId] || ''),
     relLabel: String(relLabelObj[actorId] || ''),
     totalSteps,
-    orgasms: typeof lastState.orgasms === 'number' ? lastState.orgasms : (Number(orb.orgasms) || 0),
-    faints: typeof lastState.faints === 'number' ? lastState.faints : (Number(orb.faints) || 0),
+    orgasms: totalOrgasms,
+    faints: totalFaints,
     edges: eventCounts.edge_stop || (typeof lastState.edges === 'number' ? lastState.edges : 0),
-    cumInside: typeof lastState.cum_inside === 'number' ? lastState.cum_inside : (eventCounts.cum_inside || 0),
-    cumOutside: typeof lastState.cum_outside === 'number' ? lastState.cum_outside : (eventCounts.cum_outside || 0),
+    cumInside: totalCumInside,
+    cumOutside: totalCumOutside,
     lustNeed: baseLustNeed,
     finalSatisfaction,
     finalPct,
@@ -485,7 +721,7 @@ function replayOrbSteps(orb) {
     resultPct,
     maxPleasure,
     maxMeter,
-    conceived: Boolean(orb.conceived),
+    conceived: Boolean(orb.conceived || perMemberSummary.some(m => m.conceived)),
     conceivedBy: String(orb.conceived_by || ''),
     defloration: Boolean((eventCounts.defloration || 0) > 0),
     firstTime: Boolean(firstFrame?.state?.first_time || lastState.first_time),
@@ -539,6 +775,7 @@ function buildOrbChartSeries(replayOrOrb) {
     ambience: []
   };
   const keyMarkers = [];
+  const positionMarkers = [];
   const stepSnapshots = [];
 
   if (!replay || !replay.ok || replay.frames.length === 0) {
@@ -553,6 +790,7 @@ function buildOrbChartSeries(replayOrOrb) {
       maxSatisfaction: 0,
       series,
       keyMarkers,
+      positionMarkers,
       stepSnapshots
     };
   }
@@ -581,10 +819,10 @@ function buildOrbChartSeries(replayOrOrb) {
     if (endurance > actualLeftMax) actualLeftMax = endurance;
     if (ambience > actualLeftMax) actualLeftMax = ambience;
 
-    const dMeter = idx === 0 ? 0 : Number((meter - prevMeter).toFixed(2));
-    const dArousal = idx === 0 ? 0 : Number((arousal - prevArousal).toFixed(2));
-    const dEndurance = idx === 0 ? 0 : Number((endurance - prevEndurance).toFixed(2));
-    const dAmbience = idx === 0 ? 0 : Number((ambience - prevAmbience).toFixed(2));
+    const dMeter = (idx === 0 || frame.isSwapStep) ? 0 : Number((meter - prevMeter).toFixed(2));
+    const dArousal = (idx === 0 || frame.isSwapStep) ? 0 : Number((arousal - prevArousal).toFixed(2));
+    const dEndurance = (idx === 0 || frame.isSwapStep) ? 0 : Number((endurance - prevEndurance).toFixed(2));
+    const dAmbience = (idx === 0 || frame.isSwapStep) ? 0 : Number((ambience - prevAmbience).toFixed(2));
 
     series.meter.push({ step: idx, val: meter, prevVal: prevMeter, delta: dMeter });
     series.arousal.push({ step: idx, val: arousal, prevVal: prevArousal, delta: dArousal });
@@ -598,7 +836,14 @@ function buildOrbChartSeries(replayOrOrb) {
     const snap = {
       step: idx,
       stepNumber: frame.stepNumber,
+      activeHeroId: frame.activeHeroId || '',
+      isSwapStep: Boolean(frame.isSwapStep),
+      swapFrom: frame.swapFrom || '',
+      swapTo: frame.swapTo || '',
+      haremSlots: frame.haremSlots || null,
       position: frame.position,
+      prevPosition: frame.prevPosition || '',
+      isPositionSwitch: Boolean(frame.isPositionSwitch),
       face: frame.face,
       clothes: frame.clothes,
       meter,
@@ -623,6 +868,19 @@ function buildOrbChartSeries(replayOrOrb) {
       linePreview
     };
     stepSnapshots.push(snap);
+
+    if (frame.isPositionSwitch && frame.position) {
+      positionMarkers.push({
+        step: idx,
+        stepNumber: frame.stepNumber,
+        fromPos: frame.prevPosition || '',
+        toPos: frame.position,
+        meter,
+        arousal,
+        pct,
+        satisfaction
+      });
+    }
 
     if (frame.isKeyStep && frame.topEvent) {
       keyMarkers.push({
@@ -666,6 +924,7 @@ function buildOrbChartSeries(replayOrOrb) {
     maxSatisfaction: actualMaxSat,
     series,
     keyMarkers,
+    positionMarkers,
     stepSnapshots
   };
 }
@@ -687,6 +946,13 @@ function filterOrbFrames(frames, opts = null) {
     if (kw) {
       const hitLine = frame.lines.some(line => line.toLowerCase().includes(kw));
       if (hitLine) return true;
+      if (frame.haremAfterLines?.byHero) {
+        const hitAfter = Object.values(frame.haremAfterLines.byHero).some(arr =>
+          Array.isArray(arr) && arr.some(ln => String(ln || '').toLowerCase().includes(kw))
+        );
+        if (hitAfter) return true;
+      }
+      if (frame.activeHeroId && frame.activeHeroId.toLowerCase().includes(kw)) return true;
       const hitEvent = frame.events.some(e =>
         e.type.toLowerCase().includes(kw) ||
         e.kind.toLowerCase().includes(kw) ||
@@ -725,6 +991,44 @@ function replaceOrbCharacterName(orb, fromName, toName, syncMetaNames = false) {
     return { changed: true, count: parts.length - 1, text: parts.join(toStr) };
   };
 
+  const _replaceInHaremAfter = (afterObj, transformFn) => {
+    if (!_isOrbPlainObj(afterObj)) return;
+    if (_isOrbPlainObj(afterObj.lines)) {
+      Object.keys(afterObj.lines).forEach(hKey => {
+        const arr = afterObj.lines[hKey];
+        if (!Array.isArray(arr)) return;
+        for (let i = 0; i < arr.length; i++) {
+          if (typeof arr[i] !== 'string') continue;
+          const r = transformFn(arr[i]);
+          if (r.changed) {
+            arr[i] = r.text;
+            replacedLines++;
+            replacedOccurrences += r.count;
+          }
+        }
+      });
+    }
+    if (_isOrbPlainObj(afterObj.extra)) {
+      Object.keys(afterObj.extra).forEach(hKey => {
+        const ex = afterObj.extra[hKey];
+        if (!_isOrbPlainObj(ex)) return;
+        ['msgs', 'view'].forEach(field => {
+          const arr = ex[field];
+          if (!Array.isArray(arr)) return;
+          for (let i = 0; i < arr.length; i++) {
+            if (typeof arr[i] !== 'string') continue;
+            const r = transformFn(arr[i]);
+            if (r.changed) {
+              arr[i] = r.text;
+              replacedMetaFields++;
+              replacedOccurrences += r.count;
+            }
+          }
+        });
+      });
+    }
+  };
+
   orb.steps.forEach(st => {
     if (Array.isArray(st?.lines)) {
       for (let i = 0; i < st.lines.length; i++) {
@@ -736,6 +1040,9 @@ function replaceOrbCharacterName(orb, fromName, toName, syncMetaNames = false) {
           replacedOccurrences += r.count;
         }
       }
+    }
+    if (_isOrbPlainObj(st?.diff?.harem?.after)) {
+      _replaceInHaremAfter(st.diff.harem.after, replaceAllStr);
     }
     if (syncMetaNames && typeof st?.diff?.surpass_note === 'string') {
       const r = replaceAllStr(st.diff.surpass_note);
@@ -811,22 +1118,32 @@ function getOrbSlotKeyByIndex(slotVal) {
   return '';
 }
 
-function detectOrbHeroineNameVariants(orb) {
-  if (!orb || typeof orb !== 'object') return { heroId: '', full: '', short: '' };
-  const heroId = String(orb.heroine || orb.steps?.[0]?.diff?.id || '');
-  const recordedShort = (_isOrbPlainObj(orb.names) && typeof orb.names[heroId] === 'string')
-    ? orb.names[heroId].trim()
-    : '';
-
+function _collectOrbTextCorpus(orb) {
   const allLines = [];
-  if (Array.isArray(orb.steps)) {
+  if (Array.isArray(orb?.steps)) {
     orb.steps.forEach(st => {
       if (Array.isArray(st?.lines)) {
         st.lines.forEach(ln => { if (typeof ln === 'string') allLines.push(ln); });
       }
+      const afterLines = st?.diff?.harem?.after?.lines;
+      if (_isOrbPlainObj(afterLines)) {
+        Object.values(afterLines).forEach(arr => {
+          if (Array.isArray(arr)) arr.forEach(ln => { if (typeof ln === 'string') allLines.push(ln); });
+        });
+      }
     });
   }
-  const corpus = allLines.join('\n');
+  return allLines.join('\n');
+}
+
+function detectOrbHeroineNameVariantsForId(orb, targetHeroId, prebuiltCorpus = null) {
+  if (!orb || typeof orb !== 'object') return { heroId: '', full: '', short: '' };
+  const heroId = String(targetHeroId || orb.heroine || orb.steps?.[0]?.diff?.id || '');
+  const recordedShort = (_isOrbPlainObj(orb.names) && typeof orb.names[heroId] === 'string')
+    ? orb.names[heroId].trim()
+    : '';
+
+  const corpus = (typeof prebuiltCorpus === 'string') ? prebuiltCorpus : _collectOrbTextCorpus(orb);
   const known = ORB_KNOWN_HERO_NAMES[heroId] || null;
 
   let detectedFull = '';
@@ -860,6 +1177,35 @@ function detectOrbHeroineNameVariants(orb) {
     full: detectedFull,
     short: detectedShort
   };
+}
+
+function detectOrbHeroineNameVariants(orb) {
+  if (!orb || typeof orb !== 'object') return { heroId: '', full: '', short: '' };
+  const heroId = String(orb.heroine || orb.steps?.[0]?.diff?.id || '');
+  return detectOrbHeroineNameVariantsForId(orb, heroId);
+}
+
+function detectOrbAllHeroineVariants(orb) {
+  if (!orb || typeof orb !== 'object') return [];
+  const ids = [];
+  const seen = new Set();
+  const addId = (x) => {
+    const s = String(x || '').trim();
+    if (!s || seen.has(s)) return;
+    seen.add(s);
+    ids.push(s);
+  };
+  if (Array.isArray(orb.members)) orb.members.forEach(addId);
+  addId(orb.heroine || orb.steps?.[0]?.diff?.id);
+  if (Array.isArray(orb.steps)) {
+    orb.steps.forEach(st => {
+      if (st?.diff?.id) addId(st.diff.id);
+      const hm = st?.diff?.harem?.members;
+      if (_isOrbPlainObj(hm)) Object.keys(hm).forEach(addId);
+    });
+  }
+  const corpus = _collectOrbTextCorpus(orb);
+  return ids.map(id => detectOrbHeroineNameVariantsForId(orb, id, corpus));
 }
 
 /**
@@ -914,6 +1260,43 @@ function replaceOrbHeroineNamePair(orb, { fromFull = '', toFull = '', fromShort 
           replacedLines++;
           replacedOccurrences += r.count;
         }
+      }
+    }
+    const aft = st?.diff?.harem?.after;
+    if (_isOrbPlainObj(aft)) {
+      if (_isOrbPlainObj(aft.lines)) {
+        Object.keys(aft.lines).forEach(hKey => {
+          const arr = aft.lines[hKey];
+          if (!Array.isArray(arr)) return;
+          for (let i = 0; i < arr.length; i++) {
+            if (typeof arr[i] !== 'string') continue;
+            const r = transformStr(arr[i]);
+            if (r.changed) {
+              arr[i] = r.text;
+              replacedLines++;
+              replacedOccurrences += r.count;
+            }
+          }
+        });
+      }
+      if (_isOrbPlainObj(aft.extra)) {
+        Object.keys(aft.extra).forEach(hKey => {
+          const ex = aft.extra[hKey];
+          if (!_isOrbPlainObj(ex)) return;
+          ['msgs', 'view'].forEach(field => {
+            const arr = ex[field];
+            if (!Array.isArray(arr)) return;
+            for (let i = 0; i < arr.length; i++) {
+              if (typeof arr[i] !== 'string') continue;
+              const r = transformStr(arr[i]);
+              if (r.changed) {
+                arr[i] = r.text;
+                replacedMetaFields++;
+                replacedOccurrences += r.count;
+              }
+            }
+          });
+        });
       }
     }
     if (syncMetaNames && typeof st?.diff?.surpass_note === 'string') {

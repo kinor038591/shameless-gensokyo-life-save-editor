@@ -48,31 +48,35 @@ const HEROINE_DAILY_INCOME = (typeof getHeroineDailyIncomeMap === 'function')
       sanae: 25, keine: 30, ran: 35, nitori: 40, sakuya: 50, yukari: 60
     };
 
-const PILL_OPTIONS = {
-  difficulty: _buildPills("rule.difficulty", ["very_easy", "easy", "normal", "hard", "very_hard"]),
-  pattern: _buildPills("man.field.pattern", ["naive", "chara", "pushy", "femboy"]),
-  power: _buildPills("man.field.power", ["weak", "mid", "strong", "strongest"]),
-  size: _buildPills("man.field.size", ["tiny", "small", "large", "huge"]),
-  cum_speed: _buildPills("man.field.cum_speed", ["early", "normal", "late"]),
-  fertility: _buildPills("hero.field.fertility", ["off", "low", "normal", "high", "certain"]),
+const _PILL_OPTION_DEFS = {
+  difficulty: ["rule.difficulty", ["very_easy", "easy", "normal", "hard", "very_hard"]],
+  pattern: ["man.field.pattern", ["naive", "chara", "pushy", "femboy"]],
+  power: ["man.field.power", ["weak", "mid", "strong", "strongest"]],
+  size: ["man.field.size", ["tiny", "small", "large", "huge"]],
+  cum_speed: ["man.field.cum_speed", ["early", "normal", "late"]],
+  fertility: ["hero.field.fertility", ["off", "low", "normal", "high", "certain"]],
   // 房客（男角）6 軸（ver 1.00 / 1.01 · Save v54 完整 29 項官方順序）
-  m_taste_trait: _buildPills("man.axes.taste_trait", ["quiet", "bold", "shy", "devoted", "fickle", "sensitive", "lusty"]),
-  m_taste_scene: _buildPills("man.axes.taste_scene", ["taken", "single", "lonely", "estranged", "green", "developed"]),
-  m_approach: _buildPills("man.axes.approach", ["court", "body", "prey", "force", "threat"]),
-  m_keep: _buildPills("man.axes.keep", ["devoted", "harem", "body_only", "toss"]),
-  m_stance: _buildPills("man.axes.stance", ["normal", "hide", "flaunt", "possessive"]),
-  roughness: _buildPills("man.axes.roughness", ["gentle", "normal", "rough"]),
+  m_taste_trait: ["man.axes.taste_trait", ["quiet", "bold", "shy", "devoted", "fickle", "sensitive", "lusty"]],
+  m_taste_scene: ["man.axes.taste_scene", ["taken", "single", "lonely", "estranged", "green", "developed"]],
+  m_approach: ["man.axes.approach", ["court", "body", "prey", "force", "threat"]],
+  m_keep: ["man.axes.keep", ["devoted", "harem", "body_only", "toss"]],
+  m_stance: ["man.axes.stance", ["normal", "hide", "flaunt", "possessive"]],
+  roughness: ["man.axes.roughness", ["gentle", "normal", "rough"]],
   // 女主角個性 9 維（ver 1.00 / 1.01 · Save v54 官方由左至右順序）
-  h_sociability: _buildPills("hero.traits.sociability", ["aloof", "reserved", "sociable", "outgoing"]),
-  h_chastity: _buildPills("hero.traits.chastity", ["anyone", "loose", "moody", "lover_only", "cautious"]),
-  h_fickleness: _buildPills("hero.traits.fickleness", ["devoted", "careful", "easy", "fickle"]),
-  h_jealousy: _buildPills("hero.traits.jealousy", ["indifferent", "easygoing", "jealous", "possessive"]),
-  h_initiative: _buildPills("hero.traits.initiative", ["passive", "modest", "active", "aggressive"]),
-  h_sensitivity: _buildPills("hero.traits.sensitivity", ["dull", "slightly_dull", "sensitive", "very_sensitive"]),
-  h_loneliness: _buildPills("hero.traits.loneliness", ["fine", "sometimes", "lonely", "needy"]),
-  h_libido: _buildPills("hero.traits.libido", ["low", "modest", "high", "insatiable"]),
-  h_shyness: _buildPills("hero.traits.shyness", ["shy", "normal", "bold", "exhibitionist"])
+  h_sociability: ["hero.traits.sociability", ["aloof", "reserved", "sociable", "outgoing"]],
+  h_chastity: ["hero.traits.chastity", ["anyone", "loose", "moody", "lover_only", "cautious"]],
+  h_fickleness: ["hero.traits.fickleness", ["devoted", "careful", "easy", "fickle"]],
+  h_jealousy: ["hero.traits.jealousy", ["indifferent", "easygoing", "jealous", "possessive"]],
+  h_initiative: ["hero.traits.initiative", ["passive", "modest", "active", "aggressive"]],
+  h_sensitivity: ["hero.traits.sensitivity", ["dull", "slightly_dull", "sensitive", "very_sensitive"]],
+  h_loneliness: ["hero.traits.loneliness", ["fine", "sometimes", "lonely", "needy"]],
+  h_libido: ["hero.traits.libido", ["low", "modest", "high", "insatiable"]],
+  h_shyness: ["hero.traits.shyness", ["shy", "normal", "bold", "exhibitionist"]]
 };
+
+const PILL_OPTIONS = Object.fromEntries(
+  Object.entries(_PILL_OPTION_DEFS).map(([k, [prefix, vals]]) => [k, _buildPills(prefix, vals)])
+);
 
 // 幻想鄉 8 大區域標籤（裝飾圖示由 map_data.js 的 MAP_ZONE_ICONS 單一來源提供）
 function getMapZoneLabel(zoneId, withIcon = true) {
@@ -135,15 +139,19 @@ function getHeroineName(hKey, shortOnly = false) {
 }
 
 // 雙向關係狀態單一來源（VERIFIED_OPTIONS.relation 直接共用，避免重複維護）
-const REL_LABELS = _buildDict("side.rel", [
+const _REL_LABEL_KEYS = [
   "stranger", "friend", "crush", "lover", "wavering", "quarrel", "ex", "hate", "coerced", "submit"
-]);
+];
+const REL_LABELS = _buildDict("side.rel", _REL_LABEL_KEYS);
+
+const _SLOT_OPT_KEYS = ["early", "morning", "noon", "evening", "night", "late"];
+const _LEND_LEVEL_OPT_KEYS = ["all", "condom", "oral", "none"];
 
 const VERIFIED_OPTIONS = {
-  slot: _buildOpts("slot", ["early", "morning", "noon", "evening", "night", "late"]),
+  slot: _buildOpts("slot", _SLOT_OPT_KEYS),
   difficulty: PILL_OPTIONS.difficulty.map(o => ({ val: o.val, label: o.label })),
   fertility: PILL_OPTIONS.fertility.map(o => ({ val: o.val, label: o.label })),
-  lend_level: _buildOpts("side.field.lend_level", ["all", "condom", "oral", "none"]),
+  lend_level: _buildOpts("side.field.lend_level", _LEND_LEVEL_OPT_KEYS),
   relation: Object.entries(REL_LABELS).map(([val, label]) => ({ val, label })),
   get target_heroine() {
     const ids = (typeof getAllHeroineKeys === 'function' && typeof saveData !== 'undefined' && saveData?.heroines)
@@ -218,11 +226,12 @@ const LEGACY_MEN_TALENTS = _buildTalents("man.talent", LEGACY_MEN_TALENT_IDS);
 const VERIFIED_MEN_TALENTS = [...OFFICIAL_MEN_TALENTS, ...LEGACY_MEN_TALENTS];
 
 // 20 項女角先天素質（補齊 ver 1.00 / 1.01 實檔確認之 weak_drinker）
-const INNATE_HEROINE_TALENTS = _buildTalents("hero.talent.innate", [
+const _INNATE_HEROINE_TALENT_IDS = [
   "money_weak", "drinker", "weak_drinker", "strong_drinker", "flirty", "night_owl", "danger_heat",
   "guiltless", "temperamental", "dependent", "crybaby", "shy_stranger", "cool", "serious",
   "pushover", "wants_led", "drifter", "leads", "serves", "solo_prone"
-]);
+];
+const INNATE_HEROINE_TALENTS = _buildTalents("hero.talent.innate", _INNATE_HEROINE_TALENT_IDS);
 
 // 女主角官方 3 套性格類型預設（對應遊戲內「性格類型」，僅局部覆寫官方欄位）
 const HEROINE_OFFICIAL_PERSONALITY_PRESETS = [
@@ -291,10 +300,11 @@ function getArtPresetOptions() {
 }
 
 // 13 項女角後天／敏感素質（v4.9.3 補入實檔確認之 distrust；其中 motherly / sensitive_* 部分新女角開局即跨池持有）
-const ACQUIRED_HEROINE_TALENTS = _buildTalents("hero.talent.acq", [
+const _ACQUIRED_HEROINE_TALENT_IDS = [
   "sensitive_mouth", "sensitive_breast", "sensitive_pussy", "lewd", "creampie_lover",
   "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer", "sells_body", "distrust"
-]);
+];
+const ACQUIRED_HEROINE_TALENTS = _buildTalents("hero.talent.acq", _ACQUIRED_HEROINE_TALENT_IDS);
 (() => {
   const d = ACQUIRED_HEROINE_TALENTS.find(t => t.id === "distrust");
   if (d) {
@@ -369,48 +379,48 @@ const ESTATE_UPGRADE_GROUPS = [
   { id: "rank_a",   ids: ESTATE_A_RANK_UPGRADE_IDS }
 ];
 
-const VERIFIED_UPGRADES = [
+const _VERIFIED_UPGRADE_IDS = [
   "peephole", "secret_passage", "big_bed", "liquor_shelf", "kitchen", "futon",
   "kotatsu", "tatami", "garden", "roof", "lamp", "pump", "bath", "grand_bath",
   "gold_statue", "koi_pond", "signboard"
-].map(id => ({ id, label: _T(`upgrade.${id}`), desc: _T_OPT(`upgrade.${id}.desc`) }));
+];
+const VERIFIED_UPGRADES = _VERIFIED_UPGRADE_IDS.map(id => ({ id, label: _T(`upgrade.${id}`), desc: _T_OPT(`upgrade.${id}.desc`) }));
 
 // 上限為 1 之永久單持道具（啟用=1 / 關閉=0，大於 1 無實質意義）
 const SINGLE_USE_PERMANENT_ITEM_IDS = new Set(["camera", "master_key", "ring"]);
 
-const VERIFIED_ITEMS = [
+const _VERIFIED_ITEM_IDS = [
   "vigor", "sedative", "aphro", "ovul", "forget", "stamina", "sleep",
   "camera", "spy_camera", "master_key", "letter_paper", "sake", "ring", "holed_condom", "aphro_incense", "sleep_incense",
   "yokan", "tea", "mushroom", "book", "manju", "ribbon", "black_tea", "flowers", "fine_sake", "aburaage", "cloth", "peach", "bamboo_shoot", "cucumber", "gear",
   "fish_small", "fish", "fish_big"
-].map(id => ({ id, label: _T(`item.${id}`), desc: _T_OPT(`item.${id}.desc`) }));
+];
+const VERIFIED_ITEMS = _VERIFIED_ITEM_IDS.map(id => ({ id, label: _T(`item.${id}`), desc: _T_OPT(`item.${id}.desc`) }));
 
-const SIDE_FLAG_SPECS = _buildFlags("side.flag", [
-  "is_public", "disdain", "foul", "cheat_open", "self_confessed", "last_dumped"
-]);
+const _SIDE_FLAG_KEYS = ["is_public", "disdain", "foul", "cheat_open", "self_confessed", "last_dumped"];
+const SIDE_FLAG_SPECS = _buildFlags("side.flag", _SIDE_FLAG_KEYS);
 
-const HEROINE_SELF_FLAG_SPECS = _buildFlags("hero.flag", [
-  "asleep", "solo", "bathing_home", "sleepless"
-]);
+const _HEROINE_SELF_FLAG_KEYS = ["asleep", "solo", "bathing_home", "sleepless"];
+const HEROINE_SELF_FLAG_SPECS = _buildFlags("hero.flag", _HEROINE_SELF_FLAG_KEYS);
 
-const HEROINE_PREG_FLAG_SPECS = _buildFlags("hero.preg", [
-  "known", "reveal", "told", "forced", "man_accepts_child"
-]);
+const _HEROINE_PREG_FLAG_KEYS = ["known", "reveal", "told", "forced", "man_accepts_child"];
+const HEROINE_PREG_FLAG_SPECS = _buildFlags("hero.preg", _HEROINE_PREG_FLAG_KEYS);
 
-const MAN_FLAG_SPECS = _buildFlags("man.flag", [
-  "gave_up", "sedated", "trained", "worked", "apology_tried"
-]);
+const _MAN_FLAG_KEYS = ["gave_up", "sedated", "trained", "worked", "apology_tried"];
+const MAN_FLAG_SPECS = _buildFlags("man.flag", _MAN_FLAG_KEYS);
 
-const SPECIAL_EVENT_LABELS = _buildDict("event", [
+const _SPECIAL_EVENT_KEYS = [
   "date", "date_plan", "sex", "paid", "entered", "lover", "exhibit", "leverage",
   "report", "trace", "broke_up", "sneak", "pregnancy", "pregnant_look",
   "kissed", "solo", "seen", "unknown", "cheat", "weird", "force"
-]);
+];
+const SPECIAL_EVENT_LABELS = _buildDict("event", _SPECIAL_EVENT_KEYS);
 if (!SPECIAL_EVENT_LABELS.force || SPECIAL_EVENT_LABELS.force === "event.force") {
   SPECIAL_EVENT_LABELS.force = "強迫行為";
 }
 
-const SOURCE_LABELS = _buildDict("source", ["seen", "told", "heard", "public", "suspect"]);
+const _SOURCE_KEYS = ["seen", "told", "heard", "public", "suspect"];
+const SOURCE_LABELS = _buildDict("source", _SOURCE_KEYS);
 
 // 各女主角對應的喜愛禮物清單（由 heroine_registry.js 單一事實來源衍生，12 女角 24 項）
 const HEROINE_FAVORITE_GIFTS = (typeof getHeroineFavoriteGiftsMap === 'function')
@@ -750,4 +760,70 @@ function getHeroineAchievementIds(root = null) {
 
 function getAllKnownAchievementEntries(root = null) {
   return [...ACHIEVEMENT_CATALOG, ...getHeroineAchievementIds(root)];
+}
+
+// 語系免重載熱切換：原地刷新所有本地化選項／名稱／素質／道具／事件對照表（保留原 const 物件與陣列參考）
+function _replaceArrayInPlace(arr, nextItems) {
+  if (!Array.isArray(arr)) return;
+  arr.splice(0, arr.length, ...nextItems);
+}
+
+function _replaceObjInPlace(obj, nextEntries) {
+  if (!obj || typeof obj !== 'object') return;
+  Object.keys(obj).forEach(k => delete obj[k]);
+  Object.assign(obj, nextEntries);
+}
+
+function refreshLocalizedConstants() {
+  Object.entries(_PILL_OPTION_DEFS).forEach(([k, [prefix, vals]]) => {
+    _replaceArrayInPlace(PILL_OPTIONS[k], _buildPills(prefix, vals));
+  });
+
+  _replaceObjInPlace(HEROINE_NAMES, _buildDict("hero.name.full", HEROINE_IDS));
+  _replaceObjInPlace(HEROINE_SHORT_NAMES, _buildDict("hero.name.short", HEROINE_IDS));
+  _replaceObjInPlace(REL_LABELS, _buildDict("side.rel", _REL_LABEL_KEYS));
+
+  _replaceArrayInPlace(VERIFIED_OPTIONS.slot, _buildOpts("slot", _SLOT_OPT_KEYS));
+  _replaceArrayInPlace(VERIFIED_OPTIONS.lend_level, _buildOpts("side.field.lend_level", _LEND_LEVEL_OPT_KEYS));
+  _replaceArrayInPlace(VERIFIED_OPTIONS.relation, Object.entries(REL_LABELS).map(([val, label]) => ({ val, label })));
+  [
+    "difficulty", "fertility", "size", "cum_speed", "pattern", "power",
+    "m_taste_trait", "m_taste_scene", "m_approach", "m_keep", "m_stance", "roughness"
+  ].forEach(k => {
+    _replaceArrayInPlace(VERIFIED_OPTIONS[k], PILL_OPTIONS[k].map(o => ({ val: o.val, label: o.label })));
+  });
+
+  _replaceArrayInPlace(OFFICIAL_MEN_TALENTS, _buildTalents("man.talent", OFFICIAL_MEN_TALENT_IDS));
+  _replaceArrayInPlace(LEGACY_MEN_TALENTS, _buildTalents("man.talent", LEGACY_MEN_TALENT_IDS));
+  _replaceArrayInPlace(VERIFIED_MEN_TALENTS, [...OFFICIAL_MEN_TALENTS, ...LEGACY_MEN_TALENTS]);
+  _replaceArrayInPlace(INNATE_HEROINE_TALENTS, _buildTalents("hero.talent.innate", _INNATE_HEROINE_TALENT_IDS));
+  const nextAcq = _buildTalents("hero.talent.acq", _ACQUIRED_HEROINE_TALENT_IDS);
+  const dAcq = nextAcq.find(t => t.id === "distrust");
+  if (dAcq) {
+    if (!dAcq.label || dAcq.label === "hero.talent.acq.distrust") dAcq.label = "不信任男性";
+    if (!dAcq.desc || dAcq.desc === "hero.talent.acq.distrust.desc") dAcq.desc = "因遭強迫等經歷而對男性產生戒心與不信任。";
+  }
+  _replaceArrayInPlace(ACQUIRED_HEROINE_TALENTS, nextAcq);
+
+  _replaceArrayInPlace(VERIFIED_UPGRADES, _VERIFIED_UPGRADE_IDS.map(id => ({ id, label: _T(`upgrade.${id}`), desc: _T_OPT(`upgrade.${id}.desc`) })));
+  _replaceArrayInPlace(VERIFIED_ITEMS, _VERIFIED_ITEM_IDS.map(id => ({ id, label: _T(`item.${id}`), desc: _T_OPT(`item.${id}.desc`) })));
+
+  _replaceArrayInPlace(SIDE_FLAG_SPECS, _buildFlags("side.flag", _SIDE_FLAG_KEYS));
+  _replaceArrayInPlace(HEROINE_SELF_FLAG_SPECS, _buildFlags("hero.flag", _HEROINE_SELF_FLAG_KEYS));
+  _replaceArrayInPlace(HEROINE_PREG_FLAG_SPECS, _buildFlags("hero.preg", _HEROINE_PREG_FLAG_KEYS));
+  _replaceArrayInPlace(MAN_FLAG_SPECS, _buildFlags("man.flag", _MAN_FLAG_KEYS));
+
+  const nextEvLabels = _buildDict("event", _SPECIAL_EVENT_KEYS);
+  if (!nextEvLabels.force || nextEvLabels.force === "event.force") nextEvLabels.force = "強迫行為";
+  _replaceObjInPlace(SPECIAL_EVENT_LABELS, nextEvLabels);
+  _replaceObjInPlace(SOURCE_LABELS, _buildDict("source", _SOURCE_KEYS));
+
+  const nextDaily = _buildPills("event.daily", DAILY_EVENT_IDS).map(item => {
+    const id = item.val;
+    const fb = _DAILY_EVENT_FALLBACKS[id] || { label: id, desc: "" };
+    const label = (item.label && item.label !== `event.daily.${id}`) ? item.label : fb.label;
+    const desc = (item.desc && item.desc !== `event.daily.${id}.desc`) ? item.desc : fb.desc;
+    return { id, icon: DAILY_EVENT_ICONS[id] || "📅", label, desc };
+  });
+  _replaceArrayInPlace(DAILY_EVENT_DEFS, nextDaily);
 }

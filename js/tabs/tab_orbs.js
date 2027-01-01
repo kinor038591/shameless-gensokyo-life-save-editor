@@ -5,7 +5,7 @@ let externalOrbData = null;            // 舊相容參考：指向最近載入�
 let externalOrbFileName = 'orb_edited.json';
 let externalOrbPool = [];              // 外部多檔寶珠暫存列表: [{ orb, fileName, fp }]
 let _extPoolFilter = { hero: 'ALL', tag: 'ALL', sort: 'day_desc' };
-let _extPoolStatusMsg = '';
+let _extPoolStatusInfo = null; // { added, dup, total } 動態依當前語系格式化，支援免重載熱切語系
 
 function _makeDefaultOrbViewerState() {
   return {
@@ -19,6 +19,11 @@ function _makeDefaultOrbViewerState() {
       endurance: false,
       ambience: false
     },
+    visibleAnnotations: {
+      events: true,
+      position: true,
+      swap: true
+    },
     onlyKeySteps: false,
     eventType: 'ALL',
     keyword: '',
@@ -27,6 +32,7 @@ function _makeDefaultOrbViewerState() {
     editLinesMode: false,
     replaceFrom: '',
     replaceTo: '',
+    heroReplaceTargetId: '',
     heroFromFull: '',
     heroToFull: '',
     heroFromShort: '',
@@ -50,7 +56,7 @@ if (typeof registerSessionResetHook === 'function') {
     externalOrbFileName = 'orb_edited.json';
     externalOrbPool = [];
     _extPoolFilter = { hero: 'ALL', tag: 'ALL', sort: 'day_desc' };
-    _extPoolStatusMsg = '';
+    _extPoolStatusInfo = null;
     _orbViewerState = _makeDefaultOrbViewerState();
     _hideOrbChartTooltip();
   });
@@ -283,6 +289,69 @@ function _formatOrbPlaceInfo(orb) {
   return { text: rawPlace || rId || L('orbs.unknown_place'), tip: rId || '' };
 }
 
+function _resolveOrbHeroLabel(heroId, orb = null) {
+  const id = String(heroId || '').trim();
+  if (!id) return '?';
+  if (typeof getHeroineName === 'function') {
+    const nm = getHeroineName(id, true);
+    if (nm && nm !== id) return nm;
+  }
+  return String(orb?.names?.[id] || id);
+}
+
+function _appendOrbPairNodes(container, orb, summary = null) {
+  const { heroId, hName, mName, heroColorCls } = _resolveOrbDisplayNames(orb);
+  const members = (summary && Array.isArray(summary.members) && summary.members.length > 1)
+    ? summary.members
+    : (Array.isArray(orb?.members) && orb.members.length > 1 ? orb.members : []);
+
+  container.appendChild(document.createTextNode('🎀 '));
+  if (members.length > 1) {
+    members.forEach((mId, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement('span');
+        sep.style.color = 'var(--text-muted)';
+        sep.textContent = '・';
+        container.appendChild(sep);
+      }
+      const st = document.createElement('strong');
+      const cls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(mId) : '';
+      if (cls) st.className = cls;
+      st.textContent = _resolveOrbHeroLabel(mId, orb);
+      container.appendChild(st);
+    });
+  } else {
+    const st = document.createElement('strong');
+    if (heroColorCls) st.className = heroColorCls;
+    st.textContent = hName;
+    container.appendChild(st);
+  }
+
+  const xSpan = document.createElement('span');
+  xSpan.style.color = 'var(--text-muted)';
+  xSpan.textContent = ' × ';
+  const mWrap = document.createElement('span');
+  mWrap.appendChild(document.createTextNode('🧑 '));
+  const mStrong = document.createElement('strong');
+  mStrong.textContent = mName;
+  mWrap.appendChild(mStrong);
+  container.append(xSpan, mWrap);
+}
+
+function _applyOrbHeroReplaceTarget(orb, targetHeroId) {
+  const id = String(targetHeroId || orb?.heroine || orb?.steps?.[0]?.diff?.id || '');
+  const detected = (typeof detectOrbHeroineNameVariantsForId === 'function')
+    ? detectOrbHeroineNameVariantsForId(orb, id)
+    : ((typeof detectOrbHeroineNameVariants === 'function') ? detectOrbHeroineNameVariants(orb) : { heroId: id, full: '', short: orb?.names?.[id] || '' });
+  const targetFull = (id && typeof getHeroineName === 'function') ? getHeroineName(id, false) : '';
+  const targetShort = (id && typeof getHeroineName === 'function') ? getHeroineName(id, true) : '';
+  _orbViewerState.heroReplaceTargetId = id;
+  _orbViewerState.heroFromFull = detected.full || '';
+  _orbViewerState.heroToFull = targetFull || '';
+  _orbViewerState.heroFromShort = detected.short || '';
+  _orbViewerState.heroToShort = targetShort || '';
+}
+
 function _resolveOrbDisplayNames(orb) {
   const heroId = String(orb?.heroine || orb?.steps?.[0]?.diff?.id || '');
   const manId = String(orb?.man || orb?.actor || orb?.steps?.[0]?.diff?.actor || '');
@@ -403,16 +472,11 @@ function loadExternalOrbBatch(items, opts = null) {
   if (!ok) return { ok: false, addedOrbs: 0, skippedDupes: 0, loadedProgress: false };
 
   if (addedOrbs > 0 || skippedDupes > 0) {
-    _extPoolStatusMsg = skippedDupes > 0
-      ? _orbL('orbs.pool.status_added_dedup', '✅ 本次新增 {added} 顆外部寶珠（已略過 {dup} 顆重複），目前列表共 {total} 顆。', {
-          added: addedOrbs,
-          dup: skippedDupes,
-          total: externalOrbPool.length
-        })
-      : _orbL('orbs.pool.status_added', '✅ 本次已載入 {added} 顆外部寶珠，目前列表共 {total} 顆。', {
-          added: addedOrbs,
-          total: externalOrbPool.length
-        });
+    _extPoolStatusInfo = {
+      added: addedOrbs,
+      dup: skippedDupes,
+      total: externalOrbPool.length
+    };
   }
 
   // 僅於原本池子為空且單次剛好載入 1 顆外部寶珠時直接開專注檢視頁；多顆載入時留於列表頁方便總覽比較
@@ -467,18 +531,14 @@ function openOrbViewer(orb, meta = null) {
   _orbViewerState.showRawDiff = false;
   _orbViewerState.drawerOpen = false;
   _orbViewerState.editLinesMode = false;
-  const detectedHero = (typeof detectOrbHeroineNameVariants === 'function')
-    ? detectOrbHeroineNameVariants(orb)
-    : { heroId: names.heroId, full: '', short: orb.names?.[names.heroId] || '' };
-  const targetHeroFull = (names.heroId && typeof getHeroineName === 'function') ? getHeroineName(names.heroId, false) : '';
-  const targetHeroShort = (names.heroId && typeof getHeroineName === 'function') ? getHeroineName(names.heroId, true) : '';
+  const allVariants = (typeof detectOrbAllHeroineVariants === 'function')
+    ? detectOrbAllHeroineVariants(orb)
+    : [];
+  const initHeroTarget = allVariants[0]?.heroId || names.heroId || '';
 
   _orbViewerState.replaceFrom = defaultFrom;
   _orbViewerState.replaceTo = '';
-  _orbViewerState.heroFromFull = detectedHero.full || '';
-  _orbViewerState.heroToFull = targetHeroFull || '';
-  _orbViewerState.heroFromShort = detectedHero.short || '';
-  _orbViewerState.heroToShort = targetHeroShort || '';
+  _applyOrbHeroReplaceTarget(orb, initHeroTarget);
   _orbViewerState.lastLangCode = (typeof CURRENT_LANG_CODE === 'string') ? CURRENT_LANG_CODE : '';
   _orbViewerState.replaceSyncMeta = true;
   _orbViewerState.replaceFeedback = null;
@@ -548,7 +608,7 @@ function _positionOrbChartTooltip(ev) {
   _orbTooltipEl.style.top = `${Math.round(y)}px`;
 }
 
-function _showOrbChartTooltip(ev, snap) {
+function _showOrbChartTooltip(ev, snap, orb = null) {
   const tt = _ensureOrbChartTooltip();
   tt.textContent = '';
 
@@ -558,6 +618,29 @@ function _showOrbChartTooltip(ev, snap) {
   stTag.className = 'badge-day';
   stTag.textContent = _orbL('orbs.timeline.step_header', 'Step #{n}', { n: snap.stepNumber });
   head.appendChild(stTag);
+
+  if (snap.activeHeroId && (snap.haremSlots || snap.isSwapStep)) {
+    const hPill = document.createElement('span');
+    const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(snap.activeHeroId) : '';
+    hPill.className = `mini-tag ${hCls}`.trim();
+    hPill.textContent = `🎀 ${_resolveOrbHeroLabel(snap.activeHeroId, orb)}`;
+    head.appendChild(hPill);
+  }
+  if (snap.isSwapStep && snap.swapFrom && snap.swapTo) {
+    const swPill = document.createElement('span');
+    swPill.className = 'mini-tag orb-harem-tag';
+    swPill.textContent = _orbL('orbs.harem.swap_short', '🔄 {from} ➔ {to}', {
+      from: _resolveOrbHeroLabel(snap.swapFrom, orb),
+      to: _resolveOrbHeroLabel(snap.swapTo, orb)
+    });
+    head.appendChild(swPill);
+  }
+  if (snap.isPositionSwitch && snap.prevPosition && snap.position) {
+    const posPill = document.createElement('span');
+    posPill.className = 'mini-tag orb-pos-tag';
+    posPill.textContent = `🔄 ${_formatOrbPositionLabel(snap.prevPosition)} ➔ ${_formatOrbPositionLabel(snap.position)}`;
+    head.appendChild(posPill);
+  }
 
   if (snap.events && snap.events.length > 0) {
     snap.events.slice(0, 3).forEach(e => {
@@ -774,7 +857,7 @@ function renderOrbsListView(area) {
       externalOrbPool = [];
       externalOrbMode = null;
       externalOrbData = null;
-      _extPoolStatusMsg = '';
+      _extPoolStatusInfo = null;
       closeOrbViewer();
       if (typeof renderSubNav === 'function') renderSubNav();
       renderEditor();
@@ -785,11 +868,20 @@ function renderOrbsListView(area) {
   extHeader.appendChild(extBtnBar);
   extCard.appendChild(extHeader);
 
-  if (_extPoolStatusMsg) {
+  if (_extPoolStatusInfo) {
     const stBar = document.createElement('div');
     stBar.className = 'orb-drawer-feedback is-ok';
     stBar.style.marginBottom = '10px';
-    stBar.textContent = _extPoolStatusMsg;
+    stBar.textContent = _extPoolStatusInfo.dup > 0
+      ? _orbL('orbs.pool.status_added_dedup', '✅ 本次新增 {added} 顆外部寶珠（已略過 {dup} 顆重複），目前列表共 {total} 顆。', {
+          added: _extPoolStatusInfo.added,
+          dup: _extPoolStatusInfo.dup,
+          total: externalOrbPool.length
+        })
+      : _orbL('orbs.pool.status_added', '✅ 本次已載入 {added} 顆外部寶珠，目前列表共 {total} 顆。', {
+          added: _extPoolStatusInfo.added,
+          total: externalOrbPool.length
+        });
     extCard.appendChild(stBar);
   }
 
@@ -809,9 +901,13 @@ function renderOrbsListView(area) {
     // 若超過 1 顆，顯示精簡篩選與排序列
     if (poolMeta.length > 1) {
       const heroMap = new Map([['ALL', _orbL('orbs.pool.all_hero', '全部女角')]]);
-      poolMeta.forEach(({ entry }) => {
-        const hk = entry.orb.heroine;
-        if (hk) heroMap.set(hk, `🎀 ${typeof getHeroineName === 'function' ? getHeroineName(hk, true) : hk}`);
+      poolMeta.forEach(({ entry, summary }) => {
+        const mList = (Array.isArray(summary.members) && summary.members.length > 0)
+          ? summary.members
+          : (entry.orb.heroine ? [entry.orb.heroine] : []);
+        mList.forEach(hk => {
+          if (hk) heroMap.set(hk, `🎀 ${typeof getHeroineName === 'function' ? getHeroineName(hk, true) : hk}`);
+        });
       });
       if (_extPoolFilter.hero !== 'ALL' && !heroMap.has(_extPoolFilter.hero)) _extPoolFilter.hero = 'ALL';
 
@@ -835,6 +931,7 @@ function renderOrbsListView(area) {
       fBar.appendChild(mkSel(heroMap, _extPoolFilter.hero, (v) => { _extPoolFilter.hero = v; }));
       fBar.appendChild(mkSel(new Map([
         ['ALL',       _orbL('orbs.pool.tag_all', '全部狀態')],
+        ['harem',       _orbL('orbs.pool.tag_harem', '👑 僅看多人後宮')],
         ['defloration', _orbL('orbs.pool.tag_defloration', '🔴 僅看破處')],
         ['conceived',   _orbL('orbs.pool.tag_conceived', '🤰 僅看當次懷孕')],
         ['cheating',    _orbL('orbs.pool.tag_cheating', '💔 僅看出軌')],
@@ -854,7 +951,13 @@ function renderOrbsListView(area) {
     }
 
     const shownPool = poolMeta.filter(({ entry, summary }) => {
-      if (_extPoolFilter.hero !== 'ALL' && entry.orb.heroine !== _extPoolFilter.hero) return false;
+      if (_extPoolFilter.hero !== 'ALL') {
+        const mList = (Array.isArray(summary.members) && summary.members.length > 0)
+          ? summary.members
+          : (entry.orb.heroine ? [entry.orb.heroine] : []);
+        if (!mList.includes(_extPoolFilter.hero)) return false;
+      }
+      if (_extPoolFilter.tag === 'harem' && !summary.isHarem) return false;
       if (_extPoolFilter.tag === 'defloration' && !summary.defloration) return false;
       if (_extPoolFilter.tag === 'conceived' && !summary.conceived) return false;
       if (_extPoolFilter.tag === 'cheating' && !summary.cheating) return false;
@@ -905,7 +1008,7 @@ function renderOrbsListView(area) {
             if (externalOrbPool.length === 0) {
               externalOrbMode = null;
               externalOrbData = null;
-              _extPoolStatusMsg = '';
+              _extPoolStatusInfo = null;
             }
             if (typeof renderSubNav === 'function') renderSubNav();
             renderEditor();
@@ -1120,8 +1223,23 @@ function buildOrbSummaryHeader(orb, summary, fileNameLabel, onOpenView, onExport
   topLine.appendChild(dayBadge);
 
   const pairEl = document.createElement('span');
-  pairEl.innerHTML = `🎀 <strong class="${escapeHtml(heroColorCls)}">${escapeHtml(hName)}</strong> × 🧑 <strong>${escapeHtml(mName)}</strong>`;
+  _appendOrbPairNodes(pairEl, orb, s);
   topLine.appendChild(pairEl);
+
+  if (s.isHarem) {
+    const hTag = document.createElement('span');
+    hTag.className = 'mini-tag orb-harem-tag';
+    const totalP = (Array.isArray(s.members) && s.members.length > 0 ? s.members.length : 2) + 1;
+    hTag.textContent = _orbL('orbs.badge.harem', '👑 {n}P 後宮', { n: totalP });
+    topLine.appendChild(hTag);
+  }
+
+  if (s.isDraft) {
+    const drTag = document.createElement('span');
+    drTag.className = 'mini-tag orb-draft-tag';
+    drTag.textContent = _orbL('orbs.badge.draft', '⏳ 進行中草稿');
+    topLine.appendChild(drTag);
+  }
 
   if (relBadge) {
     const rb = document.createElement('span');
@@ -1208,10 +1326,9 @@ function buildOrbSummaryHeader(orb, summary, fileNameLabel, onOpenView, onExport
   const pctVal = Number(s.finalPct) || 0;
   const satTone = pctVal >= 2000 ? 'orb-pct-high' : (pctVal >= 1000 ? 'orb-pct-great' : 'info');
   satTag.className = `mini-tag ${satTone}`;
-  satTag.textContent = _orbL('orbs.summary.sat_pill', '✨ 滿足度 {pct}%（{sat}）', {
-    pct: pctVal,
-    sat: s.finalSatisfaction ?? 0
-  });
+  satTag.textContent = s.isHarem
+    ? _orbL('orbs.summary.sat_pill_harem', '✨ 最高滿足度 {pct}%（{sat}）', { pct: pctVal, sat: s.finalSatisfaction ?? 0 })
+    : _orbL('orbs.summary.sat_pill', '✨ 滿足度 {pct}%（{sat}）', { pct: pctVal, sat: s.finalSatisfaction ?? 0 });
   metricLine.appendChild(satTag);
 
   const metaTxt = document.createElement('span');
@@ -1225,6 +1342,12 @@ function buildOrbSummaryHeader(orb, summary, fileNameLabel, onOpenView, onExport
     steps: stepCount
   });
   metricLine.appendChild(metaTxt);
+  if (Array.isArray(s.positionsUsed) && s.positionsUsed.length > 0) {
+    const posTag = document.createElement('span');
+    posTag.className = 'mini-tag orb-pos-tag';
+    posTag.textContent = `🔄 ${s.positionsUsed.map(_formatOrbPositionLabel).join(' → ')}`;
+    metricLine.appendChild(posTag);
+  }
   leftInfo.appendChild(metricLine);
 
   if (resultLine) {
@@ -1277,9 +1400,10 @@ function renderOrbFocusViewer(area) {
   const curLang = (typeof CURRENT_LANG_CODE === 'string') ? CURRENT_LANG_CODE : '';
   if (curLang && _orbViewerState.lastLangCode !== curLang) {
     _orbViewerState.lastLangCode = curLang;
-    if (heroId && typeof getHeroineName === 'function') {
-      _orbViewerState.heroToFull = getHeroineName(heroId, false) || '';
-      _orbViewerState.heroToShort = getHeroineName(heroId, true) || '';
+    const tgtId = _orbViewerState.heroReplaceTargetId || heroId;
+    if (tgtId && typeof getHeroineName === 'function') {
+      _orbViewerState.heroToFull = getHeroineName(tgtId, false) || '';
+      _orbViewerState.heroToShort = getHeroineName(tgtId, true) || '';
     }
   }
   const timeRange = _formatOrbTimeRange(orb, sum);
@@ -1323,12 +1447,24 @@ function renderOrbFocusViewer(area) {
 
   const titleEl = document.createElement('div');
   titleEl.className = 'orb-viewer-main-title';
-  titleEl.innerHTML = `
-    <span class="badge-day">Day ${escapeHtml(orb.day ?? '?')}${timeRange ? ` · ${escapeHtml(timeRange)}` : ''}</span>
-    🎀 <strong class="${escapeHtml(heroColorCls)}">${escapeHtml(hName)}</strong>
-    <span style="color:var(--text-muted);">×</span>
-    🧑 <strong>${escapeHtml(mName)}</strong>
-  `;
+  const daySp = document.createElement('span');
+  daySp.className = 'badge-day';
+  daySp.textContent = `Day ${orb.day ?? '?'}${timeRange ? ` · ${timeRange}` : ''}`;
+  titleEl.appendChild(daySp);
+  _appendOrbPairNodes(titleEl, orb, sum);
+  if (sum.isHarem) {
+    const hBadge = document.createElement('span');
+    hBadge.className = 'mini-tag orb-harem-tag';
+    const totalP = (Array.isArray(sum.members) && sum.members.length > 0 ? sum.members.length : 2) + 1;
+    hBadge.textContent = _orbL('orbs.badge.harem', '👑 {n}P 後宮', { n: totalP });
+    titleEl.appendChild(hBadge);
+  }
+  if (sum.isDraft) {
+    const drBadge = document.createElement('span');
+    drBadge.className = 'mini-tag orb-draft-tag';
+    drBadge.textContent = _orbL('orbs.badge.draft', '⏳ 進行中草稿');
+    titleEl.appendChild(drBadge);
+  }
   if (relBadge) {
     const rb = document.createElement('span');
     rb.className = `rel-badge ${relBadge.cls}`;
@@ -1378,7 +1514,12 @@ function renderOrbFocusViewer(area) {
   addStatPill(`🎞️ ${_orbL('orbs.viewer.stat_steps', '共 {n} 步', { n: replay.totalSteps })}`);
   const pctVal = Number(sum.finalPct) || 0;
   const satCls = pctVal >= 2000 ? 'orb-pct-high' : (pctVal >= 1000 ? 'orb-pct-great' : 'info');
-  addStatPill(_orbL('orbs.summary.sat_pill', '✨ 滿足度 {pct}%（{sat}）', { pct: pctVal, sat: sum.finalSatisfaction ?? 0 }), satCls);
+  addStatPill(
+    sum.isHarem
+      ? _orbL('orbs.summary.sat_pill_harem', '✨ 最高滿足度 {pct}%（{sat}）', { pct: pctVal, sat: sum.finalSatisfaction ?? 0 })
+      : _orbL('orbs.summary.sat_pill', '✨ 滿足度 {pct}%（{sat}）', { pct: pctVal, sat: sum.finalSatisfaction ?? 0 }),
+    satCls
+  );
   addStatPill(`💜 ${_orbL('orbs.viewer.stat_orgasms', '高潮 {n}', { n: sum.orgasms || 0 })}`);
   if ((sum.faints || 0) > 0) addStatPill(`⚡ ${_orbL('orbs.viewer.stat_faints', '昏厥 {n}', { n: sum.faints })}`, 'warn');
   if ((sum.edges || 0) > 0) addStatPill(`🔵 ${_orbL('orbs.viewer.stat_edges', '寸止 {n}', { n: sum.edges })}`);
@@ -1418,11 +1559,15 @@ function renderOrbFocusViewer(area) {
   }
   topCard.appendChild(statStrip);
 
-  if (sum.resultLine) {
+  if (sum.resultLine && !sum.isHarem) {
     const resBanner = document.createElement('div');
     resBanner.className = 'orb-result-strip';
     resBanner.textContent = L('orbs.result_banner', { text: sum.resultLine });
     topCard.appendChild(resBanner);
+  }
+
+  if (sum.isHarem && Array.isArray(sum.perMemberSummary) && sum.perMemberSummary.length > 0) {
+    topCard.appendChild(_buildOrbHaremMembersCard(orb, sum));
   }
 
   if (_orbViewerState.drawerOpen) {
@@ -1433,7 +1578,7 @@ function renderOrbFocusViewer(area) {
 
   // 2) 雙軸互動 SVG 折線圖卡片
   let jumpToStepFn = null;
-  const chartCard = _buildOrbChartCard(chartData, replay, (stepIdx) => {
+  const chartCard = _buildOrbChartCard(orb, chartData, replay, (stepIdx) => {
     if (typeof jumpToStepFn === 'function') jumpToStepFn(stepIdx);
   });
   wrap.appendChild(chartCard);
@@ -1449,6 +1594,99 @@ function renderOrbFocusViewer(area) {
     _orbShouldScrollTop = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
+}
+
+// ==========================================
+// 多人後宮逐人結算卡片（僅於多人寶珠顯示）
+// ==========================================
+function _buildOrbHaremMembersCard(orb, summary) {
+  const box = document.createElement('div');
+  box.className = 'orb-harem-members-card';
+
+  const title = document.createElement('div');
+  title.className = 'orb-harem-members-title';
+  title.textContent = _orbL('orbs.harem.per_member_title', '👑 逐人結算摘要（共 {n} 位參與女角）', {
+    n: summary.perMemberSummary.length
+  });
+  box.appendChild(title);
+
+  const grid = document.createElement('div');
+  grid.className = 'orb-harem-members-grid';
+
+  summary.perMemberSummary.forEach(m => {
+    const mCard = document.createElement('div');
+    mCard.className = `orb-harem-member-card ${m.aborted ? 'is-aborted' : ''} ${!m.didInsert ? 'is-no-insert' : ''}`.trim();
+
+    const mHead = document.createElement('div');
+    mHead.className = 'orb-harem-member-head';
+
+    const nm = document.createElement('strong');
+    const cls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(m.id) : '';
+    if (cls) nm.className = cls;
+    nm.textContent = `🎀 ${_resolveOrbHeroLabel(m.id, orb)}`;
+    mHead.appendChild(nm);
+
+    const statusTag = document.createElement('span');
+    if (summary.isDraft) {
+      statusTag.className = 'mini-tag orb-draft-tag';
+      statusTag.textContent = _orbL('orbs.harem.status_draft', '⏳ 進行中');
+    } else if (m.aborted) {
+      statusTag.className = 'mini-tag warn';
+      statusTag.textContent = _orbL('orbs.harem.status_aborted', '⛔ 中途未結算');
+    } else if (!m.didInsert) {
+      statusTag.className = 'mini-tag';
+      statusTag.textContent = _orbL('orbs.harem.status_no_insert', '🚫 未插入');
+    } else {
+      statusTag.className = 'mini-tag info';
+      statusTag.textContent = _orbL('orbs.harem.status_settled', '✅ 已結算');
+    }
+    mHead.appendChild(statusTag);
+
+    if (m.conceived) {
+      const cTag = document.createElement('span');
+      cTag.className = 'mini-tag orb-conceived-tag';
+      cTag.textContent = _orbL('orbs.badge.conceived', '🤰 當次懷孕');
+      mHead.appendChild(cTag);
+    }
+    mCard.appendChild(mHead);
+
+    const mStats = document.createElement('div');
+    mStats.className = 'orb-harem-member-stats';
+
+    const satSp = document.createElement('span');
+    const satCls = m.pct >= 1000 ? 'orb-pct-great' : 'info';
+    satSp.className = `mini-tag ${satCls}`;
+    satSp.textContent = _orbL('orbs.summary.sat_pill', '✨ 滿足度 {pct}%（{sat}）', {
+      pct: m.pct || 0,
+      sat: m.satisfaction || 0
+    });
+    mStats.appendChild(satSp);
+
+    const addPill = (txt, extra = '') => {
+      const sp = document.createElement('span');
+      sp.className = `mini-tag ${extra}`.trim();
+      sp.textContent = txt;
+      mStats.appendChild(sp);
+    };
+    addPill(`💜 ${_orbL('orbs.viewer.stat_orgasms', '高潮 {n}', { n: m.orgasms || 0 })}`);
+    if ((m.faints || 0) > 0) addPill(`⚡ ${_orbL('orbs.viewer.stat_faints', '昏厥 {n}', { n: m.faints })}`, 'warn');
+    if ((m.cumInside || 0) > 0) addPill(`🩷 ${_orbL('orbs.viewer.stat_cum_in', '內射 {n}', { n: m.cumInside })}`, 'warn');
+    if ((m.cumOutside || 0) > 0) addPill(`🟡 ${_orbL('orbs.viewer.stat_cum_out', '外射 {n}', { n: m.cumOutside })}`);
+    if (m.face) addPill(`${_orbL('orbs.timeline.face_lbl', '表情')}: ${_formatOrbFaceLabel(m.face)}`);
+    mCard.appendChild(mStats);
+
+    if (m.resultLine) {
+      const rDiv = document.createElement('div');
+      rDiv.className = 'orb-harem-member-result';
+      rDiv.textContent = `💬 ${m.resultLine}`;
+      mCard.appendChild(rDiv);
+    }
+
+    grid.appendChild(mCard);
+  });
+
+  box.appendChild(grid);
+  return box;
 }
 
 // ==========================================
@@ -1537,7 +1775,81 @@ function _buildOrbImmersionDrawer(orb, sourceType) {
   repRow.append(repLbl, oldInp, arrow, newInp, syncLbl, repBtn);
   box.appendChild(repRow);
 
-  // 女角名稱替換列（依目前編輯器語系自動預填全名與簡稱；全名優先、簡稱其次防半截殘名）
+  // 女角名稱替換列（多人寶珠支援切換成員或一鍵轉換全員；全名優先、簡稱其次防半截殘名）
+  const allHeroVariants = (typeof detectOrbAllHeroineVariants === 'function')
+    ? detectOrbAllHeroineVariants(orb)
+    : [];
+  if (allHeroVariants.length > 1) {
+    const pickerRow = document.createElement('div');
+    pickerRow.className = 'orb-drawer-row orb-drawer-hero-picker';
+
+    const pLbl = document.createElement('span');
+    pLbl.style.cssText = 'color:#cba6f7; font-weight:bold;';
+    pLbl.textContent = _orbL('orbs.viewer.lbl_harem_hero_pick', '👑 選擇參與女角：');
+    pickerRow.appendChild(pLbl);
+
+    const curTarget = _orbViewerState.heroReplaceTargetId || allHeroVariants[0].heroId;
+    allHeroVariants.forEach(v => {
+      const pb = document.createElement('button');
+      pb.type = 'button';
+      pb.className = `pill ${curTarget === v.heroId ? 'selected' : ''}`;
+      pb.textContent = `🎀 ${_resolveOrbHeroLabel(v.heroId, orb)}`;
+      pb.onclick = () => {
+        _applyOrbHeroReplaceTarget(orb, v.heroId);
+        renderEditor();
+      };
+      pickerRow.appendChild(pb);
+    });
+
+    const convAllBtn = document.createElement('button');
+    convAllBtn.type = 'button';
+    convAllBtn.className = 'small-btn purple-btn';
+    convAllBtn.textContent = _orbL('orbs.viewer.btn_replace_all_heroes', '⚡ 一鍵轉換全體參與女角為目前語系');
+    convAllBtn.onclick = () => {
+      let totalLines = 0;
+      let totalMeta = 0;
+      let anyChanged = false;
+      allHeroVariants.forEach(v => {
+        const tFull = (v.heroId && typeof getHeroineName === 'function') ? getHeroineName(v.heroId, false) : '';
+        const tShort = (v.heroId && typeof getHeroineName === 'function') ? getHeroineName(v.heroId, true) : '';
+        if (typeof replaceOrbHeroineNamePair === 'function') {
+          const r = replaceOrbHeroineNamePair(orb, {
+            fromFull: v.full || '',
+            toFull: tFull || '',
+            fromShort: v.short || '',
+            toShort: tShort || '',
+            syncMetaNames: _orbViewerState.replaceSyncMeta
+          });
+          if (r.ok) {
+            anyChanged = true;
+            totalLines += r.replacedLines;
+            totalMeta += r.replacedMetaFields;
+          }
+        }
+      });
+      if (!anyChanged) {
+        _orbViewerState.replaceFeedback = {
+          kind: 'warn',
+          msg: _orbL('orbs.viewer.hero_replace_same', '女角全名與簡稱皆未變動（或尚未填入對應名稱）。')
+        };
+        renderEditor();
+        return;
+      }
+      _applyOrbHeroReplaceTarget(orb, _orbViewerState.heroReplaceTargetId || allHeroVariants[0].heroId);
+      _orbViewerState.replaceFeedback = {
+        kind: 'ok',
+        msg: _orbL('orbs.viewer.hero_replace_all_ok', '✅ 已完成全體 {n} 位女角名稱轉換（更新 {lines} 句台詞、{meta} 處摘要稱呼）。', {
+          n: allHeroVariants.length,
+          lines: totalLines,
+          meta: totalMeta
+        })
+      };
+      _triggerOrbSourceMutation(sourceType);
+    };
+    pickerRow.appendChild(convAllBtn);
+    box.appendChild(pickerRow);
+  }
+
   const heroRow = document.createElement('div');
   heroRow.className = 'orb-drawer-row orb-drawer-hero-row';
 
@@ -1729,7 +2041,7 @@ function _appendOrbMarkerSvg(svg, mkSvg, cx, cy, shape, fillColor, ringColor, sc
   }
 }
 
-function _buildOrbChartCard(chartData, replay, onStepClick) {
+function _buildOrbChartCard(orb, chartData, replay, onStepClick) {
   const card = document.createElement('div');
   card.className = 'card orb-chart-card';
 
@@ -1769,12 +2081,17 @@ function _buildOrbChartCard(chartData, replay, onStepClick) {
       return el;
     };
 
+    const posMarkers = Array.isArray(chartData.positionMarkers) ? chartData.positionMarkers : [];
+    const showEvents = Boolean(_orbViewerState.visibleAnnotations?.events !== false);
+    const showPos = Boolean(_orbViewerState.visibleAnnotations?.position !== false) && posMarkers.length > 0;
+    const showSwap = Boolean(_orbViewerState.visibleAnnotations?.swap !== false) && Boolean(replay?.summary?.isHarem);
+
     const W = 1120;
-    const H = 296;
     const padL = 52;
     const padR = 68;
-    const padT = 22;
-    const padB = 44;
+    const padT = showPos ? 38 : 22;
+    const padB = showEvents ? 44 : 30;
+    const H = padT + 230 + padB;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const N = chartData.totalSteps;
@@ -1873,17 +2190,85 @@ function _buildOrbChartCard(chartData, replay, onStepClick) {
       }
     }
 
+    // 後宮換人分隔虛線（淡紫長虛線）
+    if (showSwap && Array.isArray(chartData.stepSnapshots)) {
+      chartData.stepSnapshots.forEach(sn => {
+        if (!sn.isSwapStep) return;
+        const x = xOf(sn.step);
+        svg.appendChild(mkSvg('line', {
+          x1: x, y1: padT, x2: x, y2: padT + plotH,
+          stroke: '#cba6f7',
+          'stroke-opacity': '0.55',
+          'stroke-width': '1.4',
+          'stroke-dasharray': '5 3'
+        }));
+      });
+    }
+
+    // 體位切換標註（水藍虛線 ＋ 頂部精簡體位標籤，自動雙層錯開防重疊）
+    if (showPos) {
+      let lastLabelRight = -Infinity;
+      let lane = 0;
+      posMarkers.forEach(pm => {
+        const x = xOf(pm.step);
+        svg.appendChild(mkSvg('line', {
+          x1: x, y1: padT, x2: x, y2: padT + plotH,
+          stroke: '#89dceb',
+          'stroke-opacity': '0.68',
+          'stroke-width': '1.4',
+          'stroke-dasharray': '4 3',
+          'pointer-events': 'none'
+        }));
+        const posText = `🔄 ${_formatOrbPositionLabel(pm.toPos)}`;
+        const estW = Math.max(46, posText.length * 8.5 + 14);
+        const clampedX = Math.max(padL + estW / 2 + 2, Math.min(W - padR - estW / 2 - 2, x));
+        const leftEdge = clampedX - estW / 2;
+        if (leftEdge < lastLabelRight + 6) {
+          lane = (lane + 1) % 2;
+        } else {
+          lane = 0;
+        }
+        lastLabelRight = clampedX + estW / 2;
+        const tagY = lane === 0 ? (padT - 19) : (padT - 34);
+        svg.appendChild(mkSvg('rect', {
+          x: (clampedX - estW / 2).toFixed(1),
+          y: tagY.toFixed(1),
+          width: estW.toFixed(1),
+          height: '15',
+          rx: '4',
+          fill: '#182433',
+          stroke: '#89dceb',
+          'stroke-opacity': '0.78',
+          'stroke-width': '1',
+          'pointer-events': 'none'
+        }));
+        const lblEl = mkSvg('text', {
+          x: clampedX.toFixed(1),
+          y: (tagY + 11).toFixed(1),
+          'text-anchor': 'middle',
+          fill: '#b5e8f7',
+          'font-size': '10',
+          'font-weight': 'bold',
+          'pointer-events': 'none'
+        });
+        lblEl.textContent = posText;
+        svg.appendChild(lblEl);
+      });
+    }
+
     // 關鍵事件背景極細垂線
-    chartData.keyMarkers.forEach(mk => {
-      const x = xOf(mk.step);
-      svg.appendChild(mkSvg('line', {
-        x1: x, y1: padT, x2: x, y2: padT + plotH,
-        stroke: mk.ringColor || mk.color,
-        'stroke-opacity': '0.22',
-        'stroke-width': '1',
-        'stroke-dasharray': '2 4'
-      }));
-    });
+    if (showEvents) {
+      chartData.keyMarkers.forEach(mk => {
+        const x = xOf(mk.step);
+        svg.appendChild(mkSvg('line', {
+          x1: x, y1: padT, x2: x, y2: padT + plotH,
+          stroke: mk.ringColor || mk.color,
+          'stroke-opacity': '0.22',
+          'stroke-width': '1',
+          'stroke-dasharray': '2 4'
+        }));
+      });
+    }
 
     // 1) 右軸滿足度（pct% 或絕對 satisfaction，淡灰面積 ＋ 隱約淡灰線退居背景）
     if (_orbViewerState.visibleSeries.pct && rightSeriesArr.length > 0) {
@@ -1925,17 +2310,19 @@ function _buildOrbChartCard(chartData, replay, onStepClick) {
     });
 
     // 3) 關鍵事件異色異形節點（寸止=青藍圓、高潮=紫菱、昏厥=黃芯紅環）
-    const evTrackY = padT + plotH + 15;
-    chartData.keyMarkers.forEach(mk => {
-      const x = xOf(mk.step);
-      let nodeY = yLeft(mk.meter);
-      if (!_orbViewerState.visibleSeries.meter) {
-        if (_orbViewerState.visibleSeries.pct) nodeY = yRight(isSatMode ? mk.satisfaction : mk.pct);
-        else if (_orbViewerState.visibleSeries.arousal) nodeY = yLeft(mk.arousal);
-      }
-      _appendOrbMarkerSvg(svg, mkSvg, x, nodeY, mk.shape, mk.color, mk.ringColor, 1.0);
-      _appendOrbMarkerSvg(svg, mkSvg, x, evTrackY, mk.shape, mk.color, mk.ringColor, 0.85);
-    });
+    if (showEvents) {
+      const evTrackY = padT + plotH + 15;
+      chartData.keyMarkers.forEach(mk => {
+        const x = xOf(mk.step);
+        let nodeY = yLeft(mk.meter);
+        if (!_orbViewerState.visibleSeries.meter) {
+          if (_orbViewerState.visibleSeries.pct) nodeY = yRight(isSatMode ? mk.satisfaction : mk.pct);
+          else if (_orbViewerState.visibleSeries.arousal) nodeY = yLeft(mk.arousal);
+        }
+        _appendOrbMarkerSvg(svg, mkSvg, x, nodeY, mk.shape, mk.color, mk.ringColor, 1.0);
+        _appendOrbMarkerSvg(svg, mkSvg, x, evTrackY, mk.shape, mk.color, mk.ringColor, 0.85);
+      });
+    }
 
     // 4) 懸停準星線與圓環
     const hoverLine = mkSvg('line', {
@@ -1977,7 +2364,7 @@ function _buildOrbChartCard(chartData, replay, onStepClick) {
         hoverDot.setAttribute('cx', String(cx));
         hoverDot.setAttribute('cy', String(hy));
         hoverDot.style.display = '';
-        _showOrbChartTooltip(ev, snap);
+        _showOrbChartTooltip(ev, snap, orb);
       });
       hitRect.addEventListener('mousemove', (ev) => _positionOrbChartTooltip(ev));
       hitRect.addEventListener('mouseleave', () => {
@@ -2000,7 +2387,7 @@ function _buildOrbChartCard(chartData, replay, onStepClick) {
     // 關鍵事件色點圖例（含形狀對應）
     const keyOrder = (typeof ORB_KEY_EVENT_ORDER !== 'undefined') ? ORB_KEY_EVENT_ORDER : [];
     const evDefs = (typeof ORB_EVENT_DEFS !== 'undefined') ? ORB_EVENT_DEFS : {};
-    const presentKeyEvents = keyOrder.filter(t => (replay.eventCounts?.[t] || 0) > 0);
+    const presentKeyEvents = showEvents ? keyOrder.filter(t => (replay.eventCounts?.[t] || 0) > 0) : [];
     if (presentKeyEvents.length > 0) {
       const evLeg = document.createElement('div');
       evLeg.className = 'orb-chart-ev-legend';
@@ -2046,6 +2433,50 @@ function _buildOrbChartCard(chartData, replay, onStepClick) {
     };
     legendHost.appendChild(btn);
   });
+
+  // 可選圖表標註開關（事件標記 / 換體位 / 後宮換人，依本場實際資料按需出現）
+  const hasEventMarkers = Array.isArray(chartData?.keyMarkers) && chartData.keyMarkers.length > 0;
+  const hasPosMarkers = Array.isArray(chartData?.positionMarkers) && chartData.positionMarkers.length > 0;
+  const hasSwapMarkers = Boolean(replay?.summary?.isHarem) && Array.isArray(chartData?.stepSnapshots) && chartData.stepSnapshots.some(sn => sn.isSwapStep);
+  const annoSpecs = [];
+  if (hasEventMarkers) {
+    annoSpecs.push({ id: 'events', color: '#f38ba8', label: _orbL('orbs.chart.anno_events', '✨ 事件標記') });
+  }
+  if (hasPosMarkers) {
+    annoSpecs.push({ id: 'position', color: '#89dceb', label: _orbL('orbs.chart.anno_pos', '🔄 換體位') });
+  }
+  if (hasSwapMarkers) {
+    annoSpecs.push({ id: 'swap', color: '#cba6f7', label: _orbL('orbs.chart.anno_swap', '👑 換人') });
+  }
+  if (annoSpecs.length > 0) {
+    if (!_orbViewerState.visibleAnnotations) {
+      _orbViewerState.visibleAnnotations = { events: true, position: true, swap: true };
+    }
+    const sep = document.createElement('span');
+    sep.className = 'orb-chart-anno-sep';
+    legendHost.appendChild(sep);
+    annoSpecs.forEach(as => {
+      const isOn = _orbViewerState.visibleAnnotations[as.id] !== false;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `orb-series-pill orb-anno-pill ${isOn ? 'is-on' : 'is-off'}`;
+      btn.dataset.annoId = as.id;
+      const dot = document.createElement('span');
+      dot.className = 'chart-leg-dot';
+      dot.style.background = as.color;
+      const lbl = document.createElement('span');
+      lbl.textContent = as.label;
+      btn.append(dot, lbl);
+      btn.onclick = () => {
+        _orbViewerState.visibleAnnotations[as.id] = !(_orbViewerState.visibleAnnotations[as.id] !== false);
+        const nowOn = _orbViewerState.visibleAnnotations[as.id];
+        btn.classList.toggle('is-on', nowOn);
+        btn.classList.toggle('is-off', !nowOn);
+        renderSvg();
+      };
+      legendHost.appendChild(btn);
+    });
+  }
 
   // 右軸尺規切換：滿足度 % (0~2000%+) ⇄ 滿足度值 (0~320+)
   const axisSeg = document.createElement('div');
@@ -2253,10 +2684,22 @@ function _buildOrbTimelineCard(orb, replay, sourceType) {
     }
 
     const kw = _orbViewerState.keyword.trim();
+    const isHarem = Boolean(replay?.summary?.isHarem);
 
     filtered.forEach(frame => {
+      if (isHarem && frame.isSwapStep && frame.swapFrom && frame.swapTo) {
+        const swapBanner = document.createElement('div');
+        swapBanner.className = 'orb-swap-banner';
+        swapBanner.textContent = _orbL('orbs.harem.swap_banner', '🔄 切換主位：{from} ➔ {to}（Step #{n}）', {
+          from: _resolveOrbHeroLabel(frame.swapFrom, orb),
+          to: _resolveOrbHeroLabel(frame.swapTo, orb),
+          n: frame.stepNumber
+        });
+        listHost.appendChild(swapBanner);
+      }
+
       const stepCard = document.createElement('div');
-      stepCard.className = `orb-step-card ${frame.isKeyStep ? 'is-key-step' : ''} ${_orbViewerState.highlightStepIdx === frame.index ? 'orb-step-highlight' : ''}`.trim();
+      stepCard.className = `orb-step-card ${frame.isKeyStep ? 'is-key-step' : ''} ${frame.isSwapStep ? 'is-swap-step' : ''} ${_orbViewerState.highlightStepIdx === frame.index ? 'orb-step-highlight' : ''}`.trim();
       stepCard.dataset.stepIdx = String(frame.index);
       if (frame.topEvent) {
         stepCard.style.borderLeftColor = frame.topEvent.ringColor || frame.topEvent.color;
@@ -2272,6 +2715,42 @@ function _buildOrbTimelineCard(orb, replay, sourceType) {
       stepBadge.className = 'badge-day';
       stepBadge.textContent = _orbL('orbs.timeline.step_header', 'Step #{n}', { n: frame.stepNumber });
       sLeft.appendChild(stepBadge);
+
+      if (isHarem && frame.activeHeroId) {
+        const partnerTag = document.createElement('span');
+        const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(frame.activeHeroId) : '';
+        partnerTag.className = `mini-tag orb-harem-partner-tag ${hCls}`.trim();
+        partnerTag.textContent = _orbL('orbs.harem.slot_partner', '🎯 主位：{name}', {
+          name: _resolveOrbHeroLabel(frame.activeHeroId, orb)
+        });
+        sLeft.appendChild(partnerTag);
+
+        if (frame.haremTarget === 'left') {
+          const leftActTag = document.createElement('span');
+          leftActTag.className = 'mini-tag orb-harem-tag';
+          leftActTag.textContent = _orbL('orbs.harem.target_left', '💞 旁側互動');
+          sLeft.appendChild(leftActTag);
+        }
+
+        if (frame.haremSlots) {
+          const sideParts = [];
+          if (frame.haremSlots.left) {
+            sideParts.push(_orbL('orbs.harem.slot_left', '旁側：{name}', { name: _resolveOrbHeroLabel(frame.haremSlots.left, orb) }));
+          }
+          const backNames = [frame.haremSlots.back, frame.haremSlots.back2]
+            .filter(Boolean)
+            .map(id => _resolveOrbHeroLabel(id, orb));
+          if (backNames.length > 0) {
+            sideParts.push(_orbL('orbs.harem.slot_back', '待機：{names}', { names: backNames.join('・') }));
+          }
+          if (sideParts.length > 0) {
+            const slotSp = document.createElement('span');
+            slotSp.className = 'orb-harem-slots-inline';
+            slotSp.textContent = sideParts.join(' ｜ ');
+            sLeft.appendChild(slotSp);
+          }
+        }
+      }
 
       if (frame.phase && (frame.index === 0 || frame.phaseChanged)) {
         const phTag = document.createElement('span');
@@ -2468,6 +2947,62 @@ function _buildOrbTimelineCard(orb, replay, sourceType) {
           readWrap.appendChild(p);
         });
         stepCard.appendChild(readWrap);
+      }
+
+      // 多人結算步額外展開其他參與女角之事後結算台詞（harem.after.lines）
+      const rawAfterObj = origStep?.diff?.harem?.after;
+      if (isHarem && frame.haremAfterLines && frame.haremAfterLines.order.length > 1) {
+        const firstShownId = frame.haremAfterLines.order[0];
+        const extraIds = frame.haremAfterLines.order.slice(1);
+        extraIds.forEach(mId => {
+          const mLines = Array.isArray(rawAfterObj?.lines?.[mId])
+            ? rawAfterObj.lines[mId]
+            : (frame.haremAfterLines.byHero[mId] || []);
+          if (!mLines || mLines.length === 0) return;
+
+          const grp = document.createElement('div');
+          grp.className = 'orb-harem-after-group';
+
+          const gHead = document.createElement('div');
+          gHead.className = 'orb-harem-after-head';
+          const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(mId) : '';
+          const nmSp = document.createElement('strong');
+          if (hCls) nmSp.className = hCls;
+          nmSp.textContent = `🎀 ${_resolveOrbHeroLabel(mId, orb)}`;
+          const tailSp = document.createElement('span');
+          tailSp.textContent = ` · ${_orbL('orbs.harem.after_lines_lbl', '事後結算台詞')}`;
+          gHead.append(nmSp, tailSp);
+          grp.appendChild(gHead);
+
+          if (_orbViewerState.editLinesMode && Array.isArray(rawAfterObj?.lines?.[mId])) {
+            const eWrap = document.createElement('div');
+            eWrap.className = 'orb-step-edit-lines';
+            rawAfterObj.lines[mId].forEach((lnStr, lIdx) => {
+              const ta = document.createElement('textarea');
+              ta.className = 'orb-line-textarea';
+              ta.rows = Math.max(1, Math.min(4, Math.ceil((String(lnStr || '').length || 1) / 58)));
+              ta.value = String(lnStr ?? '');
+              ta.onchange = (e) => {
+                rawAfterObj.lines[mId][lIdx] = e.target.value;
+                _triggerOrbSourceMutation(sourceType);
+              };
+              eWrap.appendChild(ta);
+            });
+            grp.appendChild(eWrap);
+          } else {
+            const rWrap = document.createElement('div');
+            rWrap.className = 'orb-step-lines';
+            mLines.forEach(lnStr => {
+              const p = document.createElement('div');
+              p.className = 'orb-step-line-item';
+              _appendHighlightedText(p, lnStr, kw);
+              rWrap.appendChild(p);
+            });
+            grp.appendChild(rWrap);
+          }
+          stepCard.appendChild(grp);
+        });
+        void firstShownId;
       }
 
       listHost.appendChild(stepCard);

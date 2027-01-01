@@ -34,9 +34,51 @@ function detectBrowserLanguage() {
   return 'en';
 }
 
-function finalizeEditorLanguage() {
-  const code = window.CURRENT_LANG_CODE || 'zh_tw';
+const _langLoadPromises = {};
+
+function hasLoadedLanguageDict(langCode) {
+  const spec = SUPPORTED_LANGS[langCode];
+  if (!spec) return false;
+  const loadedDict = spec.dict();
+  return Boolean(loadedDict && typeof loadedDict === 'object' && Object.keys(loadedDict).length > 0);
+}
+
+// 動態按需載入目標語系字典（透過 <script> 標籤同時支援 GitHub Pages 與本機雙擊 file://，零 CORS 限制且支援快取）
+function ensureLanguageLoaded(langCode) {
+  const spec = SUPPORTED_LANGS[langCode];
+  if (!spec) return Promise.resolve(false);
+  if (hasLoadedLanguageDict(langCode)) return Promise.resolve(true);
+  if (_langLoadPromises[langCode]) return _langLoadPromises[langCode];
+  if (typeof document === 'undefined' || !document.createElement) return Promise.resolve(false);
+
+  const promise = new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = spec.file;
+    script.async = false;
+    script.onload = () => {
+      delete _langLoadPromises[langCode];
+      resolve(hasLoadedLanguageDict(langCode));
+    };
+    script.onerror = () => {
+      delete _langLoadPromises[langCode];
+      if (script.parentNode) script.parentNode.removeChild(script);
+      resolve(false);
+    };
+    (document.head || document.documentElement).appendChild(script);
+  });
+  _langLoadPromises[langCode] = promise;
+  return promise;
+}
+
+function finalizeEditorLanguage(targetLangCode = null) {
+  const code = (targetLangCode && SUPPORTED_LANGS[targetLangCode])
+    ? targetLangCode
+    : (window.CURRENT_LANG_CODE || 'zh_tw');
   const spec = SUPPORTED_LANGS[code] || SUPPORTED_LANGS.zh_tw;
+  window.CURRENT_LANG_CODE = code;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = spec.htmlLang;
+  }
   const loadedDict = spec.dict();
   const hasKeys = loadedDict && typeof loadedDict === 'object' && Object.keys(loadedDict).length > 0;
   window.ACTIVE_LANG = hasKeys ? loadedDict : (typeof LANG_ZH_TW !== 'undefined' ? LANG_ZH_TW : {});

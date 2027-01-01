@@ -33,11 +33,11 @@
 | :--- | :--- |
 | **角色數值與人設** | 主角能力／金錢／道具／裝修／成就與新版心得（含房東等級、42 項心得樹與超點番外）、12 女角與房客的好感／心情／開發度／個性／素質、範本備份套用、原型重骰、房客增刪調序與職業介紹所 |
 | **戀愛、懷孕與關係** | 直接調整關係狀態與同性親密度、微調現行懷孕（天數／生父認知／候選／子嗣）或一鍵安排懷孕、危險日自動推算與重骰、一鍵純潔還原或定向抹除記憶與殘留 |
-| **即時實況介入** | 中途介入**進行中的親密事件**（戴套／內射／體力／量表）、調整或安全中斷**進行中的約會行程**、管理當日／未來特殊事件與房間門鎖 |
-| **間接手段與催眠** | 施放或解除 5 種藥品與房間薰香、管理角色把柄／流言／相片與偷拍相機、管理**催眠裝置階段與技能（支援超點）**、女角催眠深度、今日認知覆寫與改寫額度重置 |
+| **即時實況介入** | 中途介入**進行中的親密事件**（戴套／內射／體力／量表，支援多人後宮與房客預排劇本檢視）、調整或安全中斷**進行中的約會行程**、管理當日／未來特殊事件與房間門鎖 |
+| **間接手段與催眠** | 施放或解除 5 種藥品與房間薰香、管理角色把柄／流言／相片與偷拍相機、管理**催眠裝置（階段 0–6、全 13 技支援超點）**、女角催眠深度與 19 項永久暗示、今日認知覆寫、改寫額度重置與房客催眠威脅 |
 | **地圖與住房安排** | 全幻想鄉 8 區 49 房視覺化移動、安排主角／女角／房客同居、房客「搬至長屋 ⇄ 邀回宅邸」或請出幻想鄉 |
-| **總覽分析與防呆** | 12 女角即時狀態、SVG 關係網、熱力矩陣、戰況排行與多存檔趨勢折線圖、雙存檔差異比對、**本次異動確認（單項還原）**、**數值快照自動套用**與 6 組快捷情境設定 |
-| **支援檔案類型** | 直接拖曳自動辨識 3 類檔案：主存檔 (`save_*.json`)、跨周目進度檔 (`progress.json`，含全畫廊解鎖開關)、記憶寶珠 (`orbs/*.json`，含滿足度折線圖與影格時間軸) |
+| **總覽分析與防呆** | 12 女角即時狀態、SVG 關係網、熱力矩陣、戰況排行與多存檔趨勢折線圖、**結局紀錄與圖鑑（交叉比對進度檔）**、雙存檔差異比對、**本次異動確認（單項還原）**、**數值快照自動套用**與 6 組快捷情境設定 |
+| **支援檔案類型** | 直接拖曳自動辨識 3 類檔案：主存檔 (`save_*.json`)、跨周目進度檔 (`progress.json`，含全畫廊解鎖開關)、記憶寶珠 (`orbs/*.json`，含多人後宮逐人結算、滿足度折線圖與影格時間軸) |
 
 > 💡 完整分頁導覽、快捷鍵（`1`～`9` / `Q`・`E` / `Esc`）與操作技巧請於工具右上角點擊「**📘 說明**」檢視。
 
@@ -83,11 +83,11 @@
 | :--- | :--- |
 | **角色数值与人设** | 主角能力／金钱／道具／装修／成就与新版心得（含房东等级、42 项心得树与超点番外）、12 女角与房客的好感／心情／开发度／个性／素质、模板备份套用、原型重骰、房客增删调序与职业介绍所 |
 | **恋爱、怀孕与关系** | 直接调整关系状态与同性亲密度、微调现行怀孕（天数／生父认知／候选／子嗣）或一键安排怀孕、危险日自动推算与重骰、一键纯洁还原或定向抹除记忆与残留 |
-| **即时实况介入** | 中途介入**进行中的亲密事件**（戴套／内射／体力／量表）、调整或安全中断**进行中的约会行程**、管理当日／未来特殊事件与房间门锁 |
-| **间接手段与催眠** | 施放或解除 5 种药品与房间熏香、管理角色把柄／流言／相片与偷拍相机、管理**催眠装置阶段与技能（支持超点）**、女角催眠深度、今日认知覆写与改写额度重置 |
+| **即时实况介入** | 中途介入**进行中的亲密事件**（戴套／内射／体力／量表，支持多人后宫与房客预排剧本检视）、调整或安全中断**进行中的约会行程**、管理当日／未来特殊事件与房间门锁 |
+| **间接手段与催眠** | 施放或解除 5 种药品与房间熏香、管理角色把柄／流言／相片与偷拍相机、管理**催眠装置（阶段 0–6、全 13 技支持超点）**、女角催眠深度与 19 项永久暗示、今日认知覆写、改写额度重置与房客催眠威胁 |
 | **地图与住房安排** | 全幻想乡 8 区 49 房可视化移动、安排主角／女角／房客同居、房客“搬至长屋 ⇄ 邀回宅邸”或请出幻想乡 |
-| **总览分析与防呆** | 12 女角实时状态、SVG 关系网、热力矩阵、战况排行与多存档趋势折线图、双存档差异比对、**本次异动确认（单项还原）**、**数值快照自动套用**与 6 组快捷情境设置 |
-| **支持文件类型** | 直接拖拽自动识别 3 类文件：主存档 (`save_*.json`)、跨周目进度档 (`progress.json`，含全画廊解锁开关)、记忆宝珠 (`orbs/*.json`，含满足度折线图与影格时间轴) |
+| **总览分析与防呆** | 12 女角实时状态、SVG 关系网、热力矩阵、战况排行与多存档趋势折线图、**结局记录与图鉴（交叉比对进度档）**、双存档差异比对、**本次异动确认（单项还原）**、**数值快照自动套用**与 6 组快捷情境设置 |
+| **支持文件类型** | 直接拖拽自动识别 3 类文件：主存档 (`save_*.json`)、跨周目进度档 (`progress.json`，含全画廊解锁开关)、记忆宝珠 (`orbs/*.json`，含多人后宫逐人结算、满足度折线图与影格时间轴) |
 
 > 💡 完整分页导览、快捷键（`1`～`9` / `Q`・`E` / `Esc`）与操作技巧请于工具右上角点击“**📘 说明**”查看。
 
@@ -133,11 +133,11 @@
 | :--- | :--- |
 | **ステータス・キャラ設定** | 主人公の能力・所持金・所持品・改装・実績＆新版心得（大家レベル・42種心得・超過＆番外対応）、12 ヒロイン＆下宿人の好感・気分・開発度・個性・素質、テンプレート保存＆原型別再抽選、下宿人の追加・削除・並替・口入れ屋 |
 | **恋愛・妊娠・関係整理** | 関係状態＆同性親密度の編集、妊娠中の直接微調整（日数・父親認識・候補・出産履歴）や新規妊娠設定、危険日の自動算出＆ランダム位相、一括純潔復元・個別記憶／痕跡消去 |
-| **進行中シーンへの介入** | **進行中の親密シーン**への途中介入（避妊・中出し・体力・ゲージ）、**進行中デート**のコース変更や安全中断、当日／予定イベント管理、23 室の施錠切替 |
-| **間接工作・催眠システム** | 5 種の薬・部屋お香の適用／解除、把握情報・人里の噂・写真庫・盗撮カメラ管理、**催眠装置の段階＆スキル配分（超過可）**、ヒロイン催眠深度・今日の認識上書き・改変枠リセット |
+| **進行中シーンへの介入** | **進行中の親密シーン**への途中介入（避妊・中出し・体力・ゲージ、ハーレム＆下宿人予定スクリプト閲覧対応）、**進行中デート**のコース変更や安全中断、当日／予定イベント管理、23 室の施錠切替 |
+| **間接工作・催眠システム** | 5 種の薬・部屋お香の適用／解除、把握情報・人里の噂・写真庫・盗撮カメラ管理、**催眠装置（段階 0〜6・全 13 スキル超過配分対応）**、ヒロイン催眠深度・19 種の永続暗示・今日の認識上書き・改変枠リセット、下宿人の催眠＆脅迫管理 |
 | **マップ・居住管理** | 幻想郷 8 エリア 49 室の移動、主人公／ヒロイン／下宿人の同棲設定、下宿人の「長屋へ移動 ⇄ 屋敷へ戻す」や幻想郷からの退去 |
-| **全体分析・安全機能** | 12 ヒロイン動的状態、SVG 関係図、関係マトリクス、戦況ランク＆複数セーブ推移グラフ、2 セーブ差分比較、**今回の変更確認（個別復元）**、**スナップショット自動適用**、6 種のシチュエーション設定 |
-| **対応ファイル形式** | ドラッグ＆ドロップ自動判別：メインセーブ (`save_*.json`)、進捗ファイル (`progress.json`・ギャラリー全解放対応)、記憶の宝珠 (`orbs/*.json`・満足度グラフ＆コマ送り対応) |
+| **全体分析・安全機能** | 12 ヒロイン動的状態、SVG 関係図、関係マトリクス、戦況ランク＆複数セーブ推移グラフ、**エンディング記録＆図鑑（進捗ファイル既読照合）**、2 セーブ差分比較、**今回の変更確認（個別復元）**、**スナップショット自動適用**、6 種のシチュエーション設定 |
+| **対応ファイル形式** | ドラッグ＆ドロップ自動判別：メインセーブ (`save_*.json`)、進捗ファイル (`progress.json`・ギャラリー全解放対応)、記憶の宝珠 (`orbs/*.json`・ハーレム個別精算＆満足度グラフ・コマ送り対応) |
 
 > 💡 各タブの詳しい機能やショートカット（`1`〜`9` / `Q`・`E` / `Esc`）はツール右上の「**📘 ガイド**」から確認できます。
 
@@ -183,11 +183,11 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 | :--- | :--- |
 | **Stats, Traits & Roster** | PC abilities, money, inventory, upgrades, achievements & 42-skill Kokoroe tree (Landlord Lv 1–20, over-spend & bonus skills); all 12 heroines & residents' affection, mood, dev, traits & talents; Blueprints, archetype reroll, resident add/remove/reorder & Job Broker |
 | **Romance, Pregnancy & Cleanup** | Edit relations & same-sex intimacy, tune active pregnancies (days, believed father, candidates, children) or create new ones, auto-calculated Danger Days & phase reroll, one-click Pure Reset or targeted memory/trace cleanup |
-| **Live Scene Intervention** | Intervene mid-scene in **ongoing intimacy acts** (condoms, creampie intent, AI stamina, gauges), edit/extend or safely abort **ongoing dates**, manage daily/scheduled special events & 23 lockable doors |
-| **Influence & Hypnosis** | Apply or clear 5 medications & room incense, manage character intel, village rumors, hidden cameras & unified album, plus a dedicated **Hypnosis System** (device stages & over-spendable skills, heroine depth, daily perception overrides & rewrite quota resets) |
+| **Live Scene Intervention** | Intervene mid-scene in **ongoing intimacy acts** (condoms, creampie intent, AI stamina, gauges, plus multi-heroine harem & boarder action-queue views), edit/extend or safely abort **ongoing dates**, manage daily/scheduled special events & 23 lockable doors |
+| **Influence & Hypnosis** | Apply or clear 5 medications & room incense, manage character intel, village rumors, hidden cameras & unified album, plus a dedicated **Hypnosis System** (device stages 0–6 & all 13 skills w/ over-spend, heroine depth, 19 permanent suggestions, daily perception overrides, rewrite quota resets & resident hypnosis/leverage control) |
 | **Map & Housing** | Visual movement across all 8 zones / 49 rooms, cohabitation setups (PC / heroine / resident), resident Longhouse ⇄ Manor transfers & permanent departure from Gensokyo |
-| **Analytics & Safety Net** | 12-heroine live board, SVG Relationship Graph, heatmaps, Rivalry & Trends with multi-save charts, Save Diff comparison, **Session Changes review (per-field undo)**, **auto-applying Snapshots**, and 6 quick Scenario Presets |
-| **Supported File Types** | Drag & drop auto-detection for 3 file types: Main Saves (`save_*.json`), Progress File (`progress.json` w/ full-gallery unlock), and Memory Orbs (`orbs/*.json` w/ satisfaction charts & step timeline) |
+| **Analytics & Safety Net** | 12-heroine live board, SVG Relationship Graph, heatmaps, Rivalry & Trends with multi-save charts, **Endings tracker & catalog (cross-checked with progress file)**, Save Diff comparison, **Session Changes review (per-field undo)**, **auto-applying Snapshots**, and 6 quick Scenario Presets |
+| **Supported File Types** | Drag & drop auto-detection for 3 file types: Main Saves (`save_*.json`), Progress File (`progress.json` w/ full-gallery unlock), and Memory Orbs (`orbs/*.json` w/ multi-heroine harem per-member breakdown, satisfaction charts & step timeline) |
 
 > 💡 Click **📘 Guide** in the top-right corner of the editor for detailed per-tab help and keyboard shortcuts (`1`–`9` / `Q`・`E` / `Esc`).
 
@@ -233,11 +233,11 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 | :--- | :--- |
 | **능력치·성향·로스터** | 주인공 능력치·소지금·소지품·개조·업적 및 신판 마음가짐(집주인 레벨·42종 스킬·초과/번외 지원), 12히로인 및 하숙인의 호감·기분·개발도·성향·소질, 프리셋 백업/적용, 원형별 리롤, 하숙인 추가·삭제·정렬 및 직업소개소 |
 | **연애·임신·기록 정리** | 관계 상태 및 동성 친밀도 편집, 진행 중인 임신 미세 조정(일수·친부 인식·후보·출산 기록) 및 신규 임신 설정, 위험일 자동 계산·랜덤 위상, 원클릭 순결 복원 또는 지정 기억/잔류 삭제 |
-| **진행 중 실황 개입** | **진행 중인 친밀 장면** 중도 개입(피임·질내사정 의향·체력·게이지), **진행 중인 데이트** 코스 변경 및 안전 중단, 당일/예약 특수 이벤트 및 23실 잠금 관리 |
-| **간접 수단 및 최면** | 5종 약물 및 방 향 투여/해제, 캐릭터 약점·소문·몰래카메라·통합 사진첩 관리, **최면 장치 단계 및 스킬 배분(초과 허용)**·히로인 최면 깊이·오늘의 인식 덮어쓰기·개변 한도 초기화 |
+| **진행 중 실황 개입** | **진행 중인 친밀 장면** 중도 개입(피임·질내사정 의향·체력·게이지, 다인 하렘·하숙인 예정 스크립트 조회 지원), **진행 중인 데이트** 코스 변경 및 안전 중단, 당일/예약 특수 이벤트 및 23실 잠금 관리 |
+| **간접 수단 및 최면** | 5종 약물 및 방 향 투여/해제, 캐릭터 약점·소문·몰래카메라·통합 사진첩 관리, **최면 장치(단계 0~6·전체 13종 스킬 초과 배분 지원)**·히로인 최면 깊이 및 19종 영구 암시·오늘의 인식 덮어쓰기·개변 한도 초기화·하숙인 최면 및 협박 관리 |
 | **지도 및 주거 관리** | 환상향 8구역 49실 이동, 주인공/히로인/하숙인 동거 설정, 하숙인 「장옥 이동 ⇄ 저택 복귀」 및 환상향 퇴거 |
-| **개요 분석 및 안전장치** | 12히로인 실시간 상태, SVG 관계도, 관계 히트맵, 전황 순위 및 다중 세이브 추이 그래프, 2개 세이브 비교, **이번 변경 확인(개별 되돌리기)**, **스냅샷 자동 적용** 및 6종 시나리오 설정 |
-| **지원 파일 형식** | 드래그 앤 드롭 자동 인식 3종: 메인 세이브(`save_*.json`), 진행 파일(`progress.json`·갤러리 전체 해금 지원), 기억의 보주(`orbs/*.json`·만족도 그래프 및 프레임 타임라인) |
+| **개요 분석 및 안전장치** | 12히로인 실시간 상태, SVG 관계도, 관계 히트맵, 전황 순위 및 다중 세이브 추이 그래프, **엔딩 기록 및 도감(진행 파일 열람 여부 대조)**, 2개 세이브 비교, **이번 변경 확인(개별 되돌리기)**, **스냅샷 자동 적용** 및 6종 시나리오 설정 |
+| **지원 파일 형식** | 드래그 앤 드롭 자동 인식 3종: 메인 세이브(`save_*.json`), 진행 파일(`progress.json`·갤러리 전체 해금 지원), 기억의 보주(`orbs/*.json`·다인 하렘 멤버별 정산·만족도 그래프 및 프레임 타임라인) |
 
 > 💡 탭별 상세 설명과 단축키(`1`~`9` / `Q`·`E` / `Esc`)는 에디터 우측 상단의 **📘 가이드**에서 확인하세요.
 

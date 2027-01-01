@@ -212,27 +212,63 @@ function applyUiDisplayPrefs(prefs) {
   });
 })();
 
+async function switchEditorLanguage(nextLang) {
+  if (!nextLang || !SUPPORTED_LANGS[nextLang]) return false;
+  if (nextLang === window.CURRENT_LANG_CODE) return true;
+
+  const prevLang = window.CURRENT_LANG_CODE || 'zh_tw';
+  if (langSelect) langSelect.disabled = true;
+  try {
+    const ok = (typeof ensureLanguageLoaded === 'function')
+      ? await ensureLanguageLoaded(nextLang)
+      : true;
+    if (!ok) {
+      if (langSelect) langSelect.value = prevLang;
+      return false;
+    }
+
+    try { localStorage.setItem(LANG_STORAGE_KEY, nextLang); } catch (_) {}
+    if (typeof finalizeEditorLanguage === 'function') {
+      finalizeEditorLanguage(nextLang);
+    } else {
+      window.CURRENT_LANG_CODE = nextLang;
+    }
+    if (typeof refreshLocalizedConstants === 'function') {
+      refreshLocalizedConstants();
+    }
+
+    applyStaticI18n();
+    applyUiDisplayPrefs(currentUiPrefs);
+    updateSnapshotsBtnBadge();
+    updateProgressStatusBadge();
+    if (langSelect) langSelect.value = nextLang;
+
+    if (typeof closeAllModals === 'function' && activeModalRenderer) {
+      closeAllModals(true);
+    }
+
+    if (saveData) {
+      updateMetaBar(originalFileName);
+      updateVersionWarnBanner();
+      updateChangesReviewBadge();
+      renderSubNav();
+      renderEditor();
+    } else if (typeof renderWelcomeScreen === 'function') {
+      renderWelcomeScreen(editorArea);
+    }
+    return true;
+  } finally {
+    if (langSelect) langSelect.disabled = false;
+  }
+}
+
 const langSelect = document.getElementById('langSelect');
 if (langSelect) {
   langSelect.value = window.CURRENT_LANG_CODE || 'zh_tw';
   langSelect.addEventListener('change', (e) => {
     const nextLang = e.target.value;
     if (nextLang === window.CURRENT_LANG_CODE) return;
-    if (saveData) {
-      const nextMsg = (typeof getLangReloadConfirmMsg === 'function')
-        ? getLangReloadConfirmMsg(nextLang)
-        : (SUPPORTED_LANGS[nextLang]?.dict?.()?.['msg.confirm_lang_reload'] || '');
-      const curMsg = L('msg.confirm_lang_reload');
-      const promptMsg = (nextMsg && nextMsg !== curMsg)
-        ? `${nextMsg}\n\n${curMsg}`
-        : curMsg;
-      if (!confirm(promptMsg)) {
-        langSelect.value = window.CURRENT_LANG_CODE || 'zh_tw';
-        return;
-      }
-    }
-    try { localStorage.setItem(LANG_STORAGE_KEY, nextLang); } catch (_) {}
-    location.reload();
+    switchEditorLanguage(nextLang);
   });
 }
 

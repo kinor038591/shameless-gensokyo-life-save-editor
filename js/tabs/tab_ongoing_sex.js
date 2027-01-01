@@ -50,6 +50,58 @@ function _ogFaceLabel(face) {
   return (loc && loc !== `orbs.face.${face}`) ? loc : face;
 }
 
+function _ogPlanActionLabel(stepStr) {
+  const s = String(stepStr || '').trim();
+  if (!s) return '—';
+  if (s.startsWith('harem_swap_to:')) {
+    const hId = s.slice('harem_swap_to:'.length);
+    const hName = typeof getHeroineName === 'function' ? getHeroineName(hId, true) : hId;
+    return _ogL('ongoing.plan.swap_to', '🔄 換人 → {name}', { name: hName });
+  }
+  const loc = (typeof L === 'function') ? L(`ongoing.plan.act.${s}`) : '';
+  if (loc && loc !== `ongoing.plan.act.${s}`) return loc;
+  const fb = {
+    kiss: '親吻',
+    breast: '揉胸',
+    insert: '插入',
+    condom_yes: '戴套確認',
+    condom_no: '無套確認',
+    thrust_fast: '激烈抽插',
+    thrust_slow: '緩慢抽插',
+    cum: '射精準備',
+    cum_inside: '🩷 內射',
+    cum_outside: '🟡 外射',
+    finish: '🏁 結算收尾'
+  };
+  return fb[s] || s;
+}
+
+function _ogMakeDatalistInput(actorKey, fieldKey, curVal, optionsList, labelMap, onChange) {
+  const listId = `og_dl_core_${actorKey}_${fieldKey}`;
+  const dl = document.createElement('datalist');
+  dl.id = listId;
+  const seen = new Set();
+  (optionsList || []).forEach(v => {
+    const sv = String(v ?? '');
+    if (!sv || seen.has(sv)) return;
+    seen.add(sv);
+    const o = document.createElement('option');
+    o.value = sv;
+    o.textContent = labelMap?.[sv] || sv;
+    dl.appendChild(o);
+  });
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'w-sel-sm';
+  inp.setAttribute('list', listId);
+  inp.placeholder = _ogL('ongoing.val.unset', '未設定');
+  inp.value = String(curVal ?? '');
+  inp.onchange = (e) => onChange(e.target.value.trim());
+  const frag = document.createDocumentFragment();
+  frag.append(inp, dl);
+  return frag;
+}
+
 function _ogNotifyAndRefresh(area) {
   if (typeof notifyDataChanged === 'function') {
     notifyDataChanged();
@@ -176,12 +228,14 @@ function renderOngoingSexTab(area) {
 
     entries.forEach(item => {
       const aName = typeof getActorDisplayName === 'function' ? getActorDisplayName(item.actorId) : item.actorId;
-      const hName = typeof getHeroineName === 'function' ? getHeroineName(item.heroId, true) : item.heroId;
+      const hDisp = (item.isHarem && item.members.length > 1)
+        ? item.members.map(id => (typeof getHeroineName === 'function' ? getHeroineName(id, true) : id)).join('・')
+        : (typeof getHeroineName === 'function' ? getHeroineName(item.heroId, true) : item.heroId);
       const pBtn = document.createElement('button');
       pBtn.type = 'button';
       pBtn.className = `pill ${_ongoingSelectedActor === item.actorKey ? 'selected' : ''}`;
-      const stIcon = item.isActive ? '🔥' : '⏳';
-      pBtn.textContent = `${stIcon} ${aName} × ${hName}${item.hasChanges ? ' *' : ''}`;
+      const stIcon = item.isHarem ? '👑' : (item.isActive ? '🔥' : '⏳');
+      pBtn.textContent = `${stIcon} ${aName} × ${hDisp}${item.hasChanges ? ' *' : ''}`;
       pBtn.onclick = () => { _ongoingSelectedActor = item.actorKey; renderOngoingSexTab(area); };
       pickBar.appendChild(pBtn);
     });
@@ -205,7 +259,7 @@ function renderOngoingSexTab(area) {
 // 共用卡片頂部：角色組合、地點、狀態徽章與跨頁跳轉
 // ==========================================
 function _buildOngoingHeader(item, area) {
-  const { actorKey, actorId, heroId, roomId, isActive, entry, scene, satInfo, orbId, linkedOrbIndex, hasChanges, changedCount } = item;
+  const { actorKey, actorId, heroId, activeHeroId, isHarem, members, haremSlots, hasPlan, planSteps, roomId, isActive, entry, scene, satInfo, orbId, linkedOrbIndex, hasChanges, changedCount } = item;
 
   const head = document.createElement('div');
   head.className = 'ongoing-card-head';
@@ -223,6 +277,14 @@ function _buildOngoingHeader(item, area) {
     : _ogL('ongoing.stage.prep', '⏳ 開場預備中');
   pairWrap.appendChild(stageBadge);
 
+  if (isHarem) {
+    const hTag = document.createElement('span');
+    hTag.className = 'mini-tag orb-harem-tag';
+    const totalP = (members.length > 0 ? members.length : 2) + 1;
+    hTag.textContent = _ogL('orbs.badge.harem', '👑 {n}P 後宮', { n: totalP });
+    pairWrap.appendChild(hTag);
+  }
+
   const actorLink = document.createElement('span');
   actorLink.className = 'char-link';
   actorLink.style.fontWeight = 'bold';
@@ -237,21 +299,39 @@ function _buildOngoingHeader(item, area) {
   crossTxt.style.color = 'var(--text-muted)';
   crossTxt.textContent = '×';
 
-  const heroLink = document.createElement('span');
-  heroLink.className = `char-link hc-${heroId}`;
-  heroLink.style.fontWeight = 'bold';
-  heroLink.textContent = typeof getHeroineName === 'function' ? getHeroineName(heroId, true) : heroId;
-  heroLink.onclick = () => {
-    if (typeof switchSection === 'function' && heroId) {
-      switchSection('characters', `hero:${heroId}`);
+  pairWrap.append(actorLink, crossTxt);
+
+  const heroList = (isHarem && members.length > 1) ? members : (heroId ? [heroId] : []);
+  heroList.forEach((hId, idx) => {
+    if (idx > 0) {
+      const sep = document.createElement('span');
+      sep.style.color = 'var(--text-muted)';
+      sep.textContent = '・';
+      pairWrap.appendChild(sep);
     }
-  };
+    const heroLink = document.createElement('span');
+    heroLink.className = `char-link hc-${hId}`;
+    heroLink.style.fontWeight = 'bold';
+    heroLink.textContent = typeof getHeroineName === 'function' ? getHeroineName(hId, true) : hId;
+    heroLink.onclick = () => {
+      if (typeof switchSection === 'function' && hId) {
+        switchSection('characters', `hero:${hId}`);
+      }
+    };
+    pairWrap.appendChild(heroLink);
+  });
 
   const roomTag = document.createElement('span');
   roomTag.className = 'mini-tag';
   roomTag.textContent = `📍 ${_ogRoomLabel(roomId)}`;
+  pairWrap.appendChild(roomTag);
 
-  pairWrap.append(actorLink, crossTxt, heroLink, roomTag);
+  if (hasPlan) {
+    const planTag = document.createElement('span');
+    planTag.className = 'mini-tag info';
+    planTag.textContent = _ogL('ongoing.badge.plan_mode', '📜 預排劇本（餘 {n} 步）', { n: planSteps.length });
+    pairWrap.appendChild(planTag);
+  }
   if (_ongoingAdvancedMode) {
     pairWrap.appendChild(_ogMakeKeyChip(`ongoing_sex.${actorKey}`));
   }
@@ -262,6 +342,33 @@ function _buildOngoingHeader(item, area) {
     pairWrap.appendChild(chgTag);
   }
   left.appendChild(pairWrap);
+
+  // 多人站位列（標明當前主位 / 旁側 / 待機）
+  if (isHarem && haremSlots) {
+    const slotBar = document.createElement('div');
+    slotBar.className = 'ongoing-harem-strip';
+    const fmtH = (id) => (typeof getHeroineName === 'function' ? getHeroineName(id, true) : id);
+    if (haremSlots.partner) {
+      const sp = document.createElement('span');
+      sp.className = `mini-tag orb-harem-partner-tag hc-${haremSlots.partner}`;
+      sp.textContent = _ogL('orbs.harem.slot_partner', '🎯 主位：{name}', { name: fmtH(haremSlots.partner) });
+      slotBar.appendChild(sp);
+    }
+    if (haremSlots.left) {
+      const sp = document.createElement('span');
+      sp.className = 'mini-tag info';
+      sp.textContent = _ogL('orbs.harem.slot_left', '旁側：{name}', { name: fmtH(haremSlots.left) });
+      slotBar.appendChild(sp);
+    }
+    const backs = [haremSlots.back, haremSlots.back2].filter(Boolean).map(fmtH);
+    if (backs.length > 0) {
+      const sp = document.createElement('span');
+      sp.className = 'mini-tag';
+      sp.textContent = _ogL('orbs.harem.slot_back', '待機：{names}', { names: backs.join('・') });
+      slotBar.appendChild(sp);
+    }
+    left.appendChild(slotBar);
+  }
 
   // 次列：opts 徽章、door_heard、實況預測滿足度與唯讀累計計數
   const metaRow = document.createElement('div');
@@ -355,13 +462,14 @@ function _buildOngoingHeader(item, area) {
     right.appendChild(orbBtn);
   }
 
-  if (heroId) {
+  const targetHeroId = activeHeroId || heroId;
+  if (targetHeroId) {
     const heroBtn = document.createElement('button');
     heroBtn.type = 'button';
     heroBtn.className = 'small-btn secondary';
     heroBtn.textContent = _ogL('ongoing.btn.goto_hero', '🎀 調女角／用藥 ↗');
     heroBtn.onclick = () => {
-      if (typeof switchSection === 'function') switchSection('characters', `hero:${heroId}`);
+      if (typeof switchSection === 'function') switchSection('characters', `hero:${targetHeroId}`);
     };
     right.appendChild(heroBtn);
   }
@@ -438,7 +546,7 @@ function _buildPrepOngoingCard(item, area) {
       grid.appendChild(f);
     });
 
-    // door_heard select
+    // door_heard datalist（未窮舉枚舉，改自由輸入搭配實測建議）
     const dhRow = document.createElement('div');
     dhRow.className = 'ongoing-field-row';
     const dhL = document.createElement('div');
@@ -448,23 +556,17 @@ function _buildPrepOngoingCard(item, area) {
     dhC.className = 'ongoing-field-ctrl';
     const dhRb = _ogMakeRevertBtn(actorKey, ['door_heard'], _ogFormatInitVal(actorKey, ['door_heard']), area);
     if (dhRb) dhC.appendChild(dhRb);
-    const dhSel = document.createElement('select');
-    dhSel.className = 'w-sel-sm';
-    const curDh = String(entry.door_heard || '');
-    const dhOpts = ONGOING_DOOR_HEARD_VALUES.slice();
-    if (curDh && !dhOpts.includes(curDh)) dhOpts.push(curDh);
-    dhOpts.forEach(v => {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = v || _ogL('ongoing.val.unset', '未設定');
-      if (v === curDh) o.selected = true;
-      dhSel.appendChild(o);
-    });
-    dhSel.onchange = (e) => {
-      setOngoingTopField(saveData, actorKey, 'door_heard', e.target.value, { type: 'string' }, initialSaveData);
-      _ogNotifyAndRefresh(area);
+    const dhLabels = {
+      progress_undress: _ogL('ongoing.door.undress', '👂 門外聽見：脫衣動靜'),
+      progress_inserted: _ogL('ongoing.door.inserted', '👂 門外聽見：親密聲響')
     };
-    dhC.appendChild(dhSel);
+    dhC.appendChild(_ogMakeDatalistInput(
+      actorKey, 'door_heard', String(entry.door_heard || ''), ONGOING_DOOR_HEARD_VALUES, dhLabels,
+      (val) => {
+        setOngoingTopField(saveData, actorKey, 'door_heard', val, { type: 'string' }, initialSaveData);
+        _ogNotifyAndRefresh(area);
+      }
+    ));
     dhRow.append(dhL, dhC);
     grid.appendChild(dhRow);
 
@@ -480,7 +582,7 @@ function _buildPrepOngoingCard(item, area) {
 // 階段 B：實況進行態完整卡片
 // ==========================================
 function _buildActiveOngoingCard(item, area) {
-  const { actorKey, entry, ai, scene } = item;
+  const { actorKey, activeHeroId, isHarem, haremMembers, hasAi, hasPlan, planSteps, entry, ai, scene } = item;
   const card = document.createElement('div');
   card.className = 'card ongoing-session-card is-active';
 
@@ -500,25 +602,31 @@ function _buildActiveOngoingCard(item, area) {
       id: 'creampie',
       cls: 'small-btn warn-btn',
       text: _ogL('ongoing.preset.creampie', '🩷 轉無套內射'),
-      tip: _ogL('ongoing.preset.creampie.tip', '設為無套、開啟內射意向並將女方內射態度改為允許 (ok)，避免觸發強行反感')
+      tip: _ogL('ongoing.preset.creampie.tip', '設為無套、開啟內射意向並將女方內射態度改為允許 (ok)，避免觸發強行反感'),
+      disabled: false
     },
     {
       id: 'safe_condom',
       cls: 'small-btn info-btn',
       text: _ogL('ongoing.preset.safe_condom', '🛡️ 強制安全戴套'),
-      tip: _ogL('ongoing.preset.safe_condom.tip', '設為有戴套並關閉內射意向')
+      tip: _ogL('ongoing.preset.safe_condom.tip', '設為有戴套並關閉內射意向'),
+      disabled: false
     },
     {
       id: 'dual_max',
       cls: 'small-btn purple-btn',
       text: _ogL('ongoing.preset.dual_max', '⚡ 推至雙滿臨界'),
-      tip: _ogL('ongoing.preset.dual_max.tip', '女角快感推至 100%（高潮臨界）、男方興奮推至 120（射精臨界）')
+      tip: _ogL('ongoing.preset.dual_max.tip', '女角快感推至 100%（高潮臨界）、男方興奮推至 120（射精臨界）'),
+      disabled: false
     },
     {
       id: 'finish_soon',
       cls: 'small-btn secondary',
       text: _ogL('ongoing.preset.finish_soon', '🏁 加速自然收尾'),
-      tip: _ogL('ongoing.preset.finish_soon.tip', '將 AI 剩餘體力預算設為 0，讓遊戲於下一次推進時自然結算並完整寫入紀錄與寶珠')
+      tip: hasAi
+        ? _ogL('ongoing.preset.finish_soon.tip', '將 AI 剩餘體力預算設為 0，讓遊戲於下一次推進時自然結算並完整寫入紀錄與寶珠')
+        : _ogL('ongoing.preset.finish_soon.tip_plan', '房客多人採預排劇本 (plan[]) 模式，無 AI 體力預算可調；可於下方檢視剩餘劇本步數'),
+      disabled: !hasAi
     }
   ].forEach(pr => {
     const b = document.createElement('button');
@@ -526,13 +634,25 @@ function _buildActiveOngoingCard(item, area) {
     b.className = pr.cls;
     b.textContent = pr.text;
     b.title = pr.tip;
+    b.disabled = Boolean(pr.disabled);
     b.onclick = () => {
+      if (b.disabled) return;
       applyOngoingSexPreset(saveData, actorKey, pr.id, initialSaveData);
       _ogNotifyAndRefresh(area);
     };
     presetRow.appendChild(b);
   });
   card.appendChild(presetRow);
+
+  if (isHarem && activeHeroId) {
+    const note = document.createElement('div');
+    note.className = 'ongoing-harem-target-note';
+    const actName = typeof getHeroineName === 'function' ? getHeroineName(activeHeroId, true) : activeHeroId;
+    note.textContent = _ogL('ongoing.harem.active_target_note', '🎯 下方避孕與量表控制目前作用於主位女角：{name}（其餘參與女角狀態列於下方唯讀概覽）', {
+      name: actName
+    });
+    card.appendChild(note);
+  }
 
   // 共用欄位列建構器（進階模式開啟時自動顯示原始 JSON 鍵名）
   const makeLabelEl = (text, keyPath = '', tip = '') => {
@@ -633,7 +753,7 @@ function _buildActiveOngoingCard(item, area) {
     cCard.appendChild(row);
   }
 
-  // A3: 女方內射態度 (scene.creampie_stance)
+  // A3: 女方內射態度 (scene.creampie_stance，改用自由文字 + 實測 datalist)
   {
     const row = document.createElement('div');
     row.className = 'ongoing-field-row';
@@ -646,34 +766,25 @@ function _buildActiveOngoingCard(item, area) {
     ctrl.className = 'ongoing-field-ctrl';
     const rb = _ogMakeRevertBtn(actorKey, ['scene', 'creampie_stance'], _ogFormatInitVal(actorKey, ['scene', 'creampie_stance']), area);
     if (rb) ctrl.appendChild(rb);
-    const sel = document.createElement('select');
-    sel.className = 'w-sel-sm';
-    const cur = String(scene.creampie_stance || '');
     const stanceLabels = {
-      '': _ogL('ongoing.val.unset', '未設定'),
       ok: _ogL('ongoing.val.stance_ok', '允許內射 (ok)'),
       wants: _ogL('ongoing.val.stance_wants', '主動求內射 (wants)'),
-      refuse: _ogL('ongoing.val.stance_refuse', '拒絕內射 (refuse)')
+      refuse: _ogL('ongoing.val.stance_refuse', '拒絕內射 (refuse)'),
+      stealth: _ogL('ongoing.val.stance_stealth', '偷拔套狀態 (stealth)'),
+      broken_promise: _ogL('ongoing.val.stance_broken_promise', '違約失信 (broken_promise)')
     };
-    const list = ONGOING_CREAMPIE_STANCES.slice();
-    if (cur && !list.includes(cur)) list.push(cur);
-    list.forEach(v => {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = stanceLabels[v] || v;
-      if (v === cur) o.selected = true;
-      sel.appendChild(o);
-    });
-    sel.onchange = (e) => {
-      setOngoingSceneCreampieStance(saveData, actorKey, e.target.value, initialSaveData);
-      _ogNotifyAndRefresh(area);
-    };
-    ctrl.appendChild(sel);
+    ctrl.appendChild(_ogMakeDatalistInput(
+      actorKey, 'creampie_stance', String(scene.creampie_stance || ''), ONGOING_CREAMPIE_STANCES, stanceLabels,
+      (val) => {
+        setOngoingSceneCreampieStance(saveData, actorKey, val, initialSaveData);
+        _ogNotifyAndRefresh(area);
+      }
+    ));
     row.appendChild(ctrl);
     cCard.appendChild(row);
   }
 
-  // A4: 事前避孕回答 (ai.answer)
+  // A4: 事前避孕回答 (ai.answer，自由文字 + 實測 datalist)
   if (ai) {
     const row = document.createElement('div');
     row.className = 'ongoing-field-row';
@@ -682,28 +793,17 @@ function _buildActiveOngoingCard(item, area) {
     ctrl.className = 'ongoing-field-ctrl';
     const rb = _ogMakeRevertBtn(actorKey, ['ai', 'answer'], _ogFormatInitVal(actorKey, ['ai', 'answer']), area);
     if (rb) ctrl.appendChild(rb);
-    const sel = document.createElement('select');
-    sel.className = 'w-sel-sm';
-    const cur = String(ai.answer || '');
     const ansLabels = {
-      '': _ogL('ongoing.val.unset', '未設定'),
       condom_yes: _ogL('ongoing.val.ans_yes', '要求戴套 (condom_yes)'),
       condom_no: _ogL('ongoing.val.ans_no', '同意無套 (condom_no)')
     };
-    const list = ONGOING_AI_ANSWERS.slice();
-    if (cur && !list.includes(cur)) list.push(cur);
-    list.forEach(v => {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = ansLabels[v] || v;
-      if (v === cur) o.selected = true;
-      sel.appendChild(o);
-    });
-    sel.onchange = (e) => {
-      setOngoingAiField(saveData, actorKey, 'answer', e.target.value, { type: 'string' }, initialSaveData);
-      _ogNotifyAndRefresh(area);
-    };
-    ctrl.appendChild(sel);
+    ctrl.appendChild(_ogMakeDatalistInput(
+      actorKey, 'ai_answer', String(ai.answer || ''), ONGOING_AI_ANSWERS, ansLabels,
+      (val) => {
+        setOngoingAiField(saveData, actorKey, 'answer', val, { type: 'string' }, initialSaveData);
+        _ogNotifyAndRefresh(area);
+      }
+    ));
     row.appendChild(ctrl);
     cCard.appendChild(row);
   }
@@ -802,7 +902,7 @@ function _buildActiveOngoingCard(item, area) {
     pCard.appendChild(row);
   }
 
-  // B3: ai.stage / ai.mouth_cum / ai.strip
+  // B3: ai.stage / ai.mouth_cum / ai.strip（無 ai 但有 plan[] 時顯示劇本節奏摘要）
   if (ai) {
     const stRow = document.createElement('div');
     stRow.className = 'ongoing-field-row';
@@ -815,27 +915,18 @@ function _buildActiveOngoingCard(item, area) {
     stCtrl.className = 'ongoing-field-ctrl';
     const stRb = _ogMakeRevertBtn(actorKey, ['ai', 'stage'], _ogFormatInitVal(actorKey, ['ai', 'stage']), area);
     if (stRb) stCtrl.appendChild(stRb);
-    const sel = document.createElement('select');
-    sel.className = 'w-sel-sm';
-    const curSt = String(ai.stage || '');
     const stLabels = {
+      fore: _ogL('ongoing.val.stage_fore', '前戲階段 (fore)'),
       pen: _ogL('ongoing.val.stage_pen', '插入階段 (pen)'),
       mouth: _ogL('ongoing.val.stage_mouth', '口交／乳交階段 (mouth)')
     };
-    const stList = ONGOING_AI_STAGES.slice();
-    if (curSt && !stList.includes(curSt)) stList.push(curSt);
-    stList.forEach(v => {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = stLabels[v] || v;
-      if (v === curSt) o.selected = true;
-      sel.appendChild(o);
-    });
-    sel.onchange = (e) => {
-      setOngoingAiField(saveData, actorKey, 'stage', e.target.value, { type: 'string' }, initialSaveData);
-      _ogNotifyAndRefresh(area);
-    };
-    stCtrl.appendChild(sel);
+    stCtrl.appendChild(_ogMakeDatalistInput(
+      actorKey, 'ai_stage', String(ai.stage || ''), ONGOING_AI_STAGES, stLabels,
+      (val) => {
+        setOngoingAiField(saveData, actorKey, 'stage', val, { type: 'string' }, initialSaveData);
+        _ogNotifyAndRefresh(area);
+      }
+    ));
     stRow.appendChild(stCtrl);
     pCard.appendChild(stRow);
 
@@ -861,6 +952,17 @@ function _buildActiveOngoingCard(item, area) {
       r.appendChild(c);
       pCard.appendChild(r);
     });
+  } else if (hasPlan) {
+    const planHint = document.createElement('div');
+    planHint.className = 'ongoing-field-tip';
+    planHint.style.marginTop = '6px';
+    const nextAct = _ogPlanActionLabel(planSteps[0]);
+    planHint.textContent = _ogL(
+      'ongoing.plan.pacing_hint',
+      '此場由預排劇本 (plan[]) 驅動，無動態 AI 參數；剩餘 {n} 步，下一步：{next}。',
+      { n: planSteps.length, next: nextAct }
+    );
+    pCard.appendChild(planHint);
   }
 
   // [Card C] 💗 即時量表微調（meter / arousal 自動臨界同步）
@@ -945,6 +1047,14 @@ function _buildActiveOngoingCard(item, area) {
   coreGrid.append(cCard, pCard, gCard);
   card.appendChild(coreGrid);
 
+  // --- 2.5) 多人後宮專屬：其他參與女角實況概覽 ＋ 預排劇本佇列 (plan[]) ---
+  if (isHarem && Array.isArray(haremMembers) && haremMembers.length > 0) {
+    card.appendChild(_buildOngoingHaremMembersSection(item));
+  }
+  if (hasPlan) {
+    card.appendChild(_buildOngoingPlanSection(item));
+  }
+
   // --- 3) 🧪 進階實驗編輯區（僅於開啟「進階實驗模式」時呈現） ---
   if (_ongoingAdvancedMode) {
     card.appendChild(_buildAdvancedLabSection(item, area));
@@ -954,6 +1064,99 @@ function _buildActiveOngoingCard(item, area) {
   card.appendChild(_buildLogsDrawer(item));
 
   return card;
+}
+
+// ==========================================
+// 多人後宮專屬：其他參與女角實況概覽（唯讀）與預排行動劇本 (plan[])
+// ==========================================
+function _buildOngoingHaremMembersSection(item) {
+  const { haremMembers, haremSlots } = item;
+  const box = document.createElement('div');
+  box.className = 'ongoing-sub-card ongoing-harem-members-box';
+
+  const h = document.createElement('h4');
+  h.textContent = _ogL('ongoing.harem.others_title', '👑 其他參與女角實況（唯讀 · {n} 人）', { n: haremMembers.length });
+  box.appendChild(h);
+
+  const grid = document.createElement('div');
+  grid.className = 'ongoing-harem-members-grid';
+
+  haremMembers.forEach(({ id, state, satInfo }) => {
+    const mCard = document.createElement('div');
+    mCard.className = 'ongoing-harem-member-item';
+
+    const top = document.createElement('div');
+    top.className = 'ongoing-harem-member-top';
+    const nm = document.createElement('strong');
+    nm.className = `char-link hc-${id}`;
+    nm.textContent = `🎀 ${typeof getHeroineName === 'function' ? getHeroineName(id, true) : id}`;
+    nm.onclick = () => {
+      if (typeof switchSection === 'function') switchSection('characters', `hero:${id}`);
+    };
+    top.appendChild(nm);
+
+    let roleTxt = '';
+    if (haremSlots?.left === id) roleTxt = _ogL('ongoing.harem.role_left', '旁側');
+    else if (haremSlots?.back === id || haremSlots?.back2 === id) roleTxt = _ogL('ongoing.harem.role_back', '待機');
+    if (roleTxt) {
+      const rTag = document.createElement('span');
+      rTag.className = 'mini-tag info';
+      rTag.textContent = roleTxt;
+      top.appendChild(rTag);
+    }
+    if (satInfo) {
+      const sTag = document.createElement('span');
+      sTag.className = 'mini-tag';
+      sTag.textContent = `✨ ${satInfo.pct}% (${satInfo.satisfaction})`;
+      top.appendChild(sTag);
+    }
+    mCard.appendChild(top);
+
+    const meta = document.createElement('div');
+    meta.className = 'ongoing-harem-member-meta';
+    const parts = [
+      `💗 ${Number(state.meter) || 0}%`,
+      `💜 ${Number(state.orgasms) || 0}`,
+      `⚡ ${Number(state.faints) || 0}`,
+      `🩷 ${Number(state.cum_inside) || 0}`
+    ];
+    if (state.face) parts.push(_ogFaceLabel(state.face));
+    meta.textContent = parts.join(' · ');
+    mCard.appendChild(meta);
+
+    grid.appendChild(mCard);
+  });
+
+  box.appendChild(grid);
+  return box;
+}
+
+function _buildOngoingPlanSection(item) {
+  const { planSteps } = item;
+  const box = document.createElement('div');
+  box.className = 'ongoing-sub-card ongoing-plan-box';
+
+  const h = document.createElement('h4');
+  h.textContent = _ogL('ongoing.plan.title', '📜 預排行動劇本佇列（尚餘 {n} 步 · 唯讀）', { n: planSteps.length });
+  box.appendChild(h);
+
+  const list = document.createElement('div');
+  list.className = 'ongoing-plan-chips';
+
+  planSteps.forEach((stepStr, idx) => {
+    const sp = document.createElement('span');
+    let tone = '';
+    if (stepStr.startsWith('harem_swap_to:')) tone = 'is-swap';
+    else if (stepStr === 'cum_inside' || stepStr === 'cum') tone = 'is-cum';
+    else if (stepStr === 'finish') tone = 'is-finish';
+    sp.className = `ongoing-plan-chip ${tone}`.trim();
+    sp.textContent = `${idx + 1}. ${_ogPlanActionLabel(stepStr)}`;
+    if (_ongoingAdvancedMode) sp.title = stepStr;
+    list.appendChild(sp);
+  });
+
+  box.appendChild(list);
+  return box;
 }
 
 // ==========================================
@@ -1063,7 +1266,7 @@ function _buildAdvancedLabSection(item, area) {
       inp.type = 'number';
       if (typeof spec.min === 'number') inp.min = String(spec.min);
       if (typeof spec.max === 'number') inp.max = String(spec.max);
-      inp.step = '1';
+      inp.step = spec.step ? String(spec.step) : '1';
       inp.className = 'w-xs';
       inp.placeholder = '—';
       inp.value = hasVal ? String(obj[spec.key]) : '';

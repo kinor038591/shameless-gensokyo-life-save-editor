@@ -1083,8 +1083,11 @@ function _classifyChangeGroup(tokens, curRoot, initRoot) {
   }
   if (t0 === 'ongoing_sex') {
     const actName = t1 ? getDiffActorName(t1, initRoot, curRoot) : '';
-    const heroId = curRoot?.ongoing_sex?.[t1]?.id || initRoot?.ongoing_sex?.[t1]?.id || '';
-    const hSuffix = heroId ? ` × ${getHeroineName(heroId, true)}` : '';
+    const ogObj = curRoot?.ongoing_sex?.[t1] || initRoot?.ongoing_sex?.[t1];
+    const ogMembers = Array.isArray(ogObj?.members) && ogObj.members.length > 1
+      ? ogObj.members.map(h => getHeroineName(h, true)).join('・')
+      : (ogObj?.id ? getHeroineName(ogObj.id, true) : '');
+    const hSuffix = ogMembers ? ` × ${ogMembers}` : '';
     return {
       groupId: t1 ? `ongoing_sex:${t1}` : 'ongoing_sex',
       category: 'hero',
@@ -1147,6 +1150,7 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (p === 'cheat_count') return L('intimacy.sex.th_cheat');
     if (p === 'max_satisfaction') return L('intimacy.sex.th_max_sat');
     if (p === 'together_count') return '同時高潮次數 (together_count)';
+    if (p === 'trio_with') return '多人同場對象 (trio_with)';
     if (p === 'last_satisfaction') return '最近滿足度 (last_satisfaction)';
     return p;
   };
@@ -1183,8 +1187,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
   if (t0 === 'orbs') return _fbDiff(L('sub.orbs_mgr', { n: '' }), 'sub.orbs_mgr', '記憶寶珠').replace(/\s*\(\)\s*$/, '');
   if (t0 === 'ongoing_sex' && t1) {
     const aName = getDiffActorName(t1, initRoot, curRoot);
-    const hId = curRoot?.ongoing_sex?.[t1]?.id || initRoot?.ongoing_sex?.[t1]?.id || '';
-    const pairStr = hId ? `${aName} × ${getHeroineName(hId, true)}` : aName;
+    const ogObj = curRoot?.ongoing_sex?.[t1] || initRoot?.ongoing_sex?.[t1];
+    const ogMembers = Array.isArray(ogObj?.members) && ogObj.members.length > 1
+      ? ogObj.members.map(h => getHeroineName(h, true)).join('・')
+      : (ogObj?.id ? getHeroineName(ogObj.id, true) : '');
+    const pairStr = ogMembers ? `${aName} × ${ogMembers}` : aName;
     const subPath = tokens.slice(2).join('.');
     return subPath ? `🔥 ${pairStr} · ${subPath}` : `🔥 ${pairStr}`;
   }
