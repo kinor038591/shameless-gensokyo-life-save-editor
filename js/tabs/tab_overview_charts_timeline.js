@@ -1826,6 +1826,33 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
             mainHtml = `🌀 ${L('ov.chart.causal_ev_hypno_stage', { from: f.from, to: f.to })}`;
           } else if (f.kind === 'hypno_depth') {
             mainHtml = `🌀 ${heroLinkHtml(f.hKey)} ${L('ov.chart.causal_ev_hypno_depth', { from: f.from, to: f.to })} (${fmtDeltaHtml(f.delta)})`;
+          } else if (f.kind === 'hypno_sug') {
+            const sChips = (f.added || []).map(sg => {
+              const lbl = (typeof formatHeroineSuggestionLabel === 'function') ? formatHeroineSuggestionLabel(sg, saveData) : sg;
+              return `<span class="chart-drug-tag">${escapeHtml(lbl)}</span>`;
+            }).join(' ');
+            const sugLoc = L('ov.chart.causal_ev_hypno_sug');
+            const sugPrefix = (sugLoc && sugLoc !== 'ov.chart.causal_ev_hypno_sug') ? sugLoc : '新增催眠暗示：';
+            mainHtml = `🌀 ${heroLinkHtml(f.hKey)} ${escapeHtml(sugPrefix)} ${sChips}`;
+          } else if (f.kind === 'man_noncon') {
+            const parts = [];
+            if (f.heldAdded) {
+              const hLoc = L('ov.chart.dark_man_held');
+              parts.push(`<span class="mini-tag warn">${escapeHtml((hLoc && hLoc !== 'ov.chart.dark_man_held') ? hLoc : '握有把柄')}</span>`);
+            }
+            (f.addedSugs || []).forEach(sg => {
+              const lbl = (typeof formatManSuggestionLabel === 'function') ? formatManSuggestionLabel(sg, saveData) : sg;
+              parts.push(`<span class="chart-drug-tag">${escapeHtml(lbl)}</span>`);
+            });
+            const mNcLoc = L('ov.chart.causal_ev_man_noncon');
+            const mNcPrefix = (mNcLoc && mNcLoc !== 'ov.chart.causal_ev_man_noncon') ? mNcLoc : '催眠／把柄控管變更：';
+            mainHtml = `⛓️ ${actorLinkHtml(f.actorId)} ${escapeHtml(mNcPrefix)} ${parts.join(' ')}`;
+          } else if (f.kind === 'ending_gain') {
+            const endLbl = f.endVerified ? `${f.endTitle} (${f.endKey})` : f.endKey;
+            const eLoc = L('ov.chart.causal_ev_ending', { end: endLbl });
+            const eTxt = (eLoc && eLoc !== 'ov.chart.causal_ev_ending') ? eLoc : `達成新結局：${endLbl}`;
+            const ownerBit = f.hKey ? `${heroLinkHtml(f.hKey)} ` : '';
+            mainHtml = `🎬 ${ownerBit}<span class="mini-tag info">${escapeHtml(eTxt)}</span>`;
           } else if (f.kind === 'threatened') {
             mainHtml = `⚠️ ${heroLinkHtml(f.hKey)} ${L('ov.chart.causal_ev_threatened')}`;
           } else if (f.kind === 'loan_broken') {

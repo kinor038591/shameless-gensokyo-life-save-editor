@@ -37,7 +37,7 @@
 | **間接手段與催眠** | 施放或解除 5 種藥品與房間薰香、管理角色把柄／流言／相片與偷拍相機、管理**催眠裝置階段與技能（支援超點）**、女角催眠深度、今日認知覆寫與改寫額度重置 |
 | **地圖與住房安排** | 全幻想鄉 8 區 49 房視覺化移動、安排主角／女角／房客同居、房客「搬至長屋 ⇄ 邀回宅邸」或請出幻想鄉 |
 | **總覽分析與防呆** | 12 女角即時狀態、SVG 關係網、熱力矩陣、戰況排行與多存檔趨勢折線圖、雙存檔差異比對、**本次異動確認（單項還原）**、**數值快照自動套用**與 6 組快捷情境設定 |
-| **支援檔案類型** | 直接拖曳自動辨識 4 類檔案：主存檔 (`save_*.json`)、跨周目進度檔 (`progress.json`，含全解鎖開關)、系統設定檔 (`options.json`)、記憶寶珠 (`orbs/*.json`，含滿足度折線圖與影格時間軸) |
+| **支援檔案類型** | 直接拖曳自動辨識 3 類檔案：主存檔 (`save_*.json`)、跨周目進度檔 (`progress.json`，含全畫廊解鎖開關)、記憶寶珠 (`orbs/*.json`，含滿足度折線圖與影格時間軸) |
 
 > 💡 完整分頁導覽、快捷鍵（`1`～`9` / `Q`・`E` / `Esc`）與操作技巧請於工具右上角點擊「**📘 說明**」檢視。
 
@@ -87,7 +87,7 @@
 | **间接手段与催眠** | 施放或解除 5 种药品与房间熏香、管理角色把柄／流言／相片与偷拍相机、管理**催眠装置阶段与技能（支持超点）**、女角催眠深度、今日认知覆写与改写额度重置 |
 | **地图与住房安排** | 全幻想乡 8 区 49 房可视化移动、安排主角／女角／房客同居、房客“搬至长屋 ⇄ 邀回宅邸”或请出幻想乡 |
 | **总览分析与防呆** | 12 女角实时状态、SVG 关系网、热力矩阵、战况排行与多存档趋势折线图、双存档差异比对、**本次异动确认（单项还原）**、**数值快照自动套用**与 6 组快捷情境设置 |
-| **支持文件类型** | 直接拖拽自动识别 4 类文件：主存档 (`save_*.json`)、跨周目进度档 (`progress.json`，含全解锁开关)、系统设置档 (`options.json`)、记忆宝珠 (`orbs/*.json`，含满足度折线图与影格时间轴) |
+| **支持文件类型** | 直接拖拽自动识别 3 类文件：主存档 (`save_*.json`)、跨周目进度档 (`progress.json`，含全画廊解锁开关)、记忆宝珠 (`orbs/*.json`，含满足度折线图与影格时间轴) |
 
 > 💡 完整分页导览、快捷键（`1`～`9` / `Q`・`E` / `Esc`）与操作技巧请于工具右上角点击“**📘 说明**”查看。
 
@@ -137,7 +137,7 @@
 | **間接工作・催眠システム** | 5 種の薬・部屋お香の適用／解除、把握情報・人里の噂・写真庫・盗撮カメラ管理、**催眠装置の段階＆スキル配分（超過可）**、ヒロイン催眠深度・今日の認識上書き・改変枠リセット |
 | **マップ・居住管理** | 幻想郷 8 エリア 49 室の移動、主人公／ヒロイン／下宿人の同棲設定、下宿人の「長屋へ移動 ⇄ 屋敷へ戻す」や幻想郷からの退去 |
 | **全体分析・安全機能** | 12 ヒロイン動的状態、SVG 関係図、関係マトリクス、戦況ランク＆複数セーブ推移グラフ、2 セーブ差分比較、**今回の変更確認（個別復元）**、**スナップショット自動適用**、6 種のシチュエーション設定 |
-| **対応ファイル形式** | ドラッグ＆ドロップ自動判別：メインセーブ (`save_*.json`)、進捗ファイル (`progress.json`・全解放対応)、設定ファイル (`options.json`)、記憶の宝珠 (`orbs/*.json`・満足度グラフ＆コマ送り対応) |
+| **対応ファイル形式** | ドラッグ＆ドロップ自動判別：メインセーブ (`save_*.json`)、進捗ファイル (`progress.json`・ギャラリー全解放対応)、記憶の宝珠 (`orbs/*.json`・満足度グラフ＆コマ送り対応) |
 
 > 💡 各タブの詳しい機能やショートカット（`1`〜`9` / `Q`・`E` / `Esc`）はツール右上の「**📘 ガイド**」から確認できます。
 
@@ -187,7 +187,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 | **Influence & Hypnosis** | Apply or clear 5 medications & room incense, manage character intel, village rumors, hidden cameras & unified album, plus a dedicated **Hypnosis System** (device stages & over-spendable skills, heroine depth, daily perception overrides & rewrite quota resets) |
 | **Map & Housing** | Visual movement across all 8 zones / 49 rooms, cohabitation setups (PC / heroine / resident), resident Longhouse ⇄ Manor transfers & permanent departure from Gensokyo |
 | **Analytics & Safety Net** | 12-heroine live board, SVG Relationship Graph, heatmaps, Rivalry & Trends with multi-save charts, Save Diff comparison, **Session Changes review (per-field undo)**, **auto-applying Snapshots**, and 6 quick Scenario Presets |
-| **Supported File Types** | Drag & drop auto-detection for 4 file types: Main Saves (`save_*.json`), Progress File (`progress.json` w/ full-unlock toggle), Options File (`options.json`), and Memory Orbs (`orbs/*.json` w/ satisfaction charts & step timeline) |
+| **Supported File Types** | Drag & drop auto-detection for 3 file types: Main Saves (`save_*.json`), Progress File (`progress.json` w/ full-gallery unlock), and Memory Orbs (`orbs/*.json` w/ satisfaction charts & step timeline) |
 
 > 💡 Click **📘 Guide** in the top-right corner of the editor for detailed per-tab help and keyboard shortcuts (`1`–`9` / `Q`・`E` / `Esc`).
 
@@ -237,7 +237,7 @@ A pure client-side local unofficial save editor for *Shameless Gensokyo Life* (`
 | **간접 수단 및 최면** | 5종 약물 및 방 향 투여/해제, 캐릭터 약점·소문·몰래카메라·통합 사진첩 관리, **최면 장치 단계 및 스킬 배분(초과 허용)**·히로인 최면 깊이·오늘의 인식 덮어쓰기·개변 한도 초기화 |
 | **지도 및 주거 관리** | 환상향 8구역 49실 이동, 주인공/히로인/하숙인 동거 설정, 하숙인 「장옥 이동 ⇄ 저택 복귀」 및 환상향 퇴거 |
 | **개요 분석 및 안전장치** | 12히로인 실시간 상태, SVG 관계도, 관계 히트맵, 전황 순위 및 다중 세이브 추이 그래프, 2개 세이브 비교, **이번 변경 확인(개별 되돌리기)**, **스냅샷 자동 적용** 및 6종 시나리오 설정 |
-| **지원 파일 형식** | 드래그 앤 드롭 자동 인식 4종: 메인 세이브(`save_*.json`), 진행 파일(`progress.json`·전체 해금 지원), 설정 파일(`options.json`), 기억의 보주(`orbs/*.json`·만족도 그래프 및 프레임 타임라인) |
+| **지원 파일 형식** | 드래그 앤 드롭 자동 인식 3종: 메인 세이브(`save_*.json`), 진행 파일(`progress.json`·갤러리 전체 해금 지원), 기억의 보주(`orbs/*.json`·만족도 그래프 및 프레임 타임라인) |
 
 > 💡 탭별 상세 설명과 단축키(`1`~`9` / `Q`·`E` / `Esc`)는 에디터 우측 상단의 **📘 가이드**에서 확인하세요.
 

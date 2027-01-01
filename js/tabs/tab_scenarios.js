@@ -1349,7 +1349,7 @@ function _renderScenarioFormCaughtDrama(formCard, params, kit, onParamMutated) {
 }
 
 function _renderScenarioFormPureReset(formCard, params, kit, onParamMutated) {
-  const { addField, makeHeroSelect } = kit;
+  const { addField, makeHeroSelect, makeCheck } = kit;
   addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
   const mWrap = document.createElement('div');
   mWrap.className = 'pill-group';
@@ -1364,6 +1364,23 @@ function _renderScenarioFormPureReset(formCard, params, kit, onParamMutated) {
     mWrap.appendChild(p);
   });
   addField(L('scenario.pure.mode_lbl'), mWrap, '', true);
+
+  if (params.mode === 'full_factory') {
+    const expLblLoc = L('scenario.pure.clear_exp_past');
+    const expTipLoc = L('scenario.pure.clear_exp_past_tip');
+    addField(
+      (expLblLoc && expLblLoc !== 'scenario.pure.clear_exp_past') ? expLblLoc : '一併歸零過去經驗人數 (exp_past)',
+      makeCheck(params.clearExpPast !== false, v => { params.clearExpPast = v; }),
+      (expTipLoc && expTipLoc !== 'scenario.pure.clear_exp_past_tip') ? expTipLoc : '清除開局設定寫入之 self.exp_past 過去經驗人數'
+    );
+    const hypLblLoc = L('scenario.pure.clear_hypno');
+    const hypTipLoc = L('scenario.pure.clear_hypno_tip');
+    addField(
+      (hypLblLoc && hypLblLoc !== 'scenario.pure.clear_hypno') ? hypLblLoc : '一併清除催眠深度、暗示與認知改寫',
+      makeCheck(params.clearHypno !== false, v => { params.clearHypno = v; }),
+      (hypTipLoc && hypTipLoc !== 'scenario.pure.clear_hypno_tip') ? hypTipLoc : '清除女角 pack.noncon 之催眠狀態、深度、19 項暗示、容許後宮與認知改寫'
+    );
+  }
 }
 
 function _renderScenarioFormPeaceReset(formCard, params, kit) {
@@ -1372,6 +1389,13 @@ function _renderScenarioFormPeaceReset(formCard, params, kit) {
   addField(L('scenario.peace.hero_neg'), makeCheck(params.heroNegative, v => { params.heroNegative = v; }));
   addField(L('scenario.peace.debts'), makeCheck(params.debts, v => { params.debts = v; }));
   addField(L('scenario.peace.residuals'), makeCheck(params.residuals, v => { params.residuals = v; }));
+  const hypCtrlLoc = L('scenario.peace.hypno_ctrl');
+  const hypCtrlTipLoc = L('scenario.peace.hypno_ctrl_tip');
+  addField(
+    (hypCtrlLoc && hypCtrlLoc !== 'scenario.peace.hypno_ctrl') ? hypCtrlLoc : '清除全體催眠狀態、暗示與把柄控管',
+    makeCheck(Boolean(params.clearHypnoControls), v => { params.clearHypnoControls = v; }),
+    (hypCtrlTipLoc && hypCtrlTipLoc !== 'scenario.peace.hypno_ctrl_tip') ? hypCtrlTipLoc : '選用：解除女角與房客之催眠中狀態、暗示、認知覆寫與威脅把柄（保留裝置階段與累計深度）'
+  );
 }
 
 function _renderScenarioFormDepartMan(formCard, params, kit) {

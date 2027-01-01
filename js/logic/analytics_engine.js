@@ -1158,6 +1158,7 @@ const AnalyticsEngine = (() => {
         napToday,
         isHypno: Boolean(nc.hypno),
         hypnoDepth: Number(nc.depth) || 0,
+        suggestions: Array.isArray(nc.suggestions) ? nc.suggestions.slice() : [],
         perception,
         percCycleSafe: Boolean(perception.cycle_safe),
         percInnocent: Boolean(perception.innocent),
@@ -1190,6 +1191,24 @@ const AnalyticsEngine = (() => {
       const isNumbedToday = Boolean(!isPc && manObj && Number(manObj.numbed_day) === curDay);
       const isGaveUp = Boolean(!isPc && manObj?.gave_up);
       const isHandsOff = Boolean(!isPc && manObj?.hands_off?.id === hKey && (Number(manObj.hands_off.days) || 0) > 0);
+      const manNc = !isPc ? (manObj?.pack?.noncon || {}) : {};
+      const manNcSugs = Array.isArray(manNc.suggestions) ? manNc.suggestions : [];
+      const manHypnoHandsOff = Boolean(!isPc && manNcSugs.includes('hands_off'));
+      const manHeldHandsOff = Boolean(!isPc && manNc.held_hands_off === hKey);
+      const manSteerTarget = Boolean(
+        !isPc && (
+          (manObj?.steer?.id === hKey && (Number(manObj.steer.days) || 0) > 0) ||
+          manNc.held_steer === hKey
+        )
+      );
+      const sugList = env.suggestions || [];
+      const sugCreampieOk = sugList.includes('creampie_ok');
+      const sugPersona = sugList.includes('persona');
+      const sugRoutine = isPc ? sugList.includes('routine_pc') : sugList.includes(`routine_man:${actorId}`);
+      const sugSeek = isPc
+        ? (sugList.includes('seek_pc') || sugList.includes('obey_pc'))
+        : sugList.includes(`seek_man:${actorId}`);
+      const sugAvoid = Boolean(!isPc && sugList.includes(`avoid_man:${actorId}`));
       const percRel = String(env.perception[`relation_${actorId}`] || '');
       const percLover = percRel === 'lover';
       const manOkLevel = !isPc ? String(env.h.sides?.pc?.man_ok?.[actorId] || '') : '';
@@ -1219,6 +1238,11 @@ const AnalyticsEngine = (() => {
         hasAphro: env.hasAphro,
         sleepDrug: env.sleepDrug,
         isHypno: env.isHypno,
+        sugCreampieOk,
+        sugPersona,
+        sugRoutine,
+        sugSeek,
+        sugAvoid,
         percCycleSafe: env.percCycleSafe,
         percInnocent: env.percInnocent,
         percRel,
@@ -1240,6 +1264,9 @@ const AnalyticsEngine = (() => {
         isNumbedToday,
         isGaveUp,
         isHandsOff,
+        manHypnoHandsOff,
+        manHeldHandsOff,
+        manSteerTarget,
         holedRecent: pairHoled > 0 ? pairHoled : getHoledRecentForActor(actorId),
         // 危險日實績計數
         total: 0,
@@ -1358,11 +1385,16 @@ const AnalyticsEngine = (() => {
       if (out.potent) pushFactor('potent', 18, 'bio');
       if (out.staminaBoost) pushFactor('stamina_boost', 16, 'bio');
 
-      // 2. 即時用藥與催眠狀態（支援排卵藥／春藥／催眠認知疊加）
+      // 2. 即時用藥與催眠狀態（支援排卵藥／春藥／催眠認知與 19 項永久暗示疊加）
       if (out.hasOvul) pushFactor('ovul', 26, 'drug');
       if (out.hasAphro) pushFactor('aphro', 14, 'drug');
       if (out.sleepDrug) pushFactor('sleep_drug', 16, 'drug');
       if (out.isHypno) pushFactor('hypno_active', 24, 'drug');
+      if (out.sugCreampieOk) pushFactor('sug_creampie_ok', 22, 'drug');
+      if (out.sugPersona) pushFactor('sug_persona', 20, 'drug');
+      if (out.sugRoutine) pushFactor('sug_routine', 14, 'drug');
+      if (out.sugSeek) pushFactor('sug_seek', 10, 'drug');
+      if (out.sugAvoid) pushFactor('sug_avoid', -18, 'drug');
       if (out.percCycleSafe) pushFactor('perc_cycle_safe', 16, 'drug');
       if (out.percInnocent) pushFactor('perc_innocent', 14, 'drug');
 
@@ -1384,7 +1416,7 @@ const AnalyticsEngine = (() => {
       if (out.loanPermLevel === 'all') pushFactor('loan_all', 16, 'defense');
       else if (out.loanPermLevel === 'condom') pushFactor('loan_condom', -6, 'defense');
       else if (out.loanPermLevel === 'oral') pushFactor('loan_oral', -12, 'defense');
-      if ((out.chastity === 'lover_only' || out.chastity === 'cautious') && out.isNonLover && out.dev < 50 && !out.sleepDrug && !out.isHypno && !out.percLover && out.loanPermLevel !== 'all') {
+      if ((out.chastity === 'lover_only' || out.chastity === 'cautious') && out.isNonLover && out.dev < 50 && !out.sleepDrug && !out.isHypno && !out.sugPersona && !out.sugRoutine && !out.sugCreampieOk && !out.percLover && out.loanPermLevel !== 'all') {
         pushFactor('chastity_guard', out.chastity === 'cautious' ? -18 : -14, 'defense');
       }
 
@@ -1401,9 +1433,12 @@ const AnalyticsEngine = (() => {
           if (out.hasNightRaid) pushFactor('night_raid', 12, 'actor');
           if (out.hasPlyDrink) pushFactor('ply_drink', 8, 'actor');
         }
+        if (isPotentialMode && out.manSteerTarget) pushFactor('man_steer', 14, 'actor');
         if (isPotentialMode && out.isNumbedToday) pushFactor('man_numbed', -35, 'actor');
         if (isPotentialMode && out.isGaveUp) pushFactor('man_gave_up', -24, 'actor');
         if (isPotentialMode && out.isHandsOff) pushFactor('man_hands_off', -22, 'actor');
+        if (isPotentialMode && out.manHypnoHandsOff) pushFactor('man_hypno_hands_off', -26, 'actor');
+        if (isPotentialMode && out.manHeldHandsOff) pushFactor('man_held_hands_off', -22, 'actor');
       }
       if (out.holedRecent > 0) pushFactor('holed', 14, 'actor');
 
@@ -1495,12 +1530,14 @@ const AnalyticsEngine = (() => {
         const hasBasis = baseRec.total > 0 || baseRec.sexAll > 0 || baseRec.affection >= 40 ||
           baseRec.dev >= 30 || baseRec.relation !== 'stranger' || baseRec.isTarget ||
           baseRec.hasOvul || baseRec.hasAphro || baseRec.sleepDrug || activeNightRaid ||
-          baseRec.isHypno || baseRec.percCycleSafe || baseRec.percInnocent || baseRec.percLover ||
+          baseRec.isHypno || baseRec.sugCreampieOk || baseRec.sugPersona || baseRec.sugRoutine ||
+          baseRec.sugSeek || baseRec.manSteerTarget ||
+          baseRec.percCycleSafe || baseRec.percInnocent || baseRec.percLover ||
           baseRec.loanPermLevel === 'all';
         if (!hasBasis) return;
 
         const evaluated = evaluatePairRisk(baseRec, true);
-        if (evaluated.riskScore >= 24 || evaluated.total > 0 || evaluated.hasOvul || evaluated.hasAphro || evaluated.isHypno) {
+        if (evaluated.riskScore >= 24 || evaluated.total > 0 || evaluated.hasOvul || evaluated.hasAphro || evaluated.isHypno || evaluated.manSteerTarget || evaluated.sugCreampieOk || evaluated.sugPersona) {
           potentialRaw.push(evaluated);
         }
       });
@@ -1528,20 +1565,22 @@ const AnalyticsEngine = (() => {
   function analyzeDarkSides(root, opts = {}) {
     const r = resolveRoot(root);
     if (!r?.heroines) {
-      return { rows: [], summary: { heroCount: 0, unaware: 0, forced: 0, cheat: 0, paid: 0, brokenPromise: 0, hypnoHeroCount: 0 } };
+      return { rows: [], controlledMen: [], summary: { heroCount: 0, unaware: 0, forced: 0, cheat: 0, paid: 0, brokenPromise: 0, hypnoHeroCount: 0, suggestionHeroCount: 0, menControlledCount: 0 } };
     }
 
     const pairCache = (opts.pairCache instanceof Map) ? opts.pairCache : createPairCache();
     const hKeys = getHeroKeys(r);
-    const { allActors } = getActorKeys(r);
+    const { allActors, activeMen } = getActorKeys(r);
     const rows = [];
-    const summary = { heroCount: 0, unaware: 0, forced: 0, cheat: 0, paid: 0, brokenPromise: 0, hypnoHeroCount: 0 };
+    const summary = { heroCount: 0, unaware: 0, forced: 0, cheat: 0, paid: 0, brokenPromise: 0, hypnoHeroCount: 0, suggestionHeroCount: 0, menControlledCount: 0 };
 
     hKeys.forEach(hKey => {
       const h = r.heroines[hKey] || {};
       const nc = h.pack?.noncon || {};
       const hypnoDepth = Math.round((Number(nc.depth) || 0) * 10) / 10;
       const isHypno = Boolean(nc.hypno);
+      const suggestions = Array.isArray(nc.suggestions) ? nc.suggestions.slice() : [];
+      const hypnoAccepts = Array.isArray(nc.hypno_accepts) ? nc.hypno_accepts.slice() : [];
       const threatened = Number(nc.threatened) || 0;
       const lb = (h.loan_broken && typeof h.loan_broken === 'object' && h.loan_broken.man)
         ? { man: String(h.loan_broken.man), day: Number(h.loan_broken.day) || 0, level: String(h.loan_broken.level || '') }
@@ -1626,7 +1665,7 @@ const AnalyticsEngine = (() => {
       });
 
       const hasAny = unawareActors.length > 0 || forcedActors.length > 0 || cheatActors.length > 0 ||
-        paidDeceptActors.length > 0 || hypnoDepth > 0 || isHypno || threatened > 0 || Boolean(lb);
+        paidDeceptActors.length > 0 || hypnoDepth > 0 || isHypno || suggestions.length > 0 || hypnoAccepts.length > 0 || threatened > 0 || Boolean(lb);
       if (!hasAny) return;
 
       unawareActors.sort((a, b) => b.unawareTotal - a.unawareTotal || b.creampieGap - a.creampieGap);
@@ -1643,12 +1682,15 @@ const AnalyticsEngine = (() => {
       summary.cheat += totalCheat;
       summary.paid += totalPaid;
       summary.brokenPromise += totalBrokenPromise;
-      if (hypnoDepth > 0 || isHypno) summary.hypnoHeroCount++;
+      if (hypnoDepth > 0 || isHypno || suggestions.length > 0) summary.hypnoHeroCount++;
+      if (suggestions.length > 0) summary.suggestionHeroCount++;
 
       rows.push({
         hKey,
         hypnoDepth,
         isHypno,
+        suggestions,
+        hypnoAccepts,
         threatened,
         loanBroken: lb,
         unawareAndGap: {
@@ -1678,7 +1720,37 @@ const AnalyticsEngine = (() => {
       });
     });
 
-    return { rows, summary };
+    // 房客催眠／威脅把柄受控清單（ver 1.00–1.02 men.*.pack.noncon）
+    const controlledMen = [];
+    activeMen.forEach(mKey => {
+      const m = r.men?.[mKey];
+      if (!m) return;
+      const mNc = m.pack?.noncon || {};
+      const mHypno = Boolean(mNc.hypno);
+      const mSugs = Array.isArray(mNc.suggestions) ? mNc.suggestions.slice() : [];
+      const heldObj = (mNc.held && typeof mNc.held === 'object' && Object.keys(mNc.held).length > 0) ? mNc.held : null;
+      const heldHandsOff = String(mNc.held_hands_off || '');
+      const heldSteer = String(mNc.held_steer || '');
+      const steerTarget = (m.steer && m.steer.id && (Number(m.steer.days) || 0) > 0) ? String(m.steer.id) : '';
+      const hasSleep = Boolean(mNc.sleep_drug);
+      if (mHypno || mSugs.length > 0 || heldObj || heldHandsOff || heldSteer || steerTarget || hasSleep) {
+        controlledMen.push({
+          mKey,
+          name: m.name || mKey,
+          isHypno: mHypno,
+          sleepDrug: hasSleep,
+          suggestions: mSugs,
+          hasHeld: Boolean(heldObj),
+          heldKind: String(heldObj?.kind || ''),
+          heldHandsOff,
+          heldSteer,
+          steerTarget
+        });
+      }
+    });
+    summary.menControlledCount = controlledMen.length;
+
+    return { rows, controlledMen, summary };
   }
 
   // ------------------------------------------
@@ -2088,17 +2160,21 @@ const AnalyticsEngine = (() => {
             });
           }
         });
-        Object.entries(r?.ends || {}).forEach(([endKey, info]) => {
-          if (endKey.startsWith(`${hKey}:`) && Number(info?.day) > 0) {
-            const d = regDay(info.day);
-            events.push({
-              hKey, day: d, cat: 'end', evType: 'end', priority: 1, icon: '🏆', color: '#a6e3a1',
-              shortLabel: L('ov.chart.swim_ev_end'),
-              title: `${hName}｜${L('ov.chart.swim_ev_end')}`,
-              badge: `Day ${d}`,
-              detail: endKey
-            });
-          }
+        const swimEnds = (typeof getHeroineSwimlaneEndings === 'function')
+          ? getHeroineSwimlaneEndings(r, hKey)
+          : Object.entries(r?.ends || {})
+            .filter(([endKey, info]) => (endKey.startsWith(`${hKey}:`) || (Array.isArray(info?.ids) && info.ids.includes(hKey))) && Number(info?.day) > 0)
+            .map(([endKey, info]) => ({ endKey, day: Number(info.day), title: endKey, isCombo: endKey.startsWith('combo:'), verified: false }));
+        swimEnds.forEach(item => {
+          const d = regDay(item.day);
+          const lblText = item.verified ? `${item.title} (${item.endKey})` : item.endKey;
+          events.push({
+            hKey, day: d, cat: 'end', evType: 'end', priority: 1, icon: item.isCombo ? '🌟' : '🏆', color: '#a6e3a1',
+            shortLabel: item.verified ? item.title : L('ov.chart.swim_ev_end'),
+            title: `${hName}｜${L('ov.chart.swim_ev_end')}`,
+            badge: `Day ${d}`,
+            detail: lblText
+          });
         });
       }
     });
@@ -2222,6 +2298,7 @@ const AnalyticsEngine = (() => {
         bodyLean: h.self?.body_lean || '',
         hypno: Boolean(nc.hypno),
         hypnoDepth: Math.round((Number(nc.depth) || 0) * 10) / 10,
+        suggestions: Array.isArray(nc.suggestions) ? nc.suggestions.slice() : [],
         threatened: Number(nc.threatened) || 0,
         loanBrokenKey: lb ? `${lb.man}|${lb.day}|${lb.level}` : '',
         loanBroken: lb,
@@ -2237,15 +2314,30 @@ const AnalyticsEngine = (() => {
         .filter(([ok]) => ok !== mKey && !parsed.men?.[ok]?.gone)
         .map(([, v]) => Number(v) || 0);
       const avgHos = hosVals.length > 0 ? Math.round(hosVals.reduce((a, b) => a + b, 0) / hosVals.length) : 0;
+      const mNc = m.pack?.noncon || {};
+      const mHeld = Boolean(mNc.held && typeof mNc.held === 'object' && Object.keys(mNc.held).length > 0);
       men[mKey] = {
         name: m.name || mKey,
         gone: Boolean(m.gone),
         leftManor: Boolean(m.left_manor),
         gaveUp: Boolean(m.gave_up),
         ownRoom: String(m.own_room || ''),
-        avgHos
+        avgHos,
+        hypno: Boolean(mNc.hypno),
+        suggestions: Array.isArray(mNc.suggestions) ? mNc.suggestions.slice() : [],
+        hasHeld: mHeld
       };
     });
+
+    const endsMap = {};
+    if (parsed.ends && typeof parsed.ends === 'object' && !Array.isArray(parsed.ends)) {
+      Object.entries(parsed.ends).forEach(([ek, ev]) => {
+        endsMap[ek] = {
+          day: Number(ev?.day) || 0,
+          ids: Array.isArray(ev?.ids) ? ev.ids.slice() : []
+        };
+      });
+    }
 
     const drugLog = Array.isArray(parsed.pc?.drug_log)
       ? parsed.pc.drug_log.map(d => ({
@@ -2271,6 +2363,7 @@ const AnalyticsEngine = (() => {
       pcName: parsed.pc?.name || L('common.pc_default'),
       todayEventId,
       hypnoStage,
+      ends: endsMap,
       heroines,
       men,
       actors,
@@ -2290,6 +2383,7 @@ const AnalyticsEngine = (() => {
     const CORE_REL_SET = new Set(['lover', 'wavering', 'quarrel', 'ex', 'coerced', 'submit', 'hate', 'crush']);
 
     const priorityOf = (kind) => ({
+      ending_gain: 0.8,
       preg_start: 1,
       preg_known: 2,
       body_lean: 3,
@@ -2297,7 +2391,9 @@ const AnalyticsEngine = (() => {
       threatened: 4.5,
       loan_broken: 4.8,
       hypno_stage: 5,
+      hypno_sug: 5.2,
       hypno_depth: 5.5,
+      man_noncon: 5.6,
       man_status: 5.8,
       lodge: 6,
       own_room: 6.5,
@@ -2424,7 +2520,7 @@ const AnalyticsEngine = (() => {
       const findings = [];
       const hKeys = Object.keys(next.heroines || {});
 
-      // 0. 催眠裝置階段升級
+      // 0. 催眠裝置階段升級 ＋ 新達成結局 (ends)
       if ((Number(next.hypnoStage) || 0) > (Number(prev.hypnoStage) || 0)) {
         findings.push({
           kind: 'hypno_stage',
@@ -2439,6 +2535,29 @@ const AnalyticsEngine = (() => {
           hasDrug: false
         });
       }
+      const prevEnds = prev.ends || {};
+      const nextEnds = next.ends || {};
+      const gainedEnds = Object.keys(nextEnds).filter(ek => !Object.prototype.hasOwnProperty.call(prevEnds, ek));
+      gainedEnds.forEach(ek => {
+        const info = nextEnds[ek] || {};
+        const meta = (typeof resolveEndingDisplayMeta === 'function')
+          ? resolveEndingDisplayMeta(ek, info)
+          : { endKey: ek, heroKey: ek.includes(':') ? ek.split(':')[0] : '', title: ek, verified: false, day: info.day || 0 };
+        const endHKey = (meta.heroKey && next.heroines?.[meta.heroKey]) ? meta.heroKey : '';
+        findings.push({
+          kind: 'ending_gain',
+          category: 'rel',
+          severity: 'major',
+          tone: 'good',
+          hKey: endHKey,
+          actorId: '',
+          endKey: ek,
+          endTitle: meta.title,
+          endVerified: meta.verified,
+          causes: [],
+          hasDrug: false
+        });
+      });
 
       hKeys.forEach(hKey => {
         const hPrev = prev.heroines?.[hKey];
@@ -2561,6 +2680,21 @@ const AnalyticsEngine = (() => {
             hasDrug: false
           });
         }
+        const prevSugSet = new Set(hPrev.suggestions || []);
+        const addedSugs = (hNext.suggestions || []).filter(s => !prevSugSet.has(s));
+        if (addedSugs.length > 0) {
+          findings.push({
+            kind: 'hypno_sug',
+            category: 'dark',
+            severity: 'major',
+            tone: 'warn',
+            hKey,
+            actorId: 'pc',
+            added: addedSugs,
+            causes: [],
+            hasDrug: false
+          });
+        }
         if ((Number(hNext.threatened) || 0) > (Number(hPrev.threatened) || 0)) {
           findings.push({
             kind: 'threatened',
@@ -2674,6 +2808,23 @@ const AnalyticsEngine = (() => {
             hKey: '',
             actorId: mKey,
             statusType: 'left_manor',
+            causes: [],
+            hasDrug: false
+          });
+        }
+        const prevManSug = new Set(mp.suggestions || []);
+        const addedManSug = (mn.suggestions || []).filter(s => !prevManSug.has(s));
+        const heldAdded = !mp.hasHeld && Boolean(mn.hasHeld);
+        if (addedManSug.length > 0 || heldAdded) {
+          findings.push({
+            kind: 'man_noncon',
+            category: 'dark',
+            severity: 'major',
+            tone: 'warn',
+            hKey: '',
+            actorId: mKey,
+            addedSugs: addedManSug,
+            heldAdded,
             causes: [],
             hasDrug: false
           });

@@ -555,10 +555,14 @@ function _renderBodyDangerPairsTable(dangerCard, danger, isPotMode) {
   const renderFactorChip = (f) => {
     const txt = escapeHtml(fmtFactorText(f));
     if (f.code === 'aphro') return `<span class="chart-drug-tag is-aphro">${txt}</span>`;
-    if (f.code === 'ovul' || f.code === 'sleep_drug' || f.code === 'stamina_boost' || f.code === 'hypno_active' || f.code === 'perc_cycle_safe' || f.code === 'perc_innocent' || f.code === 'perc_lover') {
+    if (
+      f.code === 'ovul' || f.code === 'sleep_drug' || f.code === 'stamina_boost' ||
+      f.code === 'hypno_active' || f.code === 'perc_cycle_safe' || f.code === 'perc_innocent' || f.code === 'perc_lover' ||
+      f.code === 'sug_creampie_ok' || f.code === 'sug_persona' || f.code === 'sug_routine' || f.code === 'sug_seek'
+    ) {
       return `<span class="chart-drug-tag">${txt}</span>`;
     }
-    if (f.code === 'night_raid' || f.code === 'force_approach' || f.code === 'threat_approach' || f.code === 'unaware_in' || f.code === 'danger_today') return `<span class="chart-noncon-tag">${txt}</span>`;
+    if (f.code === 'night_raid' || f.code === 'force_approach' || f.code === 'threat_approach' || f.code === 'unaware_in' || f.code === 'danger_today' || f.code === 'man_steer') return `<span class="chart-noncon-tag">${txt}</span>`;
     if (f.polarity === 'neg') return `<span class="chart-buf-tag">${txt}</span>`;
     if (f.code === 'dev_mid' || f.code === 'aff_high' || f.code === 'body_approach' || f.code === 'danger_soon') {
       return `<span class="mini-tag info">${txt}</span>`;
@@ -909,6 +913,14 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
   if (darkData.summary.unaware > 0) dkMetaBits.push(`<span class="chart-noncon-tag">${L('ov.chart.dark_sum_unaware', { n: darkData.summary.unaware })}</span>`);
   if (darkData.summary.forced > 0) dkMetaBits.push(`<span class="mini-tag warn">${L('ov.chart.dark_sum_forced', { n: darkData.summary.forced })}</span>`);
   if (darkData.summary.hypnoHeroCount > 0) dkMetaBits.push(`<span class="chart-drug-tag">${L('ov.chart.dark_sum_hypno', { n: darkData.summary.hypnoHeroCount })}</span>`);
+  if (darkData.summary.suggestionHeroCount > 0) {
+    const sugSumLoc = L('ov.chart.dark_sum_sug', { n: darkData.summary.suggestionHeroCount });
+    dkMetaBits.push(`<span class="chart-drug-tag">${(sugSumLoc && sugSumLoc !== 'ov.chart.dark_sum_sug') ? sugSumLoc : `暗示 ${darkData.summary.suggestionHeroCount} 人`}</span>`);
+  }
+  if (darkData.summary.menControlledCount > 0) {
+    const mCtrlLoc = L('ov.chart.dark_sum_men_ctrl', { n: darkData.summary.menControlledCount });
+    dkMetaBits.push(`<span class="mini-tag warn">${(mCtrlLoc && mCtrlLoc !== 'ov.chart.dark_sum_men_ctrl') ? mCtrlLoc : `受控房客 ${darkData.summary.menControlledCount} 人`}</span>`);
+  }
   if (darkData.summary.cheat > 0) dkMetaBits.push(`<span class="mini-tag">${L('ov.chart.dark_sum_cheat', { n: darkData.summary.cheat })}</span>`);
   if (darkData.summary.paid > 0) dkMetaBits.push(`<span class="mini-tag">${L('ov.chart.dark_sum_paid', { n: darkData.summary.paid })}</span>`);
   if (darkData.summary.brokenPromise > 0) dkMetaBits.push(`<span class="mini-tag warn">${L('ov.chart.dark_sum_broken_prom', { n: darkData.summary.brokenPromise })}</span>`);
@@ -924,7 +936,8 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
       : `<span style="color:#7f849c;">${escapeHtml(disp)}</span>`;
   };
 
-  if (darkData.rows.length === 0) {
+  const hasMenCtrl = Array.isArray(darkData.controlledMen) && darkData.controlledMen.length > 0;
+  if (darkData.rows.length === 0 && !hasMenCtrl) {
     const emptyEl = document.createElement('div');
     emptyEl.className = 'chart-preg-empty-bar';
     emptyEl.style.marginBottom = '0';
@@ -934,6 +947,7 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
     return;
   }
 
+  if (darkData.rows.length > 0) {
   const tbl = document.createElement('table');
   tbl.className = 'rel-table chart-dark-table';
   tbl.innerHTML = `<thead><tr>
@@ -1015,6 +1029,20 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
     const heroMetaTags = [];
     if (r.isHypno) heroMetaTags.push(`<span class="chart-drug-tag">${escapeHtml(L('ov.chart.rf_hypno_active'))}</span>`);
     if (r.hypnoDepth > 0) heroMetaTags.push(`<span class="chart-drug-tag">${escapeHtml(L('ov.chart.dark_hypno_depth', { d: r.hypnoDepth }))}</span>`);
+    if (Array.isArray(r.suggestions) && r.suggestions.length > 0) {
+      const sugTip = r.suggestions
+        .map(s => (typeof formatHeroineSuggestionLabel === 'function' ? formatHeroineSuggestionLabel(s, saveData) : s))
+        .join(' · ');
+      const sugBadgeLoc = L('ov.chart.dark_sug_count', { n: r.suggestions.length });
+      const sugBadgeTxt = (sugBadgeLoc && sugBadgeLoc !== 'ov.chart.dark_sug_count') ? sugBadgeLoc : `暗示 ×${r.suggestions.length}`;
+      heroMetaTags.push(`<span class="chart-drug-tag" data-ctip-title="${escapeHtml(`${hName}｜${sugBadgeTxt}`)}" data-ctip-body="${escapeHtml(sugTip)}">${escapeHtml(sugBadgeTxt)}</span>`);
+    }
+    if (Array.isArray(r.hypnoAccepts) && r.hypnoAccepts.length > 0) {
+      const accNames = r.hypnoAccepts.map(hk => getHeroineName(hk, true)).join('・');
+      const accLoc = L('ov.chart.dark_hypno_accepts', { n: r.hypnoAccepts.length });
+      const accTxt = (accLoc && accLoc !== 'ov.chart.dark_hypno_accepts') ? accLoc : `容許後宮 ×${r.hypnoAccepts.length}`;
+      heroMetaTags.push(`<span class="mini-tag info" data-ctip-title="${escapeHtml(accTxt)}" data-ctip-body="${escapeHtml(accNames)}">${escapeHtml(accTxt)}</span>`);
+    }
     if (r.threatened > 0) heroMetaTags.push(`<span class="mini-tag warn">${escapeHtml(L('ov.chart.dark_threatened'))}</span>`);
     const heroMetaHtml = heroMetaTags.length > 0
       ? `<div class="mini-tag-list" style="justify-content:center; margin-top:4px;">${heroMetaTags.join('')}</div>`
@@ -1032,6 +1060,63 @@ function _renderBodyDarkSidesCard(host, { darkData }) {
   tbl.appendChild(tbody);
   bindChartTips(tbl);
   darkCard.appendChild(tbl);
+  }
+
+  // 房客催眠與威脅把柄受控總覽條（ver 1.00–1.02 men.*.pack.noncon）
+  if (hasMenCtrl) {
+    const mBox = document.createElement('div');
+    mBox.style.cssText = 'margin-top:12px; padding:10px 12px; border-radius:7px; background:#11111b; border:1px solid #313244;';
+    const mHead = document.createElement('div');
+    mHead.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;';
+    const mTitle = document.createElement('strong');
+    mTitle.style.cssText = 'font-size:max(13px,0.86rem); color:#cba6f7;';
+    const mtLoc = L('ov.chart.dark_men_ctrl_title', { n: darkData.controlledMen.length });
+    mTitle.textContent = (mtLoc && mtLoc !== 'ov.chart.dark_men_ctrl_title')
+      ? mtLoc
+      : `🌀 受催眠／威脅把柄控管之房客 (${darkData.controlledMen.length})`;
+    const jumpHypBtn = document.createElement('button');
+    jumpHypBtn.type = 'button';
+    jumpHypBtn.className = 'small-btn secondary';
+    const jLoc = L('ov.chart.dark_men_ctrl_jump');
+    jumpHypBtn.textContent = (jLoc && jLoc !== 'ov.chart.dark_men_ctrl_jump') ? jLoc : '前往催眠系統 ↗';
+    jumpHypBtn.onclick = () => {
+      if (typeof switchSection === 'function') switchSection('influence', 'hypno_mgr');
+    };
+    mHead.append(mTitle, jumpHypBtn);
+    mBox.appendChild(mHead);
+
+    const mRowList = document.createElement('div');
+    mRowList.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
+    darkData.controlledMen.forEach(cm => {
+      const item = document.createElement('div');
+      item.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:max(13px,0.84rem);';
+      const tags = [];
+      if (cm.isHypno) tags.push(`<span class="chart-drug-tag">${escapeHtml(L('ov.chart.rf_hypno_active'))}</span>`);
+      if (cm.sleepDrug) tags.push(`<span class="chart-drug-tag">${escapeHtml(L('stat.sleep_drug'))}</span>`);
+      (cm.suggestions || []).forEach(sg => {
+        const sgLbl = (typeof formatManSuggestionLabel === 'function') ? formatManSuggestionLabel(sg, saveData) : sg;
+        tags.push(`<span class="chart-drug-tag">${escapeHtml(sgLbl)}</span>`);
+      });
+      if (cm.hasHeld) {
+        const hLoc = L('ov.chart.dark_man_held');
+        tags.push(`<span class="mini-tag warn">${escapeHtml((hLoc && hLoc !== 'ov.chart.dark_man_held') ? hLoc : '握有把柄')}</span>`);
+      }
+      if (cm.heldHandsOff) {
+        const hoLoc = L('ov.chart.dark_man_held_ho', { hero: getHeroineName(cm.heldHandsOff, true) });
+        tags.push(`<span class="chart-buf-tag">${escapeHtml((hoLoc && hoLoc !== 'ov.chart.dark_man_held_ho') ? hoLoc : `禁止出手：${getHeroineName(cm.heldHandsOff, true)}`)}</span>`);
+      }
+      if (cm.heldSteer || cm.steerTarget) {
+        const tHero = getHeroineName(cm.heldSteer || cm.steerTarget, true);
+        const stLoc = L('ov.chart.dark_man_steer', { hero: tHero });
+        tags.push(`<span class="chart-noncon-tag">${escapeHtml((stLoc && stLoc !== 'ov.chart.dark_man_steer') ? stLoc : `盯上目標：${tHero}`)}</span>`);
+      }
+      item.innerHTML = `${actorLinkHtml(cm.mKey)} ${tags.join(' ')}`;
+      mRowList.appendChild(item);
+    });
+    mBox.appendChild(mRowList);
+    bindChartTips(mBox);
+    darkCard.appendChild(mBox);
+  }
   host.appendChild(darkCard);
 }
 

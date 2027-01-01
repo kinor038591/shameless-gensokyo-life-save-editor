@@ -74,7 +74,9 @@ const MACRO_DEFAULTS = {
     maxHostility: true
   },
   pure_reset: {
-    mode: 'history_only'
+    mode: 'history_only',
+    clearExpPast: true,
+    clearHypno: true
   },
   housing: {
     mode: 'pc_room', // 'pc_room' | 'mansion' | 'hero_cohab' | 'man_lodge' | 'checkout'
@@ -88,14 +90,15 @@ const MACRO_DEFAULTS = {
     menHostility: true,
     heroNegative: true,
     debts: true,
-    residuals: true
+    residuals: true,
+    clearHypnoControls: false
   },
   depart_man: {
     mKey: ''
   },
   daily_event: {
     targetMode: 'next',        // 'today' | 'next'
-    eventId: 'banquet',        // 'sale' | 'banquet' | 'heat'
+    eventId: 'banquet',        // 'sale' | 'banquet' | 'heat' | 'sleepless'
     targetDayOffset: 1,
     setBanquetGuests: false,
     banquetGuests: [],
@@ -128,8 +131,8 @@ const MACRO_PERSIST_KEYS = {
   starter_boost: ['boostMoney', 'money', 'boostStats', 'statRank', 'apOverride', 'unlockUpgrades', 'boostItems', 'giveTools', 'giveDrugs', 'giveConsumables', 'giveGifts', 'itemQtyOverride'],
   caught_drama:  ['nextRelation', 'addIntel', 'setCheatOpen', 'dropMood', 'maxHostility'],
   housing:       ['mode', 'targetRoom', 'moveNow', 'syncRelation', 'boostIntimacy', 'clearOwnRoom'],
-  pure_reset:    ['mode'],
-  peace_reset:   ['menHostility', 'heroNegative', 'debts', 'residuals'],
+  pure_reset:    ['mode', 'clearExpPast', 'clearHypno'],
+  peace_reset:   ['menHostility', 'heroNegative', 'debts', 'residuals', 'clearHypnoControls'],
   depart_man:    [],
   daily_event:   ['targetMode', 'eventId', 'targetDayOffset', 'setBanquetGuests', 'applyHeatDawnLust', 'clearConflictDates']
 };
@@ -1255,6 +1258,24 @@ function _planMacroPureReset(p, pushDiff, diffs, effects) {
       const followLbl = (followLblLoc && followLblLoc !== 'scenario.pure.lbl_man_follow') ? followLblLoc : '男角跟隨狀態';
       pushDiff(`${hName}｜${followLbl}`, fmtMacroActor(followMan), L('common.none'));
     }
+    if (p.clearExpPast !== false && (Number(h.self?.exp_past) || 0) > 0) {
+      const expLblLoc = L('hero.field.exp_past');
+      const expLbl = (expLblLoc && expLblLoc !== 'hero.field.exp_past') ? expLblLoc : '過去經驗人數';
+      pushDiff(`${hName}｜${expLbl}`, Number(h.self.exp_past) || 0, 0);
+    }
+    if (p.clearHypno !== false) {
+      const nc = h.pack?.noncon || {};
+      const sugCnt = Array.isArray(nc.suggestions) ? nc.suggestions.length : 0;
+      const accCnt = Array.isArray(nc.hypno_accepts) ? nc.hypno_accepts.length : 0;
+      const percCnt = (nc.perception && typeof nc.perception === 'object') ? Object.keys(nc.perception).length : 0;
+      const hasHypnoState = Boolean(nc.hypno || (Number(nc.depth) || 0) > 0 || nc.hypno_used || sugCnt > 0 || accCnt > 0 || percCnt > 0);
+      if (hasHypnoState) {
+        const hypEffLoc = L('scenario.eff.pure_hypno', { hero: hName, depth: Math.round((Number(nc.depth) || 0) * 10) / 10, sugs: sugCnt });
+        effects.push((hypEffLoc && hypEffLoc !== 'scenario.eff.pure_hypno')
+          ? hypEffLoc
+          : `同步清除 ${hName} 的催眠狀態、深度 (${Math.round((Number(nc.depth) || 0) * 10) / 10})、${sugCnt} 項暗示與認知改寫`);
+      }
+    }
   }
   return { diffs, effects, valid: true };
 }
@@ -1397,12 +1418,18 @@ function _planMacroHousing(p, pushDiff, diffs, effects) {
 
 // 9) 全宅邸和平重置
 function _planMacroPeaceReset(p, pushDiff, diffs, effects) {
-  const anyOn = p.menHostility || p.heroNegative || p.debts || p.residuals;
+  const anyOn = p.menHostility || p.heroNegative || p.debts || p.residuals || p.clearHypnoControls;
   if (!anyOn) return { diffs, effects, valid: false };
   if (p.menHostility) effects.push(L('scenario.eff.peace_men'));
   if (p.heroNegative) effects.push(L('scenario.eff.peace_hero'));
   if (p.debts) effects.push(L('scenario.eff.peace_debts'));
   if (p.residuals) effects.push(L('scenario.eff.peace_residuals'));
+  if (p.clearHypnoControls) {
+    const hypLoc = L('scenario.eff.peace_hypno');
+    effects.push((hypLoc && hypLoc !== 'scenario.eff.peace_hypno')
+      ? hypLoc
+      : '解除全體女角與房客的催眠中狀態、暗示、認知覆寫與威脅把柄控管（保留裝置階段與累計深度）');
+  }
   return { diffs, effects, valid: true };
 }
 
@@ -2162,6 +2189,29 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         if (Array.isArray(h.self.drugs)) h.self.drugs = [];
         if (h.self.routine_woke !== undefined) h.self.routine_woke = '';
         delete h.self.report_due;
+        if (p.clearExpPast !== false && h.self.exp_past !== undefined) {
+          if (initialSaveData?.heroines?.[p.hKey]?.self?.exp_past === undefined) {
+            delete h.self.exp_past;
+          } else {
+            h.self.exp_past = 0;
+          }
+        }
+      }
+      if (p.clearHypno !== false && h.pack?.noncon && typeof h.pack.noncon === 'object') {
+        const nc = h.pack.noncon;
+        const iNc = initialSaveData?.heroines?.[p.hKey]?.pack?.noncon;
+        const hypnoKeys = [
+          'hypno', 'depth', 'hypno_used', 'hypno_rel', 'perception',
+          'rewrite_day', 'rewrite_used', 'depth_done', 'suggestions',
+          'sug_days', 'suggest_since', 'hypno_accepts', 'sleep_drug', 'nap_day'
+        ];
+        hypnoKeys.forEach(fk => { delete nc[fk]; });
+        if (Object.keys(nc).length === 0 && iNc === undefined) {
+          delete h.pack.noncon;
+          if (Object.keys(h.pack).length === 0 && initialSaveData?.heroines?.[p.hKey]?.pack === undefined) {
+            delete h.pack;
+          }
+        }
       }
       if (h.man_follow !== undefined) delete h.man_follow;
       const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
@@ -2192,6 +2242,8 @@ function applyScenarioMacro(macroId, p, displayLabel) {
         s.remembered_assaults = 0; s.remembered_coercions = 0;
         if (s.broken_promise !== undefined) s.broken_promise = 0;
         if (s.pushed_day !== undefined) delete s.pushed_day;
+        if (s.hypno_quarrel_day !== undefined) delete s.hypno_quarrel_day;
+        if (s.hate_tier !== undefined) delete s.hate_tier;
         s.unaware_sex_count = 0;
         // B3-BUG-01：approach_days 在 Save v52 為字典物件，絕不可覆寫為數字 0
         if (s.approach_days && typeof s.approach_days === 'object' && !Array.isArray(s.approach_days)) {
@@ -2335,7 +2387,47 @@ function applyScenarioMacro(macroId, p, displayLabel) {
           s.disdain = false; s.foul = false;
           if (s.broken_promise !== undefined) s.broken_promise = 0;
           if (s.pushed_day !== undefined) delete s.pushed_day;
+          if (s.hypno_quarrel_day !== undefined) delete s.hypno_quarrel_day;
+          if (s.hate_tier !== undefined) delete s.hate_tier;
         });
+      });
+    }
+    if (p.clearHypnoControls) {
+      Object.entries(saveData.heroines || {}).forEach(([hk, h]) => {
+        const nc = h?.pack?.noncon;
+        if (!nc || typeof nc !== 'object') return;
+        const iNc = initialSaveData?.heroines?.[hk]?.pack?.noncon;
+        ['hypno', 'sleep_drug', 'suggestions', 'suggest_since', 'perception', 'hypno_accepts'].forEach(fk => {
+          delete nc[fk];
+        });
+        if (Object.keys(nc).length === 0 && iNc === undefined) {
+          delete h.pack.noncon;
+          if (Object.keys(h.pack).length === 0 && initialSaveData?.heroines?.[hk]?.pack === undefined) {
+            delete h.pack;
+          }
+        }
+      });
+      activeMen.forEach(mKey => {
+        const m = saveData.men[mKey];
+        if (!m) return;
+        if (m.steer) m.steer = { id: '', days: 0 };
+        if (m.taste_pin !== undefined) {
+          if (initialSaveData?.men?.[mKey]?.taste_pin === undefined) delete m.taste_pin;
+          else m.taste_pin = '';
+        }
+        const mNc = m.pack?.noncon;
+        if (mNc && typeof mNc === 'object') {
+          const imNc = initialSaveData?.men?.[mKey]?.pack?.noncon;
+          ['hypno', 'sleep_drug', 'suggestions', 'held', 'held_hands_off', 'held_steer'].forEach(fk => {
+            delete mNc[fk];
+          });
+          if (Object.keys(mNc).length === 0 && imNc === undefined) {
+            delete m.pack.noncon;
+            if (Object.keys(m.pack).length === 0 && initialSaveData?.men?.[mKey]?.pack === undefined) {
+              delete m.pack;
+            }
+          }
+        }
       });
     }
     if (p.debts) {

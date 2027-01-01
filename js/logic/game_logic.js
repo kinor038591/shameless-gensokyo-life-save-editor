@@ -3032,3 +3032,56 @@ function appendTownRumorEntry(root, {
   }
   return entry;
 }
+
+// 辨識遊戲存檔資料夾內非編輯對象之設定／預設輔助檔（options.json / presets.json / last_settings.json），避免誤跳泛用錯誤
+function detectUnsupportedGameFileKind(obj, fileName = '') {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '';
+  const fn = String(fileName || '').trim().toLowerCase();
+
+  // 1. last_settings.json：含 pc 與 heroines，但不具 day / slot 與女角 self / sides 運行結構
+  if (
+    obj.pc && typeof obj.pc === 'object' && !Array.isArray(obj.pc) &&
+    obj.heroines && typeof obj.heroines === 'object' && !Array.isArray(obj.heroines)
+  ) {
+    const hasRuntimeHeroine = Object.values(obj.heroines).some(h => h && typeof h === 'object' && (h.self || h.sides));
+    if (obj.day === undefined && obj.slot === undefined && !hasRuntimeHeroine) {
+      if (obj.difficulty !== undefined || obj.house !== undefined || obj.orb_days !== undefined || fn === 'last_settings.json') {
+        return 'last_settings';
+      }
+    }
+    return '';
+  }
+
+  // 2. presets.json：頂層無 pc / heroines，具數值 version 且包含帶 settings.{pc, heroines} 之預設槽位（或空預設檔 presets.json）
+  if (!obj.pc && !obj.heroines) {
+    const entries = Object.entries(obj).filter(([k]) => k !== 'version');
+    const hasPresetSlot = entries.some(([, v]) => (
+      v && typeof v === 'object' && !Array.isArray(v) &&
+      v.settings && typeof v.settings === 'object' && !Array.isArray(v.settings) &&
+      v.settings.pc && typeof v.settings.pc === 'object' &&
+      v.settings.heroines && typeof v.settings.heroines === 'object'
+    ));
+    if (hasPresetSlot) return 'presets';
+    if (fn === 'presets.json' && obj.version !== undefined && Number.isFinite(Number(obj.version))) {
+      return 'presets';
+    }
+
+    // 3. options.json：非記憶寶珠與進度檔，具多項遊戲系統設定鍵（音量／顯示／語言／快捷鍵等）
+    if (!Array.isArray(obj.steps) && !Array.isArray(obj.orbs) && typeof obj.gallery_all !== 'boolean' && !obj.records) {
+      const optMarkers = [
+        'display_mode', 'window_size', 'volume_master', 'volume_bgm', 'volume_se',
+        'volume_ero', 'volume_voice', 'scene_numbers', 'success_rate',
+        'alert_strength', 'cross_section', 'keybinds', 'text_size', 'language'
+      ];
+      let hits = 0;
+      for (let i = 0; i < optMarkers.length; i++) {
+        if (Object.prototype.hasOwnProperty.call(obj, optMarkers[i])) hits++;
+      }
+      if (hits >= 2 || (fn === 'options.json' && hits >= 1)) {
+        return 'options';
+      }
+    }
+  }
+
+  return '';
+}

@@ -356,31 +356,6 @@ function handleFile(file) {
         }
       }
 
-      if (!parsed.heroines && typeof validateOptionsJson === 'function' && validateOptionsJson(parsed).ok) {
-        const hasRealSave = Boolean(saveData && saveData.heroines && Object.keys(saveData.heroines).length > 0);
-        const res = loadOptionsDataIntoState(parsed, file.name);
-        if (res.ok) {
-          updateProgressStatusBadge();
-          if (!hasRealSave) {
-            if (typeof closeAllModals === 'function') closeAllModals(true);
-            saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
-            initialSaveData = structuredClone(saveData);
-            versionWarnDismissed = false;
-            mainNav.style.display = 'flex';
-            updateVersionWarnBanner();
-            switchSection('system', 'options_mgr');
-          } else {
-            if (currentSection === 'system') {
-              renderSubNav();
-              renderEditor();
-            } else if (typeof openOptionsManagerModal === 'function') {
-              openOptionsManagerModal();
-            }
-          }
-          return;
-        }
-      }
-
       if (!parsed.heroines && typeof loadExternalOrbJson === 'function' && loadExternalOrbJson(parsed, file.name)) {
         if (typeof closeAllModals === 'function') closeAllModals(true);
         if (!saveData) {
@@ -393,6 +368,31 @@ function handleFile(file) {
         updateProgressStatusBadge();
         switchSection('external', 'orbs_mgr');
         return;
+      }
+
+      if (typeof detectUnsupportedGameFileKind === 'function') {
+        const unsupKind = detectUnsupportedGameFileKind(parsed, file.name);
+        if (unsupKind === 'presets') {
+          const loc = L('msg.unsupported_presets_json', { name: file.name });
+          alert((loc && loc !== 'msg.unsupported_presets_json')
+            ? loc
+            : `「${file.name}」是遊戲的新開局預設清單檔 (presets.json)，並非可編輯的主存檔。此檔案建議直接於遊戲內「新遊戲」畫面新增、改名或調整，目前編輯進度已保留。`);
+          return;
+        }
+        if (unsupKind === 'last_settings') {
+          const loc = L('msg.unsupported_last_settings_json', { name: file.name });
+          alert((loc && loc !== 'msg.unsupported_last_settings_json')
+            ? loc
+            : `「${file.name}」是遊戲記錄上次開局參數的設定檔 (last_settings.json)，並非主存檔，請改載入 save_*.json；目前編輯進度已保留。`);
+          return;
+        }
+        if (unsupKind === 'options') {
+          const loc = L('msg.unsupported_options_json', { name: file.name });
+          alert((loc && loc !== 'msg.unsupported_options_json')
+            ? loc
+            : `「${file.name}」是遊戲的系統設定檔 (options.json)，並非主存檔。音量、視窗、語言與快捷鍵等設定建議直接於遊戲內設定畫面調整，目前編輯進度已保留。`);
+          return;
+        }
       }
 
       if (!isValidMainSaveObject(parsed)) {
@@ -461,14 +461,9 @@ function handleDroppedFiles(fileList) {
       alert(L("msg.json_parse_err", { err: results[0]?.error || 'Invalid JSON' }));
       return;
     }
-    let loadedAnyOptions = false;
     const orbOrProgItems = [];
     valid.forEach(r => {
       if (r.parsed?.heroines) return;
-      if (typeof validateOptionsJson === 'function' && validateOptionsJson(r.parsed).ok && typeof loadOptionsDataIntoState === 'function') {
-        if (loadOptionsDataIntoState(r.parsed, r.fileName).ok) loadedAnyOptions = true;
-        return;
-      }
       orbOrProgItems.push(r);
     });
     if (orbOrProgItems.length > 0 && typeof loadExternalOrbBatch === 'function') {
@@ -486,19 +481,6 @@ function handleDroppedFiles(fileList) {
         switchSection('external', 'orbs_mgr');
         return;
       }
-    }
-    if (loadedAnyOptions) {
-      if (typeof closeAllModals === 'function') closeAllModals(true);
-      if (!saveData) {
-        saveData = { heroines: {}, men: {}, pc: { name: L("common.pc_default") }, orbs: [] };
-        initialSaveData = structuredClone(saveData);
-      }
-      versionWarnDismissed = false;
-      mainNav.style.display = 'flex';
-      updateVersionWarnBanner();
-      updateProgressStatusBadge();
-      switchSection('system', 'options_mgr');
-      return;
     }
     // 若皆為主存檔則載入首份
     handleFile(arr[0]);
@@ -583,9 +565,7 @@ let _lastAutoApplyUndo = null;
 
 function updateProgressStatusBadge() {
   const extNavBtn = document.querySelector('#mainNav .nav-btn[data-sec="external"]');
-  const sysNavBtn = document.querySelector('#mainNav .nav-btn[data-sec="system"]');
   const progLoaded = (typeof hasProgressData === 'function' && hasProgressData());
-  const optLoaded = (typeof hasOptionsData === 'function' && hasOptionsData());
 
   if (extNavBtn) {
     extNavBtn.classList.toggle('has-progress-loaded', progLoaded);
@@ -596,18 +576,6 @@ function updateProgressStatusBadge() {
       extNavBtn.title = sum
         ? `${sum.fileName} (v${sum.version ?? '?'}) | Orbs: ${sum.orbsCount} | gallery_all: ${sum.galleryAll ? 'ON' : 'OFF'}${sum.hasChanges ? ` | *${sum.changedCount}` : ''}`
         : 'progress.json';
-    }
-  }
-
-  if (sysNavBtn) {
-    sysNavBtn.classList.toggle('has-progress-loaded', optLoaded);
-    if (!optLoaded) {
-      sysNavBtn.removeAttribute('title');
-    } else {
-      const osum = typeof summarizeOptionsData === 'function' ? summarizeOptionsData() : null;
-      sysNavBtn.title = osum
-        ? `${osum.fileName} (v${osum.version ?? '?'})${osum.hasChanges ? ` | *${osum.changedCount}` : ''}`
-        : 'options.json';
     }
   }
 }
@@ -880,13 +848,14 @@ function getSubNavItems(sec) {
         ? _subLbl('sub.sys_achievements', '🏆 成就與心得')
         : _subLbl('sub.sys_titles', '🏅 稱號與心得')
     });
+    const endCnt = (typeof getEndingsCount === 'function') ? getEndingsCount(saveData) : Object.keys(saveData?.ends || {}).length;
+    const endSuffix = endCnt > 0 ? ` (${endCnt})` : '';
+    items.push({
+      id: 'sys_endings',
+      label: `${_subLbl('sub.sys_endings', '🎬 結局紀錄')}${endSuffix}`,
+      extraClass: endCnt > 0 ? 'pc-sub' : ''
+    });
     items.push({ id: 'save_diff', label: L("sub.save_diff") });
-    let optSuffix = '';
-    if (typeof hasOptionsData === 'function' && hasOptionsData() && typeof summarizeOptionsData === 'function') {
-      const osum = summarizeOptionsData();
-      if (osum) optSuffix = osum.hasChanges ? ' *' : ' ●';
-    }
-    items.push({ id: 'options_mgr', label: `${_subLbl('sub.options_mgr', '⚙️ 系統設定檔')}${optSuffix}`, extraClass: optSuffix ? 'pc-sub' : '' });
   } else if (sec === 'external') {
     const orbBadgeTotal = (saveData.orbs?.length || 0) + (typeof getExternalOrbPoolCount === 'function' ? getExternalOrbPoolCount() : 0);
     items.push({ id: 'orbs_mgr', label: L("sub.orbs_mgr", { n: orbBadgeTotal }) });
@@ -996,6 +965,7 @@ function normalizeSectionRoute(sec, sub = null) {
     }
   } else if (s === 'external' && t === 'options_mgr') {
     s = 'system';
+    t = 'sys_rules';
   } else if (s === 'design' && t === 'pc_design') {
     s = 'characters';
     t = 'pc';

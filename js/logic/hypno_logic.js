@@ -1412,3 +1412,49 @@ function revertManHypno(root, initRoot, mKey) {
   _hypnoPruneManNoncon(r, ir, mKey);
   return true;
 }
+
+// 格式化單筆女角／房客催眠暗示文字（純邏輯，供統計圖表與因果歸因共用）
+function formatHeroineSuggestionLabel(sugKey, root = null) {
+  const k = String(sugKey || '').trim();
+  if (!k) return '';
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const pcName = r?.pc?.name || (typeof L === 'function' ? L('common.pc_default') : '主人公');
+  const fmtL = (lKey, fb, vars = null) => {
+    if (typeof L === 'function') {
+      const v = L(lKey, vars);
+      if (v && v !== lKey) return v;
+    }
+    let out = String(fb || lKey);
+    if (vars) {
+      Object.entries(vars).forEach(([vk, vv]) => { out = out.replaceAll(`{${vk}}`, String(vv)); });
+    }
+    return out;
+  };
+  const st = HYPNO_HERO_STATIC_SUGGESTIONS.find(s => s.id === k);
+  if (st) return fmtL(st.labelKey, st.fallback, { pc: pcName });
+  const sep = k.indexOf(':');
+  if (sep > 0) {
+    const pref = k.slice(0, sep);
+    const mKey = k.slice(sep + 1);
+    const tpl = HYPNO_HERO_MAN_SUGGESTION_TEMPLATES.find(t => t.prefix === pref);
+    if (tpl) {
+      const manName = r?.men?.[mKey]?.name || mKey;
+      return fmtL(tpl.labelKey, tpl.fallback, { man: manName, pc: pcName });
+    }
+  }
+  return k;
+}
+
+function formatManSuggestionLabel(sugId, root = null) {
+  const k = String(sugId || '').trim();
+  if (!k) return '';
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  const pcName = r?.pc?.name || (typeof L === 'function' ? L('common.pc_default') : '主人公');
+  const spec = HYPNO_MAN_SUGGESTION_SPECS.find(s => s.id === k);
+  if (!spec) return k;
+  if (typeof L === 'function') {
+    const v = L(spec.labelKey, { pc: pcName });
+    if (v && v !== spec.labelKey) return v;
+  }
+  return String(spec.fallback || k).replaceAll('{pc}', pcName);
+}

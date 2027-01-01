@@ -1244,6 +1244,22 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     return `${hypTitle} · ${tokens.slice(2).join('.')}`;
   }
 
+  if (t0 === 'ends' && t1) {
+    const endTitle = _fbDiff(L('sub.sys_endings'), 'sub.sys_endings', '🎬 結局紀錄');
+    const meta = (typeof resolveEndingDisplayMeta === 'function')
+      ? resolveEndingDisplayMeta(t1, curRoot?.ends?.[t1] || initRoot?.ends?.[t1], curRoot || initRoot)
+      : null;
+    if (meta && meta.verified) {
+      const prefix = meta.heroKey ? `${getHeroineName(meta.heroKey, true)} · ` : '';
+      return `${endTitle} · ${prefix}${meta.title} (${t1})`;
+    }
+    return `${endTitle} · ${t1}`;
+  }
+  if (t0 === 'ends_track' && t1) {
+    const endTitle = _fbDiff(L('sub.sys_endings'), 'sub.sys_endings', '🎬 結局紀錄');
+    return `${endTitle} · ends_track.${t1}`;
+  }
+
   if (t0 === 'run_records' && t1) {
     const mSteal = /^steal\.(.+)$/.exec(String(t1));
     if (mSteal) {
@@ -1463,6 +1479,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'orbs' || t0 === 'orb_seq' || (t0 === 'flags' && t1 === 'orb_seq')) {
     return { section: 'external', subTab: 'orbs_mgr' };
+  }
+  if (t0 === 'ends' || t0 === 'ends_track') {
+    return { section: 'system', subTab: 'sys_endings' };
   }
   if (t0 === 'flags' && (t1 === 'today_event' || t1 === 'next_event' || String(t1 || '').startsWith('banquet_'))) {
     return { section: 'system', subTab: 'sys_events' };
