@@ -833,11 +833,18 @@ function inspectPairWipeImpact(root, hKey, actorKey) {
   const allObj = self.sexlog?.all || {};
   const awareObj = self.sexlog?.aware || {};
 
+  const firstSexAllRec = (allObj.first_sex && typeof allObj.first_sex === 'object') ? allObj.first_sex : null;
+  const firstSexAwareRec = (awareObj.first_sex && typeof awareObj.first_sex === 'object') ? awareObj.first_sex : null;
   const isFirstPartner = self.first_partner === actorKey;
-  const isFirstSexAll = allObj.first_sex?.actor === actorKey;
-  const isFirstSexAware = awareObj.first_sex?.actor === actorKey;
+  const isFirstSexAll = firstSexAllRec?.actor === actorKey;
+  const isFirstSexAware = firstSexAwareRec?.actor === actorKey;
+  const firstSexIsUnaware = Boolean(
+    isFirstSexAll && (!isFirstSexAware || firstSexAllRec?.sleeping || firstSexAllRec?.drunk || firstSexAllRec?.hypno)
+  );
   const isFirstKissAll = allObj.first_kiss?.actor === actorKey;
   const isFirstKissAware = awareObj.first_kiss?.actor === actorKey;
+  const trioWith = Array.isArray(side.trio_with) ? side.trio_with.filter(Boolean) : [];
+  const lastSexIsHaremWithActor = Boolean(self.last_sex && self.last_sex.harem === true && self.last_sex.actor === actorKey);
 
   const otherPartnersWithSex = Object.entries(h.sides || {})
     .filter(([ak, s]) => ak !== actorKey && (Number(s?.sex_count) || 0) > 0)
@@ -880,10 +887,156 @@ function inspectPairWipeImpact(root, hKey, actorKey) {
     maxSatisfaction: Number(side.max_satisfaction) || 0,
     isFirstPartner,
     isFirstSex: isFirstSexAll || isFirstSexAware,
+    isFirstSexAll,
+    isFirstSexAware,
+    firstSexIsUnaware,
     isFirstKiss: isFirstKissAll || isFirstKissAware,
+    isFirstKissAll,
+    isFirstKissAware,
+    trioWith,
+    lastSexIsHaremWithActor,
     otherPartnersCount: otherPartnersWithSex.length,
     acquiredTalentsCount: acquiredTalents.length,
     isPregByActor,
     warnings
   };
+}
+
+// ============================================================================
+// C. 全女角初體驗（有意識 ⇄ 無意識）與多人後宮經歷唯讀彙整（服務 Tab 3-1）
+// ============================================================================
+
+function summarizeAllHeroinesIntimacyHighlights(root = null) {
+  const r = root || (typeof saveData !== 'undefined' ? saveData : null);
+  if (!r || !r.heroines || typeof r.heroines !== 'object') {
+    return { rows: [], notableCount: 0, haremCount: 0, splitCount: 0 };
+  }
+
+  const hKeys = _intLogicGetHeroKeys(r);
+  const rows = [];
+  let notableCount = 0;
+  let haremCount = 0;
+  let splitCount = 0;
+
+  hKeys.forEach(hKey => {
+    const h = r.heroines[hKey];
+    if (!h || typeof h !== 'object') return;
+    const self = (h.self && typeof h.self === 'object') ? h.self : {};
+    const allObj = (self.sexlog?.all && typeof self.sexlog.all === 'object') ? self.sexlog.all : {};
+    const awareObj = (self.sexlog?.aware && typeof self.sexlog.aware === 'object') ? self.sexlog.aware : {};
+
+    const rawAllFs = (allObj.first_sex && typeof allObj.first_sex === 'object' && allObj.first_sex.actor)
+      ? allObj.first_sex
+      : null;
+    const rawAwareFs = (awareObj.first_sex && typeof awareObj.first_sex === 'object' && awareObj.first_sex.actor)
+      ? awareObj.first_sex
+      : null;
+
+    let firstSexAll = null;
+    if (rawAllFs) {
+      const sleeping = Boolean(rawAllFs.sleeping);
+      const drunk = Boolean(rawAllFs.drunk);
+      const hypno = Boolean(rawAllFs.hypno);
+      const forced = Boolean(rawAllFs.forced);
+      const isUnaware = Boolean(sleeping || drunk || hypno || !rawAwareFs);
+      firstSexAll = {
+        actor: String(rawAllFs.actor),
+        day: Number.isFinite(Number(rawAllFs.day)) ? Number(rawAllFs.day) : null,
+        isPast: rawAllFs.actor === 'past',
+        sleeping,
+        drunk,
+        hypno,
+        forced,
+        isUnaware
+      };
+    } else if (self.first_partner) {
+      const fp = String(self.first_partner);
+      firstSexAll = {
+        actor: fp,
+        day: null,
+        isPast: fp === 'past',
+        sleeping: false,
+        drunk: false,
+        hypno: false,
+        forced: false,
+        isUnaware: fp !== 'past' && !rawAwareFs
+      };
+    }
+
+    const firstSexAware = rawAwareFs
+      ? {
+        actor: String(rawAwareFs.actor),
+        day: Number.isFinite(Number(rawAwareFs.day)) ? Number(rawAwareFs.day) : null,
+        forced: Boolean(rawAwareFs.forced),
+        hypno: Boolean(rawAwareFs.hypno)
+      }
+      : null;
+
+    const hasFirstSexSplit = Boolean(
+      firstSexAll && !firstSexAll.isPast && (
+        !firstSexAware ||
+        firstSexAware.actor !== firstSexAll.actor ||
+        firstSexAll.isUnaware
+      )
+    );
+
+    const rawAllFk = (allObj.first_kiss && typeof allObj.first_kiss === 'object' && allObj.first_kiss.actor)
+      ? allObj.first_kiss
+      : null;
+    const rawAwareFk = (awareObj.first_kiss && typeof awareObj.first_kiss === 'object' && awareObj.first_kiss.actor)
+      ? awareObj.first_kiss
+      : null;
+    const hasFirstKissSplit = Boolean(
+      rawAllFk && (!rawAwareFk || rawAwareFk.actor !== rawAllFk.actor || rawAllFk.sleeping || rawAllFk.drunk || rawAllFk.hypno)
+    );
+
+    const ls = (self.last_sex && typeof self.last_sex === 'object' && self.last_sex.actor)
+      ? self.last_sex
+      : null;
+    const lastSex = ls
+      ? {
+        actor: String(ls.actor),
+        day: Number.isFinite(Number(ls.day)) ? Number(ls.day) : null,
+        slot: ls.slot !== undefined ? ls.slot : null,
+        room: String(ls.room || ''),
+        harem: Boolean(ls.harem),
+        sleeping: Boolean(ls.sleeping),
+        forced: Boolean(ls.forced),
+        hypno: Boolean(ls.hypno),
+        creampie: Boolean(ls.creampie),
+        seen: ls.seen !== false
+      }
+      : null;
+
+    const trioRecords = [];
+    Object.entries(h.sides || {}).forEach(([actorKey, side]) => {
+      if (!side || !Array.isArray(side.trio_with)) return;
+      const partners = side.trio_with.filter(Boolean).map(String);
+      if (partners.length > 0) {
+        trioRecords.push({ actorKey, partners });
+      }
+    });
+
+    const hasHaremHistory = Boolean(lastSex?.harem || trioRecords.length > 0);
+    const isNotable = Boolean(hasFirstSexSplit || hasFirstKissSplit || hasHaremHistory);
+    if (isNotable) notableCount += 1;
+    if (hasHaremHistory) haremCount += 1;
+    if (hasFirstSexSplit) splitCount += 1;
+
+    rows.push({
+      hKey,
+      firstSexAll,
+      firstSexAware,
+      hasFirstSexSplit,
+      firstKissAll: rawAllFk ? { actor: String(rawAllFk.actor), day: Number.isFinite(Number(rawAllFk.day)) ? Number(rawAllFk.day) : null } : null,
+      firstKissAware: rawAwareFk ? { actor: String(rawAwareFk.actor), day: Number.isFinite(Number(rawAwareFk.day)) ? Number(rawAwareFk.day) : null } : null,
+      hasFirstKissSplit,
+      lastSex,
+      trioRecords,
+      hasHaremHistory,
+      isNotable
+    });
+  });
+
+  return { rows, notableCount, haremCount, splitCount };
 }

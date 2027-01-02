@@ -2041,375 +2041,321 @@ function _appendOrbMarkerSvg(svg, mkSvg, cx, cy, shape, fillColor, ringColor, sc
   }
 }
 
-function _buildOrbChartCard(orb, chartData, replay, onStepClick) {
-  const card = document.createElement('div');
-  card.className = 'card orb-chart-card';
+function _renderOrbChartGridAndAxes(svg, mkSvg, layout) {
+  const { W, H, padL, padR, padT, plotW, plotH, N, isSatMode, leftMax, rightMax, xOf, yRight } = layout;
 
-  const head = document.createElement('h3');
-  const headTitle = document.createElement('span');
-  headTitle.textContent = _orbL('orbs.chart.title', '📈 整場節奏與數值走勢');
-  head.appendChild(headTitle);
+  // 淡灰低存在感滿足度面積漸層
+  const defs = mkSvg('defs');
+  const grad = mkSvg('linearGradient', { id: 'orbPctGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+  grad.appendChild(mkSvg('stop', { offset: '0%', 'stop-color': '#9399b2', 'stop-opacity': '0.16' }));
+  grad.appendChild(mkSvg('stop', { offset: '100%', 'stop-color': '#9399b2', 'stop-opacity': '0.01' }));
+  defs.appendChild(grad);
+  svg.appendChild(defs);
 
+  // 水平格線（4 格等分：左軸 0/30/60/90/120 對齊右軸 0/500/1000/1500/2000% 或 0/80/160/240/320）
+  const gridSteps = 4;
+  for (let g = 0; g <= gridSteps; g++) {
+    const frac = g / gridSteps;
+    const y = padT + plotH - frac * plotH;
+    svg.appendChild(mkSvg('line', {
+      x1: padL, y1: y, x2: W - padR, y2: y,
+      stroke: g === 0 ? '#45475a' : '#25263a',
+      'stroke-width': g === 0 ? 1.2 : 1,
+      'stroke-dasharray': g === 0 ? '' : '3 4'
+    }));
+
+    const lv = Math.round(frac * leftMax);
+    const lTxt = mkSvg('text', {
+      x: padL - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#a6adc8', 'font-size': '11'
+    });
+    lTxt.textContent = String(lv);
+    svg.appendChild(lTxt);
+
+    if (_orbViewerState.visibleSeries.pct) {
+      const rv = Math.round(frac * rightMax);
+      const rTxt = mkSvg('text', {
+        x: W - padR + 8, y: y + 4,
+        'text-anchor': 'start', fill: '#9399b2', 'font-size': '11'
+      });
+      rTxt.textContent = isSatMode ? String(rv) : `${rv}%`;
+      svg.appendChild(rTxt);
+    }
+  }
+
+  // pct 模式下於 1000%（遊戲「似乎非常滿足」門檻）加一條極淡暖金參考虛線
+  if (_orbViewerState.visibleSeries.pct && !isSatMode && rightMax >= 1000) {
+    const y1000 = yRight(1000);
+    svg.appendChild(mkSvg('line', {
+      x1: padL, y1: y1000, x2: W - padR, y2: y1000,
+      stroke: '#f9e2af', 'stroke-opacity': rightMax === 1000 ? '0.22' : '0.32', 'stroke-width': '1.1',
+      'stroke-dasharray': '6 4'
+    }));
+  }
+
+  // 軸標題
+  const leftTitle = mkSvg('text', { x: padL, y: 13, fill: '#a6adc8', 'font-size': '11', 'font-weight': 'bold' });
+  leftTitle.textContent = _orbL('orbs.chart.axis_left', '即時數值 (0–120)');
+  svg.appendChild(leftTitle);
+
+  if (_orbViewerState.visibleSeries.pct) {
+    const rightTitle = mkSvg('text', { x: W - padR, y: 13, 'text-anchor': 'end', fill: '#9399b2', 'font-size': '11', 'font-weight': 'bold' });
+    rightTitle.textContent = isSatMode
+      ? _orbL('orbs.chart.axis_right_sat', '滿足度值')
+      : _orbL('orbs.chart.axis_right_pct', '滿足度 %');
+    svg.appendChild(rightTitle);
+  }
+
+  // X 軸步數刻度
+  const tickInterval = N <= 15 ? 1 : (N <= 35 ? 5 : (N <= 70 ? 10 : 15));
+  for (let i = 0; i < N; i++) {
+    if (i === 0 || i === N - 1 || (i + 1) % tickInterval === 0) {
+      const x = xOf(i);
+      const xTxt = mkSvg('text', {
+        x, y: H - 8,
+        'text-anchor': 'middle', fill: '#7f849c', 'font-size': '11'
+      });
+      xTxt.textContent = `S${i + 1}`;
+      svg.appendChild(xTxt);
+    }
+  }
+}
+
+function _renderOrbChartAnnotations(svg, mkSvg, chartData, layout) {
+  const { W, padL, padR, padT, plotH, xOf, posMarkers, showEvents, showPos, showSwap } = layout;
+
+  // 後宮換人分隔虛線（淡紫長虛線）
+  if (showSwap && Array.isArray(chartData.stepSnapshots)) {
+    chartData.stepSnapshots.forEach(sn => {
+      if (!sn.isSwapStep) return;
+      const x = xOf(sn.step);
+      svg.appendChild(mkSvg('line', {
+        x1: x, y1: padT, x2: x, y2: padT + plotH,
+        stroke: '#cba6f7',
+        'stroke-opacity': '0.55',
+        'stroke-width': '1.4',
+        'stroke-dasharray': '5 3'
+      }));
+    });
+  }
+
+  // 體位切換標註（水藍虛線 ＋ 頂部精簡體位標籤，自動雙層錯開防重疊）
+  if (showPos) {
+    let lastLabelRight = -Infinity;
+    let lane = 0;
+    posMarkers.forEach(pm => {
+      const x = xOf(pm.step);
+      svg.appendChild(mkSvg('line', {
+        x1: x, y1: padT, x2: x, y2: padT + plotH,
+        stroke: '#89dceb',
+        'stroke-opacity': '0.68',
+        'stroke-width': '1.4',
+        'stroke-dasharray': '4 3',
+        'pointer-events': 'none'
+      }));
+      const posText = `🔄 ${_formatOrbPositionLabel(pm.toPos)}`;
+      const estW = Math.max(46, posText.length * 8.5 + 14);
+      const clampedX = Math.max(padL + estW / 2 + 2, Math.min(W - padR - estW / 2 - 2, x));
+      const leftEdge = clampedX - estW / 2;
+      if (leftEdge < lastLabelRight + 6) {
+        lane = (lane + 1) % 2;
+      } else {
+        lane = 0;
+      }
+      lastLabelRight = clampedX + estW / 2;
+      const tagY = lane === 0 ? (padT - 19) : (padT - 34);
+      svg.appendChild(mkSvg('rect', {
+        x: (clampedX - estW / 2).toFixed(1),
+        y: tagY.toFixed(1),
+        width: estW.toFixed(1),
+        height: '15',
+        rx: '4',
+        fill: '#182433',
+        stroke: '#89dceb',
+        'stroke-opacity': '0.78',
+        'stroke-width': '1',
+        'pointer-events': 'none'
+      }));
+      const lblEl = mkSvg('text', {
+        x: clampedX.toFixed(1),
+        y: (tagY + 11).toFixed(1),
+        'text-anchor': 'middle',
+        fill: '#b5e8f7',
+        'font-size': '10',
+        'font-weight': 'bold',
+        'pointer-events': 'none'
+      });
+      lblEl.textContent = posText;
+      svg.appendChild(lblEl);
+    });
+  }
+
+  // 關鍵事件背景極細垂線
+  if (showEvents) {
+    chartData.keyMarkers.forEach(mk => {
+      const x = xOf(mk.step);
+      svg.appendChild(mkSvg('line', {
+        x1: x, y1: padT, x2: x, y2: padT + plotH,
+        stroke: mk.ringColor || mk.color,
+        'stroke-opacity': '0.22',
+        'stroke-width': '1',
+        'stroke-dasharray': '2 4'
+      }));
+    });
+  }
+}
+
+function _renderOrbChartSeriesAndMarkers(svg, mkSvg, chartData, layout) {
+  const { padT, plotH, N, isSatMode, rightSeriesArr, xOf, yLeft, yRight, chartMeta, showEvents } = layout;
+
+  // 1) 右軸滿足度（pct% 或絕對 satisfaction，淡灰面積 ＋ 隱約淡灰線退居背景）
+  if (_orbViewerState.visibleSeries.pct && rightSeriesArr.length > 0) {
+    const pts = rightSeriesArr.map(pt => `${xOf(pt.step).toFixed(1)},${yRight(pt.val).toFixed(1)}`);
+    if (N > 1) {
+      const firstX = xOf(0).toFixed(1);
+      const lastX = xOf(N - 1).toFixed(1);
+      const baseY = (padT + plotH).toFixed(1);
+      const areaPath = `M ${firstX},${baseY} L ${pts.join(' L ')} L ${lastX},${baseY} Z`;
+      svg.appendChild(mkSvg('path', { d: areaPath, fill: 'url(#orbPctGrad)' }));
+    }
+    const m = chartMeta[isSatMode ? 'satisfaction' : 'pct'] || {};
+    svg.appendChild(mkSvg('polyline', {
+      points: pts.join(' '),
+      fill: 'none',
+      stroke: m.stroke || 'rgba(166, 173, 200, 0.62)',
+      'stroke-width': String(m.width || 1.7),
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round'
+    }));
+  }
+
+  // 2) 左軸曲線（耐力／氣氛 ➔ 男方淡白細虛線 ➔ 女角亮粉紅主線置頂）
+  ['ambience', 'endurance', 'arousal', 'meter'].forEach(sid => {
+    if (!_orbViewerState.visibleSeries[sid]) return;
+    const arr = chartData.series[sid] || [];
+    if (arr.length === 0) return;
+    const m = chartMeta[sid] || {};
+    const pts = arr.map(pt => `${xOf(pt.step).toFixed(1)},${yLeft(pt.val).toFixed(1)}`).join(' ');
+    svg.appendChild(mkSvg('polyline', {
+      points: pts,
+      fill: 'none',
+      stroke: m.stroke || m.color || '#89b4fa',
+      'stroke-width': String(m.width || 1.8),
+      'stroke-dasharray': m.dash || '',
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round'
+    }));
+  });
+
+  // 3) 關鍵事件異色異形節點（寸止=青藍圓、高潮=紫菱、昏厥=黃芯紅環）
+  if (showEvents) {
+    const evTrackY = padT + plotH + 15;
+    chartData.keyMarkers.forEach(mk => {
+      const x = xOf(mk.step);
+      let nodeY = yLeft(mk.meter);
+      if (!_orbViewerState.visibleSeries.meter) {
+        if (_orbViewerState.visibleSeries.pct) nodeY = yRight(isSatMode ? mk.satisfaction : mk.pct);
+        else if (_orbViewerState.visibleSeries.arousal) nodeY = yLeft(mk.arousal);
+      }
+      _appendOrbMarkerSvg(svg, mkSvg, x, nodeY, mk.shape, mk.color, mk.ringColor, 1.0);
+      _appendOrbMarkerSvg(svg, mkSvg, x, evTrackY, mk.shape, mk.color, mk.ringColor, 0.85);
+    });
+  }
+}
+
+function _attachOrbChartInteractions(svg, mkSvg, orb, chartData, layout, onStepClick) {
+  const { padL, padT, plotW, plotH, N, isSatMode, xOf, yLeft, yRight } = layout;
+
+  // 懸停準星線與圓環
+  const hoverLine = mkSvg('line', {
+    x1: 0, y1: padT, x2: 0, y2: padT + plotH,
+    stroke: '#cdd6f4', 'stroke-width': '1.2', 'stroke-opacity': '0.65',
+    'stroke-dasharray': '3 3',
+    style: 'display:none; pointer-events:none;'
+  });
+  const hoverDot = mkSvg('circle', {
+    cx: 0, cy: 0, r: '6',
+    fill: '#ffffff', 'fill-opacity': '0.25',
+    stroke: '#cdd6f4', 'stroke-width': '2',
+    style: 'display:none; pointer-events:none;'
+  });
+  svg.append(hoverLine, hoverDot);
+
+  // 全高互動感應條（零原生 title 避免撞框）
+  const colW = N <= 1 ? plotW : Math.max(8, plotW / (N - 1));
+  for (let i = 0; i < N; i++) {
+    const cx = xOf(i);
+    const snap = chartData.stepSnapshots[i];
+    const hitRect = mkSvg('rect', {
+      x: Math.max(padL, cx - colW / 2),
+      y: padT,
+      width: colW,
+      height: plotH + 24,
+      fill: 'transparent',
+      class: 'orb-chart-hit-col'
+    });
+    hitRect.addEventListener('mouseenter', (ev) => {
+      hoverLine.setAttribute('x1', String(cx));
+      hoverLine.setAttribute('x2', String(cx));
+      hoverLine.style.display = '';
+      let hy = yLeft(snap.meter);
+      if (!_orbViewerState.visibleSeries.meter) {
+        if (_orbViewerState.visibleSeries.pct) hy = yRight(isSatMode ? snap.satisfaction : snap.pct);
+        else if (_orbViewerState.visibleSeries.arousal) hy = yLeft(snap.arousal);
+      }
+      hoverDot.setAttribute('cx', String(cx));
+      hoverDot.setAttribute('cy', String(hy));
+      hoverDot.style.display = '';
+      _showOrbChartTooltip(ev, snap, orb);
+    });
+    hitRect.addEventListener('mousemove', (ev) => _positionOrbChartTooltip(ev));
+    hitRect.addEventListener('mouseleave', () => {
+      hoverLine.style.display = 'none';
+      hoverDot.style.display = 'none';
+      _hideOrbChartTooltip();
+    });
+    hitRect.addEventListener('click', () => {
+      _hideOrbChartTooltip();
+      if (typeof onStepClick === 'function') onStepClick(i);
+    });
+    svg.appendChild(hitRect);
+  }
+}
+
+function _buildOrbChartEventLegend(replay, showEvents) {
+  const keyOrder = (typeof ORB_KEY_EVENT_ORDER !== 'undefined') ? ORB_KEY_EVENT_ORDER : [];
+  const evDefs = (typeof ORB_EVENT_DEFS !== 'undefined') ? ORB_EVENT_DEFS : {};
+  const presentKeyEvents = showEvents ? keyOrder.filter(t => (replay.eventCounts?.[t] || 0) > 0) : [];
+  if (presentKeyEvents.length === 0) return null;
+
+  const evLeg = document.createElement('div');
+  evLeg.className = 'orb-chart-ev-legend';
+  presentKeyEvents.forEach(t => {
+    const def = evDefs[t];
+    if (!def) return;
+    const item = document.createElement('span');
+    item.className = 'orb-chart-ev-leg-item';
+    const dot = document.createElement('span');
+    dot.className = `orb-ev-dot is-${def.shape || 'circle'}`;
+    dot.style.background = def.color;
+    if (def.ringColor) {
+      dot.style.boxShadow = `0 0 0 2px ${def.ringColor}`;
+    }
+    const txt = document.createElement('span');
+    txt.textContent = `${def.icon} ${_getOrbEventLabel(t)} ×${replay.eventCounts[t]}`;
+    item.append(dot, txt);
+    evLeg.appendChild(item);
+  });
+  return evLeg;
+}
+
+function _buildOrbChartToolbar(chartData, replay, chartMeta, renderSvg) {
   const headRight = document.createElement('div');
   headRight.className = 'orb-chart-head-right';
 
   const seriesOrder = ['meter', 'arousal', 'pct', 'endurance', 'ambience'];
-  const chartMeta = (typeof ORB_CHART_SERIES_META !== 'undefined') ? ORB_CHART_SERIES_META : {};
   const legendHost = document.createElement('div');
   legendHost.className = 'orb-chart-legend-inline';
-
-  const svgHost = document.createElement('div');
-  svgHost.className = 'orb-chart-svg-host';
-
-  const renderSvg = () => {
-    svgHost.textContent = '';
-    _hideOrbChartTooltip();
-    if (_orbViewerState.chartCollapsed) return;
-    if (!chartData || !chartData.ok || chartData.totalSteps === 0) {
-      const emp = document.createElement('div');
-      emp.className = 'hint';
-      emp.style.marginBottom = '0';
-      emp.textContent = _orbL('orbs.chart.empty', '此寶珠沒有可繪製的步驟資料。');
-      svgHost.appendChild(emp);
-      return;
-    }
-
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-    const mkSvg = (tag, attrs = {}) => {
-      const el = document.createElementNS(SVG_NS, tag);
-      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
-      return el;
-    };
-
-    const posMarkers = Array.isArray(chartData.positionMarkers) ? chartData.positionMarkers : [];
-    const showEvents = Boolean(_orbViewerState.visibleAnnotations?.events !== false);
-    const showPos = Boolean(_orbViewerState.visibleAnnotations?.position !== false) && posMarkers.length > 0;
-    const showSwap = Boolean(_orbViewerState.visibleAnnotations?.swap !== false) && Boolean(replay?.summary?.isHarem);
-
-    const W = 1120;
-    const padL = 52;
-    const padR = 68;
-    const padT = showPos ? 38 : 22;
-    const padB = showEvents ? 44 : 30;
-    const H = padT + 230 + padB;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-    const N = chartData.totalSteps;
-    const isSatMode = _orbViewerState.rightAxisMode === 'satisfaction';
-    const leftMax = Math.max(120, chartData.leftMax || 120);
-    const rightMax = isSatMode
-      ? Math.max(320, chartData.rightSatMax || 320)
-      : Math.max(1000, chartData.rightPctMax || chartData.rightMax || 1000);
-    const rightSeriesArr = isSatMode
-      ? (chartData.series.satisfaction || [])
-      : (chartData.series.pct || []);
-
-    const xOf = (idx) => (N <= 1 ? padL + plotW / 2 : padL + (idx / (N - 1)) * plotW);
-    const yLeft = (v) => padT + plotH - (Math.max(0, v) / leftMax) * plotH;
-    const yRight = (v) => padT + plotH - (Math.max(0, v) / rightMax) * plotH;
-
-    const svg = mkSvg('svg', {
-      viewBox: `0 0 ${W} ${H}`,
-      class: 'chart-svg orb-chart-svg',
-      role: 'img'
-    });
-
-    // 淡灰低存在感滿足度面積漸層
-    const defs = mkSvg('defs');
-    const grad = mkSvg('linearGradient', { id: 'orbPctGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
-    grad.appendChild(mkSvg('stop', { offset: '0%', 'stop-color': '#9399b2', 'stop-opacity': '0.16' }));
-    grad.appendChild(mkSvg('stop', { offset: '100%', 'stop-color': '#9399b2', 'stop-opacity': '0.01' }));
-    defs.appendChild(grad);
-    svg.appendChild(defs);
-
-    // 水平格線（4 格等分：左軸 0/30/60/90/120 對齊右軸 0/500/1000/1500/2000% 或 0/80/160/240/320）
-    const gridSteps = 4;
-    for (let g = 0; g <= gridSteps; g++) {
-      const frac = g / gridSteps;
-      const y = padT + plotH - frac * plotH;
-      svg.appendChild(mkSvg('line', {
-        x1: padL, y1: y, x2: W - padR, y2: y,
-        stroke: g === 0 ? '#45475a' : '#25263a',
-        'stroke-width': g === 0 ? 1.2 : 1,
-        'stroke-dasharray': g === 0 ? '' : '3 4'
-      }));
-
-      const lv = Math.round(frac * leftMax);
-      const lTxt = mkSvg('text', {
-        x: padL - 8, y: y + 4,
-        'text-anchor': 'end', fill: '#a6adc8', 'font-size': '11'
-      });
-      lTxt.textContent = String(lv);
-      svg.appendChild(lTxt);
-
-      if (_orbViewerState.visibleSeries.pct) {
-        const rv = Math.round(frac * rightMax);
-        const rTxt = mkSvg('text', {
-          x: W - padR + 8, y: y + 4,
-          'text-anchor': 'start', fill: '#9399b2', 'font-size': '11'
-        });
-        rTxt.textContent = isSatMode ? String(rv) : `${rv}%`;
-        svg.appendChild(rTxt);
-      }
-    }
-
-    // pct 模式下於 1000%（遊戲「似乎非常滿足」門檻）加一條極淡暖金參考虛線
-    if (_orbViewerState.visibleSeries.pct && !isSatMode && rightMax >= 1000) {
-      const y1000 = yRight(1000);
-      svg.appendChild(mkSvg('line', {
-        x1: padL, y1: y1000, x2: W - padR, y2: y1000,
-        stroke: '#f9e2af', 'stroke-opacity': rightMax === 1000 ? '0.22' : '0.32', 'stroke-width': '1.1',
-        'stroke-dasharray': '6 4'
-      }));
-    }
-
-    // 軸標題
-    const leftTitle = mkSvg('text', { x: padL, y: 13, fill: '#a6adc8', 'font-size': '11', 'font-weight': 'bold' });
-    leftTitle.textContent = _orbL('orbs.chart.axis_left', '即時數值 (0–120)');
-    svg.appendChild(leftTitle);
-
-    if (_orbViewerState.visibleSeries.pct) {
-      const rightTitle = mkSvg('text', { x: W - padR, y: 13, 'text-anchor': 'end', fill: '#9399b2', 'font-size': '11', 'font-weight': 'bold' });
-      rightTitle.textContent = isSatMode
-        ? _orbL('orbs.chart.axis_right_sat', '滿足度值')
-        : _orbL('orbs.chart.axis_right_pct', '滿足度 %');
-      svg.appendChild(rightTitle);
-    }
-
-    // X 軸步數刻度
-    const tickInterval = N <= 15 ? 1 : (N <= 35 ? 5 : (N <= 70 ? 10 : 15));
-    for (let i = 0; i < N; i++) {
-      if (i === 0 || i === N - 1 || (i + 1) % tickInterval === 0) {
-        const x = xOf(i);
-        const xTxt = mkSvg('text', {
-          x, y: H - 8,
-          'text-anchor': 'middle', fill: '#7f849c', 'font-size': '11'
-        });
-        xTxt.textContent = `S${i + 1}`;
-        svg.appendChild(xTxt);
-      }
-    }
-
-    // 後宮換人分隔虛線（淡紫長虛線）
-    if (showSwap && Array.isArray(chartData.stepSnapshots)) {
-      chartData.stepSnapshots.forEach(sn => {
-        if (!sn.isSwapStep) return;
-        const x = xOf(sn.step);
-        svg.appendChild(mkSvg('line', {
-          x1: x, y1: padT, x2: x, y2: padT + plotH,
-          stroke: '#cba6f7',
-          'stroke-opacity': '0.55',
-          'stroke-width': '1.4',
-          'stroke-dasharray': '5 3'
-        }));
-      });
-    }
-
-    // 體位切換標註（水藍虛線 ＋ 頂部精簡體位標籤，自動雙層錯開防重疊）
-    if (showPos) {
-      let lastLabelRight = -Infinity;
-      let lane = 0;
-      posMarkers.forEach(pm => {
-        const x = xOf(pm.step);
-        svg.appendChild(mkSvg('line', {
-          x1: x, y1: padT, x2: x, y2: padT + plotH,
-          stroke: '#89dceb',
-          'stroke-opacity': '0.68',
-          'stroke-width': '1.4',
-          'stroke-dasharray': '4 3',
-          'pointer-events': 'none'
-        }));
-        const posText = `🔄 ${_formatOrbPositionLabel(pm.toPos)}`;
-        const estW = Math.max(46, posText.length * 8.5 + 14);
-        const clampedX = Math.max(padL + estW / 2 + 2, Math.min(W - padR - estW / 2 - 2, x));
-        const leftEdge = clampedX - estW / 2;
-        if (leftEdge < lastLabelRight + 6) {
-          lane = (lane + 1) % 2;
-        } else {
-          lane = 0;
-        }
-        lastLabelRight = clampedX + estW / 2;
-        const tagY = lane === 0 ? (padT - 19) : (padT - 34);
-        svg.appendChild(mkSvg('rect', {
-          x: (clampedX - estW / 2).toFixed(1),
-          y: tagY.toFixed(1),
-          width: estW.toFixed(1),
-          height: '15',
-          rx: '4',
-          fill: '#182433',
-          stroke: '#89dceb',
-          'stroke-opacity': '0.78',
-          'stroke-width': '1',
-          'pointer-events': 'none'
-        }));
-        const lblEl = mkSvg('text', {
-          x: clampedX.toFixed(1),
-          y: (tagY + 11).toFixed(1),
-          'text-anchor': 'middle',
-          fill: '#b5e8f7',
-          'font-size': '10',
-          'font-weight': 'bold',
-          'pointer-events': 'none'
-        });
-        lblEl.textContent = posText;
-        svg.appendChild(lblEl);
-      });
-    }
-
-    // 關鍵事件背景極細垂線
-    if (showEvents) {
-      chartData.keyMarkers.forEach(mk => {
-        const x = xOf(mk.step);
-        svg.appendChild(mkSvg('line', {
-          x1: x, y1: padT, x2: x, y2: padT + plotH,
-          stroke: mk.ringColor || mk.color,
-          'stroke-opacity': '0.22',
-          'stroke-width': '1',
-          'stroke-dasharray': '2 4'
-        }));
-      });
-    }
-
-    // 1) 右軸滿足度（pct% 或絕對 satisfaction，淡灰面積 ＋ 隱約淡灰線退居背景）
-    if (_orbViewerState.visibleSeries.pct && rightSeriesArr.length > 0) {
-      const pts = rightSeriesArr.map(pt => `${xOf(pt.step).toFixed(1)},${yRight(pt.val).toFixed(1)}`);
-      if (N > 1) {
-        const firstX = xOf(0).toFixed(1);
-        const lastX = xOf(N - 1).toFixed(1);
-        const baseY = (padT + plotH).toFixed(1);
-        const areaPath = `M ${firstX},${baseY} L ${pts.join(' L ')} L ${lastX},${baseY} Z`;
-        svg.appendChild(mkSvg('path', { d: areaPath, fill: 'url(#orbPctGrad)' }));
-      }
-      const m = chartMeta[isSatMode ? 'satisfaction' : 'pct'] || {};
-      svg.appendChild(mkSvg('polyline', {
-        points: pts.join(' '),
-        fill: 'none',
-        stroke: m.stroke || 'rgba(166, 173, 200, 0.62)',
-        'stroke-width': String(m.width || 1.7),
-        'stroke-linejoin': 'round',
-        'stroke-linecap': 'round'
-      }));
-    }
-
-    // 2) 左軸曲線（耐力／氣氛 ➔ 男方淡白細虛線 ➔ 女角亮粉紅主線置頂）
-    ['ambience', 'endurance', 'arousal', 'meter'].forEach(sid => {
-      if (!_orbViewerState.visibleSeries[sid]) return;
-      const arr = chartData.series[sid] || [];
-      if (arr.length === 0) return;
-      const m = chartMeta[sid] || {};
-      const pts = arr.map(pt => `${xOf(pt.step).toFixed(1)},${yLeft(pt.val).toFixed(1)}`).join(' ');
-      svg.appendChild(mkSvg('polyline', {
-        points: pts,
-        fill: 'none',
-        stroke: m.stroke || m.color || '#89b4fa',
-        'stroke-width': String(m.width || 1.8),
-        'stroke-dasharray': m.dash || '',
-        'stroke-linejoin': 'round',
-        'stroke-linecap': 'round'
-      }));
-    });
-
-    // 3) 關鍵事件異色異形節點（寸止=青藍圓、高潮=紫菱、昏厥=黃芯紅環）
-    if (showEvents) {
-      const evTrackY = padT + plotH + 15;
-      chartData.keyMarkers.forEach(mk => {
-        const x = xOf(mk.step);
-        let nodeY = yLeft(mk.meter);
-        if (!_orbViewerState.visibleSeries.meter) {
-          if (_orbViewerState.visibleSeries.pct) nodeY = yRight(isSatMode ? mk.satisfaction : mk.pct);
-          else if (_orbViewerState.visibleSeries.arousal) nodeY = yLeft(mk.arousal);
-        }
-        _appendOrbMarkerSvg(svg, mkSvg, x, nodeY, mk.shape, mk.color, mk.ringColor, 1.0);
-        _appendOrbMarkerSvg(svg, mkSvg, x, evTrackY, mk.shape, mk.color, mk.ringColor, 0.85);
-      });
-    }
-
-    // 4) 懸停準星線與圓環
-    const hoverLine = mkSvg('line', {
-      x1: 0, y1: padT, x2: 0, y2: padT + plotH,
-      stroke: '#cdd6f4', 'stroke-width': '1.2', 'stroke-opacity': '0.65',
-      'stroke-dasharray': '3 3',
-      style: 'display:none; pointer-events:none;'
-    });
-    const hoverDot = mkSvg('circle', {
-      cx: 0, cy: 0, r: '6',
-      fill: '#ffffff', 'fill-opacity': '0.25',
-      stroke: '#cdd6f4', 'stroke-width': '2',
-      style: 'display:none; pointer-events:none;'
-    });
-    svg.append(hoverLine, hoverDot);
-
-    // 5) 全高互動感應條（零原生 title 避免撞框）
-    const colW = N <= 1 ? plotW : Math.max(8, plotW / (N - 1));
-    for (let i = 0; i < N; i++) {
-      const cx = xOf(i);
-      const snap = chartData.stepSnapshots[i];
-      const hitRect = mkSvg('rect', {
-        x: Math.max(padL, cx - colW / 2),
-        y: padT,
-        width: colW,
-        height: plotH + 24,
-        fill: 'transparent',
-        class: 'orb-chart-hit-col'
-      });
-      hitRect.addEventListener('mouseenter', (ev) => {
-        hoverLine.setAttribute('x1', String(cx));
-        hoverLine.setAttribute('x2', String(cx));
-        hoverLine.style.display = '';
-        let hy = yLeft(snap.meter);
-        if (!_orbViewerState.visibleSeries.meter) {
-          if (_orbViewerState.visibleSeries.pct) hy = yRight(isSatMode ? snap.satisfaction : snap.pct);
-          else if (_orbViewerState.visibleSeries.arousal) hy = yLeft(snap.arousal);
-        }
-        hoverDot.setAttribute('cx', String(cx));
-        hoverDot.setAttribute('cy', String(hy));
-        hoverDot.style.display = '';
-        _showOrbChartTooltip(ev, snap, orb);
-      });
-      hitRect.addEventListener('mousemove', (ev) => _positionOrbChartTooltip(ev));
-      hitRect.addEventListener('mouseleave', () => {
-        hoverLine.style.display = 'none';
-        hoverDot.style.display = 'none';
-        _hideOrbChartTooltip();
-      });
-      hitRect.addEventListener('click', () => {
-        _hideOrbChartTooltip();
-        if (typeof onStepClick === 'function') onStepClick(i);
-      });
-      svg.appendChild(hitRect);
-    }
-
-    const svgWrap = document.createElement('div');
-    svgWrap.className = 'chart-svg-wrap';
-    svgWrap.appendChild(svg);
-    svgHost.appendChild(svgWrap);
-
-    // 關鍵事件色點圖例（含形狀對應）
-    const keyOrder = (typeof ORB_KEY_EVENT_ORDER !== 'undefined') ? ORB_KEY_EVENT_ORDER : [];
-    const evDefs = (typeof ORB_EVENT_DEFS !== 'undefined') ? ORB_EVENT_DEFS : {};
-    const presentKeyEvents = showEvents ? keyOrder.filter(t => (replay.eventCounts?.[t] || 0) > 0) : [];
-    if (presentKeyEvents.length > 0) {
-      const evLeg = document.createElement('div');
-      evLeg.className = 'orb-chart-ev-legend';
-      presentKeyEvents.forEach(t => {
-        const def = evDefs[t];
-        if (!def) return;
-        const item = document.createElement('span');
-        item.className = 'orb-chart-ev-leg-item';
-        const dot = document.createElement('span');
-        dot.className = `orb-ev-dot is-${def.shape || 'circle'}`;
-        dot.style.background = def.color;
-        if (def.ringColor) {
-          dot.style.boxShadow = `0 0 0 2px ${def.ringColor}`;
-        }
-        const txt = document.createElement('span');
-        txt.textContent = `${def.icon} ${_getOrbEventLabel(t)} ×${replay.eventCounts[t]}`;
-        item.append(dot, txt);
-        evLeg.appendChild(item);
-      });
-      svgHost.appendChild(evLeg);
-    }
-  };
 
   seriesOrder.forEach(sid => {
     const isOn = Boolean(_orbViewerState.visibleSeries[sid]);
@@ -2525,7 +2471,95 @@ function _buildOrbChartCard(orb, chartData, replay, onStepClick) {
   };
 
   headRight.append(legendHost, axisSeg, collapseBtn);
-  head.appendChild(headRight);
+  return headRight;
+}
+
+function _buildOrbChartCard(orb, chartData, replay, onStepClick) {
+  const card = document.createElement('div');
+  card.className = 'card orb-chart-card';
+
+  const head = document.createElement('h3');
+  const headTitle = document.createElement('span');
+  headTitle.textContent = _orbL('orbs.chart.title', '📈 整場節奏與數值走勢');
+  head.appendChild(headTitle);
+
+  const chartMeta = (typeof ORB_CHART_SERIES_META !== 'undefined') ? ORB_CHART_SERIES_META : {};
+  const svgHost = document.createElement('div');
+  svgHost.className = 'orb-chart-svg-host';
+
+  const renderSvg = () => {
+    svgHost.textContent = '';
+    _hideOrbChartTooltip();
+    if (_orbViewerState.chartCollapsed) return;
+    if (!chartData || !chartData.ok || chartData.totalSteps === 0) {
+      const emp = document.createElement('div');
+      emp.className = 'hint';
+      emp.style.marginBottom = '0';
+      emp.textContent = _orbL('orbs.chart.empty', '此寶珠沒有可繪製的步驟資料。');
+      svgHost.appendChild(emp);
+      return;
+    }
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const mkSvg = (tag, attrs = {}) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+      return el;
+    };
+
+    const posMarkers = Array.isArray(chartData.positionMarkers) ? chartData.positionMarkers : [];
+    const showEvents = Boolean(_orbViewerState.visibleAnnotations?.events !== false);
+    const showPos = Boolean(_orbViewerState.visibleAnnotations?.position !== false) && posMarkers.length > 0;
+    const showSwap = Boolean(_orbViewerState.visibleAnnotations?.swap !== false) && Boolean(replay?.summary?.isHarem);
+
+    const W = 1120;
+    const padL = 52;
+    const padR = 68;
+    const padT = showPos ? 38 : 22;
+    const padB = showEvents ? 44 : 30;
+    const H = padT + 230 + padB;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const N = chartData.totalSteps;
+    const isSatMode = _orbViewerState.rightAxisMode === 'satisfaction';
+    const leftMax = Math.max(120, chartData.leftMax || 120);
+    const rightMax = isSatMode
+      ? Math.max(320, chartData.rightSatMax || 320)
+      : Math.max(1000, chartData.rightPctMax || chartData.rightMax || 1000);
+    const rightSeriesArr = isSatMode
+      ? (chartData.series.satisfaction || [])
+      : (chartData.series.pct || []);
+
+    const layout = {
+      W, H, padL, padR, padT, padB, plotW, plotH, N,
+      isSatMode, leftMax, rightMax, rightSeriesArr,
+      xOf: (idx) => (N <= 1 ? padL + plotW / 2 : padL + (idx / (N - 1)) * plotW),
+      yLeft: (v) => padT + plotH - (Math.max(0, v) / leftMax) * plotH,
+      yRight: (v) => padT + plotH - (Math.max(0, v) / rightMax) * plotH,
+      chartMeta, posMarkers, showEvents, showPos, showSwap
+    };
+
+    const svg = mkSvg('svg', {
+      viewBox: `0 0 ${W} ${H}`,
+      class: 'chart-svg orb-chart-svg',
+      role: 'img'
+    });
+
+    _renderOrbChartGridAndAxes(svg, mkSvg, layout);
+    _renderOrbChartAnnotations(svg, mkSvg, chartData, layout);
+    _renderOrbChartSeriesAndMarkers(svg, mkSvg, chartData, layout);
+    _attachOrbChartInteractions(svg, mkSvg, orb, chartData, layout, onStepClick);
+
+    const svgWrap = document.createElement('div');
+    svgWrap.className = 'chart-svg-wrap';
+    svgWrap.appendChild(svg);
+    svgHost.appendChild(svgWrap);
+
+    const evLeg = _buildOrbChartEventLegend(replay, showEvents);
+    if (evLeg) svgHost.appendChild(evLeg);
+  };
+
+  head.appendChild(_buildOrbChartToolbar(chartData, replay, chartMeta, renderSvg));
   card.appendChild(head);
   card.appendChild(svgHost);
 
@@ -2575,6 +2609,338 @@ function _appendHighlightedText(container, text, kw) {
     idx = lowStr.indexOf(lowQ, pos);
   }
   if (pos < str.length) container.appendChild(document.createTextNode(str.slice(pos)));
+}
+
+function _buildOrbStepHeader(frame, orb, isHarem) {
+  const sHead = document.createElement('div');
+  sHead.className = 'orb-step-head';
+
+  const sLeft = document.createElement('div');
+  sLeft.className = 'orb-step-head-left';
+
+  const stepBadge = document.createElement('span');
+  stepBadge.className = 'badge-day';
+  stepBadge.textContent = _orbL('orbs.timeline.step_header', 'Step #{n}', { n: frame.stepNumber });
+  sLeft.appendChild(stepBadge);
+
+  if (isHarem && frame.activeHeroId) {
+    const partnerTag = document.createElement('span');
+    const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(frame.activeHeroId) : '';
+    partnerTag.className = `mini-tag orb-harem-partner-tag ${hCls}`.trim();
+    partnerTag.textContent = _orbL('orbs.harem.slot_partner', '🎯 主位：{name}', {
+      name: _resolveOrbHeroLabel(frame.activeHeroId, orb)
+    });
+    sLeft.appendChild(partnerTag);
+
+    if (frame.haremTarget === 'left') {
+      const leftActTag = document.createElement('span');
+      leftActTag.className = 'mini-tag orb-harem-tag';
+      leftActTag.textContent = _orbL('orbs.harem.target_left', '💞 旁側互動');
+      sLeft.appendChild(leftActTag);
+    }
+
+    if (frame.haremSlots) {
+      const sideParts = [];
+      if (frame.haremSlots.left) {
+        sideParts.push(_orbL('orbs.harem.slot_left', '旁側：{name}', { name: _resolveOrbHeroLabel(frame.haremSlots.left, orb) }));
+      }
+      const backNames = [frame.haremSlots.back, frame.haremSlots.back2]
+        .filter(Boolean)
+        .map(id => _resolveOrbHeroLabel(id, orb));
+      if (backNames.length > 0) {
+        sideParts.push(_orbL('orbs.harem.slot_back', '待機：{names}', { names: backNames.join('・') }));
+      }
+      if (sideParts.length > 0) {
+        const slotSp = document.createElement('span');
+        slotSp.className = 'orb-harem-slots-inline';
+        slotSp.textContent = sideParts.join(' ｜ ');
+        sLeft.appendChild(slotSp);
+      }
+    }
+  }
+
+  if (frame.phase && (frame.index === 0 || frame.phaseChanged)) {
+    const phTag = document.createElement('span');
+    phTag.className = `mini-tag ${frame.phase === 'cg' ? 'orb-phase-cg' : ''}`.trim();
+    phTag.textContent = _formatOrbPhaseLabel(frame.phase);
+    sLeft.appendChild(phTag);
+  }
+
+  if (frame.position) {
+    const posTag = document.createElement('span');
+    posTag.className = `mini-tag ${frame.positionChanged ? 'info' : ''}`.trim();
+    posTag.textContent = `${_orbL('orbs.timeline.pos_lbl', '體位')}: ${_formatOrbPositionLabel(frame.position)}`;
+    sLeft.appendChild(posTag);
+  }
+  if (frame.face) {
+    const faceChanged = Boolean(frame.deltaMap?.face);
+    const faceTag = document.createElement('span');
+    faceTag.className = `mini-tag ${faceChanged ? 'info' : ''}`.trim();
+    faceTag.textContent = `${_orbL('orbs.timeline.face_lbl', '表情')}: ${_formatOrbFaceLabel(frame.face)}`;
+    sLeft.appendChild(faceTag);
+  }
+  if (frame.clothes) {
+    const clChanged = Boolean(frame.deltaMap?.orb_clothes);
+    const clTag = document.createElement('span');
+    clTag.className = `mini-tag ${clChanged ? 'warn' : ''}`.trim();
+    clTag.textContent = `${_orbL('orbs.timeline.clothes_lbl', '服裝')}: ${_formatOrbClothesLabel(frame.clothes)}`;
+    sLeft.appendChild(clTag);
+  }
+
+  frame.events.forEach(ev => {
+    const evPill = document.createElement('span');
+    evPill.className = 'orb-ev-pill';
+    evPill.style.borderColor = ev.ringColor || ev.color;
+    evPill.style.color = ev.color;
+    evPill.textContent = `${ev.icon} ${_getOrbEventLabel(ev)}`;
+    sLeft.appendChild(evPill);
+  });
+
+  sHead.appendChild(sLeft);
+
+  if (_orbViewerState.showRawDiff) {
+    const dCount = document.createElement('span');
+    dCount.className = 'mini-tag';
+    dCount.textContent = `Δ ${frame.delta.length}${frame.gone.length > 0 ? ` · -${frame.gone.length}` : ''}`;
+    sHead.appendChild(dCount);
+  }
+  return sHead;
+}
+
+function _buildOrbStepMetricsRow(frame) {
+  // 核心數值變化膠囊列（滿格臨界：快感>=100 高潮臨界／興奮>=120 射精臨界，採發光粗框並持續顯示）
+  const metricChips = [];
+  const dm = frame.deltaMap || {};
+  const fmtMetricDelta = (d, sfx = '') => (d !== null && d !== undefined && d !== 0 ? (d > 0 ? ` (+${d}${sfx})` : ` (${d}${sfx})`) : '');
+
+  const curMeterVal = typeof frame.state.meter === 'number' ? frame.state.meter : null;
+  const curArousalVal = typeof frame.state.arousal === 'number' ? frame.state.arousal : null;
+  const isMeterMax = curMeterVal !== null && curMeterVal >= 100;
+  const isArousalMax = curArousalVal !== null && curArousalVal >= 120;
+  const meterMaxTip = _orbL('orbs.metric.tip_orgasm_ready', '高潮臨界（快感已滿 100%）');
+  const arousalMaxTip = _orbL('orbs.metric.tip_burst_ready', '射精臨界（興奮已達 120 極限）');
+
+  const pushMetric = (key, icon, label, color, sfx = '') => {
+    if (!dm[key]) return;
+    const entry = dm[key];
+    metricChips.push({
+      text: `${icon} ${label} ${entry.next}${sfx}${fmtMetricDelta(entry.numDelta, sfx)}`,
+      color
+    });
+  };
+
+  if (frame.index === 0) {
+    if (curMeterVal !== null) {
+      metricChips.push({
+        text: `💗 ${curMeterVal}%`,
+        color: '#f38ba8',
+        extraClass: isMeterMax ? 'is-meter-max' : '',
+        tip: isMeterMax ? meterMaxTip : ''
+      });
+    }
+    if (curArousalVal !== null) {
+      metricChips.push({
+        text: `🔥 ${curArousalVal}`,
+        color: '#dce3ee',
+        extraClass: isArousalMax ? 'is-arousal-max' : '',
+        tip: isArousalMax ? arousalMaxTip : ''
+      });
+    }
+    metricChips.push({ text: `✨ ${frame.pct}% (${frame.satisfaction})`, color: '#bac2de' });
+    if (typeof frame.state.ambience === 'number') metricChips.push({ text: `🌙 ${frame.state.ambience}`, color: '#a6e3a1' });
+    if (typeof frame.state.endurance === 'number') metricChips.push({ text: `🛡️ ${frame.state.endurance}`, color: '#89dceb' });
+  } else {
+    if (dm.meter || isMeterMax) {
+      const dStr = dm.meter ? fmtMetricDelta(dm.meter.numDelta, '%') : '';
+      metricChips.push({
+        text: `💗 ${_orbL('orbs.metric.meter', '快感')} ${curMeterVal ?? dm.meter.next}%${dStr}`,
+        color: '#f38ba8',
+        extraClass: isMeterMax ? 'is-meter-max' : '',
+        tip: isMeterMax ? meterMaxTip : ''
+      });
+    }
+    if (dm.arousal || isArousalMax) {
+      const dStr = dm.arousal ? fmtMetricDelta(dm.arousal.numDelta) : '';
+      metricChips.push({
+        text: `🔥 ${_orbL('orbs.metric.arousal', '興奮')} ${curArousalVal ?? dm.arousal.next}${dStr}`,
+        color: '#dce3ee',
+        extraClass: isArousalMax ? 'is-arousal-max' : '',
+        tip: isArousalMax ? arousalMaxTip : ''
+      });
+    }
+    if (frame.dPct !== 0) {
+      metricChips.push({
+        text: `✨ ${_orbL('orbs.metric.pct', '滿足度')} ${frame.pct}%${fmtMetricDelta(frame.dPct, '%')}`,
+        color: '#bac2de'
+      });
+    }
+    pushMetric('endurance', '🛡️', _orbL('orbs.metric.endurance', '耐力'), '#89dceb');
+    pushMetric('ambience', '🌙', _orbL('orbs.metric.ambience', '氣氛'), '#a6e3a1');
+    pushMetric('sens_mult', '📈', _orbL('orbs.metric.sens_mult', '倍率'), '#cba6f7');
+    pushMetric('orgasms', '💜', _orbL('orbs.ev.orgasm', '高潮'), '#cba6f7');
+    pushMetric('edges', '🔵', _orbL('orbs.ev.edge_stop', '寸止'), '#38bdf8');
+    pushMetric('faints', '⚡', _orbL('orbs.ev.faint', '昏厥'), '#f9e2af');
+  }
+
+  if (metricChips.length === 0) return null;
+
+  const mRow = document.createElement('div');
+  mRow.className = 'orb-step-metrics';
+  metricChips.forEach(mc => {
+    const sp = document.createElement('span');
+    sp.className = mc.extraClass ? `orb-metric-chip ${mc.extraClass}` : 'orb-metric-chip';
+    if (!mc.extraClass) {
+      sp.style.borderColor = `${mc.color}66`;
+      sp.style.color = mc.color;
+    }
+    if (mc.tip) sp.title = mc.tip;
+    sp.textContent = mc.text;
+    mRow.appendChild(sp);
+  });
+  return mRow;
+}
+
+function _buildOrbStepRawDiffBox(frame) {
+  if (!_orbViewerState.showRawDiff || (frame.delta.length === 0 && frame.gone.length === 0)) return null;
+
+  const rawBox = document.createElement('div');
+  rawBox.className = 'orb-step-raw-box';
+
+  frame.delta.forEach(d => {
+    const pill = document.createElement('span');
+    pill.className = `orb-raw-pill ${d.isAdded ? 'is-added' : 'is-changed'}`;
+    const deltaSuffix = (d.numDelta !== null && d.numDelta !== 0)
+      ? (d.numDelta > 0 ? ` (+${d.numDelta})` : ` (${d.numDelta})`)
+      : '';
+    pill.textContent = `${d.key}=${_formatOrbRawVal(d.next)}${deltaSuffix}`;
+    rawBox.appendChild(pill);
+  });
+
+  frame.gone.forEach(gk => {
+    const gPill = document.createElement('span');
+    gPill.className = 'orb-raw-pill is-gone';
+    gPill.textContent = `🗑️ ${gk}`;
+    rawBox.appendChild(gPill);
+  });
+
+  return rawBox;
+}
+
+function _buildOrbStepLinesBlock(origStep, kw, sourceType) {
+  const origLines = Array.isArray(origStep?.lines) ? origStep.lines : [];
+  if (origLines.length === 0) {
+    const noLine = document.createElement('div');
+    noLine.className = 'orb-step-nolines';
+    noLine.textContent = _orbL('orbs.timeline.no_lines', '（此步無台詞敘述）');
+    return noLine;
+  }
+  if (_orbViewerState.editLinesMode) {
+    const editWrap = document.createElement('div');
+    editWrap.className = 'orb-step-edit-lines';
+    origLines.forEach((lineStr, lIdx) => {
+      const ta = document.createElement('textarea');
+      ta.className = 'orb-line-textarea';
+      ta.rows = Math.max(1, Math.min(4, Math.ceil((String(lineStr || '').length || 1) / 58)));
+      ta.value = String(lineStr ?? '');
+      ta.onchange = (e) => {
+        origStep.lines[lIdx] = e.target.value;
+        _triggerOrbSourceMutation(sourceType);
+      };
+      editWrap.appendChild(ta);
+    });
+    return editWrap;
+  }
+  const readWrap = document.createElement('div');
+  readWrap.className = 'orb-step-lines';
+  origLines.forEach(lineStr => {
+    const p = document.createElement('div');
+    p.className = 'orb-step-line-item';
+    _appendHighlightedText(p, lineStr, kw);
+    readWrap.appendChild(p);
+  });
+  return readWrap;
+}
+
+function _buildOrbHaremAfterBlock(frame, origStep, orb, isHarem, kw, sourceType) {
+  const rawAfterObj = origStep?.diff?.harem?.after;
+  if (!isHarem || !frame.haremAfterLines || frame.haremAfterLines.order.length <= 1) return null;
+
+  const frag = document.createDocumentFragment();
+  const extraIds = frame.haremAfterLines.order.slice(1);
+  extraIds.forEach(mId => {
+    const mLines = Array.isArray(rawAfterObj?.lines?.[mId])
+      ? rawAfterObj.lines[mId]
+      : (frame.haremAfterLines.byHero[mId] || []);
+    if (!mLines || mLines.length === 0) return;
+
+    const grp = document.createElement('div');
+    grp.className = 'orb-harem-after-group';
+
+    const gHead = document.createElement('div');
+    gHead.className = 'orb-harem-after-head';
+    const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(mId) : '';
+    const nmSp = document.createElement('strong');
+    if (hCls) nmSp.className = hCls;
+    nmSp.textContent = `🎀 ${_resolveOrbHeroLabel(mId, orb)}`;
+    const tailSp = document.createElement('span');
+    tailSp.textContent = ` · ${_orbL('orbs.harem.after_lines_lbl', '事後結算台詞')}`;
+    gHead.append(nmSp, tailSp);
+    grp.appendChild(gHead);
+
+    if (_orbViewerState.editLinesMode && Array.isArray(rawAfterObj?.lines?.[mId])) {
+      const eWrap = document.createElement('div');
+      eWrap.className = 'orb-step-edit-lines';
+      rawAfterObj.lines[mId].forEach((lnStr, lIdx) => {
+        const ta = document.createElement('textarea');
+        ta.className = 'orb-line-textarea';
+        ta.rows = Math.max(1, Math.min(4, Math.ceil((String(lnStr || '').length || 1) / 58)));
+        ta.value = String(lnStr ?? '');
+        ta.onchange = (e) => {
+          rawAfterObj.lines[mId][lIdx] = e.target.value;
+          _triggerOrbSourceMutation(sourceType);
+        };
+        eWrap.appendChild(ta);
+      });
+      grp.appendChild(eWrap);
+    } else {
+      const rWrap = document.createElement('div');
+      rWrap.className = 'orb-step-lines';
+      mLines.forEach(lnStr => {
+        const p = document.createElement('div');
+        p.className = 'orb-step-line-item';
+        _appendHighlightedText(p, lnStr, kw);
+        rWrap.appendChild(p);
+      });
+      grp.appendChild(rWrap);
+    }
+    frag.appendChild(grp);
+  });
+  return frag;
+}
+
+function _buildOrbTimelineStepCard(frame, orb, isHarem, kw, sourceType) {
+  const stepCard = document.createElement('div');
+  stepCard.className = `orb-step-card ${frame.isKeyStep ? 'is-key-step' : ''} ${frame.isSwapStep ? 'is-swap-step' : ''} ${_orbViewerState.highlightStepIdx === frame.index ? 'orb-step-highlight' : ''}`.trim();
+  stepCard.dataset.stepIdx = String(frame.index);
+  if (frame.topEvent) {
+    stepCard.style.borderLeftColor = frame.topEvent.ringColor || frame.topEvent.color;
+  }
+
+  stepCard.appendChild(_buildOrbStepHeader(frame, orb, isHarem));
+
+  const mRow = _buildOrbStepMetricsRow(frame);
+  if (mRow) stepCard.appendChild(mRow);
+
+  const rawBox = _buildOrbStepRawDiffBox(frame);
+  if (rawBox) stepCard.appendChild(rawBox);
+
+  const origStep = orb.steps?.[frame.index];
+  stepCard.appendChild(_buildOrbStepLinesBlock(origStep, kw, sourceType));
+
+  const haremAfterFrag = _buildOrbHaremAfterBlock(frame, origStep, orb, isHarem, kw, sourceType);
+  if (haremAfterFrag) stepCard.appendChild(haremAfterFrag);
+
+  return stepCard;
 }
 
 function _buildOrbTimelineCard(orb, replay, sourceType) {
@@ -2698,314 +3064,7 @@ function _buildOrbTimelineCard(orb, replay, sourceType) {
         listHost.appendChild(swapBanner);
       }
 
-      const stepCard = document.createElement('div');
-      stepCard.className = `orb-step-card ${frame.isKeyStep ? 'is-key-step' : ''} ${frame.isSwapStep ? 'is-swap-step' : ''} ${_orbViewerState.highlightStepIdx === frame.index ? 'orb-step-highlight' : ''}`.trim();
-      stepCard.dataset.stepIdx = String(frame.index);
-      if (frame.topEvent) {
-        stepCard.style.borderLeftColor = frame.topEvent.ringColor || frame.topEvent.color;
-      }
-
-      const sHead = document.createElement('div');
-      sHead.className = 'orb-step-head';
-
-      const sLeft = document.createElement('div');
-      sLeft.className = 'orb-step-head-left';
-
-      const stepBadge = document.createElement('span');
-      stepBadge.className = 'badge-day';
-      stepBadge.textContent = _orbL('orbs.timeline.step_header', 'Step #{n}', { n: frame.stepNumber });
-      sLeft.appendChild(stepBadge);
-
-      if (isHarem && frame.activeHeroId) {
-        const partnerTag = document.createElement('span');
-        const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(frame.activeHeroId) : '';
-        partnerTag.className = `mini-tag orb-harem-partner-tag ${hCls}`.trim();
-        partnerTag.textContent = _orbL('orbs.harem.slot_partner', '🎯 主位：{name}', {
-          name: _resolveOrbHeroLabel(frame.activeHeroId, orb)
-        });
-        sLeft.appendChild(partnerTag);
-
-        if (frame.haremTarget === 'left') {
-          const leftActTag = document.createElement('span');
-          leftActTag.className = 'mini-tag orb-harem-tag';
-          leftActTag.textContent = _orbL('orbs.harem.target_left', '💞 旁側互動');
-          sLeft.appendChild(leftActTag);
-        }
-
-        if (frame.haremSlots) {
-          const sideParts = [];
-          if (frame.haremSlots.left) {
-            sideParts.push(_orbL('orbs.harem.slot_left', '旁側：{name}', { name: _resolveOrbHeroLabel(frame.haremSlots.left, orb) }));
-          }
-          const backNames = [frame.haremSlots.back, frame.haremSlots.back2]
-            .filter(Boolean)
-            .map(id => _resolveOrbHeroLabel(id, orb));
-          if (backNames.length > 0) {
-            sideParts.push(_orbL('orbs.harem.slot_back', '待機：{names}', { names: backNames.join('・') }));
-          }
-          if (sideParts.length > 0) {
-            const slotSp = document.createElement('span');
-            slotSp.className = 'orb-harem-slots-inline';
-            slotSp.textContent = sideParts.join(' ｜ ');
-            sLeft.appendChild(slotSp);
-          }
-        }
-      }
-
-      if (frame.phase && (frame.index === 0 || frame.phaseChanged)) {
-        const phTag = document.createElement('span');
-        phTag.className = `mini-tag ${frame.phase === 'cg' ? 'orb-phase-cg' : ''}`.trim();
-        phTag.textContent = _formatOrbPhaseLabel(frame.phase);
-        sLeft.appendChild(phTag);
-      }
-
-      if (frame.position) {
-        const posTag = document.createElement('span');
-        posTag.className = `mini-tag ${frame.positionChanged ? 'info' : ''}`.trim();
-        posTag.textContent = `${_orbL('orbs.timeline.pos_lbl', '體位')}: ${_formatOrbPositionLabel(frame.position)}`;
-        sLeft.appendChild(posTag);
-      }
-      if (frame.face) {
-        const faceChanged = Boolean(frame.deltaMap?.face);
-        const faceTag = document.createElement('span');
-        faceTag.className = `mini-tag ${faceChanged ? 'info' : ''}`.trim();
-        faceTag.textContent = `${_orbL('orbs.timeline.face_lbl', '表情')}: ${_formatOrbFaceLabel(frame.face)}`;
-        sLeft.appendChild(faceTag);
-      }
-      if (frame.clothes) {
-        const clChanged = Boolean(frame.deltaMap?.orb_clothes);
-        const clTag = document.createElement('span');
-        clTag.className = `mini-tag ${clChanged ? 'warn' : ''}`.trim();
-        clTag.textContent = `${_orbL('orbs.timeline.clothes_lbl', '服裝')}: ${_formatOrbClothesLabel(frame.clothes)}`;
-        sLeft.appendChild(clTag);
-      }
-
-      frame.events.forEach(ev => {
-        const evPill = document.createElement('span');
-        evPill.className = 'orb-ev-pill';
-        evPill.style.borderColor = ev.ringColor || ev.color;
-        evPill.style.color = ev.color;
-        evPill.textContent = `${ev.icon} ${_getOrbEventLabel(ev)}`;
-        sLeft.appendChild(evPill);
-      });
-
-      sHead.appendChild(sLeft);
-
-      if (_orbViewerState.showRawDiff) {
-        const dCount = document.createElement('span');
-        dCount.className = 'mini-tag';
-        dCount.textContent = `Δ ${frame.delta.length}${frame.gone.length > 0 ? ` · -${frame.gone.length}` : ''}`;
-        sHead.appendChild(dCount);
-      }
-      stepCard.appendChild(sHead);
-
-      // 核心數值變化膠囊列（滿格臨界：快感>=100 高潮臨界／興奮>=120 射精臨界，採發光粗框並持續顯示）
-      const metricChips = [];
-      const dm = frame.deltaMap || {};
-      const fmtMetricDelta = (d, sfx = '') => (d !== null && d !== undefined && d !== 0 ? (d > 0 ? ` (+${d}${sfx})` : ` (${d}${sfx})`) : '');
-
-      const curMeterVal = typeof frame.state.meter === 'number' ? frame.state.meter : null;
-      const curArousalVal = typeof frame.state.arousal === 'number' ? frame.state.arousal : null;
-      const isMeterMax = curMeterVal !== null && curMeterVal >= 100;
-      const isArousalMax = curArousalVal !== null && curArousalVal >= 120;
-      const meterMaxTip = _orbL('orbs.metric.tip_orgasm_ready', '高潮臨界（快感已滿 100%）');
-      const arousalMaxTip = _orbL('orbs.metric.tip_burst_ready', '射精臨界（興奮已達 120 極限）');
-
-      const pushMetric = (key, icon, label, color, sfx = '') => {
-        if (!dm[key]) return;
-        const entry = dm[key];
-        metricChips.push({
-          text: `${icon} ${label} ${entry.next}${sfx}${fmtMetricDelta(entry.numDelta, sfx)}`,
-          color
-        });
-      };
-
-      if (frame.index === 0) {
-        if (curMeterVal !== null) {
-          metricChips.push({
-            text: `💗 ${curMeterVal}%`,
-            color: '#f38ba8',
-            extraClass: isMeterMax ? 'is-meter-max' : '',
-            tip: isMeterMax ? meterMaxTip : ''
-          });
-        }
-        if (curArousalVal !== null) {
-          metricChips.push({
-            text: `🔥 ${curArousalVal}`,
-            color: '#dce3ee',
-            extraClass: isArousalMax ? 'is-arousal-max' : '',
-            tip: isArousalMax ? arousalMaxTip : ''
-          });
-        }
-        metricChips.push({ text: `✨ ${frame.pct}% (${frame.satisfaction})`, color: '#bac2de' });
-        if (typeof frame.state.ambience === 'number') metricChips.push({ text: `🌙 ${frame.state.ambience}`, color: '#a6e3a1' });
-        if (typeof frame.state.endurance === 'number') metricChips.push({ text: `🛡️ ${frame.state.endurance}`, color: '#89dceb' });
-      } else {
-        if (dm.meter || isMeterMax) {
-          const dStr = dm.meter ? fmtMetricDelta(dm.meter.numDelta, '%') : '';
-          metricChips.push({
-            text: `💗 ${_orbL('orbs.metric.meter', '快感')} ${curMeterVal ?? dm.meter.next}%${dStr}`,
-            color: '#f38ba8',
-            extraClass: isMeterMax ? 'is-meter-max' : '',
-            tip: isMeterMax ? meterMaxTip : ''
-          });
-        }
-        if (dm.arousal || isArousalMax) {
-          const dStr = dm.arousal ? fmtMetricDelta(dm.arousal.numDelta) : '';
-          metricChips.push({
-            text: `🔥 ${_orbL('orbs.metric.arousal', '興奮')} ${curArousalVal ?? dm.arousal.next}${dStr}`,
-            color: '#dce3ee',
-            extraClass: isArousalMax ? 'is-arousal-max' : '',
-            tip: isArousalMax ? arousalMaxTip : ''
-          });
-        }
-        if (frame.dPct !== 0) {
-          metricChips.push({
-            text: `✨ ${_orbL('orbs.metric.pct', '滿足度')} ${frame.pct}%${fmtMetricDelta(frame.dPct, '%')}`,
-            color: '#bac2de'
-          });
-        }
-        pushMetric('endurance', '🛡️', _orbL('orbs.metric.endurance', '耐力'), '#89dceb');
-        pushMetric('ambience', '🌙', _orbL('orbs.metric.ambience', '氣氛'), '#a6e3a1');
-        pushMetric('sens_mult', '📈', _orbL('orbs.metric.sens_mult', '倍率'), '#cba6f7');
-        pushMetric('orgasms', '💜', _orbL('orbs.ev.orgasm', '高潮'), '#cba6f7');
-        pushMetric('edges', '🔵', _orbL('orbs.ev.edge_stop', '寸止'), '#38bdf8');
-        pushMetric('faints', '⚡', _orbL('orbs.ev.faint', '昏厥'), '#f9e2af');
-      }
-
-      if (metricChips.length > 0) {
-        const mRow = document.createElement('div');
-        mRow.className = 'orb-step-metrics';
-        metricChips.forEach(mc => {
-          const sp = document.createElement('span');
-          sp.className = mc.extraClass ? `orb-metric-chip ${mc.extraClass}` : 'orb-metric-chip';
-          if (!mc.extraClass) {
-            sp.style.borderColor = `${mc.color}66`;
-            sp.style.color = mc.color;
-          }
-          if (mc.tip) sp.title = mc.tip;
-          sp.textContent = mc.text;
-          mRow.appendChild(sp);
-        });
-        stepCard.appendChild(mRow);
-      }
-
-      if (_orbViewerState.showRawDiff && (frame.delta.length > 0 || frame.gone.length > 0)) {
-        const rawBox = document.createElement('div');
-        rawBox.className = 'orb-step-raw-box';
-
-        frame.delta.forEach(d => {
-          const pill = document.createElement('span');
-          pill.className = `orb-raw-pill ${d.isAdded ? 'is-added' : 'is-changed'}`;
-          const deltaSuffix = (d.numDelta !== null && d.numDelta !== 0)
-            ? (d.numDelta > 0 ? ` (+${d.numDelta})` : ` (${d.numDelta})`)
-            : '';
-          pill.textContent = `${d.key}=${_formatOrbRawVal(d.next)}${deltaSuffix}`;
-          rawBox.appendChild(pill);
-        });
-
-        frame.gone.forEach(gk => {
-          const gPill = document.createElement('span');
-          gPill.className = 'orb-raw-pill is-gone';
-          gPill.textContent = `🗑️ ${gk}`;
-          rawBox.appendChild(gPill);
-        });
-
-        stepCard.appendChild(rawBox);
-      }
-
-      const origStep = orb.steps?.[frame.index];
-      const origLines = Array.isArray(origStep?.lines) ? origStep.lines : [];
-
-      if (origLines.length === 0) {
-        const noLine = document.createElement('div');
-        noLine.className = 'orb-step-nolines';
-        noLine.textContent = _orbL('orbs.timeline.no_lines', '（此步無台詞敘述）');
-        stepCard.appendChild(noLine);
-      } else if (_orbViewerState.editLinesMode) {
-        const editWrap = document.createElement('div');
-        editWrap.className = 'orb-step-edit-lines';
-        origLines.forEach((lineStr, lIdx) => {
-          const ta = document.createElement('textarea');
-          ta.className = 'orb-line-textarea';
-          ta.rows = Math.max(1, Math.min(4, Math.ceil((String(lineStr || '').length || 1) / 58)));
-          ta.value = String(lineStr ?? '');
-          ta.onchange = (e) => {
-            origStep.lines[lIdx] = e.target.value;
-            _triggerOrbSourceMutation(sourceType);
-          };
-          editWrap.appendChild(ta);
-        });
-        stepCard.appendChild(editWrap);
-      } else {
-        const readWrap = document.createElement('div');
-        readWrap.className = 'orb-step-lines';
-        origLines.forEach(lineStr => {
-          const p = document.createElement('div');
-          p.className = 'orb-step-line-item';
-          _appendHighlightedText(p, lineStr, kw);
-          readWrap.appendChild(p);
-        });
-        stepCard.appendChild(readWrap);
-      }
-
-      // 多人結算步額外展開其他參與女角之事後結算台詞（harem.after.lines）
-      const rawAfterObj = origStep?.diff?.harem?.after;
-      if (isHarem && frame.haremAfterLines && frame.haremAfterLines.order.length > 1) {
-        const firstShownId = frame.haremAfterLines.order[0];
-        const extraIds = frame.haremAfterLines.order.slice(1);
-        extraIds.forEach(mId => {
-          const mLines = Array.isArray(rawAfterObj?.lines?.[mId])
-            ? rawAfterObj.lines[mId]
-            : (frame.haremAfterLines.byHero[mId] || []);
-          if (!mLines || mLines.length === 0) return;
-
-          const grp = document.createElement('div');
-          grp.className = 'orb-harem-after-group';
-
-          const gHead = document.createElement('div');
-          gHead.className = 'orb-harem-after-head';
-          const hCls = (typeof getHeroColorClass === 'function') ? getHeroColorClass(mId) : '';
-          const nmSp = document.createElement('strong');
-          if (hCls) nmSp.className = hCls;
-          nmSp.textContent = `🎀 ${_resolveOrbHeroLabel(mId, orb)}`;
-          const tailSp = document.createElement('span');
-          tailSp.textContent = ` · ${_orbL('orbs.harem.after_lines_lbl', '事後結算台詞')}`;
-          gHead.append(nmSp, tailSp);
-          grp.appendChild(gHead);
-
-          if (_orbViewerState.editLinesMode && Array.isArray(rawAfterObj?.lines?.[mId])) {
-            const eWrap = document.createElement('div');
-            eWrap.className = 'orb-step-edit-lines';
-            rawAfterObj.lines[mId].forEach((lnStr, lIdx) => {
-              const ta = document.createElement('textarea');
-              ta.className = 'orb-line-textarea';
-              ta.rows = Math.max(1, Math.min(4, Math.ceil((String(lnStr || '').length || 1) / 58)));
-              ta.value = String(lnStr ?? '');
-              ta.onchange = (e) => {
-                rawAfterObj.lines[mId][lIdx] = e.target.value;
-                _triggerOrbSourceMutation(sourceType);
-              };
-              eWrap.appendChild(ta);
-            });
-            grp.appendChild(eWrap);
-          } else {
-            const rWrap = document.createElement('div');
-            rWrap.className = 'orb-step-lines';
-            mLines.forEach(lnStr => {
-              const p = document.createElement('div');
-              p.className = 'orb-step-line-item';
-              _appendHighlightedText(p, lnStr, kw);
-              rWrap.appendChild(p);
-            });
-            grp.appendChild(rWrap);
-          }
-          stepCard.appendChild(grp);
-        });
-        void firstShownId;
-      }
-
-      listHost.appendChild(stepCard);
+      listHost.appendChild(_buildOrbTimelineStepCard(frame, orb, isHarem, kw, sourceType));
     });
   };
 

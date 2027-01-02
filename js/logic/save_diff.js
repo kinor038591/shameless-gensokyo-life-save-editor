@@ -106,26 +106,11 @@ function applySaveDiffWriteBack(rootObj, tokens, targetVal, deleteIfMissing = tr
   return true;
 }
 
-// 玩家動態摘要轉譯器（四大分群卡片，每筆附帶 chars / delta / isMajor / isDailyResource）
-function buildPlayerDiffSummary(objA, objB) {
-  const groups = {
-    general: [],     // 時間、主角能力、道具與裝修
-    relations: [],   // 男女關係、好感/開發、同性親密與男角敵對
-    body: [],        // 親密戰績、生理部位、懷孕、危險期、後天素質
-    behind: []       // 把柄情報、流言、吻痕、傾訴、搬遷同居、欠款
-  };
+// --- 玩家動態摘要四群組純邏輯子建構器（嚴格零 DOM／零行為變更） ---
 
-  const hKeys = getDiffAllHeroKeys(objA, objB);
-  const mKeys = getDiffAllManKeys(objA, objB);
-  const allActors = ['pc', ...mKeys];
-  const uniqChars = (...ids) => Array.from(new Set(ids.filter(id => id && id !== 'unknown')));
+function _collectPlayerDiffGeneral(objA, objB, ctx) {
+  const { groups, fmtNumDelta } = ctx;
 
-  const fmtNumDelta = (a, b) => {
-    const d = Number((b - a).toFixed(2));
-    return `${a} ➔ ${b} (${d > 0 ? '+' : ''}${d})`;
-  };
-
-  // --- A. 時間、大局與主角 ---
   const dayA = Number(objA?.day ?? 1), dayB = Number(objB?.day ?? 1);
   const slotA = String(objA?.slot || ''), slotB = String(objB?.slot || '');
   const tickA = Number(objA?.tick ?? 0), tickB = Number(objB?.tick ?? 0);
@@ -212,7 +197,41 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
-  // --- B. 關係與競爭異動 ---
+  const fmtEvShort = (evObj) => {
+    const id = String(evObj?.id || '').trim();
+    if (!id) return L('common.none');
+    const def = (typeof getDailyEventDef === 'function') ? getDailyEventDef(id) : { icon: '📅', label: id };
+    const dayPrefix = evObj?.day !== undefined ? `Day ${evObj.day} ` : '';
+    return `${dayPrefix}${def.icon || ''} ${def.label || id}`.trim();
+  };
+  const teA = String(objA?.flags?.today_event?.id || '').trim();
+  const teB = String(objB?.flags?.today_event?.id || '').trim();
+  if (teA !== teB) {
+    const teLoc = L('diff.sum.event_today_chg');
+    const teTitle = (teLoc && teLoc !== 'diff.sum.event_today_chg') ? teLoc : '當日特殊日期事件';
+    groups.general.push({
+      badge: '🎉', tone: 'info',
+      title: teTitle,
+      detail: `${fmtEvShort(objA?.flags?.today_event)} ➔ ${fmtEvShort(objB?.flags?.today_event)}`,
+      chars: [], delta: null, isMajor: true, isDailyResource: false
+    });
+  }
+  const neA = objA?.flags?.next_event || null;
+  const neB = objB?.flags?.next_event || null;
+  if (String(neA?.id || '') !== String(neB?.id || '') || Number(neA?.day || 0) !== Number(neB?.day || 0)) {
+    const neLoc = L('diff.sum.event_next_chg');
+    const neTitle = (neLoc && neLoc !== 'diff.sum.event_next_chg') ? neLoc : '已排程特殊日期事件';
+    groups.general.push({
+      badge: '📅', tone: 'info',
+      title: neTitle,
+      detail: `${fmtEvShort(neA)} ➔ ${fmtEvShort(neB)}`,
+      chars: [], delta: null, isMajor: true, isDailyResource: false
+    });
+  }
+}
+
+function _collectPlayerDiffRelations(objA, objB, ctx) {
+  const { groups, hKeys, mKeys, allActors, uniqChars, fmtNumDelta } = ctx;
   const sideFlagList = ['is_public', 'foul', 'cheat_open', 'disdain', 'self_confessed', 'last_dumped'];
 
   hKeys.forEach(hKey => {
@@ -330,7 +349,7 @@ function buildPlayerDiffSummary(objA, objB) {
     });
   });
 
-  // 女角同性親密度變化（B7B-BUG-11：缺鍵讀取 DEFAULT_HEROINE_INTIMACY；B7B-BUG-03：revertSpec 保留原始值防誤寫）
+  // 女角同性親密度變化
   for (let i = 0; i < hKeys.length; i++) {
     for (let j = i + 1; j < hKeys.length; j++) {
       const a = hKeys[i], b = hKeys[j];
@@ -373,8 +392,14 @@ function buildPlayerDiffSummary(objA, objB) {
       }
     }
   }
+}
 
-  // --- C. 生理、親密與懷孕變化 ---
+function _collectPlayerDiffBody(objA, objB, ctx) {
+  const { groups, hKeys, allActors, uniqChars, fmtNumDelta } = ctx;
+  const yn = (v) => (v ? L('common.yes') : L('common.no'));
+  const dangerRemLoc = L('diff.sum.danger_rem');
+  const dangerRemTitle = (dangerRemLoc && dangerRemLoc !== 'diff.sum.danger_rem') ? dangerRemLoc : '移除危險期紀錄';
+
   hKeys.forEach(hKey => {
     const hA = objA?.heroines?.[hKey];
     const hB = objB?.heroines?.[hKey];
@@ -445,11 +470,9 @@ function buildPlayerDiffSummary(objA, objB) {
       });
     }
 
-    // B7B-BUG-12：補齊 Save v52 全套懷孕旗標（conceived_day / raised_by / reveal / alone / forced / denied / puzzled / thought）
     const pA = hA.self?.pregnancy || {};
     const pB = hB.self?.pregnancy || {};
     const pNotes = [];
-    const yn = (v) => (v ? L('common.yes') : L('common.no'));
     if (Number(pA.days || 0) !== Number(pB.days || 0)) pNotes.push(`${L('char.hero.preg_days')} ${pA.days || 0}➔${pB.days || 0}`);
     if (Number(pA.conceived_day || 0) !== Number(pB.conceived_day || 0)) pNotes.push(`${L('ov.chart.swim_ev_conceived')} D${pA.conceived_day || 0}➔D${pB.conceived_day || 0}`);
     if ((pA.by || '') !== (pB.by || '')) pNotes.push(`${L('char.hero.preg_by')} ${getDiffActorName(pA.by, objA, objB)}➔${getDiffActorName(pB.by, objA, objB)}`);
@@ -473,7 +496,6 @@ function buildPlayerDiffSummary(objA, objB) {
       });
     }
 
-    // B7B-BUG-04：danger_log 改採多重集合簽章差集，雙向抓出新增、刪除與同長度覆寫
     const dlA = Array.isArray(hA.self?.danger_log) ? hA.self.danger_log : [];
     const dlB = Array.isArray(hB.self?.danger_log) ? hB.self.danger_log : [];
     const dlSig = (e) => `${e?.day ?? ''}|${e?.actor ?? ''}|${e?.way ?? ''}|${e?.aware ? 1 : 0}|${e?.believed ?? ''}`;
@@ -507,8 +529,6 @@ function buildPlayerDiffSummary(objA, objB) {
       }
     });
     const remCountB = new Map(dlCountB);
-    const dangerRemLoc = L('diff.sum.danger_rem');
-    const dangerRemTitle = (dangerRemLoc && dangerRemLoc !== 'diff.sum.danger_rem') ? dangerRemLoc : '移除危險期紀錄';
     dlA.forEach(entry => {
       if (!entry) return;
       const s = dlSig(entry);
@@ -550,8 +570,17 @@ function buildPlayerDiffSummary(objA, objB) {
         });
       }
     });
+  });
+}
 
-    // --- D. 幕後暗流 ---
+function _collectPlayerDiffBehindHeroines(objA, objB, ctx) {
+  const { groups, hKeys, uniqChars, fmtNumDelta } = ctx;
+  hKeys.forEach(hKey => {
+    const hA = objA?.heroines?.[hKey];
+    const hB = objB?.heroines?.[hKey];
+    if (!hA || !hB) return;
+    const hName = getHeroineName(hKey, true);
+
     if ((hA.lodge_with || '') !== (hB.lodge_with || '')) {
       groups.behind.push({
         badge: '🏠', tone: 'warn',
@@ -640,8 +669,12 @@ function buildPlayerDiffSummary(objA, objB) {
       });
     }
   });
+}
 
-  // 男角動態變化（B7B-BUG-04 補移除偵測；B7B-BUG-12 補 affection.pc 與 left_manor）
+function _collectPlayerDiffBehindWorld(objA, objB, ctx) {
+  const { groups, mKeys, uniqChars, fmtNumDelta } = ctx;
+
+  // 男角動態變化
   const manRemLoc = L('diff.sum.man_removed');
   const manRemTitle = (manRemLoc && manRemLoc !== 'diff.sum.man_removed') ? manRemLoc : '房客移除';
   const leftManorLoc = L('man.field.left_manor');
@@ -730,7 +763,7 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
-  // 把柄情報 (knowledge) 雙向比對（B7B-BUG-04：新增與移除皆報）
+  // 把柄情報 (knowledge) 雙向比對
   const collectKnowledgeSigs = (root) => {
     const map = new Map();
     const scan = (holderId, arr) => {
@@ -771,7 +804,7 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
-  // 人里流言 (town_rumors) 雙向比對（B7B-BUG-04：新增與移除皆報）
+  // 人里流言 (town_rumors) 雙向比對
   const rumorSig = (r) => `${r?.day ?? ''}|${r?.actor ?? ''}|${r?.about ?? ''}|${r?.kind ?? ''}|${r?.place ?? ''}`;
   const rArrA = Array.isArray(objA?.flags?.town_rumors) ? objA.flags.town_rumors : [];
   const rArrB = Array.isArray(objB?.flags?.town_rumors) ? objB.flags.town_rumors : [];
@@ -800,7 +833,7 @@ function buildPlayerDiffSummary(objA, objB) {
     }
   });
 
-  // v4.9.3：補齊偷拍暫存 (pc.spy_shots) 與特殊日期事件 (flags.today_event / flags.next_event) 摘要
+  // 偷拍暫存 (pc.spy_shots)
   const spyA = Array.isArray(objA?.pc?.spy_shots) ? objA.pc.spy_shots : [];
   const spyB = Array.isArray(objB?.pc?.spy_shots) ? objB.pc.spy_shots : [];
   if (spyA.length !== spyB.length || JSON.stringify(spyA) !== JSON.stringify(spyB)) {
@@ -813,38 +846,32 @@ function buildPlayerDiffSummary(objA, objB) {
       chars: ['pc'], delta: Math.abs(spyB.length - spyA.length), isMajor: false, isDailyResource: false
     });
   }
+}
 
-  const fmtEvShort = (evObj) => {
-    const id = String(evObj?.id || '').trim();
-    if (!id) return L('common.none');
-    const def = (typeof getDailyEventDef === 'function') ? getDailyEventDef(id) : { icon: '📅', label: id };
-    const dayPrefix = evObj?.day !== undefined ? `Day ${evObj.day} ` : '';
-    return `${dayPrefix}${def.icon || ''} ${def.label || id}`.trim();
+// 玩家動態摘要轉譯器（四大分群卡片，每筆附帶 chars / delta / isMajor / isDailyResource）
+function buildPlayerDiffSummary(objA, objB) {
+  const groups = {
+    general: [],     // 時間、主角能力、道具與裝修
+    relations: [],   // 男女關係、好感/開發、同性親密與男角敵對
+    body: [],        // 親密戰績、生理部位、懷孕、危險期、後天素質
+    behind: []       // 把柄情報、流言、吻痕、傾訴、搬遷同居、欠款
   };
-  const teA = String(objA?.flags?.today_event?.id || '').trim();
-  const teB = String(objB?.flags?.today_event?.id || '').trim();
-  if (teA !== teB) {
-    const teLoc = L('diff.sum.event_today_chg');
-    const teTitle = (teLoc && teLoc !== 'diff.sum.event_today_chg') ? teLoc : '當日特殊日期事件';
-    groups.general.push({
-      badge: '🎉', tone: 'info',
-      title: teTitle,
-      detail: `${fmtEvShort(objA?.flags?.today_event)} ➔ ${fmtEvShort(objB?.flags?.today_event)}`,
-      chars: [], delta: null, isMajor: true, isDailyResource: false
-    });
-  }
-  const neA = objA?.flags?.next_event || null;
-  const neB = objB?.flags?.next_event || null;
-  if (String(neA?.id || '') !== String(neB?.id || '') || Number(neA?.day || 0) !== Number(neB?.day || 0)) {
-    const neLoc = L('diff.sum.event_next_chg');
-    const neTitle = (neLoc && neLoc !== 'diff.sum.event_next_chg') ? neLoc : '已排程特殊日期事件';
-    groups.general.push({
-      badge: '📅', tone: 'info',
-      title: neTitle,
-      detail: `${fmtEvShort(neA)} ➔ ${fmtEvShort(neB)}`,
-      chars: [], delta: null, isMajor: true, isDailyResource: false
-    });
-  }
+
+  const hKeys = getDiffAllHeroKeys(objA, objB);
+  const mKeys = getDiffAllManKeys(objA, objB);
+  const allActors = ['pc', ...mKeys];
+  const uniqChars = (...ids) => Array.from(new Set(ids.filter(id => id && id !== 'unknown')));
+  const fmtNumDelta = (a, b) => {
+    const d = Number((b - a).toFixed(2));
+    return `${a} ➔ ${b} (${d > 0 ? '+' : ''}${d})`;
+  };
+
+  const ctx = { groups, hKeys, mKeys, allActors, uniqChars, fmtNumDelta };
+  _collectPlayerDiffGeneral(objA, objB, ctx);
+  _collectPlayerDiffRelations(objA, objB, ctx);
+  _collectPlayerDiffBody(objA, objB, ctx);
+  _collectPlayerDiffBehindHeroines(objA, objB, ctx);
+  _collectPlayerDiffBehindWorld(objA, objB, ctx);
 
   return groups;
 }
@@ -1230,6 +1257,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t1 === 'used_condoms') return L('system.rules.used_condoms');
     if (t1 === 'text_days') return 'flags.text_days';
     if (t1 === 'recruits') return L('sub.recruits');
+    if (t1 === 'start_relations') {
+      const srLbl = L('scenario.lbl.start_relation');
+      if (t2 && t3) return `${getHeroineName(t2, true)} × ${getDiffActorName(t3, initRoot, curRoot)} · ${srLbl}`;
+      return srLbl;
+    }
     return tokens.join('.');
   }
 
@@ -1501,6 +1533,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
   }
   if (t0 === 'flags' && t1 === 'text_days') {
     return { section: 'system', subTab: 'sys_rules' };
+  }
+  if (t0 === 'flags' && t1 === 'start_relations' && t2) {
+    return { section: 'characters', subTab: `hero:${t2}` };
   }
   if (t0 === 'recruits' || (t0 === 'flags' && t1 === 'recruits')) {
     return { section: 'design', subTab: 'recruits' };

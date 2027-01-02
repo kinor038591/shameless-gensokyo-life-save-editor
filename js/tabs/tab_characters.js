@@ -242,10 +242,16 @@ function openKnowledgeModal(holderType, holderKey = null, opts = {}) {
       const srcLabel = SOURCE_LABELS[item.source] || item.source || L('common.unknown');
       const roomLabel = formatRoom(item.room || item.place);
 
+      const withList = Array.isArray(item.with) ? item.with.filter(Boolean) : [];
+      const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+      const withHtml = withList.length > 0
+        ? `<div style="margin-top:3px;"><span class="mini-tag info" title="${escapeHtml(L('common.param_prefix', { param: 'knowledge[].with' }))}">${escapeHtml(L('influence.intel.with_prefix'))}${escapeHtml(withList.map(wId => getShortActorLabel(wId)).join(sep))}</span></div>`
+        : '';
+
       tr.innerHTML = `
         <td><span class="badge-day">Day ${escapeHtml(item.day ?? '?')}</span></td>
         <td><strong>${escapeHtml(getShortActorLabel(item.actor))}</strong></td>
-        <td><strong>${escapeHtml(getShortActorLabel(item.about))}</strong></td>
+        <td><strong>${escapeHtml(getShortActorLabel(item.about))}</strong>${withHtml}</td>
         <td><code>${escapeHtml(kindLabel)}</code></td>
         <td>${escapeHtml(srcLabel)}</td>
         <td>${escapeHtml(roomLabel)}</td>

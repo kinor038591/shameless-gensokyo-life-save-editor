@@ -11,6 +11,7 @@ const chartSwimFilters = {
 };
 let chartSwimOnlyActive = false;
 let chartSwimWideMode = false;
+let chartSwimActorFilter = 'ALL';     // 'ALL' | 'pc' | manKey
 let chartSwimZoom = null;             // null = 全域 [1, maxDay] | { start, end }
 
 // 多存檔跨日折線圖與轉折紀事（純唯讀獨立快照，不影響目前編輯中的 saveData）
@@ -22,6 +23,8 @@ let chartTrendProgMetric = 'totalSex';// 'totalSex' | 'partsSum'
 let chartTrendHero = 'reimu';
 let chartTrendScale = 'time';         // 'time' (真實天數比例) | 'index' (等距檔點)
 let chartTrendGranularity = 'all';    // 'all' | 'slot' | 'day'
+let _chartTrendGranUserSet = false;
+let _chartTrendAutoDayApplied = false;
 let chartTrendZoom = null;            // null = 全域 | { start, end }
 let chartTrendDrawerOpen = false;
 let chartTrendHiddenKeys = new Set(); // `${mode}|${sub}|${seriesId}`
@@ -30,18 +33,32 @@ let _chartCausalCache = { sig: '', intervals: null };
 let chartCausalCatFilter = 'all';     // 'all' | 'preg' | 'rel' | 'body' | 'dark'
 let chartCausalHeroFilter = 'all';    // 'all' | heroineKey
 let chartCausalReverse = false;       // false: 舊到新 | true: 新到舊
+let chartCausalSyncZoom = false;      // true: 僅顯示趨勢圖 Brush 日期區間內的因果區間
 const _chartCollapsedIntervals = new Set();
+let _chartCausalAutoFoldSig = '';
+
+const TREND_AUTO_DAY_THRESHOLD = 40;
+const CAUSAL_AUTO_FOLD_THRESHOLD = 8;
+const CAUSAL_AUTO_EXPAND_RECENT = 5;
+const TREND_FILE_BATCH_SIZE = 10;
+const TREND_MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 // B6B-BUG-03：換檔與全部復原時自動清空外部快照、縮放範圍、折疊狀態與快取，防止跨周目混算
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
+    chartSwimActorFilter = 'ALL';
     chartSwimZoom = null;
     chartTrendExtSnapshots = [];
+    chartTrendGranularity = 'all';
+    _chartTrendGranUserSet = false;
+    _chartTrendAutoDayApplied = false;
     chartTrendZoom = null;
     chartTrendHiddenKeys.clear();
     chartTrendDrawerOpen = false;
     _chartCausalCache = { sig: '', intervals: null };
+    chartCausalSyncZoom = false;
     _chartCollapsedIntervals.clear();
+    _chartCausalAutoFoldSig = '';
   });
 }
 
@@ -67,48 +84,67 @@ function aggregateTrendSnaps(sortedSnaps, granularity) {
   return Array.from(bucketMap.values());
 }
 
-function addExternalTrendFiles(fileList, onDone) {
-  const files = Array.from(fileList || []);
-  if (files.length === 0) return;
-  let pending = files.length;
-  const errors = [];
-
-  const finishOne = () => {
-    pending--;
-    if (pending === 0) {
-      if (errors.length > 0) {
-        alert(L('ov.chart.trend_parse_err', { files: errors.join(', ') }));
-      }
-      onDone();
+function _readTrendFileText(file) {
+  return new Promise((resolve) => {
+    if (file.size > TREND_MAX_FILE_BYTES) {
+      resolve({ ok: false, label: L('ov.chart.trend_too_large', { name: file.name }) });
+      return;
     }
-  };
-
-  files.forEach(file => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(ev.target.result);
         const snap = extractTrendSnapshot(parsed, file.name, false);
-        if (!snap) {
-          errors.push(file.name);
-        } else {
-          const existIdx = chartTrendExtSnapshots.findIndex(s => s.key === snap.key);
-          if (existIdx >= 0) chartTrendExtSnapshots[existIdx] = snap;
-          else chartTrendExtSnapshots.push(snap);
-        }
+        if (!snap) resolve({ ok: false, label: file.name });
+        else resolve({ ok: true, snap });
       } catch (_) {
-        errors.push(file.name);
-      } finally {
-        finishOne();
+        resolve({ ok: false, label: file.name });
       }
     };
-    // B6B-BUG-02：補綁 onerror，避免單檔／資料夾讀取失敗導致 pending 永不歸零卡死整批
-    reader.onerror = () => {
-      errors.push(file.name);
-      finishOne();
-    };
+    reader.onerror = () => resolve({ ok: false, label: file.name });
     reader.readAsText(file);
   });
+}
+
+async function addExternalTrendFiles(fileList, onDone) {
+  const files = Array.from(fileList || []);
+  if (files.length === 0) return;
+
+  const errors = [];
+  const keyToIdx = new Map();
+  chartTrendExtSnapshots.forEach((s, i) => keyToIdx.set(s.key, i));
+
+  for (let start = 0; start < files.length; start += TREND_FILE_BATCH_SIZE) {
+    const chunk = files.slice(start, start + TREND_FILE_BATCH_SIZE);
+    const batchResults = await Promise.all(chunk.map(_readTrendFileText));
+    batchResults.forEach(res => {
+      if (!res.ok) {
+        errors.push(res.label);
+        return;
+      }
+      const existIdx = keyToIdx.get(res.snap.key);
+      if (existIdx !== undefined) {
+        chartTrendExtSnapshots[existIdx] = res.snap;
+      } else {
+        keyToIdx.set(res.snap.key, chartTrendExtSnapshots.length);
+        chartTrendExtSnapshots.push(res.snap);
+      }
+    });
+    if (start + TREND_FILE_BATCH_SIZE < files.length) {
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+
+  // 載入 40+ 份存檔且使用者尚未手動鎖定粒度時，自動切換為「單日彙整」避免同日多檔雜訊與 DOM 膨脹
+  if (chartTrendExtSnapshots.length + 1 >= TREND_AUTO_DAY_THRESHOLD && !_chartTrendGranUserSet) {
+    chartTrendGranularity = 'day';
+    _chartTrendAutoDayApplied = true;
+  }
+
+  if (errors.length > 0) {
+    alert(L('ov.chart.trend_parse_err', { files: errors.join(', ') }));
+  }
+  if (typeof onDone === 'function') onDone();
 }
 
 function collectSwimlaneEvents(hKeys, customFilters = null) {
@@ -372,7 +408,23 @@ function _renderTimelineSwimlaneCard(host, { hKeys, showTip, moveTip, hideTip, r
   swimCard.className = 'card';
   swimCard.style.marginBottom = '14px';
 
-  const { events: swEvents, maxDay } = collectSwimlaneEvents(hKeys);
+  const { events: rawSwEvents, maxDay } = collectSwimlaneEvents(hKeys);
+  const availActors = [];
+  const seenActors = new Set();
+  rawSwEvents.forEach(ev => {
+    if (ev.actorId && !seenActors.has(ev.actorId)) {
+      seenActors.add(ev.actorId);
+      availActors.push(ev.actorId);
+    }
+  });
+  availActors.sort((a, b) => (a === 'pc' ? -1 : (b === 'pc' ? 1 : a.localeCompare(b))));
+  if (chartSwimActorFilter !== 'ALL' && !seenActors.has(chartSwimActorFilter)) {
+    chartSwimActorFilter = 'ALL';
+  }
+  const swEvents = chartSwimActorFilter === 'ALL'
+    ? rawSwEvents
+    : rawSwEvents.filter(ev => ev.actorId === chartSwimActorFilter);
+
   const zoom = _normalizeBrushRange(chartSwimZoom, 1, maxDay);
   const viewStart = zoom.start;
   const viewEnd = zoom.end;
@@ -394,13 +446,34 @@ function _renderTimelineSwimlaneCard(host, { hKeys, showTip, moveTip, hideTip, r
     { id: 'talent', label: L('ov.chart.swim_f_talent') },
     { id: 'end',    label: L('ov.chart.swim_f_end') }
   ].forEach(f => {
-    const p = document.createElement('span');
+    const p = document.createElement('button');
+    p.type = 'button';
     p.className = `pill ${chartSwimFilters[f.id] ? 'selected' : ''}`;
     p.textContent = f.label;
     p.onclick = () => { chartSwimFilters[f.id] = !chartSwimFilters[f.id]; rerender(); };
     swPills.appendChild(p);
   });
   swRight.appendChild(swPills);
+
+  if (availActors.length > 1) {
+    const actorSel = document.createElement('select');
+    actorSel.className = 'w-sel-auto';
+    actorSel.style.cssText = 'font-size:0.82em; padding:2px 6px;';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'ALL';
+    allOpt.textContent = L('ov.chart.swim_actor_all');
+    if (chartSwimActorFilter === 'ALL') allOpt.selected = true;
+    actorSel.appendChild(allOpt);
+    availActors.forEach(aId => {
+      const o = document.createElement('option');
+      o.value = aId;
+      o.textContent = getChartActorDisplay(aId);
+      if (chartSwimActorFilter === aId) o.selected = true;
+      actorSel.appendChild(o);
+    });
+    actorSel.onchange = (e) => { chartSwimActorFilter = e.target.value; rerender(); };
+    swRight.appendChild(actorSel);
+  }
 
   if (viewSpan > 25) {
     const wideBtn = document.createElement('button');
@@ -1266,7 +1339,23 @@ function _sliceTrendSnapsByZoom(displaySnaps, zoomRange) {
   return displaySnaps.slice(leftIdx, rightIdx + 1);
 }
 
-function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, showTip, moveTip, hideTip, rerender }) {
+function _buildMergedAndDisplaySnaps() {
+  const curSnap = extractTrendSnapshot(saveData, originalFileName || 'current.json', true);
+  const mergedSnaps = curSnap
+    ? chartTrendExtSnapshots.filter(s => s.key !== curSnap.key)
+    : [...chartTrendExtSnapshots];
+  if (curSnap) mergedSnaps.push(curSnap);
+  mergedSnaps.sort(compareTrendSnaps);
+
+  if (mergedSnaps.length >= TREND_AUTO_DAY_THRESHOLD && !_chartTrendGranUserSet && chartTrendGranularity !== 'day') {
+    chartTrendGranularity = 'day';
+    _chartTrendAutoDayApplied = true;
+  }
+  const displaySnaps = aggregateTrendSnaps(mergedSnaps, chartTrendGranularity);
+  return { mergedSnaps, displaySnaps };
+}
+
+function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, showTip, moveTip, hideTip, rerenderTrend, rerenderTrendAndCausal, rerenderAfterZoom, precomputedSnaps }) {
   const trendCard = document.createElement('div');
   trendCard.className = 'card';
   trendCard.style.marginBottom = '14px';
@@ -1286,7 +1375,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
     e.stopPropagation();
     trendCard.classList.remove('chart-drop-active');
     if (e.dataTransfer?.files?.length) {
-      addExternalTrendFiles(e.dataTransfer.files, rerender);
+      addExternalTrendFiles(e.dataTransfer.files, rerenderTrendAndCausal);
     }
   });
 
@@ -1304,7 +1393,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
   fileInp.multiple = true;
   fileInp.accept = '.json,.save,.txt';
   fileInp.onchange = (e) => {
-    addExternalTrendFiles(e.target.files, rerender);
+    addExternalTrendFiles(e.target.files, rerenderTrendAndCausal);
     e.target.value = '';
   };
   fileLbl.appendChild(fileInp);
@@ -1319,9 +1408,13 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       chartTrendExtSnapshots = [];
       chartTrendZoom = null;
       chartTrendDrawerOpen = false;
+      chartTrendGranularity = 'all';
+      _chartTrendGranUserSet = false;
+      _chartTrendAutoDayApplied = false;
       _chartCausalCache = { sig: '', intervals: null };
       _chartCollapsedIntervals.clear();
-      rerender();
+      _chartCausalAutoFoldSig = '';
+      rerenderTrendAndCausal();
     };
     trRight.appendChild(clrBtn);
   }
@@ -1333,14 +1426,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
   trHint.textContent = L('ov.chart.trend_hint');
   trendCard.appendChild(trHint);
 
-  const curSnap = extractTrendSnapshot(saveData, originalFileName || 'current.json', true);
-  const mergedSnaps = curSnap
-    ? chartTrendExtSnapshots.filter(s => s.key !== curSnap.key)
-    : [...chartTrendExtSnapshots];
-  if (curSnap) mergedSnaps.push(curSnap);
-  mergedSnaps.sort(compareTrendSnaps);
-
-  const displaySnaps = aggregateTrendSnaps(mergedSnaps, chartTrendGranularity);
+  const { mergedSnaps, displaySnaps } = precomputedSnaps || _buildMergedAndDisplaySnaps();
 
   const buildSnapChips = (list) => {
     const strip = document.createElement('div');
@@ -1357,7 +1443,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
         x.style.cssText = 'color:#f38ba8; cursor:pointer; font-weight:bold; margin-left:4px;';
         x.onclick = () => {
           chartTrendExtSnapshots = chartTrendExtSnapshots.filter(item => item.key !== s.key);
-          rerender();
+          rerenderTrendAndCausal();
         };
         chip.appendChild(x);
       }
@@ -1377,13 +1463,16 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
     const aggBadge = displaySnaps.length !== mergedSnaps.length
       ? ` <span class="mini-tag info">${L('ov.chart.trend_drawer_shown', { n: displaySnaps.length })}</span>`
       : '';
-    sumSpan.innerHTML = `${L('ov.chart.trend_drawer_sum', { n: mergedSnaps.length, range: escapeHtml(rangeStr) })}${aggBadge}`;
+    const autoDayBadge = (_chartTrendAutoDayApplied && chartTrendGranularity === 'day')
+      ? ` <span class="mini-tag warn">${escapeHtml(L('ov.chart.trend_auto_day_badge'))}</span>`
+      : '';
+    sumSpan.innerHTML = `${L('ov.chart.trend_drawer_sum', { n: mergedSnaps.length, range: escapeHtml(rangeStr) })}${aggBadge}${autoDayBadge}`;
 
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.className = 'small-btn secondary';
     toggleBtn.textContent = chartTrendDrawerOpen ? L('ov.chart.trend_drawer_close') : L('ov.chart.trend_drawer_open');
-    toggleBtn.onclick = () => { chartTrendDrawerOpen = !chartTrendDrawerOpen; rerender(); };
+    toggleBtn.onclick = () => { chartTrendDrawerOpen = !chartTrendDrawerOpen; rerenderTrend(); };
 
     drawerBar.append(sumSpan, toggleBtn);
     trendCard.appendChild(drawerBar);
@@ -1414,7 +1503,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
     b.type = 'button';
     b.className = `ov-seg-btn ${chartTrendMode === m.id ? 'active' : ''}`;
     b.textContent = m.label;
-    b.onclick = () => { chartTrendMode = m.id; rerender(); };
+    b.onclick = () => { chartTrendMode = m.id; rerenderTrend(); };
     trModeSeg.appendChild(b);
   });
   trLeftGroup.appendChild(trModeSeg);
@@ -1437,7 +1526,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       b.type = 'button';
       b.className = `ov-seg-btn ${curSub === o.id ? 'active' : ''}`;
       b.textContent = o.label;
-      b.onclick = () => { chartTrendRaceMetric = o.id; rerender(); };
+      b.onclick = () => { chartTrendRaceMetric = o.id; rerenderTrend(); };
       subSeg.appendChild(b);
     });
     trLeftGroup.appendChild(subSeg);
@@ -1452,7 +1541,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       b.type = 'button';
       b.className = `ov-seg-btn ${chartTrendHeroMetric === o.id ? 'active' : ''}`;
       b.textContent = o.label;
-      b.onclick = () => { chartTrendHeroMetric = o.id; rerender(); };
+      b.onclick = () => { chartTrendHeroMetric = o.id; rerenderTrend(); };
       subSeg.appendChild(b);
     });
     trLeftGroup.appendChild(subSeg);
@@ -1467,7 +1556,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       b.type = 'button';
       b.className = `ov-seg-btn ${chartTrendProgMetric === o.id ? 'active' : ''}`;
       b.textContent = o.label;
-      b.onclick = () => { chartTrendProgMetric = o.id; rerender(); };
+      b.onclick = () => { chartTrendProgMetric = o.id; rerenderTrend(); };
       subSeg.appendChild(b);
     });
     trLeftGroup.appendChild(subSeg);
@@ -1485,7 +1574,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       b.type = 'button';
       b.className = `ov-seg-btn ${chartTrendScale === sc.id ? 'active' : ''}`;
       b.textContent = sc.label;
-      b.onclick = () => { chartTrendScale = sc.id; rerender(); };
+      b.onclick = () => { chartTrendScale = sc.id; rerenderTrend(); };
       scaleSeg.appendChild(b);
     });
     trLeftGroup.appendChild(scaleSeg);
@@ -1501,7 +1590,12 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
       b.type = 'button';
       b.className = `ov-seg-btn ${chartTrendGranularity === g.id ? 'active' : ''}`;
       b.textContent = g.label;
-      b.onclick = () => { chartTrendGranularity = g.id; rerender(); };
+      b.onclick = () => {
+        chartTrendGranularity = g.id;
+        _chartTrendGranUserSet = true;
+        _chartTrendAutoDayApplied = false;
+        rerenderTrendAndCausal();
+      };
       granSeg.appendChild(b);
     });
     trLeftGroup.appendChild(granSeg);
@@ -1512,10 +1606,11 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
     const hPick = document.createElement('div');
     hPick.className = 'pill-group';
     hKeys.forEach(k => {
-      const p = document.createElement('span');
+      const p = document.createElement('button');
+      p.type = 'button';
       p.className = `pill ${chartTrendHero === k ? 'selected' : ''}`;
       p.textContent = getHeroineName(k, true);
-      p.onclick = () => { chartTrendHero = k; rerender(); };
+      p.onclick = () => { chartTrendHero = k; rerenderTrend(); };
       hPick.appendChild(p);
     });
     trCtrlBar.appendChild(hPick);
@@ -1550,7 +1645,7 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
     const visibleSeries = zoomedSeries.filter(sr => !chartTrendHiddenKeys.has(hidKeyOf(sr.id)));
     const pathNodesById = new Map();
 
-    _renderTimelineTrendLegend(trendCard, zoomedSeries, visibleSeries, pathNodesById, hidKeyOf, rerender);
+    _renderTimelineTrendLegend(trendCard, zoomedSeries, visibleSeries, pathNodesById, hidKeyOf, rerenderTrend);
 
     if (visibleSeries.length === 0) {
       const allHid = document.createElement('div');
@@ -1577,7 +1672,11 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
         minDay: fullMinDay,
         maxDay: fullMaxDay,
         range: chartTrendZoom,
-        onChange: (nextRange) => { chartTrendZoom = nextRange; rerender(); },
+        onChange: (nextRange) => {
+          chartTrendZoom = nextRange;
+          if (!nextRange) chartCausalSyncZoom = false;
+          rerenderAfterZoom();
+        },
         buildPreview: (svg, { h, valToX }) => {
           previewSeries.forEach(sr => {
             const dStr = sr.pts.map((v, i) => {
@@ -1600,12 +1699,16 @@ function _renderTimelineTrendCard(host, { hKeys, activeMen, activeManIndexMap, s
 }
 
 // ------------------------------------------
-// 3. 🔥 關鍵戰局轉折紀事（雙欄緊湊卡片・分類統計快篩・可摺疊區間）
+// 3. 🔥 關鍵戰局轉折紀事（雙欄緊湊卡片・分類統計快篩・自動摺疊舊區間）
 // ------------------------------------------
 function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
   if (displaySnaps.length < 2) return;
 
-  const snapSig = displaySnaps.map(s => (s.isCurrent ? `CUR:${JSON.stringify(s)}` : s.key)).join('||');
+  const snapSig = displaySnaps.map(s => (
+    typeof AnalyticsEngine.computeTrendSnapSignature === 'function'
+      ? AnalyticsEngine.computeTrendSnapSignature(s)
+      : (s.isCurrent ? `CUR:${s.day}:${s.slotIdx}:${s.tick}` : s.key)
+  )).join('||');
   let rawIntervals = _chartCausalCache.sig === snapSig ? _chartCausalCache.intervals : null;
   if (!rawIntervals) {
     rawIntervals = AnalyticsEngine.analyzeTrendCausality(displaySnaps);
@@ -1631,14 +1734,38 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
     return true;
   };
 
+  const hasTrendZoom = Boolean(chartTrendZoom);
   const orderedIntervals = chartCausalReverse ? [...rawIntervals].reverse() : rawIntervals;
-  const shownIntervals = orderedIntervals
+  let shownIntervals = orderedIntervals
     .map(iv => ({
       ...iv,
       ivKey: `${iv.fromSnap.fileName}->${iv.toSnap.fileName}|${iv.fromSnap.day}:${iv.toSnap.day}`,
       shownFindings: iv.findings.filter(matchFinding)
     }))
     .filter(iv => iv.shownFindings.length > 0);
+
+  if (chartCausalSyncZoom && hasTrendZoom) {
+    shownIntervals = shownIntervals.filter(iv =>
+      iv.toSnap.day >= chartTrendZoom.start && iv.fromSnap.day <= chartTrendZoom.end
+    );
+  }
+
+  // 大量存檔（顯示區間 > 8）首次載入自動僅展開最新 5 個區間、摺疊其餘較舊區間以大幅削減 DOM 負擔
+  const autoFoldKey = `${snapSig}|${chartCausalSyncZoom && hasTrendZoom ? `${chartTrendZoom.start}-${chartTrendZoom.end}` : 'all'}`;
+  if (shownIntervals.length > CAUSAL_AUTO_FOLD_THRESHOLD && _chartCausalAutoFoldSig !== autoFoldKey) {
+    _chartCausalAutoFoldSig = autoFoldKey;
+    const newestKeys = new Set(
+      shownIntervals
+        .slice()
+        .sort((a, b) => (b.toSnap.day - a.toSnap.day) || (b.fromSnap.day - a.fromSnap.day))
+        .slice(0, CAUSAL_AUTO_EXPAND_RECENT)
+        .map(iv => iv.ivKey)
+    );
+    _chartCollapsedIntervals.clear();
+    shownIntervals.forEach(iv => {
+      if (!newestKeys.has(iv.ivKey)) _chartCollapsedIntervals.add(iv.ivKey);
+    });
+  }
 
   const causalCard = document.createElement('div');
   causalCard.className = 'card';
@@ -1648,6 +1775,43 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
 
   const cRight = document.createElement('div');
   cRight.className = 'ov-toolbar-right';
+
+  if (hasTrendZoom) {
+    const syncLbl = document.createElement('label');
+    syncLbl.className = 'graph-inline-check';
+    const syncChk = document.createElement('input');
+    syncChk.type = 'checkbox';
+    syncChk.checked = chartCausalSyncZoom;
+    syncChk.onchange = (e) => {
+      chartCausalSyncZoom = e.target.checked;
+      _chartCausalAutoFoldSig = '';
+      rerender();
+    };
+    syncLbl.append(syncChk, document.createTextNode(L('ov.chart.causal_sync_zoom')));
+    cRight.appendChild(syncLbl);
+  }
+
+  if (shownIntervals.length > CAUSAL_AUTO_EXPAND_RECENT) {
+    const recentBtn = document.createElement('button');
+    recentBtn.type = 'button';
+    recentBtn.className = 'small-btn secondary';
+    recentBtn.textContent = L('ov.chart.causal_recent_5');
+    recentBtn.onclick = () => {
+      const newestKeys = new Set(
+        shownIntervals
+          .slice()
+          .sort((a, b) => (b.toSnap.day - a.toSnap.day) || (b.fromSnap.day - a.fromSnap.day))
+          .slice(0, CAUSAL_AUTO_EXPAND_RECENT)
+          .map(iv => iv.ivKey)
+      );
+      _chartCollapsedIntervals.clear();
+      shownIntervals.forEach(iv => {
+        if (!newestKeys.has(iv.ivKey)) _chartCollapsedIntervals.add(iv.ivKey);
+      });
+      rerender();
+    };
+    cRight.appendChild(recentBtn);
+  }
 
   if (shownIntervals.length > 1) {
     const allCollapsed = shownIntervals.every(iv => _chartCollapsedIntervals.has(iv.ivKey));
@@ -1680,6 +1844,20 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
   cHint.className = 'hint';
   cHint.textContent = L('ov.chart.causal_hint');
   causalCard.appendChild(cHint);
+
+  const collapsedCount = shownIntervals.filter(iv => _chartCollapsedIntervals.has(iv.ivKey)).length;
+  if (collapsedCount > 0 && shownIntervals.length > CAUSAL_AUTO_FOLD_THRESHOLD) {
+    const foldBanner = document.createElement('button');
+    foldBanner.type = 'button';
+    foldBanner.className = 'small-btn secondary';
+    foldBanner.style.cssText = 'margin-bottom:8px; font-size:0.8em; color:#89dceb; border-color:#89dceb55;';
+    foldBanner.textContent = L('ov.chart.causal_auto_folded', { n: collapsedCount });
+    foldBanner.onclick = () => {
+      shownIntervals.forEach(iv => _chartCollapsedIntervals.delete(iv.ivKey));
+      rerender();
+    };
+    causalCard.appendChild(foldBanner);
+  }
 
   // 頂部分類統計快篩條
   const catBar = document.createElement('div');
@@ -1903,12 +2081,56 @@ function _renderTimelineCausalCard(host, displaySnaps, { hKeys, rerender }) {
 }
 
 function renderChartsTimelineView(host, ctx) {
-  const { data, showTip, moveTip, hideTip, rerender } = ctx;
+  const { data, showTip, moveTip, hideTip } = ctx;
   const { hKeys, activeMen, activeManIndexMap } = data;
   if (!hKeys.includes(chartTrendHero) && hKeys.length > 0) chartTrendHero = hKeys[0];
 
-  const state = { hKeys, activeMen, activeManIndexMap, showTip, moveTip, hideTip, rerender };
-  _renderTimelineSwimlaneCard(host, state);
-  const displaySnaps = _renderTimelineTrendCard(host, state);
-  _renderTimelineCausalCard(host, displaySnaps, state);
+  const swimHost = document.createElement('div');
+  const trendHost = document.createElement('div');
+  const causalHost = document.createElement('div');
+  host.append(swimHost, trendHost, causalHost);
+
+  let cachedSnaps = _buildMergedAndDisplaySnaps();
+
+  const renderSwimOnly = () => {
+    hideTip();
+    swimHost.innerHTML = '';
+    _renderTimelineSwimlaneCard(swimHost, { hKeys, showTip, moveTip, hideTip, rerender: renderSwimOnly });
+  };
+
+  const renderCausalOnly = () => {
+    hideTip();
+    causalHost.innerHTML = '';
+    _renderTimelineCausalCard(causalHost, cachedSnaps.displaySnaps, { hKeys, rerender: renderCausalOnly });
+  };
+
+  const renderTrendOnly = () => {
+    hideTip();
+    trendHost.innerHTML = '';
+    _renderTimelineTrendCard(trendHost, {
+      hKeys,
+      activeMen,
+      activeManIndexMap,
+      showTip,
+      moveTip,
+      hideTip,
+      rerenderTrend: renderTrendOnly,
+      rerenderTrendAndCausal: renderTrendAndCausal,
+      rerenderAfterZoom: () => {
+        renderTrendOnly();
+        renderCausalOnly();
+      },
+      precomputedSnaps: cachedSnaps
+    });
+  };
+
+  const renderTrendAndCausal = () => {
+    cachedSnaps = _buildMergedAndDisplaySnaps();
+    renderTrendOnly();
+    renderCausalOnly();
+  };
+
+  renderSwimOnly();
+  renderTrendOnly();
+  renderCausalOnly();
 }

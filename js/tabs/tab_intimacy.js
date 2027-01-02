@@ -1,11 +1,12 @@
 // === 主分頁「💕 親密與懷孕」（tab_intimacy.js）：🧹 經歷清理與還原（全女角殘留總表 ⇄ 純潔還原與定向抹除） ===
 
-let _intimacyActiveView = 'traces'; // 'traces' | 'cleanup'
+let _intimacyActiveView = 'traces'; // 'traces' | 'highlights' | 'cleanup'
 let _tracesHeroFilter = 'ALL';
 let _tracesCatFilter = 'ALL';
 let _tracesSearch = '';
 let _tracesSortBy = 'hero';         // 'hero' | 'category' | 'day'
 let _tracesShowRawKeys = false;
+let _hlOnlyNotable = false;
 
 let _cleanupHeroKey = '';
 let _cleanupActorKey = '';
@@ -20,6 +21,7 @@ if (typeof registerSessionResetHook === 'function') {
     _tracesSearch = '';
     _tracesSortBy = 'hero';
     _tracesShowRawKeys = false;
+    _hlOnlyNotable = false;
     _cleanupHeroKey = '';
     _cleanupActorKey = '';
     auditHeroineKey = '';
@@ -405,7 +407,251 @@ function _renderTracesSubView(wrap) {
 }
 
 // ==========================================
-// 視角 2：✨ 純潔還原與定向抹除（內嵌 pure_reset ＋ 因果分流之男女定向抹除）
+// 視角 2：📖 全女角初體驗（有意識 ⇄ 無意識）與多人後宮經歷（純唯讀）
+// ==========================================
+function _renderHighlightsSubView(wrap) {
+  const summary = (typeof summarizeAllHeroinesIntimacyHighlights === 'function')
+    ? summarizeAllHeroinesIntimacyHighlights(saveData)
+    : { rows: [], notableCount: 0, haremCount: 0, splitCount: 0 };
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const h3 = document.createElement('h3');
+  const hTitle = document.createElement('span');
+  hTitle.textContent = L('intimacy.hl.title');
+  h3.appendChild(hTitle);
+
+  const filterLbl = document.createElement('label');
+  filterLbl.className = 'progress-toggle-pill';
+  filterLbl.style.padding = '4px 9px';
+  const filterChk = document.createElement('input');
+  filterChk.type = 'checkbox';
+  filterChk.checked = _hlOnlyNotable;
+  const filterSp = document.createElement('span');
+  filterSp.textContent = L('intimacy.hl.filter_notable', { n: summary.notableCount });
+  filterLbl.append(filterChk, filterSp);
+  h3.appendChild(filterLbl);
+  card.appendChild(h3);
+
+  const hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.style.marginBottom = '10px';
+  hint.textContent = L('intimacy.hl.hint');
+  card.appendChild(hint);
+
+  const listHost = document.createElement('div');
+  card.appendChild(listHost);
+
+  const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+
+  const renderTable = () => {
+    listHost.innerHTML = '';
+    const shown = _hlOnlyNotable ? summary.rows.filter(r => r.isNotable) : summary.rows;
+    if (shown.length === 0) {
+      const emp = document.createElement('div');
+      emp.className = 'ongoing-empty-card';
+      emp.style.cssText = 'background:#11111b; border:1px dashed #313244; border-radius:8px; padding:22px 14px;';
+      emp.textContent = L('intimacy.hl.empty_notable');
+      listHost.appendChild(emp);
+      return;
+    }
+
+    const tblWrap = document.createElement('div');
+    tblWrap.className = 'intimacy-table-wrap';
+    const tbl = document.createElement('table');
+    tbl.className = 'rel-table';
+
+    const thead = document.createElement('thead');
+    const htr = document.createElement('tr');
+    [
+      _intL('intimacy.traces.th_hero', '女角'),
+      L('intimacy.hl.th_first_all'),
+      L('intimacy.hl.th_first_aware'),
+      L('intimacy.hl.th_last_sex'),
+      L('intimacy.hl.th_trio_with'),
+      _intL('intimacy.traces.th_act', '操作')
+    ].forEach(t => {
+      const th = document.createElement('th');
+      th.textContent = t;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    shown.forEach(row => {
+      const tr = document.createElement('tr');
+
+      // 1) 女角
+      const tdH = document.createElement('td');
+      const hBtn = document.createElement('button');
+      hBtn.type = 'button';
+      hBtn.className = `char-link hc-${row.hKey}`;
+      hBtn.style.cssText = 'background:none; border:none; padding:0; font:inherit; font-weight:bold; cursor:pointer;';
+      hBtn.textContent = getHeroineName(row.hKey, true);
+      hBtn.onclick = () => {
+        if (typeof switchSection === 'function') switchSection('characters', `hero:${row.hKey}`);
+      };
+      tdH.appendChild(hBtn);
+
+      // 2) 客觀初體驗 (all)
+      const tdAll = document.createElement('td');
+      if (!row.firstSexAll) {
+        tdAll.textContent = '—';
+        tdAll.style.color = 'var(--text-muted)';
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center;';
+        const who = document.createElement('strong');
+        who.textContent = row.firstSexAll.isPast ? L('intimacy.hl.past_partner') : _intActorLabel(row.firstSexAll.actor);
+        box.appendChild(who);
+        if (row.firstSexAll.day !== null && row.firstSexAll.day > 0) {
+          const dTag = document.createElement('span');
+          dTag.className = 'badge-day';
+          dTag.textContent = `D${row.firstSexAll.day}`;
+          box.appendChild(dTag);
+        }
+        if (row.firstSexAll.isUnaware) {
+          const uTag = document.createElement('span');
+          uTag.className = 'mini-tag danger';
+          uTag.textContent = L('intimacy.hl.unaware_badge');
+          box.appendChild(uTag);
+        }
+        tdAll.appendChild(box);
+      }
+
+      // 3) 有意識初體驗 (aware)
+      const tdAw = document.createElement('td');
+      if (!row.firstSexAware) {
+        if (row.firstSexAll && !row.firstSexAll.isPast) {
+          const sp = document.createElement('span');
+          sp.className = 'mini-tag warn';
+          sp.textContent = L('intimacy.hl.no_aware_yet');
+          tdAw.appendChild(sp);
+        } else {
+          tdAw.textContent = '—';
+          tdAw.style.color = 'var(--text-muted)';
+        }
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center;';
+        const who = document.createElement('strong');
+        who.textContent = _intActorLabel(row.firstSexAware.actor);
+        box.appendChild(who);
+        if (row.firstSexAware.day !== null && row.firstSexAware.day > 0) {
+          const dTag = document.createElement('span');
+          dTag.className = 'badge-day';
+          dTag.textContent = `D${row.firstSexAware.day}`;
+          box.appendChild(dTag);
+        }
+        if (row.hasFirstSexSplit) {
+          const spTag = document.createElement('span');
+          spTag.className = 'mini-tag warn';
+          spTag.textContent = L('intimacy.hl.split_badge');
+          box.appendChild(spTag);
+        }
+        tdAw.appendChild(box);
+      }
+
+      // 4) 最近一次親密 (self.last_sex)
+      const tdLast = document.createElement('td');
+      if (!row.lastSex) {
+        tdLast.textContent = '—';
+        tdLast.style.color = 'var(--text-muted)';
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center;';
+        const who = document.createElement('span');
+        who.textContent = _intActorLabel(row.lastSex.actor);
+        box.appendChild(who);
+        if (row.lastSex.day !== null && row.lastSex.day > 0) {
+          const dTag = document.createElement('span');
+          dTag.className = 'badge-day';
+          dTag.textContent = `D${row.lastSex.day}`;
+          box.appendChild(dTag);
+        }
+        if (row.lastSex.harem) {
+          const hrTag = document.createElement('span');
+          hrTag.className = 'mini-tag info';
+          hrTag.textContent = L('intimacy.hl.harem_badge');
+          hrTag.title = L('common.param_prefix', { param: 'self.last_sex.harem' });
+          box.appendChild(hrTag);
+        }
+        if (row.lastSex.sleeping) {
+          const slTag = document.createElement('span');
+          slTag.className = 'mini-tag danger';
+          slTag.textContent = L('intimacy.hl.unaware_badge');
+          box.appendChild(slTag);
+        }
+        tdLast.appendChild(box);
+      }
+
+      // 5) 多人後宮同場紀錄 (sides.<actor>.trio_with[])
+      const tdTrio = document.createElement('td');
+      tdTrio.style.textAlign = 'left';
+      if (row.trioRecords.length === 0) {
+        tdTrio.textContent = '—';
+        tdTrio.style.textAlign = 'center';
+        tdTrio.style.color = 'var(--text-muted)';
+      } else {
+        const wrapBox = document.createElement('div');
+        wrapBox.style.cssText = 'display:flex; flex-direction:column; gap:4px;';
+        row.trioRecords.forEach(trRec => {
+          const line = document.createElement('div');
+          line.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; align-items:center;';
+          const aChip = document.createElement('span');
+          aChip.className = 'mini-tag info';
+          aChip.textContent = `👑 ${_intActorLabel(trRec.actorKey)}`;
+          aChip.title = L('common.param_prefix', { param: `sides.${trRec.actorKey}.trio_with` });
+          const pTxt = document.createElement('span');
+          pTxt.style.fontSize = '0.86em';
+          pTxt.textContent = trRec.partners.map(pk => getHeroineName(pk, true)).join(sep);
+          line.append(aChip, pTxt);
+          wrapBox.appendChild(line);
+        });
+        tdTrio.appendChild(wrapBox);
+      }
+
+      // 6) 操作：跳轉定向抹除
+      const tdAct = document.createElement('td');
+      const goBtn = document.createElement('button');
+      goBtn.type = 'button';
+      goBtn.className = 'small-btn secondary';
+      goBtn.textContent = L('intimacy.hl.btn_goto_cleanup');
+      goBtn.onclick = () => {
+        _cleanupHeroKey = row.hKey;
+        auditHeroineKey = row.hKey;
+        const pickActor = (row.firstSexAll && !row.firstSexAll.isPast && row.firstSexAll.actor)
+          || row.lastSex?.actor
+          || row.trioRecords[0]?.actorKey
+          || '';
+        if (pickActor) _cleanupActorKey = pickActor;
+        _intimacyActiveView = 'cleanup';
+        renderEditor();
+      };
+      tdAct.appendChild(goBtn);
+
+      tr.append(tdH, tdAll, tdAw, tdLast, tdTrio, tdAct);
+      tbody.appendChild(tr);
+    });
+
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    listHost.appendChild(tblWrap);
+  };
+
+  filterChk.onchange = (e) => {
+    _hlOnlyNotable = e.target.checked;
+    renderTable();
+  };
+
+  renderTable();
+  wrap.appendChild(card);
+}
+
+// ==========================================
+// 視角 3：✨ 純潔還原與定向抹除（內嵌 pure_reset ＋ 因果分流之男女定向抹除）
 // ==========================================
 function _renderCleanupSubView(wrap) {
   const pureHost = document.createElement('div');
@@ -521,7 +767,24 @@ function _renderCleanupSubView(wrap) {
       sp.textContent = it.txt;
       statBar.appendChild(sp);
     });
-    if (impact.isFirstSex || impact.isFirstPartner) {
+    if (impact.isFirstSexAll && !impact.isFirstSexAware) {
+      const fsTag = document.createElement('span');
+      fsTag.className = 'mini-tag danger';
+      fsTag.textContent = L('intimacy.cleanup.badge_first_unaware');
+      statBar.appendChild(fsTag);
+    } else if (impact.isFirstSexAll && impact.isFirstSexAware) {
+      const fsTag = document.createElement('span');
+      fsTag.className = 'mini-tag danger';
+      fsTag.textContent = impact.firstSexIsUnaware
+        ? L('intimacy.cleanup.badge_first_unaware')
+        : L('intimacy.cleanup.badge_first_aware');
+      statBar.appendChild(fsTag);
+    } else if (!impact.isFirstSexAll && impact.isFirstSexAware) {
+      const fsTag = document.createElement('span');
+      fsTag.className = 'mini-tag warn';
+      fsTag.textContent = L('intimacy.cleanup.badge_first_subj');
+      statBar.appendChild(fsTag);
+    } else if (impact.isFirstPartner) {
       const fsTag = document.createElement('span');
       fsTag.className = 'mini-tag danger';
       fsTag.textContent = _intL('intimacy.cleanup.badge_first_sex', '★ 此對象為初體驗');
@@ -532,6 +795,23 @@ function _renderCleanupSubView(wrap) {
       fkTag.className = 'mini-tag warn';
       fkTag.textContent = _intL('intimacy.cleanup.badge_first_kiss', '★ 此對象為初吻');
       statBar.appendChild(fkTag);
+    }
+    if (Array.isArray(impact.trioWith) && impact.trioWith.length > 0) {
+      const sep = (typeof window !== 'undefined' && window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
+      const trioTag = document.createElement('span');
+      trioTag.className = 'mini-tag info';
+      trioTag.textContent = L('intimacy.cleanup.badge_trio_with', {
+        list: impact.trioWith.map(hk => getHeroineName(hk, true)).join(sep)
+      });
+      trioTag.title = L('common.param_prefix', { param: `sides.${_cleanupActorKey}.trio_with` });
+      statBar.appendChild(trioTag);
+    }
+    if (impact.lastSexIsHaremWithActor) {
+      const lhTag = document.createElement('span');
+      lhTag.className = 'mini-tag info';
+      lhTag.textContent = L('intimacy.cleanup.badge_last_harem');
+      lhTag.title = L('common.param_prefix', { param: 'self.last_sex.harem' });
+      statBar.appendChild(lhTag);
     }
     pairCard.appendChild(statBar);
 
@@ -638,13 +918,13 @@ function renderSexDetailAuditor(area) {
   if (typeof window !== 'undefined' && window._pendingIntimacySubView) {
     const req = window._pendingIntimacySubView;
     window._pendingIntimacySubView = null;
-    if (req === 'traces' || req === 'cleanup') {
+    if (req === 'traces' || req === 'highlights' || req === 'cleanup') {
       _intimacyActiveView = req;
     } else if (req === 'raw_ledger') {
       _intimacyActiveView = 'cleanup';
     }
   }
-  if (!['traces', 'cleanup'].includes(_intimacyActiveView)) {
+  if (!['traces', 'highlights', 'cleanup'].includes(_intimacyActiveView)) {
     _intimacyActiveView = 'traces';
   }
 
@@ -658,6 +938,9 @@ function renderSexDetailAuditor(area) {
   const resCount = (typeof collectAllHeroineResidualStates === 'function')
     ? collectAllHeroineResidualStates(saveData).length
     : 0;
+  const hlNotableCount = (typeof summarizeAllHeroinesIntimacyHighlights === 'function')
+    ? summarizeAllHeroinesIntimacyHighlights(saveData).notableCount
+    : 0;
 
   const viewBar = document.createElement('div');
   viewBar.className = 'chart-view-bar';
@@ -665,8 +948,9 @@ function renderSexDetailAuditor(area) {
   seg.className = 'ov-seg-group chart-view-seg';
 
   [
-    { id: 'traces',  label: `${_intL('intimacy.view.traces', '🧼 殘留與特殊狀態清理')}${resCount > 0 ? ` (${resCount})` : ''}` },
-    { id: 'cleanup', label: _intL('intimacy.view.cleanup', '✨ 純潔還原與定向抹除') }
+    { id: 'traces',     label: `${_intL('intimacy.view.traces', '🧼 殘留與特殊狀態清理')}${resCount > 0 ? ` (${resCount})` : ''}` },
+    { id: 'highlights', label: `${L('intimacy.view.highlights')}${hlNotableCount > 0 ? ` (${hlNotableCount})` : ''}` },
+    { id: 'cleanup',    label: _intL('intimacy.view.cleanup', '✨ 純潔還原與定向抹除') }
   ].forEach(vd => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -683,6 +967,8 @@ function renderSexDetailAuditor(area) {
 
   if (_intimacyActiveView === 'traces') {
     _renderTracesSubView(wrap);
+  } else if (_intimacyActiveView === 'highlights') {
+    _renderHighlightsSubView(wrap);
   } else {
     _renderCleanupSubView(wrap);
   }

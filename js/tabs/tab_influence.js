@@ -1,8 +1,9 @@
 // === 主分頁「🎭 關係手段」（tab_influence.js）：📅 約會排程、💊 用藥與薰香（施藥薰香工坊 ⇄ 歷史與現場清理）、🕵️ 把柄流言與現場保險套、📷 相片總路由 ===
 
-let intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc" };
+let intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc", haremOnly: false };
 let rumorFilters = { actor: "ALL", about: "ALL", kind: "ALL", sort: "day_desc" };
 let _intelActiveSubView = 'knowledge'; // 'knowledge' | 'rumors' | 'condoms'
+let _intelEditingWithItem = null;
 let _drugActiveSubView = 'workshop';   // 'workshop' | 'records'
 let drugLogFilters = { target: "ALL", drug: "ALL", via: "ALL", sort: "day_desc" };
 let condomFilters = { hero: "ALL", actor: "ALL", found: "ALL", sort: "day_desc" };
@@ -34,13 +35,15 @@ const INFLUENCE_INCENSE_ITEMS = ['aphro_incense', 'sleep_incense'];
 
 function openIntelHubForHolder(holderId = "ALL") {
   _intelActiveSubView = 'knowledge';
+  _intelEditingWithItem = null;
   intelFilters = {
     holder: holderId || "ALL",
     actor: "ALL",
     about: "ALL",
     kind: "ALL",
     source: "ALL",
-    sort: "day_desc"
+    sort: "day_desc",
+    haremOnly: false
   };
   if (typeof switchSection === 'function') {
     const targetSec = (typeof MAIN_SECTION_ORDER !== 'undefined' && Array.isArray(MAIN_SECTION_ORDER) && MAIN_SECTION_ORDER.includes('influence'))
@@ -54,8 +57,9 @@ function openIntelHubForHolder(holderId = "ALL") {
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
     _intelActiveSubView = 'knowledge';
+    _intelEditingWithItem = null;
     _drugActiveSubView = 'workshop';
-    intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc" };
+    intelFilters = { holder: "ALL", actor: "ALL", about: "ALL", kind: "ALL", source: "ALL", sort: "day_desc", haremOnly: false };
     rumorFilters = { actor: "ALL", about: "ALL", kind: "ALL", sort: "day_desc" };
     drugLogFilters = { target: "ALL", drug: "ALL", via: "ALL", sort: "day_desc" };
     condomFilters = { hero: "ALL", actor: "ALL", found: "ALL", sort: "day_desc" };
@@ -217,20 +221,17 @@ function _buildInfluenceFilterSelect(label, key, mapObj, stateObj) {
 }
 
 // ==========================================
-// 子分頁 3：🕵️ 把柄與流言庫（第 3 層級切換：角色把柄秘密 / 人里流言資料庫 / 現場用過保險套）
 // ==========================================
-function renderIntelEditor(area) {
-  if (!saveData) {
-    area.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
-    return;
-  }
-
+// 子分頁 3：🕵️ 把柄與流言庫（純收集輔助 ＋ 3 子頁獨立渲染器）
+// ==========================================
+function _collectAllIntelEntries() {
   const allEntries = [];
   const holdersSet = new Map([["ALL", L('influence.intel.all_holder')]]);
   const actorsSet = new Map([["ALL", L('influence.intel.all_actor')]]);
   const aboutsSet = new Map([["ALL", L('influence.intel.all_about')]]);
   const kindsSet = new Map([["ALL", L('influence.intel.all_kind')]]);
   const sourcesSet = new Map([["ALL", L('influence.intel.all_source')]]);
+  let haremCount = 0;
 
   const addEntries = (hId, hLabel, arr) => {
     if (!Array.isArray(arr)) return;
@@ -238,6 +239,12 @@ function renderIntelEditor(area) {
     arr.forEach((item, idx) => {
       if (item.actor) actorsSet.set(item.actor, _getInfluenceActorOptionLabel(item.actor));
       if (item.about) aboutsSet.set(item.about, _getInfluenceActorOptionLabel(item.about));
+      if (Array.isArray(item.with) && item.with.length > 0) {
+        haremCount += 1;
+        item.with.forEach(wId => {
+          if (wId) aboutsSet.set(wId, _getInfluenceActorOptionLabel(wId));
+        });
+      }
       if (item.kind) kindsSet.set(item.kind, SPECIAL_EVENT_LABELS[item.kind] || item.kind);
       if (item.source) sourcesSet.set(item.source, SOURCE_LABELS[item.source] || item.source);
       allEntries.push({ hId, hLabel, item, arr, idx });
@@ -252,6 +259,591 @@ function renderIntelEditor(area) {
     if (saveData.men[mKey]?.knowledge) addEntries(mKey, `🧑 ${saveData.men[mKey].name || mKey}`, saveData.men[mKey].knowledge);
   });
 
+  return { allEntries, holdersSet, actorsSet, aboutsSet, kindsSet, sourcesSet, haremCount };
+}
+
+function _buildIntelWithEditorRow(item, colSpan) {
+  const trEdit = document.createElement('tr');
+  trEdit.className = 'intel-with-edit-row';
+  const td = document.createElement('td');
+  td.colSpan = colSpan;
+  td.style.cssText = 'text-align:left; background:#11111b; padding:8px 12px;';
+
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:6px;';
+
+  const lbl = document.createElement('span');
+  lbl.style.cssText = 'font-size:0.82em; color:#89dceb; font-weight:bold;';
+  lbl.textContent = L('influence.intel.edit_with_label');
+  wrap.appendChild(lbl);
+
+  const curWith = Array.isArray(item.with) ? item.with.filter(Boolean) : [];
+  const curSet = new Set(curWith);
+  const allHeroKeys = (typeof getAllHeroineKeys === 'function')
+    ? getAllHeroineKeys()
+    : Object.keys(saveData?.heroines || {});
+  const extraUnknowns = curWith.filter(w => !allHeroKeys.includes(w));
+  const pool = [...allHeroKeys, ...extraUnknowns].filter(hk => hk !== item.about);
+
+  pool.forEach(hk => {
+    const selected = curSet.has(hk);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `pill ${selected ? 'selected' : ''}`;
+    btn.textContent = `🎀 ${getHeroineName(hk, true)}`;
+    btn.onclick = () => {
+      const next = selected ? curWith.filter(x => x !== hk) : [...curWith, hk];
+      if (next.length === 0) {
+        delete item.with;
+      } else {
+        item.with = next;
+      }
+      notifyDataChanged();
+    };
+    wrap.appendChild(btn);
+  });
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'small-btn secondary';
+  closeBtn.style.marginLeft = 'auto';
+  closeBtn.textContent = L('common.close');
+  closeBtn.onclick = () => {
+    _intelEditingWithItem = null;
+    renderEditor();
+  };
+  wrap.appendChild(closeBtn);
+
+  td.appendChild(wrap);
+  trEdit.appendChild(td);
+  return trEdit;
+}
+
+// 第 3 層子頁 1：🕵️ 角色掌握的目擊把柄與秘密（統一表格式 ＋ with[] 多人同場 ＋ 批次刪除）
+function _renderIntelKnowledgeSubView(area, intelData) {
+  const { allEntries, holdersSet, actorsSet, aboutsSet, kindsSet, sourcesSet, haremCount } = intelData;
+
+  if (intelFilters.holder !== "ALL" && !holdersSet.has(intelFilters.holder)) intelFilters.holder = "ALL";
+  if (intelFilters.actor !== "ALL" && !actorsSet.has(intelFilters.actor)) intelFilters.actor = "ALL";
+  if (intelFilters.about !== "ALL" && !aboutsSet.has(intelFilters.about)) intelFilters.about = "ALL";
+  if (intelFilters.kind !== "ALL" && !kindsSet.has(intelFilters.kind)) intelFilters.kind = "ALL";
+  if (intelFilters.source !== "ALL" && !sourcesSet.has(intelFilters.source)) intelFilters.source = "ALL";
+
+  const filtered = allEntries.filter(e => {
+    if (intelFilters.holder !== "ALL" && e.hId !== intelFilters.holder) return false;
+    if (intelFilters.actor !== "ALL" && e.item.actor !== intelFilters.actor) return false;
+    if (intelFilters.about !== "ALL") {
+      const hitAbout = e.item.about === intelFilters.about;
+      const hitWith = Array.isArray(e.item.with) && e.item.with.includes(intelFilters.about);
+      if (!hitAbout && !hitWith) return false;
+    }
+    if (intelFilters.kind !== "ALL" && e.item.kind !== intelFilters.kind) return false;
+    if (intelFilters.source !== "ALL" && e.item.source !== intelFilters.source) return false;
+    if (intelFilters.haremOnly && !(Array.isArray(e.item.with) && e.item.with.length > 0)) return false;
+    return true;
+  });
+  if (intelFilters.sort === "day_desc") filtered.sort((a, b) => (b.item.day || 0) - (a.item.day || 0));
+  else if (intelFilters.sort === "day_asc") filtered.sort((a, b) => (a.item.day || 0) - (b.item.day || 0));
+  else filtered.sort((a, b) => a.hId.localeCompare(b.hId) || ((b.item.day || 0) - (a.item.day || 0)));
+
+  const kCard = document.createElement('div');
+  kCard.className = 'card';
+
+  const kHead = document.createElement('h3');
+  const kHeadSpan = document.createElement('span');
+  kHeadSpan.textContent = L('influence.intel.title');
+  kHeadSpan.title = L('common.param_prefix', { param: 'pc.knowledge / heroines.*.knowledge / men.*.knowledge' });
+  kHead.appendChild(kHeadSpan);
+
+  const headRight = document.createElement('div');
+  headRight.style.cssText = 'display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;';
+
+  const haremLbl = document.createElement('label');
+  haremLbl.className = 'progress-toggle-pill';
+  haremLbl.style.padding = '4px 9px';
+  const haremChk = document.createElement('input');
+  haremChk.type = 'checkbox';
+  haremChk.checked = Boolean(intelFilters.haremOnly);
+  haremChk.onchange = (e) => {
+    intelFilters.haremOnly = e.target.checked;
+    renderEditor();
+  };
+  const haremSp = document.createElement('span');
+  haremSp.textContent = L('influence.intel.harem_only', { n: haremCount });
+  haremLbl.append(haremChk, haremSp);
+  headRight.appendChild(haremLbl);
+
+  const batchDelBtn = document.createElement('button');
+  batchDelBtn.type = 'button';
+  batchDelBtn.className = 'danger-btn';
+  batchDelBtn.textContent = L('influence.intel.btn_batch_del', { n: filtered.length });
+  batchDelBtn.disabled = filtered.length === 0;
+  batchDelBtn.onclick = () => {
+    if (filtered.length === 0) return;
+    if (!confirm(L('influence.intel.confirm_batch_del', { n: filtered.length }))) return;
+    const byArr = new Map();
+    filtered.forEach(entry => {
+      if (!byArr.has(entry.arr)) byArr.set(entry.arr, new Set());
+      byArr.get(entry.arr).add(entry.item);
+    });
+    byArr.forEach((itemSet, arr) => {
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (itemSet.has(arr[i])) arr.splice(i, 1);
+      }
+    });
+    _intelEditingWithItem = null;
+    notifyDataChanged();
+  };
+  headRight.appendChild(batchDelBtn);
+  kHead.appendChild(headRight);
+  kCard.appendChild(kHead);
+
+  const fGrid = document.createElement('div');
+  fGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; background:#11111b; padding:10px; border-radius:6px; border:1px solid #313244; margin-bottom:10px;';
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_holder'), "holder", holdersSet, intelFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_actor'), "actor", actorsSet, intelFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_about'), "about", aboutsSet, intelFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_kind'), "kind", kindsSet, intelFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_source'), "source", sourcesSet, intelFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_sort'), "sort", new Map([
+    ["day_desc", L('influence.intel.sort_desc')],
+    ["day_asc", L('influence.intel.sort_asc')],
+    ["holder", L('influence.intel.sort_holder')]
+  ]), intelFilters));
+  kCard.appendChild(fGrid);
+
+  if (filtered.length === 0) {
+    const emp = document.createElement('div');
+    emp.style.color = '#7f849c';
+    emp.textContent = L('influence.intel.empty');
+    kCard.appendChild(emp);
+    area.appendChild(kCard);
+    return;
+  }
+
+  const tblWrap = document.createElement('div');
+  tblWrap.className = 'influence-table-wrap';
+  const tbl = document.createElement('table');
+  tbl.className = 'rel-table influence-table';
+  tbl.innerHTML = `<thead><tr>
+    <th>${escapeHtml(L('modal.intel.th_day'))}</th>
+    <th>${escapeHtml(L('influence.intel.lbl_holder'))}</th>
+    <th>${escapeHtml(L('modal.intel.th_actor'))}</th>
+    <th>${escapeHtml(L('modal.intel.th_about'))}</th>
+    <th>${escapeHtml(L('modal.intel.th_kind'))}</th>
+    <th>${escapeHtml(L('modal.intel.th_source'))}</th>
+    <th>${escapeHtml(L('modal.intel.th_room'))}</th>
+    <th>${escapeHtml(L('modal.intel.th_act'))}</th>
+  </tr></thead>`;
+
+  const tbody = document.createElement('tbody');
+  filtered.forEach(entry => {
+    const { hId, item, arr } = entry;
+    const tr = document.createElement('tr');
+
+    const tdDay = document.createElement('td');
+    tdDay.innerHTML = `<span class="badge-day">Day ${escapeHtml(item.day ?? '?')}</span>`;
+
+    const tdHolder = document.createElement('td');
+    tdHolder.appendChild(_buildInfluenceActorBadgeEl(hId));
+
+    const tdActor = document.createElement('td');
+    tdActor.appendChild(_buildInfluenceActorBadgeEl(item.actor));
+
+    const tdAbout = document.createElement('td');
+    tdAbout.appendChild(_buildInfluenceActorBadgeEl(item.about));
+    const withList = Array.isArray(item.with) ? item.with.filter(Boolean) : [];
+    if (withList.length > 0) {
+      const withBox = document.createElement('div');
+      withBox.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center; margin-top:4px;';
+      withBox.title = L('common.param_prefix', { param: 'knowledge[].with' });
+      const wPref = document.createElement('span');
+      wPref.className = 'mini-tag info';
+      wPref.textContent = L('influence.intel.with_prefix');
+      withBox.appendChild(wPref);
+      withList.forEach(wId => {
+        withBox.appendChild(_buildInfluenceActorBadgeEl(wId));
+      });
+      tdAbout.appendChild(withBox);
+    }
+
+    const tdKind = document.createElement('td');
+    const kindCode = document.createElement('code');
+    kindCode.textContent = SPECIAL_EVENT_LABELS[item.kind] || item.kind || L('common.unknown');
+    if (item.kind) kindCode.title = L('common.param_prefix', { param: item.kind });
+    tdKind.appendChild(kindCode);
+
+    const tdSrc = document.createElement('td');
+    tdSrc.textContent = SOURCE_LABELS[item.source] || item.source || L('common.unknown');
+    if (item.source) tdSrc.title = L('common.param_prefix', { param: item.source });
+
+    const tdRoom = document.createElement('td');
+    const rId = item.room || item.place || '';
+    if (rId) {
+      const rLink = document.createElement('button');
+      rLink.type = 'button';
+      rLink.className = 'char-link';
+      rLink.style.cssText = 'background:none; border:none; padding:0; font:inherit; cursor:pointer;';
+      rLink.textContent = _formatInfluenceRoomShort(rId);
+      rLink.title = `${L('ov.status.open_map_tip')} (${rId})`;
+      rLink.onclick = () => {
+        if (typeof openCharacterMapModal === 'function') openCharacterMapModal(rId);
+      };
+      tdRoom.appendChild(rLink);
+    } else {
+      tdRoom.textContent = '—';
+      tdRoom.style.color = 'var(--text-muted)';
+    }
+
+    const tdAct = document.createElement('td');
+    const actGrp = document.createElement('div');
+    actGrp.style.cssText = 'display:inline-flex; gap:5px; align-items:center; justify-content:center; flex-wrap:wrap;';
+
+    const withBtn = document.createElement('button');
+    withBtn.type = 'button';
+    withBtn.className = `small-btn ${_intelEditingWithItem === item ? 'info-btn' : 'secondary'}`;
+    withBtn.textContent = L('influence.intel.btn_edit_with');
+    withBtn.title = L('influence.intel.btn_edit_with_tip');
+    withBtn.onclick = () => {
+      _intelEditingWithItem = (_intelEditingWithItem === item) ? null : item;
+      renderEditor();
+    };
+    actGrp.appendChild(withBtn);
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'danger-btn';
+    del.textContent = L('common.btn_delete');
+    del.onclick = () => {
+      if (_intelEditingWithItem === item) _intelEditingWithItem = null;
+      const curIdx = arr.indexOf(item);
+      if (curIdx >= 0) arr.splice(curIdx, 1);
+      notifyDataChanged();
+    };
+    actGrp.appendChild(del);
+    tdAct.appendChild(actGrp);
+
+    tr.append(tdDay, tdHolder, tdActor, tdAbout, tdKind, tdSrc, tdRoom, tdAct);
+    tbody.appendChild(tr);
+
+    if (_intelEditingWithItem === item) {
+      tbody.appendChild(_buildIntelWithEditorRow(item, 8));
+    }
+  });
+  tbl.appendChild(tbody);
+  tblWrap.appendChild(tbl);
+  kCard.appendChild(tblWrap);
+  area.appendChild(kCard);
+}
+
+// 第 3 層子頁 2：🗣️ 人里流言資料庫（新增流言 ＋ 篩選排序 ＋ 行內編輯擴散度 ＋ 批次刪除）
+function _renderIntelRumorsSubView(area, rumors) {
+  const rActorSet = new Map([["ALL", L('influence.intel.all_actor')]]);
+  const rAboutSet = new Map([["ALL", L('influence.intel.all_about')]]);
+  const rKindSet = new Map([["ALL", L('influence.intel.all_kind')]]);
+
+  rumors.forEach(r => {
+    if (r.actor) rActorSet.set(r.actor, _getInfluenceActorOptionLabel(r.actor));
+    if (r.about) rAboutSet.set(r.about, _getInfluenceActorOptionLabel(r.about));
+    if (r.kind) rKindSet.set(r.kind, SPECIAL_EVENT_LABELS[r.kind] || r.kind);
+  });
+
+  if (rumorFilters.actor !== "ALL" && !rActorSet.has(rumorFilters.actor)) rumorFilters.actor = "ALL";
+  if (rumorFilters.about !== "ALL" && !rAboutSet.has(rumorFilters.about)) rumorFilters.about = "ALL";
+  if (rumorFilters.kind !== "ALL" && !rKindSet.has(rumorFilters.kind)) rumorFilters.kind = "ALL";
+
+  const filteredRumors = rumors.filter(r => {
+    if (rumorFilters.actor !== "ALL" && r.actor !== rumorFilters.actor) return false;
+    if (rumorFilters.about !== "ALL" && r.about !== rumorFilters.about) return false;
+    if (rumorFilters.kind !== "ALL" && r.kind !== rumorFilters.kind) return false;
+    return true;
+  });
+
+  if (rumorFilters.sort === 'day_asc') {
+    filteredRumors.sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0));
+  } else if (rumorFilters.sort === 'power_desc') {
+    filteredRumors.sort((a, b) => (Number(b.power) || 0) - (Number(a.power) || 0) || ((Number(b.day) || 0) - (Number(a.day) || 0)));
+  } else if (rumorFilters.sort === 'power_asc') {
+    filteredRumors.sort((a, b) => (Number(a.power) || 0) - (Number(b.power) || 0) || ((Number(b.day) || 0) - (Number(a.day) || 0)));
+  } else {
+    filteredRumors.sort((a, b) => (Number(b.day) || 0) - (Number(a.day) || 0));
+  }
+
+  const rCard = document.createElement('div');
+  rCard.className = 'card';
+  const rHead = document.createElement('h3');
+  const rHeadSpan = document.createElement('span');
+  rHeadSpan.textContent = L('influence.rumor.title');
+  rHeadSpan.title = L('common.param_prefix', { param: 'flags.town_rumors' });
+  rHead.appendChild(rHeadSpan);
+
+  if (rumors.length > 0) {
+    const batchDelRumorBtn = document.createElement('button');
+    batchDelRumorBtn.type = 'button';
+    batchDelRumorBtn.className = 'danger-btn';
+    batchDelRumorBtn.textContent = L('influence.rumor.btn_batch_del', { n: filteredRumors.length });
+    batchDelRumorBtn.disabled = filteredRumors.length === 0;
+    batchDelRumorBtn.onclick = () => {
+      if (filteredRumors.length === 0) return;
+      if (!confirm(L('influence.rumor.confirm_batch_del', { n: filteredRumors.length }))) return;
+      const delSet = new Set(filteredRumors);
+      for (let i = rumors.length - 1; i >= 0; i--) {
+        if (delSet.has(rumors[i])) rumors.splice(i, 1);
+      }
+      notifyDataChanged();
+    };
+    rHead.appendChild(batchDelRumorBtn);
+  }
+  rCard.appendChild(rHead);
+
+  // 新增／捏造人里流言列（依 save_22 實檔格式：{ about, actor, day, fake, kind, place, power: 10, via: "pc" }）
+  const allHeroIdsR = (typeof getAllHeroineKeys === 'function' ? getAllHeroineKeys() : Object.keys(saveData?.heroines || {}))
+    .filter(k => Boolean(saveData?.heroines?.[k]));
+  const activeManIdsR = (typeof getActiveManKeys === 'function' ? getActiveManKeys() : Object.keys(saveData?.men || {}));
+  const actorChoicesR = [...activeManIdsR, 'pc'];
+  const rumorKindOpts = ['sex', 'date', 'date_plan', 'kissed', 'lover', 'broke_up', 'entered', 'paid', 'force', 'pregnancy', 'pregnant_look', 'trace'];
+  const allRoomOptsR = (typeof VERIFIED_OPTIONS !== 'undefined' && Array.isArray(VERIFIED_OPTIONS.map_location))
+    ? VERIFIED_OPTIONS.map_location
+    : [];
+
+  const addRBar = document.createElement('div');
+  addRBar.className = 'rumor-add-bar';
+
+  const addActorSel = document.createElement('select');
+  addActorSel.style.width = 'auto';
+  addActorSel.title = L('influence.intel.lbl_actor');
+  actorChoicesR.forEach(aid => {
+    const o = document.createElement('option');
+    o.value = aid;
+    o.textContent = _getInfluenceActorOptionLabel(aid);
+    addActorSel.appendChild(o);
+  });
+
+  const addAboutSel = document.createElement('select');
+  addAboutSel.style.width = 'auto';
+  addAboutSel.title = L('influence.intel.lbl_about');
+  allHeroIdsR.forEach(hk => {
+    const o = document.createElement('option');
+    o.value = hk;
+    o.textContent = `🎀 ${getHeroineName(hk, true)}`;
+    addAboutSel.appendChild(o);
+  });
+
+  const addKindSel = document.createElement('select');
+  addKindSel.style.width = 'auto';
+  addKindSel.title = L('influence.intel.lbl_kind');
+  rumorKindOpts.forEach(kd => {
+    const o = document.createElement('option');
+    o.value = kd;
+    o.textContent = (typeof SPECIAL_EVENT_LABELS !== 'undefined' && SPECIAL_EVENT_LABELS[kd]) ? SPECIAL_EVENT_LABELS[kd] : kd;
+    addKindSel.appendChild(o);
+  });
+
+  const addFakeSel = document.createElement('select');
+  addFakeSel.style.width = 'auto';
+  addFakeSel.title = L('common.param_prefix', { param: 'fake' });
+  [
+    { val: 'false', label: _infL('influence.rumor.opt_real', '真實流言 (fake: false)') },
+    { val: 'true',  label: _infL('influence.rumor.opt_fake', '捏造流言 (fake: true)') }
+  ].forEach(it => {
+    const o = document.createElement('option');
+    o.value = it.val;
+    o.textContent = it.label;
+    addFakeSel.appendChild(o);
+  });
+
+  const addPlaceSel = document.createElement('select');
+  addPlaceSel.style.cssText = 'width:auto; min-width:165px;';
+  addPlaceSel.title = L('common.param_prefix', { param: 'place' });
+  const emptyPlaceOpt = document.createElement('option');
+  emptyPlaceOpt.value = '';
+  emptyPlaceOpt.textContent = _infL('influence.rumor.place_none', '地點：不指定');
+  addPlaceSel.appendChild(emptyPlaceOpt);
+  allRoomOptsR.forEach(ro => {
+    const o = document.createElement('option');
+    o.value = ro.val;
+    o.textContent = ro.label;
+    addPlaceSel.appendChild(o);
+  });
+  addFakeSel.onchange = () => {
+    const isFake = addFakeSel.value === 'true';
+    addPlaceSel.disabled = isFake;
+    if (isFake) addPlaceSel.value = '';
+  };
+
+  const addPowInp = document.createElement('input');
+  addPowInp.type = 'number';
+  addPowInp.min = '1';
+  addPowInp.max = '99';
+  addPowInp.className = 'w-num-sm';
+  addPowInp.value = '10';
+  addPowInp.title = `${L('influence.rumor.th_power')} (power)`;
+
+  const deductLbl = document.createElement('label');
+  deductLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.8em; color:var(--text-sub); cursor:pointer; user-select:none;';
+  deductLbl.title = _infL('influence.rumor.deduct_trust_tip', '依實測規則同步扣除涉事房客信用 10 點（僅對象為房客時生效）');
+  const deductChk = document.createElement('input');
+  deductChk.type = 'checkbox';
+  deductChk.checked = false;
+  deductLbl.append(deductChk, document.createTextNode(_infL('influence.rumor.deduct_trust', '涉事房客信用 -10')));
+
+  const addRBtn = document.createElement('button');
+  addRBtn.type = 'button';
+  addRBtn.className = 'small-btn';
+  addRBtn.textContent = _infL('influence.rumor.btn_add', '➕ 散播流言');
+  addRBtn.disabled = actorChoicesR.length === 0 || allHeroIdsR.length === 0;
+  addRBtn.onclick = () => {
+    const actId = addActorSel.value;
+    const abtId = addAboutSel.value;
+    if (!actId || !abtId) return;
+    if (typeof appendTownRumorEntry === 'function') {
+      appendTownRumorEntry(saveData, {
+        actor: actId,
+        about: abtId,
+        kind: addKindSel.value || 'sex',
+        fake: addFakeSel.value === 'true',
+        place: addFakeSel.value === 'true' ? '' : (addPlaceSel.value || ''),
+        power: parseInt(addPowInp.value, 10) || 10,
+        via: 'pc',
+        deductActorTrust: deductChk.checked
+      });
+    }
+    notifyDataChanged();
+  };
+
+  addRBar.append(addActorSel, addAboutSel, addKindSel, addFakeSel, addPlaceSel, addPowInp, deductLbl, addRBtn);
+  rCard.appendChild(addRBar);
+
+  if (rumors.length === 0) {
+    const emp = document.createElement('div');
+    emp.style.color = '#7f849c';
+    emp.textContent = L('influence.rumor.empty');
+    rCard.appendChild(emp);
+    area.appendChild(rCard);
+    return;
+  }
+
+  const fGrid = document.createElement('div');
+  fGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; background:#11111b; padding:10px; border-radius:6px; border:1px solid #313244; margin-bottom:10px;';
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_actor'), 'actor', rActorSet, rumorFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_about'), 'about', rAboutSet, rumorFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_kind'), 'kind', rKindSet, rumorFilters));
+  fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_sort'), 'sort', new Map([
+    ['day_desc',   L('influence.intel.sort_desc')],
+    ['day_asc',    L('influence.intel.sort_asc')],
+    ['power_desc', L('influence.rumor.sort_power_desc')],
+    ['power_asc',  L('influence.rumor.sort_power_asc')]
+  ]), rumorFilters));
+  rCard.appendChild(fGrid);
+
+  if (filteredRumors.length === 0) {
+    const noMatch = document.createElement('div');
+    noMatch.style.color = '#7f849c';
+    noMatch.textContent = L('influence.rumor.empty_filtered');
+    rCard.appendChild(noMatch);
+  } else {
+    const tblWrap = document.createElement('div');
+    tblWrap.className = 'influence-table-wrap';
+    const tbl = document.createElement('table');
+    tbl.className = 'rel-table influence-table';
+    tbl.innerHTML = `<thead><tr>
+      <th>${escapeHtml(L('modal.intel.th_day'))}</th>
+      <th>${escapeHtml(L('modal.intel.th_actor'))}</th>
+      <th>${escapeHtml(L('modal.intel.th_about'))}</th>
+      <th>${escapeHtml(L('modal.intel.th_kind'))}</th>
+      <th>${escapeHtml(_infL('influence.rumor.th_meta', '性質 / 地點 / 來源'))}</th>
+      <th title="${escapeHtml(L('common.param_prefix', { param: 'flags.town_rumors[].power' }))}">${escapeHtml(L('influence.rumor.th_power'))}</th>
+      <th>${escapeHtml(L('modal.intel.th_act'))}</th>
+    </tr></thead>`;
+
+    const tbody = document.createElement('tbody');
+    filteredRumors.forEach(r => {
+      const tr = document.createElement('tr');
+
+      const tdDay = document.createElement('td');
+      tdDay.innerHTML = `<span class="badge-day">Day ${escapeHtml(r.day ?? '?')}</span>`;
+
+      const tdActor = document.createElement('td');
+      tdActor.appendChild(_buildInfluenceActorBadgeEl(r.actor));
+
+      const tdAbout = document.createElement('td');
+      tdAbout.appendChild(_buildInfluenceActorBadgeEl(r.about));
+
+      const tdKind = document.createElement('td');
+      const kindCode = document.createElement('code');
+      kindCode.textContent = SPECIAL_EVENT_LABELS[r.kind] || r.kind || L('common.unknown');
+      if (r.kind) kindCode.title = L('common.param_prefix', { param: r.kind });
+      tdKind.appendChild(kindCode);
+
+      const tdMeta = document.createElement('td');
+      const metaWrap = document.createElement('div');
+      metaWrap.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center;';
+      const fakeTag = document.createElement('span');
+      fakeTag.className = r.fake ? 'mini-tag warn' : 'mini-tag';
+      fakeTag.textContent = r.fake
+        ? _infL('influence.rumor.badge_fake', '捏造')
+        : _infL('influence.rumor.badge_real', '真實');
+      metaWrap.appendChild(fakeTag);
+      if (r.place) {
+        const plTag = document.createElement('span');
+        plTag.className = 'mini-tag';
+        plTag.textContent = _formatInfluenceRoomShort(r.place);
+        plTag.title = _formatInfluenceRoomFull(r.place);
+        metaWrap.appendChild(plTag);
+      }
+      if (r.via) {
+        const viaTag = document.createElement('span');
+        viaTag.className = r.via === 'pc' ? 'mini-tag info' : 'mini-tag';
+        viaTag.textContent = r.via === 'pc'
+          ? `👤 ${saveData.pc?.name || L('common.pc_default')}`
+          : String(r.via);
+        viaTag.title = L('common.param_prefix', { param: `via: ${r.via}` });
+        metaWrap.appendChild(viaTag);
+      }
+      tdMeta.appendChild(metaWrap);
+
+      const tdPower = document.createElement('td');
+      const powInp = document.createElement('input');
+      powInp.type = 'number';
+      powInp.min = '0';
+      powInp.className = 'w-num-sm';
+      powInp.value = String(r.power ?? 0);
+      powInp.title = L('common.param_prefix', { param: 'power' });
+      powInp.onchange = (e) => {
+        r.power = Math.max(0, parseInt(e.target.value, 10) || 0);
+        notifyDataChanged();
+      };
+      tdPower.appendChild(powInp);
+
+      const tdAct = document.createElement('td');
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'danger-btn';
+      del.textContent = L('common.btn_delete');
+      del.onclick = () => {
+        const curIdx = rumors.indexOf(r);
+        if (curIdx >= 0) rumors.splice(curIdx, 1);
+        notifyDataChanged();
+      };
+      tdAct.appendChild(del);
+
+      tr.append(tdDay, tdActor, tdAbout, tdKind, tdMeta, tdPower, tdAct);
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    rCard.appendChild(tblWrap);
+  }
+  area.appendChild(rCard);
+}
+
+function renderIntelEditor(area) {
+  if (!saveData) {
+    area.innerHTML = `<div class="card">${L('common.need_save')}</div>`;
+    return;
+  }
+
+  const intelData = _collectAllIntelEntries();
   const rumors = Array.isArray(saveData.flags?.town_rumors) ? saveData.flags.town_rumors : [];
   const usedCondomsObj = (saveData.flags?.used_condoms && typeof saveData.flags.used_condoms === 'object' && !Array.isArray(saveData.flags.used_condoms))
     ? saveData.flags.used_condoms
@@ -262,13 +854,12 @@ function renderIntelEditor(area) {
     _intelActiveSubView = 'knowledge';
   }
 
-  // 第 3 層級切換列（對齊戰況排行與趨勢左上分段樣式）
   const viewBar = document.createElement('div');
   viewBar.className = 'chart-view-bar';
   const viewSeg = document.createElement('div');
   viewSeg.className = 'ov-seg-group chart-view-seg';
   [
-    { id: 'knowledge', label: L('influence.intel.tab_knowledge', { n: allEntries.length }) },
+    { id: 'knowledge', label: L('influence.intel.tab_knowledge', { n: intelData.allEntries.length }) },
     { id: 'rumors',    label: L('influence.intel.tab_rumors', { n: rumors.length }) },
     { id: 'condoms',   label: L('influence.intel.tab_condoms', { n: condomCount }) }
   ].forEach(vd => {
@@ -278,6 +869,7 @@ function renderIntelEditor(area) {
     b.textContent = vd.label;
     b.onclick = () => {
       _intelActiveSubView = vd.id;
+      _intelEditingWithItem = null;
       renderEditor();
     };
     viewSeg.appendChild(b);
@@ -285,467 +877,14 @@ function renderIntelEditor(area) {
   viewBar.appendChild(viewSeg);
   area.appendChild(viewBar);
 
-  // ------------------------------------------
-  // 第 3 層子頁 1：🕵️ 角色掌握的目擊把柄與秘密（統一表格式 ＋ 批次刪除篩選結果）
-  // ------------------------------------------
   if (_intelActiveSubView === 'knowledge') {
-    // 防呆：切換存檔或刪光資料後，若原篩選值已不存在則自動回退為 ALL
-    if (intelFilters.holder !== "ALL" && !holdersSet.has(intelFilters.holder)) intelFilters.holder = "ALL";
-    if (intelFilters.actor !== "ALL" && !actorsSet.has(intelFilters.actor)) intelFilters.actor = "ALL";
-    if (intelFilters.about !== "ALL" && !aboutsSet.has(intelFilters.about)) intelFilters.about = "ALL";
-    if (intelFilters.kind !== "ALL" && !kindsSet.has(intelFilters.kind)) intelFilters.kind = "ALL";
-    if (intelFilters.source !== "ALL" && !sourcesSet.has(intelFilters.source)) intelFilters.source = "ALL";
-
-    const filtered = allEntries.filter(e => {
-      if (intelFilters.holder !== "ALL" && e.hId !== intelFilters.holder) return false;
-      if (intelFilters.actor !== "ALL" && e.item.actor !== intelFilters.actor) return false;
-      if (intelFilters.about !== "ALL" && e.item.about !== intelFilters.about) return false;
-      if (intelFilters.kind !== "ALL" && e.item.kind !== intelFilters.kind) return false;
-      if (intelFilters.source !== "ALL" && e.item.source !== intelFilters.source) return false;
-      return true;
-    });
-    if (intelFilters.sort === "day_desc") filtered.sort((a, b) => (b.item.day || 0) - (a.item.day || 0));
-    else if (intelFilters.sort === "day_asc") filtered.sort((a, b) => (a.item.day || 0) - (b.item.day || 0));
-    else filtered.sort((a, b) => a.hId.localeCompare(b.hId) || ((b.item.day || 0) - (a.item.day || 0)));
-
-    const kCard = document.createElement('div');
-    kCard.className = 'card';
-
-    const kHead = document.createElement('h3');
-    const kHeadSpan = document.createElement('span');
-    kHeadSpan.textContent = L('influence.intel.title');
-    kHeadSpan.title = L('common.param_prefix', { param: 'pc.knowledge / heroines.*.knowledge / men.*.knowledge' });
-    kHead.appendChild(kHeadSpan);
-
-    const batchDelBtn = document.createElement('button');
-    batchDelBtn.type = 'button';
-    batchDelBtn.className = 'danger-btn';
-    batchDelBtn.textContent = L('influence.intel.btn_batch_del', { n: filtered.length });
-    batchDelBtn.disabled = filtered.length === 0;
-    batchDelBtn.onclick = () => {
-      if (filtered.length === 0) return;
-      if (!confirm(L('influence.intel.confirm_batch_del', { n: filtered.length }))) return;
-      const byArr = new Map();
-      filtered.forEach(entry => {
-        if (!byArr.has(entry.arr)) byArr.set(entry.arr, new Set());
-        byArr.get(entry.arr).add(entry.item);
-      });
-      byArr.forEach((itemSet, arr) => {
-        for (let i = arr.length - 1; i >= 0; i--) {
-          if (itemSet.has(arr[i])) arr.splice(i, 1);
-        }
-      });
-      notifyDataChanged();
-    };
-    kHead.appendChild(batchDelBtn);
-    kCard.appendChild(kHead);
-
-    const fGrid = document.createElement('div');
-    fGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; background:#11111b; padding:10px; border-radius:6px; border:1px solid #313244; margin-bottom:10px;';
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_holder'), "holder", holdersSet, intelFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_actor'), "actor", actorsSet, intelFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_about'), "about", aboutsSet, intelFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_kind'), "kind", kindsSet, intelFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_source'), "source", sourcesSet, intelFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_sort'), "sort", new Map([
-      ["day_desc", L('influence.intel.sort_desc')],
-      ["day_asc", L('influence.intel.sort_asc')],
-      ["holder", L('influence.intel.sort_holder')]
-    ]), intelFilters));
-    kCard.appendChild(fGrid);
-
-    if (filtered.length === 0) {
-      const emp = document.createElement('div');
-      emp.style.color = '#7f849c';
-      emp.textContent = L('influence.intel.empty');
-      kCard.appendChild(emp);
-    } else {
-      const tblWrap = document.createElement('div');
-      tblWrap.className = 'influence-table-wrap';
-      const tbl = document.createElement('table');
-      tbl.className = 'rel-table influence-table';
-      tbl.innerHTML = `<thead><tr>
-        <th>${escapeHtml(L('modal.intel.th_day'))}</th>
-        <th>${escapeHtml(L('influence.intel.lbl_holder'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_actor'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_about'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_kind'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_source'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_room'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_act'))}</th>
-      </tr></thead>`;
-
-      const tbody = document.createElement('tbody');
-      filtered.forEach(entry => {
-        const { hId, item, arr } = entry;
-        const tr = document.createElement('tr');
-
-        const tdDay = document.createElement('td');
-        tdDay.innerHTML = `<span class="badge-day">Day ${escapeHtml(item.day ?? '?')}</span>`;
-
-        const tdHolder = document.createElement('td');
-        tdHolder.appendChild(_buildInfluenceActorBadgeEl(hId));
-
-        const tdActor = document.createElement('td');
-        tdActor.appendChild(_buildInfluenceActorBadgeEl(item.actor));
-
-        const tdAbout = document.createElement('td');
-        tdAbout.appendChild(_buildInfluenceActorBadgeEl(item.about));
-
-        const tdKind = document.createElement('td');
-        const kindCode = document.createElement('code');
-        kindCode.textContent = SPECIAL_EVENT_LABELS[item.kind] || item.kind || L('common.unknown');
-        if (item.kind) kindCode.title = L('common.param_prefix', { param: item.kind });
-        tdKind.appendChild(kindCode);
-
-        const tdSrc = document.createElement('td');
-        tdSrc.textContent = SOURCE_LABELS[item.source] || item.source || L('common.unknown');
-        if (item.source) tdSrc.title = L('common.param_prefix', { param: item.source });
-
-        const tdRoom = document.createElement('td');
-        const rId = item.room || item.place || '';
-        if (rId) {
-          const rLink = document.createElement('span');
-          rLink.className = 'char-link';
-          rLink.textContent = _formatInfluenceRoomShort(rId);
-          rLink.title = `${L('ov.status.open_map_tip')} (${rId})`;
-          rLink.onclick = () => {
-            if (typeof openCharacterMapModal === 'function') openCharacterMapModal(rId);
-          };
-          tdRoom.appendChild(rLink);
-        } else {
-          tdRoom.textContent = '—';
-          tdRoom.style.color = 'var(--text-muted)';
-        }
-
-        const tdAct = document.createElement('td');
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'danger-btn';
-        del.textContent = L('common.btn_delete');
-        del.onclick = () => {
-          const curIdx = arr.indexOf(item);
-          if (curIdx >= 0) arr.splice(curIdx, 1);
-          notifyDataChanged();
-        };
-        tdAct.appendChild(del);
-
-        tr.append(tdDay, tdHolder, tdActor, tdAbout, tdKind, tdSrc, tdRoom, tdAct);
-        tbody.appendChild(tr);
-      });
-      tbl.appendChild(tbody);
-      tblWrap.appendChild(tbl);
-      kCard.appendChild(tblWrap);
-    }
-    area.appendChild(kCard);
+    _renderIntelKnowledgeSubView(area, intelData);
     return;
   }
-
-  // ------------------------------------------
-  // 第 3 層子頁 2：🗣️ 人里流言資料庫（篩選排序 ＋ 統一表格式 ＋ 行內編輯擴散度 ＋ 批次刪除）
-  // ------------------------------------------
   if (_intelActiveSubView === 'rumors') {
-    const rActorSet = new Map([["ALL", L('influence.intel.all_actor')]]);
-    const rAboutSet = new Map([["ALL", L('influence.intel.all_about')]]);
-    const rKindSet = new Map([["ALL", L('influence.intel.all_kind')]]);
-
-    rumors.forEach(r => {
-      if (r.actor) rActorSet.set(r.actor, _getInfluenceActorOptionLabel(r.actor));
-      if (r.about) rAboutSet.set(r.about, _getInfluenceActorOptionLabel(r.about));
-      if (r.kind) rKindSet.set(r.kind, SPECIAL_EVENT_LABELS[r.kind] || r.kind);
-    });
-
-    if (rumorFilters.actor !== "ALL" && !rActorSet.has(rumorFilters.actor)) rumorFilters.actor = "ALL";
-    if (rumorFilters.about !== "ALL" && !rAboutSet.has(rumorFilters.about)) rumorFilters.about = "ALL";
-    if (rumorFilters.kind !== "ALL" && !rKindSet.has(rumorFilters.kind)) rumorFilters.kind = "ALL";
-
-    const filteredRumors = rumors.filter(r => {
-      if (rumorFilters.actor !== "ALL" && r.actor !== rumorFilters.actor) return false;
-      if (rumorFilters.about !== "ALL" && r.about !== rumorFilters.about) return false;
-      if (rumorFilters.kind !== "ALL" && r.kind !== rumorFilters.kind) return false;
-      return true;
-    });
-
-    if (rumorFilters.sort === 'day_asc') {
-      filteredRumors.sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0));
-    } else if (rumorFilters.sort === 'power_desc') {
-      filteredRumors.sort((a, b) => (Number(b.power) || 0) - (Number(a.power) || 0) || ((Number(b.day) || 0) - (Number(a.day) || 0)));
-    } else if (rumorFilters.sort === 'power_asc') {
-      filteredRumors.sort((a, b) => (Number(a.power) || 0) - (Number(b.power) || 0) || ((Number(b.day) || 0) - (Number(a.day) || 0)));
-    } else {
-      filteredRumors.sort((a, b) => (Number(b.day) || 0) - (Number(a.day) || 0));
-    }
-
-    const rCard = document.createElement('div');
-    rCard.className = 'card';
-    const rHead = document.createElement('h3');
-    const rHeadSpan = document.createElement('span');
-    rHeadSpan.textContent = L('influence.rumor.title');
-    rHeadSpan.title = L('common.param_prefix', { param: 'flags.town_rumors' });
-    rHead.appendChild(rHeadSpan);
-
-    if (rumors.length > 0) {
-      const batchDelRumorBtn = document.createElement('button');
-      batchDelRumorBtn.type = 'button';
-      batchDelRumorBtn.className = 'danger-btn';
-      batchDelRumorBtn.textContent = L('influence.rumor.btn_batch_del', { n: filteredRumors.length });
-      batchDelRumorBtn.disabled = filteredRumors.length === 0;
-      batchDelRumorBtn.onclick = () => {
-        if (filteredRumors.length === 0) return;
-        if (!confirm(L('influence.rumor.confirm_batch_del', { n: filteredRumors.length }))) return;
-        const delSet = new Set(filteredRumors);
-        for (let i = rumors.length - 1; i >= 0; i--) {
-          if (delSet.has(rumors[i])) rumors.splice(i, 1);
-        }
-        notifyDataChanged();
-      };
-      rHead.appendChild(batchDelRumorBtn);
-    }
-    rCard.appendChild(rHead);
-
-    // v4.11.10：新增／捏造人里流言列（依 save_22 實檔格式：{ about, actor, day, fake, kind, place, power: 10, via: "pc" }）
-    const allHeroIdsR = (typeof getAllHeroineKeys === 'function' ? getAllHeroineKeys() : Object.keys(saveData?.heroines || {}))
-      .filter(k => Boolean(saveData?.heroines?.[k]));
-    const activeManIdsR = (typeof getActiveManKeys === 'function' ? getActiveManKeys() : Object.keys(saveData?.men || {}));
-    const actorChoicesR = [...activeManIdsR, 'pc'];
-    const rumorKindOpts = ['sex', 'date', 'date_plan', 'kissed', 'lover', 'broke_up', 'entered', 'paid', 'force', 'pregnancy', 'pregnant_look', 'trace'];
-    const allRoomOptsR = (typeof VERIFIED_OPTIONS !== 'undefined' && Array.isArray(VERIFIED_OPTIONS.map_location))
-      ? VERIFIED_OPTIONS.map_location
-      : [];
-
-    const addRBar = document.createElement('div');
-    addRBar.className = 'rumor-add-bar';
-
-    const addActorSel = document.createElement('select');
-    addActorSel.style.width = 'auto';
-    addActorSel.title = L('influence.intel.lbl_actor');
-    actorChoicesR.forEach(aid => {
-      const o = document.createElement('option');
-      o.value = aid;
-      o.textContent = _getInfluenceActorOptionLabel(aid);
-      addActorSel.appendChild(o);
-    });
-
-    const addAboutSel = document.createElement('select');
-    addAboutSel.style.width = 'auto';
-    addAboutSel.title = L('influence.intel.lbl_about');
-    allHeroIdsR.forEach(hk => {
-      const o = document.createElement('option');
-      o.value = hk;
-      o.textContent = `🎀 ${getHeroineName(hk, true)}`;
-      addAboutSel.appendChild(o);
-    });
-
-    const addKindSel = document.createElement('select');
-    addKindSel.style.width = 'auto';
-    addKindSel.title = L('influence.intel.lbl_kind');
-    rumorKindOpts.forEach(kd => {
-      const o = document.createElement('option');
-      o.value = kd;
-      o.textContent = (typeof SPECIAL_EVENT_LABELS !== 'undefined' && SPECIAL_EVENT_LABELS[kd]) ? SPECIAL_EVENT_LABELS[kd] : kd;
-      addKindSel.appendChild(o);
-    });
-
-    const addFakeSel = document.createElement('select');
-    addFakeSel.style.width = 'auto';
-    addFakeSel.title = L('common.param_prefix', { param: 'fake' });
-    [
-      { val: 'false', label: _infL('influence.rumor.opt_real', '真實流言 (fake: false)') },
-      { val: 'true',  label: _infL('influence.rumor.opt_fake', '捏造流言 (fake: true)') }
-    ].forEach(it => {
-      const o = document.createElement('option');
-      o.value = it.val;
-      o.textContent = it.label;
-      addFakeSel.appendChild(o);
-    });
-
-    const addPlaceSel = document.createElement('select');
-    addPlaceSel.style.cssText = 'width:auto; min-width:165px;';
-    addPlaceSel.title = L('common.param_prefix', { param: 'place' });
-    const emptyPlaceOpt = document.createElement('option');
-    emptyPlaceOpt.value = '';
-    emptyPlaceOpt.textContent = _infL('influence.rumor.place_none', '地點：不指定');
-    addPlaceSel.appendChild(emptyPlaceOpt);
-    allRoomOptsR.forEach(ro => {
-      const o = document.createElement('option');
-      o.value = ro.val;
-      o.textContent = ro.label;
-      addPlaceSel.appendChild(o);
-    });
-    addFakeSel.onchange = () => {
-      const isFake = addFakeSel.value === 'true';
-      addPlaceSel.disabled = isFake;
-      if (isFake) addPlaceSel.value = '';
-    };
-
-    const addPowInp = document.createElement('input');
-    addPowInp.type = 'number';
-    addPowInp.min = '1';
-    addPowInp.max = '99';
-    addPowInp.className = 'w-num-sm';
-    addPowInp.value = '10';
-    addPowInp.title = `${L('influence.rumor.th_power')} (power)`;
-
-    const deductLbl = document.createElement('label');
-    deductLbl.style.cssText = 'display:inline-flex; align-items:center; gap:4px; font-size:0.8em; color:var(--text-sub); cursor:pointer; user-select:none;';
-    deductLbl.title = _infL('influence.rumor.deduct_trust_tip', '依實測規則同步扣除涉事房客信用 10 點（僅對象為房客時生效）');
-    const deductChk = document.createElement('input');
-    deductChk.type = 'checkbox';
-    deductChk.checked = false;
-    deductLbl.append(deductChk, document.createTextNode(_infL('influence.rumor.deduct_trust', '涉事房客信用 -10')));
-
-    const addRBtn = document.createElement('button');
-    addRBtn.type = 'button';
-    addRBtn.className = 'small-btn';
-    addRBtn.textContent = _infL('influence.rumor.btn_add', '➕ 散播流言');
-    addRBtn.disabled = actorChoicesR.length === 0 || allHeroIdsR.length === 0;
-    addRBtn.onclick = () => {
-      const actId = addActorSel.value;
-      const abtId = addAboutSel.value;
-      if (!actId || !abtId) return;
-      if (typeof appendTownRumorEntry === 'function') {
-        appendTownRumorEntry(saveData, {
-          actor: actId,
-          about: abtId,
-          kind: addKindSel.value || 'sex',
-          fake: addFakeSel.value === 'true',
-          place: addFakeSel.value === 'true' ? '' : (addPlaceSel.value || ''),
-          power: parseInt(addPowInp.value, 10) || 10,
-          via: 'pc',
-          deductActorTrust: deductChk.checked
-        });
-      }
-      notifyDataChanged();
-    };
-
-    addRBar.append(addActorSel, addAboutSel, addKindSel, addFakeSel, addPlaceSel, addPowInp, deductLbl, addRBtn);
-    rCard.appendChild(addRBar);
-
-    if (rumors.length === 0) {
-      const emp = document.createElement('div');
-      emp.style.color = '#7f849c';
-      emp.textContent = L('influence.rumor.empty');
-      rCard.appendChild(emp);
-      area.appendChild(rCard);
-      return;
-    }
-
-    const fGrid = document.createElement('div');
-    fGrid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; background:#11111b; padding:10px; border-radius:6px; border:1px solid #313244; margin-bottom:10px;';
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_actor'), 'actor', rActorSet, rumorFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_about'), 'about', rAboutSet, rumorFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_kind'), 'kind', rKindSet, rumorFilters));
-    fGrid.appendChild(_buildInfluenceFilterSelect(L('influence.intel.lbl_sort'), 'sort', new Map([
-      ['day_desc',   L('influence.intel.sort_desc')],
-      ['day_asc',    L('influence.intel.sort_asc')],
-      ['power_desc', L('influence.rumor.sort_power_desc')],
-      ['power_asc',  L('influence.rumor.sort_power_asc')]
-    ]), rumorFilters));
-    rCard.appendChild(fGrid);
-
-    if (filteredRumors.length === 0) {
-      const noMatch = document.createElement('div');
-      noMatch.style.color = '#7f849c';
-      noMatch.textContent = L('influence.rumor.empty_filtered');
-      rCard.appendChild(noMatch);
-    } else {
-      const tblWrap = document.createElement('div');
-      tblWrap.className = 'influence-table-wrap';
-      const tbl = document.createElement('table');
-      tbl.className = 'rel-table influence-table';
-      tbl.innerHTML = `<thead><tr>
-        <th>${escapeHtml(L('modal.intel.th_day'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_actor'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_about'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_kind'))}</th>
-        <th>${escapeHtml(_infL('influence.rumor.th_meta', '性質 / 地點 / 來源'))}</th>
-        <th title="${escapeHtml(L('common.param_prefix', { param: 'flags.town_rumors[].power' }))}">${escapeHtml(L('influence.rumor.th_power'))}</th>
-        <th>${escapeHtml(L('modal.intel.th_act'))}</th>
-      </tr></thead>`;
-
-      const tbody = document.createElement('tbody');
-      filteredRumors.forEach(r => {
-        const tr = document.createElement('tr');
-
-        const tdDay = document.createElement('td');
-        tdDay.innerHTML = `<span class="badge-day">Day ${escapeHtml(r.day ?? '?')}</span>`;
-
-        const tdActor = document.createElement('td');
-        tdActor.appendChild(_buildInfluenceActorBadgeEl(r.actor));
-
-        const tdAbout = document.createElement('td');
-        tdAbout.appendChild(_buildInfluenceActorBadgeEl(r.about));
-
-        const tdKind = document.createElement('td');
-        const kindCode = document.createElement('code');
-        kindCode.textContent = SPECIAL_EVENT_LABELS[r.kind] || r.kind || L('common.unknown');
-        if (r.kind) kindCode.title = L('common.param_prefix', { param: r.kind });
-        tdKind.appendChild(kindCode);
-
-        const tdMeta = document.createElement('td');
-        const metaWrap = document.createElement('div');
-        metaWrap.style.cssText = 'display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center;';
-        const fakeTag = document.createElement('span');
-        fakeTag.className = r.fake ? 'mini-tag warn' : 'mini-tag';
-        fakeTag.textContent = r.fake
-          ? _infL('influence.rumor.badge_fake', '捏造')
-          : _infL('influence.rumor.badge_real', '真實');
-        metaWrap.appendChild(fakeTag);
-        if (r.place) {
-          const plTag = document.createElement('span');
-          plTag.className = 'mini-tag';
-          plTag.textContent = _formatInfluenceRoomShort(r.place);
-          plTag.title = _formatInfluenceRoomFull(r.place);
-          metaWrap.appendChild(plTag);
-        }
-        if (r.via) {
-          const viaTag = document.createElement('span');
-          viaTag.className = r.via === 'pc' ? 'mini-tag info' : 'mini-tag';
-          viaTag.textContent = r.via === 'pc'
-            ? `👤 ${saveData.pc?.name || L('common.pc_default')}`
-            : String(r.via);
-          viaTag.title = L('common.param_prefix', { param: `via: ${r.via}` });
-          metaWrap.appendChild(viaTag);
-        }
-        tdMeta.appendChild(metaWrap);
-
-        const tdPower = document.createElement('td');
-        const powInp = document.createElement('input');
-        powInp.type = 'number';
-        powInp.min = '0';
-        powInp.className = 'w-num-sm';
-        powInp.value = String(r.power ?? 0);
-        powInp.title = L('common.param_prefix', { param: 'power' });
-        powInp.onchange = (e) => {
-          r.power = Math.max(0, parseInt(e.target.value, 10) || 0);
-          notifyDataChanged();
-        };
-        tdPower.appendChild(powInp);
-
-        const tdAct = document.createElement('td');
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'danger-btn';
-        del.textContent = L('common.btn_delete');
-        del.onclick = () => {
-          const curIdx = rumors.indexOf(r);
-          if (curIdx >= 0) rumors.splice(curIdx, 1);
-          notifyDataChanged();
-        };
-        tdAct.appendChild(del);
-
-        tr.append(tdDay, tdActor, tdAbout, tdKind, tdMeta, tdPower, tdAct);
-        tbody.appendChild(tr);
-      });
-      tbl.appendChild(tbody);
-      tblWrap.appendChild(tbl);
-      rCard.appendChild(tblWrap);
-    }
-    area.appendChild(rCard);
+    _renderIntelRumorsSubView(area, rumors);
     return;
   }
-
-  // 第 3 層子頁 3：🔍 現場用過保險套 (flags.used_condoms)
   renderUsedCondomsEditor(area, usedCondomsObj);
 }
 
@@ -1120,461 +1259,329 @@ function renderDrugLogEditor(area) {
 }
 
 // ------------------------------------------
-// 視角 1：💉 施藥與薰香工坊（左操作面板 ｜ 右即時差異預覽＋套用＋單步復原）
+// 視角 1：💉 施藥與薰香工坊（共用選擇器 ＋ 3 模式表單 ＋ 預覽卡獨立拆分）
 // ------------------------------------------
-function renderDrugWorkshopView(area) {
-  const st = _drugWsState;
-  const hKeys = (typeof getAllHeroineKeys === 'function')
-    ? getAllHeroineKeys().filter(k => Boolean(saveData.heroines?.[k]))
-    : Object.keys(saveData.heroines || {});
-  const mKeys = (typeof getActiveManKeys === 'function')
-    ? getActiveManKeys()
-    : Object.keys(saveData.men || {}).filter(k => saveData.men[k] && !saveData.men[k].gone);
-  const validActorSet = new Set(['pc', ...hKeys, ...mKeys]);
+function _buildDrugWsTargetPicker(selectedArr, onChange, ctx, { allowPc = true, showLiveStatus = true } = {}) {
+  const { hKeys, mKeys } = ctx;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex; flex-direction:column; gap:7px; width:100%;';
 
-  // 清除已不存在的角色殘留勾選
-  st.targetIds = st.targetIds.filter(k => validActorSet.has(k));
-  st.pullActorIds = st.pullActorIds.filter(k => k !== 'pc' && validActorSet.has(k));
-
-  // 確保房間選單有效
-  const allRooms = (typeof VERIFIED_OPTIONS !== 'undefined' && Array.isArray(VERIFIED_OPTIONS.map_location))
-    ? VERIFIED_OPTIONS.map_location
-    : [];
-  if (allRooms.length > 0 && !allRooms.some(o => o.val === st.roomId)) {
-    st.roomId = allRooms[0].val;
-  }
-  if (allRooms.length > 0 && !allRooms.some(o => o.val === st.customRoom)) {
-    st.customRoom = allRooms[0].val;
-  }
-
-  const rerenderWs = () => {
-    _drugWsFlashMsg = '';
-    renderEditor();
-  };
-
-  // 套用成功橫幅（附快速前往視角 2 按鈕）
-  if (_drugWsFlashMsg) {
-    const okBar = document.createElement('div');
-    okBar.className = 'macro-ok-banner';
-    const msgSpan = document.createElement('span');
-    msgSpan.textContent = _drugWsFlashMsg;
-    const goRecBtn = document.createElement('button');
-    goRecBtn.type = 'button';
-    goRecBtn.className = 'small-btn secondary';
-    goRecBtn.textContent = L('influence.ws.btn_go_records');
-    goRecBtn.onclick = () => {
-      _drugActiveSubView = 'records';
-      _drugWsFlashMsg = '';
-      renderEditor();
-    };
-    okBar.append(msgSpan, goRecBtn);
-    area.appendChild(okBar);
-  }
-
-  const layout = document.createElement('div');
-  layout.className = 'macro-layout';
-
-  // ==================== 左欄：設定表單 ====================
-  const leftCol = document.createElement('div');
-  const formCard = document.createElement('div');
-  formCard.className = 'card';
-  formCard.style.marginBottom = '0';
-
-  const fHead = document.createElement('h3');
-  const fHeadSpan = document.createElement('span');
-  fHeadSpan.textContent = L('influence.ws.title');
-  fHead.appendChild(fHeadSpan);
-
-  const headActs = document.createElement('div');
-  headActs.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
-
-  // 單步復原鈕（沿用 scenario_engine 統一快照與跨頁變更偵測）
-  const hasUndo = typeof hasMacroUndo === 'function' && hasMacroUndo();
-  const isDirty = typeof isMacroPostApplyDirty === 'function' && isMacroPostApplyDirty();
-  const undoBtn = document.createElement('button');
-  undoBtn.type = 'button';
-  undoBtn.className = `small-btn ${hasUndo ? (isDirty ? 'danger-btn' : 'secondary') : 'secondary'}`;
-  undoBtn.disabled = !hasUndo;
-  const undoName = hasUndo && typeof getLastMacroUndoLabel === 'function' ? getLastMacroUndoLabel() : '';
-  undoBtn.textContent = hasUndo
-    ? L('scenario.btn_undo_named', { name: undoName })
-    : L('scenario.btn_undo_empty');
-  if (isDirty) undoBtn.title = L('scenario.undo_dirty_tip');
-  undoBtn.onclick = () => {
-    if (!hasUndo) return;
-    const cfMsg = isDirty
-      ? L('scenario.confirm_undo_dirty', { name: undoName })
-      : L('scenario.confirm_undo', { name: undoName });
-    if (!confirm(cfMsg)) return;
-    if (typeof undoLastMacro === 'function') {
-      undoLastMacro();
-      _drugWsFlashMsg = '';
-    }
-  };
-  headActs.appendChild(undoBtn);
-  fHead.appendChild(headActs);
-  formCard.appendChild(fHead);
-
-  // 模式切換膠囊（指定角色施藥 / 房間放置薰香 / 解除角色藥效）
-  const modeBar = document.createElement('div');
-  modeBar.className = 'pill-group drug-ws-mode-bar';
-  [
-    { id: 'apply_drug',    label: L('influence.ws.mode_drug') },
-    { id: 'place_incense', label: L('influence.ws.mode_incense') },
-    { id: 'clear_status',  label: L('influence.ws.mode_clear') }
-  ].forEach(md => {
+  const quickRow = document.createElement('div');
+  quickRow.style.cssText = 'display:flex; gap:5px; flex-wrap:wrap;';
+  const mkQBtn = (txt, fn) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `pill ${st.mode === md.id ? 'selected' : ''}`;
-    b.textContent = md.label;
-    b.onclick = () => {
-      st.mode = md.id;
-      rerenderWs();
-    };
-    modeBar.appendChild(b);
-  });
-  formCard.appendChild(modeBar);
-
-  const addWsField = (label, ctrlEl, tip = '', isBlock = false) => {
-    const row = document.createElement('div');
-    row.className = isBlock ? 'field block-field' : 'field';
-    const lbl = document.createElement('label');
-    lbl.textContent = label;
-    if (tip) lbl.title = tip;
-    row.append(lbl, ctrlEl);
-    formCard.appendChild(row);
+    b.className = 'small-btn secondary';
+    b.style.padding = '2px 7px';
+    b.textContent = txt;
+    b.onclick = fn;
+    return b;
   };
-
-  // 共用角色多選膠囊（附即時藥效徽章與快選按鈕）
-  const buildTargetPicker = (selectedArr, onChange, { allowPc = true, showLiveStatus = true } = {}) => {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex; flex-direction:column; gap:7px; width:100%;';
-
-    const quickRow = document.createElement('div');
-    quickRow.style.cssText = 'display:flex; gap:5px; flex-wrap:wrap;';
-    const mkQBtn = (txt, fn) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'small-btn secondary';
-      b.style.padding = '2px 7px';
-      b.textContent = txt;
-      b.onclick = fn;
-      return b;
-    };
-    quickRow.appendChild(mkQBtn(L('influence.ws.q_all_heroes'), () => {
+  quickRow.appendChild(mkQBtn(L('influence.ws.q_all_heroes'), () => {
+    const s = new Set(selectedArr);
+    hKeys.forEach(k => s.add(k));
+    onChange(Array.from(s));
+  }));
+  if (mKeys.length > 0) {
+    quickRow.appendChild(mkQBtn(L('influence.ws.q_all_men'), () => {
       const s = new Set(selectedArr);
-      hKeys.forEach(k => s.add(k));
+      mKeys.forEach(k => s.add(k));
       onChange(Array.from(s));
     }));
-    if (mKeys.length > 0) {
-      quickRow.appendChild(mkQBtn(L('influence.ws.q_all_men'), () => {
-        const s = new Set(selectedArr);
-        mKeys.forEach(k => s.add(k));
-        onChange(Array.from(s));
-      }));
+  }
+  if (showLiveStatus) {
+    quickRow.appendChild(mkQBtn(L('influence.ws.q_has_status'), () => {
+      const list = [];
+      const pool = allowPc ? ['pc', ...hKeys, ...mKeys] : [...hKeys, ...mKeys];
+      pool.forEach(k => {
+        if (typeof getCharacterActiveDrugBadges === 'function' && getCharacterActiveDrugBadges(k, saveData).length > 0) {
+          list.push(k);
+        }
+      });
+      onChange(list);
+    }));
+  }
+  quickRow.appendChild(mkQBtn(L('influence.ws.q_clear'), () => onChange([])));
+  wrap.appendChild(quickRow);
+
+  const pills = document.createElement('div');
+  pills.className = 'pill-group';
+  const pool = allowPc ? ['pc', ...hKeys, ...mKeys] : [...hKeys, ...mKeys];
+  const selSet = new Set(selectedArr);
+
+  pool.forEach(charKey => {
+    const p = document.createElement('button');
+    p.type = 'button';
+    p.className = `pill drug-ws-actor-pill ${selSet.has(charKey) ? 'selected' : ''}`;
+    const badges = (showLiveStatus && typeof getCharacterActiveDrugBadges === 'function')
+      ? getCharacterActiveDrugBadges(charKey, saveData)
+      : [];
+    const iconPrefix = charKey === 'pc' ? '👤 ' : (_isInfluenceHeroine(charKey) ? '🎀 ' : '🧑 ');
+    const badgeIcons = badges.length > 0 ? ` ${badges.map(b => b.icon).join('')}` : '';
+    p.textContent = `${iconPrefix}${_getInfluenceCleanActorName(charKey)}${badgeIcons}`;
+    if (badges.length > 0) {
+      p.title = badges.map(b => `${b.icon} ${L(b.labelKey)}`).join(' / ');
     }
-    if (showLiveStatus) {
-      quickRow.appendChild(mkQBtn(L('influence.ws.q_has_status'), () => {
-        const list = [];
-        const pool = allowPc ? ['pc', ...hKeys, ...mKeys] : [...hKeys, ...mKeys];
-        pool.forEach(k => {
-          if (typeof getCharacterActiveDrugBadges === 'function' && getCharacterActiveDrugBadges(k, saveData).length > 0) {
-            list.push(k);
-          }
-        });
-        onChange(list);
-      }));
-    }
-    quickRow.appendChild(mkQBtn(L('influence.ws.q_clear'), () => onChange([])));
-    wrap.appendChild(quickRow);
+    p.onclick = () => {
+      const next = new Set(selectedArr);
+      if (next.has(charKey)) next.delete(charKey);
+      else next.add(charKey);
+      onChange(Array.from(next));
+    };
+    pills.appendChild(p);
+  });
 
-    const pills = document.createElement('div');
-    pills.className = 'pill-group';
-    const pool = allowPc ? ['pc', ...hKeys, ...mKeys] : [...hKeys, ...mKeys];
-    const selSet = new Set(selectedArr);
+  wrap.appendChild(pills);
+  return wrap;
+}
 
-    pool.forEach(charKey => {
-      const p = document.createElement('button');
-      p.type = 'button';
-      p.className = `pill drug-ws-actor-pill ${selSet.has(charKey) ? 'selected' : ''}`;
-      const badges = (showLiveStatus && typeof getCharacterActiveDrugBadges === 'function')
-        ? getCharacterActiveDrugBadges(charKey, saveData)
-        : [];
-      const iconPrefix = charKey === 'pc' ? '👤 ' : (_isInfluenceHeroine(charKey) ? '🎀 ' : '🧑 ');
-      const badgeIcons = badges.length > 0 ? ` ${badges.map(b => b.icon).join('')}` : '';
-      p.textContent = `${iconPrefix}${_getInfluenceCleanActorName(charKey)}${badgeIcons}`;
-      if (badges.length > 0) {
-        p.title = badges.map(b => `${b.icon} ${L(b.labelKey)}`).join(' / ');
-      }
-      p.onclick = () => {
-        const next = new Set(selectedArr);
-        if (next.has(charKey)) next.delete(charKey);
-        else next.add(charKey);
-        onChange(Array.from(next));
-      };
-      pills.appendChild(p);
-    });
+function _renderDrugWsApplyModeForm(formCard, st, ctx) {
+  const { addWsField, allRooms, rerenderWs } = ctx;
+  const modeHint = document.createElement('div');
+  modeHint.className = 'hint';
+  modeHint.textContent = L('influence.ws.hint_drug');
+  formCard.appendChild(modeHint);
 
-    wrap.appendChild(pills);
-    return wrap;
-  };
+  const drugPills = document.createElement('div');
+  drugPills.className = 'pill-group';
+  [
+    { id: 'aphro',    icon: '💗', label: L('item.aphro') },
+    { id: 'ovul',     icon: '🥚', label: L('item.ovul') },
+    { id: 'sleep',    icon: '💤', label: L('item.sleep') },
+    { id: 'sedative', icon: '🧊', label: L('item.sedative') },
+    { id: 'stamina',  icon: '🔥', label: L('item.stamina') }
+  ].forEach(d => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill ${st.drugType === d.id ? 'selected' : ''}`;
+    b.textContent = `${d.icon} ${d.label}`;
+    b.onclick = () => { st.drugType = d.id; rerenderWs(); };
+    drugPills.appendChild(b);
+  });
+  addWsField(L('influence.ws.lbl_drug_type'), drugPills, '', true);
 
-  // ==================== 依 3 模式渲染表單內容 ====================
-  if (st.mode === 'apply_drug') {
-    const modeHint = document.createElement('div');
-    modeHint.className = 'hint';
-    modeHint.textContent = L('influence.ws.hint_drug');
-    formCard.appendChild(modeHint);
-
-    // 1) 藥效類型選擇
-    const drugPills = document.createElement('div');
-    drugPills.className = 'pill-group';
+  if (st.drugType === 'aphro') {
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = st.aphroBoostLust;
+    chk.onchange = (e) => { st.aphroBoostLust = e.target.checked; rerenderWs(); };
+    addWsField(L('influence.ws.opt_aphro_lust'), chk, L('influence.ws.opt_aphro_lust_tip'));
+  } else if (st.drugType === 'sleep') {
+    const smWrap = document.createElement('div');
+    smWrap.className = 'pill-group';
     [
-      { id: 'aphro',    icon: '💗', label: L('item.aphro') },
-      { id: 'ovul',     icon: '🥚', label: L('item.ovul') },
-      { id: 'sleep',    icon: '💤', label: L('item.sleep') },
-      { id: 'sedative', icon: '🧊', label: L('item.sedative') },
-      { id: 'stamina',  icon: '🔥', label: L('item.stamina') }
-    ].forEach(d => {
+      { id: 'instant', label: L('influence.ws.sleep_instant') },
+      { id: 'nap',     label: L('influence.ws.sleep_nap') }
+    ].forEach(opt => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `pill ${st.drugType === d.id ? 'selected' : ''}`;
-      b.textContent = `${d.icon} ${d.label}`;
-      b.onclick = () => { st.drugType = d.id; rerenderWs(); };
-      drugPills.appendChild(b);
+      b.className = `pill ${st.sleepMode === opt.id ? 'selected' : ''}`;
+      b.textContent = opt.label;
+      b.onclick = () => { st.sleepMode = opt.id; rerenderWs(); };
+      smWrap.appendChild(b);
     });
-    addWsField(L('influence.ws.lbl_drug_type'), drugPills, '', true);
+    addWsField(L('influence.ws.lbl_sleep_mode'), smWrap, L('influence.ws.lbl_sleep_mode_tip'), true);
+  }
 
-    // 2) 藥品專屬細項選項
-    if (st.drugType === 'aphro') {
-      const chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.checked = st.aphroBoostLust;
-      chk.onchange = (e) => { st.aphroBoostLust = e.target.checked; rerenderWs(); };
-      addWsField(L('influence.ws.opt_aphro_lust'), chk, L('influence.ws.opt_aphro_lust_tip'));
-    } else if (st.drugType === 'sleep') {
-      const smWrap = document.createElement('div');
-      smWrap.className = 'pill-group';
-      [
-        { id: 'instant', label: L('influence.ws.sleep_instant') },
-        { id: 'nap',     label: L('influence.ws.sleep_nap') }
-      ].forEach(opt => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `pill ${st.sleepMode === opt.id ? 'selected' : ''}`;
-        b.textContent = opt.label;
-        b.onclick = () => { st.sleepMode = opt.id; rerenderWs(); };
-        smWrap.appendChild(b);
-      });
-      addWsField(L('influence.ws.lbl_sleep_mode'), smWrap, L('influence.ws.lbl_sleep_mode_tip'), true);
-    }
+  const allowPcForDrug = st.drugType === 'stamina';
+  addWsField(
+    L('influence.ws.lbl_targets', { n: st.targetIds.length }),
+    _buildDrugWsTargetPicker(st.targetIds, (next) => { st.targetIds = next; rerenderWs(); }, ctx, { allowPc: allowPcForDrug, showLiveStatus: true }),
+    '',
+    true
+  );
 
-    // 3) 施用對象多選
-    const allowPcForDrug = st.drugType === 'stamina';
-    addWsField(
-      L('influence.ws.lbl_targets', { n: st.targetIds.length }),
-      buildTargetPicker(st.targetIds, (next) => { st.targetIds = next; rerenderWs(); }, { allowPc: allowPcForDrug, showLiveStatus: true }),
-      '',
-      true
-    );
+  const moveWrap = document.createElement('div');
+  moveWrap.style.cssText = 'display:flex; flex-direction:column; gap:6px; width:100%;';
+  const moveSel = document.createElement('select');
+  moveSel.style.width = '100%';
+  [
+    { val: 'none',    txt: L('influence.ws.move_none') },
+    { val: 'home',    txt: L('influence.ws.move_home') },
+    { val: 'pc_room', txt: L('influence.ws.move_pc_room') },
+    { val: 'custom',  txt: L('influence.ws.move_custom') }
+  ].forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.val;
+    opt.textContent = o.txt;
+    if (st.moveMode === o.val) opt.selected = true;
+    moveSel.appendChild(opt);
+  });
+  moveSel.onchange = (e) => { st.moveMode = e.target.value; rerenderWs(); };
+  moveWrap.appendChild(moveSel);
 
-    // 4) 同步移動位置（選填）
-    const moveWrap = document.createElement('div');
-    moveWrap.style.cssText = 'display:flex; flex-direction:column; gap:6px; width:100%;';
-    const moveSel = document.createElement('select');
-    moveSel.style.width = '100%';
+  if (st.moveMode === 'custom') {
+    const rSel = document.createElement('select');
+    rSel.style.width = '100%';
+    allRooms.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.val;
+      opt.textContent = o.label;
+      if (o.val === st.customRoom) opt.selected = true;
+      rSel.appendChild(opt);
+    });
+    rSel.onchange = (e) => { st.customRoom = e.target.value; rerenderWs(); };
+    moveWrap.appendChild(rSel);
+  }
+  addWsField(L('influence.ws.lbl_move'), moveWrap, L('influence.ws.lbl_move_tip'), true);
+
+  const logCtrl = document.createElement('div');
+  logCtrl.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+  const logChk = document.createElement('input');
+  logChk.type = 'checkbox';
+  logChk.checked = st.writeDrugLog;
+  logChk.onchange = (e) => { st.writeDrugLog = e.target.checked; rerenderWs(); };
+  logCtrl.appendChild(logChk);
+  if (st.writeDrugLog) {
+    const viaSel = document.createElement('select');
+    viaSel.style.width = 'auto';
     [
-      { val: 'none',    txt: L('influence.ws.move_none') },
-      { val: 'home',    txt: L('influence.ws.move_home') },
-      { val: 'pc_room', txt: L('influence.ws.move_pc_room') },
-      { val: 'custom',  txt: L('influence.ws.move_custom') }
+      { val: 'feed', txt: L('influence.drug.via_feed') },
+      { val: 'meal', txt: L('influence.drug.via_meal') },
+      { val: 'tea',  txt: L('influence.drug.via_tea') },
+      { val: '',     txt: L('influence.drug.via_direct') }
     ].forEach(o => {
       const opt = document.createElement('option');
       opt.value = o.val;
       opt.textContent = o.txt;
-      if (st.moveMode === o.val) opt.selected = true;
-      moveSel.appendChild(opt);
+      if (st.drugVia === o.val) opt.selected = true;
+      viaSel.appendChild(opt);
     });
-    moveSel.onchange = (e) => { st.moveMode = e.target.value; rerenderWs(); };
-    moveWrap.appendChild(moveSel);
+    viaSel.onchange = (e) => { st.drugVia = e.target.value; rerenderWs(); };
+    logCtrl.appendChild(viaSel);
+  }
+  addWsField(L('influence.ws.opt_write_log'), logCtrl, L('influence.ws.opt_write_log_tip'));
+}
 
-    if (st.moveMode === 'custom') {
-      const rSel = document.createElement('select');
-      rSel.style.width = '100%';
-      allRooms.forEach(o => {
-        const opt = document.createElement('option');
-        opt.value = o.val;
-        opt.textContent = o.label;
-        if (o.val === st.customRoom) opt.selected = true;
-        rSel.appendChild(opt);
-      });
-      rSel.onchange = (e) => { st.customRoom = e.target.value; rerenderWs(); };
-      moveWrap.appendChild(rSel);
-    }
-    addWsField(L('influence.ws.lbl_move'), moveWrap, L('influence.ws.lbl_move_tip'), true);
+function _renderDrugWsIncenseModeForm(formCard, st, ctx) {
+  const { addWsField, allRooms, rerenderWs } = ctx;
+  const modeHint = document.createElement('div');
+  modeHint.className = 'hint';
+  modeHint.textContent = L('influence.ws.hint_incense');
+  formCard.appendChild(modeHint);
 
-    // 5) 選填：寫入 pc.drug_log
-    const logCtrl = document.createElement('div');
-    logCtrl.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
-    const logChk = document.createElement('input');
-    logChk.type = 'checkbox';
-    logChk.checked = st.writeDrugLog;
-    logChk.onchange = (e) => { st.writeDrugLog = e.target.checked; rerenderWs(); };
-    logCtrl.appendChild(logChk);
-    if (st.writeDrugLog) {
-      const viaSel = document.createElement('select');
-      viaSel.style.width = 'auto';
-      [
-        { val: 'feed', txt: L('influence.drug.via_feed') },
-        { val: 'meal', txt: L('influence.drug.via_meal') },
-        { val: 'tea',  txt: L('influence.drug.via_tea') },
-        { val: '',     txt: L('influence.drug.via_direct') }
-      ].forEach(o => {
-        const opt = document.createElement('option');
-        opt.value = o.val;
-        opt.textContent = o.txt;
-        if (st.drugVia === o.val) opt.selected = true;
-        viaSel.appendChild(opt);
-      });
-      viaSel.onchange = (e) => { st.drugVia = e.target.value; rerenderWs(); };
-      logCtrl.appendChild(viaSel);
-    }
-    addWsField(L('influence.ws.opt_write_log'), logCtrl, L('influence.ws.opt_write_log_tip'));
+  const incPills = document.createElement('div');
+  incPills.className = 'pill-group';
+  [
+    { id: 'aphro_incense', icon: '💗', label: _getIncenseItemLabel('aphro_incense') },
+    { id: 'sleep_incense', icon: '💤', label: _getIncenseItemLabel('sleep_incense') }
+  ].forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill ${st.incenseItem === it.id ? 'selected' : ''}`;
+    b.textContent = `${it.icon} ${it.label}`;
+    b.onclick = () => { st.incenseItem = it.id; rerenderWs(); };
+    incPills.appendChild(b);
+  });
+  addWsField(L('influence.ws.lbl_incense_type'), incPills, '', true);
 
-  } else if (st.mode === 'place_incense') {
-    const modeHint = document.createElement('div');
-    modeHint.className = 'hint';
-    modeHint.textContent = L('influence.ws.hint_incense');
-    formCard.appendChild(modeHint);
+  const roomSel = document.createElement('select');
+  roomSel.style.width = '100%';
+  allRooms.forEach(o => {
+    const occ = (typeof _getRoomNonPcOccupants === 'function') ? _getRoomNonPcOccupants(o.val, saveData) : [];
+    const hasInc = Boolean(saveData.flags?.incense?.[o.val]);
+    const opt = document.createElement('option');
+    opt.value = o.val;
+    const suffix = [];
+    if (occ.length > 0) suffix.push(L('influence.ws.room_occ_tag', { n: occ.length }));
+    if (hasInc) suffix.push('🕯️');
+    opt.textContent = suffix.length > 0 ? `${o.label} [${suffix.join(' ')}]` : o.label;
+    if (o.val === st.roomId) opt.selected = true;
+    roomSel.appendChild(opt);
+  });
+  roomSel.onchange = (e) => { st.roomId = e.target.value; rerenderWs(); };
+  addWsField(L('influence.ws.lbl_target_room'), roomSel, '', true);
 
-    // 1) 薰香種類
-    const incPills = document.createElement('div');
-    incPills.className = 'pill-group';
-    [
-      { id: 'aphro_incense', icon: '💗', label: _getIncenseItemLabel('aphro_incense') },
-      { id: 'sleep_incense', icon: '💤', label: _getIncenseItemLabel('sleep_incense') }
-    ].forEach(it => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `pill ${st.incenseItem === it.id ? 'selected' : ''}`;
-      b.textContent = `${it.icon} ${it.label}`;
-      b.onclick = () => { st.incenseItem = it.id; rerenderWs(); };
-      incPills.appendChild(b);
-    });
-    addWsField(L('influence.ws.lbl_incense_type'), incPills, '', true);
-
-    // 2) 目標房間下拉（附各房在場非主角人數）
-    const roomSel = document.createElement('select');
-    roomSel.style.width = '100%';
-    allRooms.forEach(o => {
-      const occ = (typeof _getRoomNonPcOccupants === 'function') ? _getRoomNonPcOccupants(o.val, saveData) : [];
-      const hasInc = Boolean(saveData.flags?.incense?.[o.val]);
-      const opt = document.createElement('option');
-      opt.value = o.val;
-      const suffix = [];
-      if (occ.length > 0) suffix.push(L('influence.ws.room_occ_tag', { n: occ.length }));
-      if (hasInc) suffix.push('🕯️');
-      opt.textContent = suffix.length > 0 ? `${o.label} [${suffix.join(' ')}]` : o.label;
-      if (o.val === st.roomId) opt.selected = true;
-      roomSel.appendChild(opt);
-    });
-    roomSel.onchange = (e) => { st.roomId = e.target.value; rerenderWs(); };
-    addWsField(L('influence.ws.lbl_target_room'), roomSel, '', true);
-
-    // 顯示目前已在目標房的角色
-    const curOcc = (typeof _getRoomNonPcOccupants === 'function') ? _getRoomNonPcOccupants(st.roomId, saveData) : [];
-    const occBar = document.createElement('div');
-    occBar.className = 'drug-ws-occ-bar';
-    const occLbl = document.createElement('span');
-    occLbl.style.cssText = 'font-size:0.8em; color:var(--text-sub);';
-    occLbl.textContent = L('influence.ws.cur_occupants', { n: curOcc.length });
-    occBar.appendChild(occLbl);
-    if (curOcc.length === 0) {
-      const noneSp = document.createElement('span');
-      noneSp.style.cssText = 'font-size:0.8em; color:var(--text-muted);';
-      noneSp.textContent = L('common.none');
-      occBar.appendChild(noneSp);
-    } else {
-      curOcc.forEach(k => {
-        const chip = document.createElement('span');
-        chip.className = 'mini-tag';
-        chip.appendChild(_buildInfluenceActorBadgeEl(k));
-        occBar.appendChild(chip);
-      });
-    }
-    formCard.appendChild(occBar);
-
-    // 3) 選填：順便將指定角色移入此房
-    const pullHeader = document.createElement('div');
-    pullHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0 6px;';
-    const pullLbl = document.createElement('span');
-    pullLbl.style.cssText = 'font-size:0.82em; color:var(--text-sub);';
-    pullLbl.textContent = L('influence.ws.lbl_pull_actors', { n: st.pullActorIds.length });
-    const pullToggle = document.createElement('button');
-    pullToggle.type = 'button';
-    pullToggle.className = 'small-btn secondary';
-    pullToggle.textContent = st.showPullPicker ? L('common.btn_collapse') : L('common.btn_expand');
-    pullToggle.onclick = () => { st.showPullPicker = !st.showPullPicker; rerenderWs(); };
-    pullHeader.append(pullLbl, pullToggle);
-    formCard.appendChild(pullHeader);
-
-    if (st.showPullPicker) {
-      const pullBox = document.createElement('div');
-      pullBox.style.cssText = 'background:#11111b; border:1px dashed #313244; border-radius:6px; padding:8px; margin-bottom:10px;';
-      pullBox.appendChild(buildTargetPicker(st.pullActorIds, (next) => { st.pullActorIds = next; rerenderWs(); }, { allowPc: false, showLiveStatus: true }));
-      formCard.appendChild(pullBox);
-    }
-
-    // 4) 立即對房內角色生效 + 選填寫入歷史紀錄
-    const effChk = document.createElement('input');
-    effChk.type = 'checkbox';
-    effChk.checked = st.applyToOccupants;
-    effChk.onchange = (e) => { st.applyToOccupants = e.target.checked; rerenderWs(); };
-    addWsField(L('influence.ws.opt_incense_apply'), effChk, L('influence.ws.opt_incense_apply_tip'));
-
-    const logChk = document.createElement('input');
-    logChk.type = 'checkbox';
-    logChk.checked = st.writeDrugLog;
-    logChk.onchange = (e) => { st.writeDrugLog = e.target.checked; rerenderWs(); };
-    addWsField(L('influence.ws.opt_write_log'), logChk, L('influence.ws.opt_write_log_tip'));
-
+  const curOcc = (typeof _getRoomNonPcOccupants === 'function') ? _getRoomNonPcOccupants(st.roomId, saveData) : [];
+  const occBar = document.createElement('div');
+  occBar.className = 'drug-ws-occ-bar';
+  const occLbl = document.createElement('span');
+  occLbl.style.cssText = 'font-size:0.8em; color:var(--text-sub);';
+  occLbl.textContent = L('influence.ws.cur_occupants', { n: curOcc.length });
+  occBar.appendChild(occLbl);
+  if (curOcc.length === 0) {
+    const noneSp = document.createElement('span');
+    noneSp.style.cssText = 'font-size:0.8em; color:var(--text-muted);';
+    noneSp.textContent = L('common.none');
+    occBar.appendChild(noneSp);
   } else {
-    // 模式 3：🧹 解除角色藥效狀態
-    const modeHint = document.createElement('div');
-    modeHint.className = 'hint';
-    modeHint.textContent = L('influence.ws.hint_clear');
-    formCard.appendChild(modeHint);
-
-    addWsField(
-      L('influence.ws.lbl_targets', { n: st.targetIds.length }),
-      buildTargetPicker(st.targetIds, (next) => { st.targetIds = next; rerenderWs(); }, { allowPc: true, showLiveStatus: true }),
-      '',
-      true
-    );
-
-    const clrPills = document.createElement('div');
-    clrPills.className = 'pill-group';
-    [
-      { id: 'aphro',    icon: '💗', label: L('item.aphro') },
-      { id: 'ovul',     icon: '🥚', label: L('item.ovul') },
-      { id: 'sleep',    icon: '💤', label: L('stat.sleep_drug') },
-      { id: 'nap',      icon: '😴', label: L('influence.ws.badge_nap') },
-      { id: 'sedative', icon: '🧊', label: L('item.sedative') },
-      { id: 'stamina',  icon: '🔥', label: L('item.stamina') }
-    ].forEach(c => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `pill ${st.clearOpts[c.id] ? 'selected' : ''}`;
-      b.textContent = `${c.icon} ${c.label}`;
-      b.onclick = () => { st.clearOpts[c.id] = !st.clearOpts[c.id]; rerenderWs(); };
-      clrPills.appendChild(b);
+    curOcc.forEach(k => {
+      const chip = document.createElement('span');
+      chip.className = 'mini-tag';
+      chip.appendChild(_buildInfluenceActorBadgeEl(k));
+      occBar.appendChild(chip);
     });
-    addWsField(L('influence.ws.lbl_clear_types'), clrPills, '', true);
+  }
+  formCard.appendChild(occBar);
+
+  const pullHeader = document.createElement('div');
+  pullHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0 6px;';
+  const pullLbl = document.createElement('span');
+  pullLbl.style.cssText = 'font-size:0.82em; color:var(--text-sub);';
+  pullLbl.textContent = L('influence.ws.lbl_pull_actors', { n: st.pullActorIds.length });
+  const pullToggle = document.createElement('button');
+  pullToggle.type = 'button';
+  pullToggle.className = 'small-btn secondary';
+  pullToggle.textContent = st.showPullPicker ? L('common.btn_collapse') : L('common.btn_expand');
+  pullToggle.onclick = () => { st.showPullPicker = !st.showPullPicker; rerenderWs(); };
+  pullHeader.append(pullLbl, pullToggle);
+  formCard.appendChild(pullHeader);
+
+  if (st.showPullPicker) {
+    const pullBox = document.createElement('div');
+    pullBox.style.cssText = 'background:#11111b; border:1px dashed #313244; border-radius:6px; padding:8px; margin-bottom:10px;';
+    pullBox.appendChild(_buildDrugWsTargetPicker(st.pullActorIds, (next) => { st.pullActorIds = next; rerenderWs(); }, ctx, { allowPc: false, showLiveStatus: true }));
+    formCard.appendChild(pullBox);
   }
 
-  leftCol.appendChild(formCard);
+  const effChk = document.createElement('input');
+  effChk.type = 'checkbox';
+  effChk.checked = st.applyToOccupants;
+  effChk.onchange = (e) => { st.applyToOccupants = e.target.checked; rerenderWs(); };
+  addWsField(L('influence.ws.opt_incense_apply'), effChk, L('influence.ws.opt_incense_apply_tip'));
 
-  // ==================== 右欄：即時差異預覽與套用 ====================
+  const logChk = document.createElement('input');
+  logChk.type = 'checkbox';
+  logChk.checked = st.writeDrugLog;
+  logChk.onchange = (e) => { st.writeDrugLog = e.target.checked; rerenderWs(); };
+  addWsField(L('influence.ws.opt_write_log'), logChk, L('influence.ws.opt_write_log_tip'));
+}
+
+function _renderDrugWsClearModeForm(formCard, st, ctx) {
+  const { addWsField, rerenderWs } = ctx;
+  const modeHint = document.createElement('div');
+  modeHint.className = 'hint';
+  modeHint.textContent = L('influence.ws.hint_clear');
+  formCard.appendChild(modeHint);
+
+  addWsField(
+    L('influence.ws.lbl_targets', { n: st.targetIds.length }),
+    _buildDrugWsTargetPicker(st.targetIds, (next) => { st.targetIds = next; rerenderWs(); }, ctx, { allowPc: true, showLiveStatus: true }),
+    '',
+    true
+  );
+
+  const clrPills = document.createElement('div');
+  clrPills.className = 'pill-group';
+  [
+    { id: 'aphro',    icon: '💗', label: L('item.aphro') },
+    { id: 'ovul',     icon: '🥚', label: L('item.ovul') },
+    { id: 'sleep',    icon: '💤', label: L('stat.sleep_drug') },
+    { id: 'nap',      icon: '😴', label: L('influence.ws.badge_nap') },
+    { id: 'sedative', icon: '🧊', label: L('item.sedative') },
+    { id: 'stamina',  icon: '🔥', label: L('item.stamina') }
+  ].forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill ${st.clearOpts[c.id] ? 'selected' : ''}`;
+    b.textContent = `${c.icon} ${c.label}`;
+    b.onclick = () => { st.clearOpts[c.id] = !st.clearOpts[c.id]; rerenderWs(); };
+    clrPills.appendChild(b);
+  });
+  addWsField(L('influence.ws.lbl_clear_types'), clrPills, '', true);
+}
+
+function _renderDrugWsPreviewCard(st) {
   const rightCol = document.createElement('div');
   const previewCard = document.createElement('div');
   previewCard.className = 'card';
@@ -1677,7 +1684,136 @@ function renderDrugWorkshopView(area) {
   previewCard.appendChild(applyBar);
 
   rightCol.appendChild(previewCard);
-  layout.append(leftCol, rightCol);
+  return rightCol;
+}
+
+function renderDrugWorkshopView(area) {
+  const st = _drugWsState;
+  const hKeys = (typeof getAllHeroineKeys === 'function')
+    ? getAllHeroineKeys().filter(k => Boolean(saveData.heroines?.[k]))
+    : Object.keys(saveData.heroines || {});
+  const mKeys = (typeof getActiveManKeys === 'function')
+    ? getActiveManKeys()
+    : Object.keys(saveData.men || {}).filter(k => saveData.men[k] && !saveData.men[k].gone);
+  const validActorSet = new Set(['pc', ...hKeys, ...mKeys]);
+
+  st.targetIds = st.targetIds.filter(k => validActorSet.has(k));
+  st.pullActorIds = st.pullActorIds.filter(k => k !== 'pc' && validActorSet.has(k));
+
+  const allRooms = (typeof VERIFIED_OPTIONS !== 'undefined' && Array.isArray(VERIFIED_OPTIONS.map_location))
+    ? VERIFIED_OPTIONS.map_location
+    : [];
+  if (allRooms.length > 0 && !allRooms.some(o => o.val === st.roomId)) {
+    st.roomId = allRooms[0].val;
+  }
+  if (allRooms.length > 0 && !allRooms.some(o => o.val === st.customRoom)) {
+    st.customRoom = allRooms[0].val;
+  }
+
+  const rerenderWs = () => {
+    _drugWsFlashMsg = '';
+    renderEditor();
+  };
+
+  if (_drugWsFlashMsg) {
+    const okBar = document.createElement('div');
+    okBar.className = 'macro-ok-banner';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = _drugWsFlashMsg;
+    const goRecBtn = document.createElement('button');
+    goRecBtn.type = 'button';
+    goRecBtn.className = 'small-btn secondary';
+    goRecBtn.textContent = L('influence.ws.btn_go_records');
+    goRecBtn.onclick = () => {
+      _drugActiveSubView = 'records';
+      _drugWsFlashMsg = '';
+      renderEditor();
+    };
+    okBar.append(msgSpan, goRecBtn);
+    area.appendChild(okBar);
+  }
+
+  const layout = document.createElement('div');
+  layout.className = 'macro-layout';
+
+  const leftCol = document.createElement('div');
+  const formCard = document.createElement('div');
+  formCard.className = 'card';
+  formCard.style.marginBottom = '0';
+
+  const fHead = document.createElement('h3');
+  const fHeadSpan = document.createElement('span');
+  fHeadSpan.textContent = L('influence.ws.title');
+  fHead.appendChild(fHeadSpan);
+
+  const headActs = document.createElement('div');
+  headActs.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+  const hasUndo = typeof hasMacroUndo === 'function' && hasMacroUndo();
+  const isDirty = typeof isMacroPostApplyDirty === 'function' && isMacroPostApplyDirty();
+  const undoBtn = document.createElement('button');
+  undoBtn.type = 'button';
+  undoBtn.className = `small-btn ${hasUndo ? (isDirty ? 'danger-btn' : 'secondary') : 'secondary'}`;
+  undoBtn.disabled = !hasUndo;
+  const undoName = hasUndo && typeof getLastMacroUndoLabel === 'function' ? getLastMacroUndoLabel() : '';
+  undoBtn.textContent = hasUndo
+    ? L('scenario.btn_undo_named', { name: undoName })
+    : L('scenario.btn_undo_empty');
+  if (isDirty) undoBtn.title = L('scenario.undo_dirty_tip');
+  undoBtn.onclick = () => {
+    if (!hasUndo) return;
+    const cfMsg = isDirty
+      ? L('scenario.confirm_undo_dirty', { name: undoName })
+      : L('scenario.confirm_undo', { name: undoName });
+    if (!confirm(cfMsg)) return;
+    if (typeof undoLastMacro === 'function') {
+      undoLastMacro();
+      _drugWsFlashMsg = '';
+    }
+  };
+  headActs.appendChild(undoBtn);
+  fHead.appendChild(headActs);
+  formCard.appendChild(fHead);
+
+  const modeBar = document.createElement('div');
+  modeBar.className = 'pill-group drug-ws-mode-bar';
+  [
+    { id: 'apply_drug',    label: L('influence.ws.mode_drug') },
+    { id: 'place_incense', label: L('influence.ws.mode_incense') },
+    { id: 'clear_status',  label: L('influence.ws.mode_clear') }
+  ].forEach(md => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pill ${st.mode === md.id ? 'selected' : ''}`;
+    b.textContent = md.label;
+    b.onclick = () => {
+      st.mode = md.id;
+      rerenderWs();
+    };
+    modeBar.appendChild(b);
+  });
+  formCard.appendChild(modeBar);
+
+  const addWsField = (label, ctrlEl, tip = '', isBlock = false) => {
+    const row = document.createElement('div');
+    row.className = isBlock ? 'field block-field' : 'field';
+    const lbl = document.createElement('label');
+    lbl.textContent = label;
+    if (tip) lbl.title = tip;
+    row.append(lbl, ctrlEl);
+    formCard.appendChild(row);
+  };
+
+  const ctx = { hKeys, mKeys, allRooms, addWsField, rerenderWs };
+  if (st.mode === 'apply_drug') {
+    _renderDrugWsApplyModeForm(formCard, st, ctx);
+  } else if (st.mode === 'place_incense') {
+    _renderDrugWsIncenseModeForm(formCard, st, ctx);
+  } else {
+    _renderDrugWsClearModeForm(formCard, st, ctx);
+  }
+
+  leftCol.appendChild(formCard);
+  layout.append(leftCol, _renderDrugWsPreviewCard(st));
   area.appendChild(layout);
 }
 

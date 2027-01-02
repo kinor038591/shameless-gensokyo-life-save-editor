@@ -68,48 +68,8 @@ function openProgressManagerModal(defaultTab = null) {
   });
 }
 
-function renderProgressManagerModalBody(container, opts = null) {
-  const isEmbedded = Boolean(opts && opts.embedded);
-  container.innerHTML = '';
-  const wrap = document.createElement('div');
-  wrap.className = isEmbedded ? 'progress-modal-body progress-embedded' : 'progress-modal-body';
-  container.appendChild(wrap);
-
-  const loaded = typeof hasProgressData === 'function' && hasProgressData();
-  const st = loaded ? getProgressState() : { loaded: false, data: null, initial: null, fileName: 'progress.json' };
-  const sum = loaded ? summarizeProgressData(st.data) : null;
-
-  // 隱藏檔案選取器（載入／重載 progress.json）
-  const fileInput = document.createElement('input');
-  fileInput.type = 'file';
-  fileInput.accept = '.json';
-  fileInput.style.display = 'none';
-  fileInput.onchange = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        const res = loadProgressDataIntoState(parsed, file.name);
-        if (!res.ok) {
-          alert(_pgL('modal.progress.err_invalid', '無法載入進度檔：{err}', { err: res.error }));
-          return;
-        }
-        _progressModalLimit = 100;
-        _notifyProgressUiRefresh(isEmbedded);
-        renderProgressManagerModalBody(container, opts);
-      } catch (err) {
-        alert(_pgL('modal.progress.err_json', 'JSON 解析失敗：{err}', { err: err.message }));
-      }
-    };
-    reader.onerror = () => alert(_pgL('modal.progress.err_json', '檔案讀取失敗'));
-    reader.readAsText(file);
-  };
-  wrap.appendChild(fileInput);
-
-  // --- 頂部操作列 ---
+function _renderProgressTopBar(wrap, ctx) {
+  const { loaded, st, sum, isEmbedded, fileInput, rerenderProg } = ctx;
   const topBar = document.createElement('div');
   topBar.className = 'progress-topbar';
 
@@ -172,8 +132,7 @@ function renderProgressManagerModalBody(container, opts = null) {
     revertBtn.onclick = () => {
       if (!confirm(_pgL('modal.progress.confirm_revert', '確定捨棄對 progress.json 的所有修改並還原至載入時狀態嗎？'))) return;
       revertProgressDataToInitial();
-      _notifyProgressUiRefresh(isEmbedded);
-      renderProgressManagerModalBody(container, opts);
+      rerenderProg();
     };
     btnBar.appendChild(revertBtn);
 
@@ -207,44 +166,44 @@ function renderProgressManagerModalBody(container, opts = null) {
     closeFileBtn.onclick = () => {
       if (sum.hasChanges && !confirm(_pgL('modal.progress.confirm_unload', 'progress.json 尚有未匯出的修改，確定卸載關閉嗎？'))) return;
       resetProgressDataState();
-      _notifyProgressUiRefresh(isEmbedded);
-      renderProgressManagerModalBody(container, opts);
+      rerenderProg();
     };
     btnBar.appendChild(closeFileBtn);
   }
 
   topBar.append(statusWrap, btnBar);
   wrap.appendChild(topBar);
+}
 
-  // --- 未載入空狀態 ---
-  if (!loaded || !sum) {
-    const emptyBox = document.createElement('div');
-    emptyBox.className = 'card';
-    emptyBox.style.cssText = 'background:#11111b; text-align:center; padding:26px 18px;';
+function _renderProgressEmptyState(wrap, fileInput) {
+  const emptyBox = document.createElement('div');
+  emptyBox.className = 'card';
+  emptyBox.style.cssText = 'background:#11111b; text-align:center; padding:26px 18px;';
 
-    const title = document.createElement('div');
-    title.style.cssText = 'font-size:1em; font-weight:bold; color:#cba6f7; margin-bottom:8px;';
-    title.textContent = _pgL('modal.progress.empty_title', '載入遊戲存檔目錄中的 progress.json 以管理跨周目進度');
+  const title = document.createElement('div');
+  title.style.cssText = 'font-size:1em; font-weight:bold; color:#cba6f7; margin-bottom:8px;';
+  title.textContent = _pgL('modal.progress.empty_title', '載入遊戲存檔目錄中的 progress.json 以管理跨周目進度');
 
-    const desc = document.createElement('div');
-    desc.style.cssText = 'font-size:0.84em; color:var(--text-sub); line-height:1.65; max-width:620px; margin:0 auto 14px auto;';
-    desc.textContent = _pgL(
-      'modal.progress.empty_desc',
-      'progress.json 獨立於單輪存檔（save_*.json），負責記錄跨周目成就、畫廊、結局、記憶寶珠、跨周目繼承與全解鎖開關（gallery_all）。可點上方按鈕載入，或直接將 progress.json 拖曳至編輯器視窗。'
-    );
+  const desc = document.createElement('div');
+  desc.style.cssText = 'font-size:0.84em; color:var(--text-sub); line-height:1.65; max-width:620px; margin:0 auto 14px auto;';
+  desc.textContent = _pgL(
+    'modal.progress.empty_desc',
+    'progress.json 獨立於單輪存檔（save_*.json），負責記錄跨周目成就、畫廊、結局、記憶寶珠、跨周目繼承與全解鎖開關（gallery_all）。可點上方按鈕載入，或直接將 progress.json 拖曳至編輯器視窗。'
+  );
 
-    const bigLoadBtn = document.createElement('button');
-    bigLoadBtn.type = 'button';
-    bigLoadBtn.className = 'purple-btn';
-    bigLoadBtn.textContent = _pgL('modal.progress.btn_load', '📂 載入 progress.json');
-    bigLoadBtn.onclick = () => fileInput.click();
+  const bigLoadBtn = document.createElement('button');
+  bigLoadBtn.type = 'button';
+  bigLoadBtn.className = 'purple-btn';
+  bigLoadBtn.textContent = _pgL('modal.progress.btn_load', '📂 載入 progress.json');
+  bigLoadBtn.onclick = () => fileInput.click();
 
-    emptyBox.append(title, desc, bigLoadBtn);
-    wrap.appendChild(emptyBox);
-    return;
-  }
+  emptyBox.append(title, desc, bigLoadBtn);
+  wrap.appendChild(emptyBox);
+}
 
-  // --- KPI 摘要卡 ---
+function _renderProgressSummaryAndUnlock(wrap, ctx) {
+  const { st, sum, rerenderProg } = ctx;
+
   const kpiGrid = document.createElement('div');
   kpiGrid.className = 'progress-kpi-grid';
   const kpiSpecs = [
@@ -270,7 +229,6 @@ function renderProgressManagerModalBody(container, opts = null) {
   });
   wrap.appendChild(kpiGrid);
 
-  // --- 核心解鎖控制卡：gallery_all ---
   const unlockCard = document.createElement('div');
   unlockCard.className = `progress-unlock-card ${sum.galleryAll ? 'is-on' : ''}`;
 
@@ -310,8 +268,7 @@ function renderProgressManagerModalBody(container, opts = null) {
     revGalBtn.title = L('common.revert_to', { val: String(initGalleryAll) });
     revGalBtn.onclick = () => {
       setProgressGalleryAll(st.data, initGalleryAll);
-      _notifyProgressUiRefresh(isEmbedded);
-      renderProgressManagerModalBody(container, opts);
+      rerenderProg();
     };
     uRight.appendChild(revGalBtn);
   }
@@ -323,8 +280,7 @@ function renderProgressManagerModalBody(container, opts = null) {
   uChk.checked = sum.galleryAll;
   uChk.onchange = (e) => {
     setProgressGalleryAll(st.data, e.target.checked);
-    _notifyProgressUiRefresh(isEmbedded);
-    renderProgressManagerModalBody(container, opts);
+    rerenderProg();
   };
   const uChkTxt = document.createElement('span');
   uChkTxt.textContent = _pgL('modal.progress.gallery_all_chk', '啟用 gallery_all');
@@ -334,154 +290,10 @@ function renderProgressManagerModalBody(container, opts = null) {
   uRow.append(uLeft, uRight);
   unlockCard.appendChild(uRow);
   wrap.appendChild(unlockCard);
+}
 
-  // --- 跨周目繼承與能力高峰編輯卡（cleared / max_skill / max_abilities / peaks / carry；全欄位懶寫入零汙染） ---
-  const initProg = st.initial || {};
-  const rerenderProg = () => {
-    _notifyProgressUiRefresh(isEmbedded);
-    renderProgressManagerModalBody(container, opts);
-  };
-  const isProgTopChanged = (k) => _progressStableJson(initProg[k]) !== _progressStableJson(st.data[k]);
-  const isProgNestedChanged = (pk, ck) => {
-    const iv = (initProg[pk] && typeof initProg[pk] === 'object') ? initProg[pk][ck] : undefined;
-    const cv = (st.data[pk] && typeof st.data[pk] === 'object') ? st.data[pk][ck] : undefined;
-    return _progressStableJson(iv) !== _progressStableJson(cv);
-  };
-  const makeTopRevertBtn = (k) => {
-    if (!isProgTopChanged(k)) return null;
-    const rb = document.createElement('button');
-    rb.type = 'button';
-    rb.className = 'revert-btn';
-    rb.textContent = '↺';
-    const iv = initProg[k];
-    rb.title = L('common.revert_to', { val: iv === undefined ? _pgL('modal.progress.val_unset', '未設定') : String(iv) });
-    rb.onclick = () => {
-      revertProgressTopField(st.data, k);
-      rerenderProg();
-    };
-    return rb;
-  };
-  const makeNestedRevertBtn = (pk, ck) => {
-    if (!isProgNestedChanged(pk, ck)) return null;
-    const rb = document.createElement('button');
-    rb.type = 'button';
-    rb.className = 'revert-btn';
-    rb.textContent = '↺';
-    const iv = (initProg[pk] && typeof initProg[pk] === 'object') ? initProg[pk][ck] : undefined;
-    rb.title = L('common.revert_to', { val: iv === undefined ? _pgL('modal.progress.val_unset', '未設定') : String(iv) });
-    rb.onclick = () => {
-      revertProgressNestedField(st.data, pk, ck);
-      rerenderProg();
-    };
-    return rb;
-  };
-
-  const editCard = document.createElement('div');
-  editCard.className = 'card progress-edit-card';
-  editCard.style.cssText = 'background:#11111b; margin-bottom:0;';
-
-  const eHead = document.createElement('h3');
-  const eTitle = document.createElement('span');
-  eTitle.textContent = _pgL('modal.progress.edit_title', '🎒 跨周目繼承與能力高峰編輯');
-  eHead.appendChild(eTitle);
-  editCard.appendChild(eHead);
-
-  const eHint = document.createElement('div');
-  eHint.className = 'hint';
-  eHint.style.marginBottom = '10px';
-  eHint.textContent = _pgL(
-    'modal.progress.edit_hint',
-    '直接調整通關次數、最高性技／能力、巔峰紀錄與跨周目繼承數值；僅在實際修改時寫入欄位，支援單項 ↺ 還原並完整保留未識別鍵。'
-  );
-  editCard.appendChild(eHint);
-
-  // A) cleared + max_skill
-  const baseGrid = document.createElement('div');
-  baseGrid.className = 'progress-edit-grid progress-edit-grid-2';
-
-  const buildTopNumField = (fieldKey, labelTxt, setterFn) => {
-    const f = document.createElement('div');
-    f.className = 'progress-edit-field';
-    const l = document.createElement('span');
-    l.className = 'progress-edit-lbl';
-    l.textContent = labelTxt;
-    const c = document.createElement('div');
-    c.className = 'progress-edit-ctrl';
-    const rb = makeTopRevertBtn(fieldKey);
-    if (rb) c.appendChild(rb);
-    const inp = document.createElement('input');
-    inp.type = 'number';
-    inp.min = '0';
-    inp.step = '1';
-    inp.className = 'w-sm';
-    inp.placeholder = '—';
-    const hasKey = Object.prototype.hasOwnProperty.call(st.data, fieldKey) && st.data[fieldKey] !== undefined && st.data[fieldKey] !== null;
-    inp.value = hasKey ? String(st.data[fieldKey]) : '';
-    inp.onchange = (e) => {
-      if (e.target.value.trim() === '') return;
-      setterFn(st.data, e.target.value);
-      rerenderProg();
-    };
-    c.appendChild(inp);
-    f.append(l, c);
-    return f;
-  };
-
-  baseGrid.appendChild(buildTopNumField('cleared', _pgL('modal.progress.edit_cleared', '通關次數 (cleared)'), setProgressCleared));
-  baseGrid.appendChild(buildTopNumField('max_skill', _pgL('modal.progress.edit_max_skill', '最高性技 (max_skill)'), setProgressMaxSkill));
-  editCard.appendChild(baseGrid);
-
-  // B) max_abilities
-  const abHead = document.createElement('div');
-  abHead.className = 'progress-sub-heading';
-  abHead.textContent = _pgL('modal.progress.sec_max_abilities', '📈 最高能力紀錄 (max_abilities)');
-  editCard.appendChild(abHead);
-
-  const abCur = (st.data.max_abilities && typeof st.data.max_abilities === 'object' && !Array.isArray(st.data.max_abilities)) ? st.data.max_abilities : {};
-  const abInit = (initProg.max_abilities && typeof initProg.max_abilities === 'object' && !Array.isArray(initProg.max_abilities)) ? initProg.max_abilities : {};
-  const abKnown = (typeof PROGRESS_MAX_ABILITY_KEYS !== 'undefined') ? PROGRESS_MAX_ABILITY_KEYS : ['charm', 'stealth', 'skill', 'stamina_max'];
-  const abExtra = Array.from(new Set([...Object.keys(abCur), ...Object.keys(abInit)])).filter(k => !abKnown.includes(k)).sort();
-  const abAllKeys = [...abKnown, ...abExtra];
-
-  const abGrid = document.createElement('div');
-  abGrid.className = 'progress-edit-grid';
-  const abLabelMap = {
-    charm:       () => L('stat.charm'),
-    stealth:     () => L('stat.stealth'),
-    skill:       () => L('stat.skill'),
-    stamina_max: () => L('stat.stamina_max')
-  };
-  abAllKeys.forEach(ak => {
-    const f = document.createElement('div');
-    f.className = 'progress-edit-field';
-    const l = document.createElement('span');
-    l.className = 'progress-edit-lbl';
-    const friendly = abLabelMap[ak] ? abLabelMap[ak]() : ak;
-    l.textContent = abLabelMap[ak] ? `${friendly} (${ak})` : ak;
-    const c = document.createElement('div');
-    c.className = 'progress-edit-ctrl';
-    const rb = makeNestedRevertBtn('max_abilities', ak);
-    if (rb) c.appendChild(rb);
-    const inp = document.createElement('input');
-    inp.type = 'number';
-    inp.min = '0';
-    inp.step = '1';
-    inp.className = 'w-sm';
-    inp.placeholder = '—';
-    const hasK = Object.prototype.hasOwnProperty.call(abCur, ak) && abCur[ak] !== undefined && abCur[ak] !== null;
-    inp.value = hasK ? String(abCur[ak]) : '';
-    inp.onchange = (e) => {
-      if (e.target.value.trim() === '') return;
-      setProgressMaxAbility(st.data, ak, e.target.value);
-      rerenderProg();
-    };
-    c.appendChild(inp);
-    f.append(l, c);
-    abGrid.appendChild(f);
-  });
-  editCard.appendChild(abGrid);
-
-  // C) peaks
+function _renderProgressPeaksSubSection(editCard, ctx) {
+  const { st, initProg, makeNestedRevertBtn, rerenderProg } = ctx;
   const pkHead = document.createElement('div');
   pkHead.className = 'progress-sub-heading';
   pkHead.textContent = _pgL('modal.progress.sec_peaks', '🏔️ 巔峰紀錄 (peaks)');
@@ -571,8 +383,10 @@ function renderProgressManagerModalBody(container, opts = null) {
   };
   pkAddRow.append(pkKeyInp, pkValInp, pkAddBtn);
   editCard.appendChild(pkAddRow);
+}
 
-  // D) carry (跨周目繼承資料)
+function _renderProgressCarrySubSection(editCard, ctx) {
+  const { st, makeNestedRevertBtn, rerenderProg } = ctx;
   const cyHead = document.createElement('div');
   cyHead.className = 'progress-sub-heading';
   cyHead.textContent = _pgL('modal.progress.sec_carry', '🎒 跨周目繼承資料 (carry)');
@@ -712,10 +526,157 @@ function renderProgressManagerModalBody(container, opts = null) {
   };
   cyAddRow.append(cyKeyInp, cyTypeSel, cyValInp, cyAddBtn);
   editCard.appendChild(cyAddRow);
+}
+
+function _renderProgressInheritEditorCard(wrap, ctx) {
+  const { st, rerenderProg } = ctx;
+  const initProg = st.initial || {};
+  const isProgTopChanged = (k) => _progressStableJson(initProg[k]) !== _progressStableJson(st.data[k]);
+  const isProgNestedChanged = (pk, ck) => {
+    const iv = (initProg[pk] && typeof initProg[pk] === 'object') ? initProg[pk][ck] : undefined;
+    const cv = (st.data[pk] && typeof st.data[pk] === 'object') ? st.data[pk][ck] : undefined;
+    return _progressStableJson(iv) !== _progressStableJson(cv);
+  };
+  const makeTopRevertBtn = (k) => {
+    if (!isProgTopChanged(k)) return null;
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'revert-btn';
+    rb.textContent = '↺';
+    const iv = initProg[k];
+    rb.title = L('common.revert_to', { val: iv === undefined ? _pgL('modal.progress.val_unset', '未設定') : String(iv) });
+    rb.onclick = () => {
+      revertProgressTopField(st.data, k);
+      rerenderProg();
+    };
+    return rb;
+  };
+  const makeNestedRevertBtn = (pk, ck) => {
+    if (!isProgNestedChanged(pk, ck)) return null;
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'revert-btn';
+    rb.textContent = '↺';
+    const iv = (initProg[pk] && typeof initProg[pk] === 'object') ? initProg[pk][ck] : undefined;
+    rb.title = L('common.revert_to', { val: iv === undefined ? _pgL('modal.progress.val_unset', '未設定') : String(iv) });
+    rb.onclick = () => {
+      revertProgressNestedField(st.data, pk, ck);
+      rerenderProg();
+    };
+    return rb;
+  };
+
+  const editCard = document.createElement('div');
+  editCard.className = 'card progress-edit-card';
+  editCard.style.cssText = 'background:#11111b; margin-bottom:0;';
+
+  const eHead = document.createElement('h3');
+  const eTitle = document.createElement('span');
+  eTitle.textContent = _pgL('modal.progress.edit_title', '🎒 跨周目繼承與能力高峰編輯');
+  eHead.appendChild(eTitle);
+  editCard.appendChild(eHead);
+
+  const eHint = document.createElement('div');
+  eHint.className = 'hint';
+  eHint.style.marginBottom = '10px';
+  eHint.textContent = _pgL(
+    'modal.progress.edit_hint',
+    '直接調整通關次數、最高性技／能力、巔峰紀錄與跨周目繼承數值；僅在實際修改時寫入欄位，支援單項 ↺ 還原並完整保留未識別鍵。'
+  );
+  editCard.appendChild(eHint);
+
+  const baseGrid = document.createElement('div');
+  baseGrid.className = 'progress-edit-grid progress-edit-grid-2';
+  const buildTopNumField = (fieldKey, labelTxt, setterFn) => {
+    const f = document.createElement('div');
+    f.className = 'progress-edit-field';
+    const l = document.createElement('span');
+    l.className = 'progress-edit-lbl';
+    l.textContent = labelTxt;
+    const c = document.createElement('div');
+    c.className = 'progress-edit-ctrl';
+    const rb = makeTopRevertBtn(fieldKey);
+    if (rb) c.appendChild(rb);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '1';
+    inp.className = 'w-sm';
+    inp.placeholder = '—';
+    const hasKey = Object.prototype.hasOwnProperty.call(st.data, fieldKey) && st.data[fieldKey] !== undefined && st.data[fieldKey] !== null;
+    inp.value = hasKey ? String(st.data[fieldKey]) : '';
+    inp.onchange = (e) => {
+      if (e.target.value.trim() === '') return;
+      setterFn(st.data, e.target.value);
+      rerenderProg();
+    };
+    c.appendChild(inp);
+    f.append(l, c);
+    return f;
+  };
+  baseGrid.appendChild(buildTopNumField('cleared', _pgL('modal.progress.edit_cleared', '通關次數 (cleared)'), setProgressCleared));
+  baseGrid.appendChild(buildTopNumField('max_skill', _pgL('modal.progress.edit_max_skill', '最高性技 (max_skill)'), setProgressMaxSkill));
+  editCard.appendChild(baseGrid);
+
+  const abHead = document.createElement('div');
+  abHead.className = 'progress-sub-heading';
+  abHead.textContent = _pgL('modal.progress.sec_max_abilities', '📈 最高能力紀錄 (max_abilities)');
+  editCard.appendChild(abHead);
+
+  const abCur = (st.data.max_abilities && typeof st.data.max_abilities === 'object' && !Array.isArray(st.data.max_abilities)) ? st.data.max_abilities : {};
+  const abInit = (initProg.max_abilities && typeof initProg.max_abilities === 'object' && !Array.isArray(initProg.max_abilities)) ? initProg.max_abilities : {};
+  const abKnown = (typeof PROGRESS_MAX_ABILITY_KEYS !== 'undefined') ? PROGRESS_MAX_ABILITY_KEYS : ['charm', 'stealth', 'skill', 'stamina_max'];
+  const abExtra = Array.from(new Set([...Object.keys(abCur), ...Object.keys(abInit)])).filter(k => !abKnown.includes(k)).sort();
+  const abAllKeys = [...abKnown, ...abExtra];
+
+  const abGrid = document.createElement('div');
+  abGrid.className = 'progress-edit-grid';
+  const abLabelMap = {
+    charm:       () => L('stat.charm'),
+    stealth:     () => L('stat.stealth'),
+    skill:       () => L('stat.skill'),
+    stamina_max: () => L('stat.stamina_max')
+  };
+  abAllKeys.forEach(ak => {
+    const f = document.createElement('div');
+    f.className = 'progress-edit-field';
+    const l = document.createElement('span');
+    l.className = 'progress-edit-lbl';
+    const friendly = abLabelMap[ak] ? abLabelMap[ak]() : ak;
+    l.textContent = abLabelMap[ak] ? `${friendly} (${ak})` : ak;
+    const c = document.createElement('div');
+    c.className = 'progress-edit-ctrl';
+    const rb = makeNestedRevertBtn('max_abilities', ak);
+    if (rb) c.appendChild(rb);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.step = '1';
+    inp.className = 'w-sm';
+    inp.placeholder = '—';
+    const hasK = Object.prototype.hasOwnProperty.call(abCur, ak) && abCur[ak] !== undefined && abCur[ak] !== null;
+    inp.value = hasK ? String(abCur[ak]) : '';
+    inp.onchange = (e) => {
+      if (e.target.value.trim() === '') return;
+      setProgressMaxAbility(st.data, ak, e.target.value);
+      rerenderProg();
+    };
+    c.appendChild(inp);
+    f.append(l, c);
+    abGrid.appendChild(f);
+  });
+  editCard.appendChild(abGrid);
+
+  const subCtx = { st, initProg, makeNestedRevertBtn, rerenderProg };
+  _renderProgressPeaksSubSection(editCard, subCtx);
+  _renderProgressCarrySubSection(editCard, subCtx);
 
   wrap.appendChild(editCard);
+}
 
-  // --- 本次修改預覽條（僅有異動時顯示） ---
+function _renderProgressDiffAndViewer(wrap, ctx) {
+  const { st, sum } = ctx;
+
   if (sum.hasChanges && sum.diffItems.length > 0) {
     const diffBar = document.createElement('div');
     diffBar.className = 'changes-preview-note';
@@ -727,7 +688,6 @@ function renderProgressManagerModalBody(container, opts = null) {
     wrap.appendChild(diffBar);
   }
 
-  // --- 結構分頁檢視器（常駐搜尋輸入框 ＋ 獨立結果容器，杜絕 IME 中斷） ---
   const viewerCard = document.createElement('div');
   viewerCard.className = 'card';
   viewerCard.style.cssText = 'background:#11111b; margin-bottom:0;';
@@ -845,4 +805,62 @@ function renderProgressManagerModalBody(container, opts = null) {
   wrap.appendChild(viewerCard);
 
   renderViewerListOnly();
+}
+
+function renderProgressManagerModalBody(container, opts = null) {
+  const isEmbedded = Boolean(opts && opts.embedded);
+  container.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = isEmbedded ? 'progress-modal-body progress-embedded' : 'progress-modal-body';
+  container.appendChild(wrap);
+
+  const loaded = typeof hasProgressData === 'function' && hasProgressData();
+  const st = loaded ? getProgressState() : { loaded: false, data: null, initial: null, fileName: 'progress.json' };
+  const sum = loaded ? summarizeProgressData(st.data) : null;
+
+  const rerenderProg = () => {
+    _notifyProgressUiRefresh(isEmbedded);
+    renderProgressManagerModalBody(container, opts);
+  };
+
+  // 隱藏檔案選取器（載入／重載 progress.json）
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.json';
+  fileInput.style.display = 'none';
+  fileInput.onchange = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const res = loadProgressDataIntoState(parsed, file.name);
+        if (!res.ok) {
+          alert(_pgL('modal.progress.err_invalid', '無法載入進度檔：{err}', { err: res.error }));
+          return;
+        }
+        _progressModalLimit = 100;
+        rerenderProg();
+      } catch (err) {
+        alert(_pgL('modal.progress.err_json', 'JSON 解析失敗：{err}', { err: err.message }));
+      }
+    };
+    reader.onerror = () => alert(_pgL('modal.progress.err_json', '檔案讀取失敗'));
+    reader.readAsText(file);
+  };
+  wrap.appendChild(fileInput);
+
+  const ctx = { loaded, st, sum, isEmbedded, fileInput, rerenderProg };
+  _renderProgressTopBar(wrap, ctx);
+
+  if (!loaded || !sum) {
+    _renderProgressEmptyState(wrap, fileInput);
+    return;
+  }
+
+  _renderProgressSummaryAndUnlock(wrap, ctx);
+  _renderProgressInheritEditorCard(wrap, ctx);
+  _renderProgressDiffAndViewer(wrap, ctx);
 }

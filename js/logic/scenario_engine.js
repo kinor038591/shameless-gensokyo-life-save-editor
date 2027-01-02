@@ -24,8 +24,9 @@ const MACRO_CATALOG = [
 
 const MACRO_DEFAULTS = {
   lover: {
-    affection: 100,
+    affection: 85,
     mood: 80,
+    keepMood: true,
     isPublic: true,
     clearNegative: true,
     syncHousing: false,
@@ -46,8 +47,9 @@ const MACRO_DEFAULTS = {
     fallen:   { affection: 100, dev: 60, surpass: 5, lodgeWith: true, boostCounts: true }
   },
   harem: {
-    affection: 100,
+    affection: 85,
     mood: 80,
+    keepMood: true,
     isPublic: true,
     syncIntimacy: true,
     intimacyVal: 80
@@ -122,12 +124,12 @@ const MACRO_HERO_HOME_ROOMS = (typeof HERO_DEFAULT_HOME_ROOMS !== 'undefined') ?
   meiling: 'scarlet_meiling'
 };
 
-// 只持久化通用數值／開關偏好，不儲存特定存檔的角色 ID
+// 只持久化通用數值／開關偏好，不儲存特定存檔的角色 ID 或開局時點相關開關
 const MACRO_PERSIST_KEYS = {
-  lover:         ['affection', 'mood', 'isPublic', 'clearNegative', 'syncHousing', 'pcRoom', 'addFirstKiss', 'addFirstSex', 'firstSexIntensity'],
+  lover:         ['affection', 'mood', 'keepMood', 'isPublic', 'clearNegative', 'syncHousing', 'pcRoom', 'addFirstKiss', 'addFirstSex', 'firstSexIntensity'],
   pregnancy:     ['days', 'notifyState', 'alsoLover', 'conceiveMode', 'unawareMethod'],
   ntr_fall:      ['stage', 'affection', 'dev', 'surpass', 'lodgeWith', 'boostCounts'],
-  harem:         ['affection', 'mood', 'isPublic', 'syncIntimacy', 'intimacyVal'],
+  harem:         ['affection', 'mood', 'keepMood', 'isPublic', 'syncIntimacy', 'intimacyVal'],
   starter_boost: ['boostMoney', 'money', 'boostStats', 'statRank', 'apOverride', 'unlockUpgrades', 'boostItems', 'giveTools', 'giveDrugs', 'giveConsumables', 'giveGifts', 'itemQtyOverride'],
   caught_drama:  ['nextRelation', 'addIntel', 'setCheatOpen', 'dropMood', 'maxHostility'],
   housing:       ['mode', 'targetRoom', 'moveNow', 'syncRelation', 'boostIntimacy', 'clearOwnRoom'],
@@ -277,9 +279,56 @@ function undoLastMacro() {
   return true;
 }
 
-// B3-ENH-01：複用 createDefaultHeroineSideForNewMan 基底補齊缺鍵（維持完整 Save v52 side 結構）
+// 偵測目前存檔是否處於第 1 天清晨開局時點且含開局初始關係表
+function isScenarioStartPoint(root = saveData) {
+  if (!root || typeof root !== 'object') return false;
+  if (Number(root.day) !== 1) return false;
+  const slot = String(root.slot || 'early');
+  if (slot !== 'early') return false;
+  if (root.tick !== undefined && Number(root.tick) > 1) return false;
+  const sr = root.flags?.start_relations;
+  return Boolean(sr && typeof sr === 'object' && !Array.isArray(sr));
+}
+
+function _canSyncStartRelation(hKey, actorKey, root = saveData) {
+  if (!hKey || !actorKey || !isScenarioStartPoint(root)) return false;
+  const heroSr = root.flags?.start_relations?.[hKey];
+  return Boolean(heroSr && typeof heroSr === 'object' && !Array.isArray(heroSr));
+}
+
+// 稀疏鍵淨化輔助：目標物件無該鍵時絕不憑空寫入零值；原檔無該鍵時剪枝 delete，原檔有該鍵時才歸零
+function _resetSparseField(obj, key, zeroVal, initObj = undefined) {
+  if (!obj || typeof obj !== 'object') return;
+  if (!Object.prototype.hasOwnProperty.call(obj, key)) return;
+  const hasInitRoot = (typeof initialSaveData !== 'undefined' && initialSaveData !== null);
+  if (hasInitRoot) {
+    const hadInInit = Boolean(initObj && typeof initObj === 'object' && Object.prototype.hasOwnProperty.call(initObj, key));
+    if (!hadInInit) {
+      delete obj[key];
+      return;
+    }
+  }
+  obj[key] = (zeroVal && typeof zeroVal === 'object') ? structuredClone(zeroVal) : zeroVal;
+}
+
+// 清除單段關係上的稀疏負面鍵（供 lover / pure_reset / peace_reset 共用）
+function _clearSideSparseNegatives(s, initSide, includeExtended = false) {
+  if (!s || typeof s !== 'object') return;
+  ['disdain', 'foul'].forEach(k => _resetSparseField(s, k, false, initSide));
+  if (includeExtended) {
+    ['cheat_open', 'last_dumped'].forEach(k => _resetSparseField(s, k, false, initSide));
+  }
+  [
+    'avoid_until', 'remembered_assaults', 'remembered_coercions',
+    'broken_promise', 'jealous_days', 'atone_days', 'low_mood_days', 'mood_block_days'
+  ].forEach(k => _resetSparseField(s, k, 0, initSide));
+  if (s.pushed_day !== undefined) delete s.pushed_day;
+}
+
+// 確保目標女角存在對應 side：僅在缺鍵新建時套用預設結構（不含實機稀疏鍵 avoid_until 與房客線 was_lover），既有 side 原樣保留避免零值汙染
 function ensureMacroSide(hObj, actorKey, hKey = '') {
   if (!hObj.sides) hObj.sides = {};
+  if (hObj.sides[actorKey]) return hObj.sides[actorKey];
   const curDay = Number(saveData?.day) || 1;
   const base = (typeof createDefaultHeroineSideForNewMan === 'function')
     ? createDefaultHeroineSideForNewMan(hKey, curDay)
@@ -295,19 +344,11 @@ function ensureMacroSide(hObj, actorKey, hKey = '') {
       surpass_count: 0,
       ex_reason: ''
     };
-  if (!hObj.sides[actorKey]) {
-    hObj.sides[actorKey] = {
-      ...base,
-      avoid_until: 0,
-      waver_to: '',
-      how: ''
-    };
-  } else {
-    const s = hObj.sides[actorKey];
-    Object.entries(base).forEach(([bk, bv]) => {
-      if (s[bk] === undefined) s[bk] = structuredClone(bv);
-    });
+  const nextSide = structuredClone(base);
+  if (actorKey !== 'pc' && Object.prototype.hasOwnProperty.call(nextSide, 'was_lover')) {
+    delete nextSide.was_lover;
   }
+  hObj.sides[actorKey] = nextSide;
   return hObj.sides[actorKey];
 }
 
@@ -795,12 +836,19 @@ function _planMacroLover(p, pushDiff, diffs, effects) {
 
   pushDiff(`${hName} × ${aName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
   pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
-  pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
+  if (!p.keepMood) {
+    pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
+  }
   pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
 
-  if (p.actor !== 'pc' && saveData.men?.[p.actor]) {
-    const mAff = Number(saveData.men[p.actor].affection?.[p.hKey] ?? 0);
-    pushDiff(`${aName} ➔ ${hName}｜${L('scenario.lbl.aff')}`, mAff, 100);
+  if (p.syncStartRelations && _canSyncStartRelation(p.hKey, p.actor)) {
+    const curSr = saveData.flags.start_relations[p.hKey][p.actor] || 'stranger';
+    pushDiff(
+      `${hName} × ${aName}｜${L('scenario.lbl.start_relation')}`,
+      fmtMacroRel(curSr),
+      fmtMacroRel('lover'),
+      L('common.param_prefix', { param: `flags.start_relations.${p.hKey}.${p.actor}` })
+    );
   }
 
   if (p.isPublic) {
@@ -1032,11 +1080,6 @@ function _planMacroNtrFall(p, pushDiff, diffs, effects) {
   pushDiff(`${hName} × ${iName}｜${L('rel.dev')}`, Number(s.dev ?? 0), Number(p.dev));
   pushDiff(`${hName} × ${iName}｜${L('side.field.surpass_count')}`, Number(s.surpass_count ?? 0), Number(p.surpass));
 
-  if (isFallen && p.intruder !== 'pc' && saveData.men?.[p.intruder]) {
-    const mAff = Number(saveData.men[p.intruder].affection?.[p.hKey] ?? 0);
-    pushDiff(`${iName} ➔ ${hName}｜${L('scenario.lbl.aff')}`, mAff, 100);
-  }
-
   const otherLovers = Object.entries(h.sides || {})
     .filter(([k, sv]) => k !== p.intruder && sv?.relation === 'lover')
     .map(([k]) => k);
@@ -1077,8 +1120,19 @@ function _planMacroHarem(p, pushDiff, diffs, effects) {
     const s = h.sides?.[p.actor] || {};
     pushDiff(`${hName} × ${aName}｜${L('rel.relation')}`, fmtMacroRel(s.relation || 'stranger'), fmtMacroRel('lover'));
     pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), Number(p.affection));
-    pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
+    if (!p.keepMood) {
+      pushDiff(`${hName} ➔ ${aName}｜${L('scenario.lbl.mood')}`, Number(s.mood ?? 50), Number(p.mood));
+    }
     pushDiff(`${hName} × ${aName}｜${L('side.flag.is_public')}`, Boolean(s.is_public), Boolean(p.isPublic));
+    if (p.syncStartRelations && _canSyncStartRelation(hKey, p.actor)) {
+      const curSr = saveData.flags.start_relations[hKey][p.actor] || 'stranger';
+      pushDiff(
+        `${hName} × ${aName}｜${L('scenario.lbl.start_relation')}`,
+        fmtMacroRel(curSr),
+        fmtMacroRel('lover'),
+        L('common.param_prefix', { param: `flags.start_relations.${hKey}.${p.actor}` })
+      );
+    }
   });
 
   if (p.syncIntimacy) {
@@ -1274,6 +1328,21 @@ function _planMacroPureReset(p, pushDiff, diffs, effects) {
           : `同步清除 ${hName} 的催眠狀態、深度 (${Math.round((Number(nc.depth) || 0) * 10) / 10})、${sugCnt} 項暗示與認知改寫`);
       }
     }
+    if (p.syncStartRelations && isScenarioStartPoint()) {
+      const heroSr = saveData.flags?.start_relations?.[p.hKey];
+      if (heroSr && typeof heroSr === 'object' && !Array.isArray(heroSr)) {
+        Object.entries(heroSr).forEach(([aKey, curSr]) => {
+          if (curSr && curSr !== 'stranger') {
+            pushDiff(
+              `${hName} × ${fmtMacroActor(aKey)}｜${L('scenario.lbl.start_relation')}`,
+              fmtMacroRel(curSr),
+              fmtMacroRel('stranger'),
+              L('common.param_prefix', { param: `flags.start_relations.${p.hKey}.${aKey}` })
+            );
+          }
+        });
+      }
+    }
   }
   return { diffs, effects, valid: true };
 }
@@ -1389,10 +1458,6 @@ function _planMacroHousing(p, pushDiff, diffs, effects) {
       }
       if (Number(s.affection ?? 0) < 80) {
         pushDiff(`${hName} ➔ ${mName}｜${L('scenario.lbl.aff')}`, Number(s.affection ?? 0), 80);
-      }
-      const mAff = Number(man.affection?.[p.hKey] ?? 0);
-      if (mAff < 80) {
-        pushDiff(`${mName} ➔ ${hName}｜${L('scenario.lbl.aff')}`, mAff, 80);
       }
     }
     return { diffs, effects, valid: true };
@@ -1746,6 +1811,803 @@ function buildMacroPreviewPlan(macroId, p) {
   return planner ? planner(p, pushDiff, diffs, effects) : { diffs, effects, valid: false };
 }
 
+// --- 各情境實際執行器（純邏輯，與 MACRO_PREVIEW_PLANNERS 對稱；嚴格零 DOM／零全域視窗依賴） ---
+
+function _applyMacroLover(p, curDay) {
+  const h = saveData.heroines[p.hKey];
+  const initH = (typeof initialSaveData !== 'undefined') ? initialSaveData?.heroines?.[p.hKey] : undefined;
+  const s = ensureMacroSide(h, p.actor, p.hKey);
+  const prevPublic = Boolean(s.is_public);
+  setMacroLoverRelation(s, p.actor, curDay);
+  s.affection = Number(p.affection);
+  if (!p.keepMood) {
+    s.mood = Number(p.mood);
+  }
+  s.is_public = Boolean(p.isPublic);
+  if (s.is_public || prevPublic !== s.is_public) {
+    syncPublicLoverKnowledge(p.hKey, p.actor, s.is_public);
+  }
+
+  if (p.syncStartRelations && _canSyncStartRelation(p.hKey, p.actor)) {
+    saveData.flags.start_relations[p.hKey][p.actor] = 'lover';
+  }
+
+  if (p.clearNegative) {
+    _clearSideSparseNegatives(s, initH?.sides?.[p.actor], true);
+    if (h.self) {
+      _resetSparseField(h.self, 'spite_days', 0, initH?.self);
+      _resetSparseField(h.self, 'heartbroken_days', 0, initH?.self);
+    }
+    if (h.leaving && typeof h.leaving === 'object') {
+      _resetSparseField(h, 'leaving', {}, initH);
+    }
+    if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
+  }
+
+  if (p.syncHousing) {
+    if (p.actor !== 'pc') {
+      h.lodge_with = p.actor;
+      if (typeof checkoutHeroineRoom === 'function') {
+        checkoutHeroineRoom(p.hKey, { clearLodgeWith: false, moveToHome: false });
+      } else {
+        if (saveData.own_rooms?.[p.hKey]) delete saveData.own_rooms[p.hKey];
+        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+      }
+      const mRoom = saveData.men?.[p.actor]?.own_room;
+      if (mRoom) h.room = mRoom;
+    } else if (p.pcRoom) {
+      if (typeof assignHeroineRoom === 'function') {
+        assignHeroineRoom(p.hKey, p.pcRoom, { reason: 'invited', clearLodgeWith: true, moveCurrentRoom: true });
+      } else {
+        if (!saveData.own_rooms) saveData.own_rooms = {};
+        saveData.own_rooms[p.hKey] = p.pcRoom;
+        h.room = p.pcRoom;
+        h.lodge_with = '';
+        if (h.resident_since === undefined || h.resident_since < 0) {
+          h.resident_since = curDay;
+          h.resident_reason = 'invited';
+        }
+        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+      }
+    }
+  }
+
+  const curSlotIdx = getMacroCurSlotIdx();
+  const actRoom = h.room || 'living';
+  if (!hasHeroineFirstKiss(h) && Boolean(p.addFirstKiss)) {
+    applyMacroLoverFirstKiss(h, p.hKey, p.actor, { day: curDay, slot: curSlotIdx, room: actRoom });
+  }
+  if (!hasHeroineFirstSex(h) && Boolean(p.addFirstSex)) {
+    applyMacroLoverFirstSex(h, p.hKey, p.actor, {
+      day: curDay,
+      slot: curSlotIdx,
+      room: actRoom,
+      intensity: p.firstSexIntensity === 'passionate' ? 'passionate' : 'gentle'
+    });
+  }
+}
+
+function _applyMacroPregnancy(p, curDay) {
+  const h = saveData.heroines[p.hKey];
+  const existingPreg = h?.self?.pregnancy || {};
+  if (((Number(existingPreg.days) || 0) > 0 || existingPreg.by) && !p.allowOverwrite) {
+    return { ok: false, error: 'already_pregnant' };
+  }
+  if (!h.self) h.self = {};
+  if (!h.self.pregnancy) h.self.pregnancy = {};
+  const { awareDay, maxDays } = getMacroHeroinePregBounds(h);
+  const { days, cDay } = resolveMacroPregDayPair(p, curDay, maxDays);
+  const nextKnown = days >= awareDay;
+  const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
+  const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
+  const nextReveal = nextKnown && !isUnknownBelieves && notifyState === 'reveal';
+  const nextTold = nextKnown && !isUnknownBelieves && notifyState === 'told';
+  const knownDay = Math.max(1, Math.min(curDay, cDay + awareDay));
+  const isOvulMode = p.conceiveMode === 'ovul';
+  const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
+  const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
+  const believedDayType = isOvulMode ? 'normal' : 'danger';
+
+  h.self.pregnancy.days = days;
+  h.self.pregnancy.days_frac = 0;
+  h.self.pregnancy.conceived_day = cDay;
+  h.self.pregnancy.by = p.byActor || '';
+  h.self.pregnancy.believes = p.believesActor || '';
+  h.self.pregnancy.known = nextKnown;
+  h.self.pregnancy.reveal = nextReveal;
+  h.self.pregnancy.told = nextTold;
+  h.self.pregnancy.alone = false;
+  h.self.pregnancy.man_accepts_child = false;
+  h.self.pregnancy.raised_by = '';
+  h.self.pregnancy.thought = false;
+  h.self.pregnancy.denied = false;
+  delete h.self.pregnancy.puzzled;
+  h.self.pregnancy.forced = isMismatchOrUnknown;
+  h.self.pregnancy.aware_forced = false;
+  h.self.pregnancy.conceived_how = isMismatchOrUnknown ? unawareMethod : '';
+  h.self.pregnancy.candidates = (nextKnown && p.believesActor && p.believesActor !== 'unknown')
+    ? [p.believesActor]
+    : [];
+
+  if (nextKnown) {
+    h.self.pregnancy.known_day = knownDay;
+    h.self.pregnancy.known_slot = 0;
+    // 實測對齊（save_74/75/78/79、save_91）：告知／承認結案時寫入 pack.noncon.preg_kept_of = cDay；待見面攤牌時清除同日殘留避免跳過詢問
+    if (h.pack?.noncon && typeof h.pack.noncon === 'object') {
+      if (nextTold) {
+        h.pack.noncon.preg_kept_of = cDay;
+      } else if (nextReveal && Number(h.pack.noncon.preg_kept_of) === cDay) {
+        h.pack.noncon.preg_kept_of = -1;
+      }
+    }
+    // 滿 7 天強制對齊遊戲邏輯賦予母乳素質（已持有則不重複加入）
+    if (!Array.isArray(h.talents)) h.talents = [];
+    if (!h.talents.some(t => t?.id === 'milk')) {
+      h.talents.push({ arg: '', day: knownDay, id: 'milk' });
+    }
+  } else {
+    delete h.self.pregnancy.known_day;
+    delete h.self.pregnancy.known_slot;
+    if (h.pack?.noncon && typeof h.pack.noncon === 'object' && Number(h.pack.noncon.preg_kept_of) === cDay) {
+      h.pack.noncon.preg_kept_of = -1;
+    }
+  }
+
+  if (isOvulMode) {
+    if (saveData.pc) {
+      if (!Array.isArray(saveData.pc.drug_log)) saveData.pc.drug_log = [];
+      const dup = saveData.pc.drug_log.some(x =>
+        x && Number(x.day) === cDay && x.id === p.hKey && x.drug === 'ovul'
+      );
+      if (!dup) {
+        saveData.pc.drug_log.push({ day: cDay, drug: 'ovul', id: p.hKey, slot: 0, via: 'feed' });
+      }
+    }
+    // 僅在受孕日即今日時同步掛載當日排卵藥藥效
+    if (cDay === curDay) {
+      if (!Array.isArray(h.self.drugs)) h.self.drugs = [];
+      if (!h.self.drugs.includes('ovul')) h.self.drugs.push('ovul');
+    }
+  }
+
+  if (!Array.isArray(h.self.danger_log)) h.self.danger_log = [];
+
+  // 1. 策略 B（認知改寫）：僅於未滿 7 天（尚待遊戲結算 candidates）時，將受孕窗口 [cDay - 3, cDay + 3] 內
+  //    會干擾生父判定的他方有意識內射／體外紀錄改寫為 way: 'condom'，保留原互動紀錄且不刪任何歷史條目
+  //    （滿 7 天已結算時 100% 不碰他方歷史紀錄）
+  if (!nextKnown) {
+    const conflictLogs = collectMacroPregConflictLogs(h, cDay, p.believesActor, isUnknownBelieves);
+    conflictLogs.forEach(c => {
+      c.entry.way = 'condom';
+    });
+  }
+
+  if (!isUnknownBelieves) {
+    let promotedBelieverToLover = false;
+    // 2. 僅於「已告知生父」且勾選時，確立「以為的父親」之公開戀人（對齊 save_74/78 補齊 how / how_day；先改 relation 再補寫親密紀錄）
+    if (nextTold && p.alsoLover) {
+      const s = ensureMacroSide(h, p.believesActor, p.hKey);
+      const wasLover = s.relation === 'lover';
+      setMacroLoverRelation(s, p.believesActor, curDay);
+      if (!wasLover) {
+        promotedBelieverToLover = true;
+        if (!s.how) s.how = 'straight';
+        if (!s.how_day) s.how_day = curDay;
+      }
+      s.is_public = true;
+      s.affection = Math.max(Number(s.affection ?? 0), MACRO_DEFAULTS.lover.affection);
+      s.mood = Math.max(Number(s.mood ?? 50), MACRO_DEFAULTS.lover.mood);
+      syncPublicLoverKnowledge(p.hKey, p.believesActor, true);
+    }
+
+    // 3. 確保「以為的父親」於受孕日 cDay 具備有意識內射證據（若當日已有同對象有意識紀錄則原地對齊，不重複灌水次數）
+    const sameDayBelEntry = h.self.danger_log.find(d =>
+      d && d.actor === p.believesActor && d.aware === true && Number(d.day) === cDay
+    );
+    if (sameDayBelEntry) {
+      sameDayBelEntry.way = 'inside';
+      sameDayBelEntry.believed = believedDayType;
+    } else {
+      h.self.danger_log.push({
+        actor: p.believesActor,
+        aware: true,
+        believed: believedDayType,
+        day: cDay,
+        way: 'inside'
+      });
+      appendMacroPregnancySexSession(h, p.hKey, p.believesActor, { day: cDay, aware: true });
+    }
+
+    // 依 save_74/78 實測：因懷孕承認由非戀人晉升為戀人時，rel_sex_base 對齊晉升當下累計 sex_count
+    if (promotedBelieverToLover && h.sides?.[p.believesActor]) {
+      h.sides[p.believesActor].rel_sex_base = Number(h.sides[p.believesActor].sex_count) || 0;
+    }
+  }
+
+  // 4. 實際生父 ≠ 以為父親（含不明）：確保受孕日 cDay 具 1 筆實際生父之無自覺內射（固定 5 鍵 aware: false ＋ 僅寫裏層 all）
+  if (isMismatchOrUnknown) {
+    const sameDayUnawEntry = h.self.danger_log.find(d =>
+      d && d.actor === p.byActor && d.aware === false && Number(d.day) === cDay && d.way === 'inside'
+    );
+    if (sameDayUnawEntry) {
+      sameDayUnawEntry.believed = believedDayType;
+    } else {
+      h.self.danger_log.push({
+        actor: p.byActor,
+        aware: false,
+        believed: believedDayType,
+        day: cDay,
+        way: 'inside'
+      });
+      appendMacroPregnancySexSession(h, p.hKey, p.byActor, {
+        day: cDay,
+        aware: false,
+        unawareMethod
+      });
+    }
+  }
+}
+
+function _applyMacroNtrFall(p, curDay) {
+  const h = saveData.heroines[p.hKey];
+  if (!h.self) h.self = {};
+  const s = ensureMacroSide(h, p.intruder, p.hKey);
+  const isFallen = p.stage === 'fallen';
+
+  s.affection = Number(p.affection);
+  s.dev = Number(p.dev);
+  s.surpass_count = Number(p.surpass);
+
+  Object.entries(h.sides || {}).forEach(([k, sv]) => {
+    if (k !== p.intruder && sv?.relation === 'lover') {
+      sv.relation = 'wavering';
+      sv.waver_to = p.intruder;
+    }
+  });
+
+  if (isFallen) {
+    h.self.body_lean = p.intruder;
+    setMacroLoverRelation(s, p.intruder, curDay);
+    if (p.intruder !== 'pc' && saveData.men?.[p.intruder] && p.lodgeWith) {
+      h.lodge_with = p.intruder;
+      if (typeof checkoutHeroineRoom === 'function') {
+        checkoutHeroineRoom(p.hKey, { clearLodgeWith: false, moveToHome: false });
+      } else {
+        if (saveData.own_rooms?.[p.hKey]) delete saveData.own_rooms[p.hKey];
+        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+      }
+      if (saveData.men[p.intruder].own_room) h.room = saveData.men[p.intruder].own_room;
+    }
+    if (p.boostCounts) {
+      if (!h.talent_counts) h.talent_counts = {};
+      h.talent_counts.cheats = Math.max(Number(h.talent_counts.cheats || 0), 3);
+      h.talent_counts.creampies = Math.max(Number(h.talent_counts.creampies || 0), 5);
+      if (!Array.isArray(h.talents)) h.talents = [];
+      ['cheater', 'creampie_lover'].forEach(tid => {
+        if (!h.talents.some(t => t?.id === tid)) h.talents.push({ arg: '', day: curDay, id: tid });
+      });
+    }
+  }
+}
+
+function _applyMacroHarem(p, curDay) {
+  const picked = (p.heroines || []).filter(k => saveData.heroines?.[k]);
+  picked.forEach(hKey => {
+    const h = saveData.heroines[hKey];
+    const s = ensureMacroSide(h, p.actor, hKey);
+    const prevPublic = Boolean(s.is_public);
+    setMacroLoverRelation(s, p.actor, curDay);
+    s.affection = Number(p.affection);
+    if (!p.keepMood) {
+      s.mood = Number(p.mood);
+    }
+    s.is_public = Boolean(p.isPublic);
+    if (s.is_public || prevPublic !== s.is_public) {
+      syncPublicLoverKnowledge(hKey, p.actor, s.is_public);
+    }
+
+    if (p.syncStartRelations && _canSyncStartRelation(hKey, p.actor)) {
+      saveData.flags.start_relations[hKey][p.actor] = 'lover';
+    }
+
+    if (!Array.isArray(s.accepted)) s.accepted = [];
+    if (!s.accept_how || typeof s.accept_how !== 'object') s.accept_how = {};
+    picked.forEach(otherH => {
+      if (otherH === hKey) return;
+      if (!s.accepted.includes(otherH)) s.accepted.push(otherH);
+      if (!s.accept_how[otherH]) s.accept_how[otherH] = 'smooth';
+    });
+  });
+
+  if (p.syncIntimacy && picked.length >= 2) {
+    const targetInt = Math.max(0, Math.min(100, Number(p.intimacyVal ?? 80)));
+    if (!saveData.intimacy) saveData.intimacy = {};
+    for (let i = 0; i < picked.length; i++) {
+      for (let j = i + 1; j < picked.length; j++) {
+        const hA = picked[i];
+        const hB = picked[j];
+        if (!saveData.intimacy[hA]) saveData.intimacy[hA] = {};
+        if (!saveData.intimacy[hB]) saveData.intimacy[hB] = {};
+        saveData.intimacy[hA][hB] = targetInt;
+        saveData.intimacy[hB][hA] = targetInt;
+      }
+    }
+  }
+}
+
+function _applyMacroStarterBoost(p) {
+  const pc = saveData.pc;
+  if (p.boostMoney) {
+    pc.money = Math.max(0, Number(p.money) || 0);
+  }
+  if (p.boostStats) {
+    const preset = MACRO_STAT_RANK_PRESETS[p.statRank] || MACRO_STAT_RANK_PRESETS.A;
+    const sv = preset.stat;
+    const sm = preset.stamina;
+    const apOver = parseMacroOptionalInt(p.apOverride, 0);
+    pc.charm = sv;
+    pc.skill = sv;
+    pc.stealth = sv;
+    if (!pc.reputation) pc.reputation = {};
+    pc.reputation.trust = sv;
+    pc.stamina_max = sm;
+    pc.stamina = sm;
+    saveData.ap = apOver !== null ? apOver : preset.ap;
+  }
+  if (p.unlockUpgrades) {
+    if (!saveData.estate) saveData.estate = { upgrades: [] };
+    if (!Array.isArray(saveData.estate.upgrades)) saveData.estate.upgrades = [];
+    const curSet = new Set(saveData.estate.upgrades);
+    VERIFIED_UPGRADES.forEach(u => {
+      if (!curSet.has(u.id)) saveData.estate.upgrades.push(u.id);
+    });
+    if (typeof syncEstateUpgradeTitles === 'function') syncEstateUpgradeTitles(saveData);
+  }
+  if (p.boostItems) {
+    if (!pc.items) pc.items = {};
+    if (p.giveTools) {
+      MACRO_STARTER_TOOLS.forEach(([id, cap]) => {
+        pc.items[id] = Math.max(Number(pc.items[id] || 0), cap);
+      });
+    }
+    const overQty = parseMacroOptionalInt(p.itemQtyOverride, 1);
+    const applyList = (specs) => {
+      specs.forEach(([id, cap]) => {
+        if (overQty !== null) {
+          pc.items[id] = overQty;
+        } else {
+          pc.items[id] = Math.max(Number(pc.items[id] || 0), cap);
+        }
+      });
+    };
+    if (p.giveDrugs) applyList(MACRO_STARTER_DRUGS);
+    if (p.giveConsumables) applyList(MACRO_STARTER_CONSUMABLES);
+    if (p.giveGifts) applyList(MACRO_STARTER_GIFTS);
+  }
+}
+
+function _applyMacroCaughtDrama(p, curDay) {
+  const h = saveData.heroines[p.hKey];
+  const sVic = ensureMacroSide(h, p.victim, p.hKey);
+
+  if (p.nextRelation === 'quarrel') {
+    sVic.relation = 'quarrel';
+    sVic.since_day = curDay;
+  } else if (p.nextRelation === 'wavering') {
+    sVic.relation = 'wavering';
+    sVic.waver_to = p.intruder;
+    sVic.since_day = curDay;
+  }
+  if (p.setCheatOpen) {
+    sVic.cheat_open = true;
+  }
+  if (p.dropMood) {
+    sVic.mood = 15;
+    sVic.jealous_days = Math.max(Number(sVic.jealous_days || 0), 3);
+    if (!h.self) h.self = {};
+    h.self.spite_days = Math.max(Number(h.self.spite_days || 0), 3);
+  }
+  if (p.addIntel) {
+    const vicObj = p.victim === 'pc' ? saveData.pc : saveData.men?.[p.victim];
+    if (vicObj) {
+      if (!Array.isArray(vicObj.knowledge)) vicObj.knowledge = [];
+      const dup = vicObj.knowledge.some(k =>
+        k && k.day === curDay && k.about === p.hKey && k.actor === p.intruder && k.kind === 'cheat'
+      );
+      if (!dup) {
+        vicObj.knowledge.push({
+          about: p.hKey,
+          actor: p.intruder,
+          day: curDay,
+          kind: 'cheat',
+          room: h.room || 'living',
+          source: 'seen'
+        });
+      }
+    }
+  }
+  if (p.maxHostility && p.victim !== 'pc' && p.intruder !== 'pc' && saveData.men?.[p.victim] && saveData.men?.[p.intruder]) {
+    if (!saveData.men[p.victim].hostility) saveData.men[p.victim].hostility = {};
+    if (!saveData.men[p.intruder].hostility) saveData.men[p.intruder].hostility = {};
+    saveData.men[p.victim].hostility[p.intruder] = 100;
+    saveData.men[p.intruder].hostility[p.victim] = 100;
+  }
+}
+
+function _applyMacroPureReset(p) {
+  const h = saveData.heroines[p.hKey];
+  const initH = (typeof initialSaveData !== 'undefined') ? initialSaveData?.heroines?.[p.hKey] : undefined;
+  wipeHeroineHistoryScoped(p.hKey, 'ALL', 'both');
+
+  if (p.mode !== 'full_factory') return;
+
+  if (h.self) {
+    h.self.pregnancy = {
+      alone: false, aware_forced: false, believes: '', by: '', candidates: [],
+      conceived_day: 0, conceived_how: '', days: 0, days_frac: 0, denied: false,
+      forced: false, known: false, man_accepts_child: false, reveal: false,
+      thought: false, told: false
+    };
+    _resetSparseField(h.self, 'body_lean', '', initH?.self);
+    _resetSparseField(h.self, 'spite_days', 0, initH?.self);
+    _resetSparseField(h.self, 'heartbroken_days', 0, initH?.self);
+    if (Array.isArray(h.self.drugs)) h.self.drugs = [];
+    if (h.self.routine_woke !== undefined) h.self.routine_woke = '';
+    delete h.self.report_due;
+    if (p.clearExpPast !== false && h.self.exp_past !== undefined) {
+      _resetSparseField(h.self, 'exp_past', 0, initH?.self);
+    }
+  }
+  if (p.clearHypno !== false && h.pack?.noncon && typeof h.pack.noncon === 'object') {
+    const nc = h.pack.noncon;
+    const iNc = initH?.pack?.noncon;
+    const hypnoKeys = [
+      'hypno', 'depth', 'hypno_used', 'hypno_rel', 'perception',
+      'rewrite_day', 'rewrite_used', 'depth_done', 'suggestions',
+      'sug_days', 'suggest_since', 'hypno_accepts', 'sleep_drug', 'nap_day'
+    ];
+    hypnoKeys.forEach(fk => { delete nc[fk]; });
+    if (Object.keys(nc).length === 0 && iNc === undefined) {
+      delete h.pack.noncon;
+      if (Object.keys(h.pack).length === 0 && initH?.pack === undefined) {
+        delete h.pack;
+      }
+    }
+  }
+  if (h.man_follow !== undefined) delete h.man_follow;
+  const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
+  if (Array.isArray(h.talents)) {
+    h.talents = h.talents.filter(t =>
+      innateIds.has(t?.id) ||
+      (typeof CROSS_POOL_INNATE_TALENT_SET !== 'undefined' &&
+        CROSS_POOL_INNATE_TALENT_SET.has(t?.id) &&
+        (Number(t?.day) || 0) === 0)
+    );
+  }
+  if (h.talent_counts && typeof h.talent_counts === 'object') {
+    Object.keys(h.talent_counts).forEach(tk => { h.talent_counts[tk] = 0; });
+  }
+  if (h.talent_ask && typeof h.talent_ask === 'object') h.talent_ask = {};
+  if (Array.isArray(h.ask_off)) h.ask_off = [];
+  if (h.leaving && typeof h.leaving === 'object') _resetSparseField(h, 'leaving', {}, initH);
+  if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
+  if (Object.prototype.hasOwnProperty.call(h, 'lodge_with')) h.lodge_with = '';
+
+  Object.entries(h.sides || {}).forEach(([aKey, s]) => {
+    const initSide = initH?.sides?.[aKey];
+    if (s.is_public) syncPublicLoverKnowledge(p.hKey, aKey, false);
+    s.relation = 'stranger';
+    s.affection = 0;
+    s.mood = 50;
+    s.dev = 0;
+    s.is_public = false;
+    if (aKey === 'pc' || Object.prototype.hasOwnProperty.call(s, 'was_lover')) {
+      _resetSparseField(s, 'was_lover', false, initSide);
+    }
+    _clearSideSparseNegatives(s, initSide, true);
+    _resetSparseField(s, 'self_confessed', false, initSide);
+    ['waver_to', 'ex_reason', 'how', 'keep_man'].forEach(k => _resetSparseField(s, k, '', initSide));
+    if (Object.prototype.hasOwnProperty.call(s, 'accepted')) s.accepted = [];
+    if (Object.prototype.hasOwnProperty.call(s, 'accept_how')) s.accept_how = {};
+    if (s.hypno_quarrel_day !== undefined) delete s.hypno_quarrel_day;
+    if (s.hate_tier !== undefined) delete s.hate_tier;
+    _resetSparseField(s, 'unaware_sex_count', 0, initSide);
+    // B3-BUG-01：approach_days 在 Save v52 為字典物件，絕不可覆寫為數字 0
+    if (s.approach_days && typeof s.approach_days === 'object' && !Array.isArray(s.approach_days)) {
+      s.approach_days = {};
+    } else if (typeof s.approach_days === 'number') {
+      s.approach_days = 0;
+    }
+    if (s.cheat_days && typeof s.cheat_days === 'object' && !Array.isArray(s.cheat_days)) s.cheat_days = {};
+    if (s.cheat_ok && typeof s.cheat_ok === 'object' && !Array.isArray(s.cheat_ok)) s.cheat_ok = {};
+  });
+
+  Object.entries(saveData.men || {}).forEach(([mKey, m]) => {
+    if (!m) return;
+    const initMan = (typeof initialSaveData !== 'undefined') ? initialSaveData?.men?.[mKey] : undefined;
+    if (m.affection && Object.prototype.hasOwnProperty.call(m.affection, p.hKey)) {
+      _resetSparseField(m.affection, p.hKey, 0, initMan?.affection);
+    }
+    if (Array.isArray(m.won)) {
+      m.won = m.won.filter(hk => hk !== p.hKey);
+    } else if (m.won && typeof m.won === 'object' && Object.prototype.hasOwnProperty.call(m.won, p.hKey)) {
+      delete m.won[p.hKey];
+    }
+    if (Array.isArray(m.tossed)) {
+      m.tossed = m.tossed.filter(hk => hk !== p.hKey);
+    }
+  });
+
+  if (p.syncStartRelations && isScenarioStartPoint()) {
+    const heroSr = saveData.flags?.start_relations?.[p.hKey];
+    if (heroSr && typeof heroSr === 'object' && !Array.isArray(heroSr)) {
+      Object.keys(heroSr).forEach(aKey => {
+        if (heroSr[aKey] !== 'stranger') heroSr[aKey] = 'stranger';
+      });
+    }
+  }
+}
+
+function _applyMacroHousing(p, curDay) {
+  const h = saveData.heroines[p.hKey];
+  if (!saveData.own_rooms) saveData.own_rooms = {};
+  const mode = p.mode || 'pc_room';
+
+  const applyHeroAssign = (targetHKey, rId, moveNow) => {
+    if (typeof assignHeroineRoom === 'function') {
+      assignHeroineRoom(targetHKey, rId, { reason: 'invited', clearLodgeWith: true, moveCurrentRoom: Boolean(moveNow) });
+    } else {
+      const th = saveData.heroines[targetHKey];
+      saveData.own_rooms[targetHKey] = rId;
+      th.lodge_with = '';
+      if (th.resident_since === undefined || th.resident_since < 0) {
+        th.resident_since = curDay;
+        th.resident_reason = 'invited';
+      }
+      if (moveNow) th.room = rId;
+      if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+    }
+  };
+
+  if (mode === 'pc_room') {
+    applyHeroAssign(p.hKey, 'room_pc', p.moveNow);
+    if (p.syncRelation) {
+      const s = ensureMacroSide(h, 'pc', p.hKey);
+      setMacroLoverRelation(s, 'pc', curDay);
+      s.affection = Math.max(Number(s.affection ?? 0), 80);
+    }
+  } else if (mode === 'mansion') {
+    const targetRoom = p.targetRoom || 'room_1';
+    applyHeroAssign(p.hKey, targetRoom, p.moveNow);
+  } else if (mode === 'hero_cohab') {
+    const pKey = p.partnerHeroine;
+    const ph = saveData.heroines?.[pKey];
+    if (ph && pKey !== p.hKey) {
+      const partnerOwn = saveData.own_rooms[pKey] || '';
+      const sharedRoom = partnerOwn || p.targetRoom || 'room_1';
+      applyHeroAssign(p.hKey, sharedRoom, p.moveNow);
+      applyHeroAssign(pKey, sharedRoom, Boolean(p.moveNow && !partnerOwn));
+      if (p.boostIntimacy) {
+        if (!saveData.intimacy) saveData.intimacy = {};
+        if (!saveData.intimacy[p.hKey]) saveData.intimacy[p.hKey] = {};
+        if (!saveData.intimacy[pKey]) saveData.intimacy[pKey] = {};
+        const curInt = Number(saveData.intimacy[p.hKey][pKey] ?? 50);
+        const nextInt = Math.max(curInt, 80);
+        saveData.intimacy[p.hKey][pKey] = nextInt;
+        saveData.intimacy[pKey][p.hKey] = nextInt;
+      }
+    }
+  } else if (mode === 'man_lodge') {
+    const mKey = p.partnerMan;
+    const man = saveData.men?.[mKey];
+    if (man && !man.gone) {
+      h.lodge_with = mKey;
+      if (p.clearOwnRoom) {
+        if (typeof checkoutHeroineRoom === 'function') {
+          checkoutHeroineRoom(p.hKey, { clearLodgeWith: false, moveToHome: false });
+        } else {
+          if (saveData.own_rooms[p.hKey]) delete saveData.own_rooms[p.hKey];
+          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+        }
+      }
+      if (p.moveNow && man.own_room) h.room = man.own_room;
+      if (p.syncRelation) {
+        const s = ensureMacroSide(h, mKey, p.hKey);
+        setMacroLoverRelation(s, mKey, curDay);
+        s.affection = Math.max(Number(s.affection ?? 0), 80);
+      }
+    }
+  } else if (mode === 'checkout') {
+    if (typeof checkoutHeroineRoom === 'function') {
+      checkoutHeroineRoom(p.hKey, { clearLodgeWith: true, moveToHome: Boolean(p.moveNow) });
+    } else {
+      if (saveData.own_rooms[p.hKey]) delete saveData.own_rooms[p.hKey];
+      h.lodge_with = '';
+      h.resident_since = -1;
+      h.resident_reason = '';
+      const homeRoom = MACRO_HERO_HOME_ROOMS[p.hKey];
+      if (p.moveNow && homeRoom) h.room = homeRoom;
+      if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+    }
+  }
+}
+
+function _applyMacroPeaceReset(p) {
+  const activeMen = getActiveManKeys();
+  if (p.menHostility) {
+    activeMen.forEach(mKey => {
+      const m = saveData.men[mKey];
+      if (!m.hostility) m.hostility = {};
+      Object.keys(m.hostility).forEach(ok => { m.hostility[ok] = 0; });
+      m.hands_off = { id: '', days: 0 };
+      m.steer = { id: '', days: 0 };
+      if (m.pack?.noncon) {
+        m.pack.noncon.held = {};
+        m.pack.noncon.held_steer = '';
+        m.pack.noncon.held_hands_off = '';
+      }
+    });
+  }
+  if (p.heroNegative) {
+    Object.entries(saveData.heroines || {}).forEach(([hk, h]) => {
+      const initH = (typeof initialSaveData !== 'undefined') ? initialSaveData?.heroines?.[hk] : undefined;
+      if (h.self) {
+        _resetSparseField(h.self, 'spite_days', 0, initH?.self);
+        _resetSparseField(h.self, 'heartbroken_days', 0, initH?.self);
+        _resetSparseField(h.self, 'mark', {}, initH?.self);
+        _resetSparseField(h.self, 'mark_seen', false, initH?.self);
+      }
+      if (h.leaving && typeof h.leaving === 'object') _resetSparseField(h, 'leaving', {}, initH);
+      if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
+      Object.entries(h.sides || {}).forEach(([aKey, s]) => {
+        _clearSideSparseNegatives(s, initH?.sides?.[aKey], false);
+        if (s.hypno_quarrel_day !== undefined) delete s.hypno_quarrel_day;
+        if (s.hate_tier !== undefined) delete s.hate_tier;
+      });
+    });
+  }
+  if (p.clearHypnoControls) {
+    Object.entries(saveData.heroines || {}).forEach(([hk, h]) => {
+      const nc = h?.pack?.noncon;
+      if (!nc || typeof nc !== 'object') return;
+      const iNc = initialSaveData?.heroines?.[hk]?.pack?.noncon;
+      ['hypno', 'sleep_drug', 'suggestions', 'suggest_since', 'perception', 'hypno_accepts'].forEach(fk => {
+        delete nc[fk];
+      });
+      if (Object.keys(nc).length === 0 && iNc === undefined) {
+        delete h.pack.noncon;
+        if (Object.keys(h.pack).length === 0 && initialSaveData?.heroines?.[hk]?.pack === undefined) {
+          delete h.pack;
+        }
+      }
+    });
+    activeMen.forEach(mKey => {
+      const m = saveData.men[mKey];
+      if (!m) return;
+      if (m.steer) m.steer = { id: '', days: 0 };
+      if (m.taste_pin !== undefined) {
+        if (initialSaveData?.men?.[mKey]?.taste_pin === undefined) delete m.taste_pin;
+        else m.taste_pin = '';
+      }
+      const mNc = m.pack?.noncon;
+      if (mNc && typeof mNc === 'object') {
+        const imNc = initialSaveData?.men?.[mKey]?.pack?.noncon;
+        ['hypno', 'sleep_drug', 'suggestions', 'held', 'held_hands_off', 'held_steer'].forEach(fk => {
+          delete mNc[fk];
+        });
+        if (Object.keys(mNc).length === 0 && imNc === undefined) {
+          delete m.pack.noncon;
+          if (Object.keys(m.pack).length === 0 && initialSaveData?.men?.[mKey]?.pack === undefined) {
+            delete m.pack;
+          }
+        }
+      }
+    });
+  }
+  if (p.debts) {
+    Object.keys(saveData.heroines || {}).forEach(hKey => {
+      saveData.heroines[hKey].owed = 0;
+      if (saveData.flags?.unpaid_today && Object.prototype.hasOwnProperty.call(saveData.flags.unpaid_today, hKey)) {
+        saveData.flags.unpaid_today[hKey] = 0;
+      }
+    });
+    activeMen.forEach(mKey => { saveData.men[mKey].owed = 0; });
+  }
+  if (p.residuals && saveData.flags) {
+    saveData.flags.incense = {};
+    saveData.flags.used_condoms = {};
+  }
+}
+
+function _applyMacroDepartMan(p) {
+  const res = (typeof departManFromGensokyo === 'function')
+    ? departManFromGensokyo(p.mKey, { root: saveData, initRoot: initialSaveData })
+    : { ok: false };
+  if (!res.ok) {
+    resetMacroUndo();
+    return false;
+  }
+}
+
+function _applyMacroDailyEvent(p, curDay, plan) {
+  const evId = String(p.eventId || '').trim();
+  const mode = p.targetMode === 'today' ? 'today' : 'next';
+  const dayOff = Math.max(1, Math.floor(Number(p.targetDayOffset) || 1));
+  const targetDay = mode === 'today' ? curDay : (curDay + dayOff);
+  const useGuests = evId === 'banquet' && Boolean(p.setBanquetGuests);
+  const guests = (useGuests && Array.isArray(p.banquetGuests))
+    ? p.banquetGuests.filter(k => Boolean(saveData.heroines?.[k]))
+    : [];
+
+  // 先取得預檢之衝突約會清單，再寫入 flags（避免改寫狀態後才反查）
+  const conflictDates = (plan.conflicts && Array.isArray(plan.conflicts.dateConflicts))
+    ? plan.conflicts.dateConflicts
+    : ((typeof detectDailyEventConflicts === 'function')
+      ? detectDailyEventConflicts(saveData, { mode, eventId: evId, targetDay, banquetGuestIds: guests }).dateConflicts
+      : []);
+
+  if (!saveData.flags || typeof saveData.flags !== 'object') saveData.flags = {};
+  if (mode === 'today') {
+    saveData.flags.today_event = { id: evId, who: '' };
+    if (saveData.flags.next_event && Number(saveData.flags.next_event.day) <= curDay) {
+      delete saveData.flags.next_event;
+    }
+  } else {
+    saveData.flags.next_event = { day: targetDay, id: evId };
+  }
+
+  if (useGuests && guests.length > 0) {
+    saveData.flags.banquet_guests = { day: targetDay, ids: [...guests] };
+  }
+
+  if (mode === 'today' && evId === 'heat' && Boolean(p.applyHeatDawnLust)) {
+    getMacroHeroKeys().forEach(hk => {
+      const h = saveData.heroines?.[hk];
+      if (h?.self) {
+        h.self.lust = Math.max(0, Math.min(100, (Number(h.self.lust ?? 0)) + 20));
+      }
+    });
+    if (typeof getActiveManKeys === 'function') {
+      getActiveManKeys().forEach(mk => {
+        const m = saveData.men?.[mk];
+        if (m) {
+          m.lust = Math.max(0, Math.min(100, (Number(m.lust ?? 0)) + 20));
+        }
+      });
+    }
+  }
+
+  if (p.clearConflictDates && conflictDates.length > 0) {
+    const toRemove = conflictDates.filter(dc => evId !== 'banquet' || dc.severity === 'high');
+    const byOwner = new Map();
+    toRemove.forEach(dc => {
+      if (!byOwner.has(dc.ownerKey)) byOwner.set(dc.ownerKey, []);
+      byOwner.get(dc.ownerKey).push(dc.planIdx);
+    });
+    byOwner.forEach((idxs, ownerKey) => {
+      const arr = ownerKey === 'pc' ? saveData.pc?.date_plans : saveData.men?.[ownerKey]?.date_plans;
+      if (!Array.isArray(arr)) return;
+      Array.from(new Set(idxs)).sort((a, b) => b - a).forEach(i => {
+        if (i >= 0 && i < arr.length) arr.splice(i, 1);
+      });
+    });
+  }
+}
+
+const MACRO_APPLIERS = {
+  lover: _applyMacroLover,
+  pregnancy: _applyMacroPregnancy,
+  ntr_fall: _applyMacroNtrFall,
+  harem: _applyMacroHarem,
+  starter_boost: _applyMacroStarterBoost,
+  caught_drama: _applyMacroCaughtDrama,
+  pure_reset: _applyMacroPureReset,
+  housing: _applyMacroHousing,
+  peace_reset: _applyMacroPeaceReset,
+  depart_man: _applyMacroDepartMan,
+  daily_event: _applyMacroDailyEvent
+};
+
 // 實際套用劇本並自動建立單步復原快照
 function applyScenarioMacro(macroId, p, displayLabel) {
   if (!saveData) return false;
@@ -1756,763 +2618,10 @@ function applyScenarioMacro(macroId, p, displayLabel) {
   lastMacroLabel = displayLabel || macroId;
   const curDay = Number(saveData.day) || 1;
 
-  if (macroId === 'lover') {
-    const h = saveData.heroines[p.hKey];
-    const s = ensureMacroSide(h, p.actor, p.hKey);
-    const prevPublic = Boolean(s.is_public);
-    setMacroLoverRelation(s, p.actor, curDay);
-    s.affection = Number(p.affection);
-    s.mood = Number(p.mood);
-    s.is_public = Boolean(p.isPublic);
-    if (s.is_public || prevPublic !== s.is_public) {
-      syncPublicLoverKnowledge(p.hKey, p.actor, s.is_public);
-    }
-
-    if (p.actor !== 'pc' && saveData.men?.[p.actor]) {
-      if (!saveData.men[p.actor].affection) saveData.men[p.actor].affection = {};
-      saveData.men[p.actor].affection[p.hKey] = 100;
-    }
-
-    if (p.clearNegative) {
-      s.disdain = false; s.foul = false; s.cheat_open = false; s.last_dumped = false;
-      s.avoid_until = 0; s.remembered_assaults = 0; s.remembered_coercions = 0;
-      if (s.broken_promise !== undefined) s.broken_promise = 0;
-      if (s.pushed_day !== undefined) delete s.pushed_day;
-      s.jealous_days = 0; s.atone_days = 0; s.low_mood_days = 0; s.mood_block_days = 0;
-      if (h.self) { h.self.spite_days = 0; h.self.heartbroken_days = 0; }
-      if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
-      if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
-    }
-
-    if (p.syncHousing) {
-      if (p.actor !== 'pc') {
-        h.lodge_with = p.actor;
-        if (typeof checkoutHeroineRoom === 'function') {
-          checkoutHeroineRoom(p.hKey, { clearLodgeWith: false, moveToHome: false });
-        } else {
-          if (saveData.own_rooms?.[p.hKey]) delete saveData.own_rooms[p.hKey];
-          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
-        }
-        const mRoom = saveData.men?.[p.actor]?.own_room;
-        if (mRoom) h.room = mRoom;
-      } else if (p.pcRoom) {
-        if (typeof assignHeroineRoom === 'function') {
-          assignHeroineRoom(p.hKey, p.pcRoom, { reason: 'invited', clearLodgeWith: true, moveCurrentRoom: true });
-        } else {
-          if (!saveData.own_rooms) saveData.own_rooms = {};
-          saveData.own_rooms[p.hKey] = p.pcRoom;
-          h.room = p.pcRoom;
-          h.lodge_with = '';
-          if (h.resident_since === undefined || h.resident_since < 0) {
-            h.resident_since = curDay;
-            h.resident_reason = 'invited';
-          }
-          if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
-        }
-      }
-    }
-
-    const curSlotIdx = getMacroCurSlotIdx();
-    const actRoom = h.room || 'living';
-    if (!hasHeroineFirstKiss(h) && Boolean(p.addFirstKiss)) {
-      applyMacroLoverFirstKiss(h, p.hKey, p.actor, { day: curDay, slot: curSlotIdx, room: actRoom });
-    }
-    if (!hasHeroineFirstSex(h) && Boolean(p.addFirstSex)) {
-      applyMacroLoverFirstSex(h, p.hKey, p.actor, {
-        day: curDay,
-        slot: curSlotIdx,
-        room: actRoom,
-        intensity: p.firstSexIntensity === 'passionate' ? 'passionate' : 'gentle'
-      });
-    }
-  } else if (macroId === 'pregnancy') {
-    const h = saveData.heroines[p.hKey];
-    const existingPreg = h?.self?.pregnancy || {};
-    if (((Number(existingPreg.days) || 0) > 0 || existingPreg.by) && !p.allowOverwrite) {
-      return { ok: false, error: 'already_pregnant' };
-    }
-    if (!h.self) h.self = {};
-    if (!h.self.pregnancy) h.self.pregnancy = {};
-    const { awareDay, maxDays } = getMacroHeroinePregBounds(h);
-    const { days, cDay } = resolveMacroPregDayPair(p, curDay, maxDays);
-    const nextKnown = days >= awareDay;
-    const isUnknownBelieves = !p.believesActor || p.believesActor === 'unknown';
-    const notifyState = p.notifyState === 'told' ? 'told' : 'reveal';
-    const nextReveal = nextKnown && !isUnknownBelieves && notifyState === 'reveal';
-    const nextTold = nextKnown && !isUnknownBelieves && notifyState === 'told';
-    const knownDay = Math.max(1, Math.min(curDay, cDay + awareDay));
-    const isOvulMode = p.conceiveMode === 'ovul';
-    const isMismatchOrUnknown = Boolean(p.byActor && p.byActor !== p.believesActor);
-    const unawareMethod = p.unawareMethod === 'drunk' ? 'drunk' : 'sleep';
-    const believedDayType = isOvulMode ? 'normal' : 'danger';
-
-    h.self.pregnancy.days = days;
-    h.self.pregnancy.days_frac = 0;
-    h.self.pregnancy.conceived_day = cDay;
-    h.self.pregnancy.by = p.byActor || '';
-    h.self.pregnancy.believes = p.believesActor || '';
-    h.self.pregnancy.known = nextKnown;
-    h.self.pregnancy.reveal = nextReveal;
-    h.self.pregnancy.told = nextTold;
-    h.self.pregnancy.alone = false;
-    h.self.pregnancy.man_accepts_child = false;
-    h.self.pregnancy.raised_by = '';
-    h.self.pregnancy.thought = false;
-    h.self.pregnancy.denied = false;
-    delete h.self.pregnancy.puzzled;
-    h.self.pregnancy.forced = isMismatchOrUnknown;
-    h.self.pregnancy.aware_forced = false;
-    h.self.pregnancy.conceived_how = isMismatchOrUnknown ? unawareMethod : '';
-    h.self.pregnancy.candidates = (nextKnown && p.believesActor && p.believesActor !== 'unknown')
-      ? [p.believesActor]
-      : [];
-
-    if (nextKnown) {
-      h.self.pregnancy.known_day = knownDay;
-      h.self.pregnancy.known_slot = 0;
-      // 實測對齊（save_74/75/78/79、save_91）：告知／承認結案時寫入 pack.noncon.preg_kept_of = cDay；待見面攤牌時清除同日殘留避免跳過詢問
-      if (h.pack?.noncon && typeof h.pack.noncon === 'object') {
-        if (nextTold) {
-          h.pack.noncon.preg_kept_of = cDay;
-        } else if (nextReveal && Number(h.pack.noncon.preg_kept_of) === cDay) {
-          h.pack.noncon.preg_kept_of = -1;
-        }
-      }
-      // 滿 7 天強制對齊遊戲邏輯賦予母乳素質（已持有則不重複加入）
-      if (!Array.isArray(h.talents)) h.talents = [];
-      if (!h.talents.some(t => t?.id === 'milk')) {
-        h.talents.push({ arg: '', day: knownDay, id: 'milk' });
-      }
-    } else {
-      delete h.self.pregnancy.known_day;
-      delete h.self.pregnancy.known_slot;
-      if (h.pack?.noncon && typeof h.pack.noncon === 'object' && Number(h.pack.noncon.preg_kept_of) === cDay) {
-        h.pack.noncon.preg_kept_of = -1;
-      }
-    }
-
-    if (isOvulMode) {
-      if (saveData.pc) {
-        if (!Array.isArray(saveData.pc.drug_log)) saveData.pc.drug_log = [];
-        const dup = saveData.pc.drug_log.some(x =>
-          x && Number(x.day) === cDay && x.id === p.hKey && x.drug === 'ovul'
-        );
-        if (!dup) {
-          saveData.pc.drug_log.push({ day: cDay, drug: 'ovul', id: p.hKey, slot: 0, via: 'feed' });
-        }
-      }
-      // 僅在受孕日即今日時同步掛載當日排卵藥藥效
-      if (cDay === curDay) {
-        if (!Array.isArray(h.self.drugs)) h.self.drugs = [];
-        if (!h.self.drugs.includes('ovul')) h.self.drugs.push('ovul');
-      }
-    }
-
-    if (!Array.isArray(h.self.danger_log)) h.self.danger_log = [];
-
-    // 1. 策略 B（認知改寫）：僅於未滿 7 天（尚待遊戲結算 candidates）時，將受孕窗口 [cDay - 3, cDay + 3] 內
-    //    會干擾生父判定的他方有意識內射／體外紀錄改寫為 way: 'condom'，保留原互動紀錄且不刪任何歷史條目
-    //    （滿 7 天已結算時 100% 不碰他方歷史紀錄）
-    if (!nextKnown) {
-      const conflictLogs = collectMacroPregConflictLogs(h, cDay, p.believesActor, isUnknownBelieves);
-      conflictLogs.forEach(c => {
-        c.entry.way = 'condom';
-      });
-    }
-
-    if (!isUnknownBelieves) {
-      let promotedBelieverToLover = false;
-      // 2. 僅於「已告知生父」且勾選時，確立「以為的父親」之公開戀人（對齊 save_74/78 補齊 how / how_day；先改 relation 再補寫親密紀錄）
-      if (nextTold && p.alsoLover) {
-        const s = ensureMacroSide(h, p.believesActor, p.hKey);
-        const wasLover = s.relation === 'lover';
-        setMacroLoverRelation(s, p.believesActor, curDay);
-        if (!wasLover) {
-          promotedBelieverToLover = true;
-          if (!s.how) s.how = 'straight';
-          if (!s.how_day) s.how_day = curDay;
-        }
-        s.is_public = true;
-        s.affection = Math.max(Number(s.affection ?? 0), MACRO_DEFAULTS.lover.affection);
-        s.mood = Math.max(Number(s.mood ?? 50), MACRO_DEFAULTS.lover.mood);
-        syncPublicLoverKnowledge(p.hKey, p.believesActor, true);
-        if (p.believesActor !== 'pc' && saveData.men?.[p.believesActor]) {
-          if (!saveData.men[p.believesActor].affection) saveData.men[p.believesActor].affection = {};
-          saveData.men[p.believesActor].affection[p.hKey] = 100;
-        }
-      }
-
-      // 3. 確保「以為的父親」於受孕日 cDay 具備有意識內射證據（若當日已有同對象有意識紀錄則原地對齊，不重複灌水次數）
-      const sameDayBelEntry = h.self.danger_log.find(d =>
-        d && d.actor === p.believesActor && d.aware === true && Number(d.day) === cDay
-      );
-      if (sameDayBelEntry) {
-        sameDayBelEntry.way = 'inside';
-        sameDayBelEntry.believed = believedDayType;
-      } else {
-        h.self.danger_log.push({
-          actor: p.believesActor,
-          aware: true,
-          believed: believedDayType,
-          day: cDay,
-          way: 'inside'
-        });
-        appendMacroPregnancySexSession(h, p.hKey, p.believesActor, { day: cDay, aware: true });
-      }
-
-      // 依 save_74/78 實測：因懷孕承認由非戀人晉升為戀人時，rel_sex_base 對齊晉升當下累計 sex_count
-      if (promotedBelieverToLover && h.sides?.[p.believesActor]) {
-        h.sides[p.believesActor].rel_sex_base = Number(h.sides[p.believesActor].sex_count) || 0;
-      }
-    }
-
-    // 4. 實際生父 ≠ 以為父親（含不明）：確保受孕日 cDay 具 1 筆實際生父之無自覺內射（固定 5 鍵 aware: false ＋ 僅寫裏層 all）
-    if (isMismatchOrUnknown) {
-      const sameDayUnawEntry = h.self.danger_log.find(d =>
-        d && d.actor === p.byActor && d.aware === false && Number(d.day) === cDay && d.way === 'inside'
-      );
-      if (sameDayUnawEntry) {
-        sameDayUnawEntry.believed = believedDayType;
-      } else {
-        h.self.danger_log.push({
-          actor: p.byActor,
-          aware: false,
-          believed: believedDayType,
-          day: cDay,
-          way: 'inside'
-        });
-        appendMacroPregnancySexSession(h, p.hKey, p.byActor, {
-          day: cDay,
-          aware: false,
-          unawareMethod
-        });
-      }
-    }
-  } else if (macroId === 'ntr_fall') {
-    const h = saveData.heroines[p.hKey];
-    if (!h.self) h.self = {};
-    const s = ensureMacroSide(h, p.intruder, p.hKey);
-    const isFallen = p.stage === 'fallen';
-
-    s.affection = Number(p.affection);
-    s.dev = Number(p.dev);
-    s.surpass_count = Number(p.surpass);
-
-    Object.entries(h.sides || {}).forEach(([k, sv]) => {
-      if (k !== p.intruder && sv?.relation === 'lover') {
-        sv.relation = 'wavering';
-        sv.waver_to = p.intruder;
-      }
-    });
-
-    if (isFallen) {
-      h.self.body_lean = p.intruder;
-      setMacroLoverRelation(s, p.intruder, curDay);
-      if (p.intruder !== 'pc' && saveData.men?.[p.intruder]) {
-        if (!saveData.men[p.intruder].affection) saveData.men[p.intruder].affection = {};
-        saveData.men[p.intruder].affection[p.hKey] = 100;
-        if (p.lodgeWith) {
-          h.lodge_with = p.intruder;
-          if (typeof checkoutHeroineRoom === 'function') {
-            checkoutHeroineRoom(p.hKey, { clearLodgeWith: false, moveToHome: false });
-          } else {
-            if (saveData.own_rooms?.[p.hKey]) delete saveData.own_rooms[p.hKey];
-            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
-          }
-          if (saveData.men[p.intruder].own_room) h.room = saveData.men[p.intruder].own_room;
-        }
-      }
-      if (p.boostCounts) {
-        if (!h.talent_counts) h.talent_counts = {};
-        h.talent_counts.cheats = Math.max(Number(h.talent_counts.cheats || 0), 3);
-        h.talent_counts.creampies = Math.max(Number(h.talent_counts.creampies || 0), 5);
-        if (!Array.isArray(h.talents)) h.talents = [];
-        ['cheater', 'creampie_lover'].forEach(tid => {
-          if (!h.talents.some(t => t?.id === tid)) h.talents.push({ arg: '', day: curDay, id: tid });
-        });
-      }
-    }
-  } else if (macroId === 'harem') {
-    const picked = (p.heroines || []).filter(k => saveData.heroines?.[k]);
-    picked.forEach(hKey => {
-      const h = saveData.heroines[hKey];
-      const s = ensureMacroSide(h, p.actor, hKey);
-      const prevPublic = Boolean(s.is_public);
-      setMacroLoverRelation(s, p.actor, curDay);
-      s.affection = Number(p.affection);
-      s.mood = Number(p.mood);
-      s.is_public = Boolean(p.isPublic);
-      if (s.is_public || prevPublic !== s.is_public) {
-        syncPublicLoverKnowledge(hKey, p.actor, s.is_public);
-      }
-
-      if (!Array.isArray(s.accepted)) s.accepted = [];
-      if (!s.accept_how || typeof s.accept_how !== 'object') s.accept_how = {};
-      picked.forEach(otherH => {
-        if (otherH === hKey) return;
-        if (!s.accepted.includes(otherH)) s.accepted.push(otherH);
-        if (!s.accept_how[otherH]) s.accept_how[otherH] = 'smooth';
-      });
-
-      if (p.actor !== 'pc' && saveData.men?.[p.actor]) {
-        if (!saveData.men[p.actor].affection) saveData.men[p.actor].affection = {};
-        saveData.men[p.actor].affection[hKey] = 100;
-      }
-    });
-
-    if (p.syncIntimacy && picked.length >= 2) {
-      const targetInt = Math.max(0, Math.min(100, Number(p.intimacyVal ?? 80)));
-      if (!saveData.intimacy) saveData.intimacy = {};
-      for (let i = 0; i < picked.length; i++) {
-        for (let j = i + 1; j < picked.length; j++) {
-          const hA = picked[i];
-          const hB = picked[j];
-          if (!saveData.intimacy[hA]) saveData.intimacy[hA] = {};
-          if (!saveData.intimacy[hB]) saveData.intimacy[hB] = {};
-          saveData.intimacy[hA][hB] = targetInt;
-          saveData.intimacy[hB][hA] = targetInt;
-        }
-      }
-    }
-  } else if (macroId === 'starter_boost') {
-    const pc = saveData.pc;
-    if (p.boostMoney) {
-      pc.money = Math.max(0, Number(p.money) || 0);
-    }
-    if (p.boostStats) {
-      const preset = MACRO_STAT_RANK_PRESETS[p.statRank] || MACRO_STAT_RANK_PRESETS.A;
-      const sv = preset.stat;
-      const sm = preset.stamina;
-      const apOver = parseMacroOptionalInt(p.apOverride, 0);
-      pc.charm = sv;
-      pc.skill = sv;
-      pc.stealth = sv;
-      if (!pc.reputation) pc.reputation = {};
-      pc.reputation.trust = sv;
-      pc.stamina_max = sm;
-      pc.stamina = sm;
-      saveData.ap = apOver !== null ? apOver : preset.ap;
-    }
-    if (p.unlockUpgrades) {
-      if (!saveData.estate) saveData.estate = { upgrades: [] };
-      if (!Array.isArray(saveData.estate.upgrades)) saveData.estate.upgrades = [];
-      const curSet = new Set(saveData.estate.upgrades);
-      VERIFIED_UPGRADES.forEach(u => {
-        if (!curSet.has(u.id)) saveData.estate.upgrades.push(u.id);
-      });
-      if (typeof syncEstateUpgradeTitles === 'function') syncEstateUpgradeTitles(saveData);
-    }
-    if (p.boostItems) {
-      if (!pc.items) pc.items = {};
-      if (p.giveTools) {
-        MACRO_STARTER_TOOLS.forEach(([id, cap]) => {
-          pc.items[id] = Math.max(Number(pc.items[id] || 0), cap);
-        });
-      }
-      const overQty = parseMacroOptionalInt(p.itemQtyOverride, 1);
-      const applyList = (specs) => {
-        specs.forEach(([id, cap]) => {
-          if (overQty !== null) {
-            pc.items[id] = overQty;
-          } else {
-            pc.items[id] = Math.max(Number(pc.items[id] || 0), cap);
-          }
-        });
-      };
-      if (p.giveDrugs) applyList(MACRO_STARTER_DRUGS);
-      if (p.giveConsumables) applyList(MACRO_STARTER_CONSUMABLES);
-      if (p.giveGifts) applyList(MACRO_STARTER_GIFTS);
-    }
-  } else if (macroId === 'caught_drama') {
-    const h = saveData.heroines[p.hKey];
-    const sVic = ensureMacroSide(h, p.victim, p.hKey);
-
-    if (p.nextRelation === 'quarrel') {
-      sVic.relation = 'quarrel';
-      sVic.since_day = curDay;
-    } else if (p.nextRelation === 'wavering') {
-      sVic.relation = 'wavering';
-      sVic.waver_to = p.intruder;
-      sVic.since_day = curDay;
-    }
-    if (p.setCheatOpen) {
-      sVic.cheat_open = true;
-    }
-    if (p.dropMood) {
-      sVic.mood = 15;
-      sVic.jealous_days = Math.max(Number(sVic.jealous_days || 0), 3);
-      if (!h.self) h.self = {};
-      h.self.spite_days = Math.max(Number(h.self.spite_days || 0), 3);
-    }
-    if (p.addIntel) {
-      const vicObj = p.victim === 'pc' ? saveData.pc : saveData.men?.[p.victim];
-      if (vicObj) {
-        if (!Array.isArray(vicObj.knowledge)) vicObj.knowledge = [];
-        const dup = vicObj.knowledge.some(k =>
-          k && k.day === curDay && k.about === p.hKey && k.actor === p.intruder && k.kind === 'cheat'
-        );
-        if (!dup) {
-          vicObj.knowledge.push({
-            about: p.hKey,
-            actor: p.intruder,
-            day: curDay,
-            kind: 'cheat',
-            room: h.room || 'living',
-            source: 'seen'
-          });
-        }
-      }
-    }
-    if (p.maxHostility && p.victim !== 'pc' && p.intruder !== 'pc' && saveData.men?.[p.victim] && saveData.men?.[p.intruder]) {
-      if (!saveData.men[p.victim].hostility) saveData.men[p.victim].hostility = {};
-      if (!saveData.men[p.intruder].hostility) saveData.men[p.intruder].hostility = {};
-      saveData.men[p.victim].hostility[p.intruder] = 100;
-      saveData.men[p.intruder].hostility[p.victim] = 100;
-    }
-  } else if (macroId === 'pure_reset') {
-    const h = saveData.heroines[p.hKey];
-    wipeHeroineHistoryScoped(p.hKey, 'ALL', 'both');
-
-    if (p.mode === 'full_factory') {
-      if (h.self) {
-        h.self.pregnancy = {
-          alone: false, aware_forced: false, believes: '', by: '', candidates: [],
-          conceived_day: 0, conceived_how: '', days: 0, days_frac: 0, denied: false,
-          forced: false, known: false, man_accepts_child: false, reveal: false,
-          thought: false, told: false
-        };
-        h.self.body_lean = '';
-        h.self.spite_days = 0;
-        h.self.heartbroken_days = 0;
-        if (Array.isArray(h.self.drugs)) h.self.drugs = [];
-        if (h.self.routine_woke !== undefined) h.self.routine_woke = '';
-        delete h.self.report_due;
-        if (p.clearExpPast !== false && h.self.exp_past !== undefined) {
-          if (initialSaveData?.heroines?.[p.hKey]?.self?.exp_past === undefined) {
-            delete h.self.exp_past;
-          } else {
-            h.self.exp_past = 0;
-          }
-        }
-      }
-      if (p.clearHypno !== false && h.pack?.noncon && typeof h.pack.noncon === 'object') {
-        const nc = h.pack.noncon;
-        const iNc = initialSaveData?.heroines?.[p.hKey]?.pack?.noncon;
-        const hypnoKeys = [
-          'hypno', 'depth', 'hypno_used', 'hypno_rel', 'perception',
-          'rewrite_day', 'rewrite_used', 'depth_done', 'suggestions',
-          'sug_days', 'suggest_since', 'hypno_accepts', 'sleep_drug', 'nap_day'
-        ];
-        hypnoKeys.forEach(fk => { delete nc[fk]; });
-        if (Object.keys(nc).length === 0 && iNc === undefined) {
-          delete h.pack.noncon;
-          if (Object.keys(h.pack).length === 0 && initialSaveData?.heroines?.[p.hKey]?.pack === undefined) {
-            delete h.pack;
-          }
-        }
-      }
-      if (h.man_follow !== undefined) delete h.man_follow;
-      const innateIds = new Set(INNATE_HEROINE_TALENTS.map(t => t.id));
-      if (Array.isArray(h.talents)) {
-        h.talents = h.talents.filter(t =>
-          innateIds.has(t?.id) ||
-          (typeof CROSS_POOL_INNATE_TALENT_SET !== 'undefined' &&
-            CROSS_POOL_INNATE_TALENT_SET.has(t?.id) &&
-            (Number(t?.day) || 0) === 0)
-        );
-      }
-      if (h.talent_counts && typeof h.talent_counts === 'object') {
-        Object.keys(h.talent_counts).forEach(tk => { h.talent_counts[tk] = 0; });
-      }
-      if (h.talent_ask && typeof h.talent_ask === 'object') h.talent_ask = {};
-      if (Array.isArray(h.ask_off)) h.ask_off = [];
-      if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
-      if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
-      h.lodge_with = '';
-      Object.entries(h.sides || {}).forEach(([aKey, s]) => {
-        if (s.is_public) syncPublicLoverKnowledge(p.hKey, aKey, false);
-        s.relation = 'stranger'; s.affection = 0; s.mood = 50; s.dev = 0;
-        s.is_public = false; s.was_lover = false; s.disdain = false; s.foul = false;
-        s.cheat_open = false; s.self_confessed = false; s.last_dumped = false;
-        s.avoid_until = 0; s.waver_to = ''; s.ex_reason = ''; s.how = '';
-        s.accepted = []; s.accept_how = {};
-        s.jealous_days = 0; s.atone_days = 0; s.low_mood_days = 0; s.mood_block_days = 0;
-        s.remembered_assaults = 0; s.remembered_coercions = 0;
-        if (s.broken_promise !== undefined) s.broken_promise = 0;
-        if (s.pushed_day !== undefined) delete s.pushed_day;
-        if (s.hypno_quarrel_day !== undefined) delete s.hypno_quarrel_day;
-        if (s.hate_tier !== undefined) delete s.hate_tier;
-        s.unaware_sex_count = 0;
-        // B3-BUG-01：approach_days 在 Save v52 為字典物件，絕不可覆寫為數字 0
-        if (s.approach_days && typeof s.approach_days === 'object' && !Array.isArray(s.approach_days)) {
-          s.approach_days = {};
-        } else if (typeof s.approach_days === 'number') {
-          s.approach_days = 0;
-        }
-        if (s.keep_man !== undefined) s.keep_man = '';
-        if (s.cheat_days && typeof s.cheat_days === 'object' && !Array.isArray(s.cheat_days)) s.cheat_days = {};
-        if (s.cheat_ok && typeof s.cheat_ok === 'object' && !Array.isArray(s.cheat_ok)) s.cheat_ok = {};
-      });
-      Object.values(saveData.men || {}).forEach(m => {
-        if (!m) return;
-        if (m.affection && Object.prototype.hasOwnProperty.call(m.affection, p.hKey)) {
-          m.affection[p.hKey] = 0;
-        }
-        if (Array.isArray(m.won)) {
-          m.won = m.won.filter(hk => hk !== p.hKey);
-        } else if (m.won && typeof m.won === 'object' && Object.prototype.hasOwnProperty.call(m.won, p.hKey)) {
-          delete m.won[p.hKey];
-        }
-        if (Array.isArray(m.tossed)) {
-          m.tossed = m.tossed.filter(hk => hk !== p.hKey);
-        }
-      });
-    }
-  } else if (macroId === 'housing') {
-    const h = saveData.heroines[p.hKey];
-    if (!saveData.own_rooms) saveData.own_rooms = {};
-    const mode = p.mode || 'pc_room';
-
-    const applyHeroAssign = (targetHKey, rId, moveNow) => {
-      if (typeof assignHeroineRoom === 'function') {
-        assignHeroineRoom(targetHKey, rId, { reason: 'invited', clearLodgeWith: true, moveCurrentRoom: Boolean(moveNow) });
-      } else {
-        const th = saveData.heroines[targetHKey];
-        saveData.own_rooms[targetHKey] = rId;
-        th.lodge_with = '';
-        if (th.resident_since === undefined || th.resident_since < 0) {
-          th.resident_since = curDay;
-          th.resident_reason = 'invited';
-        }
-        if (moveNow) th.room = rId;
-        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
-      }
-    };
-
-    if (mode === 'pc_room') {
-      applyHeroAssign(p.hKey, 'room_pc', p.moveNow);
-      if (p.syncRelation) {
-        const s = ensureMacroSide(h, 'pc', p.hKey);
-        setMacroLoverRelation(s, 'pc', curDay);
-        s.affection = Math.max(Number(s.affection ?? 0), 80);
-      }
-    } else if (mode === 'mansion') {
-      const targetRoom = p.targetRoom || 'room_1';
-      applyHeroAssign(p.hKey, targetRoom, p.moveNow);
-    } else if (mode === 'hero_cohab') {
-      const pKey = p.partnerHeroine;
-      const ph = saveData.heroines?.[pKey];
-      if (ph && pKey !== p.hKey) {
-        const partnerOwn = saveData.own_rooms[pKey] || '';
-        const sharedRoom = partnerOwn || p.targetRoom || 'room_1';
-        applyHeroAssign(p.hKey, sharedRoom, p.moveNow);
-        applyHeroAssign(pKey, sharedRoom, Boolean(p.moveNow && !partnerOwn));
-        if (p.boostIntimacy) {
-          if (!saveData.intimacy) saveData.intimacy = {};
-          if (!saveData.intimacy[p.hKey]) saveData.intimacy[p.hKey] = {};
-          if (!saveData.intimacy[pKey]) saveData.intimacy[pKey] = {};
-          const curInt = Number(saveData.intimacy[p.hKey][pKey] ?? 50);
-          const nextInt = Math.max(curInt, 80);
-          saveData.intimacy[p.hKey][pKey] = nextInt;
-          saveData.intimacy[pKey][p.hKey] = nextInt;
-        }
-      }
-    } else if (mode === 'man_lodge') {
-      const mKey = p.partnerMan;
-      const man = saveData.men?.[mKey];
-      if (man && !man.gone) {
-        h.lodge_with = mKey;
-        if (p.clearOwnRoom) {
-          if (typeof checkoutHeroineRoom === 'function') {
-            checkoutHeroineRoom(p.hKey, { clearLodgeWith: false, moveToHome: false });
-          } else {
-            if (saveData.own_rooms[p.hKey]) delete saveData.own_rooms[p.hKey];
-            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
-          }
-        }
-        if (p.moveNow && man.own_room) h.room = man.own_room;
-        if (p.syncRelation) {
-          const s = ensureMacroSide(h, mKey, p.hKey);
-          setMacroLoverRelation(s, mKey, curDay);
-          s.affection = Math.max(Number(s.affection ?? 0), 80);
-          if (!man.affection) man.affection = {};
-          man.affection[p.hKey] = Math.max(Number(man.affection[p.hKey] ?? 0), 80);
-        }
-      }
-    } else if (mode === 'checkout') {
-      if (typeof checkoutHeroineRoom === 'function') {
-        checkoutHeroineRoom(p.hKey, { clearLodgeWith: true, moveToHome: Boolean(p.moveNow) });
-      } else {
-        if (saveData.own_rooms[p.hKey]) delete saveData.own_rooms[p.hKey];
-        h.lodge_with = '';
-        h.resident_since = -1;
-        h.resident_reason = '';
-        const homeRoom = MACRO_HERO_HOME_ROOMS[p.hKey];
-        if (p.moveNow && homeRoom) h.room = homeRoom;
-        if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
-      }
-    }
-  } else if (macroId === 'peace_reset') {
-    const activeMen = getActiveManKeys();
-    if (p.menHostility) {
-      activeMen.forEach(mKey => {
-        const m = saveData.men[mKey];
-        if (!m.hostility) m.hostility = {};
-        Object.keys(m.hostility).forEach(ok => { m.hostility[ok] = 0; });
-        m.hands_off = { id: '', days: 0 };
-        m.steer = { id: '', days: 0 };
-        if (m.pack?.noncon) {
-          m.pack.noncon.held = {};
-          m.pack.noncon.held_steer = '';
-          m.pack.noncon.held_hands_off = '';
-        }
-      });
-    }
-    if (p.heroNegative) {
-      Object.values(saveData.heroines || {}).forEach(h => {
-        if (h.self) {
-          h.self.spite_days = 0;
-          h.self.heartbroken_days = 0;
-          h.self.mark = {};
-          h.self.mark_seen = false;
-        }
-        if (h.leaving && typeof h.leaving === 'object') h.leaving = {};
-        if (h.leave_grace_until !== undefined) h.leave_grace_until = -1;
-        Object.values(h.sides || {}).forEach(s => {
-          s.avoid_until = 0; s.jealous_days = 0; s.atone_days = 0;
-          s.low_mood_days = 0; s.mood_block_days = 0;
-          s.remembered_assaults = 0; s.remembered_coercions = 0;
-          s.disdain = false; s.foul = false;
-          if (s.broken_promise !== undefined) s.broken_promise = 0;
-          if (s.pushed_day !== undefined) delete s.pushed_day;
-          if (s.hypno_quarrel_day !== undefined) delete s.hypno_quarrel_day;
-          if (s.hate_tier !== undefined) delete s.hate_tier;
-        });
-      });
-    }
-    if (p.clearHypnoControls) {
-      Object.entries(saveData.heroines || {}).forEach(([hk, h]) => {
-        const nc = h?.pack?.noncon;
-        if (!nc || typeof nc !== 'object') return;
-        const iNc = initialSaveData?.heroines?.[hk]?.pack?.noncon;
-        ['hypno', 'sleep_drug', 'suggestions', 'suggest_since', 'perception', 'hypno_accepts'].forEach(fk => {
-          delete nc[fk];
-        });
-        if (Object.keys(nc).length === 0 && iNc === undefined) {
-          delete h.pack.noncon;
-          if (Object.keys(h.pack).length === 0 && initialSaveData?.heroines?.[hk]?.pack === undefined) {
-            delete h.pack;
-          }
-        }
-      });
-      activeMen.forEach(mKey => {
-        const m = saveData.men[mKey];
-        if (!m) return;
-        if (m.steer) m.steer = { id: '', days: 0 };
-        if (m.taste_pin !== undefined) {
-          if (initialSaveData?.men?.[mKey]?.taste_pin === undefined) delete m.taste_pin;
-          else m.taste_pin = '';
-        }
-        const mNc = m.pack?.noncon;
-        if (mNc && typeof mNc === 'object') {
-          const imNc = initialSaveData?.men?.[mKey]?.pack?.noncon;
-          ['hypno', 'sleep_drug', 'suggestions', 'held', 'held_hands_off', 'held_steer'].forEach(fk => {
-            delete mNc[fk];
-          });
-          if (Object.keys(mNc).length === 0 && imNc === undefined) {
-            delete m.pack.noncon;
-            if (Object.keys(m.pack).length === 0 && initialSaveData?.men?.[mKey]?.pack === undefined) {
-              delete m.pack;
-            }
-          }
-        }
-      });
-    }
-    if (p.debts) {
-      Object.keys(saveData.heroines || {}).forEach(hKey => {
-        saveData.heroines[hKey].owed = 0;
-        if (saveData.flags?.unpaid_today && Object.prototype.hasOwnProperty.call(saveData.flags.unpaid_today, hKey)) {
-          saveData.flags.unpaid_today[hKey] = 0;
-        }
-      });
-      activeMen.forEach(mKey => { saveData.men[mKey].owed = 0; });
-    }
-    if (p.residuals && saveData.flags) {
-      saveData.flags.incense = {};
-      saveData.flags.used_condoms = {};
-    }
-  } else if (macroId === 'depart_man') {
-    const res = (typeof departManFromGensokyo === 'function')
-      ? departManFromGensokyo(p.mKey, { root: saveData, initRoot: initialSaveData })
-      : { ok: false };
-    if (!res.ok) {
-      resetMacroUndo();
-      return false;
-    }
-  } else if (macroId === 'daily_event') {
-    const curDay = Number(saveData.day) || 1;
-    const evId = String(p.eventId || '').trim();
-    const mode = p.targetMode === 'today' ? 'today' : 'next';
-    const dayOff = Math.max(1, Math.floor(Number(p.targetDayOffset) || 1));
-    const targetDay = mode === 'today' ? curDay : (curDay + dayOff);
-    const useGuests = evId === 'banquet' && Boolean(p.setBanquetGuests);
-    const guests = (useGuests && Array.isArray(p.banquetGuests))
-      ? p.banquetGuests.filter(k => Boolean(saveData.heroines?.[k]))
-      : [];
-
-    // 先取得預檢之衝突約會清單，再寫入 flags（避免改寫狀態後才反查）
-    const conflictDates = (plan.conflicts && Array.isArray(plan.conflicts.dateConflicts))
-      ? plan.conflicts.dateConflicts
-      : ((typeof detectDailyEventConflicts === 'function')
-        ? detectDailyEventConflicts(saveData, { mode, eventId: evId, targetDay, banquetGuestIds: guests }).dateConflicts
-        : []);
-
-    if (!saveData.flags || typeof saveData.flags !== 'object') saveData.flags = {};
-    if (mode === 'today') {
-      saveData.flags.today_event = { id: evId, who: '' };
-      if (saveData.flags.next_event && Number(saveData.flags.next_event.day) <= curDay) {
-        delete saveData.flags.next_event;
-      }
-    } else {
-      saveData.flags.next_event = { day: targetDay, id: evId };
-    }
-
-    if (useGuests && guests.length > 0) {
-      saveData.flags.banquet_guests = { day: targetDay, ids: [...guests] };
-    }
-
-    if (mode === 'today' && evId === 'heat' && Boolean(p.applyHeatDawnLust)) {
-      getMacroHeroKeys().forEach(hk => {
-        const h = saveData.heroines?.[hk];
-        if (h?.self) {
-          h.self.lust = Math.max(0, Math.min(100, (Number(h.self.lust ?? 0)) + 20));
-        }
-      });
-      if (typeof getActiveManKeys === 'function') {
-        getActiveManKeys().forEach(mk => {
-          const m = saveData.men?.[mk];
-          if (m) {
-            m.lust = Math.max(0, Math.min(100, (Number(m.lust ?? 0)) + 20));
-          }
-        });
-      }
-    }
-
-    if (p.clearConflictDates && conflictDates.length > 0) {
-      const toRemove = conflictDates.filter(dc => evId !== 'banquet' || dc.severity === 'high');
-      const byOwner = new Map();
-      toRemove.forEach(dc => {
-        if (!byOwner.has(dc.ownerKey)) byOwner.set(dc.ownerKey, []);
-        byOwner.get(dc.ownerKey).push(dc.planIdx);
-      });
-      byOwner.forEach((idxs, ownerKey) => {
-        const arr = ownerKey === 'pc' ? saveData.pc?.date_plans : saveData.men?.[ownerKey]?.date_plans;
-        if (!Array.isArray(arr)) return;
-        Array.from(new Set(idxs)).sort((a, b) => b - a).forEach(i => {
-          if (i >= 0 && i < arr.length) arr.splice(i, 1);
-        });
-      });
-    }
+  const applier = MACRO_APPLIERS[macroId];
+  if (typeof applier === 'function') {
+    const earlyRet = applier(p, curDay, plan);
+    if (earlyRet !== undefined) return earlyRet;
   }
 
   macroPostApplyDirty = false;
@@ -2624,6 +2733,438 @@ function _getRoomNonPcOccupants(roomId, root) {
   return occupants;
 }
 
+// 模式 1 單角施藥規劃輔助
+function _planDrugWorkshopSingleTarget(charKey, opts, ctx) {
+  const { r, curDay, curSlotIdx, pushDiff, effects, actions, logEntries } = ctx;
+  const { drugType, aphroBoostLust, sleepMode, moveMode, customRoom, writeDrugLog, drugVia, skippedIncompat, skippedPreg, alreadyAphro } = opts;
+
+  const isPc = charKey === 'pc';
+  const h = !isPc ? r.heroines?.[charKey] : null;
+  const m = (!isPc && !h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
+  if (!isPc && !h && !m) return { hasManSleepNote: false };
+
+  const actorName = fmtMacroActor(charKey);
+  let appliedDrug = false;
+  let hasManSleepNote = false;
+
+  if (drugType === 'aphro') {
+    if (isPc) {
+      skippedIncompat.push(actorName);
+      return { hasManSleepNote };
+    }
+    if (h) {
+      const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+      if (curDrugs.includes('aphro')) {
+        alreadyAphro.push(actorName);
+      } else {
+        appliedDrug = true;
+        const nextDrugs = [...curDrugs, 'aphro'];
+        pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+        actions.push({ type: 'hero_add_drug', key: charKey, drug: 'aphro', nextDrugs });
+        if (aphroBoostLust) {
+          const curLust = Number(h.self?.lust ?? 0);
+          const delta = getHeroineAphroLustDelta(h);
+          const nextLust = Math.min(100, curLust + delta);
+          pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+${delta})`, L('common.param_prefix', { param: `heroines.${charKey}.self.lust` }));
+          actions.push({ type: 'hero_set_lust', key: charKey, val: nextLust });
+        }
+        if (writeDrugLog) {
+          logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: drugVia });
+        }
+      }
+    } else if (m) {
+      appliedDrug = true;
+      const curLust = Number(m.lust ?? 0);
+      if (aphroBoostLust) {
+        const nextLust = Math.min(100, curLust + 40);
+        pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
+        actions.push({ type: 'man_set_lust', key: charKey, val: nextLust });
+      } else {
+        effects.push(L('influence.ws.eff_man_aphro_no_lust', { name: actorName }));
+      }
+      if (writeDrugLog) {
+        logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: drugVia });
+      }
+    }
+  } else if (drugType === 'ovul') {
+    if (!h) {
+      skippedIncompat.push(actorName);
+      return { hasManSleepNote };
+    }
+    const isPreg = (Number(h.self?.pregnancy?.days) || 0) > 0 || Boolean(h.self?.pregnancy?.by);
+    if (isPreg) {
+      skippedPreg.push(actorName);
+      return { hasManSleepNote };
+    }
+    const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+    if (!curDrugs.includes('ovul')) {
+      appliedDrug = true;
+      pushDiff(`${actorName} · ${L('item.ovul')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+      actions.push({ type: 'hero_add_drug', key: charKey, drug: 'ovul' });
+      if (writeDrugLog) {
+        logEntries.push({ day: curDay, drug: 'ovul', id: charKey, slot: curSlotIdx, via: drugVia });
+      }
+    }
+  } else if (drugType === 'sleep') {
+    if (isPc) {
+      skippedIncompat.push(actorName);
+      return { hasManSleepNote };
+    }
+    if (h) {
+      appliedDrug = true;
+      if (sleepMode === 'instant') {
+        const curSD = Boolean(h.pack?.noncon?.sleep_drug);
+        const curAs = Boolean(h.self?.asleep);
+        pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
+        pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, curAs ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
+        actions.push({ type: 'hero_sleep_instant', key: charKey });
+      } else {
+        const curNap = Number(h.pack?.noncon?.nap_day ?? -1);
+        pushDiff(`${actorName} · ${L('hero.field.nap_day')}`, curNap < 0 ? L('common.none') : `Day ${curNap}`, `Day ${curDay}`, L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.nap_day` }));
+        actions.push({ type: 'hero_sleep_nap', key: charKey, day: curDay });
+      }
+      if (writeDrugLog) {
+        logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: drugVia });
+      }
+    } else if (m) {
+      appliedDrug = true;
+      hasManSleepNote = true;
+      const curSD = Boolean(m.pack?.noncon?.sleep_drug);
+      pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
+      actions.push({ type: 'man_sleep_drug', key: charKey, val: true });
+      if (writeDrugLog) {
+        logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: drugVia });
+      }
+    }
+  } else if (drugType === 'sedative') {
+    if (!m) {
+      skippedIncompat.push(actorName);
+      return { hasManSleepNote };
+    }
+    appliedDrug = true;
+    const curNumbed = Number(m.numbed_day ?? -1);
+    pushDiff(`${actorName} · ${L('man.field.numbed_day')}`, curNumbed < 0 ? L('common.none') : `Day ${curNumbed}`, `Day ${curDay}`, L('common.param_prefix', { param: `men.${charKey}.numbed_day` }));
+    actions.push({ type: 'man_sedative', key: charKey, day: curDay });
+    if (m.target) {
+      pushDiff(`${actorName} · ${L('char.man.lbl_target')}`, fmtMacroActor(m.target), L('common.none'), L('common.param_prefix', { param: `men.${charKey}.target` }));
+      actions.push({ type: 'man_clear_target', key: charKey });
+    }
+    // 實機驗證（save_77）：麻痺藥立即令房客回自己房間；若未另指定移動則自動退回 own_room
+    if (moveMode === 'none' && m.own_room && m.room !== m.own_room) {
+      pushDiff(`${actorName} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(m.room), _formatWorkshopRoomLabel(m.own_room), L('common.param_prefix', { param: `men.${charKey}.room` }));
+      actions.push({ type: 'move_char', key: charKey, room: m.own_room });
+    }
+    if (writeDrugLog) {
+      logEntries.push({ day: curDay, drug: 'sedative', id: charKey, slot: curSlotIdx, via: drugVia });
+    }
+  } else if (drugType === 'stamina') {
+    if (h) {
+      skippedIncompat.push(actorName);
+      return { hasManSleepNote };
+    }
+    appliedDrug = true;
+    if (isPc) {
+      const curDayVal = r.pc.stamina_day;
+      pushDiff(`${actorName} · ${L('pc.field.stamina_day')}`, curDayVal === undefined ? L('common.none') : `Day ${curDayVal}`, `Day ${curDay}`, L('common.param_prefix', { param: 'pc.stamina_day' }));
+      actions.push({ type: 'pc_stamina', day: curDay });
+    } else if (m) {
+      const curDayVal = m.stamina_day;
+      const curLust = Number(m.lust ?? 0);
+      const nextLust = Math.min(100, curLust + 40);
+      pushDiff(`${actorName} · ${L('man.field.stamina_day')}`, curDayVal === undefined ? L('common.none') : `Day ${curDayVal}`, `Day ${curDay}`, L('common.param_prefix', { param: `men.${charKey}.stamina_day` }));
+      pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
+      actions.push({ type: 'man_stamina', key: charKey, day: curDay, lust: nextLust });
+      if (writeDrugLog) {
+        logEntries.push({ day: curDay, drug: 'stamina', id: charKey, slot: curSlotIdx, via: drugVia });
+      }
+    }
+  }
+
+  // 選填同步移動（僅對成功套用此藥或可移動對象執行）
+  if (appliedDrug && moveMode !== 'none') {
+    const dest = _resolveWorkshopTargetRoom(charKey, moveMode, customRoom, r);
+    const curRoom = isPc ? r.pc.room : (h ? h.room : m.room);
+    if (dest && curRoom !== dest) {
+      pushDiff(`${actorName} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(curRoom), _formatWorkshopRoomLabel(dest), L('common.param_prefix', { param: isPc ? 'pc.room' : (h ? `heroines.${charKey}.room` : `men.${charKey}.room`) }));
+      actions.push({ type: 'move_char', key: charKey, room: dest });
+    }
+  }
+  return { hasManSleepNote };
+}
+
+// 模式 1：👤 指定角色施藥
+function _buildDrugWorkshopApplyPlan(params, ctx) {
+  const { diffs, effects, warnings, actions, logEntries, sep } = ctx;
+  const rawTargets = Array.isArray(params.targetIds) ? params.targetIds.filter(Boolean) : [];
+  if (rawTargets.length === 0) {
+    warnings.push(L('influence.ws.warn_no_target'));
+    return { valid: false, diffs, effects, warnings, actions, logEntries };
+  }
+
+  const opts = {
+    drugType: String(params.drugType || 'aphro'),
+    aphroBoostLust: params.aphroBoostLust !== false,
+    sleepMode: params.sleepMode === 'nap' ? 'nap' : 'instant',
+    moveMode: String(params.moveMode || 'none'),
+    customRoom: String(params.customRoom || ''),
+    writeDrugLog: Boolean(params.writeDrugLog),
+    drugVia: String(params.drugVia || 'feed'),
+    skippedIncompat: [],
+    skippedPreg: [],
+    alreadyAphro: []
+  };
+
+  let hasManSleepNote = false;
+  rawTargets.forEach(charKey => {
+    const res = _planDrugWorkshopSingleTarget(charKey, opts, ctx);
+    if (res.hasManSleepNote) hasManSleepNote = true;
+  });
+
+  if (opts.skippedIncompat.length > 0) {
+    warnings.push(L('influence.ws.warn_incompat', { list: opts.skippedIncompat.join(sep) }));
+  }
+  if (opts.skippedPreg.length > 0) {
+    warnings.push(L('influence.ws.warn_preg_ovul', { list: opts.skippedPreg.join(sep) }));
+  }
+  if (opts.alreadyAphro.length > 0) {
+    effects.push(L('influence.ws.eff_already_aphro', { list: opts.alreadyAphro.join(sep) }));
+  }
+  if (hasManSleepNote) {
+    warnings.push(L('influence.ws.warn_man_sleep_noop'));
+  }
+  if (logEntries.length > 0) {
+    effects.push(L('influence.ws.eff_append_log', { n: logEntries.length }));
+  }
+
+  return {
+    valid: actions.length > 0 || logEntries.length > 0,
+    diffs,
+    effects,
+    warnings,
+    actions,
+    logEntries
+  };
+}
+
+// 模式 2：🕯️ 房間放置薰香（連動房內角色生效）
+function _buildDrugWorkshopIncensePlan(params, ctx) {
+  const { r, curDay, curSlotStr, curSlotIdx, pushDiff, diffs, effects, warnings, actions, logEntries, sep } = ctx;
+  const roomId = String(params.roomId || '').trim();
+  const incenseItem = params.incenseItem === 'sleep_incense' ? 'sleep_incense' : 'aphro_incense';
+  const pullIds = Array.isArray(params.pullActorIds)
+    ? params.pullActorIds.filter(k => k && k !== 'pc' && (r.heroines?.[k] || (r.men?.[k] && !r.men[k].gone)))
+    : [];
+  const applyToOccupants = params.applyToOccupants !== false;
+  const writeDrugLog = Boolean(params.writeDrugLog);
+
+  if (!roomId) {
+    warnings.push(L('influence.ws.warn_no_room'));
+    return { valid: false, diffs, effects, warnings, actions, logEntries };
+  }
+
+  const roomLabel = _formatWorkshopRoomLabel(roomId);
+  const curIncense = r.flags?.incense?.[roomId] || null;
+  if (curIncense) {
+    const oldLbl = L(`item.${curIncense.item}`);
+    warnings.push(L('influence.ws.warn_incense_overwrite', {
+      room: roomLabel,
+      item: (oldLbl && oldLbl !== `item.${curIncense.item}`) ? oldLbl : curIncense.item
+    }));
+  }
+
+  // 1) 選填：將指定角色先移入目標房間
+  pullIds.forEach(charKey => {
+    const curRoom = r.heroines?.[charKey] ? r.heroines[charKey].room : r.men?.[charKey]?.room;
+    if (curRoom !== roomId) {
+      pushDiff(`${fmtMacroActor(charKey)} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(curRoom), roomLabel, L('common.param_prefix', { param: r.heroines?.[charKey] ? `heroines.${charKey}.room` : `men.${charKey}.room` }));
+      actions.push({ type: 'move_char', key: charKey, room: roomId });
+    }
+  });
+
+  // 2) 計算最終房內所有非主角、在場對象
+  const baseOcc = _getRoomNonPcOccupants(roomId, r);
+  const finalOccSet = new Set(baseOcc);
+  pullIds.forEach(k => finalOccSet.add(k));
+  const finalOcc = Array.from(finalOccSet);
+
+  const hitList = applyToOccupants ? [...finalOcc] : [];
+  const dosedList = (applyToOccupants && incenseItem === 'sleep_incense') ? [...finalOcc] : [];
+  const nextIncenseObj = {
+    dosed: dosedList,
+    hit: hitList,
+    item: incenseItem,
+    stamp: `${curDay}:${curSlotStr}`
+  };
+
+  const itemDisp = L(`item.${incenseItem}`);
+  const curDesc = curIncense
+    ? `${(L(`item.${curIncense.item}`) !== `item.${curIncense.item}` ? L(`item.${curIncense.item}`) : curIncense.item)} (${curIncense.stamp || '?'})`
+    : L('common.none');
+  pushDiff(
+    `🕯️ ${roomLabel}`,
+    curDesc,
+    `${itemDisp} (Day ${curDay} · ${L(`slot.${curSlotStr}`)})`,
+    L('common.param_prefix', { param: `flags.incense.${roomId}` })
+  );
+  actions.push({ type: 'set_incense', roomId, value: nextIncenseObj });
+
+  // 3) 依實機機制對房內角色套用連動效果
+  if (applyToOccupants && finalOcc.length > 0) {
+    const alreadyAphro = [];
+    let hasManSleepNote = false;
+
+    if (incenseItem === 'aphro_incense') {
+      effects.push(L('influence.ws.eff_incense_aphro_struct', { n: hitList.length }));
+    } else {
+      effects.push(L('influence.ws.eff_incense_sleep_struct', { n: dosedList.length }));
+    }
+
+    finalOcc.forEach(charKey => {
+      const h = r.heroines?.[charKey];
+      const m = (!h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
+      const actorName = fmtMacroActor(charKey);
+
+      if (incenseItem === 'aphro_incense') {
+        if (h) {
+          const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+          if (curDrugs.includes('aphro')) {
+            alreadyAphro.push(actorName);
+          } else {
+            const curLust = Number(h.self?.lust ?? 0);
+            const delta = getHeroineAphroLustDelta(h);
+            const nextLust = Math.min(100, curLust + delta);
+            pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+            pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+${delta})`, L('common.param_prefix', { param: `heroines.${charKey}.self.lust` }));
+            actions.push({ type: 'hero_add_drug', key: charKey, drug: 'aphro' });
+            actions.push({ type: 'hero_set_lust', key: charKey, val: nextLust });
+            if (writeDrugLog) {
+              logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: 'incense' });
+            }
+          }
+        } else if (m) {
+          const curLust = Number(m.lust ?? 0);
+          const nextLust = Math.min(100, curLust + 40);
+          pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
+          actions.push({ type: 'man_set_lust', key: charKey, val: nextLust });
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: 'incense' });
+          }
+        }
+      } else {
+        if (h) {
+          const curSD = Boolean(h.pack?.noncon?.sleep_drug);
+          const curAs = Boolean(h.self?.asleep);
+          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
+          pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, curAs ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
+          actions.push({ type: 'hero_sleep_instant', key: charKey });
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: 'incense' });
+          }
+        } else if (m) {
+          hasManSleepNote = true;
+          const curSD = Boolean(m.pack?.noncon?.sleep_drug);
+          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
+          actions.push({ type: 'man_sleep_drug', key: charKey, val: true });
+          if (writeDrugLog) {
+            logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: 'incense' });
+          }
+        }
+      }
+    });
+
+    if (alreadyAphro.length > 0) {
+      effects.push(L('influence.ws.eff_already_aphro', { list: alreadyAphro.join(sep) }));
+    }
+    if (hasManSleepNote) {
+      warnings.push(L('influence.ws.warn_man_sleep_noop'));
+    }
+  } else if (finalOcc.length === 0) {
+    effects.push(L('influence.ws.eff_incense_empty_room'));
+  }
+
+  if (logEntries.length > 0) {
+    effects.push(L('influence.ws.eff_append_log', { n: logEntries.length }));
+  }
+
+  return { valid: true, diffs, effects, warnings, actions, logEntries, finalOcc };
+}
+
+// 模式 3：🧹 解除角色藥效狀態
+function _buildDrugWorkshopClearPlan(params, ctx) {
+  const { r, pushDiff, diffs, effects, warnings, actions, logEntries } = ctx;
+  const rawTargets = Array.isArray(params.targetIds) ? params.targetIds.filter(Boolean) : [];
+  const clr = params.clearOpts || { aphro: true, ovul: true, sleep: true, nap: true, sedative: true, stamina: true };
+
+  if (rawTargets.length === 0) {
+    warnings.push(L('influence.ws.warn_no_target'));
+    return { valid: false, diffs, effects, warnings, actions, logEntries };
+  }
+
+  rawTargets.forEach(charKey => {
+    const isPc = charKey === 'pc';
+    const h = !isPc ? r.heroines?.[charKey] : null;
+    const m = (!isPc && !h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
+    const actorName = fmtMacroActor(charKey);
+
+    if (isPc) {
+      if (clr.stamina && r.pc.stamina_day !== undefined) {
+        pushDiff(`${actorName} · ${L('pc.field.stamina_day')}`, `Day ${r.pc.stamina_day}`, L('common.none'), L('common.param_prefix', { param: 'pc.stamina_day' }));
+        actions.push({ type: 'pc_clear_stamina' });
+      }
+      return;
+    }
+
+    if (h) {
+      const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
+      if (clr.aphro && curDrugs.includes('aphro')) {
+        pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+        actions.push({ type: 'hero_rem_drug', key: charKey, drug: 'aphro' });
+      }
+      if (clr.ovul && curDrugs.includes('ovul')) {
+        pushDiff(`${actorName} · ${L('item.ovul')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
+        actions.push({ type: 'hero_rem_drug', key: charKey, drug: 'ovul' });
+      }
+      if (clr.sleep && (h.pack?.noncon?.sleep_drug || h.self?.asleep)) {
+        if (h.pack?.noncon?.sleep_drug) {
+          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
+        }
+        if (h.self?.asleep) {
+          pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
+        }
+        actions.push({ type: 'hero_clear_sleep', key: charKey });
+      }
+      if (clr.nap && Number(h.pack?.noncon?.nap_day ?? -1) >= 0) {
+        pushDiff(`${actorName} · ${L('hero.field.nap_day')}`, `Day ${h.pack.noncon.nap_day}`, L('common.none'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.nap_day` }));
+        actions.push({ type: 'hero_clear_nap', key: charKey });
+      }
+      return;
+    }
+
+    if (m) {
+      if (clr.sedative && Number(m.numbed_day ?? -1) >= 0) {
+        pushDiff(`${actorName} · ${L('man.field.numbed_day')}`, `Day ${m.numbed_day}`, L('common.none'), L('common.param_prefix', { param: `men.${charKey}.numbed_day` }));
+        actions.push({ type: 'man_clear_sedative', key: charKey });
+      }
+      if (clr.stamina && m.stamina_day !== undefined) {
+        pushDiff(`${actorName} · ${L('man.field.stamina_day')}`, `Day ${m.stamina_day}`, L('common.none'), L('common.param_prefix', { param: `men.${charKey}.stamina_day` }));
+        actions.push({ type: 'man_clear_stamina', key: charKey });
+      }
+      if (clr.sleep && m.pack?.noncon?.sleep_drug) {
+        pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
+        actions.push({ type: 'man_sleep_drug', key: charKey, val: false });
+      }
+    }
+  });
+
+  return { valid: actions.length > 0, diffs, effects, warnings, actions, logEntries };
+}
+
+const DRUG_WORKSHOP_PLANNERS = {
+  apply_drug: _buildDrugWorkshopApplyPlan,
+  place_incense: _buildDrugWorkshopIncensePlan,
+  clear_status: _buildDrugWorkshopClearPlan
+};
+
 function buildDrugWorkshopPlan(params, root = saveData) {
   const r = root || saveData;
   const diffs = [];
@@ -2648,424 +3189,13 @@ function buildDrugWorkshopPlan(params, root = saveData) {
   };
 
   const mode = params.mode || 'apply_drug';
-
-  // ========================================================
-  // 模式 1：👤 指定角色施藥
-  // ========================================================
-  if (mode === 'apply_drug') {
-    const rawTargets = Array.isArray(params.targetIds) ? params.targetIds.filter(Boolean) : [];
-    const drugType = String(params.drugType || 'aphro');
-    const aphroBoostLust = params.aphroBoostLust !== false;
-    const sleepMode = params.sleepMode === 'nap' ? 'nap' : 'instant';
-    const moveMode = String(params.moveMode || 'none');
-    const customRoom = String(params.customRoom || '');
-    const writeDrugLog = Boolean(params.writeDrugLog);
-    const drugVia = String(params.drugVia || 'feed');
-
-    if (rawTargets.length === 0) {
-      warnings.push(L('influence.ws.warn_no_target'));
-      return { valid: false, diffs, effects, warnings, actions, logEntries };
-    }
-
-    const skippedIncompat = [];
-    const skippedPreg = [];
-    const alreadyAphro = [];
-    let hasManSleepNote = false;
-
-    rawTargets.forEach(charKey => {
-      const isPc = charKey === 'pc';
-      const h = !isPc ? r.heroines?.[charKey] : null;
-      const m = (!isPc && !h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
-      if (!isPc && !h && !m) return;
-
-      const actorName = fmtMacroActor(charKey);
-      let appliedDrug = false;
-
-      if (drugType === 'aphro') {
-        if (isPc) {
-          skippedIncompat.push(actorName);
-          return;
-        }
-        if (h) {
-          const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
-          if (curDrugs.includes('aphro')) {
-            alreadyAphro.push(actorName);
-          } else {
-            appliedDrug = true;
-            const nextDrugs = [...curDrugs, 'aphro'];
-            pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
-            actions.push({ type: 'hero_add_drug', key: charKey, drug: 'aphro', nextDrugs });
-            if (aphroBoostLust) {
-              const curLust = Number(h.self?.lust ?? 0);
-              const delta = getHeroineAphroLustDelta(h);
-              const nextLust = Math.min(100, curLust + delta);
-              pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+${delta})`, L('common.param_prefix', { param: `heroines.${charKey}.self.lust` }));
-              actions.push({ type: 'hero_set_lust', key: charKey, val: nextLust });
-            }
-            if (writeDrugLog) {
-              logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: drugVia });
-            }
-          }
-        } else if (m) {
-          appliedDrug = true;
-          const curLust = Number(m.lust ?? 0);
-          if (aphroBoostLust) {
-            const nextLust = Math.min(100, curLust + 40);
-            pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
-            actions.push({ type: 'man_set_lust', key: charKey, val: nextLust });
-          } else {
-            effects.push(L('influence.ws.eff_man_aphro_no_lust', { name: actorName }));
-          }
-          if (writeDrugLog) {
-            logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: drugVia });
-          }
-        }
-      } else if (drugType === 'ovul') {
-        if (!h) {
-          skippedIncompat.push(actorName);
-          return;
-        }
-        const isPreg = (Number(h.self?.pregnancy?.days) || 0) > 0 || Boolean(h.self?.pregnancy?.by);
-        if (isPreg) {
-          skippedPreg.push(actorName);
-          return;
-        }
-        const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
-        if (!curDrugs.includes('ovul')) {
-          appliedDrug = true;
-          pushDiff(`${actorName} · ${L('item.ovul')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
-          actions.push({ type: 'hero_add_drug', key: charKey, drug: 'ovul' });
-          if (writeDrugLog) {
-            logEntries.push({ day: curDay, drug: 'ovul', id: charKey, slot: curSlotIdx, via: drugVia });
-          }
-        }
-      } else if (drugType === 'sleep') {
-        if (isPc) {
-          skippedIncompat.push(actorName);
-          return;
-        }
-        if (h) {
-          appliedDrug = true;
-          if (sleepMode === 'instant') {
-            const curSD = Boolean(h.pack?.noncon?.sleep_drug);
-            const curAs = Boolean(h.self?.asleep);
-            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
-            pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, curAs ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
-            actions.push({ type: 'hero_sleep_instant', key: charKey });
-          } else {
-            const curNap = Number(h.pack?.noncon?.nap_day ?? -1);
-            pushDiff(`${actorName} · ${L('hero.field.nap_day')}`, curNap < 0 ? L('common.none') : `Day ${curNap}`, `Day ${curDay}`, L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.nap_day` }));
-            actions.push({ type: 'hero_sleep_nap', key: charKey, day: curDay });
-          }
-          if (writeDrugLog) {
-            logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: drugVia });
-          }
-        } else if (m) {
-          appliedDrug = true;
-          hasManSleepNote = true;
-          const curSD = Boolean(m.pack?.noncon?.sleep_drug);
-          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
-          actions.push({ type: 'man_sleep_drug', key: charKey, val: true });
-          if (writeDrugLog) {
-            logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: drugVia });
-          }
-        }
-      } else if (drugType === 'sedative') {
-        if (!m) {
-          skippedIncompat.push(actorName);
-          return;
-        }
-        appliedDrug = true;
-        const curNumbed = Number(m.numbed_day ?? -1);
-        pushDiff(`${actorName} · ${L('man.field.numbed_day')}`, curNumbed < 0 ? L('common.none') : `Day ${curNumbed}`, `Day ${curDay}`, L('common.param_prefix', { param: `men.${charKey}.numbed_day` }));
-        actions.push({ type: 'man_sedative', key: charKey, day: curDay });
-        if (m.target) {
-          pushDiff(`${actorName} · ${L('char.man.lbl_target')}`, fmtMacroActor(m.target), L('common.none'), L('common.param_prefix', { param: `men.${charKey}.target` }));
-          actions.push({ type: 'man_clear_target', key: charKey });
-        }
-        // 實機驗證（save_77）：麻痺藥立即令房客回自己房間；若未另指定移動則自動退回 own_room
-        if (moveMode === 'none' && m.own_room && m.room !== m.own_room) {
-          pushDiff(`${actorName} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(m.room), _formatWorkshopRoomLabel(m.own_room), L('common.param_prefix', { param: `men.${charKey}.room` }));
-          actions.push({ type: 'move_char', key: charKey, room: m.own_room });
-        }
-        if (writeDrugLog) {
-          logEntries.push({ day: curDay, drug: 'sedative', id: charKey, slot: curSlotIdx, via: drugVia });
-        }
-      } else if (drugType === 'stamina') {
-        if (h) {
-          skippedIncompat.push(actorName);
-          return;
-        }
-        appliedDrug = true;
-        if (isPc) {
-          const curDayVal = r.pc.stamina_day;
-          pushDiff(`${actorName} · ${L('pc.field.stamina_day')}`, curDayVal === undefined ? L('common.none') : `Day ${curDayVal}`, `Day ${curDay}`, L('common.param_prefix', { param: 'pc.stamina_day' }));
-          actions.push({ type: 'pc_stamina', day: curDay });
-        } else if (m) {
-          const curDayVal = m.stamina_day;
-          const curLust = Number(m.lust ?? 0);
-          const nextLust = Math.min(100, curLust + 40);
-          pushDiff(`${actorName} · ${L('man.field.stamina_day')}`, curDayVal === undefined ? L('common.none') : `Day ${curDayVal}`, `Day ${curDay}`, L('common.param_prefix', { param: `men.${charKey}.stamina_day` }));
-          pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
-          actions.push({ type: 'man_stamina', key: charKey, day: curDay, lust: nextLust });
-          if (writeDrugLog) {
-            logEntries.push({ day: curDay, drug: 'stamina', id: charKey, slot: curSlotIdx, via: drugVia });
-          }
-        }
-      }
-
-      // 選填同步移動（僅對成功套用此藥或可移動對象執行）
-      if (appliedDrug && moveMode !== 'none') {
-        const dest = _resolveWorkshopTargetRoom(charKey, moveMode, customRoom, r);
-        const curRoom = isPc ? r.pc.room : (h ? h.room : m.room);
-        if (dest && curRoom !== dest) {
-          pushDiff(`${actorName} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(curRoom), _formatWorkshopRoomLabel(dest), L('common.param_prefix', { param: isPc ? 'pc.room' : (h ? `heroines.${charKey}.room` : `men.${charKey}.room`) }));
-          actions.push({ type: 'move_char', key: charKey, room: dest });
-        }
-      }
-    });
-
-    if (skippedIncompat.length > 0) {
-      warnings.push(L('influence.ws.warn_incompat', { list: skippedIncompat.join(sep) }));
-    }
-    if (skippedPreg.length > 0) {
-      warnings.push(L('influence.ws.warn_preg_ovul', { list: skippedPreg.join(sep) }));
-    }
-    if (alreadyAphro.length > 0) {
-      effects.push(L('influence.ws.eff_already_aphro', { list: alreadyAphro.join(sep) }));
-    }
-    if (hasManSleepNote) {
-      warnings.push(L('influence.ws.warn_man_sleep_noop'));
-    }
-    if (logEntries.length > 0) {
-      effects.push(L('influence.ws.eff_append_log', { n: logEntries.length }));
-    }
-
-    return {
-      valid: actions.length > 0 || logEntries.length > 0,
-      diffs,
-      effects,
-      warnings,
-      actions,
-      logEntries
-    };
+  const planner = DRUG_WORKSHOP_PLANNERS[mode];
+  if (typeof planner !== 'function') {
+    return { valid: false, diffs, effects, warnings, actions, logEntries };
   }
-
-  // ========================================================
-  // 模式 2：🕯️ 房間放置薰香（連動房內角色生效）
-  // ========================================================
-  if (mode === 'place_incense') {
-    const roomId = String(params.roomId || '').trim();
-    const incenseItem = params.incenseItem === 'sleep_incense' ? 'sleep_incense' : 'aphro_incense';
-    const pullIds = Array.isArray(params.pullActorIds) ? params.pullActorIds.filter(k => k && k !== 'pc' && (r.heroines?.[k] || (r.men?.[k] && !r.men[k].gone))) : [];
-    const applyToOccupants = params.applyToOccupants !== false;
-    const writeDrugLog = Boolean(params.writeDrugLog);
-
-    if (!roomId) {
-      warnings.push(L('influence.ws.warn_no_room'));
-      return { valid: false, diffs, effects, warnings, actions, logEntries };
-    }
-
-    const roomLabel = _formatWorkshopRoomLabel(roomId);
-    const curIncense = r.flags?.incense?.[roomId] || null;
-    if (curIncense) {
-      const oldLbl = L(`item.${curIncense.item}`);
-      warnings.push(L('influence.ws.warn_incense_overwrite', {
-        room: roomLabel,
-        item: (oldLbl && oldLbl !== `item.${curIncense.item}`) ? oldLbl : curIncense.item
-      }));
-    }
-
-    // 1) 選填：將指定角色先移入目標房間
-    pullIds.forEach(charKey => {
-      const curRoom = r.heroines?.[charKey] ? r.heroines[charKey].room : r.men?.[charKey]?.room;
-      if (curRoom !== roomId) {
-        pushDiff(`${fmtMacroActor(charKey)} · ${L('ov.status.th_room')}`, _formatWorkshopRoomLabel(curRoom), roomLabel, L('common.param_prefix', { param: r.heroines?.[charKey] ? `heroines.${charKey}.room` : `men.${charKey}.room` }));
-        actions.push({ type: 'move_char', key: charKey, room: roomId });
-      }
-    });
-
-    // 2) 計算最終房內所有非主角、在場對象
-    const baseOcc = _getRoomNonPcOccupants(roomId, r);
-    const finalOccSet = new Set(baseOcc);
-    pullIds.forEach(k => finalOccSet.add(k));
-    const finalOcc = Array.from(finalOccSet);
-
-    const hitList = applyToOccupants ? [...finalOcc] : [];
-    const dosedList = (applyToOccupants && incenseItem === 'sleep_incense') ? [...finalOcc] : [];
-    const nextIncenseObj = {
-      dosed: dosedList,
-      hit: hitList,
-      item: incenseItem,
-      stamp: `${curDay}:${curSlotStr}`
-    };
-
-    const itemDisp = L(`item.${incenseItem}`);
-    const curDesc = curIncense
-      ? `${(L(`item.${curIncense.item}`) !== `item.${curIncense.item}` ? L(`item.${curIncense.item}`) : curIncense.item)} (${curIncense.stamp || '?'})`
-      : L('common.none');
-    pushDiff(
-      `🕯️ ${roomLabel}`,
-      curDesc,
-      `${itemDisp} (Day ${curDay} · ${L(`slot.${curSlotStr}`)})`,
-      L('common.param_prefix', { param: `flags.incense.${roomId}` })
-    );
-    actions.push({ type: 'set_incense', roomId, value: nextIncenseObj });
-
-    // 3) 依實機機制對房內角色套用連動效果
-    if (applyToOccupants && finalOcc.length > 0) {
-      const alreadyAphro = [];
-      let hasManSleepNote = false;
-
-      if (incenseItem === 'aphro_incense') {
-        effects.push(L('influence.ws.eff_incense_aphro_struct', { n: hitList.length }));
-      } else {
-        effects.push(L('influence.ws.eff_incense_sleep_struct', { n: dosedList.length }));
-      }
-
-      finalOcc.forEach(charKey => {
-        const h = r.heroines?.[charKey];
-        const m = (!h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
-        const actorName = fmtMacroActor(charKey);
-
-        if (incenseItem === 'aphro_incense') {
-          if (h) {
-            const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
-            if (curDrugs.includes('aphro')) {
-              alreadyAphro.push(actorName);
-            } else {
-              const curLust = Number(h.self?.lust ?? 0);
-              const delta = getHeroineAphroLustDelta(h);
-              const nextLust = Math.min(100, curLust + delta);
-              pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
-              pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+${delta})`, L('common.param_prefix', { param: `heroines.${charKey}.self.lust` }));
-              actions.push({ type: 'hero_add_drug', key: charKey, drug: 'aphro' });
-              actions.push({ type: 'hero_set_lust', key: charKey, val: nextLust });
-              if (writeDrugLog) {
-                logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: 'incense' });
-              }
-            }
-          } else if (m) {
-            const curLust = Number(m.lust ?? 0);
-            const nextLust = Math.min(100, curLust + 40);
-            pushDiff(`${actorName} · ${L('stat.lust')}`, curLust, `${nextLust} (+40)`, L('common.param_prefix', { param: `men.${charKey}.lust` }));
-            actions.push({ type: 'man_set_lust', key: charKey, val: nextLust });
-            if (writeDrugLog) {
-              logEntries.push({ day: curDay, drug: 'aphro', id: charKey, slot: curSlotIdx, via: 'incense' });
-            }
-          }
-        } else {
-          // sleep_incense
-          if (h) {
-            const curSD = Boolean(h.pack?.noncon?.sleep_drug);
-            const curAs = Boolean(h.self?.asleep);
-            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
-            pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, curAs ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
-            actions.push({ type: 'hero_sleep_instant', key: charKey });
-            if (writeDrugLog) {
-              logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: 'incense' });
-            }
-          } else if (m) {
-            hasManSleepNote = true;
-            const curSD = Boolean(m.pack?.noncon?.sleep_drug);
-            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, curSD ? L('common.yes') : L('common.no'), L('common.yes'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
-            actions.push({ type: 'man_sleep_drug', key: charKey, val: true });
-            if (writeDrugLog) {
-              logEntries.push({ day: curDay, drug: 'sleep', id: charKey, slot: curSlotIdx, via: 'incense' });
-            }
-          }
-        }
-      });
-
-      if (alreadyAphro.length > 0) {
-        effects.push(L('influence.ws.eff_already_aphro', { list: alreadyAphro.join(sep) }));
-      }
-      if (hasManSleepNote) {
-        warnings.push(L('influence.ws.warn_man_sleep_noop'));
-      }
-    } else if (finalOcc.length === 0) {
-      effects.push(L('influence.ws.eff_incense_empty_room'));
-    }
-
-    if (logEntries.length > 0) {
-      effects.push(L('influence.ws.eff_append_log', { n: logEntries.length }));
-    }
-
-    return { valid: true, diffs, effects, warnings, actions, logEntries, finalOcc };
-  }
-
-  // ========================================================
-  // 模式 3：🧹 解除角色藥效狀態
-  // ========================================================
-  if (mode === 'clear_status') {
-    const rawTargets = Array.isArray(params.targetIds) ? params.targetIds.filter(Boolean) : [];
-    const clr = params.clearOpts || { aphro: true, ovul: true, sleep: true, nap: true, sedative: true, stamina: true };
-
-    if (rawTargets.length === 0) {
-      warnings.push(L('influence.ws.warn_no_target'));
-      return { valid: false, diffs, effects, warnings, actions, logEntries };
-    }
-
-    rawTargets.forEach(charKey => {
-      const isPc = charKey === 'pc';
-      const h = !isPc ? r.heroines?.[charKey] : null;
-      const m = (!isPc && !h && r.men?.[charKey] && !r.men[charKey].gone) ? r.men[charKey] : null;
-      const actorName = fmtMacroActor(charKey);
-
-      if (isPc) {
-        if (clr.stamina && r.pc.stamina_day !== undefined) {
-          pushDiff(`${actorName} · ${L('pc.field.stamina_day')}`, `Day ${r.pc.stamina_day}`, L('common.none'), L('common.param_prefix', { param: 'pc.stamina_day' }));
-          actions.push({ type: 'pc_clear_stamina' });
-        }
-        return;
-      }
-
-      if (h) {
-        const curDrugs = Array.isArray(h.self?.drugs) ? h.self.drugs : [];
-        if (clr.aphro && curDrugs.includes('aphro')) {
-          pushDiff(`${actorName} · ${L('item.aphro')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
-          actions.push({ type: 'hero_rem_drug', key: charKey, drug: 'aphro' });
-        }
-        if (clr.ovul && curDrugs.includes('ovul')) {
-          pushDiff(`${actorName} · ${L('item.ovul')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.drugs` }));
-          actions.push({ type: 'hero_rem_drug', key: charKey, drug: 'ovul' });
-        }
-        if (clr.sleep && (h.pack?.noncon?.sleep_drug || h.self?.asleep)) {
-          if (h.pack?.noncon?.sleep_drug) {
-            pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.sleep_drug` }));
-          }
-          if (h.self?.asleep) {
-            pushDiff(`${actorName} · ${L('hero.flag.asleep')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `heroines.${charKey}.self.asleep` }));
-          }
-          actions.push({ type: 'hero_clear_sleep', key: charKey });
-        }
-        if (clr.nap && Number(h.pack?.noncon?.nap_day ?? -1) >= 0) {
-          pushDiff(`${actorName} · ${L('hero.field.nap_day')}`, `Day ${h.pack.noncon.nap_day}`, L('common.none'), L('common.param_prefix', { param: `heroines.${charKey}.pack.noncon.nap_day` }));
-          actions.push({ type: 'hero_clear_nap', key: charKey });
-        }
-        return;
-      }
-
-      if (m) {
-        if (clr.sedative && Number(m.numbed_day ?? -1) >= 0) {
-          pushDiff(`${actorName} · ${L('man.field.numbed_day')}`, `Day ${m.numbed_day}`, L('common.none'), L('common.param_prefix', { param: `men.${charKey}.numbed_day` }));
-          actions.push({ type: 'man_clear_sedative', key: charKey });
-        }
-        if (clr.stamina && m.stamina_day !== undefined) {
-          pushDiff(`${actorName} · ${L('man.field.stamina_day')}`, `Day ${m.stamina_day}`, L('common.none'), L('common.param_prefix', { param: `men.${charKey}.stamina_day` }));
-          actions.push({ type: 'man_clear_stamina', key: charKey });
-        }
-        if (clr.sleep && m.pack?.noncon?.sleep_drug) {
-          pushDiff(`${actorName} · ${L('stat.sleep_drug')}`, L('common.yes'), L('common.no'), L('common.param_prefix', { param: `men.${charKey}.pack.noncon.sleep_drug` }));
-          actions.push({ type: 'man_sleep_drug', key: charKey, val: false });
-        }
-      }
-    });
-
-    return { valid: actions.length > 0, diffs, effects, warnings, actions, logEntries };
-  }
-
-  return { valid: false, diffs, effects, warnings, actions, logEntries };
+  return planner(params, {
+    r, curDay, curSlotStr, curSlotIdx, pushDiff, diffs, effects, warnings, actions, logEntries, sep
+  });
 }
 
 function applyDrugWorkshopPlan(params, displayLabel = '') {

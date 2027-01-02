@@ -1920,7 +1920,7 @@ const AnalyticsEngine = (() => {
         if (logAll.first_kiss?.day > 0) {
           const d = regDay(logAll.first_kiss.day);
           events.push({
-            hKey, day: d, cat: 'first', evType: 'first_kiss', priority: 6, icon: '💋', color: '#f5c2e7',
+            hKey, actorId: String(logAll.first_kiss.actor || ''), day: d, cat: 'first', evType: 'first_kiss', priority: 6, icon: '💋', color: '#f5c2e7',
             shortLabel: L('ov.chart.swim_ev_kiss'),
             title: `${hName}｜${L('ov.chart.swim_ev_kiss')}`,
             badge: `Day ${d}`,
@@ -1928,7 +1928,7 @@ const AnalyticsEngine = (() => {
           });
         }
         const fs = logAll.first_sex;
-        const fsa = logAll.first_sex_aware;
+        const fsa = h.self?.sexlog?.aware?.first_sex || logAll.first_sex_aware;
         if (fs?.day > 0) {
           const d = regDay(fs.day);
           const flags = [];
@@ -1937,7 +1937,7 @@ const AnalyticsEngine = (() => {
           if (fs.hypno) flags.push(L('ov.chart.swim_flag_hypno'));
           const flagSuffix = flags.length > 0 ? `（${flags.join('・')}）` : '';
           events.push({
-            hKey, day: d, cat: 'first', evType: 'first_sex', priority: 5, icon: '❤️', color: '#ff5c93',
+            hKey, actorId: String(fs.actor || ''), day: d, cat: 'first', evType: 'first_sex', priority: 5, icon: '❤️', color: '#ff5c93',
             shortLabel: L('ov.chart.swim_ev_sex'),
             title: `${hName}｜${L('ov.chart.swim_ev_sex')}`,
             badge: `Day ${d}`,
@@ -1951,7 +1951,7 @@ const AnalyticsEngine = (() => {
           if (!isSameAsActual) {
             const d = regDay(fsa.day);
             events.push({
-              hKey, day: d, cat: 'first', evType: 'first_sex_aware', priority: 5.3, icon: '💞', color: '#f5a97f',
+              hKey, actorId: String(fsa.actor || ''), day: d, cat: 'first', evType: 'first_sex_aware', priority: 5.3, icon: '💞', color: '#f5a97f',
               shortLabel: L('ov.chart.swim_ev_sex_aware'),
               title: `${hName}｜${L('ov.chart.swim_ev_sex_aware')}`,
               badge: `Day ${d}`,
@@ -1970,7 +1970,7 @@ const AnalyticsEngine = (() => {
           loggedLoanBrokenKeys.add(`${lb.man}|${d}`);
           const aName = getActorName(lb.man);
           events.push({
-            hKey, day: d, cat: 'rel', evType: 'loan_broken', priority: 4.8, icon: '🚫', color: '#f38ba8',
+            hKey, actorId: String(lb.man), day: d, cat: 'rel', evType: 'loan_broken', priority: 4.8, icon: '🚫', color: '#f38ba8',
             shortLabel: L('ov.chart.swim_ev_loan_broken'),
             title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_loan_broken')}`,
             badge: `Day ${d}`,
@@ -1981,7 +1981,7 @@ const AnalyticsEngine = (() => {
         if (Number(h.resident_since) > 0) {
           const d = regDay(h.resident_since);
           events.push({
-            hKey, day: d, cat: 'rel', evType: 'resident', priority: 6.5, icon: '🏠', color: '#a6e3a1',
+            hKey, actorId: 'pc', day: d, cat: 'rel', evType: 'resident', priority: 6.5, icon: '🏠', color: '#a6e3a1',
             shortLabel: L('ov.chart.swim_ev_resident'),
             title: `${hName}｜${L('ov.chart.swim_ev_resident')}`,
             badge: `Day ${d}`,
@@ -1996,7 +1996,7 @@ const AnalyticsEngine = (() => {
             const d = regDay(s.how_day);
             const howLbl = fmtHow(s.how);
             events.push({
-              hKey, day: d, cat: 'rel', evType: 'lover', priority: 4, icon: '💍', color: '#f9e2af',
+              hKey, actorId: aKey, day: d, cat: 'rel', evType: 'lover', priority: 4, icon: '💍', color: '#f9e2af',
               shortLabel: L('ov.chart.swim_ev_lover'),
               title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_lover')}`,
               badge: `Day ${d}`,
@@ -2012,7 +2012,7 @@ const AnalyticsEngine = (() => {
             if (s.ex_reason) detParts.push(fmtExReason(s.ex_reason));
             if (s.stolen_by) detParts.push(L('ov.chart.swim_stolen_by', { by: getActorName(s.stolen_by) }));
             events.push({
-              hKey, day: d, cat: 'rel', evType: 'breakup', priority: 4.5, icon: '💔', color: '#f38ba8',
+              hKey, actorId: aKey, day: d, cat: 'rel', evType: 'breakup', priority: 4.5, icon: '💔', color: '#f38ba8',
               shortLabel: L('ov.chart.swim_ev_breakup'),
               title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_breakup')}`,
               badge: `Day ${d}`,
@@ -2022,7 +2022,7 @@ const AnalyticsEngine = (() => {
           if (Number(s.hypno_quarrel_day) > 0) {
             const d = regDay(s.hypno_quarrel_day);
             events.push({
-              hKey, day: d, cat: 'rel', evType: 'hypno_quarrel', priority: 5.2, icon: '⚡', color: '#eba0ac',
+              hKey, actorId: aKey, day: d, cat: 'rel', evType: 'hypno_quarrel', priority: 5.2, icon: '⚡', color: '#eba0ac',
               shortLabel: L('ov.chart.swim_ev_hypno_quarrel'),
               title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_hypno_quarrel')}`,
               badge: `Day ${d}`,
@@ -2033,7 +2033,7 @@ const AnalyticsEngine = (() => {
             const d = regDay(s.promise_broken_day);
             if (!loggedLoanBrokenKeys.has(`${aKey}|${d}`)) {
               events.push({
-                hKey, day: d, cat: 'rel', evType: 'loan_broken', priority: 4.8, icon: '🚫', color: '#f38ba8',
+                hKey, actorId: aKey, day: d, cat: 'rel', evType: 'loan_broken', priority: 4.8, icon: '🚫', color: '#f38ba8',
                 shortLabel: L('ov.chart.swim_ev_loan_broken'),
                 title: `${hName} × ${aName}｜${L('ov.chart.swim_ev_loan_broken')}`,
                 badge: `Day ${d}`,
@@ -2044,7 +2044,7 @@ const AnalyticsEngine = (() => {
           if (Number(s.confess_failed_day) > 0) {
             const d = regDay(s.confess_failed_day);
             events.push({
-              hKey, day: d, cat: 'rel', evType: 'reject', priority: 11, icon: '✕', color: '#9399b2',
+              hKey, actorId: aKey, day: d, cat: 'rel', evType: 'reject', priority: 11, icon: '✕', color: '#9399b2',
               shortLabel: L('ov.chart.swim_ev_reject'),
               title: `${aName} ➔ ${hName}｜${L('ov.chart.swim_ev_reject')}`,
               badge: `Day ${d}`,
@@ -2071,6 +2071,7 @@ const AnalyticsEngine = (() => {
           const evShort = isInside ? L('ov.chart.swim_ev_danger') : L('ov.chart.swim_ev_danger_out');
           events.push({
             hKey,
+            actorId: String(dl.actor || ''),
             day: d,
             cat: 'risk',
             evType: isInside ? 'danger' : 'danger_out',
@@ -2092,7 +2093,7 @@ const AnalyticsEngine = (() => {
         if (cDay > 0) {
           const d = regDay(cDay);
           events.push({
-            hKey, day: d, cat: 'preg', evType: 'conceived', priority: 3, icon: '🤰', color: '#f5c2e7',
+            hKey, actorId: String(preg.by || ''), day: d, cat: 'preg', evType: 'conceived', priority: 3, icon: '🤰', color: '#f5c2e7',
             shortLabel: L('ov.chart.swim_ev_conceived'),
             title: `${hName}｜${L('ov.chart.swim_ev_conceived')}`,
             badge: `Day ${d}`,
@@ -2109,7 +2110,7 @@ const AnalyticsEngine = (() => {
               kParts.push(`${L('char.hero.preg_raised_by')}：${getActorName(preg.raised_by)}`);
             }
             events.push({
-              hKey, day: kd, cat: 'preg', evType: 'preg_known', priority: 8, icon: '🔔', color: '#cba6f7',
+              hKey, actorId: String(preg.by || preg.believes || ''), day: kd, cat: 'preg', evType: 'preg_known', priority: 8, icon: '🔔', color: '#cba6f7',
               shortLabel: L('ov.chart.swim_ev_preg_known'),
               title: `${hName}｜${L('ov.chart.swim_ev_preg_known')}`,
               badge: `Day ${kd}`,
@@ -2121,7 +2122,7 @@ const AnalyticsEngine = (() => {
         if (Number(nc.preg_ended_day) > 0) {
           const ed = regDay(nc.preg_ended_day);
           events.push({
-            hKey, day: ed, cat: 'preg', evType: 'preg_ended', priority: 2, icon: '🥀', color: '#f38ba8',
+            hKey, actorId: '', day: ed, cat: 'preg', evType: 'preg_ended', priority: 2, icon: '🥀', color: '#f38ba8',
             shortLabel: L('ov.chart.swim_ev_preg_ended'),
             title: `${hName}｜${L('ov.chart.swim_ev_preg_ended')}`,
             badge: `Day ${ed}`,
@@ -2136,7 +2137,7 @@ const AnalyticsEngine = (() => {
           if (t?.id && Number(t.day) > 0) {
             const d = regDay(t.day);
             events.push({
-              hKey, day: d, cat: 'talent', evType: 'talent', priority: 9, icon: '✨', color: '#cba6f7',
+              hKey, actorId: '', day: d, cat: 'talent', evType: 'talent', priority: 9, icon: '✨', color: '#cba6f7',
               shortLabel: L('ov.chart.swim_ev_talent'),
               title: `${hName}｜${L('ov.chart.swim_ev_talent')}`,
               badge: `Day ${d}`,
@@ -2152,7 +2153,7 @@ const AnalyticsEngine = (() => {
           if (Number(c.day) > 0) {
             const d = regDay(c.day);
             events.push({
-              hKey, day: d, cat: 'end', evType: 'child', priority: 7, icon: '👶', color: '#89dceb',
+              hKey, actorId: String(c.father || ''), day: d, cat: 'end', evType: 'child', priority: 7, icon: '👶', color: '#89dceb',
               shortLabel: L('ov.chart.swim_ev_child'),
               title: `${hName}｜${L('ov.chart.swim_ev_child')}`,
               badge: `Day ${d}`,
@@ -2169,7 +2170,7 @@ const AnalyticsEngine = (() => {
           const d = regDay(item.day);
           const lblText = item.verified ? `${item.title} (${item.endKey})` : item.endKey;
           events.push({
-            hKey, day: d, cat: 'end', evType: 'end', priority: 1, icon: item.isCombo ? '🌟' : '🏆', color: '#a6e3a1',
+            hKey, actorId: '', day: d, cat: 'end', evType: 'end', priority: 1, icon: item.isCombo ? '🌟' : '🏆', color: '#a6e3a1',
             shortLabel: item.verified ? item.title : L('ov.chart.swim_ev_end'),
             title: `${hName}｜${L('ov.chart.swim_ev_end')}`,
             badge: `Day ${d}`,
@@ -2850,6 +2851,29 @@ const AnalyticsEngine = (() => {
     return intervals;
   }
 
+  // 輕量快照指紋（供因果分析快取比對，避免每次互動重繪對整包快照做 JSON.stringify）
+  function computeTrendSnapSignature(snap) {
+    if (!snap || typeof snap !== 'object') return '';
+    if (!snap.isCurrent) return String(snap.key || '');
+    const hKeys = Object.keys(snap.heroines || {}).sort();
+    const hParts = hKeys.map(hk => {
+      const h = snap.heroines[hk];
+      const sKeys = Object.keys(h.sides || {}).sort();
+      const sSig = sKeys.map(ak => {
+        const sv = h.sides[ak];
+        return `${ak}:${sv.rel}:${sv.aff}:${sv.dev}:${sv.sex}:${sv.unaware}:${sv.dates}:${sv.brokenPromise}`;
+      }).join(',');
+      return `${hk}|${h.totalSex}|${h.partsSum}|${h.pregDays}:${h.pregBy}:${h.pregKnown ? 1 : 0}|${h.hypnoDepth}|${(h.suggestions || []).length}|${(h.talents || []).length}|${h.lodgeWith}|${h.ownRoom}|${h.bodyLean}|${h.loanBrokenKey}|${h.threatened}|${sSig}`;
+    });
+    const mKeys = Object.keys(snap.men || {}).sort();
+    const mParts = mKeys.map(mk => {
+      const m = snap.men[mk];
+      return `${mk}:${m.gone ? 1 : 0}:${m.leftManor ? 1 : 0}:${m.hasHeld ? 1 : 0}:${(m.suggestions || []).length}`;
+    });
+    const endKeys = Object.keys(snap.ends || {}).sort().join(',');
+    return `CUR:${snap.day}:${snap.slotIdx}:${snap.tick}:${snap.todayEventId}:${snap.hypnoStage}:${(snap.drugLog || []).length}:${endKeys}:${hParts.join(';')}:${mParts.join(';')}`;
+  }
+
   return {
     SLOT_ORDER,
     SLOT_NAMES,
@@ -2866,6 +2890,7 @@ const AnalyticsEngine = (() => {
     collectDashboardData,
     collectSwimlaneEvents,
     extractTrendSnapshot,
+    computeTrendSnapSignature,
     analyzeTrendCausality
   };
 })();

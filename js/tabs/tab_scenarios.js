@@ -136,13 +136,17 @@ function buildDefaultMacroParams(macroId) {
   const curDay = Number(saveData?.day) || 1;
 
   if (macroId === 'lover') {
+    const isStartPt = (typeof isScenarioStartPoint === 'function') && isScenarioStartPoint();
     return {
       hKey: defH,
       actor: 'pc',
       affection: MACRO_DEFAULTS.lover.affection,
       mood: MACRO_DEFAULTS.lover.mood,
+      keepMood: MACRO_DEFAULTS.lover.keepMood,
       isPublic: MACRO_DEFAULTS.lover.isPublic,
       clearNegative: MACRO_DEFAULTS.lover.clearNegative,
+      syncStartRelations: isStartPt,
+      _lastStartPoint: isStartPt,
       syncHousing: MACRO_DEFAULTS.lover.syncHousing,
       pcRoom: MACRO_DEFAULTS.lover.pcRoom,
       addFirstKiss: MACRO_DEFAULTS.lover.addFirstKiss,
@@ -192,10 +196,13 @@ function buildDefaultMacroParams(macroId) {
     };
   }
   if (macroId === 'harem') {
+    const isStartPt = (typeof isScenarioStartPoint === 'function') && isScenarioStartPoint();
     return {
       actor: 'pc',
       heroines: hKeys.slice(0, 2),
-      ...MACRO_DEFAULTS.harem
+      ...MACRO_DEFAULTS.harem,
+      syncStartRelations: isStartPt,
+      _lastStartPoint: isStartPt
     };
   }
   if (macroId === 'starter_boost') {
@@ -212,9 +219,14 @@ function buildDefaultMacroParams(macroId) {
     };
   }
   if (macroId === 'pure_reset') {
+    const isStartPt = (typeof isScenarioStartPoint === 'function') && isScenarioStartPoint();
     return {
       hKey: defH,
-      mode: MACRO_DEFAULTS.pure_reset.mode
+      mode: MACRO_DEFAULTS.pure_reset.mode,
+      clearExpPast: MACRO_DEFAULTS.pure_reset.clearExpPast,
+      clearHypno: MACRO_DEFAULTS.pure_reset.clearHypno,
+      syncStartRelations: isStartPt,
+      _lastStartPoint: isStartPt
     };
   }
   if (macroId === 'peace_reset') {
@@ -281,14 +293,37 @@ function getMacroParams(macroId) {
   if (Array.isArray(p.heroines)) {
     p.heroines = p.heroines.filter(k => saveData?.heroines?.[k]);
   }
+  const isStartPt = (typeof isScenarioStartPoint === 'function') && isScenarioStartPoint();
   if (macroId === 'lover') {
     if (p.firstSexIntensity !== 'passionate') p.firstSexIntensity = 'gentle';
+    if (p.keepMood === undefined) p.keepMood = Boolean(MACRO_DEFAULTS.lover.keepMood);
+    if (!isStartPt) {
+      p.syncStartRelations = false;
+    } else if (p._lastStartPoint !== true || p.syncStartRelations === undefined) {
+      p.syncStartRelations = true;
+    }
+    p._lastStartPoint = isStartPt;
   }
   if (macroId === 'harem') {
+    if (p.keepMood === undefined) p.keepMood = Boolean(MACRO_DEFAULTS.harem.keepMood);
     if (p.syncIntimacy === undefined) p.syncIntimacy = Boolean(MACRO_DEFAULTS.harem.syncIntimacy);
     if (p.intimacyVal === undefined || !Number.isFinite(Number(p.intimacyVal))) {
       p.intimacyVal = MACRO_DEFAULTS.harem.intimacyVal;
     }
+    if (!isStartPt) {
+      p.syncStartRelations = false;
+    } else if (p._lastStartPoint !== true || p.syncStartRelations === undefined) {
+      p.syncStartRelations = true;
+    }
+    p._lastStartPoint = isStartPt;
+  }
+  if (macroId === 'pure_reset') {
+    if (!isStartPt) {
+      p.syncStartRelations = false;
+    } else if (p._lastStartPoint !== true || p.syncStartRelations === undefined) {
+      p.syncStartRelations = true;
+    }
+    p._lastStartPoint = isStartPt;
   }
   if (macroId === 'pregnancy') {
     const hObj = saveData?.heroines?.[p.hKey];
@@ -587,15 +622,62 @@ function _createScenarioFormKit(formCard, onParamMutated) {
   };
 }
 
+// --- 共用：好感／心情實機基準與拉滿快速預設按鈕列 ---
+function _buildAffinityPresetPills(params, onParamMutated) {
+  const wrap = document.createElement('div');
+  wrap.className = 'pill-group';
+  const presets = [
+    {
+      label: L('scenario.preset.game_start'),
+      active: Number(params.affection) === 85 && Boolean(params.keepMood),
+      apply: () => { params.affection = 85; params.keepMood = true; }
+    },
+    {
+      label: L('scenario.preset.max_out'),
+      active: Number(params.affection) === 100 && !params.keepMood && Number(params.mood) === 80,
+      apply: () => { params.affection = 100; params.mood = 80; params.keepMood = false; }
+    }
+  ];
+  presets.forEach(pr => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `pill ${pr.active ? 'selected' : ''}`;
+    btn.textContent = pr.label;
+    btn.onclick = () => { pr.apply(); onParamMutated(); };
+    wrap.appendChild(btn);
+  });
+  return wrap;
+}
+
 // --- 11 組情境各自的表單渲染子函式 ---
 function _renderScenarioFormLover(formCard, params, kit, onParamMutated) {
   const { addField, makeHeroSelect, makeActorSelect, makeRoomSelect, makeNumInput, makeCheck } = kit;
+  const hObj = saveData.heroines?.[params.hKey];
+  const curSide = hObj?.sides?.[params.actor] || {};
+  const curMood = Number(curSide.mood ?? 50);
+
   addField(L('scenario.lbl.heroine'), makeHeroSelect(params.hKey, v => { params.hKey = v; }));
   addField(L('scenario.lbl.target_actor'), makeActorSelect(params.actor, v => { params.actor = v; }));
-  addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, -100, 100));
-  addField(L('scenario.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
+  addField(L('scenario.lbl.preset_quick'), _buildAffinityPresetPills(params, onParamMutated), L('scenario.lbl.aff_game_start_tip'), true);
+  addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, -100, 100), L('scenario.lbl.aff_game_start_tip'));
+  addField(L('scenario.lbl.keep_mood'), makeCheck(params.keepMood, v => { params.keepMood = v; }), L('scenario.lbl.keep_mood_tip'));
+  if (params.keepMood) {
+    const keepBadge = document.createElement('span');
+    keepBadge.className = 'mini-tag';
+    keepBadge.textContent = L('scenario.lbl.keep_mood_cur', { val: curMood });
+    addField(L('scenario.lbl.mood'), keepBadge, L('scenario.lbl.keep_mood_tip'));
+  } else {
+    addField(L('scenario.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
+  }
   addField(L('scenario.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }), L('scenario.lover.is_public_tip'));
   addField(L('scenario.lover.clear_neg'), makeCheck(params.clearNegative, v => { params.clearNegative = v; }));
+  if (typeof isScenarioStartPoint === 'function' && isScenarioStartPoint()) {
+    addField(
+      L('scenario.lbl.sync_start_rel'),
+      makeCheck(params.syncStartRelations, v => { params.syncStartRelations = v; }),
+      L('scenario.lbl.sync_start_rel_tip')
+    );
+  }
   addField(L('scenario.lover.sync_housing'), makeCheck(params.syncHousing, v => { params.syncHousing = v; }));
   if (params.syncHousing && params.actor === 'pc') {
     addField(
@@ -604,7 +686,6 @@ function _renderScenarioFormLover(formCard, params, kit, onParamMutated) {
     );
   }
 
-  const hObj = saveData.heroines?.[params.hKey];
   const canFirstKiss = !hasHeroineFirstKiss(hObj);
   const canFirstSex = !hasHeroineFirstSex(hObj);
 
@@ -1108,13 +1189,24 @@ function _renderScenarioFormNtrFall(formCard, params, kit, onParamMutated) {
   }
 }
 
-function _renderScenarioFormHarem(formCard, params, kit) {
+function _renderScenarioFormHarem(formCard, params, kit, onParamMutated) {
   const { addField, makeActorSelect, makeHeroMultiPills, makeNumInput, makeCheck } = kit;
   addField(L('scenario.harem.center'), makeActorSelect(params.actor, v => { params.actor = v; }));
   addField(L('scenario.harem.pick_heroines'), makeHeroMultiPills(params.heroines, next => { params.heroines = next; }), L('scenario.harem.pick_tip'), true);
-  addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100));
-  addField(L('scenario.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
+  addField(L('scenario.lbl.preset_quick'), _buildAffinityPresetPills(params, onParamMutated), L('scenario.lbl.aff_game_start_tip'), true);
+  addField(L('scenario.lbl.aff'), makeNumInput(params.affection, v => { params.affection = v; }, 0, 100), L('scenario.lbl.aff_game_start_tip'));
+  addField(L('scenario.lbl.keep_mood'), makeCheck(params.keepMood, v => { params.keepMood = v; }), L('scenario.lbl.keep_mood_tip'));
+  if (!params.keepMood) {
+    addField(L('scenario.lbl.mood'), makeNumInput(params.mood, v => { params.mood = v; }, 0, 100));
+  }
   addField(L('scenario.lover.is_public'), makeCheck(params.isPublic, v => { params.isPublic = v; }));
+  if (typeof isScenarioStartPoint === 'function' && isScenarioStartPoint()) {
+    addField(
+      L('scenario.lbl.sync_start_rel'),
+      makeCheck(params.syncStartRelations, v => { params.syncStartRelations = v; }),
+      L('scenario.lbl.sync_start_rel_tip')
+    );
+  }
   addField(L('scenario.harem.sync_intimacy'), makeCheck(params.syncIntimacy, v => { params.syncIntimacy = v; }), L('scenario.harem.sync_intimacy_tip'));
   if (params.syncIntimacy) {
     addField(L('scenario.harem.intimacy_val'), makeNumInput(params.intimacyVal, v => { params.intimacyVal = v; }, 0, 100));
@@ -1380,6 +1472,13 @@ function _renderScenarioFormPureReset(formCard, params, kit, onParamMutated) {
       makeCheck(params.clearHypno !== false, v => { params.clearHypno = v; }),
       (hypTipLoc && hypTipLoc !== 'scenario.pure.clear_hypno_tip') ? hypTipLoc : '清除女角 pack.noncon 之催眠狀態、深度、19 項暗示、容許後宮與認知改寫'
     );
+    if (typeof isScenarioStartPoint === 'function' && isScenarioStartPoint()) {
+      addField(
+        L('scenario.lbl.sync_start_rel'),
+        makeCheck(params.syncStartRelations, v => { params.syncStartRelations = v; }),
+        L('scenario.lbl.sync_start_rel_tip')
+      );
+    }
   }
 }
 
