@@ -422,7 +422,7 @@ function _buildScenarioUndoBtn() {
       ? dirtyTipLoc
       : '⚠️ 套用此情境設定後您已在其他分頁修改過存檔，復原將會一併覆蓋後續手動編輯';
   }
-  undoBtn.onclick = () => {
+  undoBtn.onclick = async () => {
     if (!hasMacroUndo()) return;
     const undoName = getLastMacroUndoLabel();
     const dirtyNow = typeof isMacroPostApplyDirty === 'function' && isMacroPostApplyDirty();
@@ -433,7 +433,7 @@ function _buildScenarioUndoBtn() {
         ? dirtyLoc
         : `⚠️ 偵測到您在套用「${undoName}」後，已在其他分頁進行過手動編輯。\n\n復原將會把整個存檔退回套用該情境前的狀態，並覆蓋之後的所有手動修改，確定要繼續復原嗎？`;
     }
-    if (confirm(confirmMsg)) {
+    if (await showConfirmDialog(confirmMsg, { danger: dirtyNow })) {
       lastAppliedBannerMsg = '';
       lastAppliedMacroId = '';
       lastAppliedSaveRef = null;
@@ -1835,8 +1835,8 @@ function _renderScenarioPreviewPane(targetId, curDef, params) {
   applyBtn.className = 'green-btn';
   applyBtn.disabled = !plan.valid || totalChanges === 0;
   applyBtn.textContent = L('scenario.btn_apply');
-  applyBtn.onclick = () => {
-    if (!confirm(L('scenario.confirm_apply', { name: curDef.label }))) return;
+  applyBtn.onclick = async () => {
+    if (!(await showConfirmDialog(L('scenario.confirm_apply', { name: curDef.label })))) return;
     if (applyScenarioMacro(targetId, params, curDef.label)) {
       lastAppliedBannerMsg = L('scenario.applied_msg', { name: curDef.label });
       lastAppliedMacroId = targetId;

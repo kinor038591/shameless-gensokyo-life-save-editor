@@ -350,16 +350,16 @@ function isValidMainSaveObject(obj) {
 
 function showInvalidSaveAlert(fileName) {
   const loc = L('msg.invalid_save_json', { name: fileName });
-  alert((loc && loc !== 'msg.invalid_save_json')
+  showToast((loc && loc !== 'msg.invalid_save_json')
     ? loc
-    : `「${fileName}」不是有效的遊戲主存檔（缺少 pc 或 heroines 結構），已保留目前編輯進度。`);
+    : `「${fileName}」不是有效的遊戲主存檔（缺少 pc 或 heroines 結構），已保留目前編輯進度。`, { type: 'error' });
 }
 
 function handleFile(file) {
   if (!file) return;
   const reader = new FileReader();
   reader.onerror = () => {
-    alert(L("msg.json_parse_err", { err: reader.error?.message || "File read error" }));
+    showToast(L("msg.json_parse_err", { err: reader.error?.message || "File read error" }), { type: 'error' });
   };
   reader.onload = (ev) => {
     try {
@@ -412,23 +412,23 @@ function handleFile(file) {
         const unsupKind = detectUnsupportedGameFileKind(parsed, file.name);
         if (unsupKind === 'presets') {
           const loc = L('msg.unsupported_presets_json', { name: file.name });
-          alert((loc && loc !== 'msg.unsupported_presets_json')
+          showToast((loc && loc !== 'msg.unsupported_presets_json')
             ? loc
-            : `「${file.name}」是遊戲的新開局預設清單檔 (presets.json)，並非可編輯的主存檔。此檔案建議直接於遊戲內「新遊戲」畫面新增、改名或調整，目前編輯進度已保留。`);
+            : `「${file.name}」是遊戲的新開局預設清單檔 (presets.json)，並非可編輯的主存檔。此檔案建議直接於遊戲內「新遊戲」畫面新增、改名或調整，目前編輯進度已保留。`, { type: 'warn' });
           return;
         }
         if (unsupKind === 'last_settings') {
           const loc = L('msg.unsupported_last_settings_json', { name: file.name });
-          alert((loc && loc !== 'msg.unsupported_last_settings_json')
+          showToast((loc && loc !== 'msg.unsupported_last_settings_json')
             ? loc
-            : `「${file.name}」是遊戲記錄上次開局參數的設定檔 (last_settings.json)，並非主存檔，請改載入 save_*.json；目前編輯進度已保留。`);
+            : `「${file.name}」是遊戲記錄上次開局參數的設定檔 (last_settings.json)，並非主存檔，請改載入 save_*.json；目前編輯進度已保留。`, { type: 'warn' });
           return;
         }
         if (unsupKind === 'options') {
           const loc = L('msg.unsupported_options_json', { name: file.name });
-          alert((loc && loc !== 'msg.unsupported_options_json')
+          showToast((loc && loc !== 'msg.unsupported_options_json')
             ? loc
-            : `「${file.name}」是遊戲的系統設定檔 (options.json)，並非主存檔。音量、視窗、語言與快捷鍵等設定建議直接於遊戲內設定畫面調整，目前編輯進度已保留。`);
+            : `「${file.name}」是遊戲的系統設定檔 (options.json)，並非主存檔。音量、視窗、語言與快捷鍵等設定建議直接於遊戲內設定畫面調整，目前編輯進度已保留。`, { type: 'warn' });
           return;
         }
       }
@@ -462,7 +462,7 @@ function handleFile(file) {
       switchSection('overview', 'status_board');
       runAutoApplySnapshotsOnLoad();
     } catch (err) {
-      alert(L("msg.json_parse_err", { err: err.message }));
+      showToast(L("msg.json_parse_err", { err: err.message }), { type: 'error' });
     }
   };
   reader.readAsText(file);
@@ -495,8 +495,8 @@ function showBatchDropErrorsNotice(failedItems) {
   const fullText = `${header}\n${lines.join('\n')}`;
   if (typeof showEditorNoticeBanner === 'function') {
     showEditorNoticeBanner(fullText, { tone: 'error' });
-  } else {
-    alert(fullText);
+  } else if (typeof showToast === 'function') {
+    showToast(fullText, { type: 'error', sticky: true });
   }
 }
 
@@ -608,9 +608,9 @@ function scheduleChangesBadgeRefresh() {
   }, 120);
 }
 
-function executeRevertAllChanges() {
+async function executeRevertAllChanges() {
   if (!initialSaveData) return false;
-  if (!confirm(L("msg.confirm_revert_all"))) return false;
+  if (!(await showConfirmDialog(L("msg.confirm_revert_all"), { danger: true }))) return false;
   if (typeof closeAllModals === 'function') closeAllModals(true);
   saveData = structuredClone(initialSaveData);
   if (typeof resetMacroUndo === 'function') resetMacroUndo();
@@ -814,8 +814,8 @@ if (snapshotsBtn) {
   });
 }
 
-revertAllBtn.addEventListener('click', () => {
-  executeRevertAllChanges();
+revertAllBtn.addEventListener('click', async () => {
+  await executeRevertAllChanges();
 });
 
 exportBtn.addEventListener('click', () => {
@@ -957,7 +957,7 @@ function getSubNavItems(sec) {
     items.push({ id: 'progress_mgr', label: `${_subLbl('sub.progress_mgr', '🗂️ 跨周目進度檔')}${progSuffix}`, extraClass: 'pc-sub' });
   } else if (sec === 'lab') {
     items.push({ id: 'lab_scenarios', label: _subLbl('sub.lab_scenarios', '🎬 情境設定') });
-    if (typeof isLabSandboxEnabled !== 'function' || isLabSandboxEnabled()) {
+    if (typeof isLabSandboxEnabled === 'function' && isLabSandboxEnabled()) {
       items.push({ id: 'lab_sandbox', label: _subLbl('sub.lab_sandbox', '🔬 實機測試沙盒'), extraClass: 'pc-sub' });
     }
   }
@@ -966,6 +966,7 @@ function getSubNavItems(sec) {
 
 // 全域鍵盤快捷鍵：1~9 切換九大主分頁、Q/E 循環子分頁、Esc 關閉彈窗與設定浮層
 document.addEventListener('keydown', (e) => {
+  if (typeof isGlobalDialogOpen === 'function' && isGlobalDialogOpen()) return;
   const modalOpen = Boolean(activeModalRenderer);
   if (e.key === 'Escape') {
     const pop = document.getElementById('uiPrefsPopover');
@@ -1113,11 +1114,15 @@ function jumpToCharacter(subKey) {
 }
 
 // 全站角色連結事件委派（涵蓋 #editorArea 與 #globalModalBody，取代內嵌 onclick 並支援鍵盤 Enter / Space）
-function _triggerJumpCharElement(el) {
+async function _triggerJumpCharElement(el) {
   const target = el?.dataset?.jumpChar;
   if (!target) return;
-  if (el.dataset.closeModals === '1' && typeof closeAllModals === 'function') {
-    if (closeAllModals() === false) return;
+  if (el.dataset.closeModals === '1') {
+    if (typeof closeAllModalsAsync === 'function') {
+      if (!(await closeAllModalsAsync())) return;
+    } else if (typeof closeAllModals === 'function') {
+      if (closeAllModals() === false) return;
+    }
   }
   jumpToCharacter(target);
 }

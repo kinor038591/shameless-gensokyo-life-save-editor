@@ -46,6 +46,13 @@ function saveDiffPrefs() {
   } catch (_) {}
 }
 
+function resetDiffPrefsState() {
+  diffPrefs.cats = { general: true, relations: true, body: true, behind: true };
+  diffPrefs.hideSmallDelta = false;
+  diffPrefs.hideDaily = false;
+  diffPrefs.majorOnly = false;
+}
+
 function resolveDiffSlot(slot) {
   if (slot.isCurrent && saveData) {
     return { isCurrent: true, fileName: originalFileName || 'current.json', data: saveData };
@@ -78,12 +85,12 @@ function readExternalDiffFileAsync(file) {
         const parsed = JSON.parse(ev.target.result);
         resolve({ isCurrent: false, fileName: file.name, data: parsed });
       } catch (err) {
-        alert(L('msg.json_parse_err', { err: err.message }));
+        showToast(L('msg.json_parse_err', { err: err.message }), { type: 'error' });
         resolve(null);
       }
     };
     reader.onerror = () => {
-      alert(L('msg.json_parse_err', { err: file.name || 'File read error' }));
+      showToast(L('msg.json_parse_err', { err: file.name || 'File read error' }), { type: 'error' });
       resolve(null);
     };
     reader.readAsText(file);
@@ -121,7 +128,7 @@ function renderSaveDiffTab(area) {
       const files = Array.from(fileList || []);
       if (files.length === 0) return;
       if (files.length > 2) {
-        alert(L('diff.err_too_many_files'));
+        showToast(L('diff.err_too_many_files'), { type: 'warn' });
         return;
       }
       if (files.length === 2) {
@@ -349,7 +356,7 @@ function renderSaveDiffTab(area) {
     // ------------------------------------------
     // 2. 玩家動態摘要（多選分類 ＋ 角色篩選 ＋ IME 即時搜尋 ＋ 安全回寫）
     // ------------------------------------------
-    const applyRevertToCurrent = (spec, isRisky = false) => {
+    const applyRevertToCurrent = async (spec, isRisky = false) => {
       if (!diffEditUnlocked || !currentSide || !saveData) return;
 
       const warnCrossRun = (targetId) => {
@@ -357,10 +364,10 @@ function renderSaveDiffTab(area) {
         const msg = (msgLoc && msgLoc !== 'diff.err_cross_run_missing')
           ? msgLoc
           : `⚠️ 目前主存檔中不存在對象「${targetId}」，為避免跨周目結構汙染已拒絕回寫。`;
-        alert(msg);
+        showToast(msg, { type: 'warn' });
       };
 
-      if (isRisky && !confirm(L('diff.confirm_risky_write'))) return;
+      if (isRisky && !(await showConfirmDialog(L('diff.confirm_risky_write'), { danger: true }))) return;
       const targetVal = currentSide === 'B' ? spec.valA : spec.valB;
       const res = revertSaveChange(saveData, { ...spec, targetVal }, initialSaveData);
       if (!res?.ok) {
@@ -639,10 +646,10 @@ function renderSaveDiffTab(area) {
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(onCopied).catch(() => {
-          prompt(L('help.copy_fallback'), txt);
+          showCopyFallbackDialog(L('common.dialog_copy_title'), txt);
         });
       } else {
-        prompt(L('help.copy_fallback'), txt);
+        showCopyFallbackDialog(L('common.dialog_copy_title'), txt);
       }
     };
 

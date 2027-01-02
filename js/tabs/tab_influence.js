@@ -378,9 +378,9 @@ function _renderIntelKnowledgeSubView(area, intelData) {
   batchDelBtn.className = 'danger-btn';
   batchDelBtn.textContent = L('influence.intel.btn_batch_del', { n: filtered.length });
   batchDelBtn.disabled = filtered.length === 0;
-  batchDelBtn.onclick = () => {
+  batchDelBtn.onclick = async () => {
     if (filtered.length === 0) return;
-    if (!confirm(L('influence.intel.confirm_batch_del', { n: filtered.length }))) return;
+    if (!(await showConfirmDialog(L('influence.intel.confirm_batch_del', { n: filtered.length }), { danger: true }))) return;
     const byArr = new Map();
     filtered.forEach(entry => {
       if (!byArr.has(entry.arr)) byArr.set(entry.arr, new Set());
@@ -583,9 +583,9 @@ function _renderIntelRumorsSubView(area, rumors) {
     batchDelRumorBtn.className = 'danger-btn';
     batchDelRumorBtn.textContent = L('influence.rumor.btn_batch_del', { n: filteredRumors.length });
     batchDelRumorBtn.disabled = filteredRumors.length === 0;
-    batchDelRumorBtn.onclick = () => {
+    batchDelRumorBtn.onclick = async () => {
       if (filteredRumors.length === 0) return;
-      if (!confirm(L('influence.rumor.confirm_batch_del', { n: filteredRumors.length }))) return;
+      if (!(await showConfirmDialog(L('influence.rumor.confirm_batch_del', { n: filteredRumors.length }), { danger: true }))) return;
       const delSet = new Set(filteredRumors);
       for (let i = rumors.length - 1; i >= 0; i--) {
         if (delSet.has(rumors[i])) rumors.splice(i, 1);
@@ -907,8 +907,8 @@ function renderUsedCondomsEditor(area, usedCondomsObj) {
     clrBtn.type = 'button';
     clrBtn.className = 'danger-btn';
     clrBtn.textContent = L('influence.condom.btn_clear');
-    clrBtn.onclick = () => {
-      if (confirm(L('influence.condom.confirm_clear', { n: roomIds.length }))) {
+    clrBtn.onclick = async () => {
+      if (await showConfirmDialog(L('influence.condom.confirm_clear', { n: roomIds.length }), { danger: true })) {
         if (saveData.flags) saveData.flags.used_condoms = {};
         notifyDataChanged();
       }
@@ -1759,12 +1759,12 @@ function renderDrugWorkshopView(area) {
     ? L('scenario.btn_undo_named', { name: undoName })
     : L('scenario.btn_undo_empty');
   if (isDirty) undoBtn.title = L('scenario.undo_dirty_tip');
-  undoBtn.onclick = () => {
+  undoBtn.onclick = async () => {
     if (!hasUndo) return;
     const cfMsg = isDirty
       ? L('scenario.confirm_undo_dirty', { name: undoName })
       : L('scenario.confirm_undo', { name: undoName });
-    if (!confirm(cfMsg)) return;
+    if (!(await showConfirmDialog(cfMsg, { danger: isDirty }))) return;
     if (typeof undoLastMacro === 'function') {
       undoLastMacro();
       _drugWsFlashMsg = '';
@@ -1837,8 +1837,8 @@ function renderRoomIncenseReadOnlyCard(area, incenseObj) {
     clrBtn.type = 'button';
     clrBtn.className = 'danger-btn';
     clrBtn.textContent = L('influence.incense.btn_clear');
-    clrBtn.onclick = () => {
-      if (confirm(L('influence.incense.confirm_clear', { n: roomIds.length }))) {
+    clrBtn.onclick = async () => {
+      if (await showConfirmDialog(L('influence.incense.confirm_clear', { n: roomIds.length }), { danger: true })) {
         if (saveData.flags) saveData.flags.incense = {};
         notifyDataChanged();
       }
@@ -1966,8 +1966,8 @@ function renderDrugHistoryListCard(area, logs) {
     clrBtn.type = 'button';
     clrBtn.className = 'danger-btn';
     clrBtn.textContent = L('influence.drug.btn_clear');
-    clrBtn.onclick = () => {
-      if (confirm(L('influence.drug.confirm_clear', { n: logs.length }))) {
+    clrBtn.onclick = async () => {
+      if (await showConfirmDialog(L('influence.drug.confirm_clear', { n: logs.length }), { danger: true })) {
         saveData.pc.drug_log = [];
         notifyDataChanged();
       }
@@ -2137,8 +2137,8 @@ function renderManOkManager(area) {
     clrAllBtn.type = 'button';
     clrAllBtn.className = 'danger-btn';
     clrAllBtn.textContent = _infL('influence.man_ok.btn_clear_all', '🗑️ 全部設為不允許 ({n})', { n: totalOn });
-    clrAllBtn.onclick = () => {
-      if (!confirm(_infL('influence.man_ok.confirm_clear_all', '確定要清除全部 {n} 條「和他可以」出借許可設定嗎？', { n: totalOn }))) return;
+    clrAllBtn.onclick = async () => {
+      if (!(await showConfirmDialog(_infL('influence.man_ok.confirm_clear_all', '確定要清除全部 {n} 條「和他可以」出借許可設定嗎？', { n: totalOn }), { danger: true }))) return;
       heroKeys.forEach(hk => {
         const map = saveData.heroines?.[hk]?.sides?.pc?.man_ok;
         if (map && typeof map === 'object') {

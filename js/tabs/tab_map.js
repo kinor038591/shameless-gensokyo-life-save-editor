@@ -18,6 +18,10 @@ let worldZoneColsCount = (() => {
   return 2;
 })();
 
+function resetMapColsPrefState() {
+  worldZoneColsCount = 2;
+}
+
 function collectAllMapCharacters() {
   const liveWorld = typeof collectLiveWorldStatus === 'function' ? collectLiveWorldStatus(saveData) : null;
   const makeEntry = (id, type, name, obj) => {
@@ -646,7 +650,7 @@ function buildHousingRoomSelect({ currentVal, initVal, selfTag, occMap, includeP
   return wrap;
 }
 
-function _confirmClearManLodgers(mKey, manName) {
+async function _confirmClearManLodgers(mKey, manName) {
   const lodgers = getAllHeroineKeys().filter(hk => saveData?.heroines?.[hk]?.lodge_with === mKey);
   if (lodgers.length === 0) return { hasLodgers: false, confirmed: true };
   const sep = (window.CURRENT_LANG_CODE === 'en') ? ', ' : '、';
@@ -655,7 +659,7 @@ function _confirmClearManLodgers(mKey, manName) {
   const msg = (loc && loc !== 'map_ui.confirm_unset_unlodge')
     ? loc
     : `房客【${manName}】目前有同居女角（${names}）。解除睡房將一併解除她們的同居狀態，確定要繼續嗎？`;
-  return { hasLodgers: true, confirmed: confirm(msg) };
+  return { hasLodgers: true, confirmed: await showConfirmDialog(msg, { danger: true }) };
 }
 
 function renderSingleRoomResidentsModal(body, rm) {
@@ -715,8 +719,8 @@ function renderSingleRoomResidentsModal(body, rm) {
       outBtn.type = 'button';
       outBtn.className = 'danger-btn';
       outBtn.textContent = L('map_ui.btn_unset_room');
-      outBtn.onclick = () => {
-        const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
+      outBtn.onclick = async () => {
+        const chk = await _confirmClearManLodgers(mKey, mObj.name || mKey);
         if (!chk.confirmed) return;
         if (typeof moveManRoom === 'function') {
           moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });

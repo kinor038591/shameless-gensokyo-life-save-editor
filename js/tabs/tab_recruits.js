@@ -100,7 +100,7 @@ function sanitizeRecruitCandidateV14(raw) {
   return clone;
 }
 
-function applyRosterToRecruits(roster, mode) {
+async function applyRosterToRecruits(roster, mode) {
   if (!roster || !Array.isArray(roster.members) || roster.members.length === 0) return;
   const recList = ensureRecruitsList();
 
@@ -125,7 +125,7 @@ function applyRosterToRecruits(roster, mode) {
 
   let autoRename = false;
   if (collidingIndices.length > 0) {
-    autoRename = confirm(L('recruit.roster_dup_confirm', {
+    autoRename = await showConfirmDialog(L('recruit.roster_dup_confirm', {
       n: collidingIndices.length,
       names: collidingNames.join('、')
     }));
@@ -292,9 +292,9 @@ function renderRecruitsEditor(area) {
   clearAllBtn.className = 'danger-btn';
   clearAllBtn.textContent = L('recruit.btn_clear_all');
   clearAllBtn.disabled = recList.length === 0;
-  clearAllBtn.onclick = () => {
+  clearAllBtn.onclick = async () => {
     if (recList.length === 0) return;
-    if (!confirm(L('recruit.confirm_clear_all', { n: recList.length }))) return;
+    if (!(await showConfirmDialog(L('recruit.confirm_clear_all', { n: recList.length }), { danger: true }))) return;
     recList.length = 0;
     pruneRecruitsIfEmpty();
     notifyDataChanged();
@@ -322,9 +322,9 @@ function renderRecruitsEditor(area) {
   saveRosterBtn.type = 'button';
   saveRosterBtn.className = 'small-btn secondary';
   saveRosterBtn.textContent = L('recruit.roster_save');
-  saveRosterBtn.onclick = () => {
+  saveRosterBtn.onclick = async () => {
     if (recList.length === 0) {
-      alert(L('recruit.roster_empty_save'));
+      showToast(L('recruit.roster_empty_save'), { type: 'warn' });
       return;
     }
     const list = loadRecruitRosters();
@@ -339,7 +339,7 @@ function renderRecruitsEditor(area) {
 
     const existIdx = list.findIndex(r => r.name === name);
     if (existIdx >= 0) {
-      if (!confirm(L('recruit.roster_overwrite_confirm', { name }))) return;
+      if (!(await showConfirmDialog(L('recruit.roster_overwrite_confirm', { name }), { danger: true }))) return;
       list[existIdx].members = members;
       selectedRosterId = list[existIdx].id;
     } else {
@@ -401,10 +401,10 @@ function renderRecruitsEditor(area) {
   delRosterBtn.style.padding = '4px 9px';
   delRosterBtn.textContent = L('recruit.roster_del');
   delRosterBtn.disabled = rosters.length === 0;
-  delRosterBtn.onclick = () => {
+  delRosterBtn.onclick = async () => {
     const target = getSelectedRoster();
     if (!target) return;
-    if (!confirm(L('recruit.roster_del_confirm', { name: target.name }))) return;
+    if (!(await showConfirmDialog(L('recruit.roster_del_confirm', { name: target.name }), { danger: true }))) return;
     const nextList = loadRecruitRosters().filter(r => r.id !== target.id);
     const saveRes = saveRecruitRosters(nextList);
     if (saveRes && saveRes.ok === false && typeof notifyStorageWriteFailure === 'function') {

@@ -765,7 +765,7 @@ function _readFilesAsJsonBatch(fileList, onDone) {
     const validItems = results.filter(r => r.ok);
     const errors = results.filter(r => !r.ok);
     if (errors.length > 0 && validItems.length === 0) {
-      alert(L('orbs.err_json', { err: `${errors[0].fileName}: ${errors[0].error}` }));
+      showToast(L('orbs.err_json', { err: `${errors[0].fileName}: ${errors[0].error}` }), { type: 'error' });
       return;
     }
     onDone(validItems, errors);
@@ -814,7 +814,7 @@ function renderOrbsListView(area) {
         if (typeof renderSubNav === 'function') renderSubNav();
         renderEditor();
       } else {
-        alert(L('orbs.err_ext_fmt'));
+        showToast(L('orbs.err_ext_fmt'), { type: 'error' });
       }
     });
     e.target.value = '';
@@ -1076,8 +1076,8 @@ function renderOrbsListView(area) {
             renderEditor();
           },
           () => _exportSingleOrbFile(pOrb),
-          () => {
-            if (confirm(L('orbs.confirm_del_prog'))) {
+          async () => {
+            if (await showConfirmDialog(L('orbs.confirm_del_prog'), { danger: true })) {
               if (typeof removeProgressOrbAt === 'function') removeProgressOrbAt(activeProgData, pIdx);
               else activeProgOrbs.splice(pIdx, 1);
               if (typeof updateProgressStatusBadge === 'function') updateProgressStatusBadge();
@@ -1133,10 +1133,10 @@ function renderOrbsListView(area) {
         });
       });
       if (addedCount > 0) {
-        alert(L('orbs.alert_import_ok', { n: addedCount }));
+        showToast(L('orbs.alert_import_ok', { n: addedCount }), { type: 'success' });
         notifyDataChanged();
       } else {
-        alert(L('orbs.alert_import_fail'));
+        showToast(L('orbs.alert_import_fail'), { type: 'warn' });
       }
     });
     e.target.value = '';
@@ -1153,9 +1153,9 @@ function renderOrbsListView(area) {
   clearBtn.className = 'danger-btn';
   clearBtn.textContent = L('orbs.btn_clear_map');
   clearBtn.disabled = orbs.length === 0;
-  clearBtn.onclick = () => {
+  clearBtn.onclick = async () => {
     if (orbs.length === 0) return;
-    if (confirm(L('orbs.confirm_clear_map', { n: orbs.length }))) {
+    if (await showConfirmDialog(L('orbs.confirm_clear_map', { n: orbs.length }), { danger: true })) {
       saveData.orbs = [];
       notifyDataChanged();
     }

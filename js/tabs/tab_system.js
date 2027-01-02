@@ -481,13 +481,13 @@ function renderSystemEndingsSubTab(area) {
     delBtn.className = 'danger-btn';
     delBtn.textContent = _endUiL('endings.btn.remove', '🗑️ 移除');
     delBtn.title = `delete ends.${item.endKey}`;
-    delBtn.onclick = () => {
+    delBtn.onclick = async () => {
       const msg = _endUiL(
         'endings.confirm_remove',
         '確定要從主存檔移除結局「{title}」（{key}）嗎？移除後將不再顯示於遊戲內「觀看結局」清單（本工作階段仍可一鍵還原）。',
         { title: item.title, key: item.endKey }
       );
-      if (!confirm(msg)) return;
+      if (!(await showConfirmDialog(msg, { danger: true }))) return;
       if (typeof deleteEndingEntry === 'function' && deleteEndingEntry(saveData, item.endKey, initialSaveData)) {
         notifyDataChanged();
       }
@@ -726,7 +726,7 @@ function renderSystemEndingsSubTab(area) {
     submitBtn.onclick = () => {
       const k = String(keyInp.value || '').trim();
       if (!k) {
-        alert(_endUiL('endings.exp.err_empty_key', '請先輸入結局鍵名。'));
+        showToast(_endUiL('endings.exp.err_empty_key', '請先輸入結局鍵名。'), { type: 'warn' });
         return;
       }
       const parsedIds = String(idsInp.value || '')

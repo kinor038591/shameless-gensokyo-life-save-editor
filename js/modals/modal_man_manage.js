@@ -93,16 +93,16 @@ function _canFillGapsNow() {
   return res.pairs.some((p, i) => p.targetKey !== entries[i].targetKey);
 }
 
-function confirmAndRemoveSessionMan(mKey) {
+async function confirmAndRemoveSessionMan(mKey) {
   if (typeof isSessionAddedMan !== 'function' || !isSessionAddedMan(mKey)) return;
   const man = saveData?.men?.[mKey];
   if (!man) return;
   const roomLbl = formatRoomLabelSimple(man.own_room);
-  const ok = confirm(L('modal.man_manage.confirm_del', {
+  const ok = await showConfirmDialog(L('modal.man_manage.confirm_del', {
     name: man.name || mKey,
     key: mKey,
     room: roomLbl
-  }));
+  }), { danger: true });
   if (!ok) return;
   const res = removeSessionAddedResidentMan(mKey);
   if (res.ok) {
@@ -121,10 +121,10 @@ function openManManageModal() {
   manManageDraft = null;
   lastManManageFeedback = '';
   openModal(L('modal.man_manage.modal_title'), renderManManageModal, {
-    beforeClose: () => {
+    beforeClose: async () => {
       const pending = _getPendingOrderChangePairs();
       if (pending.length === 0) return true;
-      const discard = confirm(L('modal.man_manage.confirm_discard_order', { n: pending.length }));
+      const discard = await showConfirmDialog(L('modal.man_manage.confirm_discard_order', { n: pending.length }), { danger: true });
       if (!discard) return false;
       manManageDraft = null;
       return true;
@@ -233,9 +233,9 @@ function renderManManageModal(body) {
     if (hasPending || typeof addExperimentalResidentMan !== 'function') return;
     const res = addExperimentalResidentMan({ zone: 'auto', profileMode: 'default' });
     if (!res.ok) {
-      alert(res.reason === 'max_men'
+      showToast(res.reason === 'max_men'
         ? L('modal.man_manage.err_max_men', { max: housing.maxMen })
-        : L('modal.man_manage.err_no_room'));
+        : L('modal.man_manage.err_no_room'), { type: 'warn' });
       return;
     }
     lastManManageFeedback = L('modal.man_manage.added_msg', {
@@ -350,10 +350,10 @@ function renderManManageModal(body) {
         goBtn.title = (tipLoc && tipLoc !== 'modal.man_manage.btn_go_depart_tip')
           ? tipLoc
           : '前往情境劇本執行「🚪 請離房客（請出幻想鄉）」，支援差異預覽與單步復原';
-        goBtn.onclick = () => {
+        goBtn.onclick = async () => {
           const pending = _getPendingOrderChangePairs();
           if (pending.length > 0) {
-            if (!confirm(L('modal.man_manage.confirm_discard_order', { n: pending.length }))) return;
+            if (!(await showConfirmDialog(L('modal.man_manage.confirm_discard_order', { n: pending.length }), { danger: true }))) return;
             manManageDraft = null;
           }
           if (typeof closeAllModals === 'function') closeAllModals(true);
@@ -498,14 +498,14 @@ function renderManManageModal(body) {
     applyBtn.type = 'button';
     applyBtn.className = 'small-btn green-btn';
     applyBtn.textContent = L('modal.man_manage.btn_apply_order');
-    applyBtn.onclick = () => {
+    applyBtn.onclick = async () => {
       const pairs = _getPendingOrderChangePairs();
       if (pairs.length === 0) return;
       const diffLines = pairs.map(p => {
         const name = saveData.men?.[p.origKey]?.name || p.origKey;
         return `• ${name}：${p.origKey} ➔ ${p.targetKey}`;
       }).join('\n');
-      const ok = confirm(L('modal.man_manage.confirm_apply_order', { n: pairs.length, list: diffLines }));
+      const ok = await showConfirmDialog(L('modal.man_manage.confirm_apply_order', { n: pairs.length, list: diffLines }));
       if (!ok) return;
 
       const idMap = {};
@@ -513,9 +513,9 @@ function renderManManageModal(body) {
       const res = remapSessionManKeys(idMap);
       if (!res.ok) {
         const errLoc = L('modal.man_manage.err_remap_failed', { reason: res.reason });
-        alert((errLoc && errLoc !== 'modal.man_manage.err_remap_failed')
+        showToast((errLoc && errLoc !== 'modal.man_manage.err_remap_failed')
           ? errLoc
-          : `房客編號變更套用失敗（原因：${res.reason}）。`);
+          : `房客編號變更套用失敗（原因：${res.reason}）。`, { type: 'error' });
         return;
       }
       manManageDraft = null;

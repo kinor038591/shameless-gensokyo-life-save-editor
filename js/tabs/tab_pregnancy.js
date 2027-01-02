@@ -199,7 +199,7 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
       }
     });
     if (changed === 0) {
-      alert(_pregL('preg.early_cog.msg_no_other', '窗口內沒有需要排除的他方有意識內射／外射紀錄。'));
+      showToast(_pregL('preg.early_cog.msg_no_other', '窗口內沒有需要排除的他方有意識內射／外射紀錄。'), { type: 'info' });
       return;
     }
     notifyDataChanged();
@@ -218,7 +218,7 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
       }
     });
     if (changed === 0) {
-      alert(_pregL('preg.early_cog.msg_no_cand', '窗口內已無會進入候選的紀錄。'));
+      showToast(_pregL('preg.early_cog.msg_no_cand', '窗口內已無會進入候選的紀錄。'), { type: 'info' });
       return;
     }
     notifyDataChanged();
@@ -229,14 +229,14 @@ function _buildEarlyHeroCognitionDetails(hKey, forceOpen = false) {
   injectBtn.className = 'small-btn purple-btn';
   injectBtn.textContent = _pregL('preg.early_cog.btn_inject', '🧪 植入 D{day} 假記憶', { day: cDay });
   injectBtn.title = _pregL('preg.early_cog.btn_inject.tip', '僅於 danger_log 植入 1 筆指定對象受孕日有意識紀錄（不動 sexlog）');
-  injectBtn.onclick = () => {
+  injectBtn.onclick = async () => {
     const targetAid = _pregTargetActorByHero[hKey];
     const alreadyHas = winEntries.some(({ rec }) => rec.actor === targetAid && rec.aware && (rec.way === 'inside' || rec.way === 'outside'));
     if (alreadyHas) {
-      alert(_pregL('preg.early_cog.msg_already_has', '窗口內已存在目標對象的有效候選紀錄，無須重複植入。'));
+      showToast(_pregL('preg.early_cog.msg_already_has', '窗口內已存在目標對象的有效候選紀錄，無須重複植入。'), { type: 'info' });
       return;
     }
-    if (!confirm(_pregL('preg.early_cog.confirm_inject', '確定為 {hero} 在 danger_log 植入 1 筆「D{day} · {actor} · inside」實驗紀錄嗎？（不動 sexlog，可單項還原）', { hero: getHeroineName(hKey, true), day: cDay, actor: _pregActorLabel(targetAid) }))) return;
+    if (!(await showConfirmDialog(_pregL('preg.early_cog.confirm_inject', '確定為 {hero} 在 danger_log 植入 1 筆「D{day} · {actor} · inside」實驗紀錄嗎？（不動 sexlog，可單項還原）', { hero: getHeroineName(hKey, true), day: cDay, actor: _pregActorLabel(targetAid) })))) return;
     if (!Array.isArray(heroObj.self.danger_log)) heroObj.self.danger_log = [];
     heroObj.self.danger_log.push({ actor: targetAid, aware: true, believed: 'danger', day: cDay, way: 'inside' });
     notifyDataChanged();
@@ -1034,8 +1034,8 @@ function _buildChildrenRecordsCard(motherList, allHeroKeys) {
           delBtn.className = 'small-btn danger-btn';
           delBtn.textContent = '✕';
           delBtn.title = L('common.btn_delete');
-          delBtn.onclick = () => {
-            if (!confirm(_pregL('preg.children.confirm_del', '確定刪除 {hero} 的第 {n} 筆子嗣紀錄嗎？（不會自動減少累計生育次數）', { hero: getHeroineName(hKey, true), n: idx + 1 }))) return;
+          delBtn.onclick = async () => {
+            if (!(await showConfirmDialog(_pregL('preg.children.confirm_del', '確定刪除 {hero} 的第 {n} 筆子嗣紀錄嗎？（不會自動減少累計生育次數）', { hero: getHeroineName(hKey, true), n: idx + 1 }), { danger: true }))) return;
             deleteHeroineChildAt(saveData, hKey, idx);
             notifyDataChanged();
           };

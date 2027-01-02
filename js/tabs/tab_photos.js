@@ -101,9 +101,9 @@ function renderPhotosManager(area) {
     pickAllBtn.type = 'button';
     pickAllBtn.className = 'small-btn green-btn';
     pickAllBtn.textContent = L('photos.cam.btn_clear_pickup');
-    pickAllBtn.onclick = (e) => {
+    pickAllBtn.onclick = async (e) => {
       e.stopPropagation();
-      if (confirm(L('photos.cam.confirm_clear_pickup', { n: spyCams.length }))) {
+      if (await showConfirmDialog(L('photos.cam.confirm_clear_pickup', { n: spyCams.length }))) {
         if (!saveData.pc.items) saveData.pc.items = {};
         saveData.pc.items.spy_camera = (Number(saveData.pc.items.spy_camera) || 0) + spyCams.length;
         saveData.pc.spy_cameras = [];
@@ -475,7 +475,7 @@ function renderPhotosManager(area) {
     ? delSelLoc
     : `🗑️ 刪除已勾選 (${photoSelectedUids.size})`;
   delSelBtn.disabled = photoSelectedUids.size === 0;
-  delSelBtn.onclick = () => {
+  delSelBtn.onclick = async () => {
     if (photoSelectedUids.size === 0) return;
     const picked = allEntries.filter(e => photoSelectedUids.has(e.uid));
     const pIdxs = picked.filter(e => e.store === 'photos').map(e => e.origIdx).sort((a, b) => b - a);
@@ -486,7 +486,7 @@ function renderPhotosManager(area) {
     const cfDelMsg = (cfDelLoc && cfDelLoc !== 'photos.item.confirm_del_selected')
       ? cfDelLoc
       : `確定要刪除已勾選的 ${total} 張照片嗎？（pc.photos：${pIdxs.length} 張、pc.spy_shots：${sIdxs.length} 張）`;
-    if (!confirm(cfDelMsg)) return;
+    if (!(await showConfirmDialog(cfDelMsg, { danger: true }))) return;
 
     if (pIdxs.length > 0 && Array.isArray(saveData.pc.photos)) {
       pIdxs.forEach(i => { if (i >= 0 && i < saveData.pc.photos.length) saveData.pc.photos.splice(i, 1); });

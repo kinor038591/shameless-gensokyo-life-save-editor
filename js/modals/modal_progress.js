@@ -129,8 +129,8 @@ function _renderProgressTopBar(wrap, ctx) {
     revertBtn.className = 'small-btn secondary';
     revertBtn.textContent = _pgL('modal.progress.btn_revert', '↺ 還原變更');
     revertBtn.disabled = !sum.hasChanges;
-    revertBtn.onclick = () => {
-      if (!confirm(_pgL('modal.progress.confirm_revert', '確定捨棄對 progress.json 的所有修改並還原至載入時狀態嗎？'))) return;
+    revertBtn.onclick = async () => {
+      if (!(await showConfirmDialog(_pgL('modal.progress.confirm_revert', '確定捨棄對 progress.json 的所有修改並還原至載入時狀態嗎？'), { danger: true }))) return;
       revertProgressDataToInitial();
       rerenderProg();
     };
@@ -163,8 +163,8 @@ function _renderProgressTopBar(wrap, ctx) {
     closeFileBtn.type = 'button';
     closeFileBtn.className = 'small-btn danger-btn';
     closeFileBtn.textContent = _pgL('modal.progress.btn_unload', '✕ 卸載');
-    closeFileBtn.onclick = () => {
-      if (sum.hasChanges && !confirm(_pgL('modal.progress.confirm_unload', 'progress.json 尚有未匯出的修改，確定卸載關閉嗎？'))) return;
+    closeFileBtn.onclick = async () => {
+      if (sum.hasChanges && !(await showConfirmDialog(_pgL('modal.progress.confirm_unload', 'progress.json 尚有未匯出的修改，確定卸載關閉嗎？'), { danger: true }))) return;
       resetProgressDataState();
       rerenderProg();
     };
@@ -373,7 +373,7 @@ function _renderProgressPeaksSubSection(editCard, ctx) {
   pkAddBtn.onclick = () => {
     const k = _progressNewPeakKey.trim();
     if (!k) {
-      alert(_pgL('modal.progress.err_empty_key', '請先輸入欄位鍵名。'));
+      showToast(_pgL('modal.progress.err_empty_key', '請先輸入欄位鍵名。'), { type: 'warn' });
       return;
     }
     setProgressPeakValue(st.data, k, _progressNewPeakVal || 0);
@@ -516,7 +516,7 @@ function _renderProgressCarrySubSection(editCard, ctx) {
   cyAddBtn.onclick = () => {
     const k = _progressNewCarryKey.trim();
     if (!k) {
-      alert(_pgL('modal.progress.err_empty_key', '請先輸入欄位鍵名。'));
+      showToast(_pgL('modal.progress.err_empty_key', '請先輸入欄位鍵名。'), { type: 'warn' });
       return;
     }
     setProgressCarryValue(st.data, k, _progressNewCarryVal, _progressNewCarryType);
@@ -838,16 +838,16 @@ function renderProgressManagerModalBody(container, opts = null) {
         const parsed = JSON.parse(ev.target.result);
         const res = loadProgressDataIntoState(parsed, file.name);
         if (!res.ok) {
-          alert(_pgL('modal.progress.err_invalid', '無法載入進度檔：{err}', { err: res.error }));
+          showToast(_pgL('modal.progress.err_invalid', '無法載入進度檔：{err}', { err: res.error }), { type: 'error' });
           return;
         }
         _progressModalLimit = 100;
         rerenderProg();
       } catch (err) {
-        alert(_pgL('modal.progress.err_json', 'JSON 解析失敗：{err}', { err: err.message }));
+        showToast(_pgL('modal.progress.err_json', 'JSON 解析失敗：{err}', { err: err.message }), { type: 'error' });
       }
     };
-    reader.onerror = () => alert(_pgL('modal.progress.err_json', '檔案讀取失敗'));
+    reader.onerror = () => showToast(_pgL('modal.progress.err_json', '檔案讀取失敗'), { type: 'error' });
     reader.readAsText(file);
   };
   wrap.appendChild(fileInput);

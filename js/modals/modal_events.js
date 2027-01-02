@@ -188,13 +188,13 @@ function renderSpecialEventsModalContent(body, opts = null) {
     cancelBtn.textContent = (cancelLblLoc && cancelLblLoc !== 'modal.events.btn_cancel_next')
       ? cancelLblLoc
       : '🗑️ 取消排程';
-    cancelBtn.onclick = () => {
+    cancelBtn.onclick = async () => {
       const nDef = fmtEv(nextEvId);
       const cfLoc = L('modal.events.confirm_cancel_next', { day: nextEvDay, name: nDef.label });
       const cfMsg = (cfLoc && cfLoc !== 'modal.events.confirm_cancel_next')
         ? cfLoc
         : `確定要取消已排程之【Day ${nextEvDay} ${nDef.label}】嗎？`;
-      if (!confirm(cfMsg)) return;
+      if (!(await showConfirmDialog(cfMsg, { danger: true }))) return;
       if (saveData.flags && Object.prototype.hasOwnProperty.call(saveData.flags, 'next_event')) {
         delete saveData.flags.next_event;
       }
@@ -203,7 +203,7 @@ function renderSpecialEventsModalContent(body, opts = null) {
         const cfGuestMsg = (cfGuestLoc && cfGuestLoc !== 'modal.events.confirm_cancel_next_guests')
           ? cfGuestLoc
           : `偵測到同日（Day ${nextEvDay}）預寫之宴會賓客名單，是否一併移除？`;
-        if (confirm(cfGuestMsg)) {
+        if (await showConfirmDialog(cfGuestMsg, { danger: true })) {
           delete saveData.flags.banquet_guests;
         }
       }
@@ -317,12 +317,12 @@ function renderSpecialEventsModalContent(body, opts = null) {
     clrHistBtn.textContent = (clrLblLoc && clrLblLoc !== 'modal.events.btn_clear_history')
       ? clrLblLoc
       : '🧹 清理歷史殘留';
-    clrHistBtn.onclick = () => {
+    clrHistBtn.onclick = async () => {
       const cfHistLoc = L('modal.events.confirm_clear_history');
       const cfHistMsg = (cfHistLoc && cfHistLoc !== 'modal.events.confirm_clear_history')
         ? cfHistLoc
         : '確定要清除舊日宴會殘留紀錄嗎？不影響今日事件。';
-      if (!confirm(cfHistMsg)) return;
+      if (!(await showConfirmDialog(cfHistMsg, { danger: true }))) return;
       if (saveData.flags) {
         if (hasStaleGuests) delete saveData.flags.banquet_guests;
         if (Object.prototype.hasOwnProperty.call(saveData.flags, 'banquet_line_day')) {

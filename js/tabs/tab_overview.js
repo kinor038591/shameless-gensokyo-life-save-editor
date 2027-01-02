@@ -30,6 +30,15 @@ function saveOvRelPrefs() {
   try { localStorage.setItem(OV_REL_PREFS_KEY, JSON.stringify(ovRelPrefs)); } catch (_) {}
 }
 
+function resetOvRelPrefsState() {
+  ovRelPrefs.base = 'f2m';
+  ovRelPrefs.both = false;
+  ovRelPrefs.favTarget = false;
+  ovRelPrefs.taste = false;
+  ovRelPrefs.dev = false;
+  ovRelPrefs.fullFlags = false;
+}
+
 // 遊戲開局預設女角同性親密度（由 heroine_registry.js 單一事實來源提供，未列組合預設 50）
 function getDefaultHeroineIntimacy(a, b) {
   if (typeof getDefaultIntimacyBetween === 'function') {

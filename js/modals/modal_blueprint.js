@@ -138,14 +138,14 @@ function triggerImportBlueprintsJSON(onImported) {
           if (res.storageError && typeof notifyStorageWriteFailure === 'function') {
             notifyStorageWriteFailure(res.reason);
           } else {
-            alert(L('bp.import_invalid'));
+            showToast(L('bp.import_invalid'), { type: 'error' });
           }
           return;
         }
-        alert(L('bp.import_ok', { man: res.manCount, hero: res.heroCount, pc: res.pcCount || 0, roster: res.rosterCount }));
+        showToast(L('bp.import_ok', { man: res.manCount, hero: res.heroCount, pc: res.pcCount || 0, roster: res.rosterCount }), { type: 'success' });
         if (typeof onImported === 'function') onImported();
       } catch (err) {
-        alert(L('msg.json_parse_err', { err: err.message }));
+        showToast(L('msg.json_parse_err', { err: err.message }), { type: 'error' });
       }
     };
     reader.readAsText(file);
@@ -264,7 +264,7 @@ function buildBlueprintToolbar({
   saveBtn.type = 'button';
   saveBtn.className = 'small-btn secondary';
   saveBtn.textContent = L('bp.btn_save');
-  saveBtn.onclick = () => {
+  saveBtn.onclick = async () => {
     const curList = loadBlueprints(type);
     const defaultName = type === 'man'
       ? (targetObj.name || L('bp.default_man_name', { idx: curList.length + 1 }))
@@ -282,7 +282,7 @@ function buildBlueprintToolbar({
     const nextUniqueKey = getBlueprintUniqueKey(type, { ...extracted, name: bpName });
     const existIdx = curList.findIndex(b => getBlueprintUniqueKey(type, b) === nextUniqueKey);
     if (existIdx >= 0) {
-      if (!confirm(L('bp.overwrite_confirm', { name: bpName }))) return;
+      if (!(await showConfirmDialog(L('bp.overwrite_confirm', { name: bpName }), { danger: true }))) return;
       curList[existIdx] = { ...curList[existIdx], ...extracted, name: bpName };
       _bpSelectedId[selKey] = curList[existIdx].id;
     } else {
@@ -539,10 +539,10 @@ function buildBlueprintToolbar({
     }
   };
 
-  delBtn.onclick = () => {
+  delBtn.onclick = async () => {
     const bp = getSelected();
     if (!bp || bp.readOnly) return;
-    if (!confirm(L('bp.del_confirm', { name: bp.name }))) return;
+    if (!(await showConfirmDialog(L('bp.del_confirm', { name: bp.name }), { danger: true }))) return;
     const next = loadBlueprints(type).filter(b => b.id !== bp.id);
     const saveRes = saveBlueprints(type, next);
     if (saveRes && saveRes.ok === false && typeof notifyStorageWriteFailure === 'function') {

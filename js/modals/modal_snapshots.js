@@ -43,14 +43,14 @@ function buildChangesSnapshotButtonsEl(summary) {
   const box = document.createElement('div');
   box.style.cssText = 'display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;';
 
-  const handleSaveFromChanges = (mode, btnEl) => {
+  const handleSaveFromChanges = async (mode, btnEl) => {
     if (typeof captureSnapshotFromChanges !== 'function' || typeof upsertSnapshot !== 'function') return;
     const draft = captureSnapshotFromChanges(summary, mode, {
       fileName: typeof originalFileName === 'string' ? originalFileName : '',
       day: saveData?.day
     });
     if (!draft || draft.items.length === 0) return;
-    const entered = prompt(draft.name, draft.name);
+    const entered = await showPromptDialog(draft.name, draft.name);
     if (entered === null) return;
     const cleanName = entered.trim() || draft.name;
     draft.name = cleanName;
@@ -205,7 +205,7 @@ function renderSnapshotsModalContent(body) {
       if (!f) return;
       const reader = new FileReader();
       reader.onerror = () => {
-        alert(L('msg.json_parse_err', { err: reader.error?.message || 'File read error' }));
+        showToast(L('msg.json_parse_err', { err: reader.error?.message || 'File read error' }), { type: 'error' });
       };
       reader.onload = () => {
         try {
@@ -215,7 +215,7 @@ function renderSnapshotsModalContent(body) {
             if (res.storageError && typeof notifyStorageWriteFailure === 'function') {
               notifyStorageWriteFailure(res.reason);
             } else {
-              alert(L('bp.import_invalid'));
+              showToast(L('bp.import_invalid'), { type: 'error' });
             }
             return;
           }
@@ -224,7 +224,7 @@ function renderSnapshotsModalContent(body) {
           if (typeof updateSnapshotsBtnBadge === 'function') updateSnapshotsBtnBadge();
           rerenderSelf();
         } catch (err) {
-          alert(L('msg.json_parse_err', { err: err.message }));
+          showToast(L('msg.json_parse_err', { err: err.message }), { type: 'error' });
         }
       };
       reader.readAsText(f);
@@ -501,8 +501,8 @@ function renderSnapshotsModalContent(body) {
       delBtn.type = 'button';
       delBtn.className = 'danger-btn';
       delBtn.textContent = L('common.btn_delete');
-      delBtn.onclick = () => {
-        if (!confirm(L('bp.del_confirm', { name: snap.name }))) return;
+      delBtn.onclick = async () => {
+        if (!(await showConfirmDialog(L('bp.del_confirm', { name: snap.name }), { danger: true }))) return;
         deleteSnapshot(snap.id);
         const stErr = typeof getLastSnapshotStorageError === 'function' ? getLastSnapshotStorageError() : null;
         if (stErr && typeof notifyStorageWriteFailure === 'function') notifyStorageWriteFailure(stErr.message);

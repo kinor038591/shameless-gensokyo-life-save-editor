@@ -151,8 +151,8 @@ function _buildOngoingDatesSection(shownOngoing, rerenderSelf, isEmbedded) {
     stopBtn.className = 'small-btn danger-btn';
     stopBtn.textContent = _dtL('modal.dates.ongoing.btn_abort', '🛑 中斷約會');
     stopBtn.title = _dtL('modal.dates.ongoing.btn_abort.tip', '直接刪除進行中約會紀錄 (date_now)，雙方立即恢復自由互動');
-    stopBtn.onclick = () => {
-      if (!confirm(_dtL('modal.dates.ongoing.confirm_abort', '確定要立即中斷【{man} × {hero}】的進行中約會嗎？（雙方將恢復一般互動，可由本次異動確認還原）', { man: mName, hero: hName }))) return;
+    stopBtn.onclick = async () => {
+      if (!(await showConfirmDialog(_dtL('modal.dates.ongoing.confirm_abort', '確定要立即中斷【{man} × {hero}】的進行中約會嗎？（雙方將恢復一般互動，可由本次異動確認還原）', { man: mName, hero: hName }), { danger: true }))) return;
       if (cancelOngoingDate(saveData, manKey)) afterMutate();
     };
     right.appendChild(stopBtn);

@@ -49,7 +49,7 @@ const HELP_CONFIG = {
 };
 
 // 更新日誌版本清單（由新到舊；第 0 筆自動掛載「目前版本」徽章，其餘依序排列）
-const CHANGELOG_VERSIONS = ['v0_8', 'v0_7', 'v0_6', 'v0_5', 'v0_4', 'v0_3', 'v0_2', 'v0_1'];
+const CHANGELOG_VERSIONS = ['v0_9', 'v0_8', 'v0_7', 'v0_6', 'v0_5', 'v0_4', 'v0_3', 'v0_2', 'v0_1'];
 const CHANGELOG_VISIBLE_COUNT = 3;
 
 let currentHelpTab = "guide"; // "guide" | "changelog" | "about"
@@ -76,10 +76,10 @@ function copySavePathToClipboard(btnEl) {
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(path).then(onCopied).catch(() => {
-      prompt(L('help.copy_fallback'), path);
+      showCopyFallbackDialog(L('help.copy_fallback'), path);
     });
   } else {
-    prompt(L('help.copy_fallback'), path);
+    showCopyFallbackDialog(L('help.copy_fallback'), path);
   }
 }
 

@@ -39,7 +39,7 @@ function _labL(key, fallback, vars = null) {
   return out;
 }
 
-// 供 main.js 與設定中心連動：決定是否顯示「🔬 實機測試沙盒」子頁
+// 供 main.js 與設定中心連動：決定是否顯示「🔬 實機測試沙盒」子頁（預設隱藏）
 function isLabSandboxEnabled() {
   if (typeof loadEditorGlobalPrefs === 'function') {
     const prefs = loadEditorGlobalPrefs();
@@ -47,7 +47,7 @@ function isLabSandboxEnabled() {
       return prefs.showLabSandbox;
     }
   }
-  return true;
+  return false;
 }
 
 const LAB_FORBIDDEN_SEGMENTS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -796,8 +796,8 @@ function _buildLabJsonProbeCard() {
       delBtn.className = 'small-btn danger-btn';
       delBtn.disabled = !res.exists;
       delBtn.textContent = _labL('lab.probe.btn_delete', '🗑️ 刪除此鍵');
-      delBtn.onclick = () => {
-        if (!confirm(`確定刪除存檔路徑「${pathDisplay}」嗎？（可於頂部「📋 本次異動確認」還原）`)) return;
+      delBtn.onclick = async () => {
+        if (!(await showConfirmDialog(`確定刪除存檔路徑「${pathDisplay}」嗎？（可於頂部「📋 本次異動確認」還原）`, { danger: true }))) return;
         const dr = _deleteLabPath(saveData, parsedPath.segments);
         if (!dr.ok) {
           _labProbeStatus = { kind: 'err', msg: dr.error };

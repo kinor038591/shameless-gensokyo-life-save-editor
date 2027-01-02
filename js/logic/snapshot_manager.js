@@ -21,7 +21,7 @@ const EDITOR_GLOBAL_PREFS_DEFAULT = {
   confirmChangesBeforeExport: false,
   snapshotAutoApply: true,
   snapshotAutoReminderMode: 'banner', // 'banner' | 'confirm' | 'silent'
-  showLabSandbox: true // v4.10：實驗室「🔬 實機測試沙盒」子頁開關（開發期預設開啟，正式公開可於設定切換）
+  showLabSandbox: false // v0.9：實驗室「🔬 實機測試沙盒」子頁預設隱藏，需於設定中心手動開啟
 };
 
 const CHART_RIVALRY_FILTERS = new Set(['all', 'active', 'sex']);
@@ -888,4 +888,58 @@ function resetAllEditorPrefsStorage() {
     if (!_trySnapStorageRemove(k)) allOk = false;
   });
   return { cleared: allOk, ok: allOk, reason: allOk ? '' : (_lastSnapshotStorageError?.message || 'StorageError') };
+}
+
+function listEditorPrefStorageItems() {
+  return ALL_EDITOR_PREF_KEYS.map(key => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return { key, stored: false, bytes: 0 };
+      return { key, stored: true, bytes: (key.length + raw.length) * 2 };
+    } catch (_) {
+      return { key, stored: false, bytes: 0 };
+    }
+  });
+}
+
+function removeEditorPrefKey(key) {
+  if (!ALL_EDITOR_PREF_KEYS.includes(key)) {
+    return { ok: false, key: String(key || ''), reason: 'invalid_key' };
+  }
+  _lastSnapshotStorageError = null;
+  const ok = _trySnapStorageRemove(key);
+  return { ok, key, reason: ok ? '' : (_lastSnapshotStorageError?.message || 'StorageError') };
+}
+
+function estimateEditorStorageBytes() {
+  const measureKeys = (keys) => {
+    let bytes = 0;
+    let count = 0;
+    keys.forEach(k => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw !== null) {
+          bytes += (k.length + raw.length) * 2;
+          count++;
+        }
+      } catch (_) {}
+    });
+    return { bytes, count };
+  };
+  const bpKeys = [
+    typeof BP_MAN_STORAGE_KEY !== 'undefined' ? BP_MAN_STORAGE_KEY : 'sgl_editor_blueprints_man',
+    typeof BP_HERO_STORAGE_KEY !== 'undefined' ? BP_HERO_STORAGE_KEY : 'sgl_editor_blueprints_hero',
+    typeof BP_PC_STORAGE_KEY !== 'undefined' ? BP_PC_STORAGE_KEY : 'sgl_editor_blueprints_pc',
+    typeof BP_ROSTER_STORAGE_KEY !== 'undefined' ? BP_ROSTER_STORAGE_KEY : 'sgl_editor_recruit_rosters'
+  ];
+  const prefStat = measureKeys(ALL_EDITOR_PREF_KEYS);
+  const snapStat = measureKeys([SNAPSHOTS_STORAGE_KEY]);
+  const bpStat = measureKeys(bpKeys);
+  return {
+    totalBytes: prefStat.bytes + snapStat.bytes + bpStat.bytes,
+    prefBytes: prefStat.bytes,
+    snapBytes: snapStat.bytes,
+    bpBytes: bpStat.bytes,
+    keyCount: prefStat.count + snapStat.count + bpStat.count
+  };
 }

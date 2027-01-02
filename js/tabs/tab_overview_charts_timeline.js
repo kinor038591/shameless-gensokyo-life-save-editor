@@ -142,7 +142,7 @@ async function addExternalTrendFiles(fileList, onDone) {
   }
 
   if (errors.length > 0) {
-    alert(L('ov.chart.trend_parse_err', { files: errors.join(', ') }));
+    showToast(L('ov.chart.trend_parse_err', { files: errors.join(', ') }), { type: 'error' });
   }
   if (typeof onDone === 'function') onDone();
 }

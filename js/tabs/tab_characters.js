@@ -18,6 +18,10 @@ function saveTab1Prefs() {
   try { localStorage.setItem(TAB1_PREFS_KEY, JSON.stringify(tab1Prefs)); } catch (_) {}
 }
 
+function resetTab1PrefsState() {
+  tab1Prefs.rightTab = 'relations';
+}
+
 // B7A-BUG-02：Tab 1 通用懶寫入數值／字典輸入（瀏覽角色頁零新增鍵；歸預設且原檔無此鍵時自動 delete）
 function createTab1LazyNumInput(getTarget, ensureTarget, prop, defaultVal, initPath, onAfterDelete = null) {
   const curTarget = getTarget();
@@ -187,8 +191,8 @@ function openKnowledgeModal(holderType, holderKey = null, opts = {}) {
     clearBtn.style.padding = '5px 10px';
     clearBtn.textContent = L('modal.intel.btn_clear');
     clearBtn.disabled = list.length === 0;
-    clearBtn.onclick = () => {
-      if (!confirm(L('modal.intel.confirm_clear', { name: holderName, n: list.length }))) return;
+    clearBtn.onclick = async () => {
+      if (!(await showConfirmDialog(L('modal.intel.confirm_clear', { name: holderName, n: list.length }), { danger: true }))) return;
       holderObj.knowledge = [];
       notifyDataChanged();
     };

@@ -338,9 +338,9 @@ function renderResidentsManagerModal(body, opts = null) {
         selfTag: `man:${mKey}`,
         occMap,
         includePcRoom: false,
-        onChange: (val) => {
+        onChange: async (val) => {
           if (!val) {
-            const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
+            const chk = await _confirmClearManLodgers(mKey, mObj.name || mKey);
             if (!chk.confirmed) {
               notifyDataChanged();
               return;
@@ -434,8 +434,8 @@ function renderResidentsManagerModal(body, opts = null) {
         outBtn.type = 'button';
         outBtn.className = 'danger-btn';
         outBtn.textContent = L('map_ui.btn_unset_room');
-        outBtn.onclick = () => {
-          const chk = _confirmClearManLodgers(mKey, mObj.name || mKey);
+        outBtn.onclick = async () => {
+          const chk = await _confirmClearManLodgers(mKey, mObj.name || mKey);
           if (!chk.confirmed) return;
           if (typeof moveManRoom === 'function') {
             moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });

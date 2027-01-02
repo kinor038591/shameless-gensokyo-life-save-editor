@@ -884,14 +884,14 @@ function _renderCleanupSubView(wrap) {
     bbBtn.className = 'small-btn danger-btn';
     bbBtn.style.alignSelf = 'flex-start';
     bbBtn.textContent = _intL('intimacy.cleanup.btn_both', '🧹 執行：雙向全清此對象');
-    bbBtn.onclick = () => {
+    bbBtn.onclick = async () => {
       const extraWarn = warnTexts.length > 0 ? `\n\n${warnTexts.join('\n')}` : '';
       const msg = _intL(
         'intimacy.cleanup.confirm_both',
         '確定要雙向全清【{hero} × {actor}】的親密經歷與帳本嗎？{warn}',
         { hero: getHeroineName(_cleanupHeroKey, true), actor: _intActorLabel(_cleanupActorKey), warn: extraWarn }
       );
-      if (!confirm(msg)) return;
+      if (!(await showConfirmDialog(msg, { danger: true }))) return;
       if (typeof wipeHeroineHistoryScoped === 'function') {
         wipeHeroineHistoryScoped(_cleanupHeroKey, _cleanupActorKey, 'both');
         notifyDataChanged();
