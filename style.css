@@ -1657,7 +1657,7 @@ table.ov-heat-table td.ov-heat-cell:hover { filter: brightness(1.12); }
 .diff-sum-detail { color: var(--text-sub); font-size: 0.94em; overflow-wrap: anywhere; }
 .diff-sum-acts { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
 
-/* v4.4 高版本存檔自動提醒條 */
+/* 高版本存檔自動提醒條 */
 .ver-warn-banner {
   display: flex;
   justify-content: space-between;
@@ -2219,7 +2219,7 @@ table.ov-heat-table td.ov-heat-cell:hover { filter: brightness(1.12); }
 .title-estate-row.is-open { border-color: #a6e3a155; }
 .title-estate-meta { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 
-/* v4.4.1：泳道圖單日膠囊與 Diff 整頁拖曳高亮 */
+/* 泳道圖單日膠囊與 Diff 整頁拖曳高亮 */
 .chart-sw-capsule { cursor: pointer; }
 .chart-sw-capsule:hover rect { filter: brightness(1.25); stroke-width: 2.4px; }
 .diff-host { border-radius: 8px; transition: box-shadow 0.14s; }
@@ -3688,7 +3688,7 @@ table.chart-parts-matrix th.is-sort-active {
   margin-bottom: 10px;
 }
 
-/* === v4.9.3：主角摘要條特殊日期事件按鈕 & 相片編輯彈窗雙欄排版 === */
+/* === 主角摘要條特殊日期事件按鈕 & 相片編輯彈窗雙欄排版 === */
 .ov-event-btn {
   white-space: nowrap;
 }
@@ -3792,7 +3792,7 @@ table.chart-parts-matrix th.is-sort-active {
   }
 }
 
-/* === v4.9.3 Batch 2A/2B：偏好折疊小鈕 & 約會撞期與地點歷史樣式 === */
+/* === 偏好折疊小鈕 & 約會撞期與地點歷史樣式 === */
 button.taste-fold-btn {
   background: #f5c2e712;
   color: #f5c2e7;
@@ -3844,7 +3844,7 @@ tr.date-new-row td:first-child {
   margin-bottom: 12px;
 }
 
-/* === v4.9.3 Batch 3/4：本次異動確認彈窗、數值快照橫幅與設定中心樣式 === */
+/* === 本次異動確認彈窗、數值快照橫幅與設定中心樣式 === */
 .changes-modal-body {
   display: flex;
   flex-direction: column;
@@ -4154,7 +4154,7 @@ button.danger-btn.settings-reset-all-btn {
   }
 }
 
-/* === v4.9.4+：首頁聲明內嵌導覽鈕與「關於本工具與連結」卡片排版 === */
+/* === 首頁聲明內嵌導覽鈕與「關於本工具與連結」卡片排版 === */
 button.notice-inline-link {
   background: transparent;
   border: none;
@@ -4202,7 +4202,7 @@ button.notice-inline-link:hover {
   border-top: 1px dashed #313244;
 }
 
-/* === v4.10 Batch 2：跨周目進度檔 (progress.json) 管理彈窗樣式 === */
+/* === 跨周目進度檔 (progress.json) 管理彈窗樣式 === */
 .progress-modal-body {
   display: flex;
   flex-direction: column;
@@ -4307,7 +4307,7 @@ button.notice-inline-link:hover {
   margin-left: auto;
 }
 
-/* === v4.10 Batch 3：第七主分頁「🧪 實驗室與劇本」實機測試沙盒樣式 === */
+/* === 第九主分頁「🧪 實驗與情境」實機測試沙盒樣式 === */
 .lab-sandbox-wrap {
   display: flex;
   flex-direction: column;
@@ -4482,7 +4482,7 @@ button.notice-inline-link:hover {
   border-radius: 6px;
 }
 
-/* === v4.11 Batch 5：9 大語意主分頁內嵌子頁統一樣式微調 === */
+/* === 9 大語意主分頁內嵌子頁統一樣式微調 === */
 .dates-embedded,
 .external-progress-subtab {
   margin-bottom: 0;
@@ -4508,7 +4508,7 @@ button.notice-inline-link:hover {
   margin-top: 0;
 }
 
-/* === v4.11 UI Polish：工具列極簡化 ＋ 內嵌子分頁雙／三欄響應式排版（不影響原彈窗） === */
+/* === 工具列極簡化 ＋ 內嵌子分頁雙／三欄響應式排版 === */
 .nav-btn[data-sec="external"].has-progress-loaded:not(.active) {
   border-color: #cba6f799;
 }
@@ -4803,7 +4803,7 @@ table.rel-table .badge-day {
   font-size: 0.88rem;
 }
 
-/* === v4.11.3：記憶寶珠列表 ⇄ 專注檢視頁（雙軸折線圖 ＋ 逐步影格時間軸 ＋ 代入感抽屜） === */
+/* === 記憶寶珠列表 ⇄ 專注檢視頁（雙軸折線圖 ＋ 逐步影格時間軸 ＋ 代入感抽屜） === */
 .orb-list-subbox {
   border: 1px solid #45475a;
   border-radius: 6px;
@@ -5325,7 +5325,7 @@ input[type="text"].orb-timeline-search {
   cursor: help;
 }
 
-/* === v4.11.4：progress.json 跨周目繼承與能力高峰編輯卡片樣式 === */
+/* === progress.json 跨周目繼承與能力高峰編輯卡片樣式 === */
 .progress-edit-card {
   display: flex;
   flex-direction: column;
@@ -5404,7 +5404,7 @@ input[type="text"].orb-timeline-search {
   margin-top: 2px;
 }
 
-/* === v4.11.5：Tab 3-3 進行中親密實況 (ongoing_sex) 監控與進階實驗樣式 === */
+/* === Tab 3-3 進行中親密實況 (ongoing_sex) 監控與進階實驗樣式 === */
 .ongoing-top-bar {
   display: flex;
   justify-content: space-between;
@@ -5706,7 +5706,7 @@ input[type="text"].orb-timeline-search {
   white-space: pre;
 }
 
-/* === v4.11.6：Tab 3-1 現行懷孕與產後直編 ＋ Tab 3-3 經歷清理與還原樣式 === */
+/* === Tab 3-1 現行懷孕與產後直編 ＋ Tab 3-3 經歷清理與還原樣式 === */
 .preg-view-bar {
   display: flex;
   justify-content: space-between;
@@ -5887,7 +5887,7 @@ input[type="text"].orb-timeline-search {
   border-left: 4px solid #f38ba8;
 }
 
-/* === v4.11.6 Batch 2：自適應下拉、既有懷孕覆寫警示、殘留清理總表與定向抹除影響警示 === */
+/* === 自適應下拉、既有懷孕覆寫警示、殘留清理總表與定向抹除影響警示 === */
 .w-sel-auto {
   width: auto;
   min-width: 110px;
@@ -5929,7 +5929,7 @@ input[type="text"].orb-timeline-search {
   line-height: 1.45;
 }
 
-/* === v4.11.6 修補：Tab 4-1 進行中約會 (date_now) 實況面板樣式 === */
+/* === Tab 4-1 進行中約會 (date_now) 實況面板樣式 === */
 .date-now-section {
   display: flex;
   flex-direction: column;
@@ -6060,7 +6060,7 @@ input[type="text"].orb-timeline-search {
   cursor: help;
 }
 
-/* === v4.11.6 收尾修補：進階彈窗頂部捷徑列與原始鍵名開關樣式 === */
+/* === 進階彈窗頂部捷徑列與原始鍵名開關樣式 === */
 .adv-topbar-wrap {
   display: flex;
   flex-direction: column;
@@ -6587,7 +6587,7 @@ input[type="text"].orb-timeline-search {
   color: var(--text-sub);
 }
 
-/* === v4.11.7 潤飾：說明彈窗「功能詳解」手風琴樣式 === */
+/* === 說明彈窗「功能詳解」手風琴樣式 === */
 .help-guide-wrap {
   display: flex;
   flex-direction: column;
@@ -6677,7 +6677,7 @@ input[type="text"].orb-timeline-search {
   color: var(--text-main);
 }
 
-/* === v4.11.8：寶珠女角名稱轉換列樣式 === */
+/* === 寶珠女角名稱轉換列樣式 === */
 .orb-drawer-hero-row {
   padding-top: 6px;
   border-top: 1px dashed #313244;
@@ -6855,7 +6855,7 @@ input[type="text"].tab1-build-unknown-inp {
   font-weight: 700;
 }
 
-/* === v4.11.10：Tab 4「🤝 出借許可 (man_ok)」矩陣與新增流言工具列 === */
+/* === Tab 4「🤝 出借許可 (man_ok)」矩陣與新增流言工具列 === */
 .rumor-add-bar {
   display: flex;
   flex-wrap: wrap;

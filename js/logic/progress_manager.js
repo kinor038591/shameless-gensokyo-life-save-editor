@@ -1,4 +1,4 @@
-// === 共用遊戲邏輯層：progress_manager.js（v4.10 Batch 2：progress.json 雙檔純邏輯引擎，嚴格零 DOM／零 alert・confirm） ===
+// === 共用遊戲邏輯層：progress_manager.js（progress.json 雙檔純邏輯引擎，嚴格零 DOM／零 alert・confirm） ===
 
 let progressData = null;
 let initialProgressData = null;

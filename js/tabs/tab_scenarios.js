@@ -1,4 +1,4 @@
-// === 主分頁「🧪 實驗與情境」（tab_scenarios.js）：🎬 情境設定與共用嵌入式情境面板（v4.11 去 macro 化） ===
+// === 主分頁「🧪 實驗與情境」（tab_scenarios.js）：🎬 情境設定與共用嵌入式情境面板 ===
 
 const SCENARIO_STANDALONE_IDS = [
   'lover',

@@ -1,4 +1,4 @@
-// === 共用彈窗：📸 數值快照與讀檔自動套用管理（v4.9.3：對接 modal_changes.js 插槽 ＋ 預覽挑項 ＋ 編輯 ＋ 讀檔確認） ===
+// === 共用彈窗：📸 數值快照與讀檔自動套用管理（對接 modal_changes.js 插槽 ＋ 預覽挑項 ＋ 編輯 ＋ 讀檔確認） ===
 
 const _selectedSnapshotIds = new Set();
 let _snapPresetDrawerOpen = false;

@@ -1,4 +1,4 @@
-// === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 (v4.11 架構重整) ===
+// === 主入口與九大分頁路由、顯示偏好設定與鍵盤快捷鍵 ===
 // 編輯器與對應版本唯一來源位於 js/core/core.js (APP_VERSION_CONFIG / EDITOR_VERSION)
 
 const CONTENT_MEN_PATTERN_LABELS = {
@@ -835,7 +835,7 @@ function compareManKeys(a, b) {
   return String(a).localeCompare(String(b));
 }
 
-// v4.12：getActiveManKeys / getGoneManKeys 統一由 js/logic/game_logic.js 單一事實來源提供（避免全域函式重複覆寫）
+// getActiveManKeys / getGoneManKeys 統一由 js/logic/game_logic.js 單一事實來源提供（避免全域函式重複覆寫）
 
 function getValidLastDynamicSubTab() {
   if (!saveData) return 'pc';

@@ -897,7 +897,7 @@ function formatPlayerDiffSummaryText(renderedSections, resA, resB, shownCount) {
 
 
 // ==========================================
-// v4.9.3 共用純邏輯層：本次異動遞迴 Diff、路徑翻譯、路由解析與安全還原（嚴格零 DOM ／ 零 window ／ 零間接 L）
+// 共用純邏輯層：本次異動遞迴 Diff、路徑翻譯、路由解析與安全還原（嚴格零 DOM ／ 零 window ／ 零間接 L）
 // ==========================================
 
 function _isDiffPlainObj(v) {

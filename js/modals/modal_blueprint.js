@@ -1,4 +1,4 @@
-// === 共用彈窗：📋 角色範本與依原型重骰彈窗（v4.9.2：自 blueprint_manager.js 拆離，供 Tab 2 總表、單角彈窗與職業介紹所共用） ===
+// === 共用彈窗：📋 角色範本與依原型重骰彈窗（自 blueprint_manager.js 拆離，供角色總表、單角彈窗與職業介紹所共用） ===
 
 const _bpSelectedId = {};
 const _bpPendingRerollByKey = {}; // { [selKey]: { bp, saveRef, objRef, lockedFields: Set, lockedTalents: Set } }

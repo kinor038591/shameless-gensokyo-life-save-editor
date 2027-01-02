@@ -1,4 +1,4 @@
-// === 共用彈窗層：modal_progress.js（v4.10 Batch 2：🗂️ 跨周目進度檔 progress.json 獨立管理彈窗） ===
+// === 共用彈窗層：modal_progress.js（🗂️ 跨周目進度檔 progress.json 獨立管理彈窗） ===
 
 let _progressModalActiveTab = 'achievements';
 let _progressModalSearch = '';

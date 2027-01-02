@@ -2195,7 +2195,7 @@ function recalcSexTotals(hKey, opts = null) {
 }
 
 // ==========================================
-// v4.9.3 共用純邏輯契約：全存檔約會彙整與特殊日期事件行程衝突偵測（嚴格零 DOM）
+// 共用純邏輯契約：全存檔約會彙整與特殊日期事件行程衝突偵測（嚴格零 DOM）
 // ==========================================
 
 function collectAllDatePlans(root = null) {
@@ -2740,7 +2740,7 @@ function revertOngoingDate(root, initRoot, manKey) {
 
 
 // ============================================================================
-// 全站動態房名與建築前綴統一引擎（v4.11.8；嚴格零 DOM／零全域視窗依賴）
+// 全站動態房名與建築前綴統一引擎（嚴格零 DOM／零全域視窗依賴）
 // - 宅邸空房 (room_1~5) 與長屋 (nagaya_room_1~5) 依實際住戶動態顯示（room_pc 固定不變）
 // - 支援「區域名稱內脈絡 (withBuildingPrefix: false)」與「獨立地點脈絡 (withBuildingPrefix: true)」
 // - 獨立地點脈絡亦自動區分宅邸起居室 (living) 與長屋起居室 (nagaya_living)
@@ -2887,7 +2887,7 @@ function getDynamicRoomTooltip(roomId, root = null) {
 
 
 // ==========================================
-// v4.11.9：主角與房客強精劑生效判定、尺寸升階計算與開關懶寫入（嚴格零 DOM）
+// 主角與房客強精劑生效判定、尺寸升階計算與開關懶寫入（嚴格零 DOM）
 // ==========================================
 const PENIS_SIZE_ORDER = ['tiny', 'small', 'large', 'huge'];
 
@@ -2951,7 +2951,7 @@ function toggleActorStaminaDay(actor, enable, initActor = null, root = null) {
 
 
 // ==========================================
-// v4.11.10：「和他可以」出借許可 (sides.pc.man_ok) 與人里流言建構純邏輯（嚴格零 DOM）
+// 「和他可以」出借許可 (sides.pc.man_ok) 與人里流言建構純邏輯（嚴格零 DOM）
 // ==========================================
 const MAN_OK_LEVELS = ['', 'oral', 'condom', 'all'];
 

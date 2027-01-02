@@ -1,4 +1,4 @@
-// === 共用遊戲邏輯層：ongoing_sex_logic.js（v4.11.5：ongoing_sex 進行中親密實況純邏輯引擎，嚴格零 DOM／零全域視窗依賴／零 alert・confirm） ===
+// === 共用遊戲邏輯層：ongoing_sex_logic.js（ongoing_sex 進行中親密實況純邏輯引擎，嚴格零 DOM／零全域視窗依賴／零 alert・confirm） ===
 
 const ONGOING_CREAMPIE_STANCES = ['', 'ok', 'wants', 'refuse', 'stealth', 'broken_promise'];
 const ONGOING_AI_ANSWERS = ['', 'condom_yes', 'condom_no'];

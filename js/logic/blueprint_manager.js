@@ -677,7 +677,7 @@ function detectHeroineOfficialPresetId(hObj) {
 }
 
 // ==========================================
-// 2.5. 主角純淨範本與重骰引擎（v4.11.9：支援分區套用、單項保留／留牌鎖定與零靜默汙染）
+// 2.5. 主角純淨範本與重骰引擎（支援分區套用、單項保留／留牌鎖定與零靜默汙染）
 // ==========================================
 function _bpPcL(key, fallback) {
   if (typeof L !== 'function') return fallback;
@@ -1138,7 +1138,7 @@ function importAllBlueprintsPayload(parsed) {
   return { ok: true, manCount, heroCount, pcCount, rosterCount };
 }
 
-// v4.9.3 共用契約：清除全部範本與候選人組合（含防禦性清理遺留鍵 sgl_editor_blueprints_v1；供 Batch 4 設定中心呼叫，嚴格零 DOM）
+// 共用契約：清除全部範本與候選人組合（含防禦性清理遺留鍵 sgl_editor_blueprints_v1；供設定中心呼叫，嚴格零 DOM）
 function resetAllBlueprintsAndRosters() {
   const keys = [
     BP_MAN_STORAGE_KEY,

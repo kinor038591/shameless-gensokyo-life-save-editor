@@ -1046,7 +1046,7 @@ const AnalyticsEngine = (() => {
       ? getEffectiveDangerCycleTarget()
       : 3;
 
-    // v4.11.9 實測鎖定：pc.talents 與 men.*.talents 共用格式且 potent 對主角即時生效
+    // 實測鎖定：pc.talents 與 men.*.talents 共用格式且 potent 對主角即時生效
     const hasActorTalent = (actorId, tid) => {
       const t = actorId === 'pc' ? (r.pc?.talents || []) : (r.men?.[actorId]?.talents || []);
       return Array.isArray(t) && t.some(x => x?.id === tid);

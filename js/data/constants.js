@@ -299,7 +299,7 @@ function getArtPresetOptions() {
   ];
 }
 
-// 13 項女角後天／敏感素質（v4.9.3 補入實檔確認之 distrust；其中 motherly / sensitive_* 部分新女角開局即跨池持有）
+// 13 項女角後天／敏感素質（含實檔確認之 distrust；其中 motherly / sensitive_* 部分新女角開局即跨池持有）
 const _ACQUIRED_HEROINE_TALENT_IDS = [
   "sensitive_mouth", "sensitive_breast", "sensitive_pussy", "lewd", "creampie_lover",
   "cheater", "motherly", "tells_all", "exhibitionist", "milk", "seducer", "sells_body", "distrust"

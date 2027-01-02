@@ -1189,7 +1189,7 @@ function createInput(obj, prop, type = "text", optionKey = null, onChangeCallbac
   return wrap;
 }
 
-// v4.12：懶建立子物件代理（純渲染零寫入，點選時才建父鍵、復原回空且原檔缺鍵時自動剪枝）
+// 懶建立子物件代理（純渲染零寫入，點選時才建父鍵、復原回空且原檔缺鍵時自動剪枝）
 function makeLazySubObj(parentObj, childKey, parentInitPath = null) {
   return {
     __lazySubObj: true,

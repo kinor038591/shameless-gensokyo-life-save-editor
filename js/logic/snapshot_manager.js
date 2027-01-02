@@ -1,4 +1,4 @@
-// === 共用純資料層：數值快照與全域偏好管理引擎（v4.9.3：嚴格零 DOM ／ 零 alert/confirm ／ 雙向對稱與剪枝還原） ===
+// === 共用純資料層：數值快照與全域偏好管理引擎（嚴格零 DOM ／ 零 alert/confirm ／ 雙向對稱與剪枝還原） ===
 
 const EDITOR_GLOBAL_PREFS_KEY = 'sgl_editor_prefs_v1';
 const SNAPSHOTS_STORAGE_KEY = 'sgl_editor_snapshots_v1';

@@ -1,4 +1,4 @@
-// === 共用遊戲邏輯層：intimacy_logic.js（v4.11.6：現行懷孕與產後直編 ＋ 全女角殘留／創傷／出軌掃描與定向抹除預檢，嚴格零 DOM／零全域視窗依賴／零 alert・confirm） ===
+// === 共用遊戲邏輯層：intimacy_logic.js（現行懷孕與產後直編 ＋ 全女角殘留／創傷／出軌掃描與定向抹除預檢，嚴格零 DOM／零全域視窗依賴／零 alert・confirm） ===
 
 const PREG_CONCEIVED_HOW_VALUES = ['drunk', 'forced']; // 實檔已觀測值（空字串表一般／未標記）
 

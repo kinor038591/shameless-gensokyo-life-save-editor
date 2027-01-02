@@ -411,7 +411,7 @@ function buildOverviewRoomWithLiveTags(charId, roomId, liveWorld) {
   const tagNodes = [];
   const shownPartners = new Set();
 
-  // v4.9.3：即時互動與獨處標籤維持純狀態展示與懸停說明，取消意外跳頁
+  // 即時互動與獨處標籤維持純狀態展示與懸停說明，不觸發意外跳頁
   const makeTag = (text, styleCss, tip) => {
     const sp = document.createElement('span');
     sp.className = 'mini-tag';
@@ -768,7 +768,7 @@ function renderStatusBoardOverview(area) {
     const pcDateN = Array.isArray(pc.date_plans) ? pc.date_plans.filter(dp => dp && !dp.met).length : 0;
     const pcIntelN = Array.isArray(pc.knowledge) ? pc.knowledge.length : 0;
 
-    // v4.9.3：主角摘要條同列顯示特殊日期事件按鈕（唯讀偵測，點擊原地開啟方案 B 事件彈窗）
+    // 主角摘要條同列顯示特殊日期事件按鈕（唯讀偵測，點擊原地開啟事件彈窗）
     {
       const curDay = Number(saveData.day) || 1;
       const fmtEv = (id) => (typeof getDailyEventDef === 'function')
@@ -1103,7 +1103,7 @@ function renderStatusBoardOverview(area) {
     tdRoom.appendChild(buildOverviewRoomWithLiveTags(mKey, m.room, liveWorld));
     tr.appendChild(tdRoom);
 
-    // 3. 偏好 / 目標（v4.9.3：全面 DOM 化、接入共用非點擊偏好元件並取消目標與膠囊意外跳頁）
+    // 3. 偏好 / 目標（全面 DOM 化、接入共用非點擊偏好元件並避免目標與膠囊意外跳頁）
     const tdTaste = document.createElement('td');
     const hasMatches = typeof getManTasteMatchedHeroines === 'function' && getManTasteMatchedHeroines(mKey).length > 0;
     if (m.target) {

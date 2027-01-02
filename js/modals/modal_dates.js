@@ -1,4 +1,4 @@
-// === 共用彈窗：全角色約會計畫 (date_plans) 編輯器（v4.9.3：四視角切換 ＋ 雙向撞期警告 ＋ 條件鍵保留 ＋ 女角約會地點歷史） ===
+// === 共用彈窗：全角色約會計畫 (date_plans) 編輯器（四視角切換 ＋ 雙向撞期警告 ＋ 條件鍵保留 ＋ 女角約會地點歷史） ===
 
 function _dtL(key, fallback, vars = null) {
   if (typeof L === 'function') {

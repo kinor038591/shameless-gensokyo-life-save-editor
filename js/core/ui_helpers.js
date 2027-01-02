@@ -352,7 +352,7 @@ function createFoldableTalentPills({
   return { btn, detailBox, isOpen };
 }
 
-// 共用非點擊偏好命中膠囊元件（v4.9.3：全站統一零跳轉、支援 both_first / top_n / none 折疊與彈窗重繪）
+// 共用非點擊偏好命中膠囊元件（全站統一零跳轉、支援 both_first / top_n / none 折疊與彈窗重繪）
 function createTasteMatchChipsEl({
   mode = 'man_to_hero',       // 'man_to_hero' | 'hero_to_man'
   targetKey = null,           // mode==='man_to_hero' 時為 mKey（若傳 axesObj 則可略）；mode==='hero_to_man' 時為 hKey

@@ -2104,7 +2104,7 @@ function renderDrugHistoryListCard(area, logs) {
 
 
 // ==========================================
-// v4.11.10：「“和他可以” 出借許可矩陣」（heroines.<h>.sides.pc.man_ok）
+// 「“和他可以” 出借許可矩陣」（heroines.<h>.sides.pc.man_ok）
 // ==========================================
 function renderManOkManager(area) {
   if (!saveData?.heroines) {
