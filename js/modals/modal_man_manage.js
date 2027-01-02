@@ -1,11 +1,15 @@
 // === 共用彈窗：⚙️ 房客管理（新增、編號排序草稿、補齊缺號、房間變更與安全刪除）[實驗] ===
 
 let manManageShowLocked = false;
+let manManageAllowOverCap = false;
+let manManageAllowHomeless = false;
 let manManageDraft = null; // Array<{ origKey, targetKey }>，僅在有未套用順序變更時存在
 let lastManManageFeedback = '';
 
 if (typeof registerSessionResetHook === 'function') {
   registerSessionResetHook(() => {
+    manManageAllowOverCap = false;
+    manManageAllowHomeless = false;
     manManageDraft = null;
     lastManManageFeedback = '';
   });
@@ -137,11 +141,19 @@ function openAddResidentModal() {
   openManManageModal();
 }
 
-function _buildSessionRoomSelect(mKey, currentRoomId, disabled, disabledTip, onRoomChanged) {
+function _buildSessionRoomSelect(mKey, currentRoomId, disabled, disabledTip, onRoomChanged, { allowHomeless = false } = {}) {
   const sel = document.createElement('select');
   sel.className = 'man-room-select';
   sel.disabled = disabled;
   sel.title = disabled ? disabledTip : L('modal.man_manage.room_sel_tip');
+
+  if (allowHomeless || !currentRoomId) {
+    const hlOpt = document.createElement('option');
+    hlOpt.value = '';
+    hlOpt.textContent = L('modal.man_manage.opt_homeless');
+    if (!currentRoomId) hlOpt.selected = true;
+    sel.appendChild(hlOpt);
+  }
 
   const addGroup = (label, roomIds, icon) => {
     const og = document.createElement('optgroup');
@@ -190,13 +202,15 @@ function renderManManageModal(body) {
   const manKeys = getActiveManKeys();
   const housing = (typeof getResidentHousingStatus === 'function')
     ? getResidentHousingStatus(saveData)
-    : { activeMenCount: manKeys.length, maxMen: 5, freeHouseRooms: [], freeNagayaRooms: [] };
+    : { activeMenCount: manKeys.length, maxMen: 5, expMaxMen: 10, isOverCap: manKeys.length > 5, freeHouseRooms: [], freeNagayaRooms: [] };
   const totalFree = housing.freeHouseRooms.length + housing.freeNagayaRooms.length;
-  const isAtCap = housing.activeMenCount >= housing.maxMen;
-
+  const effCap = manManageAllowOverCap ? (housing.expMaxMen || 10) : housing.maxMen;
+  const isAtCap = housing.activeMenCount >= effCap;
+  const isOverNativeCap = housing.activeMenCount > housing.maxMen;
   const draftEntries = _getEffectiveDraftEntries();
   const pendingPairs = _getPendingOrderChangePairs();
   const hasPending = pendingPairs.length > 0;
+  const canAddWithRoom = !isAtCap && (totalFree > 0 || manManageAllowHomeless) && !hasPending;
   const lockedKeys = _getLockedManKeysSorted();
   const pendingLockTip = L('modal.man_manage.pending_lock_tip');
 
@@ -208,46 +222,85 @@ function renderManManageModal(body) {
   const statusBar = document.createElement('div');
   statusBar.className = 'add-man-meta';
   statusBar.style.marginBottom = '10px';
+  const countBadgeTxt = isOverNativeCap
+    ? L('modal.man_manage.badge_count_over', { cur: housing.activeMenCount, max: housing.maxMen })
+    : L('modal.man_manage.badge_count', { cur: housing.activeMenCount, max: effCap });
   statusBar.innerHTML = `
-    <span class="mini-tag ${isAtCap ? 'warn' : 'info'}">${L('modal.man_manage.badge_count', { cur: housing.activeMenCount, max: housing.maxMen })}</span>
-    <span class="mini-tag ${housing.freeHouseRooms.length === 0 ? 'warn' : ''}" title="${L('modal.man_manage.house_tip')}">${L('modal.man_manage.badge_house', { n: housing.freeHouseRooms.length })}</span>
-    <span class="mini-tag ${housing.freeNagayaRooms.length === 0 ? 'warn' : ''}" title="${L('modal.man_manage.nagaya_tip')}">${L('modal.man_manage.badge_nagaya', { n: housing.freeNagayaRooms.length })}</span>
+    <span class="mini-tag ${isAtCap || isOverNativeCap ? 'warn' : 'info'}">${escapeHtml(countBadgeTxt)}</span>
+    <span class="mini-tag ${housing.freeHouseRooms.length === 0 ? 'warn' : ''}" title="${escapeHtml(L('modal.man_manage.house_tip'))}">${escapeHtml(L('modal.man_manage.badge_house', { n: housing.freeHouseRooms.length }))}</span>
+    <span class="mini-tag ${housing.freeNagayaRooms.length === 0 ? 'warn' : ''}" title="${escapeHtml(L('modal.man_manage.nagaya_tip'))}">${escapeHtml(L('modal.man_manage.badge_nagaya', { n: housing.freeNagayaRooms.length }))}</span>
   `;
   topCard.appendChild(statusBar);
 
   const actionRow = document.createElement('div');
   actionRow.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:8px;';
 
-  // (a) 一鍵新增房客（最小空號、標準開局面板、自動配房 room_5→1 滿轉長屋 1→5）
+  // (a) 一鍵新增房客（最小空號、標準開局面板、自動配房 room_5→1 滿轉長屋 5→1；啟用流浪漢時滿房亦可新增無住房）
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'small-btn green-btn';
   addBtn.textContent = L('modal.man_manage.btn_add');
-  addBtn.disabled = isAtCap || totalFree === 0 || hasPending;
+  addBtn.disabled = !canAddWithRoom;
   if (hasPending) addBtn.title = pendingLockTip;
-  else if (isAtCap) addBtn.title = L('modal.man_manage.err_max_men', { max: housing.maxMen });
-  else if (totalFree === 0) addBtn.title = L('modal.man_manage.err_no_room');
+  else if (isAtCap) addBtn.title = L('modal.man_manage.err_max_men', { max: effCap });
+  else if (totalFree === 0 && !manManageAllowHomeless) addBtn.title = L('modal.man_manage.err_no_room');
   else addBtn.title = L('modal.man_manage.btn_tip');
 
   addBtn.onclick = () => {
     if (hasPending || typeof addExperimentalResidentMan !== 'function') return;
-    const res = addExperimentalResidentMan({ zone: 'auto', profileMode: 'default' });
+    const res = addExperimentalResidentMan({
+      zone: 'auto',
+      profileMode: 'default',
+      allowOverCap: manManageAllowOverCap,
+      allowHomeless: manManageAllowHomeless
+    });
     if (!res.ok) {
       showToast(res.reason === 'max_men'
-        ? L('modal.man_manage.err_max_men', { max: housing.maxMen })
+        ? L('modal.man_manage.err_max_men', { max: effCap })
         : L('modal.man_manage.err_no_room'), { type: 'warn' });
       return;
     }
     lastManManageFeedback = L('modal.man_manage.added_msg', {
       name: res.name,
       key: res.manKey,
-      room: formatRoomLabelSimple(res.roomId),
+      room: res.roomId ? formatRoomLabelSimple(res.roomId) : L('modal.man_manage.opt_homeless'),
       seq: res.menSeq
     });
     if (typeof renderSubNav === 'function') renderSubNav();
     notifyDataChanged();
   };
   actionRow.appendChild(addBtn);
+
+  if (manManageAllowHomeless) {
+    const addHlBtn = document.createElement('button');
+    addHlBtn.type = 'button';
+    addHlBtn.className = 'small-btn purple-btn';
+    addHlBtn.textContent = L('modal.man_manage.btn_add_homeless');
+    addHlBtn.title = hasPending ? pendingLockTip : L('modal.man_manage.btn_add_homeless_tip');
+    addHlBtn.disabled = isAtCap || hasPending;
+    addHlBtn.onclick = () => {
+      if (hasPending || typeof addExperimentalResidentMan !== 'function') return;
+      const res = addExperimentalResidentMan({
+        zone: 'homeless',
+        profileMode: 'default',
+        allowOverCap: manManageAllowOverCap,
+        allowHomeless: true
+      });
+      if (!res.ok) {
+        showToast(L('modal.man_manage.err_max_men', { max: effCap }), { type: 'warn' });
+        return;
+      }
+      lastManManageFeedback = L('modal.man_manage.added_msg', {
+        name: res.name,
+        key: res.manKey,
+        room: L('modal.man_manage.opt_homeless'),
+        seq: res.menSeq
+      });
+      if (typeof renderSubNav === 'function') renderSubNav();
+      notifyDataChanged();
+    };
+    actionRow.appendChild(addHlBtn);
+  }
 
   // (b) 補齊缺號（寫入草稿，確認後才實際重映射）
   const canFill = _canFillGapsNow();
@@ -281,6 +334,45 @@ function renderManManageModal(body) {
   actionRow.appendChild(lockedLbl);
 
   topCard.appendChild(actionRow);
+
+  // 實驗選項列：突破 5 人上限（預設關閉）＋ 允許無住房流浪漢（預設關閉）
+  const expRow = document.createElement('div');
+  expRow.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px; padding-top:8px; border-top:1px dashed #313244;';
+
+  const mkExpToggle = (checked, labelText, tipText, onChg) => {
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'display:inline-flex; align-items:center; gap:5px; font-size:0.82em; color:#f9e2af; cursor:pointer; user-select:none;';
+    lbl.title = tipText;
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = checked;
+    chk.onchange = (e) => { onChg(e.target.checked); renderManManageModal(body); };
+    lbl.append(chk, document.createTextNode(labelText));
+    return lbl;
+  };
+  expRow.append(
+    mkExpToggle(
+      manManageAllowOverCap,
+      L('modal.man_manage.exp_over_cap', { max: housing.expMaxMen || 10 }),
+      L('modal.man_manage.exp_over_cap_tip', { max: housing.expMaxMen || 10 }),
+      (v) => { manManageAllowOverCap = v; }
+    ),
+    mkExpToggle(
+      manManageAllowHomeless,
+      L('modal.man_manage.exp_homeless'),
+      L('modal.man_manage.exp_homeless_tip'),
+      (v) => { manManageAllowHomeless = v; }
+    )
+  );
+  topCard.appendChild(expRow);
+
+  if (manManageAllowOverCap || manManageAllowHomeless || isOverNativeCap) {
+    const expWarn = document.createElement('div');
+    expWarn.className = 'hint';
+    expWarn.style.cssText = 'margin-top:8px; margin-bottom:0; border-left:3px solid #fab387; color:#fab387;';
+    expWarn.textContent = L('modal.man_manage.exp_warn_banner');
+    topCard.appendChild(expWarn);
+  }
 
   const noteDiv = document.createElement('div');
   noteDiv.className = 'add-man-note';
@@ -374,8 +466,10 @@ function renderManManageModal(body) {
         const lockTag = isGone ? L('modal.man_manage.tag_gone') : L('modal.man_manage.tag_existing');
         const info = document.createElement('div');
         info.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
-        const roomHtml = (!isGone && mObj.own_room)
-          ? `<span class="mini-tag">📍 ${escapeHtml(formatRoomLabelSimple(mObj.own_room))}</span>`
+        const roomHtml = !isGone
+          ? (mObj.own_room
+              ? `<span class="mini-tag">📍 ${escapeHtml(formatRoomLabelSimple(mObj.own_room))}</span>`
+              : `<span class="mini-tag warn">${escapeHtml(L('modal.man_manage.homeless_badge'))}</span>`)
           : '';
         info.innerHTML = `<span class="mini-tag">${escapeHtml(row.origKey)}</span><strong>🧑 ${escapeHtml(mObj.name || row.origKey)}</strong><span class="mini-tag ${isGone ? 'warn' : ''}">${escapeHtml(lockTag)}</span>${roomHtml}`;
 
@@ -411,18 +505,18 @@ function renderManManageModal(body) {
       const controls = document.createElement('div');
       controls.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
 
-      // 房間下拉選單（有未套用順序變更時暫時鎖定）
+      // 房間下拉選單（有未套用順序變更時暫時鎖定；啟用流浪漢開關時允許切換無住房）
       const roomSel = _buildSessionRoomSelect(row.origKey, mObj.own_room, hasPending, pendingLockTip, (nextRoom) => {
-        const res = changeSessionManRoom(row.origKey, nextRoom);
+        const res = changeSessionManRoom(row.origKey, nextRoom, saveData, initialSaveData, { allowHomeless: manManageAllowHomeless });
         if (res.ok && !res.unchanged) {
           lastManManageFeedback = L('modal.man_manage.room_changed_msg', {
             name: res.name,
             key: res.manKey,
-            room: formatRoomLabelSimple(res.roomId)
+            room: res.roomId ? formatRoomLabelSimple(res.roomId) : L('modal.man_manage.opt_homeless')
           });
           notifyDataChanged();
         }
-      });
+      }, { allowHomeless: manManageAllowHomeless });
       controls.appendChild(roomSel);
 
       // ▲ / ▼ 調整編號順序（僅修改草稿）

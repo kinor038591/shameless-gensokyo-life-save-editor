@@ -808,11 +808,17 @@ const AnalyticsEngine = (() => {
       const raisedBy = preg.raised_by || '';
       const known = Boolean(preg.known);
       const isPreg = days > 0 || Boolean(by);
-      const rawBd = Number(self.birth_days);
-      const birthDays = (self.birth_days !== undefined && self.birth_days !== null && self.birth_days !== '' && Number.isFinite(rawBd) && rawBd > 0)
-        ? Math.round(rawBd)
-        : 14;
-      const awareDay = Math.max(1, Math.floor(birthDays / 2));
+      const bdInfo = (typeof getHeroineBirthDaysInfo === 'function')
+        ? getHeroineBirthDaysInfo(h)
+        : (() => {
+            const rawBd = Number(self.birth_days);
+            const bd = (self.birth_days !== undefined && self.birth_days !== null && self.birth_days !== '' && Number.isFinite(rawBd) && rawBd > 0)
+              ? Math.round(rawBd)
+              : 14;
+            return { birthDays: bd, awareDay: Math.max(1, Math.ceil(bd / 2)) };
+          })();
+      const birthDays = bdInfo.birthDays;
+      const awareDay = bdInfo.awareDay;
       const hasBelly = Boolean(isPreg && (known || days >= awareDay));
 
       // 全生涯危險日內射統計

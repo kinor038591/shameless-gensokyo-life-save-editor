@@ -68,7 +68,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       const fertLbl = L(`hero.field.fertility.${fert}`);
       const hasMilk = Array.isArray(h.talents) && h.talents.some(t => t?.id === 'milk');
       const bd = Number(info.birthDays) || 14;
-      const awareDay = Number(info.awareDay) || Math.max(1, Math.floor(bd / 2));
+      const awareDay = Number(info.awareDay) || Math.max(1, Math.ceil(bd / 2));
       const hasBelly = info.hasBelly !== undefined ? Boolean(info.hasBelly) : Boolean(info.known || info.days >= awareDay);
       const pct = Math.min(100, Math.round((info.days / bd) * 100));
 
@@ -82,7 +82,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
       const statusMeta = {
         known_match:      { cls: 'is-ok',   lbl: L('ov.chart.preg_st_known_ok'),   tip: L('ov.chart.preg_st_known_ok_tip') },
         known_mismatch:   { cls: 'is-warn', lbl: L('ov.chart.preg_mismatch'),      tip: L('ov.chart.preg_st_known_mis_tip') },
-        likely_match:     { cls: 'is-info', lbl: L('ov.chart.preg_st_likely_ok'),  tip: L('ov.chart.preg_st_likely_ok_tip') },
+        likely_match:     { cls: 'is-info', lbl: L('ov.chart.preg_st_likely_ok'),  tip: L('ov.chart.preg_st_likely_ok_tip', { aware: awareDay }) },
         likely_mismatch:  { cls: 'is-warn', lbl: L('ov.chart.preg_st_likely_mis'), tip: L('ov.chart.preg_st_likely_mis_tip') },
         likely_ambiguous: { cls: 'is-info', lbl: L('ov.chart.preg_st_likely_amb'), tip: L('ov.chart.preg_st_likely_amb_tip') },
         likely_unknown:   { cls: 'is-warn', lbl: L('ov.chart.preg_st_likely_unk'), tip: L('ov.chart.preg_st_likely_unk_tip') }
@@ -107,7 +107,7 @@ function _renderBodyPregnancyCard(host, { hKeys, blood, rerender }) {
           <span class="char-link ${getHeroColorClass(info.hKey)}" role="button" tabindex="0" data-jump-char="hero:${escapeHtml(info.hKey)}">${escapeHtml(hName)}</span>
           <span class="mini-tag">${escapeHtml(fertLbl)}</span>
           ${hasMilk ? `<span class="mini-tag">${escapeHtml(L('hero.talent.acq.milk'))}</span>` : ''}
-          ${info.ovulAssisted ? `<span class="chart-drug-tag" data-ctip-title="${escapeHtml(L('ov.chart.preg_ovul_tag'))}" data-ctip-body="${escapeHtml(L('ov.chart.preg_ovul_tip'))}">${escapeHtml(L('ov.chart.preg_ovul_tag'))}</span>` : ''}
+          ${info.ovulAssisted ? `<span class="chart-drug-tag" data-ctip-title="${escapeHtml(L('ov.chart.preg_ovul_tag'))}" data-ctip-body="${escapeHtml(L('ov.chart.preg_ovul_tip', { aware: awareDay }))}">${escapeHtml(L('ov.chart.preg_ovul_tag'))}</span>` : ''}
           ${info.hasAphro ? `<span class="chart-drug-tag is-aphro">${escapeHtml(L('ov.chart.rf_aphro'))}</span>` : ''}
         </div>
         <span class="chart-preg-status ${statusMeta.cls}" data-ctip-title="${escapeHtml(`${hName}｜${statusMeta.lbl}`)}" data-ctip-badge="Day ${escapeHtml(info.conceivedDay || '?')}" data-ctip-html="1" data-ctip-body="${escapeHtml(evLines.join(''))}">${escapeHtml(statusMeta.lbl)}</span>

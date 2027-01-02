@@ -174,10 +174,15 @@ function _createAdvBirthDaysControl(hObj, hKey) {
   const curRaw = hObj?.self?.birth_days;
   const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
   const hadInit = initRaw !== undefined;
-  const effDays = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
-    ? Number(curRaw)
-    : 14;
-  const awareDay = Math.max(1, Math.floor(effDays / 2));
+  const bdInfo = (typeof getHeroineBirthDaysInfo === 'function')
+    ? getHeroineBirthDaysInfo(hObj)
+    : (() => {
+        const eff = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
+          ? Number(curRaw)
+          : 14;
+        return { birthDays: eff, awareDay: Math.max(1, Math.ceil(eff / 2)) };
+      })();
+  const awareDay = bdInfo.awareDay;
   const isChanged = (curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw));
 
   const wrap = document.createElement('div');

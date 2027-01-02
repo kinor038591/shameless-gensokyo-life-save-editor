@@ -1359,6 +1359,18 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'knowledge') return `${hName} · ${L('influence.intel.title')}`;
     if (t2 === 'dates' && t3) return `${hName} · ${getDiffRoomLabel(t3)}`;
     if (t2 === 'self' && t3) {
+      if (t3 === 'stat_locks') {
+        const lkLbl = L('char.lock.diff_label');
+        if (t4 === 'lust') return `${hName} · ${lkLbl} · ${L('stat.lust')}`;
+        if (t4 === 'loneliness') return `${hName} · ${lkLbl} · ${L('rel.loneliness')}`;
+        if (t4 === 'intimacy' && tokens[5]) {
+          return `${hName} ↔ ${getHeroineName(tokens[5], true)} · ${L('char.lock.diff_intimacy')}`;
+        }
+        if (t4 && tokens[5]) {
+          return `${hName} × ${getDiffActorName(t4, initRoot, curRoot)} · ${lkLbl} (${fmtSideProp(tokens[5])})`;
+        }
+        return `${hName} · ${lkLbl}${t4 ? ` (${tokens.slice(4).join('.')})` : ''}`;
+      }
       if (t3 === 'lust') return `${hName} · ${L('stat.lust')}`;
       if (t3 === 'loneliness') return `${hName} · ${L('rel.loneliness')}`;
       if (t3 === 'drunk') return `${hName} · ${L('stat.drunk')}`;
@@ -1427,6 +1439,11 @@ function translateSessionChangeLabel(tokens, curRoot, initRoot) {
     if (t2 === 'own_room') return `${mName} · ${L('map_ui.th_own_room')}`;
     if (t2 === 'room') return `${mName} · ${L('ov.status.th_room')}`;
     if (t2 === 'target') return `${mName} · ${L('char.man.lbl_target')}`;
+    if (t2 === 'stat_locks') {
+      const lkLbl = L('char.lock.diff_label');
+      if (t3 === 'lust') return `${mName} · ${lkLbl} · ${L('stat.lust')}`;
+      return `${mName} · ${lkLbl}${t3 ? ` (${tokens.slice(3).join('.')})` : ''}`;
+    }
     if (t2 === 'reputation' && t3 === 'trust') return `${mName} · ${L('stat.self_trust')}`;
     if (t2 === 'gone') return `${mName} · ${L('man.field.gone')}`;
     if (t2 === 'reclaim') return `${mName} · 離場挽回計數 (reclaim)`;
@@ -1544,6 +1561,9 @@ function resolveChangeJumpTarget(tokens, curRoot) {
     if (t2 === 'traits') return { section: 'design', subTab: 'hero_matrix' };
     if ((t2 === 'sides' && t3 === 'pc' && t4 === 'man_ok') || t2 === 'sent_to_man' || t2 === 'loan_broken') {
       return { section: 'influence', subTab: 'man_ok_mgr' };
+    }
+    if (t2 === 'self' && t3 === 'stat_locks' && t4 === 'intimacy') {
+      return { section: 'overview', subTab: 'same_sex_overview' };
     }
     if (t2 === 'self' && t3 === 'cycle_phase') {
       return { section: 'intimacy', subTab: 'pregnancy_mgr', preSelect: { pregSubView: 'cycle' } };

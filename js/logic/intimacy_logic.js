@@ -6,9 +6,9 @@ const PREG_CONCEIVED_HOW_VALUES = ['drunk', 'forced']; // 實檔已觀測值（�
 const PREG_ADV_FIELD_SPECS = [
   // self.pregnancy 細部旗標
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'days_frac'],   type: 'number',  min: 0,   max: 1,    step: 0.1, labelKey: 'preg.adv.days_frac',      fallback: '天數小數進度',       tip: '當日跨時段累加之小數進度' },
-  { group: 'pregnancy', tokens: ['self', 'pregnancy', 'known_day'],   type: 'number',  min: 0,   max: 9999, step: 1,   labelKey: 'preg.adv.known_day',      fallback: '察覺當日',           tip: '滿一半懷孕天數（預設第 7 天）察覺懷孕之天數' },
+  { group: 'pregnancy', tokens: ['self', 'pregnancy', 'known_day'],   type: 'number',  min: 0,   max: 9999, step: 1,   labelKey: 'preg.adv.known_day',      fallback: '察覺當日',           tip: '滿 {aware} 天察覺懷孕之天數' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'known_slot'],  type: 'number',  min: 0,   max: 5,    step: 1,   labelKey: 'preg.adv.known_slot',     fallback: '察覺時段',           tip: '察覺懷孕時之時段編號 (0–5)' },
-  { group: 'pregnancy', tokens: ['self', 'pregnancy', 'forced'],      type: 'boolean',                                  labelKey: 'preg.adv.forced',         fallback: '無意識／強迫受孕',   tip: '醉倒或強迫受孕時為 true（影響第 7 天狀態機）' },
+  { group: 'pregnancy', tokens: ['self', 'pregnancy', 'forced'],      type: 'boolean',                                  labelKey: 'preg.adv.forced',         fallback: '無意識／強迫受孕',   tip: '醉倒或強迫受孕時為 true（影響第 {aware} 天結算狀態機）' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'aware_forced'],type: 'boolean',                                  labelKey: 'preg.adv.aware_forced',   fallback: '有意識強迫受孕',     tip: '女方知情且為強迫導致受孕' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'thought'],     type: 'boolean',                                  labelKey: 'preg.adv.thought',        fallback: '懷疑／思索中',       tip: '察覺前後之內心思索旗標' },
   { group: 'pregnancy', tokens: ['self', 'pregnancy', 'denied'],      type: 'boolean',                                  labelKey: 'preg.adv.denied',         fallback: '曾遭否認',           tip: '攤牌時對象否認之紀錄旗標' },
@@ -36,12 +36,13 @@ const PREG_ADV_FIELD_SPECS = [
 
 const DEFAULT_HEROINE_BIRTH_DAYS = 14;
 
+// 實機判定為浮點半數（days >= birth_days / 2.0），對整數天數等價於 Math.ceil(birthDays / 2)（例：3→2、14→7）
 function getHeroineBirthDaysInfo(heroObj) {
   const raw = heroObj?.self?.birth_days;
   const hasCustom = raw !== undefined && raw !== null && raw !== '';
   const parsed = Number(raw);
   const birthDays = (hasCustom && Number.isFinite(parsed) && parsed > 0) ? Math.round(parsed) : DEFAULT_HEROINE_BIRTH_DAYS;
-  const awareDay = Math.max(1, Math.floor(birthDays / 2));
+  const awareDay = Math.max(1, Math.ceil(birthDays / 2));
   const maxPregDays = Math.max(0, birthDays - 1);
   return { birthDays, awareDay, maxPregDays, hasCustom };
 }

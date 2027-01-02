@@ -96,7 +96,13 @@ const MACRO_DEFAULTS = {
     clearHypnoControls: false
   },
   depart_man: {
-    mKey: ''
+    mode: 'depart',            // 'depart' (正式請出幻想鄉) | 'away' (外出出差・保留關係) | 'return' (請回已離開房客)
+    mKey: '',
+    clearOwnRoom: true,
+    returnRoomId: 'auto',
+    returnSpawnRoom: 'nagaya_living',
+    allowOverCap: false,
+    allowHomeless: false
   },
   daily_event: {
     targetMode: 'next',        // 'today' | 'next'
@@ -396,7 +402,7 @@ function getMacroHeroinePregBounds(hObj) {
     : 14;
   return {
     birthDays,
-    awareDay: Math.max(1, Math.floor(birthDays / 2)),
+    awareDay: Math.max(1, Math.ceil(birthDays / 2)),
     maxDays: Math.max(0, birthDays - 1)
   };
 }
@@ -981,11 +987,12 @@ function _planMacroPregnancy(p, pushDiff, diffs, effects) {
       hero: hName,
       day: cDay,
       rem: dangerInfo.rem,
-      actor: actorDisp
+      actor: actorDisp,
+      aware: awareDay
     });
     effects.push((effNonDangerLoc && effNonDangerLoc !== 'scenario.eff.preg_non_danger_force')
       ? effNonDangerLoc
-      : `⚠️ Day ${cDay} 非【${hName}】危險日週期（尚餘 ${dangerInfo.rem} 天），維持一般內射將強制寫入危險日記錄，並於滿 7 天時依設定強制加入懷孕候選人名單。`);
+      : `⚠️ Day ${cDay} 非【${hName}】危險日週期（尚餘 ${dangerInfo.rem} 天），維持一般內射將強制寫入危險日記錄，並於滿 ${awareDay} 天時依設定強制加入懷孕候選人名單。`);
   }
 
   if (nextReveal) {
@@ -1022,11 +1029,12 @@ function _planMacroPregnancy(p, pushDiff, diffs, effects) {
         minDay: minW,
         maxDay: maxW,
         n: conflictLogs.length,
-        list: conflictListStr
+        list: conflictListStr,
+        aware: awareDay
       });
       effects.push((rwLoc && rwLoc !== 'scenario.eff.preg_rewrite_condom')
         ? rwLoc
-        : `🌀 認知改寫：將受孕窗口（Day ${minW}～${maxW}）內 ${conflictLogs.length} 筆他方有意識內射／外射紀錄（${conflictListStr}）改記為「戴套 (condom)」，保留互動紀錄且避免滿 7 天時混入生父候選`);
+        : `🌀 認知改寫：將受孕窗口（Day ${minW}～${maxW}）內 ${conflictLogs.length} 筆他方有意識內射／外射紀錄（${conflictListStr}）改記為「戴套 (condom)」，保留互動紀錄且避免滿 ${awareDay} 天時混入生父候選`);
     }
   }
 
@@ -1496,18 +1504,114 @@ function _planMacroPeaceReset(p, pushDiff, diffs, effects) {
   return { diffs, effects, valid: true };
 }
 
-// 10) 請離房客（請出幻想鄉；完全對齊 save_23 -> 24 實測鍵位）
+// 10) 請離・外出與回歸房客（正式請出幻想鄉 ⇄ 實驗：外出出差保留關係 ⇄ 實驗：請回已離開房客）
 function _planMacroDepartMan(p, pushDiff, diffs, effects) {
+  const mode = (p?.mode === 'away' || p?.mode === 'return') ? p.mode : 'depart';
+  const sep = _getScenarioListSep();
+  const goneLblLoc = L('scenario.depart.lbl_gone');
+  const goneLbl = (goneLblLoc && goneLblLoc !== 'scenario.depart.lbl_gone') ? goneLblLoc : '已離開 (gone)';
+  const targetLblLoc = L('man.field.target');
+  const targetLbl = (targetLblLoc && targetLblLoc !== 'man.field.target') ? targetLblLoc : '攻略目標';
+
+  if (mode === 'away') {
+    if (!p?.mKey) return { diffs, effects, valid: false };
+    const clearOwnRoom = p.clearOwnRoom !== false;
+    const impact = (typeof inspectManTemporaryAwayImpact === 'function')
+      ? inspectManTemporaryAwayImpact(p.mKey, { clearOwnRoom, root: saveData })
+      : { ok: false };
+    if (!impact.ok) return { diffs, effects, valid: false };
+
+    const mName = impact.name;
+    pushDiff(`${mName}｜${goneLbl}`, false, true);
+    if (impact.prevCurrentRoom) {
+      pushDiff(`${mName}｜${L('ov.status.th_room')}`, fmtMacroRoom(impact.prevCurrentRoom), L('common.none'));
+    }
+    if (clearOwnRoom && impact.prevRoom) {
+      pushDiff(`${mName}｜${L('map_ui.th_own_room')}`, fmtMacroRoom(impact.prevRoom), L('common.none'));
+    }
+    if (impact.prevTarget) {
+      pushDiff(`${mName}｜${targetLbl}`, fmtMacroActor(impact.prevTarget), L('common.none'));
+    }
+    if (clearOwnRoom && impact.lodgeHeroines.length > 0) {
+      impact.lodgeHeroines.forEach(hKey => {
+        pushDiff(`${getHeroineName(hKey, true)}｜${L('hero.field.lodge_with')}`, mName, L('common.none'));
+      });
+    }
+    if (impact.wasCompanion) {
+      pushDiff(`${L('common.pc_default')}｜${L('pc.field.companion')}`, mName, L('common.none'));
+    }
+
+    effects.push(L('scenario.eff.away_keep_relations', { lovers: impact.preservedLoverCount }));
+    if (!clearOwnRoom && impact.prevRoom) {
+      effects.push(L('scenario.eff.away_keep_room', { room: fmtMacroRoom(impact.prevRoom) }));
+    }
+    if (impact.inOngoingSex || impact.inDateNow) {
+      const stParts = [];
+      if (impact.inOngoingSex) stParts.push('ongoing_sex');
+      if (impact.inDateNow) stParts.push('date_now');
+      effects.push(L('scenario.depart.away_live_warn', { states: stParts.join(' / ') }));
+    }
+    return { diffs, effects, valid: true };
+  }
+
+  if (mode === 'return') {
+    if (!p?.mKey) return { diffs, effects, valid: false };
+    const allowOverCap = Boolean(p.allowOverCap);
+    const allowHomeless = Boolean(p.allowHomeless);
+    const roomId = p.returnRoomId === '' ? '' : (p.returnRoomId || 'auto');
+    const spawnRoom = p.returnSpawnRoom === 'own_room' ? 'own_room' : 'nagaya_living';
+    const impact = (typeof inspectManReturnImpact === 'function')
+      ? inspectManReturnImpact(p.mKey, { roomId, spawnRoom, allowOverCap, allowHomeless, root: saveData })
+      : { ok: false };
+    if (!impact.ok) {
+      if (impact.reason === 'max_men') {
+        effects.push(L('scenario.depart.return_err_max_men', { cur: impact.activeMenCount, max: impact.maxMen }));
+      } else if (impact.reason === 'no_room' || impact.reason === 'homeless_disabled') {
+        effects.push(L('scenario.depart.return_err_no_room'));
+      } else if (impact.reason === 'room_occupied' && impact.occupant) {
+        effects.push(L('scenario.depart.return_err_room_occ', { occ: impact.occupant.name }));
+      }
+      return { diffs, effects, valid: false };
+    }
+
+    const mName = impact.name;
+    const prevOwn = saveData?.men?.[p.mKey]?.own_room || '';
+    const prevCur = saveData?.men?.[p.mKey]?.room || '';
+    pushDiff(`${mName}｜${goneLbl}`, true, false);
+    if (prevOwn !== impact.resolvedOwnRoom) {
+      pushDiff(`${mName}｜${L('map_ui.th_own_room')}`, prevOwn ? fmtMacroRoom(prevOwn) : L('common.none'), impact.resolvedOwnRoom ? fmtMacroRoom(impact.resolvedOwnRoom) : L('common.none'));
+    }
+    if (prevCur !== impact.resolvedSpawnRoom) {
+      pushDiff(`${mName}｜${L('ov.status.th_room')}`, prevCur ? fmtMacroRoom(prevCur) : L('common.none'), fmtMacroRoom(impact.resolvedSpawnRoom));
+    }
+
+    if (impact.missingHostilityWith.length > 0) {
+      effects.push(L('scenario.eff.return_restore_hos', {
+        names: impact.missingHostilityWith.map(k => fmtMacroActor(k)).join(sep)
+      }));
+    }
+    if (impact.missingHeroSides.length > 0) {
+      effects.push(L('scenario.eff.return_restore_sides', { n: impact.missingHeroSides.length }));
+    }
+    if (impact.exFadedCount > 0) {
+      effects.push(L('scenario.eff.return_ex_notice', { n: impact.exFadedCount }));
+    }
+    if (impact.isHomeless) {
+      effects.push(L('scenario.eff.return_homeless_warn'));
+    }
+    if (impact.isOverCap) {
+      effects.push(L('scenario.eff.return_over_cap_warn', { next: impact.nextActiveCount }));
+    }
+    return { diffs, effects, valid: true };
+  }
+
   if (!p?.mKey) return { diffs, effects, valid: false };
   const impact = (typeof inspectManDepartureImpact === 'function')
     ? inspectManDepartureImpact(p.mKey, saveData)
     : { ok: false };
   if (!impact.ok) return { diffs, effects, valid: false };
 
-  const sep = _getScenarioListSep();
   const mName = impact.name;
-  const goneLblLoc = L('scenario.depart.lbl_gone');
-  const goneLbl = (goneLblLoc && goneLblLoc !== 'scenario.depart.lbl_gone') ? goneLblLoc : '已離開 (gone)';
   pushDiff(`${mName}｜${goneLbl}`, false, true);
 
   if (impact.prevRoom) {
@@ -1517,8 +1621,6 @@ function _planMacroDepartMan(p, pushDiff, diffs, effects) {
     pushDiff(`${mName}｜${L('ov.status.th_room')}`, fmtMacroRoom(impact.prevCurrentRoom), L('common.none'));
   }
   if (impact.prevTarget) {
-    const targetLblLoc = L('man.field.target');
-    const targetLbl = (targetLblLoc && targetLblLoc !== 'man.field.target') ? targetLblLoc : '攻略目標';
     pushDiff(`${mName}｜${targetLbl}`, fmtMacroActor(impact.prevTarget), L('common.none'));
   }
 
@@ -2520,9 +2622,33 @@ function _applyMacroPeaceReset(p) {
 }
 
 function _applyMacroDepartMan(p) {
-  const res = (typeof departManFromGensokyo === 'function')
-    ? departManFromGensokyo(p.mKey, { root: saveData, initRoot: initialSaveData })
-    : { ok: false };
+  const mode = (p?.mode === 'away' || p?.mode === 'return') ? p.mode : 'depart';
+  let res = { ok: false };
+  if (mode === 'away') {
+    res = (typeof sendManAwayKeepingRelations === 'function')
+      ? sendManAwayKeepingRelations(p.mKey, {
+          clearOwnRoom: p.clearOwnRoom !== false,
+          clearLodgeHeroines: p.clearOwnRoom !== false,
+          root: saveData,
+          initRoot: initialSaveData
+        })
+      : { ok: false };
+  } else if (mode === 'return') {
+    res = (typeof returnGoneManToGensokyo === 'function')
+      ? returnGoneManToGensokyo(p.mKey, {
+          roomId: p.returnRoomId === '' ? '' : (p.returnRoomId || 'auto'),
+          spawnRoom: p.returnSpawnRoom === 'own_room' ? 'own_room' : 'nagaya_living',
+          allowOverCap: Boolean(p.allowOverCap),
+          allowHomeless: Boolean(p.allowHomeless),
+          root: saveData,
+          initRoot: initialSaveData
+        })
+      : { ok: false };
+  } else {
+    res = (typeof departManFromGensokyo === 'function')
+      ? departManFromGensokyo(p.mKey, { root: saveData, initRoot: initialSaveData })
+      : { ok: false };
+  }
   if (!res.ok) {
     resetMacroUndo();
     return false;

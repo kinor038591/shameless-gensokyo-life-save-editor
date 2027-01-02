@@ -358,7 +358,22 @@ function getMacroParams(macroId) {
     }
   }
   if (macroId === 'depart_man') {
-    if (!p.mKey || !activeMen.includes(p.mKey)) {
+    const goneMen = (typeof getGoneManKeys === 'function') ? getGoneManKeys() : [];
+    const mode = (p.mode === 'away' || p.mode === 'return') ? p.mode : 'depart';
+    p.mode = mode;
+    if (p.clearOwnRoom === undefined) p.clearOwnRoom = true;
+    if (p.returnRoomId === undefined) p.returnRoomId = 'auto';
+    if (p.returnSpawnRoom !== 'own_room') p.returnSpawnRoom = 'nagaya_living';
+    p.allowOverCap = Boolean(p.allowOverCap);
+    p.allowHomeless = Boolean(p.allowHomeless);
+    if (mode === 'return') {
+      if (!p.mKey || !goneMen.includes(p.mKey)) {
+        p.mKey = goneMen[0] || '';
+      }
+      if (!p.allowHomeless && p.returnRoomId === '') {
+        p.returnRoomId = 'auto';
+      }
+    } else if (!p.mKey || !activeMen.includes(p.mKey)) {
       p.mKey = defMan;
     }
   }
@@ -959,7 +974,7 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
 
   // 受孕日（與懷孕天數嚴格雙向對齊：範圍 [curDay - maxDays, curDay]）
   const minCDay = curDay - maxDays;
-  const cDayTipLoc = L('scenario.preg.conceived_tip_v2', { min: minCDay, max: curDay });
+  const cDayTipLoc = L('scenario.preg.conceived_tip_v2', { min: minCDay, max: curDay, maxDays });
   const cDayTip = (cDayTipLoc && cDayTipLoc !== 'scenario.preg.conceived_tip_v2')
     ? cDayTipLoc
     : `與懷孕天數雙向連動（允許範圍 Day ${minCDay} ～ Day ${curDay}，對應懷孕 0–${maxDays} 天；可為 0 或負數模擬開局前受孕）。`;
@@ -1040,15 +1055,15 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
 
     const cycTxt = document.createElement('div');
     if (!isUnknownBel) {
-      const cwLoc = L('scenario.preg.non_danger_warn', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem, actor: candActorName });
+      const cwLoc = L('scenario.preg.non_danger_warn', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem, actor: candActorName, aware: awareDay });
       cycTxt.textContent = (cwLoc && cwLoc !== 'scenario.preg.non_danger_warn')
         ? cwLoc
-        : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄，並於滿 7 天時將【${candActorName}】強制加入懷孕候選人名單。`;
+        : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄，並於滿 ${awareDay} 天時將【${candActorName}】強制加入懷孕候選人名單。`;
     } else {
-      const cwUnkLoc = L('scenario.preg.non_danger_warn_unk', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem });
+      const cwUnkLoc = L('scenario.preg.non_danger_warn_unk', { hero: hName, cDay: dangerCheck.day, rem: dangerCheck.rem, aware: awareDay });
       cycTxt.textContent = (cwUnkLoc && cwUnkLoc !== 'scenario.preg.non_danger_warn_unk')
         ? cwUnkLoc
-        : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄；因目前以為的父親為不明，滿 7 天時懷孕候選人名單將維持空白。`;
+        : `⚠️ Day ${dangerCheck.day} 非【${hName}】的危險日週期（該日距危險日尚餘 ${dangerCheck.rem} 天）；實機非危險日通常需搭配促排卵藥受孕。若維持此設定，劇本將強制寫入危險日記錄；因目前以為的父親為不明，滿 ${awareDay} 天時懷孕候選人名單將維持空白。`;
     }
     cycWarn.appendChild(cycTxt);
 
@@ -1120,7 +1135,12 @@ function _renderScenarioFormPregnancy(formCard, params, kit, onParamMutated) {
       pEl.onclick = () => { params.notifyState = nOpt.id; onParamMutated(); };
       notifyWrap.appendChild(pEl);
     });
-    addField(L('scenario.preg.notify_state'), notifyWrap, `${L('scenario.preg.notify_state_tip')}｜${L('common.param_prefix', { param: 'pregnancy.reveal / pregnancy.told' })}`, true);
+    addField(
+      L('scenario.preg.notify_state', { aware: awareDay }),
+      notifyWrap,
+      `${L('scenario.preg.notify_state_tip', { aware: awareDay })}｜${L('common.param_prefix', { param: 'pregnancy.reveal / pregnancy.told' })}`,
+      true
+    );
 
     if (params.notifyState === 'told' && params.believesActor && params.believesActor !== 'unknown') {
       addField(L('scenario.preg.also_lover'), makeCheck(params.alsoLover, v => { params.alsoLover = v; }));
@@ -1497,8 +1517,191 @@ function _renderScenarioFormPeaceReset(formCard, params, kit) {
   );
 }
 
-function _renderScenarioFormDepartMan(formCard, params, kit) {
-  const { activeMen, addField, makeActorSelect } = kit;
+function _renderScenarioFormDepartMan(formCard, params, kit, onParamMutated) {
+  const { activeMen, addField, makeActorSelect, makeCheck } = kit;
+  const goneMen = (typeof getGoneManKeys === 'function') ? getGoneManKeys() : [];
+  const mode = (params.mode === 'away' || params.mode === 'return') ? params.mode : 'depart';
+
+  // 模式切換膠囊：正式請出幻想鄉 ⇄ 實驗外出出差（保留關係）⇄ 實驗請回已離開房客
+  const modeWrap = document.createElement('div');
+  modeWrap.className = 'pill-group';
+  [
+    { id: 'depart', label: L('scenario.depart.mode_depart') },
+    { id: 'away',   label: L('scenario.depart.mode_away') },
+    { id: 'return', label: L('scenario.depart.mode_return') }
+  ].forEach(m => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `pill ${mode === m.id ? 'selected' : ''}`;
+    btn.textContent = m.label;
+    btn.onclick = () => {
+      params.mode = m.id;
+      if (m.id === 'return') {
+        if (!goneMen.includes(params.mKey)) params.mKey = goneMen[0] || '';
+      } else if (!activeMen.includes(params.mKey)) {
+        params.mKey = activeMen[0] || '';
+      }
+      onParamMutated();
+    };
+    modeWrap.appendChild(btn);
+  });
+  addField(L('scenario.depart.mode_lbl'), modeWrap, '', true);
+
+  if (mode === 'return') {
+    const expNote = document.createElement('div');
+    expNote.className = 'hint';
+    expNote.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af;';
+    expNote.textContent = L('scenario.depart.return_exp_note');
+    formCard.appendChild(expNote);
+
+    if (goneMen.length === 0) {
+      const noGoneHint = document.createElement('div');
+      noGoneHint.className = 'hint';
+      noGoneHint.style.cssText = 'border-left:3px solid #7f849c; color:#a6adc8;';
+      noGoneHint.textContent = L('scenario.depart.return_no_gone_men');
+      formCard.appendChild(noGoneHint);
+      return;
+    }
+
+    const goneSel = document.createElement('select');
+    goneSel.className = 'macro-select';
+    goneMen.forEach(mk => {
+      const mObj = saveData.men?.[mk];
+      const o = document.createElement('option');
+      o.value = mk;
+      const roomTag = mObj?.own_room ? ` [${fmtMacroRoom(mObj.own_room)}]` : '';
+      o.textContent = `🚪 ${mObj?.name || mk} (${mk})${roomTag}`;
+      if (mk === params.mKey) o.selected = true;
+      goneSel.appendChild(o);
+    });
+    goneSel.onchange = (e) => { params.mKey = e.target.value; onParamMutated(); };
+    addField(L('scenario.depart.return_target_man'), goneSel);
+
+    const housing = (typeof getResidentHousingStatus === 'function')
+      ? getResidentHousingStatus(saveData)
+      : { activeMenCount: activeMen.length, maxMen: 5, expMaxMen: 10, usedRooms: new Set() };
+
+    // 住房分配選單
+    const roomSel = document.createElement('select');
+    roomSel.className = 'macro-select';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = L('scenario.depart.return_room_auto');
+    if ((params.returnRoomId || 'auto') === 'auto') autoOpt.selected = true;
+    roomSel.appendChild(autoOpt);
+
+    if (params.allowHomeless) {
+      const hlOpt = document.createElement('option');
+      hlOpt.value = '';
+      hlOpt.textContent = L('scenario.depart.return_room_homeless');
+      if (params.returnRoomId === '') hlOpt.selected = true;
+      roomSel.appendChild(hlOpt);
+    }
+
+    const addRoomGrp = (lbl, ids, icon) => {
+      const og = document.createElement('optgroup');
+      og.label = lbl;
+      ids.forEach(rid => {
+        const o = document.createElement('option');
+        o.value = rid;
+        const occ = (typeof getRoomOccupantInfo === 'function') ? getRoomOccupantInfo(rid, params.mKey, saveData) : null;
+        const rLbl = (typeof formatDynamicRoomLabel === 'function')
+          ? formatDynamicRoomLabel(rid, { withBuildingPrefix: false })
+          : fmtMacroRoom(rid);
+        o.textContent = `${icon} ${rLbl}`;
+        if (occ) o.disabled = true;
+        if (params.returnRoomId === rid) o.selected = true;
+        og.appendChild(o);
+      });
+      roomSel.appendChild(og);
+    };
+    const mRooms = (typeof MANSION_ROOMS_REV !== 'undefined') ? MANSION_ROOMS_REV : ['room_5', 'room_4', 'room_3', 'room_2', 'room_1'];
+    const nRooms = (typeof NAGAYA_SINGLE_ROOMS !== 'undefined') ? NAGAYA_SINGLE_ROOMS : ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
+    addRoomGrp(L('modal.man_manage.grp_house_rooms'), mRooms, '🏠');
+    addRoomGrp(L('modal.man_manage.grp_nagaya_rooms'), nRooms, '🛖');
+    roomSel.onchange = (e) => { params.returnRoomId = e.target.value; onParamMutated(); };
+    addField(L('scenario.depart.return_room_lbl'), roomSel);
+
+    // 出現位置選單（預設長屋起居室 nagaya_living）
+    const isHomelessPicked = params.returnRoomId === '';
+    const spawnWrap = document.createElement('div');
+    spawnWrap.className = 'pill-group';
+    [
+      { id: 'nagaya_living', label: L('scenario.depart.return_spawn_nagaya_living'), disabled: false },
+      { id: 'own_room',      label: L('scenario.depart.return_spawn_own_room'),      disabled: isHomelessPicked }
+    ].forEach(sp => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pill ${(!sp.disabled && (params.returnSpawnRoom || 'nagaya_living') === sp.id) ? 'selected' : ''}`;
+      btn.textContent = sp.label;
+      btn.disabled = sp.disabled;
+      if (sp.disabled) btn.style.opacity = '0.45';
+      btn.onclick = () => {
+        if (sp.disabled) return;
+        params.returnSpawnRoom = sp.id;
+        onParamMutated();
+      };
+      spawnWrap.appendChild(btn);
+    });
+    addField(L('scenario.depart.return_spawn_lbl'), spawnWrap, '', true);
+
+    // 實驗選項：無住房回歸 & 突破 5 人上限
+    addField(
+      L('scenario.depart.return_allow_homeless'),
+      makeCheck(Boolean(params.allowHomeless), v => {
+        params.allowHomeless = v;
+        if (!v && params.returnRoomId === '') params.returnRoomId = 'auto';
+      }),
+      L('scenario.depart.return_allow_homeless_tip')
+    );
+    addField(
+      L('scenario.depart.return_allow_over_cap', { max: housing.expMaxMen || 10 }),
+      makeCheck(Boolean(params.allowOverCap), v => { params.allowOverCap = v; }),
+      L('scenario.depart.return_allow_over_cap_tip')
+    );
+
+    const retImp = (typeof inspectManReturnImpact === 'function' && params.mKey)
+      ? inspectManReturnImpact(params.mKey, {
+          roomId: params.returnRoomId === '' ? '' : (params.returnRoomId || 'auto'),
+          spawnRoom: params.returnSpawnRoom === 'own_room' ? 'own_room' : 'nagaya_living',
+          allowOverCap: Boolean(params.allowOverCap),
+          allowHomeless: Boolean(params.allowHomeless),
+          root: saveData
+        })
+      : null;
+    const manObj = saveData.men?.[params.mKey];
+    if (manObj) {
+      const effMax = params.allowOverCap ? (housing.expMaxMen || 10) : housing.maxMen;
+      let lovers = 0;
+      let exCnt = 0;
+      if (retImp && retImp.ok) {
+        lovers = retImp.loverCount;
+        exCnt = retImp.exFadedCount;
+      } else {
+        getAllHeroineKeys().forEach(hk => {
+          const s = saveData.heroines?.[hk]?.sides?.[params.mKey];
+          if (!s) return;
+          if (s.relation === 'lover' || s.relation === 'wavering' || s.relation === 'quarrel') lovers++;
+          if (s.relation === 'ex' && s.ex_reason === 'faded') exCnt++;
+        });
+      }
+      const noteEl = document.createElement('div');
+      noteEl.className = 'hint';
+      noteEl.style.cssText = 'border-left:3px solid #89b4fa; color:#cdd6f4;';
+      noteEl.textContent = L('scenario.depart.return_status_summary', {
+        name: manObj.name || params.mKey,
+        room: manObj.own_room ? fmtMacroRoom(manObj.own_room) : L('common.none'),
+        lovers,
+        ex: exCnt,
+        cur: housing.activeMenCount,
+        max: effMax
+      });
+      formCard.appendChild(noteEl);
+    }
+    return;
+  }
+
+  // depart / away 模式皆操作在場房客
   if (activeMen.length === 0) {
     const noMenHint = document.createElement('div');
     noMenHint.className = 'hint';
@@ -1511,6 +1714,14 @@ function _renderScenarioFormDepartMan(formCard, params, kit) {
     return;
   }
 
+  if (mode === 'away') {
+    const expNote = document.createElement('div');
+    expNote.className = 'hint';
+    expNote.style.cssText = 'border-left:3px solid #f9e2af; color:#f9e2af;';
+    expNote.textContent = L('scenario.depart.away_exp_note');
+    formCard.appendChild(expNote);
+  }
+
   const targetManLblLoc = L('scenario.depart.target_man');
   const targetManLbl = (targetManLblLoc && targetManLblLoc !== 'scenario.depart.target_man')
     ? targetManLblLoc
@@ -1519,6 +1730,22 @@ function _renderScenarioFormDepartMan(formCard, params, kit) {
     targetManLbl,
     makeActorSelect(params.mKey, v => { params.mKey = v; }, { includePc: false, showManRoom: true })
   );
+
+  if (mode === 'away') {
+    addField(
+      L('scenario.depart.away_clear_room'),
+      makeCheck(params.clearOwnRoom !== false, v => { params.clearOwnRoom = v; }),
+      L('scenario.depart.away_clear_room_tip')
+    );
+    if (params.clearOwnRoom === false) {
+      const keepWarn = document.createElement('div');
+      keepWarn.className = 'hint';
+      keepWarn.style.cssText = 'border-left:3px solid #fab387; color:#fab387;';
+      keepWarn.textContent = L('scenario.depart.away_keep_room_warn');
+      formCard.appendChild(keepWarn);
+    }
+    return;
+  }
 
   const impact = (typeof inspectManDepartureImpact === 'function' && params.mKey)
     ? inspectManDepartureImpact(params.mKey, saveData)
@@ -1841,6 +2068,7 @@ function _renderScenarioPreviewPane(targetId, curDef, params) {
       lastAppliedBannerMsg = L('scenario.applied_msg', { name: curDef.label });
       lastAppliedMacroId = targetId;
       lastAppliedSaveRef = (typeof initialSaveData !== 'undefined') ? initialSaveData : null;
+      if (targetId === 'depart_man' && typeof renderSubNav === 'function') renderSubNav();
       renderEditor();
     }
   };

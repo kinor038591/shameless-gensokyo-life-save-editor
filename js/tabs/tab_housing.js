@@ -318,6 +318,9 @@ function renderResidentsManagerModal(body, opts = null) {
       const tdLodgers = document.createElement('td');
       tdLodgers.className = 'housing-status-cell';
       const cohabChips = [];
+      if (!curRoom) {
+        cohabChips.push(`<span class="mini-tag warn">${escapeHtml(L('map_ui.status_homeless_man'))}</span>`);
+      }
       lodgers.forEach(hk => {
         cohabChips.push(`<span class="mini-tag warn">💕 ${escapeHtml(getHeroineName(hk, true))}</span>`);
       });
@@ -346,7 +349,7 @@ function renderResidentsManagerModal(body, opts = null) {
               return;
             }
             if (typeof moveManRoom === 'function') {
-              moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });
+              moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers, moveCurrentRoom: 'nagaya_living' });
             } else {
               mObj.own_room = '';
               if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
@@ -429,6 +432,30 @@ function renderResidentsManagerModal(body, opts = null) {
         actWrap.appendChild(inviteMansionBtn);
       }
 
+      if (!curRoom) {
+        const assignBtn = document.createElement('button');
+        assignBtn.type = 'button';
+        assignBtn.className = 'small-btn info-btn';
+        assignBtn.textContent = L('map_ui.btn_assign_free_room');
+        assignBtn.title = L('map_ui.btn_assign_free_room_tip');
+        assignBtn.onclick = () => {
+          const hStat = (typeof getResidentHousingStatus === 'function') ? getResidentHousingStatus(saveData) : null;
+          const freeRoom = hStat ? (hStat.freeHouseRooms[0] || hStat.freeNagayaRoomsRev[0] || '') : '';
+          if (!freeRoom) {
+            showToast(L('map_ui.msg_no_free_room_homeless'), { type: 'warn' });
+            return;
+          }
+          if (typeof moveManRoom === 'function') {
+            moveManRoom(mKey, freeRoom, { markLeftManor: false, moveCurrentRoom: false });
+          } else {
+            mObj.own_room = freeRoom;
+            if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
+          }
+          notifyDataChanged();
+        };
+        actWrap.appendChild(assignBtn);
+      }
+
       if (curRoom) {
         const outBtn = document.createElement('button');
         outBtn.type = 'button';
@@ -438,7 +465,7 @@ function renderResidentsManagerModal(body, opts = null) {
           const chk = await _confirmClearManLodgers(mKey, mObj.name || mKey);
           if (!chk.confirmed) return;
           if (typeof moveManRoom === 'function') {
-            moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers });
+            moveManRoom(mKey, '', { clearLodgeHeroines: chk.hasLodgers, moveCurrentRoom: 'nagaya_living' });
           } else {
             mObj.own_room = "";
             if (typeof reconcileFullHouseTitle === 'function') reconcileFullHouseTitle(saveData, initialSaveData);
@@ -872,7 +899,9 @@ function renderEstateManagerTab(area) {
     if (!m) return;
     seenActorIds.add(mKey);
     const roomId = m.own_room || '';
-    const roomDisp = roomId ? (VERIFIED_OPTIONS.permanent_room.find(o => o.val === roomId)?.label || roomId) : L('common.none');
+    const roomDisp = roomId
+      ? (VERIFIED_OPTIONS.permanent_room.find(o => o.val === roomId)?.label || roomId)
+      : L('estate.rent.status_homeless');
     allRows.push({
       id: mKey,
       kind: 'man',

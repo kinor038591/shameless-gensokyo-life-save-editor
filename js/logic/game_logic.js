@@ -450,6 +450,8 @@ const NAGAYA_SINGLE_ROOMS = (typeof NAGAYA_ROOM_IDS !== 'undefined' && Array.isA
   : ['nagaya_room_1', 'nagaya_room_2', 'nagaya_room_3', 'nagaya_room_4', 'nagaya_room_5'];
 const NAGAYA_ROOMS_REV = [...NAGAYA_SINGLE_ROOMS].reverse();
 const MAX_ACTIVE_MEN_CAP = 5;
+const MAX_EXPERIMENTAL_MEN_CAP = 10;
+const DEFAULT_RETURN_MAN_ROOM = 'nagaya_living';
 
 // 各女角對新房客開局預設好感／心情（由 heroine_registry.js 單一事實來源衍生）
 const HEROINE_DEFAULT_NEW_MAN_SIDE = (typeof getHeroineDefaultNewManSideMap === 'function')
@@ -471,10 +473,15 @@ function getResidentHousingStatus(root = saveData) {
       if (m && !m.gone && m.own_room) used.add(m.own_room);
     });
   }
-  const activeMenCount = Object.values(root?.men || {}).filter(m => m && !m.gone).length;
+  const activeMenEntries = Object.entries(root?.men || {}).filter(([, m]) => m && !m.gone);
+  const activeMenCount = activeMenEntries.length;
+  const homelessMenKeys = activeMenEntries.filter(([, m]) => !m.own_room).map(([k]) => k).sort(_compareManKeysLogic);
   return {
     activeMenCount,
     maxMen: MAX_ACTIVE_MEN_CAP,
+    expMaxMen: MAX_EXPERIMENTAL_MEN_CAP,
+    isOverCap: activeMenCount > MAX_ACTIVE_MEN_CAP,
+    homelessMenKeys,
     freeHouseRooms: MANSION_ROOMS_REV.filter(r => !used.has(r)),
     freeNagayaRooms: NAGAYA_SINGLE_ROOMS.filter(r => !used.has(r)),
     freeNagayaRoomsRev: NAGAYA_ROOMS_REV.filter(r => !used.has(r)),
@@ -747,14 +754,21 @@ function moveManRoom(mKey, roomId, {
     if (moveCurrentRoom === true || (moveCurrentRoom === 'if_same' && (!man.room || man.room === prevRoom))) {
       man.room = targetRoom;
     }
-  } else if (!targetRoom && clearLodgeHeroines) {
-    getAllHeroineKeys(root).forEach(hKey => {
-      const h = root.heroines?.[hKey];
-      if (h && h.lodge_with === mKey) {
-        h.lodge_with = '';
-        clearedLodgeHeroines.push(hKey);
-      }
-    });
+  } else if (!targetRoom) {
+    if (clearLodgeHeroines) {
+      getAllHeroineKeys(root).forEach(hKey => {
+        const h = root.heroines?.[hKey];
+        if (h && h.lodge_with === mKey) {
+          h.lodge_with = '';
+          clearedLodgeHeroines.push(hKey);
+        }
+      });
+    }
+    if (typeof moveCurrentRoom === 'string' && moveCurrentRoom && moveCurrentRoom !== 'if_same') {
+      if (!man.room || man.room === prevRoom) man.room = moveCurrentRoom;
+    } else if (moveCurrentRoom === true && (!man.room || man.room === prevRoom)) {
+      man.room = DEFAULT_RETURN_MAN_ROOM;
+    }
   }
 
   reconcileFullHouseTitle(root, initRoot, { wasFull });
@@ -962,30 +976,306 @@ function departManFromGensokyo(mKey, {
   };
 }
 
-// [實驗] 變更本次新增房客的入住房間（同步更新若仍留於原房之即時位置與滿房稱號）
-function changeSessionManRoom(mKey, newRoomId, root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)) {
+// 指令 4B（實驗）：房客暫離／外出出差（設為 gone: true、自地圖移除、住房可選留房或騰出，完全不改動女角關係與男角敵對）
+function inspectManTemporaryAwayImpact(mKey, {
+  clearOwnRoom = true,
+  root = saveData
+} = {}) {
+  const man = root?.men?.[mKey];
+  if (!man) return { ok: false, reason: 'not_found' };
+  if (man.gone) return { ok: false, reason: 'already_gone' };
+
+  const prevRoom = man.own_room || '';
+  const lodgeHeroines = [];
+  const keptOwnRoomHeroines = [];
+  let preservedLoverCount = 0;
+
+  getAllHeroineKeys(root).forEach(hKey => {
+    const h = root.heroines?.[hKey];
+    if (!h) return;
+    const side = h.sides?.[mKey];
+    if (side && DEPART_LOVER_RELATIONS.has(side.relation)) {
+      preservedLoverCount++;
+    }
+    if (h.lodge_with === mKey) {
+      lodgeHeroines.push(hKey);
+    }
+    if (prevRoom && root.own_rooms?.[hKey] === prevRoom) {
+      keptOwnRoomHeroines.push({ hKey, roomId: prevRoom });
+    }
+  });
+
+  const inOngoingSex = Boolean(
+    root.ongoing_sex && Object.values(root.ongoing_sex).some(e => e && (e.actor === mKey || e.man === mKey))
+  );
+  const inDateNow = Boolean(man.date_now && man.date_now.with);
+
+  return {
+    ok: true,
+    mKey,
+    name: man.name || mKey,
+    prevRoom,
+    prevCurrentRoom: man.room || '',
+    prevTarget: man.target || '',
+    clearOwnRoom: Boolean(clearOwnRoom),
+    lodgeHeroines,
+    keptOwnRoomHeroines,
+    preservedLoverCount,
+    wasCompanion: root.pc?.companion === mKey,
+    inOngoingSex,
+    inDateNow
+  };
+}
+
+function sendManAwayKeepingRelations(mKey, {
+  clearOwnRoom = true,
+  clearLodgeHeroines = true,
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const impact = inspectManTemporaryAwayImpact(mKey, { clearOwnRoom, root });
+  if (!impact.ok) return impact;
+
+  const man = root.men[mKey];
+  man.gone = true;
+  man.room = '';
+  man.target = '';
+  if (clearOwnRoom) {
+    man.own_room = '';
+  }
+
+  const clearedLodgeHeroines = [];
+  if (clearOwnRoom && clearLodgeHeroines) {
+    impact.lodgeHeroines.forEach(hKey => {
+      const h = root.heroines?.[hKey];
+      if (h && h.lodge_with === mKey) {
+        h.lodge_with = '';
+        clearedLodgeHeroines.push(hKey);
+      }
+    });
+  }
+
+  if (root.pc?.companion === mKey) {
+    root.pc.companion = '';
+  }
+
+  reconcileFullHouseTitle(root, initRoot);
+
+  const routeSync = { changed: false, nextSubTab: null };
+  if (root === saveData) {
+    if (typeof currentSubTab === 'string' && currentSubTab === `man:${mKey}`) {
+      currentSubTab = 'pc';
+      routeSync.changed = true;
+      routeSync.nextSubTab = 'pc';
+    }
+    if (typeof lastDynamicSubTab === 'string' && lastDynamicSubTab === `man:${mKey}`) {
+      lastDynamicSubTab = 'pc';
+    }
+  }
+
+  return {
+    ok: true,
+    mKey,
+    name: impact.name,
+    prevRoom: impact.prevRoom,
+    clearedOwnRoom: Boolean(clearOwnRoom),
+    keptOwnRoom: clearOwnRoom ? '' : impact.prevRoom,
+    clearedLodgeHeroines,
+    preservedLoverCount: impact.preservedLoverCount,
+    routeSync
+  };
+}
+
+// 指令 4C（實驗）：請回已離開房客（檢查房客空間上限、分配住房、預設出現在長屋起居室 nagaya_living、補齊缺漏雙向敵對與女角 sides）
+function inspectManReturnImpact(mKey, {
+  roomId = 'auto',
+  spawnRoom = DEFAULT_RETURN_MAN_ROOM,
+  allowOverCap = false,
+  allowHomeless = false,
+  root = saveData
+} = {}) {
+  const man = root?.men?.[mKey];
+  if (!man) return { ok: false, reason: 'not_found' };
+  if (!man.gone) return { ok: false, reason: 'not_gone' };
+
+  const housing = getResidentHousingStatus(root);
+  const effCap = allowOverCap ? housing.expMaxMen : housing.maxMen;
+  if (housing.activeMenCount >= effCap) {
+    return {
+      ok: false,
+      reason: 'max_men',
+      activeMenCount: housing.activeMenCount,
+      maxMen: effCap,
+      nativeMaxMen: housing.maxMen
+    };
+  }
+
+  const allValidRooms = [...MANSION_SINGLE_ROOMS, ...NAGAYA_SINGLE_ROOMS];
+  const preservedRoom = allValidRooms.includes(man.own_room) ? man.own_room : '';
+  const preservedRoomFree = Boolean(preservedRoom && !housing.usedRooms.has(preservedRoom));
+
+  let resolvedOwnRoom = '';
+  if (roomId === '' || roomId === 'homeless') {
+    if (!allowHomeless) {
+      return { ok: false, reason: 'homeless_disabled' };
+    }
+    resolvedOwnRoom = '';
+  } else if (!roomId || roomId === 'auto') {
+    if (preservedRoomFree) {
+      resolvedOwnRoom = preservedRoom;
+    } else {
+      resolvedOwnRoom = housing.freeHouseRooms[0] || housing.freeNagayaRoomsRev[0] || '';
+      if (!resolvedOwnRoom) {
+        if (!allowHomeless) return { ok: false, reason: 'no_room' };
+        resolvedOwnRoom = '';
+      }
+    }
+  } else {
+    if (!allValidRooms.includes(roomId)) {
+      return { ok: false, reason: 'invalid_room' };
+    }
+    const occ = getRoomOccupantInfo(roomId, mKey, root);
+    if (occ) {
+      return { ok: false, reason: 'room_occupied', occupant: occ };
+    }
+    resolvedOwnRoom = roomId;
+  }
+
+  const resolvedSpawnRoom = (spawnRoom === 'own_room' && resolvedOwnRoom)
+    ? resolvedOwnRoom
+    : (spawnRoom && spawnRoom !== 'own_room' ? String(spawnRoom) : DEFAULT_RETURN_MAN_ROOM);
+
+  const missingHostilityWith = [];
+  getActiveManKeys(root).forEach(otherKey => {
+    if (otherKey === mKey) return;
+    const otherMan = root.men?.[otherKey];
+    if (!otherMan) return;
+    const selfMissing = !man.hostility || !Object.prototype.hasOwnProperty.call(man.hostility, otherKey);
+    const otherMissing = !otherMan.hostility || !Object.prototype.hasOwnProperty.call(otherMan.hostility, mKey);
+    if (selfMissing || otherMissing) missingHostilityWith.push(otherKey);
+  });
+
+  const missingHeroSides = [];
+  let loverCount = 0;
+  let exFadedCount = 0;
+  getAllHeroineKeys(root).forEach(hKey => {
+    const h = root.heroines?.[hKey];
+    if (!h) return;
+    const side = h.sides?.[mKey];
+    if (!side) {
+      missingHeroSides.push(hKey);
+    } else {
+      if (DEPART_LOVER_RELATIONS.has(side.relation)) loverCount++;
+      if (side.relation === 'ex' && side.ex_reason === 'faded') exFadedCount++;
+    }
+  });
+
+  const nextActiveCount = housing.activeMenCount + 1;
+
+  return {
+    ok: true,
+    mKey,
+    name: man.name || mKey,
+    preservedRoom,
+    preservedRoomFree,
+    resolvedOwnRoom,
+    resolvedSpawnRoom,
+    isHomeless: !resolvedOwnRoom,
+    isOverCap: nextActiveCount > housing.maxMen,
+    activeMenCount: housing.activeMenCount,
+    nextActiveCount,
+    maxMen: effCap,
+    nativeMaxMen: housing.maxMen,
+    missingHostilityWith,
+    missingHeroSides,
+    loverCount,
+    exFadedCount
+  };
+}
+
+function returnGoneManToGensokyo(mKey, {
+  roomId = 'auto',
+  spawnRoom = DEFAULT_RETURN_MAN_ROOM,
+  allowOverCap = false,
+  allowHomeless = false,
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const impact = inspectManReturnImpact(mKey, { roomId, spawnRoom, allowOverCap, allowHomeless, root });
+  if (!impact.ok) return impact;
+
+  const man = root.men[mKey];
+  const curDay = Number(root.day) || 1;
+  const wasFull = isMansionFull(root);
+
+  man.gone = false;
+  man.own_room = impact.resolvedOwnRoom;
+  man.room = impact.resolvedSpawnRoom;
+  man.target = '';
+
+  if (!man.hostility || typeof man.hostility !== 'object') man.hostility = {};
+  impact.missingHostilityWith.forEach(otherKey => {
+    const otherMan = root.men?.[otherKey];
+    if (!otherMan) return;
+    if (!Object.prototype.hasOwnProperty.call(man.hostility, otherKey)) man.hostility[otherKey] = 0;
+    if (!otherMan.hostility || typeof otherMan.hostility !== 'object') otherMan.hostility = {};
+    if (!Object.prototype.hasOwnProperty.call(otherMan.hostility, mKey)) otherMan.hostility[mKey] = 0;
+  });
+
+  impact.missingHeroSides.forEach(hKey => {
+    const h = root.heroines?.[hKey];
+    if (!h) return;
+    if (!h.sides || typeof h.sides !== 'object') h.sides = {};
+    h.sides[mKey] = createDefaultHeroineSideForNewMan(hKey, curDay);
+  });
+
+  reconcileFullHouseTitle(root, initRoot, { wasFull });
+
+  return {
+    ok: true,
+    mKey,
+    name: impact.name,
+    ownRoom: impact.resolvedOwnRoom,
+    spawnRoom: impact.resolvedSpawnRoom,
+    isHomeless: impact.isHomeless,
+    isOverCap: impact.isOverCap,
+    addedHostilityWith: impact.missingHostilityWith,
+    addedHeroSides: impact.missingHeroSides
+  };
+}
+
+// [實驗] 變更本次新增房客的入住房間（同步更新若仍留於原房之即時位置與滿房稱號；allowHomeless 時允許切為無住房流浪漢）
+function changeSessionManRoom(mKey, newRoomId, root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null), opts = null) {
   if (!isSessionAddedMan(mKey, root, initRoot)) {
     return { ok: false, reason: 'not_session_added' };
   }
+  const allowHomeless = Boolean(opts && opts.allowHomeless);
+  const targetRoom = String(newRoomId || '');
   const allValidRooms = [...MANSION_SINGLE_ROOMS, ...NAGAYA_SINGLE_ROOMS];
-  if (!allValidRooms.includes(newRoomId)) {
+  if (targetRoom === '') {
+    if (!allowHomeless) return { ok: false, reason: 'invalid_room' };
+  } else if (!allValidRooms.includes(targetRoom)) {
     return { ok: false, reason: 'invalid_room' };
   }
   const man = root.men[mKey];
-  if (man.own_room === newRoomId) {
-    return { ok: true, unchanged: true, manKey: mKey, name: man.name || mKey, roomId: newRoomId };
+  if ((man.own_room || '') === targetRoom) {
+    return { ok: true, unchanged: true, manKey: mKey, name: man.name || mKey, roomId: targetRoom };
   }
-  const occ = getRoomOccupantInfo(newRoomId, mKey, root);
-  if (occ) {
-    return { ok: false, reason: 'room_occupied', occupant: occ };
+  if (targetRoom) {
+    const occ = getRoomOccupantInfo(targetRoom, mKey, root);
+    if (occ) {
+      return { ok: false, reason: 'room_occupied', occupant: occ };
+    }
   }
   const prevRoom = man.own_room || '';
-  man.own_room = newRoomId;
-  if (!man.room || man.room === prevRoom) {
-    man.room = newRoomId;
+  man.own_room = targetRoom;
+  if (!targetRoom) {
+    if (!man.room || man.room === prevRoom) man.room = DEFAULT_RETURN_MAN_ROOM;
+  } else if (!man.room || man.room === prevRoom || man.room === DEFAULT_RETURN_MAN_ROOM) {
+    man.room = targetRoom;
   }
   reconcileFullHouseTitle(root, initRoot);
-  return { ok: true, manKey: mKey, name: man.name || mKey, prevRoom, roomId: newRoomId };
+  return { ok: true, manKey: mKey, name: man.name || mKey, prevRoom, roomId: targetRoom };
 }
 
 // 計算「補齊缺號」後的目標編號映射（跳過既有與已離開鎖定編號，依傳入順序從最小空號依序分配）
@@ -1177,6 +1467,9 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
           _remapObjectKeysTwoPhase(s.pregnancy.candidates, idMap, false);
         }
       }
+      if (s.stat_locks && typeof s.stat_locks === 'object') {
+        _remapObjectKeysTwoPhase(s.stat_locks, idMap, false);
+      }
       ['all', 'aware'].forEach(mode => {
         const sl = s.sexlog?.[mode];
         if (!sl || typeof sl !== 'object') return;
@@ -1352,17 +1645,21 @@ function remapSessionManKeys(rawIdMap, root = saveData, initRoot = (typeof initi
   return { ok: true, count: oldKeys.length, idMap, menSeq: root.men_seq, routeSync };
 }
 
-// [實驗] 直接於存檔新增同居房客（補入最小可用空缺號、自動配房對齊實機：宅邸 room_5→room_1、長屋 nagaya_room_5→nagaya_room_1，留出長屋 1 號房給宅邸遷出者）
-function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = '', customName = '', profileMode = 'default', root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null) } = {}) {
+// [實驗] 直接於存檔新增同居房客（補入最小可用空缺號、自動配房對齊實機：宅邸 room_5→room_1、長屋 nagaya_room_5→nagaya_room_1；支援實驗超額上限與無住房流浪漢）
+function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = '', customName = '', profileMode = 'default', allowOverCap = false, allowHomeless = false, root = saveData, initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null) } = {}) {
   if (!root) return { ok: false, reason: 'no_save' };
   const housing = getResidentHousingStatus(root);
-  if (housing.activeMenCount >= housing.maxMen) {
-    return { ok: false, reason: 'max_men' };
+  const effCap = allowOverCap ? housing.expMaxMen : housing.maxMen;
+  if (housing.activeMenCount >= effCap) {
+    return { ok: false, reason: 'max_men', maxMen: effCap };
   }
 
   let roomId = '';
   const allValidRooms = [...MANSION_SINGLE_ROOMS, ...NAGAYA_SINGLE_ROOMS];
-  if (explicitRoomId) {
+  if (zone === 'homeless') {
+    if (!allowHomeless) return { ok: false, reason: 'homeless_disabled' };
+    roomId = '';
+  } else if (explicitRoomId) {
     if (!allValidRooms.includes(explicitRoomId) || housing.usedRooms.has(explicitRoomId)) {
       return { ok: false, reason: 'room_occupied' };
     }
@@ -1375,8 +1672,12 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
     if (!roomId) return { ok: false, reason: 'no_nagaya_room' };
   } else {
     roomId = housing.freeHouseRooms[0] || housing.freeNagayaRoomsRev[0] || '';
-    if (!roomId) return { ok: false, reason: 'no_room' };
+    if (!roomId) {
+      if (!allowHomeless) return { ok: false, reason: 'no_room' };
+      roomId = '';
+    }
   }
+  const initialLocationRoom = roomId || DEFAULT_RETURN_MAN_ROOM;
 
   if (!root.men || typeof root.men !== 'object') root.men = {};
   const nextNum = getNextAvailableManNum(root, initRoot);
@@ -1499,7 +1800,7 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
     recent_log: [],
     refused_steps: [],
     reputation: { trust: 20 },
-    room: roomId,
+    room: initialLocationRoom,
     sexlog: {
       acts: {}, best: {}, first_kiss: {}, first_sex: {},
       kisses: {}, n: {}, pairs: {}, partners: {}, recent: {}
@@ -1544,7 +1845,7 @@ function addExperimentalResidentMan({ zone = 'auto', roomId: explicitRoomId = ''
   });
 
   syncFullHouseTitle(root);
-  return { ok: true, manKey, roomId, name, menSeq: root.men_seq };
+  return { ok: true, manKey, roomId, spawnRoom: initialLocationRoom, isHomeless: !roomId, name, menSeq: root.men_seq };
 }
 
 // 僅允許安全刪除「本次編輯器新增」的房客（原存檔既有房客鎖定不予刪除）
@@ -1597,6 +1898,12 @@ function removeSessionAddedResidentMan(mKey, root = saveData, initRoot = (typeof
       if (s.last_sex?.actor === mKey) s.last_sex = {};
       if (Array.isArray(s.undressed_seen_by)) s.undressed_seen_by = s.undressed_seen_by.filter(x => x !== mKey);
       if (s.cum_left && mKey in s.cum_left) delete s.cum_left[mKey];
+      if (s.stat_locks && typeof s.stat_locks === 'object' && Object.prototype.hasOwnProperty.call(s.stat_locks, mKey)) {
+        delete s.stat_locks[mKey];
+        if (Object.keys(s.stat_locks).length === 0 && initRoot?.heroines?.[hKey]?.self?.stat_locks === undefined) {
+          delete s.stat_locks;
+        }
+      }
       if (Array.isArray(s.danger_log)) {
         s.danger_log = s.danger_log.filter(d => d?.actor !== mKey);
       }
@@ -3084,4 +3391,203 @@ function detectUnsupportedGameFileKind(obj, fileName = '') {
   }
 
   return '';
+}
+
+// ============================================================================
+// 角色狀態數值鎖定（stat_locks，100% 依實機 save_43→44 / save_45→46 驗證結構）
+// - 女角：heroines.<h>.self.stat_locks.{lust, loneliness, <actor>.{relation, affection, mood, dev}, intimacy.<otherH>}
+//   （同性親密度鎖定採雙向對稱寫入；解鎖即 delete 並剪枝空父物件）
+// - 男房客：men.<m>.stat_locks.lust
+// ============================================================================
+const HEROINE_SELF_STAT_LOCK_KEYS = ['lust', 'loneliness'];
+const HEROINE_SIDE_STAT_LOCK_KEYS = ['relation', 'affection', 'mood', 'dev'];
+const MAN_STAT_LOCK_KEYS = ['lust'];
+
+function _pruneHeroineStatLocksEmpty(hKey, root, initRoot) {
+  const h = root?.heroines?.[hKey];
+  const sl = h?.self?.stat_locks;
+  if (!sl || typeof sl !== 'object') return;
+  const initSl = initRoot?.heroines?.[hKey]?.self?.stat_locks;
+  Object.keys(sl).forEach(subK => {
+    const subVal = sl[subK];
+    if (subVal && typeof subVal === 'object' && !Array.isArray(subVal) && Object.keys(subVal).length === 0) {
+      if (initSl?.[subK] === undefined) delete sl[subK];
+    }
+  });
+  if (Object.keys(sl).length === 0 && initSl === undefined) {
+    delete h.self.stat_locks;
+  }
+}
+
+function isHeroineSelfStatLocked(hKey, statKey, root = saveData) {
+  return Boolean(root?.heroines?.[hKey]?.self?.stat_locks?.[statKey]);
+}
+
+function setHeroineSelfStatLock(hKey, statKey, locked, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const h = root?.heroines?.[hKey];
+  if (!h || !statKey) return false;
+  if (locked) {
+    if (!h.self || typeof h.self !== 'object') h.self = {};
+    if (!h.self.stat_locks || typeof h.self.stat_locks !== 'object') h.self.stat_locks = {};
+    h.self.stat_locks[statKey] = true;
+    return true;
+  }
+  if (h.self?.stat_locks && Object.prototype.hasOwnProperty.call(h.self.stat_locks, statKey)) {
+    delete h.self.stat_locks[statKey];
+    _pruneHeroineStatLocksEmpty(hKey, root, initRoot);
+  }
+  return true;
+}
+
+function isHeroineSideStatLocked(hKey, actorKey, statKey, root = saveData) {
+  return Boolean(root?.heroines?.[hKey]?.self?.stat_locks?.[actorKey]?.[statKey]);
+}
+
+function setHeroineSideStatLock(hKey, actorKey, statKey, locked, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const h = root?.heroines?.[hKey];
+  if (!h || !actorKey || !statKey) return false;
+  if (locked) {
+    if (!h.self || typeof h.self !== 'object') h.self = {};
+    if (!h.self.stat_locks || typeof h.self.stat_locks !== 'object') h.self.stat_locks = {};
+    if (!h.self.stat_locks[actorKey] || typeof h.self.stat_locks[actorKey] !== 'object') {
+      h.self.stat_locks[actorKey] = {};
+    }
+    h.self.stat_locks[actorKey][statKey] = true;
+    return true;
+  }
+  const actorObj = h.self?.stat_locks?.[actorKey];
+  if (actorObj && typeof actorObj === 'object' && Object.prototype.hasOwnProperty.call(actorObj, statKey)) {
+    delete actorObj[statKey];
+    _pruneHeroineStatLocksEmpty(hKey, root, initRoot);
+  }
+  return true;
+}
+
+function isHeroineIntimacyLocked(hKeyA, hKeyB, root = saveData) {
+  if (!hKeyA || !hKeyB || hKeyA === hKeyB) return false;
+  return Boolean(
+    root?.heroines?.[hKeyA]?.self?.stat_locks?.intimacy?.[hKeyB] ||
+    root?.heroines?.[hKeyB]?.self?.stat_locks?.intimacy?.[hKeyA]
+  );
+}
+
+function setHeroineIntimacyLock(hKeyA, hKeyB, locked, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  if (!hKeyA || !hKeyB || hKeyA === hKeyB) return false;
+  const applyOne = (src, dst) => {
+    const h = root?.heroines?.[src];
+    if (!h) return;
+    if (locked) {
+      if (!h.self || typeof h.self !== 'object') h.self = {};
+      if (!h.self.stat_locks || typeof h.self.stat_locks !== 'object') h.self.stat_locks = {};
+      if (!h.self.stat_locks.intimacy || typeof h.self.stat_locks.intimacy !== 'object') {
+        h.self.stat_locks.intimacy = {};
+      }
+      h.self.stat_locks.intimacy[dst] = true;
+    } else {
+      const intObj = h.self?.stat_locks?.intimacy;
+      if (intObj && typeof intObj === 'object' && Object.prototype.hasOwnProperty.call(intObj, dst)) {
+        delete intObj[dst];
+        _pruneHeroineStatLocksEmpty(src, root, initRoot);
+      }
+    }
+  };
+  applyOne(hKeyA, hKeyB);
+  applyOne(hKeyB, hKeyA);
+  return true;
+}
+
+function countHeroineStatLocks(hKey, root = saveData) {
+  const h = root?.heroines?.[hKey];
+  if (!h) return { total: 0, locked: 0, selfLocked: 0, sideLocked: 0, intimacyLocked: 0 };
+  const actors = ['pc', ...getActiveManKeys(root)];
+  const otherHeroines = getAllHeroineKeys(root).filter(k => k !== hKey);
+
+  let selfLocked = 0;
+  HEROINE_SELF_STAT_LOCK_KEYS.forEach(sk => {
+    if (isHeroineSelfStatLocked(hKey, sk, root)) selfLocked++;
+  });
+
+  let sideLocked = 0;
+  actors.forEach(ak => {
+    HEROINE_SIDE_STAT_LOCK_KEYS.forEach(sk => {
+      if (isHeroineSideStatLocked(hKey, ak, sk, root)) sideLocked++;
+    });
+  });
+
+  let intimacyLocked = 0;
+  otherHeroines.forEach(oh => {
+    if (isHeroineIntimacyLocked(hKey, oh, root)) intimacyLocked++;
+  });
+
+  const total = HEROINE_SELF_STAT_LOCK_KEYS.length
+    + (actors.length * HEROINE_SIDE_STAT_LOCK_KEYS.length)
+    + otherHeroines.length;
+  return {
+    total,
+    locked: selfLocked + sideLocked + intimacyLocked,
+    selfLocked,
+    sideLocked,
+    intimacyLocked
+  };
+}
+
+function setAllHeroineStatLocks(hKey, locked, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const h = root?.heroines?.[hKey];
+  if (!h) return false;
+  const opts = { root, initRoot };
+  const actors = ['pc', ...getActiveManKeys(root)];
+  const otherHeroines = getAllHeroineKeys(root).filter(k => k !== hKey);
+
+  HEROINE_SELF_STAT_LOCK_KEYS.forEach(sk => setHeroineSelfStatLock(hKey, sk, locked, opts));
+
+  const targetActors = new Set(actors);
+  if (!locked && h.self?.stat_locks && typeof h.self.stat_locks === 'object') {
+    Object.keys(h.self.stat_locks).forEach(k => {
+      if (k !== 'intimacy' && !HEROINE_SELF_STAT_LOCK_KEYS.includes(k) && typeof h.self.stat_locks[k] === 'object') {
+        targetActors.add(k);
+      }
+    });
+  }
+  targetActors.forEach(ak => {
+    HEROINE_SIDE_STAT_LOCK_KEYS.forEach(sk => setHeroineSideStatLock(hKey, ak, sk, locked, opts));
+  });
+
+  otherHeroines.forEach(oh => setHeroineIntimacyLock(hKey, oh, locked, opts));
+  return true;
+}
+
+function isManStatLocked(mKey, statKey = 'lust', root = saveData) {
+  return Boolean(root?.men?.[mKey]?.stat_locks?.[statKey]);
+}
+
+function setManStatLock(mKey, statKey = 'lust', locked, {
+  root = saveData,
+  initRoot = (typeof initialSaveData !== 'undefined' ? initialSaveData : null)
+} = {}) {
+  const man = root?.men?.[mKey];
+  if (!man || !statKey) return false;
+  if (locked) {
+    if (!man.stat_locks || typeof man.stat_locks !== 'object') man.stat_locks = {};
+    man.stat_locks[statKey] = true;
+    return true;
+  }
+  if (man.stat_locks && Object.prototype.hasOwnProperty.call(man.stat_locks, statKey)) {
+    delete man.stat_locks[statKey];
+    if (Object.keys(man.stat_locks).length === 0 && initRoot?.men?.[mKey]?.stat_locks === undefined) {
+      delete man.stat_locks;
+    }
+  }
+  return true;
 }

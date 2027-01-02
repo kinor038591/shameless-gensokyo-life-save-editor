@@ -310,6 +310,42 @@ function makeCompactRelCtrl(ctrlEl, isSelect = false) {
   return ctrlEl;
 }
 
+// 輔助：建立精簡數值鎖定按鈕（stat_locks，零靜默寫入）
+function _createStatLockToggleBtn({ isLocked, initLocked = false, paramPath = '', onToggle }) {
+  const locked = Boolean(isLocked);
+  const changed = locked !== Boolean(initLocked);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `stat-lock-btn${locked ? ' is-locked' : ''}${changed ? ' is-changed' : ''}`;
+  btn.textContent = locked ? '🔒' : '🔓';
+  btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+  const baseTip = locked ? L('char.lock.locked_tip') : L('char.lock.unlocked_tip');
+  btn.setAttribute('aria-label', baseTip);
+  btn.title = paramPath ? `${baseTip}｜${L('common.param_prefix', { param: paramPath })}` : baseTip;
+  btn.onclick = () => {
+    if (typeof onToggle === 'function') onToggle(!locked);
+    notifyDataChanged();
+  };
+  return btn;
+}
+
+function _wrapCtrlWithStatLock(ctrlEl, lockOpts) {
+  const wrap = document.createElement('div');
+  wrap.className = 'stat-lock-ctrl-wrap';
+  wrap.append(ctrlEl, _createStatLockToggleBtn(lockOpts));
+  return wrap;
+}
+
+function _wrapSideStatLockCtrl(ctrlEl, hKey, actorKey, statKey) {
+  if (!hKey || !actorKey || typeof isHeroineSideStatLocked !== 'function') return ctrlEl;
+  return _wrapCtrlWithStatLock(ctrlEl, {
+    isLocked: isHeroineSideStatLocked(hKey, actorKey, statKey, saveData),
+    initLocked: initialSaveData ? isHeroineSideStatLocked(hKey, actorKey, statKey, initialSaveData) : false,
+    paramPath: `heroines.${hKey}.self.stat_locks.${actorKey}.${statKey}`,
+    onToggle: (next) => setHeroineSideStatLock(hKey, actorKey, statKey, next)
+  });
+}
+
 // 共用元件：Tab 1 右側控制列（收合／展開左側狀態欄 ＋ 列表／卡片雙模式切換）
 function buildTab1RightPane({ charName, relCount, buildTable, buildDesign }) {
   const wrap = document.createElement('div');
@@ -405,10 +441,10 @@ function buildTab1RelListTable({ rowsSpec, includeM2F = true, isPcView = false }
     // 2. 關係狀態
     const tdRel = document.createElement('td');
     if (spec.side) {
-      tdRel.appendChild(makeCompactRelCtrl(
+      tdRel.appendChild(_wrapSideStatLockCtrl(makeCompactRelCtrl(
         createInput(spec.side, "relation", "text", "relation", null, false, [...spec.sideInitPath, "relation"]),
         true
-      ));
+      ), spec.hKey, spec.actorKey, 'relation'));
     } else {
       tdRel.innerHTML = '<span class="ov-val-muted">—</span>';
     }
@@ -417,9 +453,9 @@ function buildTab1RelListTable({ rowsSpec, includeM2F = true, isPcView = false }
     // 3. 女 -> 對方好感
     const tdAff = document.createElement('td');
     if (spec.side) {
-      tdAff.appendChild(makeCompactRelCtrl(
+      tdAff.appendChild(_wrapSideStatLockCtrl(makeCompactRelCtrl(
         createInput(spec.side, "affection", "number", null, null, false, [...spec.sideInitPath, "affection"])
-      ));
+      ), spec.hKey, spec.actorKey, 'affection'));
     } else {
       tdAff.innerHTML = '<span class="ov-val-muted">—</span>';
     }
@@ -428,9 +464,9 @@ function buildTab1RelListTable({ rowsSpec, includeM2F = true, isPcView = false }
     // 4. 女 -> 對方心情
     const tdMood = document.createElement('td');
     if (spec.side) {
-      tdMood.appendChild(makeCompactRelCtrl(
+      tdMood.appendChild(_wrapSideStatLockCtrl(makeCompactRelCtrl(
         createMoodInputWithWarn(spec.side, "mood", [...spec.sideInitPath, "mood"])
-      ));
+      ), spec.hKey, spec.actorKey, 'mood'));
     } else {
       tdMood.innerHTML = '<span class="ov-val-muted">—</span>';
     }
@@ -452,9 +488,9 @@ function buildTab1RelListTable({ rowsSpec, includeM2F = true, isPcView = false }
     // 6. 開發度
     const tdDev = document.createElement('td');
     if (spec.side) {
-      tdDev.appendChild(makeCompactRelCtrl(
+      tdDev.appendChild(_wrapSideStatLockCtrl(makeCompactRelCtrl(
         createInput(spec.side, "dev", "number", null, null, false, [...spec.sideInitPath, "dev"])
-      ));
+      ), spec.hKey, spec.actorKey, 'dev'));
     } else {
       tdDev.innerHTML = '<span class="ov-val-muted">—</span>';
     }
@@ -525,10 +561,10 @@ function buildHeroManRelCard(hKey, mKey, viewMode = 'hero') {
       }
     });
 
-    rows.push([L("rel.relation"), createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", mKey, "relation"]), L('char.hero.tip_hate'), false, "relation"]);
+    rows.push([L("rel.relation"), _wrapSideStatLockCtrl(createInput(side, "relation", "text", "relation", null, false, ["heroines", hKey, "sides", mKey, "relation"]), hKey, mKey, 'relation'), L('char.hero.tip_hate'), false, "relation"]);
     rows.push([L("rel.flags"), flagsFold.btn, L("rel.flags_tip"), false]);
-    rows.push([L("rel.f2m_aff", { name: hShort }), createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", mKey, "affection"]), null, false, "affection", "lbl-f2m"]);
-    rows.push([L("rel.f2m_mood", { name: hShort }), createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", mKey, "mood"]), getMoodDropTooltip(), false, "mood", "lbl-f2m"]);
+    rows.push([L("rel.f2m_aff", { name: hShort }), _wrapSideStatLockCtrl(createInput(side, "affection", "number", null, null, false, ["heroines", hKey, "sides", mKey, "affection"]), hKey, mKey, 'affection'), null, false, "affection", "lbl-f2m"]);
+    rows.push([L("rel.f2m_mood", { name: hShort }), _wrapSideStatLockCtrl(createMoodInputWithWarn(side, "mood", ["heroines", hKey, "sides", mKey, "mood"]), hKey, mKey, 'mood'), getMoodDropTooltip(), false, "mood", "lbl-f2m"]);
   }
 
   if (man) {
@@ -536,7 +572,7 @@ function buildHeroManRelCard(hKey, mKey, viewMode = 'hero') {
   }
 
   if (side) {
-    rows.push([L("rel.dev"), createInput(side, "dev", "number", null, null, false, ["heroines", hKey, "sides", mKey, "dev"]), null, false, "dev"]);
+    rows.push([L("rel.dev"), _wrapSideStatLockCtrl(createInput(side, "dev", "number", null, null, false, ["heroines", hKey, "sides", mKey, "dev"]), hKey, mKey, 'dev'), null, false, "dev"]);
   }
 
   const card = buildCard(title, rows);
@@ -938,10 +974,34 @@ function renderHeroineEditor(area, hKey) {
     tooltip: L('char.hero.tip_self_flags')
   });
 
+  const loneCtrl = (typeof isHeroineSelfStatLocked === 'function')
+    ? _wrapCtrlWithStatLock(
+        createTab1LazyNumInput(() => h.self || null, ensureHSelf, "loneliness", 0, ["heroines", hKey, "self", "loneliness"]),
+        {
+          isLocked: isHeroineSelfStatLocked(hKey, 'loneliness', saveData),
+          initLocked: initialSaveData ? isHeroineSelfStatLocked(hKey, 'loneliness', initialSaveData) : false,
+          paramPath: `heroines.${hKey}.self.stat_locks.loneliness`,
+          onToggle: (next) => setHeroineSelfStatLock(hKey, 'loneliness', next)
+        }
+      )
+    : createTab1LazyNumInput(() => h.self || null, ensureHSelf, "loneliness", 0, ["heroines", hKey, "self", "loneliness"]);
+
+  const lustCtrl = (typeof isHeroineSelfStatLocked === 'function')
+    ? _wrapCtrlWithStatLock(
+        createInput(h.self, "lust", "number", null, null, false, ["heroines", hKey, "self", "lust"]),
+        {
+          isLocked: isHeroineSelfStatLocked(hKey, 'lust', saveData),
+          initLocked: initialSaveData ? isHeroineSelfStatLocked(hKey, 'lust', initialSaveData) : false,
+          paramPath: `heroines.${hKey}.self.stat_locks.lust`,
+          onToggle: (next) => setHeroineSelfStatLock(hKey, 'lust', next)
+        }
+      )
+    : createInput(h.self, "lust", "number", null, null, false, ["heroines", hKey, "self", "lust"]);
+
   const statusRows = [
     [L('char.hero.lbl_finance'), financeFold.btn, L('char.hero.finance_tip')],
-    [L("rel.loneliness"), createTab1LazyNumInput(() => h.self || null, ensureHSelf, "loneliness", 0, ["heroines", hKey, "self", "loneliness"]), L('char.hero.tip_loneliness'), false, "self.loneliness"],
-    [L("stat.lust"), createInput(h.self, "lust", "number", null, null, false, ["heroines", hKey, "self", "lust"]), null, false, "self.lust"],
+    [L("rel.loneliness"), loneCtrl, L('char.hero.tip_loneliness'), false, "self.loneliness"],
+    [L("stat.lust"), lustCtrl, null, false, "self.lust"],
     [L("stat.drunk"), createDrunkSelect(h.self, "drunk", ["heroines", hKey, "self", "drunk"]), null, false, "self.drunk"],
     [L('char.hero.lbl_danger_cal'), dangerCtrlEl, null, false, "self.cycle_phase"],
     [L('char.hero.lbl_preg'), pregJumpBtn, L('char.hero.tip_preg')],
@@ -979,6 +1039,29 @@ function renderHeroineEditor(area, hKey) {
     { label: L("btn.intel", { n: heroIntelCount }), className: heroIntelCount > 0 ? 'small-btn info-btn' : 'small-btn secondary', onClick: () => openKnowledgeModal('hero', hKey) },
     { label: L("btn.advanced"), className: 'small-btn secondary', onClick: () => openHeroineAdvancedModal(hKey) }
   ];
+  if (typeof countHeroineStatLocks === 'function' && typeof setAllHeroineStatLocks === 'function') {
+    const lockStats = countHeroineStatLocks(hKey, saveData);
+    hActionBtns.push({
+      label: L('char.lock.btn_all', { cur: lockStats.locked, total: lockStats.total }),
+      className: lockStats.locked > 0 ? 'small-btn info-btn' : 'small-btn secondary',
+      title: L('char.lock.btn_all_tip'),
+      onClick: () => {
+        setAllHeroineStatLocks(hKey, true);
+        notifyDataChanged();
+      }
+    });
+    if (lockStats.locked > 0) {
+      hActionBtns.push({
+        label: L('char.lock.btn_unlock_all'),
+        className: 'small-btn secondary',
+        title: L('char.lock.btn_unlock_all_tip'),
+        onClick: () => {
+          setAllHeroineStatLocks(hKey, false);
+          notifyDataChanged();
+        }
+      });
+    }
+  }
   if (goneManSideKeys.length > 0) {
     hActionBtns.push({
       label: L('char.hero.btn_gone_rels', { n: goneManSideKeys.length }),
@@ -1121,7 +1204,17 @@ function renderManEditor(area, manKey, opts = {}) {
       }
       return ctrl;
     })(), getMoodDropTooltip(), false, "mood"],
-    [L("stat.lust"), createInput(man, "lust", "number", null, null, false, ["men", manKey, "lust"]), null, false, "lust"],
+    [L("stat.lust"), (typeof isManStatLocked === 'function')
+      ? _wrapCtrlWithStatLock(
+          createInput(man, "lust", "number", null, null, false, ["men", manKey, "lust"]),
+          {
+            isLocked: isManStatLocked(manKey, 'lust', saveData),
+            initLocked: initialSaveData ? isManStatLocked(manKey, 'lust', initialSaveData) : false,
+            paramPath: `men.${manKey}.stat_locks.lust`,
+            onToggle: (next) => setManStatLock(manKey, 'lust', next)
+          }
+        )
+      : createInput(man, "lust", "number", null, null, false, ["men", manKey, "lust"]), null, false, "lust"],
     [L("stat.drunk"), createDrunkSelect(man, "drunk", ["men", manKey, "drunk"]), L('char.man.tip_drunk'), false, "drunk"],
     [L('char.hero.lbl_finance'), manFinanceFold.btn, L('char.man.finance_tip')],
     [L('char.man.lbl_flags'), manFlagsFold.btn, L('char.man.flags_tip'), false],
@@ -1228,8 +1321,12 @@ function openGoneMenModal() {
     hint.textContent = L('char.gone_modal.hint');
     body.appendChild(hint);
 
+    const navRow = document.createElement('div');
+    navRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;';
+
     const nav = document.createElement('div');
     nav.className = 'sub-nav';
+    nav.style.marginBottom = '0';
     goneKeys.forEach(mKey => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1241,7 +1338,22 @@ function openGoneMenModal() {
       };
       nav.appendChild(btn);
     });
-    body.appendChild(nav);
+
+    const retBtn = document.createElement('button');
+    retBtn.type = 'button';
+    retBtn.className = 'small-btn info-btn';
+    retBtn.textContent = L('char.gone_modal.btn_return');
+    retBtn.title = L('char.gone_modal.btn_return_tip');
+    retBtn.onclick = () => {
+      const targetKey = selectedGoneManKey;
+      if (typeof closeAllModals === 'function') closeAllModals(true);
+      if (typeof openScenarioWithPreset === 'function') {
+        openScenarioWithPreset('depart_man', { mode: 'return', mKey: targetKey });
+      }
+    };
+
+    navRow.append(nav, retBtn);
+    body.appendChild(navRow);
 
     const content = document.createElement('div');
     // B7A-BUG-04：傳入 inModal: true，點擊女角名時關閉多層彈窗並隱藏無意義地圖鈕

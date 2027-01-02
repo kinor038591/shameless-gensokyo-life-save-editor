@@ -1303,7 +1303,11 @@ function renderSameSexOverview(area) {
         } else {
           const val = getHeroineIntimacyVal(rKey, cKey);
           const tier = getIntimacyTier(val);
-          html += `<td class="ov-heat-cell ${tier.cls}"><div class="ov-big-num">${val}</div><div class="ov-sub-lbl">${escapeHtml(tier.label)}</div></td>`;
+          const isIntLocked = (typeof isHeroineIntimacyLocked === 'function') && isHeroineIntimacyLocked(rKey, cKey, saveData);
+          const lockHtml = isIntLocked
+            ? `<span class="ov-lock-mini" title="${escapeHtml(L('ov.samesex.lock_badge_tip'))}">🔒</span>`
+            : '';
+          html += `<td class="ov-heat-cell ${tier.cls}"><div class="ov-big-num">${val}${lockHtml}</div><div class="ov-sub-lbl">${escapeHtml(tier.label)}</div></td>`;
         }
       });
       html += `</tr>`;
@@ -1494,7 +1498,28 @@ function renderSameSexBatchEditModal(body) {
           };
           inpCtrl.insertBefore(revBtn, inpCtrl.firstChild);
         }
-        td.appendChild(inpCtrl);
+        if (typeof isHeroineIntimacyLocked === 'function' && typeof setHeroineIntimacyLock === 'function') {
+          const isIntLocked = isHeroineIntimacyLocked(rKey, cKey, saveData);
+          const initIntLocked = initialSaveData ? isHeroineIntimacyLocked(rKey, cKey, initialSaveData) : false;
+          const lockBtn = document.createElement('button');
+          lockBtn.type = 'button';
+          lockBtn.className = `stat-lock-btn${isIntLocked ? ' is-locked' : ''}${isIntLocked !== initIntLocked ? ' is-changed' : ''}`;
+          lockBtn.textContent = isIntLocked ? '🔒' : '🔓';
+          lockBtn.setAttribute('aria-pressed', isIntLocked ? 'true' : 'false');
+          const tipBase = isIntLocked ? L('char.lock.locked_tip') : L('char.lock.unlocked_tip');
+          lockBtn.setAttribute('aria-label', tipBase);
+          lockBtn.title = `${tipBase}｜${L('common.param_prefix', { param: `heroines.${rKey}.self.stat_locks.intimacy.${cKey}` })}`;
+          lockBtn.onclick = () => {
+            setHeroineIntimacyLock(rKey, cKey, !isIntLocked);
+            notifyDataChanged();
+          };
+          const cellWrap = document.createElement('div');
+          cellWrap.className = 'stat-lock-ctrl-wrap';
+          cellWrap.append(inpCtrl, lockBtn);
+          td.appendChild(cellWrap);
+        } else {
+          td.appendChild(inpCtrl);
+        }
       }
       tr.appendChild(td);
     });

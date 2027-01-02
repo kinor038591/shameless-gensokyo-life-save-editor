@@ -675,7 +675,7 @@ function _buildActivePregnancyCard(rec) {
   col2.appendChild(c2H);
 
   [
-    { key: 'known',             lbl: _pregL('preg.field.known', '已察覺懷孕'),         tip: _pregL('preg.field.known.tip', '滿 7 天清晨結算後轉為 true') },
+    { key: 'known',             lbl: _pregL('preg.field.known', '已察覺懷孕'),         tip: _pregL('preg.field.known.tip', '滿 {aware} 天清晨結算後轉為 true', { aware: awareDay }) },
     { key: 'reveal',            lbl: _pregL('preg.field.reveal', '待攤牌詢問'),        tip: _pregL('preg.field.reveal.tip', '待與主角攤牌討論生父時為 true') },
     { key: 'told',              lbl: _pregL('preg.field.told', '已告知對象'),          tip: '' },
     { key: 'alone',             lbl: _pregL('preg.field.alone', '獨自扶養'),           tip: _pregL('preg.field.alone.tip', '對象否認後決定獨自生下') },
@@ -721,7 +721,7 @@ function _buildActivePregnancyCard(rec) {
   const candTip = document.createElement('div');
   candTip.className = 'ongoing-field-tip';
   candTip.style.marginBottom = '8px';
-  candTip.textContent = _pregL('preg.active.candidates_tip', '第 7 天清晨結算後寫入此清單；點擊膠囊可直接增刪候選對象。');
+  candTip.textContent = _pregL('preg.active.candidates_tip', '第 {aware} 天清晨結算後寫入此清單；點擊膠囊可直接增刪候選對象。', { aware: awareDay });
   col3.appendChild(candTip);
 
   const curCands = Array.isArray(p.candidates) ? p.candidates : [];
@@ -775,6 +775,10 @@ function _buildPregnancyAdvancedSection(hKey, hero) {
   const grid = document.createElement('div');
   grid.className = 'ongoing-adv-grid';
 
+  const { awareDay } = (typeof getHeroineBirthDaysInfo === 'function')
+    ? getHeroineBirthDaysInfo(hero)
+    : { awareDay: 7 };
+
   PREG_ADV_FIELD_SPECS.forEach(spec => {
     if (spec.tokens.join('.') === 'self.birth_days') return;
     const row = document.createElement('div');
@@ -791,7 +795,7 @@ function _buildPregnancyAdvancedSection(hKey, hero) {
     if (spec.tip) {
       const tipEl = document.createElement('div');
       tipEl.className = 'ongoing-field-tip';
-      tipEl.textContent = _pregL(`${spec.labelKey}.tip`, spec.tip);
+      tipEl.textContent = _pregL(`${spec.labelKey}.tip`, spec.tip, { aware: awareDay });
       lblW.appendChild(tipEl);
     }
 
@@ -1292,10 +1296,16 @@ function _buildAllHeroinesBirthDaysCard() {
     const curRaw = h?.self?.birth_days;
     const initRaw = getInitialByPath(['heroines', hKey, 'self', 'birth_days']);
     const hadInit = initRaw !== undefined;
-    const effDays = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
-      ? Number(curRaw)
-      : 14;
-    const awareDay = Math.max(1, Math.floor(effDays / 2));
+    const bdInfo = (typeof getHeroineBirthDaysInfo === 'function')
+      ? getHeroineBirthDaysInfo(h)
+      : (() => {
+          const eff = (curRaw !== undefined && curRaw !== null && curRaw !== '' && Number.isFinite(Number(curRaw)))
+            ? Number(curRaw)
+            : 14;
+          return { birthDays: eff, awareDay: Math.max(1, Math.ceil(eff / 2)) };
+        })();
+    const effDays = bdInfo.birthDays;
+    const awareDay = bdInfo.awareDay;
     const isChanged = (curRaw === undefined ? '' : String(curRaw)) !== (initRaw === undefined ? '' : String(initRaw));
 
     const row = document.createElement('div');

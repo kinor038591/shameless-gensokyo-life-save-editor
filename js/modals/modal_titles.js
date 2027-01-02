@@ -930,7 +930,7 @@ function _buildUnknownAchievementsCard(filteredUnknown, ctx) {
   const uHint = document.createElement('div');
   uHint.className = 'hint';
   uHint.style.marginBottom = '10px';
-  uHint.textContent = _tLoc('modal.titles.ach_unknown_hint', '這些鍵名存在於本存檔中但尚未納入預設目錄（可能為隱藏成就、催眠／強迫成就或 MOD 自訂成就），將正常計入房東等級並原樣保留。');
+  uHint.textContent = _tLoc('modal.titles.ach_unknown_hint', '這些鍵名存在於本存檔中但不在本編 157 項預設成就目錄內（可能為遊戲未啟用項目、日後新增成就或 MOD 自訂成就），將正常計入房東等級並原樣保留。');
   unkCard.appendChild(uHint);
 
   const uGrid = document.createElement('div');
